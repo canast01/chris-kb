@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms.">
+        <meta name="description" content="Make your first ONTAP storage: an SVM, an NFS share or an iSCSI disk, connect a server and check that it works.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Getting Started", "url": "https://chrisanastasiadis.com/storage/products/netapp/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms.", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Getting Started", "url": "https://chrisanastasiadis.com/storage/products/netapp/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make your first ONTAP storage: an SVM, an NFS share or an iSCSI disk, connect a server and check that it works.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp ONTAP — Getting Started - Chris KB" />
-<meta property="og:description" content="NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms." />
+<meta property="og:description" content="Make your first ONTAP storage: an SVM, an NFS share or an iSCSI disk, connect a server and check that it works." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp ONTAP — Getting Started - Chris KB" />
-<meta property="twitter:description" content="NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms." />
+<meta property="twitter:description" content="Make your first ONTAP storage: an SVM, an NFS share or an iSCSI disk, connect a server and check that it works." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/deploy/index.png" />
 </head>
   
@@ -7686,13 +7686,17 @@
 
 <h1 id="netapp-ontap-getting-started">NetApp ONTAP — Getting Started<a class="headerlink" href="#netapp-ontap-getting-started" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms.</p>
-<p><em>Applies to: ONTAP 9.12+</em></p>
+<p>Make your first storage on a cluster that already runs: an SVM, then an NFS share or an iSCSI disk. Connect a server and check it.</p>
+<p><em>Applies to: ONTAP 9.12 and later on FAS, AFF and ASA (not ASA r2)</em></p>
 </div>
-<p>This guide covers the initial setup of a NetApp ONTAP cluster from first boot through validated host connectivity and replication. Applies to AFF A-series, C-series, and FAS platforms running ONTAP 9.12 and later.</p>
-<hr />
-<p><img alt="NetApp ONTAP — Getting Started diagram: Plan, Cluster Initial Setup, SVM Creation, Volume Provisioning, Host Connectivity, SnapMirror, Monitoring Setup" src="kroki-generated-41526975-7824-306b-9da5-d619e69e99d2.svg" /></p>
+<p><img alt="NetApp ONTAP — Getting Started diagram: SVM: a separate virtual storage server, File storage (NFS), Data LIF: IP address, Volume with a path" src="kroki-generated-001aca70-f82f-3d7f-b229-a54ac1a2cbcb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's guides, but <strong>weren't run on a real cluster</strong></li>
+</ul>
 <!-- video-link -->
 <div class="admonition tip">
 <p class="admonition-title">Video Walkthrough</p>
@@ -7700,308 +7704,162 @@
 </div>
 <!-- /video-link -->
 
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
-</ul>
-<hr />
-<h2 id="cluster-initial-setup">Cluster Initial Setup<a class="headerlink" href="#cluster-initial-setup" title="Permanent link">&para;</a></h2>
-<p>ONTAP cluster setup is performed through the System Manager wizard (browser-based) or the ONTAP CLI setup script (<code>cluster setup</code>).</p>
-<p><strong>Initial boot and console access:</strong></p>
-<ol>
-<li>Power on the first node (the cluster creates when this node runs setup). Connect to the node via serial console (9600 baud, 8N1) or iDRAC/BMC serial-over-LAN.</li>
-<li>Log in as <code>admin</code> with no password on first boot — ONTAP prompts you to run setup.</li>
-<li>Launch the setup wizard:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster setup
+<p><strong>No cluster yet?</strong> Start with <a href="../ontap/deploy/">ONTAP — Deploy</a>. ASA r2 systems use <a href="https://docs.netapp.com/us-en/asa-r2/">different steps</a>.</p>
+<h2 id="step-1-check-the-cluster">Step 1: Check the cluster<a class="headerlink" href="#step-1-check-the-cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,availsize,percent-used,state
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>system<span class="w"> </span>license<span class="w"> </span>show
 </code></pre></div>
-<ol>
-<li>When prompted, select <strong>Create a new cluster</strong>.</li>
-<li>Provide:</li>
-<li>Cluster name (e.g., <code>ontap-prod-01</code>)</li>
-<li>Cluster management IP address, subnet mask, gateway</li>
-<li>DNS domain and DNS server IPs</li>
-<li>NTP servers (at least two)</li>
-<li>Admin password</li>
-</ol>
-<p><strong>Add remaining nodes:</strong></p>
-<p>After the first node completes setup, each additional node joins the cluster:</p>
-<ol>
-<li>On each additional node's console, run <code>cluster setup</code>.</li>
-<li>Select <strong>Join an existing cluster</strong>.</li>
-<li>Enter the cluster management IP and admin credentials.</li>
-<li>Wait for the node to join and ONTAP to begin aggregate discovery.</li>
-</ol>
-<p><strong>Verify cluster formation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># All nodes should show Health: true, Eligibility: true</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>node<span class="w"> </span>show
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Each node should show Status: online</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show.html
 </code></pre></div>
-<p><strong>Create a cluster-wide service policy for management traffic (if using separated management VLANs):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster_name&gt;<span class="w"> </span>-lif<span class="w"> </span>cluster_mgmt<span class="w"> </span>-role<span class="w"> </span>cluster-mgmt<span class="w"> </span>-home-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0M<span class="w"> </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>network<span class="w"> </span>route<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster_name&gt;<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span>&lt;gw&gt;
-</code></pre></div>
-<hr />
-<h2 id="svm-creation">SVM Creation<a class="headerlink" href="#svm-creation" title="Permanent link">&para;</a></h2>
-<p>A Storage Virtual Machine (SVM) is the logical container for volumes, LIFs, and protocol access. Each workload (NFS, iSCSI, SMB) typically has its own SVM.</p>
-<p><strong>Create an NFS SVM:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-rootvolume<span class="w"> </span>root_nfs01<span class="w"> </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8<span class="w"> </span>-snapshot-policy<span class="w"> </span>default
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Add NFS protocol</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Create a data LIF for NFS access</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-lif<span class="w"> </span>nfs_lif01<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span>-home-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0d<span class="w"> </span>-address<span class="w"> </span><span class="m">192</span>.168.10.50<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Create a default route for the SVM</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>network<span class="w"> </span>route<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span><span class="m">192</span>.168.10.1
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Every node must be healthy, and takeover must be possible. Check that there's enough free space, and that you have a license for NFS or iSCSI. Don't use the root aggregate (often named <code>aggr0</code>) for data.</p>
+<h2 id="step-2-choose-nfs-or-iscsi">Step 2: Choose NFS or iSCSI<a class="headerlink" href="#step-2-choose-nfs-or-iscsi" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>NFS</th>
+<th>iSCSI</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command failed: Vserver "svm_nfs01" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
+<td><strong>What the server gets</strong></td>
+<td>A shared folder</td>
+<td>Its own disk</td>
+</tr>
+<tr>
+<td><strong>If a port or node fails</strong></td>
+<td>The IP address moves to another port</td>
+<td>On FAS and AFF, the address normally <strong>doesn't move</strong>. The server switches to another path, so it needs <strong>multipathing</strong></td>
+</tr>
+<tr>
+<td><strong>Follow</strong></td>
+<td>Step 3</td>
+<td>Step 4</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p><strong>Create an iSCSI SVM:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-rootvolume<span class="w"> </span>root_iscsi01<span class="w"> </span>-rootvolume-security-style<span class="w"> </span>unix
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Enable iSCSI</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Note the iSCSI IQN for this SVM</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Create iSCSI data LIFs (one per node, per fabric)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-lif<span class="w"> </span>iscsi_lif01<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>iscsi<span class="w"> </span>-home-node<span class="w"> </span>&lt;node1&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0e<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.10.50<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-lif<span class="w"> </span>iscsi_lif02<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>iscsi<span class="w"> </span>-home-node<span class="w"> </span>&lt;node2&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0e<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.10.51<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<p>You can use System Manager instead of commands. It's easier for a first setup.</p>
+<h2 id="step-3-make-an-nfs-share">Step 3: Make an NFS share<a class="headerlink" href="#step-3-make-an-nfs-share" title="Permanent link">&para;</a></h2>
+<p>Create the SVM and turn on NFS:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-rootvolume<span class="w"> </span>svm_nfs_root<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-access<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vserver<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/create-svms-data-access-task.html
+</code></pre></div>
+<p>Add an IP address (LIF). Add a route only if the servers are on another network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1<span class="w"> </span>-service-policy<span class="w"> </span>default-data-files<span class="w"> </span>-home-node<span class="w"> </span>node1<span class="w"> </span>-home-port<span class="w"> </span>e0e<span class="w"> </span>-address<span class="w"> </span><span class="m">192</span>.0.2.10<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0<span class="w"> </span>-auto-revert<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>network<span class="w"> </span>route<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span><span class="m">192</span>.0.2.1
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-create.html
+</code></pre></div>
+<p>Say who can connect. A server needs access <strong>twice</strong>: read access to the SVM's root volume (the <code>default</code> policy), and access to its own volume. A new SVM has no rules, so <strong>nobody can connect</strong> until you add them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-policyname<span class="w"> </span>default<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.0.2.0/24<span class="w"> </span>-protocol<span class="w"> </span>nfs<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>never<span class="w"> </span>-superuser<span class="w"> </span>none
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-policyname<span class="w"> </span>app_servers
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-policyname<span class="w"> </span>app_servers<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.0.2.0/24<span class="w"> </span>-protocol<span class="w"> </span>nfs<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>none
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/open-export-policy-svm-root-volume-task.html
+</code></pre></div>
+<p>NetApp's own example opens the root volume to <strong>every</strong> address. The rule above allows only your servers' network, and only to read.</p>
+<p><code>-superuser none</code> means that <code>root</code> on a server isn't <code>root</code> on the share. Some systems, such as VMware ESXi, need <code>-superuser sys</code>. Allow that only for those servers.</p>
+<p>Create the volume, then ask ONTAP whether a server would get in:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-volume<span class="w"> </span>app_data<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>100GB<span class="w"> </span>-junction-path<span class="w"> </span>/app_data<span class="w"> </span>-policy<span class="w"> </span>app_servers<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span>-snapshot-policy<span class="w"> </span>default
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs<span class="w"> </span>-volume<span class="w"> </span>app_data<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
+</code></pre></div>
+<p>The last line must show <code>read-write</code> for <code>app_data</code>. The line for <code>/</code> shows <code>read</code>, which is right.</p>
+<p>On the Linux server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/app_data
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="m">192</span>.0.2.10:/app_data<span class="w"> </span>/mnt/app_data
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>df<span class="w"> </span>-h<span class="w"> </span>/mnt/app_data
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/index.html
+</code></pre></div>
+<h2 id="step-4-make-an-iscsi-disk">Step 4: Make an iSCSI disk<a class="headerlink" href="#step-4-make-an-iscsi-disk" title="Permanent link">&para;</a></h2>
+<p>Create the SVM, turn on iSCSI, and add <strong>two LIFs on every node</strong>, on two separate networks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-rootvolume<span class="w"> </span>svm_san_root<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-rootvolume-security-style<span class="w"> </span>unix
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-target-alias<span class="w"> </span>svm_san
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-lif<span class="w"> </span>iscsi_n1_a<span class="w"> </span>-service-policy<span class="w"> </span>default-data-iscsi<span class="w"> </span>-home-node<span class="w"> </span>node1<span class="w"> </span>-home-port<span class="w"> </span>e0e<span class="w"> </span>-address<span class="w"> </span><span class="m">198</span>.51.100.11<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-lif<span class="w"> </span>iscsi_n1_b<span class="w"> </span>-service-policy<span class="w"> </span>default-data-iscsi<span class="w"> </span>-home-node<span class="w"> </span>node1<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">203</span>.0.113.11<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-lif<span class="w"> </span>iscsi_n2_a<span class="w"> </span>-service-policy<span class="w"> </span>default-data-iscsi<span class="w"> </span>-home-node<span class="w"> </span>node2<span class="w"> </span>-home-port<span class="w"> </span>e0e<span class="w"> </span>-address<span class="w"> </span><span class="m">198</span>.51.100.12<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-lif<span class="w"> </span>iscsi_n2_b<span class="w"> </span>-service-policy<span class="w"> </span>default-data-iscsi<span class="w"> </span>-home-node<span class="w"> </span>node2<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">203</span>.0.113.12<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_san
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html
+</code></pre></div>
+<p><strong>New on AFF in 9.19.1:</strong> paths that move to the other node by themselves. You can only turn this on <a href="https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html">when you first create the SVM</a>, so decide now.</p>
+<p>Create the disk (LUN) and give it to <strong>one</strong> server. Get the server's name (IQN) from <code>/etc/iscsi/initiatorname.iscsi</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-volume<span class="w"> </span>db_vol<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>250GB<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span>-snapshot-policy<span class="w"> </span>default
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>lun<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-path<span class="w"> </span>/vol/db_vol/lun1<span class="w"> </span>-size<span class="w"> </span>200GB<span class="w"> </span>-ostype<span class="w"> </span>linux<span class="w"> </span>-space-reserve<span class="w"> </span>disabled
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-igroup<span class="w"> </span>dbserver1<span class="w"> </span>-protocol<span class="w"> </span>iscsi<span class="w"> </span>-ostype<span class="w"> </span>linux<span class="w"> </span>-initiator<span class="w"> </span>iqn.1994-05.com.example:dbserver1
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>lun<span class="w"> </span>mapping<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_san<span class="w"> </span>-path<span class="w"> </span>/vol/db_vol/lun1<span class="w"> </span>-igroup<span class="w"> </span>dbserver1
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_san
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/provision-storage.html
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">One disk, one server</p>
+<p>If two servers use the same LUN without a cluster file system, <strong>they damage the data</strong>. Give a LUN to several servers only for a real cluster, such as VMware ESXi hosts or a Windows failover cluster.</p>
+</div>
+<p>On the Linux server, set up multipathing with NetApp's <a href="https://docs.netapp.com/us-en/ontap-sanhost/">host guide</a> first, then connect:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span><span class="m">198</span>.51.100.11
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>--login
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-sanhost/
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Don't write to a disk to test it</p>
+<p><code>dd</code> can overwrite live data, including the partition table and file system. An old version of these pages had a write test on <strong><code>/dev/sdb</code></strong>, which may be a disk you already use. Don't use it.</p>
+<p>Match the disk's <strong>serial number and size</strong> with the LUN before you format it. If the old test was run, <strong>stop using that disk</strong>, don't repair or format it, and contact its owner and Support.</p>
+</div>
+<h2 id="watch-the-free-space">Watch the free space<a class="headerlink" href="#watch-the-free-space" title="Permanent link">&para;</a></h2>
+<p>With <code>-space-guarantee none</code>, ONTAP promises more space than it has set aside (thin provisioning). That saves space, but if the <strong>aggregate</strong> fills up, writes stop on every volume in it. Set up <a href="../operations/alerts/">alerts</a> before you use this for real work.</p>
+<h2 id="if-something-fails">If something fails<a class="headerlink" href="#if-something-fails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What you see</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command failed: Vserver "svm_iscsi01" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
+<td>NFS says access denied</td>
+<td>The rules on <strong>both</strong> the root volume and the data volume. Use <code>check-access</code> above</td>
+</tr>
+<tr>
+<td>NFS mount hangs</td>
+<td>The LIF, the route and the firewall. See <a href="../ontap/architecture/ports/">Ports</a></td>
+</tr>
+<tr>
+<td>The server doesn't see the iSCSI disk</td>
+<td>The IQN in the igroup, and <code>lun mapping show</code></td>
+</tr>
+<tr>
+<td>Fewer paths than you expect</td>
+<td>Each LIF, switch and server port. <strong>Don't go live with one path</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="volume-provisioning">Volume Provisioning<a class="headerlink" href="#volume-provisioning" title="Permanent link">&para;</a></h2>
-<p>ONTAP volumes are thin-provisioned by default and reside inside aggregates (physical disk groups managed by ONTAP).</p>
-<p><strong>Verify aggregate availability:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aggr<span class="w"> </span>show
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Aggrs on each node should show Available space &gt; 0</span>
-</code></pre></div>
-<p><strong>Create an NFS volume:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_data01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>1TB<span class="w"> </span>-junction-path<span class="w"> </span>/nfs_data01<span class="w"> </span>-security-style<span class="w"> </span>unix<span class="w"> </span>-snapshot-policy<span class="w"> </span>default
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Export the volume via NFS policy</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01<span class="w"> </span>-policyname<span class="w"> </span>default<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.168.10.0/24<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>sys
-</code></pre></div>
-<p><strong>Create an iSCSI LUN:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Create the containing volume</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-volume<span class="w"> </span>vol_lun_sql01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>500GB
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Create the LUN within the volume</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>lun<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-path<span class="w"> </span>/vol/vol_lun_sql01/lun_sql01_data<span class="w"> </span>-size<span class="w"> </span>400GB<span class="w"> </span>-ostype<span class="w"> </span>linux
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: LUN path /vol/vol_lun_sql01/lun_sql01_data already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify volumes:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_nfs01
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01
-</code></pre></div>
-<hr />
-<h2 id="host-connectivity">Host Connectivity<a class="headerlink" href="#host-connectivity" title="Permanent link">&para;</a></h2>
-<p><strong>NFS mount from Linux host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">3</span>,rw<span class="w"> </span><span class="m">192</span>.168.10.50:/nfs_data01<span class="w"> </span>/mnt/ontap_nfs
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>df<span class="w"> </span>-h<span class="w"> </span>/mnt/ontap_nfs
-</code></pre></div>
-<p><strong>iSCSI initiator setup (Linux):</strong></p>
-<ol>
-<li>Install and start the iSCSI initiator:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>iscsi-initiator-utils
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>iscsid
-</code></pre></div>
-<ol>
-<li>Discover ONTAP iSCSI targets:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>st<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.0.10.50
-</code></pre></div>
-<ol>
-<li>Log in to all discovered targets:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-L<span class="w"> </span>all
-</code></pre></div>
-<ol>
-<li>Install and configure multipath:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>device-mapper-multipath
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>mpathconf<span class="w"> </span>--enable<span class="w"> </span>--with_multipathd<span class="w"> </span>y
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>multipath<span class="w"> </span>-ll
-</code></pre></div>
-<p><strong>Map the LUN to the host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create an igroup (initiator group) with the host's IQN</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-igroup<span class="w"> </span>igrp_linux01<span class="w"> </span>-protocol<span class="w"> </span>iscsi<span class="w"> </span>-ostype<span class="w"> </span>linux<span class="w"> </span>-initiator<span class="w"> </span>iqn.1994-05.com.redhat:host01
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Map the LUN to the igroup</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>lun<span class="w"> </span>map<span class="w"> </span>-vserver<span class="w"> </span>svm_iscsi01<span class="w"> </span>-path<span class="w"> </span>/vol/vol_lun_sql01/lun_sql01_data<span class="w"> </span>-igroup<span class="w"> </span>igrp_linux01<span class="w"> </span>-lun-id<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Rescan on the host</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>rescan-scsi-bus.sh
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>multipath<span class="w"> </span>-ll
-</code></pre></div>
-<hr />
-<h2 id="snapmirror">SnapMirror<a class="headerlink" href="#snapmirror" title="Permanent link">&para;</a></h2>
-<p>SnapMirror replicates volumes to a remote ONTAP cluster for DR or backup. This section covers the initial configuration; for a full setup guide see the SnapMirror deployment page.</p>
-<p><strong>Prerequisites for SnapMirror:</strong></p>
-<ul>
-<li>Intercluster LIFs configured on both source and destination clusters</li>
-<li>Cluster peering established</li>
-<li>SVM peering established</li>
-</ul>
-<p><strong>Configure intercluster LIFs:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster_name&gt;<span class="w"> </span>-lif<span class="w"> </span>ic_lif01<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span>-home-node<span class="w"> </span>&lt;node1&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.50<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster_name&gt;<span class="w"> </span>-lif<span class="w"> </span>ic_lif02<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span>-home-node<span class="w"> </span>&lt;node2&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.51<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-</code></pre></div>
-<p><strong>Peer the clusters (run from source):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>cluster<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-peer-addrs<span class="w"> </span><span class="m">10</span>.0.20.60,10.0.20.61
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># Enter the passphrase set on the destination cluster</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Cluster peering already exists with peer address 10.0.20.60</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a SnapMirror relationship:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm_nfs01:vol_nfs_data01<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr01:vol_nfs_dr01<span class="w"> </span>-type<span class="w"> </span>DP<span class="w"> </span>-schedule<span class="w"> </span>hourly
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr01:vol_nfs_dr01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Destination volume is not empty.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Monitor the initial baseline transfer:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr01:vol_nfs_dr01
-</code></pre></div>
-<hr />
-<h2 id="monitoring-setup">Monitoring Setup<a class="headerlink" href="#monitoring-setup" title="Permanent link">&para;</a></h2>
-<p><strong>Configure SNMP for monitoring integration:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>snmp<span class="w"> </span>init<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>add<span class="w"> </span>-community-name<span class="w"> </span>public<span class="w"> </span>-type<span class="w"> </span>ro
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>add<span class="w"> </span>-peer-address<span class="w"> </span>&lt;snmp_manager_ip&gt;
-</code></pre></div>
-<p><strong>Configure SMTP alerts:</strong></p>
-<ol>
-<li>In System Manager, navigate to <strong>Cluster &gt; Settings &gt; Notifications</strong>.</li>
-<li>Set the SMTP server address and destination email.</li>
-<li>Test the email notification by triggering a test event:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>important-events<span class="w"> </span>-destinations<span class="w"> </span>snmp-traphost
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: filter-name important-events already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Enable Active IQ integration (Call Home):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-state<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-transport<span class="w"> </span>https<span class="w"> </span>-support<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-to<span class="w"> </span>admin@example.com
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span><span class="nb">test</span>
-</code></pre></div>
-<p>Verify the test AutoSupport was received by NetApp Active IQ (check the Active IQ portal for the array).</p>
-<hr />
+<p>More help: <a href="../ontap/troubleshooting/common-issues/">ONTAP — Common Issues</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>The server can read and write a test file, and it still can after a restart</li>
+<li>For iSCSI, every path is active. Pull one cable in a planned test and check that work continues</li>
+<li>Snapshots appear: <code>volume snapshot show -vserver svm_nfs -volume app_data</code></li>
+<li>A <strong>backup outside this cluster</strong> exists, and you've tested a restore. Snapshots on the same system aren't a backup</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../insightiq/">Insightiq</a></li>
-<li><a href="../keystone/">Keystone</a></li>
-<li><a href="../ontap/">Ontap</a></li>
-<li><a href="../operations/">Operations</a></li>
-<li><a href="../snapcenter/">Snapcenter</a></li>
-<li><a href="../snapmirror/">Snapmirror</a></li>
-<li><a href="../superna-eyeglass/">Superna Eyeglass</a></li>
-<li><a href="../">NetApp — Overview</a></li>
+<li><a href="../ontap/deploy/">ONTAP — Deploy</a> — build the cluster</li>
+<li><a href="../snapmirror/deploy/">SnapMirror — Initial Configuration</a> — copy data to another cluster</li>
+<li><a href="../ontap/operations/procedures/">ONTAP — Procedures</a></li>
+<li><a href="../ontap/security/hardening/">ONTAP — Hardening</a></li>
 </ul>
 
 
@@ -8025,7 +7883,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

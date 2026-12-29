@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist, Health Summary Table.">
+        <meta name="description" content="A short daily, weekly and before-a-change check for all your ONTAP clusters, with what each result means.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Operations — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist, Health Summary Table.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Operations — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A short daily, weekly and before-a-change check for all your ONTAP clusters, with what each result means.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Operations — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist, Health Summary Table." />
+<meta property="og:description" content="A short daily, weekly and before-a-change check for all your ONTAP clusters, with what each result means." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Operations — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist, Health Summary Table." />
+<meta property="twitter:description" content="A short daily, weekly and before-a-change check for all your ONTAP clusters, with what each result means." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/operations/health-checks/index.png" />
 </head>
   
@@ -7931,141 +7931,125 @@
 
 <h1 id="netapp-operations-health-checks">NetApp Operations — Health Checks<a class="headerlink" href="#netapp-operations-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist, Health Summary Table.</p>
-<p><em>Applies to: ONTAP 9.x</em></p>
+<p>A short check for all your ONTAP clusters: every day, every week, and before a change.</p>
+<p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<p><img alt="NetApp Operations — Health Checks diagram: Begin Checks, Run This Routine, Daily Health Check Workflow, AutoSupport Validation, Pre-Change Checklist" src="kroki-generated-70c8d62d-e267-3221-a30d-b27cc21dea78.svg" /></p>
+<p><img alt="NetApp Operations — Health Checks diagram: Run the daily check on each cluster, All good?, Write it down. Done, Look at the detail page" src="kroki-generated-a1dc5579-f422-327a-8eec-868d85288afa.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's guides, but <strong>weren't run on a real cluster</strong></li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Active IQ alerts</strong> — log in to NetApp Active IQ → check open risk items by severity</li>
-<li><strong>Cluster count and version</strong> — run <code>cluster show</code> across all managed clusters</li>
-<li><strong>Support case status</strong> — NetApp Support → My Cases — review all open P1/P2 cases</li>
-<li><strong>Capacity at risk</strong> — Active IQ → Capacity → flag any clusters above 80% used</li>
-<li><strong>Software version compliance</strong> — verify no cluster is running an End-of-Support software version</li>
-<li><strong>License compliance</strong> — run <code>license show</code> on each cluster — verify all required licences are active</li>
-</ol>
-<h2 id="daily-health-check-workflow">Daily Health Check Workflow<a class="headerlink" href="#daily-health-check-workflow" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Overall cluster health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>show
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. HA pair status</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Disk health</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 4. Aggregate health</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$2 &gt; 80'</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 5. Volume health</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$2 &gt; 85'</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 6. Interface health</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 7. EMS critical events (last 24 hours)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># 8. SnapMirror health</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
+<p>These commands only show information. Run them on <strong>every</strong> cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;80<span class="w"> </span>-fields<span class="w"> </span>percent-used,availsize
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;85<span class="w"> </span>-fields<span class="w"> </span>percent-used,available
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span><span class="w"> </span>-fields<span class="w"> </span>state,lag-time,unhealthy-reason
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="p">|</span>ALERT<span class="p">|</span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1d
 </code></pre></div>
-<h2 id="autosupport-validation">AutoSupport Validation<a class="headerlink" href="#autosupport-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,last-successful-destination
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/index.html
 </code></pre></div>
-<p>Confirm last successful delivery is recent (within 24 hours for daily AutoSupport).</p>
-<h2 id="pre-change-checklist">Pre-Change Checklist<a class="headerlink" href="#pre-change-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster health: <code>system health status show</code> → ok</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA connected: <code>storage failover show</code> → Connected</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No broken disks: <code>storage disk show -broken</code> → no output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All aggregates online: <code>storage aggregate show -state !online</code> → no output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All volumes online: <code>volume show -state !online</code> → no output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No down LIFs: <code>network interface show -status-oper down</code> → no output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No critical EMS events in 24h</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror relationships healthy</li>
-</ul>
-<h2 id="health-summary-table">Health Summary Table<a class="headerlink" href="#health-summary-table" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
 <th>Command</th>
-<th>Expected</th>
+<th>Good result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster nodes</td>
 <td><code>cluster show</code></td>
-<td>health: true</td>
+<td>Every node is <code>true</code> and <code>true</code></td>
 </tr>
 <tr>
-<td>HA pair</td>
+<td><code>system health status show</code></td>
+<td><code>ok</code>. The value <code>ok-with-suppressed</code> means that someone hid an alert. Find out why</td>
+</tr>
+<tr>
 <td><code>storage failover show</code></td>
-<td>Connected</td>
+<td>Takeover is possible, and the state is <code>Connected to</code> the partner</td>
 </tr>
 <tr>
-<td>Disks</td>
 <td><code>storage disk show -broken</code></td>
-<td>No output</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td>Aggregates</td>
-<td><code>storage aggregate show -state !online</code></td>
-<td>No output</td>
+<td>The two <code>!online</code> commands</td>
+<td>Nothing, or only volumes that you know are offline</td>
 </tr>
 <tr>
-<td>Capacity</td>
-<td><code>storage aggregate show</code></td>
-<td>&lt; 80%</td>
+<td>The two <code>-percent-used</code> commands</td>
+<td>Nothing. <strong>80 and 85% are a start.</strong> Choose your own, from how fast you grow</td>
 </tr>
 <tr>
-<td>Volumes</td>
-<td><code>volume show -state !online</code></td>
-<td>No output</td>
+<td>The two <code>network</code> commands</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td>LIFs</td>
-<td><code>network interface show -status-oper down</code></td>
-<td>No output</td>
-</tr>
-<tr>
-<td>EMS</td>
-<td><code>event log show -severity EMERGENCY</code>, then the same with <code>ALERT</code> and <code>ERROR</code></td>
-<td>No events listed. A command error isn't a pass</td>
-</tr>
-<tr>
-<td>SnapMirror</td>
 <td><code>snapmirror show -healthy false</code></td>
-<td>No relationships listed. Also check the full list and lag with the <a href="../../snapmirror/operations/health-checks/">SnapMirror health checks</a></td>
+<td>Nothing. Run it on the <strong>destination</strong> cluster</td>
+</tr>
+<tr>
+<td><code>event log show</code></td>
+<td>Nothing new</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<ul>
+<li><strong>"There are no entries" is good. A command error isn't.</strong> Read the message</li>
+<li>Healthy SnapMirror can still be <strong>too late</strong>. Check the lag with <a href="../../snapmirror/operations/health-checks/">SnapMirror — Health Checks</a></li>
+<li>For more detail, use <a href="../../ontap/operations/health-checks/">ONTAP — Health Checks</a></li>
+</ul>
+<h2 id="every-week">Every week<a class="headerlink" href="#every-week" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <a href="https://docs.netapp.com/us-en/active-iq/">Digital Advisor</a>. Look at the new risks and at systems that are nearly full</li>
+<li>Check that AutoSupport works: <code>system node autosupport history show</code></li>
+<li>Look at your open cases on the <a href="https://mysupport.netapp.com/">NetApp Support Site</a></li>
+<li>Check spare disks: <code>storage aggregate show-spare-disks</code></li>
+<li>Compare the space with last week. When will it be full?</li>
+</ol>
+<h2 id="every-month">Every month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Restore something.</strong> A backup that nobody has tested isn't safe</li>
+<li>Check the <a href="../../ontap/release-notes/">ONTAP release notes</a> and <a href="https://security.netapp.com/advisory/">NetApp security advisories</a></li>
+<li>Check when licenses and certificates end. <strong>Don't let the cluster's web certificate run out:</strong></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>system<span class="w"> </span>license<span class="w"> </span>show
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>expiration
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/security-certificate-show.html
+</code></pre></div>
+<h2 id="before-a-change">Before a change<a class="headerlink" href="#before-a-change" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The daily check is clean on this cluster <strong>and</strong> its SnapMirror partner</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Takeover is possible</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No disk rebuild or volume move is running</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You have a recent backup outside this cluster</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You told NetApp about the <a href="../alerts/#autosupport">planned work</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know how to undo the change, and when to stop</li>
+</ul>
+<p>Run the daily check <strong>again after the change</strong>, and compare.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>You checked every cluster, not only the main one</li>
+<li>Each fault has an owner and a date</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../alerts/">NetApp — Alerts</a></li>
 <li><a href="../support-cases/">NetApp — Support Cases</a></li>
-<li><a href="../../">NetApp — Overview</a></li>
+<li><a href="../../ontap/operations/morning-health-check/">ONTAP — Morning Health Check</a></li>
 </ul>
 
 
@@ -8089,7 +8073,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

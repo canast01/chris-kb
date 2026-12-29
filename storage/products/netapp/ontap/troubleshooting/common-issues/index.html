@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag /...">
+        <meta name="description" content="Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag /...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag /..." />
+<meta property="og:description" content="Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag /..." />
+<meta property="twitter:description" content="Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/troubleshooting/common-issues.png" />
 </head>
   
@@ -2445,17 +2445,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2467,10 +2456,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#incident-triage-decision-tree" class="md-nav__link">
+  <a href="#first-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Incident Triage Decision Tree
+        First checks
       
     </span>
   </a>
@@ -2478,10 +2467,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-reference" class="md-nav__link">
+  <a href="#a-volume-is-full" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick Reference
+        A volume is full
       
     </span>
   </a>
@@ -2489,421 +2478,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#volume-full-write-errors" class="md-nav__link">
+  <a href="#a-local-tier-aggregate-is-full" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Volume Full / Write Errors
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Volume Full / Write Errors">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#prevention" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prevention
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#aggregate-capacity-critical" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Aggregate Capacity Critical
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Aggregate Capacity Critical">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapmirror-lag-unhealthy-relationship" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapMirror Lag / Unhealthy Relationship
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SnapMirror Lag / Unhealthy Relationship">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nfs-mount-hangs-stale-lock-after-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NFS Mount Hangs / Stale Lock After Failover
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NFS Mount Hangs / Stale Lock After Failover">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#iscsi-session-dropped-host-cannot-access-lun" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        iSCSI Session Dropped / Host Cannot Access LUN
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="iSCSI Session Dropped / Host Cannot Access LUN">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-failover-ha-not-triggering" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Failover (HA) Not Triggering
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Storage Failover (HA) Not Triggering">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#smbcifs-share-inaccessible" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SMB/CIFS Share Inaccessible
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SMB/CIFS Share Inaccessible">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#disk-failure-raid-degraded" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disk Failure / RAID Degraded
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Disk Failure / RAID Degraded">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#before-calling-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Before Calling Support
+        A local tier (aggregate) is full
       
     </span>
   </a>
@@ -2911,10 +2489,109 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
+  <a href="#nfs-doesnt-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify resolution
+        NFS doesn't work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smb-windows-shares-doesnt-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SMB (Windows shares) doesn't work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-server-lost-its-iscsi-or-fc-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A server lost its iSCSI or FC disk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-is-slow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage is slow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-disk-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A disk failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-address-is-down-or-in-the-wrong-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An address is down or in the wrong place
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-node-was-taken-over" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A node was taken over
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snapmirror-is-late-or-broken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SnapMirror is late or broken
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#autosupport-doesnt-arrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AutoSupport doesn't arrive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -3011,7 +2688,7 @@
   <span class="md-ellipsis">
     
   
-    NetApp ONTAP — Known Issues and Error Codes
+    NetApp ONTAP — Known Issues
   
 
     
@@ -8803,462 +8480,304 @@
 
 <h1 id="ontap-common-issues">ONTAP — Common Issues<a class="headerlink" href="#ontap-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag / Unhealthy Relationship and 6 more sections.</p>
+<p>Common ONTAP problems, what to check first, and how to fix them without losing data.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<p><img alt="ONTAP — Common Issues" src="../../../../../../assets/storage-netapp-ontap-troubleshooting-common-issues.svg" /></p>
-<p><img alt="ONTAP — Common Issues diagram: Diagnostic Flow, Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical" src="kroki-generated-f0c17d15-9f71-37a6-8a20-c8f4e2bebed5.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
+<p><img alt="ONTAP — Common Issues diagram: What&#x27;s wrong?, Run the first checks, Out of space, Can&#x27;t connect, Slow, Disk or node fault" src="kroki-generated-49cb0f34-4742-3795-9225-26b0be582e4f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's guides, but <strong>weren't run on a real cluster</strong></li>
 </ul>
-<hr />
-<h2 id="incident-triage-decision-tree">Incident Triage Decision Tree<a class="headerlink" href="#incident-triage-decision-tree" title="Permanent link">&para;</a></h2>
-<p><img alt="Incident Triage Decision Tree diagram: Incident Reported, cluster show All nodes healthy?, storage failover show HA takeover active?" src="kroki-generated-a72d9b0b-56c3-38df-942a-55cb29f6aded.svg" /></p>
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Two rules for a bad day</p>
+<ul>
+<li><strong>Don't delete snapshots just to free space.</strong> One may be the only good copy, or SnapMirror or a backup may need it</li>
+<li><strong>Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code> or <code>release</code> on SnapMirror to clear an error.</strong> Some of them replace or remove data</li>
+</ul>
+<p>Old versions of this page had a flowchart and blocks of commands that did several fixes at once. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="first-checks">First checks<a class="headerlink" href="#first-checks" title="Permanent link">&para;</a></h2>
+<p>These only show information:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,raidstatus,percent-used
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1d
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
+</code></pre></div>
+<p>Ask what changed today. Then use the section below that fits.</p>
+<h2 id="a-volume-is-full">A volume is full<a class="headerlink" href="#a-volume-is-full" title="Permanent link">&para;</a></h2>
+<p><strong>What you see:</strong> writes fail with "no space left", or the event <code>monitor.volume.nearlyFull</code> (95%) or <code>monitor.volume.full</code> (98%).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;90<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used,autosize-mode,max-autosize
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-fields<span class="w"> </span>files,files-used,snapshot-space-used
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>Cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Volume full / write errors to hosts</td>
-<td>Volume space exhausted; autogrow not configured or hit max</td>
-<td><code>volume show -fields used-percent,autosize-mode</code>; increase max-autosize or delete old snapshots with <code>volume snapshot delete</code></td>
+<td>Real growth</td>
+<td>Make the volume bigger, <strong>if the local tier has room</strong></td>
 </tr>
 <tr>
-<td>Aggregate nearly full (&gt;90%)</td>
-<td>Thin-provisioned volumes grew beyond aggregate free space</td>
-<td><code>storage aggregate show</code>; move volumes with <code>volume move start</code> or reduce snapshot reserves</td>
+<td>Automatic growth stopped at its limit (<code>wafl.vol.autoSize.fail</code>)</td>
+<td>Raise the limit, if the local tier has room</td>
 </tr>
 <tr>
-<td>SnapMirror lag exceeding RPO</td>
-<td>Network bandwidth contention, dedupe/SnapMirror scheduling conflict, or throttle active</td>
-<td><code>snapmirror show -fields lag-time,total-transfer-bytes</code>; adjust schedule; check <code>snapmirror show -fields current-throttle</code></td>
+<td>Snapshots use too much</td>
+<td>Find out why: a change in data, a policy, or an old SnapMirror snapshot. Change the policy with the data owner</td>
 </tr>
 <tr>
-<td>NFS mount hangs after SP takeover</td>
-<td>Stale NFS lock; automount not recovering after LIF migration</td>
-<td>Verify LIF on correct port: <code>network interface show</code>; unmount and remount on client; check NFS grace period</td>
-</tr>
-<tr>
-<td>iSCSI session dropped</td>
-<td>LIF failover changed IP; host iSCSI initiator did not reconnect</td>
-<td><code>vserver iscsi session show</code>; confirm LIF IP stability; rescan iSCSI on host; verify multipath (<code>multipath -ll</code> on Linux)</td>
-</tr>
-<tr>
-<td>Node takeover not auto-triggering</td>
-<td>Storage failover disabled or partner unreachable</td>
-<td><code>storage failover show</code>; check cluster interconnect with <code>cluster ping-cluster -node &lt;node&gt;</code>; verify <code>options cf.mode</code></td>
-</tr>
-<tr>
-<td>SMB/CIFS shares inaccessible</td>
-<td>CIFS server stopped or Kerberos ticket issue with Active Directory</td>
-<td><code>vserver cifs show</code>; <code>vserver cifs domain discovered-servers show -vserver &lt;svm&gt;</code>; verify AD connectivity and DNS resolution</td>
-</tr>
-<tr>
-<td>Slow NFS performance</td>
-<td>Jumbo frames not configured end-to-end, or QoS ceiling throttling workload</td>
-<td>Check MTU on ONTAP ports (<code>network port show -fields mtu</code>) and switches; review QoS stats: <code>qos statistics performance show</code></td>
-</tr>
-<tr>
-<td>Volume move failing mid-way</td>
-<td>Destination aggregate too full, or a cutover window was missed</td>
-<td><code>volume move show</code>; check destination aggregate space; re-run <code>volume move start</code> with <code>-cutover-window</code> extended</td>
-</tr>
-<tr>
-<td>EMS callhome alerts firing</td>
-<td>Disk failure, RAID degraded, or hardware fault</td>
-<td><code>storage disk show -broken</code>; <code>storage aggregate show -state degraded</code>; check <code>system health alert show</code></td>
+<td>No free files (<code>wafl.vol.outOfInodes</code>)</td>
+<td>There can be free space and still no room for new files. See NetApp's <a href="https://docs.netapp.com/us-en/ontap/volumes/display-file-inode-usage-task.html">file limit guide</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="volume-full-write-errors">Volume Full / Write Errors<a class="headerlink" href="#volume-full-write-errors" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h3>
+<p>To make a volume 100 GB bigger:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-new-size<span class="w"> </span>+100GB
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-size.html
+</code></pre></div>
+<h2 id="a-local-tier-aggregate-is-full">A local tier (aggregate) is full<a class="headerlink" href="#a-local-tier-aggregate-is-full" title="Permanent link">&para;</a></h2>
+<p><strong>This is more serious.</strong> Every volume in it can stop writing, and the tier can go offline.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,usedsize,availsize,percent-used
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-space
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-fields<span class="w"> </span>size,used,space-guarantee
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html
+</code></pre></div>
+<p>Choose <strong>one</strong> action with the storage team:</p>
 <ul>
-<li>Hosts receive write errors or I/O timeouts</li>
-<li>Applications report filesystem full errors</li>
-<li>NFS clients return <code>No space left on device</code></li>
-<li>iSCSI/FC hosts receive SCSI reservation conflicts or status check conditions</li>
+<li><strong>Move a volume</strong> to another tier. Users can keep working, but it adds load</li>
+<li><strong>Add disks.</strong> Look first with <code>-simulate true</code>. <strong>You can't take them out again</strong></li>
+<li><strong>Delete data that nobody needs,</strong> with the owner's approval</li>
 </ul>
-<h3 id="diagnosis">Diagnosis<a class="headerlink" href="#diagnosis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Identify volumes at or near capacity</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>volume,vserver,used-percent,size,available,autosize-mode
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check if autogrow is configured and its limits</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>autosize-mode,max-autosize,grow-threshold-percent
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check snapshot reserve consumption — snapshots can fill volume space</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot-percent,snapshot-count
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List snapshots by size (largest first)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>size,create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-rn
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check aggregate available space — thin volumes must have aggregate backing</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>aggr-name,available,percent-used
+<p>Above 95%, get help straight away. NetApp <a href="https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html">explains the risk at each level</a>.</p>
+<h2 id="nfs-doesnt-work">NFS doesn't work<a class="headerlink" href="#nfs-doesnt-work" title="Permanent link">&para;</a></h2>
+<p>Ask ONTAP what the server is allowed to do:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>access,v3,v4.0,v4.1
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>junction-path,junction-active,policy
 </code></pre></div>
-<h3 id="resolution">Resolution<a class="headerlink" href="#resolution" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Don't use the old block: it ran five different fixes at once</p>
-<p>One of them deleted a snapshot. Find out what's using the space first. <strong>Don't delete snapshots just to free space.</strong> One might be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Check free space in the aggregate, then agree on <strong>one</strong> change with the storage team and data owner. If the volume is almost full, get help straight away. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>These commands only show what's using space:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system.
-</code></pre></div>
-<h3 id="prevention">Prevention<a class="headerlink" href="#prevention" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Enable autogrow with an explicit maximum on all production volumes</li>
-<li>Set volume snapshot reserve to 10–15% for active volumes; reduce to 5% on volumes with SnapMirror (destination retains snaps separately)</li>
-<li>Monitor volume capacity daily and alert at 80%</li>
-<li>Configure EMS email alerts for <code>wafl.vol.full</code> and <code>wafl.vol.autoSize.fail</code></li>
-</ul>
-<hr />
-<h2 id="aggregate-capacity-critical">Aggregate Capacity Critical<a class="headerlink" href="#aggregate-capacity-critical" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_1">Symptoms<a class="headerlink" href="#symptoms_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>storage aggregate show</code> shows aggregate above 90% used</li>
-<li>Volume autogrow fails because aggregate is full</li>
-<li>New volume creation fails with "No space available in aggregate"</li>
-<li>ONTAP issues EMS events: <code>aggr.nearly.full</code>, <code>aggr.full</code></li>
-</ul>
-<h3 id="diagnosis_1">Diagnosis<a class="headerlink" href="#diagnosis_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Show all aggregates with usage</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>aggr-name,node,available,size,percent-used,state
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Show per-aggregate space breakdown including snapshot reserve</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-space<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Identify which volumes are consuming space</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>volume,vserver,size,used,percent-used
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Check for volumes with large snapshot reserves</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>volume,snapshot-percent,percent-used
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Identify volumes with large unused space (candidate for move)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>volume,size,used,available<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4
-</code></pre></div>
-<h3 id="resolution_1">Resolution<a class="headerlink" href="#resolution_1" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Don't use the old block: it ran four different fixes at once</p>
-<p>Adding disks to an aggregate may be hard or impossible to undo, so don't do it without NetApp's guide and approval. Moving a volume or running storage efficiency adds load, and a smaller snapshot reserve can affect recovery copies. Find out what's using the space, then agree on <strong>one</strong> change with the storage team. If the aggregate is almost full, contact the storage team and NetApp support straight away. <strong>Don't delete data or snapshots just to free space.</strong> This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>These commands only show information:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,usedsize,availsize
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>unassigned
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system.
-</code></pre></div>
-<hr />
-<h2 id="snapmirror-lag-unhealthy-relationship">SnapMirror Lag / Unhealthy Relationship<a class="headerlink" href="#snapmirror-lag-unhealthy-relationship" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_2">Symptoms<a class="headerlink" href="#symptoms_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>snapmirror show</code> reports <code>healthy: false</code></li>
-<li>Lag time exceeds RPO threshold</li>
-<li>Transfer state stuck in <code>transferring</code> or <code>idle</code> unexpectedly</li>
-<li>EMS events: <code>snapmirror.dest.lag.warn</code>, <code>snapmirror.src.unreachable</code></li>
-</ul>
-<h3 id="diagnosis_2">Diagnosis<a class="headerlink" href="#diagnosis_2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show all relationships with health and lag</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy,state,last-transfer-size
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Show only unhealthy relationships</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Check transfer history for failures</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>snapmirror<span class="w"> </span>show-history<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:&lt;dest_vol&gt;
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Check for throttle limiting transfer speed</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>current-throttle
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Check intercluster LIF connectivity between clusters</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Verify intercluster LIF reachability</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;ic_lif&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster_admin_svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;remote_ic_lif_ip&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html">snapmirror-show-history</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">snapmirror-show</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What you see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command failed: Intercluster LIF is not configured</code></td>
-<td>Create an intercluster LIF on both clusters using <code>network interface create -vserver &lt;admin_svm&gt; -lif &lt;lif_name&gt; -service-policy default-intercluster -home-node &lt;node&gt; -home-port &lt;port&gt; -address &lt;ip&gt; -netmask &lt;mask&gt;</code>.</td>
+<td><code>denied</code> on <code>/</code></td>
+<td>The SVM's <strong>root volume</strong> has no rule for this server. It needs read access there too</td>
+</tr>
+<tr>
+<td><code>denied</code> on the volume</td>
+<td>Its rule doesn't include this address</td>
+</tr>
+<tr>
+<td>Allowed, but <code>Permission denied</code></td>
+<td>The file permissions, or <code>root</code> isn't allowed (<code>-superuser none</code>)</td>
+</tr>
+<tr>
+<td>The mount hangs</td>
+<td>The address, the route or a firewall. See <a href="../../architecture/ports/">Ports</a></td>
+</tr>
+<tr>
+<td>Hangs after a takeover</td>
+<td>Wait a few minutes. NFSv4 has to get its locks back. Check that the address is <code>up</code></td>
+</tr>
+<tr>
+<td><code>Stale file handle</code></td>
+<td>The volume was moved in the folder tree, restored or replaced. Mount it again</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="resolution_2">Resolution<a class="headerlink" href="#resolution_2" title="Permanent link">&para;</a></h3>
+<p><strong>Don't use <code>umount -f -l</code> on a busy server</strong> without its owner. Programs can lose data that they haven't written yet.</p>
+<h2 id="smb-windows-shares-doesnt-work">SMB (Windows shares) doesn't work<a class="headerlink" href="#smb-windows-shares-doesnt-work" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>cluster<span class="w"> </span>date<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html
+</code></pre></div>
+<ul>
+<li><strong>DNS and time cause most sign-in problems.</strong> The clock must be close to the domain's clock (normally within 5 minutes)</li>
+<li>Check the share's permissions <strong>and</strong> the file permissions</li>
+<li>If the computer account in Active Directory is broken, work with that team. <code>vserver cifs domain password reset</code> can repair it, and it needs a domain account</li>
+</ul>
 <div class="admonition danger">
-<p class="admonition-title">Don't use the old commands: pasting them together could replace the DR copy</p>
-<p>Find the cause first. Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code>, <code>release</code> or <code>abort</code> just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at <strong>both</strong> sites. Work out which copy is correct, then contact the storage team and NetApp support. Use <a href="../../../snapmirror/operations/procedures/#resync-procedure">the SnapMirror steps</a> for your exact situation. This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Don't delete and create the CIFS server again</p>
+<p>If it can't join the domain again, everyone stays locked out. If an SVM is stopped, find out why before you start it: it may be a <strong>disaster recovery copy that must stay off</strong>.</p>
 </div>
-<hr />
-<h2 id="nfs-mount-hangs-stale-lock-after-failover">NFS Mount Hangs / Stale Lock After Failover<a class="headerlink" href="#nfs-mount-hangs-stale-lock-after-failover" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_3">Symptoms<a class="headerlink" href="#symptoms_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li>NFS clients hang indefinitely after a node failover (HA takeover or SP switchover)</li>
-<li><code>df</code> or any file access on the mount hangs</li>
-<li>Linux clients show processes in <code>D</code> state (uninterruptible wait)</li>
-<li>Automount does not recover after LIF migration</li>
-</ul>
-<h3 id="diagnosis_3">Diagnosis<a class="headerlink" href="#diagnosis_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Verify the LIF is online and on the correct port</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>lif,address,curr-node,curr-port,status-oper
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check if the LIF is on its home port (takeover may have migrated it)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>lif,home-node,home-port,curr-node,curr-port
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check NFS grace period state (clients waiting for lock reclaim)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># (NFSv4 grace period setting, in seconds)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>v4-grace-seconds
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Check for connected NFS clients</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Check export policy — did it change during failover?</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<h2 id="a-server-lost-its-iscsi-or-fc-disk">A server lost its iSCSI or FC disk<a class="headerlink" href="#a-server-lost-its-iscsi-or-fc-disk" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>state,mapped,size
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>status-oper,curr-node,curr-port
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-show.html">vserver-nfs-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html">vserver-nfs-connected-clients-show</a>.</p>
-<h3 id="resolution_3">Resolution<a class="headerlink" href="#resolution_3" title="Permanent link">&para;</a></h3>
-<p>On the storage side:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Revert LIF to home port if it migrated during failover</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify LIF is accessible from the client IP</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;client_ip&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/lun-show.html
 </code></pre></div>
-<p>On the NFS client side:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Force unmount a hung NFS mount (lazy unmount)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>umount<span class="w"> </span>-f<span class="w"> </span>-l<span class="w"> </span>/mnt/data
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Remount after confirming LIF is accessible</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;lif_ip&gt;:/vol/data<span class="w"> </span>/mnt/data
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># For automount, bounce the autofs service</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>autofs
-</code></pre></div></p>
-<p>If NFSv4 state is stale, the NFS server grace period (default 45 seconds) must expire before new locks are granted. Do not reboot NFS clients during the grace period — this resets their lock reclaim timer.</p>
-<hr />
-<h2 id="iscsi-session-dropped-host-cannot-access-lun">iSCSI Session Dropped / Host Cannot Access LUN<a class="headerlink" href="#iscsi-session-dropped-host-cannot-access-lun" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_4">Symptoms<a class="headerlink" href="#symptoms_4" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Host multipath shows one or more paths failed</li>
-<li><code>iscsiadm -m session</code> shows disconnected sessions</li>
-<li>Block I/O errors in Linux dmesg: <code>device-mapper: multipath: Failing path</code></li>
-<li>Windows Disk Management shows disk offline</li>
-</ul>
-<h3 id="diagnosis_4">Diagnosis<a class="headerlink" href="#diagnosis_4" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check iSCSI sessions from ONTAP side</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>initiator-name,tpgroup
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Check iSCSI LIFs are operational</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-data-protocol<span class="w"> </span>iscsi
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Verify LUN is online and mapped</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>path,state,mapped
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Check igroup has the correct initiator IQN</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What you see</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: "No iSCSI sessions found for Vserver &lt;svm&gt;"</code></td>
-<td>Verify the initiator is connected and the target portal group is reachable using <code>vserver iscsi connection show</code>.</td>
+<td>LUN is <code>offline</code></td>
+<td><strong>Find out why first.</strong> A full volume can cause it. Fix the space, then bring the LUN online</td>
+</tr>
+<tr>
+<td>Not mapped, or a wrong IQN or WWPN</td>
+<td>Correct the igroup. Check that no other server uses this LUN</td>
+</tr>
+<tr>
+<td>Some paths are missing</td>
+<td>Check each port, cable, switch and zone. On FAS and AFF, iSCSI addresses normally <strong>don't move</strong> to another node, so missing paths during a takeover are normal</td>
+</tr>
+<tr>
+<td>No paths</td>
+<td>Check that iSCSI or FC runs on the SVM, then the network</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="resolution_4">Resolution<a class="headerlink" href="#resolution_4" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Bring a LUN back online if it went offline</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>lun<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>/vol/&lt;vol&gt;/&lt;lun_name&gt;<span class="w"> </span>-state<span class="w"> </span>online
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Verify iSCSI service is running on the SVM</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-status-admin<span class="w"> </span>up
+<h2 id="storage-is-slow">Storage is slow<a class="headerlink" href="#storage-is-slow" title="Permanent link">&para;</a></h2>
+<p>Compare with a normal day. ONTAP shows <strong>where</strong> the time goes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>latency<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>performance<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>volume<span class="w"> </span>move<span class="w"> </span>show
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/lun-modify.html">lun-modify</a>.</p>
-<p>On the Linux host:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Rescan iSCSI targets</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>--rescan
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Log back into a target after network recovery</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;iqn.target&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;lif_ip&gt;:3260<span class="w"> </span>--login
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Rescan SCSI bus to pick up re-connected LUN</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>rescan-scsi-bus.sh
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>multipath<span class="w"> </span>-r<span class="w">     </span><span class="c1"># reload multipath maps</span>
-</code></pre></div></p>
-<hr />
-<h2 id="storage-failover-ha-not-triggering">Storage Failover (HA) Not Triggering<a class="headerlink" href="#storage-failover-ha-not-triggering" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_5">Symptoms<a class="headerlink" href="#symptoms_5" title="Permanent link">&para;</a></h3>
-<ul>
-<li>A node fails but the partner does not automatically take over</li>
-<li><code>storage failover show</code> shows <code>Disabled</code> or <code>Disconnected</code></li>
-<li>Cluster shows one node unreachable but storage is not serving from the surviving node</li>
-</ul>
-<h3 id="diagnosis_5">Diagnosis<a class="headerlink" href="#diagnosis_5" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check HA failover state on all nodes</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Expected output: Enabled = true, State = Connected</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Check cluster interconnect (heartbeat link)</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>cluster<span class="w"> </span>ping-cluster<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Check HA interconnect port state</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-fields<span class="w"> </span>port,health-status,link-status
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># Check if failover is manually disabled</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>storage<span class="w"> </span>failover<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,enabled,mode
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
 </code></pre></div>
-<h3 id="resolution_5">Resolution<a class="headerlink" href="#resolution_5" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Re-enable storage failover if it was disabled</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Trigger a manual takeover (planned maintenance)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>storage<span class="w"> </span>failover<span class="w"> </span>takeover<span class="w"> </span>-ofnode<span class="w"> </span>&lt;node_to_take_over&gt;
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># After node recovery, return ownership</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>storage<span class="w"> </span>failover<span class="w"> </span>giveback<span class="w"> </span>-ofnode<span class="w"> </span>&lt;node_name&gt;
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Force giveback if stuck in partial state</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>storage<span class="w"> </span>failover<span class="w"> </span>giveback<span class="w"> </span>-ofnode<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-require-partner-waiting<span class="w"> </span><span class="nb">false</span>
+<table>
+<thead>
+<tr>
+<th>High column</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Network</code></td>
+<td>Waiting for the server or the network</td>
+</tr>
+<tr>
+<td><code>Cluster</code></td>
+<td>Data travels between nodes. The address and the volume are on different nodes</td>
+</tr>
+<tr>
+<td><code>N-Blade</code></td>
+<td>The node is busy with network and file requests</td>
+</tr>
+<tr>
+<td><code>D-Blade</code></td>
+<td>The node is busy with storage work</td>
+</tr>
+<tr>
+<td><code>Disk</code></td>
+<td>The disks are busy, or a disk is being rebuilt</td>
+</tr>
+<tr>
+<td><code>QoS Max</code></td>
+<td><strong>A limit that someone set.</strong> Check the QoS policy</td>
+</tr>
+<tr>
+<td><code>QoS Min</code></td>
+<td>Other work has guaranteed speed. After an upgrade from before 9.14.1, see <a href="../known-issues/">known issues</a></td>
+</tr>
+</tbody>
+</table>
+<p>Look at one volume, one server and one time. Don't change several settings at once.</p>
+<h2 id="a-disk-failed">A disk failed<a class="headerlink" href="#a-disk-failed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
 </code></pre></div>
-<hr />
-<h2 id="smbcifs-share-inaccessible">SMB/CIFS Share Inaccessible<a class="headerlink" href="#smbcifs-share-inaccessible" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_6">Symptoms<a class="headerlink" href="#symptoms_6" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Windows clients receive "Network path not found" or "Access denied"</li>
-<li>CIFS shares disappear from browsing</li>
-<li>Kerberos errors in Windows event log</li>
-</ul>
-<h3 id="diagnosis_6">Diagnosis<a class="headerlink" href="#diagnosis_6" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Check CIFS server status and domain join health</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Check for Active Directory connectivity issues</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># Check CIFS sessions — are any clients connected?</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="c1"># Verify the CIFS LIF is operational</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-data-protocol<span class="w"> </span>cifs
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="c1"># Check if the SVM is running</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>vserver<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>state
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html
 </code></pre></div>
-<h3 id="resolution_6">Resolution<a class="headerlink" href="#resolution_6" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">CIFS repair commands removed: they could lock out Windows users</p>
-<p>One block deleted and recreated the CIFS server, reset its password and turned off SMB1. If it couldn't rejoin the domain, users could stay locked out. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. Record the current settings, then check DNS, time and the domain account with the Active Directory team. Make <strong>one</strong> approved change at a time, with a way to undo it, or contact NetApp support. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>This command only checks DNS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by system.
-</code></pre></div>
-<hr />
-<h2 id="disk-failure-raid-degraded">Disk Failure / RAID Degraded<a class="headerlink" href="#disk-failure-raid-degraded" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_7">Symptoms<a class="headerlink" href="#symptoms_7" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>storage disk show -broken</code> lists one or more disks</li>
-<li>EMS event: <code>raid.config.phy.degraded</code>, <code>diskown.diskNotFound</code></li>
-<li><code>storage aggregate show-status</code> shows RAID group in <code>degraded</code> state</li>
-</ul>
-<h3 id="diagnosis_7">Diagnosis<a class="headerlink" href="#diagnosis_7" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># List all broken disks</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken<span class="w"> </span>-fields<span class="w"> </span>disk,container-type,bay,shelf,node
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Check RAID status per aggregate</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Identify available spare disks for automatic RAID rebuild</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>spare
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Check if reconstruction is already in progress</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>aggr-name,state,raid-status
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Get full disk details including location</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>disk,serial-number,bay,shelf,node,rpm,size
-</code></pre></div>
-<h3 id="resolution_7">Resolution<a class="headerlink" href="#resolution_7" title="Permanent link">&para;</a></h3>
-<p>ONTAP will automatically initiate RAID reconstruction when a spare disk is available. No manual intervention is needed for reconstruction to start.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Show RAID layout and disk status for the aggregate</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Mark a disk as failed if ONTAP has not done so automatically</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>storage<span class="w"> </span>disk<span class="w"> </span>fail<span class="w"> </span>-disk<span class="w"> </span>&lt;disk_id&gt;
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Unfail a disk if it was transiently removed and re-seated successfully</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>storage<span class="w"> </span>disk<span class="w"> </span>unfail<span class="w"> </span>-disk<span class="w"> </span>&lt;disk_id&gt;
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># Assign an unassigned spare to replace a failed disk</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>storage<span class="w"> </span>disk<span class="w"> </span>assign<span class="w"> </span>-disk<span class="w"> </span>&lt;spare_disk_id&gt;<span class="w"> </span>-owner<span class="w"> </span>&lt;node_name&gt;
-</code></pre></div>
-<p>If no spare disks are available, RAID reconstruction cannot proceed. Escalate immediately — a second disk failure in the same RAID group will cause aggregate loss.</p>
-<hr />
-<h2 id="before-calling-support">Before Calling Support<a class="headerlink" href="#before-calling-support" title="Permanent link">&para;</a></h2>
+<p>ONTAP starts to rebuild onto a spare by itself.</p>
 <ol>
-<li>Capture current cluster state: <code>cluster show</code>, <code>storage failover show</code>, <code>system health alert show</code></li>
-<li>Collect EMS events for the relevant timeframe: <code>event log show -time "&lt;start&gt;".."&lt;end&gt;"</code> (MM/DD/YYYY HH:MM:SS)</li>
-<li>Generate an AutoSupport: <code>system node autosupport invoke -node * -type all -message "case &lt;number&gt;"</code></li>
-<li>Note the exact ONTAP version: <code>system node image show</code></li>
-<li>Record the hardware platform and serial numbers: <code>system node show -fields model,serialnumber</code></li>
-<li>Describe the timeline of the issue — when it started, what changed (upgrade, config change, load change)</li>
-<li>Have the NetApp support site login ready: <a href="https://mysupport.netapp.com">https://mysupport.netapp.com</a></li>
+<li>Check that a rebuild is running and that a spare is left</li>
+<li>If the disk isn't in the broken list yet, ONTAP may still be copying from it. <strong>Wait</strong></li>
+<li>Order the part from NetApp. Light its LED (<code>storage disk set-led</code>) and <strong>check the shelf and slot twice</strong> before you pull it</li>
 </ol>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p><strong>Don't use <code>storage disk unfail</code></strong> unless NetApp Support asks. If more than one disk failed in a group, <strong>stop and call NetApp Support now</strong>. Don't pull, move or assign disks.</p>
+<h2 id="an-address-is-down-or-in-the-wrong-place">An address is down or in the wrong place<a class="headerlink" href="#an-address-is-down-or-in-the-wrong-place" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>link,health-status,mtu
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>network<span class="w"> </span>interface<span class="w"> </span>failover-groups<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html
+</code></pre></div>
+<p>Repair the port, cable or switch first. Then send the address home:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html
+</code></pre></div>
+<p>Moving an address can break SMB sessions for a moment, so do it at a quiet time.</p>
+<h2 id="a-node-was-taken-over">A node was taken over<a class="headerlink" href="#a-node-was-taken-over" title="Permanent link">&para;</a></h2>
+<p>Its partner now does the work of both. Users keep working, but there's <strong>no second safety net</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>uptime,health
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html
+</code></pre></div>
+<p>Find out <strong>why</strong> first, and repair it. If the state says that the node is waiting for giveback:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>giveback<span class="w"> </span>-ofnode<span class="w"> </span>node2
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">If giveback refuses, don't force it</p>
+<p>ONTAP refuses for a reason. NetApp warns that <code>-override-vetoes true</code> can leave volumes <strong>offline</strong>, and users can lose data in open files. Telling ONTAP not to wait for the partner can cause a longer outage. Read the event log, fix the cause, or call Support.</p>
+</div>
+<h2 id="snapmirror-is-late-or-broken">SnapMirror is late or broken<a class="headerlink" href="#snapmirror-is-late-or-broken" title="Permanent link">&para;</a></h2>
+<p>Use <a href="../../../snapmirror/troubleshooting/common-issues/">SnapMirror — Common Issues</a>. Keep the data at <strong>both</strong> sites until you know which copy is right.</p>
+<h2 id="autosupport-doesnt-arrive">AutoSupport doesn't arrive<a class="headerlink" href="#autosupport-doesnt-arrive" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>node1
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show-details<span class="w"> </span>-node<span class="w"> </span>node1
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html
+</code></pre></div>
+<p>Check DNS, the proxy, and TCP 443 to the internet. Use HTTPS, not mail.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The user's own test works, not only your command</li>
+<li><code>system health alert show</code> is empty, and all addresses are home</li>
+<li>You wrote down the cause and the change</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Ontap — Diagnostics</a></li>
-<li><a href="../escalation/">Ontap — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Ontap — Health Checks</a></li>
+<li><a href="../diagnostics/">ONTAP — Diagnostics</a></li>
+<li><a href="../known-issues/">ONTAP — Known Issues</a></li>
+<li><a href="../escalation/">ONTAP — Escalation</a></li>
 </ul>
 
 
@@ -9282,7 +8801,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

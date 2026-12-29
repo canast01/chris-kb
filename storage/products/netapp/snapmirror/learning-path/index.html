@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn NetApp SnapMirror step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn NetApp SnapMirror step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp SnapMirror — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn NetApp SnapMirror step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp SnapMirror — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn NetApp SnapMirror step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/learning-path/index.png" />
 </head>
   
@@ -8151,63 +8151,46 @@
 
 <h1 id="netapp-snapmirror-learning-path">NetApp SnapMirror — Learning Path<a class="headerlink" href="#netapp-snapmirror-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn SnapMirror step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: SnapMirror</em></p>
 </div>
-<p><img alt="NetApp SnapMirror — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the SnapMirror relationship model, transfer mechanics, and how policies change what an XDP relationship does, before configuring any replication.</p>
-<p><strong>Read in this order</strong>:</p>
+<p>Learn this picture first:</p>
+<p><img alt="NetApp SnapMirror — Learning Path diagram: Source cluster, Volume: people work here, Destination cluster, Copy: read-only, 1. First copy: everything" src="kroki-generated-043ed05a-86cf-34ea-9b42-c4c95ba8881c.svg" /></p>
+<p>You run most commands on the <strong>destination</strong>. After a failover, the direction turns around. <strong>A resync in the wrong direction replaces the newest data</strong>, so always ask first: which copy is right?</p>
+<p>First learn the basics of <a href="../../ontap/learning-path/">ONTAP</a>. Use two test clusters.</p>
+<h2 id="step-1-how-it-works">Step 1: How it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong></p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — replication types, policies, schedules, common snapshots, first copies and updates</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — Peering prerequisites, intercluster LIF placement, RPO/RTO mapping to SnapMirror policies, fan-out and cascade topologies</li>
-<li><a href="../architecture/integrations/">Integrations</a> — SnapCenter, SVM recovery, active sync, cloud storage and the REST API</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — types, policies, schedules and common snapshots</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — how much data you may lose, and which setup fits</li>
+<li><a href="../architecture/integrations/">Integrations</a> — SnapCenter, active sync, cloud storage and the REST API</li>
 </ul>
-<p><strong>Why first</strong>: SnapMirror relationships depend on cluster-peer and SVM-peer trust established at design time; understanding these before deployment prevents common misconfiguration.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Initialize SnapMirror relationships correctly and validate baseline transfer completion.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You're ready when</strong> you can explain lag, and why both sides must keep a common snapshot.</p>
+<h2 id="step-2-set-it-up">Step 2: Set it up<a class="headerlink" href="#step-2-set-it-up" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> connect two test clusters and copy one small volume</p>
+<p><strong>You're ready when</strong> a <strong>scheduled</strong> update has worked, not only one that you started.</p>
+<h2 id="step-3-run-it-every-day">Step 3: Run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong></p>
 <ul>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — version, relationship type and active sync checks before an ONTAP upgrade</li>
-<li><a href="../deploy/">Deploy</a> — cluster and SVM peering, then creating, initializing and testing a relationship</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — state, errors and lag</li>
+<li><a href="../operations/procedures/">Procedures</a> — failover, going back, and a safe failover test</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — get one file or a full volume back</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — which cluster to use for each command</li>
+<li><a href="../operations/scripts/">Scripts</a> — find late and missing copies</li>
 </ul>
-<p><strong>Why second</strong>: Replication between clusters needs working peer connections and intercluster LIFs.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Manage the full SnapMirror relationship lifecycle — update, resync, break, reverse resync — and monitor replication lag.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>Try:</strong> test a failover with a clone. The real copy keeps running</p>
+<p><strong>You're ready when</strong> you can do the full test, there and back, on test volumes.</p>
+<h2 id="step-4-make-it-safe">Step 4: Make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>You're ready when</strong> you can show that the connection between the clusters is encrypted, and you know who may break a relationship.</p>
+<h2 id="step-5-fix-it">Step 5: Fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>You're ready when</strong> you know why "just resync it" is dangerous.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; check relationship state, last transfer time, lag duration, and transfer errors</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — common commands, which cluster to run them on, and their risks</li>
-<li><a href="../operations/procedures/">Procedures</a> — failover, failback, test failover and deletion steps</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — restore files with a clone, or a full volume with <code>snapmirror restore</code></li>
-<li><a href="../operations/scripts/">Scripts</a> — a read-only check for health, lag and missing relationships</li>
-</ul>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Secure replication traffic and enforce access controls on replication management.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — Restricting <code>snapmirror</code> command set to dedicated replication accounts; SVM-scoped vs cluster-level permissions</li>
-<li><a href="../security/authentication/">Authentication</a> — cluster peer passphrases, automation accounts and Mediator sign-in</li>
-<li><a href="../security/encryption/">Encryption</a> — encryption on cluster peer connections, and links for volume encryption</li>
-<li><a href="../security/hardening/">Hardening</a> — Restrict peering to known intercluster IPs, audit relationship changes, alert on unexpected break or resync</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose stalled transfers, broken relationships, and failed failover operations.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Transfer stuck in progress, relationship in broken-off state, lag exceeding RPO threshold, initialize failure on large volumes</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — read-only checks for relationships, peers, network, events and the Mediator</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — NetApp support case for persistent transfer errors, AutoSupport bundle from both source and destination cluster</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting SnapMirror failures requires knowing the expected relationship state and transfer sequence — both covered in earlier stages.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../deploy/">Snapmirror — Deploy</a></li>
+<li><a href="../../snapcenter/learning-path/">SnapCenter — Learning Path</a> — backups for databases</li>
+<li><a href="../deploy/">SnapMirror — Initial Configuration</a></li>
 </ul>
 
 
@@ -8231,7 +8214,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

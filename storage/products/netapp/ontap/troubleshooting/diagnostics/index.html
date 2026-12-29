@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage...">
+        <meta name="description" content="Read-only ONTAP commands to find the cause of a problem: cluster, disks, network, access, performance, events and AutoSupport.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only ONTAP commands to find the cause of a problem: cluster, disks, network, access, performance, events and AutoSupport.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Diagnostics - Chris KB" />
-<meta property="og:description" content="ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage..." />
+<meta property="og:description" content="Read-only ONTAP commands to find the cause of a problem: cluster, disks, network, access, performance, events and AutoSupport." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage..." />
+<meta property="twitter:description" content="Read-only ONTAP commands to find the cause of a problem: cluster, disks, network, access, performance, events and AutoSupport." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2484,10 +2484,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-first-response" class="md-nav__link">
+  <a href="#three-tips-for-the-ontap-command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — First response
+        Three tips for the ONTAP command line
       
     </span>
   </a>
@@ -2495,66 +2495,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-cluster-and-node-diagnostics" class="md-nav__link">
+  <a href="#the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Cluster and node diagnostics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 2 — Cluster and node diagnostics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#storage-failover-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage failover diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-3-storage-aggregate-and-disk-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 3 — Storage — aggregate and disk diagnostics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 3 — Storage — aggregate and disk diagnostics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#raid-reconstruction-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RAID reconstruction monitoring
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-4-volume-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 4 — Volume diagnostics
+        The cluster
       
     </span>
   </a>
@@ -2562,99 +2506,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-network-diagnostics" class="md-nav__link">
+  <a href="#disks-and-local-tiers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Network diagnostics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 5 — Network diagnostics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#mtu-jumbo-frame-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        MTU / Jumbo frame verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-protocol-specific-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Protocol-specific diagnostics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 6 — Protocol-specific diagnostics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#nfs-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NFS diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#cifssmb-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CIFS/SMB diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#iscsi-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        iSCSI diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fc-fcoe-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FC / FCoE diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-snapmirror-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — SnapMirror diagnostics
+        Disks and local tiers
       
     </span>
   </a>
@@ -2662,38 +2517,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-8-performance-diagnostics" class="md-nav__link">
+  <a href="#volumes-and-luns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 8 — Performance diagnostics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 8 — Performance diagnostics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#latency-interpretation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Latency interpretation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-9-ems-event-log-analysis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 9 — EMS event log analysis
+        Volumes and LUNs
       
     </span>
   </a>
@@ -2701,10 +2528,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-10-coredump-and-panic-analysis" class="md-nav__link">
+  <a href="#network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 10 — Coredump and panic analysis
+        Network
       
     </span>
   </a>
@@ -2712,10 +2539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-11-autosupport-bundle" class="md-nav__link">
+  <a href="#access-and-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 11 — AutoSupport bundle
+        Access and sign-in
       
     </span>
   </a>
@@ -2723,10 +2550,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
+  <a href="#performance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Log locations
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collect-data-for-netapp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect data for NetApp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2738,17 +2598,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -2806,7 +2655,7 @@
   <span class="md-ellipsis">
     
   
-    NetApp ONTAP — Known Issues and Error Codes
+    NetApp ONTAP — Known Issues
   
 
     
@@ -8598,715 +8447,220 @@
 
 <h1 id="ontap-diagnostics">ONTAP — Diagnostics<a class="headerlink" href="#ontap-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</code> and <code>storage failover show</code>, inspect aggregate and disk state with <code>storage aggregate show-status</code> and <code>storage disk show -broken</code>, check volume state and capacity with <code>volume show -state !online</code>, diagnose NFS/CIFS/iSCSI/FC protocols with per-protocol statistics, find unhealthy SnapMirror relationships with <code>snapmirror show -healthy false</code>, analyse EMS events with <code>event log show -severity ERROR</code>, and generate an AutoSupport bundle before calling NetApp support.</p>
+<p>Commands that find the cause of a problem. <strong>They only show information</strong>, except where the page says so.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<p><img alt="ONTAP — Diagnostics" src="../../../../../../assets/storage-netapp-ontap-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="ONTAP — Diagnostics diagram: Step 1 — First response, Step 2 — Cluster and node diagnostics, Step 3 — Storage — aggregate and disk diagnostics" src="kroki-generated-0e3f6a5e-8280-305e-b16a-9e7239dafab9.svg" /></p>
+<p><img alt="ONTAP — Diagnostics diagram: Server or program, Network: switch, port, address (LIF), SVM: NFS, SMB, iSCSI, FC and access rules, Volume or LUN: online? space?" src="kroki-generated-90c009a1-a8a8-3e17-bf4b-c5fb38080411.svg" /></p>
+<p>Work from the top down. Stop at the first layer that isn't right.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to cluster management IP or node management IP as admin; node shell (<code>system node run -node &lt;node&gt;</code>) for advanced per-node commands; SP/BMC console for unresponsive nodes</li>
-<li><strong>Gather first:</strong> <code>cluster show</code> (node count and health), <code>system health status show</code> (overall health), the affected SVM and volume or protocol, and the specific symptom (error message, offline resource, slow response time)</li>
-<li><strong>Scope:</strong> confirm whether the issue is cluster-wide (all SVMs affected), node-specific (one node or aggregate), SVM-specific (one protocol or tenant), or volume-specific — <code>event log show</code> (check <code>EMERGENCY</code>, <code>ALERT</code> and <code>ERROR</code>) and <code>system health alert show</code> give the fastest cross-component view</li>
-<li><strong>AutoSupport:</strong> always trigger an AutoSupport before calling NetApp — <code>system node autosupport invoke -node * -type all -message "case &lt;SR&gt; - &lt;description&gt;"</code></li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's guides, but <strong>weren't run on a real cluster</strong></li>
 </ul>
-<hr />
-<h2 id="step-1-first-response">Step 1 — First response<a class="headerlink" href="#step-1-first-response" title="Permanent link">&para;</a></h2>
-<p>Run these commands immediately on any ONTAP incident.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Overall cluster health summary</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>show
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># HA pair state</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check for any broken disks</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Check for any offline aggregates</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Check for any offline volumes</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Check network interfaces that are down</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Serious events from the last hour</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="three-tips-for-the-ontap-command-line">Three tips for the ONTAP command line<a class="headerlink" href="#three-tips-for-the-ontap-command-line" title="Permanent link">&para;</a></h2>
+<p><strong>1. Filter inside the command.</strong> ONTAP isn't Linux: <code>awk</code>, <code>sort</code> and <code>head</code> don't work there.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You want</th>
+<th>Write</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: No such file or directory</code></td>
-<td>Verify the ONTAP version supports the <code>system health</code> commands; see the <a href="https://docs.netapp.com/us-en/ontap-cli/system-health-status-show.html">system health status show reference</a>.</td>
+<td>More than 80% used</td>
+<td><code>volume show -percent-used &gt;80</code></td>
+</tr>
+<tr>
+<td>Everything that isn't online</td>
+<td><code>volume show -state !online</code></td>
+</tr>
+<tr>
+<td>Names that start with <code>db</code></td>
+<td><code>volume show -volume db*</code></td>
+</tr>
+<tr>
+<td>One of two values</td>
+<td><code>event log show -severity ERROR|ALERT</code></td>
+</tr>
+<tr>
+<td>Only some columns</td>
+<td><code>volume show -fields size,percent-used</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>If any of these commands return unexpected results, follow the relevant subsystem diagnostic section below.</p>
-<hr />
-<h2 id="step-2-cluster-and-node-diagnostics">Step 2 — Cluster and node diagnostics<a class="headerlink" href="#step-2-cluster-and-node-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Cluster node count and status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># All nodes should show: health=true, eligibility=true</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Detailed node status including uptime</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>system<span class="w"> </span>node<span class="w"> </span>show
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,health,uptime,model,serialnumber
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Node-level hardware configuration (drops to node shell)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig<span class="w"> </span>-a
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Node environment (temperature, fans, power)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-command<span class="w"> </span>environment<span class="w"> </span>status
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Node-level system resource utilisation</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-command<span class="w"> </span>sysstat<span class="w"> </span>-c<span class="w"> </span><span class="m">5</span><span class="w"> </span>-x<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Check the cluster ring (internal cluster services)</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>cluster<span class="w"> </span>ring<span class="w"> </span>show
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># Epsilon node (tiebreaker in split-brain scenarios)</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>cluster<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,epsilon
+<p><strong>2. Go back to normal rights.</strong> Some commands need <code>set -privilege advanced</code>. Type <code>set -privilege admin</code> straight after.</p>
+<p><strong>3. Stop long lists from pausing:</strong> <code>rows 0</code>.</p>
+<h2 id="the-cluster">The cluster<a class="headerlink" href="#the-cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>system<span class="w"> </span>health<span class="w"> </span>subsystem<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>uptime,health,model
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>version
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/system-node-show.html">system-node-show</a>.</p>
-<h3 id="storage-failover-diagnostics">Storage failover diagnostics<a class="headerlink" href="#storage-failover-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Detailed HA failover state</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,enabled,state,partner,takeover-enabled,giveback-status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check interconnect link status between HA partners</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>system<span class="w"> </span>ha<span class="w"> </span>interconnect<span class="w"> </span>status<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Test cluster interconnect ping (HA heartbeat)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>cluster<span class="w"> </span>ping-cluster<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-subsystem-show.html
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/system-ha-interconnect-status-show.html">system-ha-interconnect-status-show</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>If commands are slow, or nodes disagree, check the cluster's internal databases:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>advanced
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cluster<span class="w"> </span>ring<span class="w"> </span>show
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>admin
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-ring-show.html
+</code></pre></div>
+<p>For each unit (<code>mgmt</code>, <code>vldb</code>, <code>vifmgr</code>, <code>bcomd</code>, <code>crs</code>), all nodes must show the <strong>same master</strong> and the same epoch. None may be <code>offline</code>. If not, <strong>call NetApp Support</strong>. Don't restart nodes to try to fix it.</p>
+<h2 id="disks-and-local-tiers">Disks and local tiers<a class="headerlink" href="#disks-and-local-tiers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,state,raidstatus,percent-used
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-errors
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>storage<span class="w"> </span>shelf<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html
+</code></pre></div>
+<p><code>raidstatus</code> should say <code>normal</code>. <code>reconstruct</code> means that a disk is being rebuilt. <code>degraded</code> means that a disk is missing.</p>
+<h2 id="volumes-and-luns">Volumes and LUNs<a class="headerlink" href="#volumes-and-luns" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;85<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>show-space<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>lun<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>offline
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span><span class="w"> </span>-fields<span class="w"> </span>state,status,lag-time,unhealthy-reason
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show-space.html
+</code></pre></div>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>link,mtu,speed-oper,health-status
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>network<span class="w"> </span>route<span class="w"> </span>show
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>network<span class="w"> </span>ping<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1<span class="w"> </span>-destination<span class="w"> </span><span class="m">192</span>.0.2.50
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
+</code></pre></div>
+<p>To test large packets (jumbo frames, MTU 9000), don't let the network split them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>network<span class="w"> </span>ping<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1<span class="w"> </span>-destination<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-packet-size<span class="w"> </span><span class="m">8972</span><span class="w"> </span>-disallow-fragmentation<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
+</code></pre></div>
+<p>If this fails and a normal ping works, the MTU is wrong somewhere on the way.</p>
+<p>To test the private cluster network, use <code>cluster ping-cluster -node node1</code> (advanced rights). It sends test messages between the nodes.</p>
+<h2 id="access-and-sign-in">Access and sign-in<a class="headerlink" href="#access-and-sign-in" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vserver<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>admin-state,operational-state
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span><span class="nb">read</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html
+</code></pre></div>
+<p>Time matters for Windows sign-in. <code>cluster time-service ntp status show</code> (advanced rights) shows whether each node reaches its time servers.</p>
+<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>latency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-iterations<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>performance<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-iterations<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>statistics<span class="w"> </span>top<span class="w"> </span>client<span class="w"> </span>show
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>statistics<span class="w"> </span>top<span class="w"> </span>file<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
+</code></pre></div>
+<p>The latency command splits the time by layer. <a href="../common-issues/#storage-is-slow">Common Issues</a> explains the columns.</p>
+<p><strong>There's no single "good" number.</strong> It depends on your disks and your work. Save the numbers on a normal day and compare. <a href="https://docs.netapp.com/us-en/active-iq-unified-manager/">Unified Manager</a> and <a href="https://netapp.github.io/harvest/">Harvest</a> keep a history, which these commands don't.</p>
+<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="p">|</span>ALERT<span class="p">|</span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1d
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>monitor.volume*
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>event<span class="w"> </span>catalog<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>callhome.spares.low<span class="w"> </span>-instance
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
+</code></pre></div>
+<p><code>-time &gt;1d</code> means the last day. <code>event catalog show</code> explains an event and says what to do.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Event</th>
+<th>Level</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HA interconnect link reported down</td>
-<td>Check physical cabling between HA partners and review link state with <code>system ha interconnect status show -node &lt;node_name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>HA state interpretation:</p>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Meaning</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connected, Not in takeover</code></td>
-<td>Normal — HA active</td>
-<td>None</td>
+<td><code>monitor.volume.full</code></td>
+<td>ALERT</td>
+<td>A volume or local tier is at least 98% full</td>
 </tr>
 <tr>
-<td><code>Connected, Waiting for Giveback</code></td>
-<td>Partner was taken over; partner is recovered and waiting</td>
-<td>Run <code>storage failover giveback -ofnode &lt;node&gt;</code></td>
-</tr>
-<tr>
-<td><code>In Takeover</code></td>
-<td>Active takeover in progress or complete</td>
-<td>Wait for completion or giveback</td>
-</tr>
-<tr>
-<td><code>Disconnected</code></td>
-<td>HA interconnect link down</td>
-<td>Check physical link; investigate immediately</td>
-</tr>
-<tr>
-<td><code>false</code> (enabled)</td>
-<td>HA disabled</td>
-<td>Run <code>storage failover modify -node &lt;node&gt; -enabled true</code> after investigation</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-3-storage-aggregate-and-disk-diagnostics">Step 3 — Storage — aggregate and disk diagnostics<a class="headerlink" href="#step-3-storage-aggregate-and-disk-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Aggregate health — show any not online</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>aggr-name,node,state,raid-status,percent-used
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Aggregate RAID status detail</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Disk health</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken<span class="w"> </span>-fields<span class="w"> </span>disk,container-type,bay,shelf,node,serial-number
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>spare<span class="w">        </span><span class="c1"># confirm spares available for rebuild</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># All disks with firmware revision and location</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>disk,bay,shelf,node,firmware-revision,rpm,size,disk-type
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Disk shelf status</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>storage<span class="w"> </span>shelf<span class="w"> </span>show
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>storage<span class="w"> </span>shelf<span class="w"> </span>show<span class="w"> </span>-instance
-</code></pre></div>
-<h3 id="raid-reconstruction-monitoring">RAID reconstruction monitoring<a class="headerlink" href="#raid-reconstruction-monitoring" title="Permanent link">&para;</a></h3>
-<p>When a disk fails and a spare is available, ONTAP automatically starts RAID reconstruction. Monitor progress:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show RAID layout and disk status for the aggregate</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show aggregate state during reconstruction</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>state,raid-status
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Watch reconstruction progress (check every 60 seconds)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Look for "Parity reconstruction" or "Data reconstruction" with a percentage</span>
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html">storage-aggregate-show-status</a>.</p>
-<p>Typical reconstruction times:
-- NVMe SSD: hours to a day for large capacities
-- SAS HDD: 6–24 hours per TB depending on disk RPM and aggregate workload
-- SATA HDD: 12–48+ hours per TB</p>
-<hr />
-<h2 id="step-4-volume-diagnostics">Step 4 — Volume diagnostics<a class="headerlink" href="#step-4-volume-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Volume state — identify offline or restricted volumes</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>offline
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>restricted
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Volume capacity — identify full or near-full volumes</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,size,used,available,percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k5<span class="w"> </span>-rn
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Autosize configuration</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,autosize-mode,max-autosize,grow-threshold-percent
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Space guarantee and snapshot reserve</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>volume,space-guarantee,snapshot-percent,percent-snapshot-space
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># Volume efficiency status (dedup / compression)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="c1"># FlexClone volumes and their parent</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>volume<span class="w"> </span>clone<span class="w"> </span>show
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>volume<span class="w"> </span>clone<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>flexclone,parent-volume,parent-snapshot
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># Volume move status</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>volume<span class="w"> </span>move<span class="w"> </span>show
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid field name "percent-used"</code></td>
-<td>Use the correct field name <code>percent-used</code> (with hyphen) or check ONTAP version compatibility with <code>version</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-5-network-diagnostics">Step 5 — Network diagnostics<a class="headerlink" href="#step-5-network-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># LIF status — identify any down interfaces</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lif,vserver,address,home-node,curr-node,home-port,curr-port,status-oper
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># LIFs not on home port (migrated due to failover or maintenance)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Port status — identify failed or degraded ports</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>network<span class="w"> </span>port<span class="w"> </span>show
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,port,health-status,link-status,speed,mtu
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Interface group (bond/LACP) status</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>network<span class="w"> </span>port<span class="w"> </span>ifgrp<span class="w"> </span>show
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># VLAN configuration</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>network<span class="w"> </span>port<span class="w"> </span>vlan<span class="w"> </span>show
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Routing table</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>network<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># Test connectivity from a specific LIF</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;target_ip&gt;
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="c1"># Check cluster interconnect connectivity</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>cluster<span class="w"> </span>ping-cluster<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="c1"># Trace route from a LIF (ONTAP 9.8+)</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>network<span class="w"> </span>traceroute<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a><span class="c1"># DNS resolution check</span>
-<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>
-<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a><span class="c1"># LDAP connectivity check</span>
-<a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<h3 id="mtu-jumbo-frame-verification">MTU / Jumbo frame verification<a class="headerlink" href="#mtu-jumbo-frame-verification" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check ONTAP port MTU settings</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,port,mtu
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Ping with large payload to test jumbo frames end-to-end</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;target_ip&gt;<span class="w"> </span>-packet-size<span class="w"> </span><span class="m">8972</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># 8972 bytes = 9000 byte jumbo frame minus IP/ICMP headers</span>
-</code></pre></div>
-<hr />
-<h2 id="step-6-protocol-specific-diagnostics">Step 6 — Protocol-specific diagnostics<a class="headerlink" href="#step-6-protocol-specific-diagnostics" title="Permanent link">&para;</a></h2>
-<h3 id="nfs-diagnostics">NFS diagnostics<a class="headerlink" href="#nfs-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># NFS service status per SVM</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Connected NFS clients</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># NFS export policy rules</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;policy&gt;
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Test client IP against export policy</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-client-ip<span class="w"> </span>&lt;ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># NFS statistics (read/write ops and latency)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>statistics<span class="w"> </span>start<span class="w"> </span>-object<span class="w"> </span>nfsv3<span class="w"> </span>-sample-id<span class="w"> </span>nfs-diag
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># wait 30 seconds</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>statistics<span class="w"> </span>stop<span class="w"> </span>-sample-id<span class="w"> </span>nfs-diag
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>nfs-diag
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html">vserver-nfs-connected-clients-show</a>.</p>
-<h3 id="cifssmb-diagnostics">CIFS/SMB diagnostics<a class="headerlink" href="#cifssmb-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># CIFS server and domain status</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># CIFS domain controller connectivity</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Active CIFS sessions</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>node,connection-count,open-files
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Open files on an SVM</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>file<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># CIFS SMB statistics</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>statistics<span class="w"> </span>start<span class="w"> </span>-object<span class="w"> </span>smb2<span class="w"> </span>-sample-id<span class="w"> </span>smb2-diag
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># wait 30 seconds</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>statistics<span class="w"> </span>stop<span class="w"> </span>-sample-id<span class="w"> </span>smb2-diag
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>smb2-diag
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "Domain &lt;domain&gt; not reachable"</code></td>
-<td>Check network connectivity to domain controllers and verify DNS resolution with <code>vserver services name-service dns check -vserver &lt;svm&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="iscsi-diagnostics">iSCSI diagnostics<a class="headerlink" href="#iscsi-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># iSCSI service status</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># iSCSI sessions (connected initiators)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>initiator-name,tpgroup,connection-ids
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># iSCSI LIFs and their target portal groups (TPGroup column)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># LUN mapping — confirm host can see LUNs</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;igroup_name&gt;
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># igroup membership</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-iscsi-show.html">vserver-iscsi-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-iscsi-session-show.html">vserver-iscsi-session-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-iscsi-interface-show.html">vserver-iscsi-interface-show</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: No iSCSI sessions found for Vserver "svm-prod-01".</code></td>
-<td>Confirm iSCSI service is running with <code>vserver iscsi show -vserver &lt;svm&gt;</code> and that initiators have successfully logged in.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="fc-fcoe-diagnostics">FC / FCoE diagnostics<a class="headerlink" href="#fc-fcoe-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># FC service status</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># FC adapter status (physical ports)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>network<span class="w"> </span>fcp<span class="w"> </span>adapter<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,adapter,status-oper,speed,fabric-established
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># FC initiators (logged-in hosts)</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>initiator<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># FC interface status (FC LIFs)</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># FC topology information (fabric-attached adapters)</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>network<span class="w"> </span>fcp<span class="w"> </span>topology<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vserver fcp show: output varies; see
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>https://docs.netapp.com/us-en/ontap-cli/vserver-fcp-show.html
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>network fcp adapter show: output varies; see
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>https://docs.netapp.com/us-en/ontap-cli/network-fcp-adapter-show.html
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vserver fcp initiator show: output varies; see
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>https://docs.netapp.com/us-en/ontap-cli/vserver-fcp-initiator-show.html
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>vserver fcp interface show: output varies; see
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>https://docs.netapp.com/us-en/ontap-cli/vserver-fcp-interface-show.html
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>network fcp topology show: output varies; see
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>https://docs.netapp.com/us-en/ontap-cli/network-fcp-topology-show.html
-</code></pre></div>
-<hr />
-<h2 id="step-7-snapmirror-diagnostics">Step 7 — SnapMirror diagnostics<a class="headerlink" href="#step-7-snapmirror-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># All relationships with health and lag</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy,state,last-transfer-end-timestamp
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Only unhealthy relationships</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Transfer progress (active transfers)</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>status,total-progress
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Transfer history for a specific relationship (last 24 hours)</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>snapmirror<span class="w"> </span>show-history<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:&lt;dest_vol&gt;
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># SnapMirror network statistics (bandwidth usage)</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>statistics<span class="w"> </span>start<span class="w"> </span>-object<span class="w"> </span>snapmirror<span class="w"> </span>-sample-id<span class="w"> </span>sm-diag
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="c1"># wait 30 seconds</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>statistics<span class="w"> </span>stop<span class="w"> </span>-sample-id<span class="w"> </span>sm-diag
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>sm-diag
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="c1"># Check intercluster LIF status (required for cross-cluster SnapMirror)</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">snapmirror-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html">snapmirror-show-history</a>.</p>
-<hr />
-<h2 id="step-8-performance-diagnostics">Step 8 — Performance diagnostics<a class="headerlink" href="#step-8-performance-diagnostics" title="Permanent link">&para;</a></h2>
-<p>ONTAP statistics require a start/stop sample cycle. Let it run for at least 30 seconds before stopping to get meaningful data.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Volume-level performance statistics</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>statistics<span class="w"> </span>start<span class="w"> </span>-object<span class="w"> </span>volume<span class="w"> </span>-sample-id<span class="w"> </span>vol-perf
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># wait 30–60 seconds</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>statistics<span class="w"> </span>stop<span class="w"> </span>-sample-id<span class="w"> </span>vol-perf
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>vol-perf
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Filter for key latency metrics (microseconds)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>vol-perf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"total_latency|read_latency|write_latency"</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Filter for IOPS</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>statistics<span class="w"> </span>show<span class="w"> </span>-sample-id<span class="w"> </span>vol-perf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"total_ops|read_ops|write_ops"</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Volume-specific statistics (single volume)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>volume<span class="w"> </span>-instance<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-counter<span class="w"> </span>read_latency,write_latency,total_ops
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># QoS workload statistics (shows throttling and floor/ceiling hit rates)</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>qos<span class="w"> </span>statistics<span class="w"> </span>performance<span class="w"> </span>show
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>qos<span class="w"> </span>statistics<span class="w"> </span>workload<span class="w"> </span>performance<span class="w"> </span>show
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="c1"># Node-level CPU and disk utilisation (node shell)</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-command<span class="w"> </span>sysstat<span class="w"> </span>-c<span class="w"> </span><span class="m">10</span><span class="w"> </span>-x<span class="w"> </span><span class="m">2</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: sample-id "vol-perf" already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: object "volume" is not a valid statistics object</code></td>
-<td>Verify the object name is correct; use <code>statistics catalog object show</code> to list available objects.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="latency-interpretation">Latency interpretation<a class="headerlink" href="#latency-interpretation" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Acceptable</th>
-<th>Warning</th>
-<th>Critical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NFS read latency</td>
-<td>&lt; 2 ms</td>
-<td>2–10 ms</td>
-<td>&gt; 10 ms</td>
-</tr>
-<tr>
-<td>NFS write latency</td>
-<td>&lt; 3 ms</td>
-<td>3–10 ms</td>
-<td>&gt; 10 ms</td>
-</tr>
-<tr>
-<td>iSCSI/FC read latency</td>
-<td>&lt; 1 ms</td>
-<td>1–5 ms</td>
-<td>&gt; 5 ms</td>
-</tr>
-<tr>
-<td>iSCSI/FC write latency</td>
-<td>&lt; 1 ms</td>
-<td>1–5 ms</td>
-<td>&gt; 5 ms</td>
-</tr>
-<tr>
-<td>Volume total_latency</td>
-<td>&lt; 2 ms</td>
-<td>2–10 ms</td>
-<td>&gt; 10 ms</td>
-</tr>
-</tbody>
-</table>
-<p>High latency root causes to investigate:
-- Aggregate over 80% used (WAFL metadata overhead)
-- QoS ceiling throttling the workload: <code>qos statistics performance show</code>
-- Network MTU mismatch (NFS/NVMe/TCP): check jumbo frames end-to-end
-- SnapMirror or efficiency jobs running during production peak hours</p>
-<hr />
-<h2 id="step-9-ems-event-log-analysis">Step 9 — EMS event log analysis<a class="headerlink" href="#step-9-ems-event-log-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Recent events by severity</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># Events in the last hour</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># Events from a specific node</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-severity<span class="w"> </span>ERROR
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="c1"># Search for a specific message name (pattern)</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>wafl.vol.full
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>raid.*
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>disk.*
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="c1"># Events related to SnapMirror</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="c1"># Show event details including description</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>&lt;message_name&gt;<span class="w"> </span>-detail
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-</code></pre></div>
-Common EMS messages and their meaning:</p>
-<table>
-<thead>
-<tr>
-<th>EMS Message</th>
-<th>Severity</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>wafl.vol.full</code></td>
+<td><code>monitor.volume.nearlyFull</code></td>
 <td>ERROR</td>
-<td>Volume is 100% used; writes will fail</td>
+<td>It's at least 95% full</td>
 </tr>
 <tr>
 <td><code>wafl.vol.autoSize.fail</code></td>
-<td>ERROR</td>
-<td>Autogrow attempted but aggregate is full</td>
+<td>NOTICE</td>
+<td>A volume couldn't grow by itself</td>
 </tr>
 <tr>
-<td><code>raid.config.phy.degraded</code></td>
+<td><code>wafl.vol.outOfInodes</code></td>
 <td>ERROR</td>
-<td>RAID group degraded due to disk failure</td>
+<td>No room for new files, even if there's free space</td>
 </tr>
 <tr>
-<td><code>diskown.diskNotFound</code></td>
+<td><code>raid.config.filesystem.disk.failed</code></td>
 <td>ERROR</td>
-<td>A disk is missing from an aggregate</td>
+<td>A disk with data failed</td>
 </tr>
 <tr>
-<td><code>callhome.disk.failure</code></td>
+<td><code>raid.rg.degraded</code></td>
+<td>NOTICE</td>
+<td>A disk group lost protection</td>
+</tr>
+<tr>
+<td><code>callhome.spares.low</code></td>
+<td>ERROR</td>
+<td>There's no suitable spare disk</td>
+</tr>
+<tr>
+<td><code>callhome.hainterconnect.down</code></td>
 <td>ALERT</td>
-<td>Disk failure detected; AutoSupport sent</td>
+<td>The link between two partner nodes is down</td>
 </tr>
 <tr>
-<td><code>snapmirror.dest.lag.warn</code></td>
-<td>WARNING</td>
-<td>SnapMirror lag exceeds warning threshold</td>
+<td><code>cf.fsm.takeover.noHeartbeat</code></td>
+<td>ALERT</td>
+<td>The partner doesn't answer, so this node tries a takeover</td>
 </tr>
 <tr>
-<td><code>ha.takeover.occurred</code></td>
+<td><code>vifmgr.lifdown.noports</code></td>
+<td>ALERT</td>
+<td>An address is down: there's no good port for it</td>
+</tr>
+<tr>
+<td><code>secd.conn.auth.failure</code></td>
 <td>NOTICE</td>
-<td>HA takeover has happened</td>
-</tr>
-<tr>
-<td><code>LIF.compatibility.change</code></td>
-<td>NOTICE</td>
-<td>LIF has been migrated to a different port</td>
+<td>The SVM can't reach or sign in to a server such as LDAP or a domain controller</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-10-coredump-and-panic-analysis">Step 10 — Coredump and panic analysis<a class="headerlink" href="#step-10-coredump-and-panic-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># List core dump files</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>system<span class="w"> </span>node<span class="w"> </span>coredump<span class="w"> </span>show
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Show core dump details</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>system<span class="w"> </span>node<span class="w"> </span>coredump<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-fields<span class="w"> </span>state,type,panic-string,panic-time
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># Delete processed core dumps (after AutoSupport upload)</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>system<span class="w"> </span>node<span class="w"> </span>coredump<span class="w"> </span>delete<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-corename<span class="w"> </span>&lt;filename&gt;
+<p><strong>Some serious faults are only <code>NOTICE</code>,</strong> such as a disk group without protection. Don't look only at errors. Names and levels come from NetApp's <a href="https://docs.netapp.com/us-en/ontap-ems/">event reference</a>.</p>
+<h2 id="collect-data-for-netapp">Collect data for NetApp<a class="headerlink" href="#collect-data-for-netapp" title="Permanent link">&para;</a></h2>
+<p><strong>This sends data to NetApp.</strong> Read <a href="../escalation/#check-for-secrets">the secrets check</a> first.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span>all<span class="w"> </span>-message<span class="w"> </span><span class="s2">"Case number: problem in a few words"</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/system-node-coredump-show.html">system-node-coredump-show</a>.</p>
-<p>A node panic followed by an automatic HA takeover is normal ONTAP behavior — the key diagnostic information is in the panic string and the EMS log immediately preceding the panic. Always generate an AutoSupport when an unexpected panic occurs.</p>
-<hr />
-<h2 id="step-11-autosupport-bundle">Step 11 — AutoSupport bundle<a class="headerlink" href="#step-11-autosupport-bundle" title="Permanent link">&para;</a></h2>
-<p>AutoSupport bundles are the primary support artifact. Generate one before calling NetApp support:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Generate AutoSupport tied to a support case</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span>all<span class="w"> </span>-message<span class="w"> </span><span class="s2">"case &lt;SR-number&gt; - &lt;description&gt;"</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Verify delivery</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>*
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Status should show: sent-successful</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
 </code></pre></div>
-<p>If AutoSupport delivery is failing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Check AutoSupport configuration</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Test connectivity to NetApp endpoints</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Check proxy configuration</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>proxy-url,transport
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AutoSupport Connectivity Check Results: Node: cluster1-01 Status: FAILED</code></td>
-<td>Verify firewall rules allow outbound HTTPS (port 443) to support.netapp.com and check DNS resolution with <code>vserver services name-service dns check -vserver &lt;svm&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Log Source</th>
-<th>Location / Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EMS event log</td>
-<td><code>event log show</code> (CLI); <code>/mroot/etc/log/ems</code> (node shell)</td>
-</tr>
-<tr>
-<td>AutoSupport history</td>
-<td><code>system node autosupport history show -node &lt;node&gt;</code></td>
-</tr>
-<tr>
-<td>Audit log (admin actions)</td>
-<td><code>security audit log show</code></td>
-</tr>
-<tr>
-<td>CIFS/SMB audit</td>
-<td>SVM-level audit log configured to NAS volume via <code>vserver audit</code></td>
-</tr>
-<tr>
-<td>Crash dumps / core files</td>
-<td><code>system node coredump show</code>; files at <code>/mroot/etc/crash/</code></td>
-</tr>
-<tr>
-<td>Disk firmware log</td>
-<td><code>storage disk show -fields firmware-revision</code>; in AutoSupport</td>
-</tr>
-<tr>
-<td>Node syslog</td>
-<td><code>system node run -node &lt;node&gt; -command syslog</code> (node shell)</td>
-</tr>
-<tr>
-<td>Core file listing</td>
-<td><code>system node coredump show -node &lt;node&gt;</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can name the layer with the fault, and show the output that proves it</li>
+<li>You're back at normal rights: the prompt doesn't show <code>*</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">ONTAP — Common Issues</a></li>
 <li><a href="../escalation/">ONTAP — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>cluster show</code> returns all nodes with <code>health: true</code> and <code>eligibility: true</code></li>
-<li><code>storage failover show</code> shows <code>Connected, Not in takeover</code> for all HA pairs</li>
-<li><code>system health status show</code> returns <code>ok</code></li>
-<li><code>storage disk show -broken</code> returns no broken disks (or the same pre-existing broken disks that were there before the incident)</li>
-<li><code>volume show -state !online</code> returns no unexpectedly offline volumes</li>
-<li><code>network interface show -status-oper down</code> returns no operationally-down LIFs</li>
-<li>For SnapMirror: <code>snapmirror show -healthy false</code> returns no unhealthy relationships</li>
-<li><code>event log show -severity EMERGENCY -time &gt;1h</code>, then the same with <code>ALERT</code> and <code>ERROR</code>, shows no new critical events after the fix was applied</li>
+<li><a href="../../operations/cli-reference/">ONTAP — CLI Reference</a></li>
 </ul>
 
 
@@ -9330,7 +8684,7 @@ Common EMS messages and their meaning:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

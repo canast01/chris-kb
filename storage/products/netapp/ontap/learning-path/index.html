@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn NetApp ONTAP step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-26", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn NetApp ONTAP step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp ONTAP — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn NetApp ONTAP step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp ONTAP — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn NetApp ONTAP step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/learning-path/index.png" />
 </head>
   
@@ -8151,63 +8151,36 @@
 
 <h1 id="netapp-ontap-learning-path">NetApp ONTAP — Learning Path<a class="headerlink" href="#netapp-ontap-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn ONTAP step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<p><img alt="NetApp ONTAP — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the ONTAP cluster model, data plane components, and protocol stack before touching a live cluster.</p>
-<p><strong>Read in this order</strong>:</p>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="NetApp ONTAP — Learning Path diagram: Disks, Local tier (aggregate): disks with RAID protection, Volume: where the data lives" src="kroki-generated-5ab202b4-9bfb-3e9c-a658-d090c4919319.svg" /></p>
+<p>You need a <strong>test system</strong>. NetApp customers and partners can download an <a href="https://kb.netapp.com/on-prem/ontap/Ontap_OS/OS-KBs/Where_can_the_NetApp_ONTAP_9_Simulator_be_downloaded">ONTAP simulator</a> that runs as a virtual machine. Never practice on live storage.</p>
+<h2 id="step-1-how-it-works">Step 1: How it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> <code>cluster show</code>, <code>storage aggregate show</code>, <code>vserver show</code>, <code>volume show</code> and <code>network interface show</code></p>
+<p><strong>You're ready when</strong> you can draw the picture above, and say what happens to each part when a node fails.</p>
+<h2 id="step-2-build-it">Step 2: Build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a>, then <a href="../../deploy/">Getting Started</a></p>
+<p><strong>Try:</strong> make an SVM, a volume and an NFS share, and mount it on a Linux machine</p>
+<p><strong>You're ready when</strong> you can explain why a new SVM lets nobody in, and why iSCSI needs multipathing.</p>
+<h2 id="step-3-run-it-every-day">Step 3: Run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/install-upgrade/">Install &amp; Upgrade</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> make a volume bigger, take a snapshot, delete a test file and get it back</p>
+<p><strong>You're ready when</strong> you can restore one file without help, and explain why a snapshot isn't a backup.</p>
+<h2 id="step-4-make-it-safe">Step 4: Make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> make a read-only account and check what it can't do</p>
+<p><strong>You're ready when</strong> you know who can delete a volume on your cluster.</p>
+<h2 id="step-5-fix-it">Step 5: Fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> remove a rule from an export policy on the test system. Find the fault with <code>check-access</code></p>
+<p><strong>You're ready when</strong> you know what you must <strong>not</strong> do when a volume is full, or when two disks fail.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — Cluster, nodes, SVMs, aggregates, and volumes; how ONTAP abstracts physical disks into logical storage</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — SVM naming, aggregate layout, LUN masking conventions, and protocol-specific design rules for CIFS/NFS/iSCSI/FC</li>
-<li><a href="../architecture/integrations/">Integrations</a> — ONTAP System Manager API, Active Directory, LDAP, VMware VAAI/VASA, and SnapMirror peer relationships</li>
-</ul>
-<p><strong>Why first</strong>: SVMs and aggregates are the foundational logical layer. Every operational task — provisioning, replication, backup — requires knowing how these map to physical nodes.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the cluster build process, software versions, and initial configuration sequence.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Cluster setup, node join, ONTAP version upgrade via cluster image update; non-disruptive upgrade (NDU) prerequisites</li>
-</ul>
-<p><strong>Why second</strong>: Deployment establishes the naming conventions, SVM boundaries, and network topology that all later operations assume.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Build the day-to-day operational routine — health monitoring, volume management, snapshot scheduling, and replication.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; cluster health, node disk status, SVM state, SnapMirror lag</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — Essential ONTAP CLI commands: volume, lun, vserver, snapmirror, storage aggregate; diagnostic privilege commands</li>
-<li><a href="../operations/procedures/">Procedures</a> — Volume resize, LUN map/unmap, SVM creation, snapshot policy changes, qtree quotas</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Snapshot restore, SnapVault restore from secondary, single-file restore via NDMP</li>
-<li><a href="../operations/scripts/">Scripts</a> — Automation scripts for health reporting, capacity trending, and scheduled snapshot management</li>
-</ul>
-<p><strong>Why this order</strong>: Operators need the health-check routine before procedures, and the CLI reference before running any script.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Lock down cluster access, enforce encryption in transit and at rest, and meet audit requirements.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — RBAC roles (admin, readonly, vsadmin), SVM-scoped accounts, and cluster management accounts</li>
-<li><a href="../security/authentication/">Authentication</a> — SSH key auth, MFA for System Manager, AD-integrated accounts, and certificate-based cluster peering</li>
-<li><a href="../security/encryption/">Encryption</a> — NetApp Volume Encryption (NVE), NetApp Aggregate Encryption (NAE), external key management (KMIP)</li>
-<li><a href="../security/hardening/">Hardening</a> — Disable telnet/RSH, restrict management LIF exposure, audit log settings, anti-ransomware ARP mode</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose and resolve cluster, performance, and replication issues using structured diagnostic steps.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Volume offline, LUN not visible to host, SnapMirror broken-off state, SVM stopped</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>statistics show</code>, <code>netstat</code>, <code>storage errors show</code>, EMS log analysis, AutoSupport bundle collection</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — NetApp support case creation, AutoSupport upload, Active IQ health signals, escalation SLA</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting maps failure symptoms back to architecture concepts and normal operating baselines — both learned in earlier stages.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../deploy/">Ontap — Deploy</a></li>
+<li><a href="../../snapmirror/learning-path/">SnapMirror — Learning Path</a> — copy data to another cluster</li>
+<li><a href="../../snapcenter/learning-path/">SnapCenter — Learning Path</a> — backups for databases and virtual machines</li>
 </ul>
 
 
@@ -8231,7 +8204,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     

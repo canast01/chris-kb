@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Alerts reference covering ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority and...">
+        <meta name="description" content="Set up ONTAP alerts by mail, syslog and SNMP, test them, and know what to do first for each kind of alert.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Operations — Alerts", "url": "https://chrisanastasiadis.com/storage/products/netapp/operations/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Alerts reference covering ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Operations — Alerts", "url": "https://chrisanastasiadis.com/storage/products/netapp/operations/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up ONTAP alerts by mail, syslog and SNMP, test them, and know what to do first for each kind of alert.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Operations — Alerts - Chris KB" />
-<meta property="og:description" content="Alerts reference covering ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority and..." />
+<meta property="og:description" content="Set up ONTAP alerts by mail, syslog and SNMP, test them, and know what to do first for each kind of alert." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/operations/alerts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/operations/alerts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Operations — Alerts - Chris KB" />
-<meta property="twitter:description" content="Alerts reference covering ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority and..." />
+<meta property="twitter:description" content="Set up ONTAP alerts by mail, syslog and SNMP, test them, and know what to do first for each kind of alert." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/operations/alerts/index.png" />
 </head>
   
@@ -7931,129 +7931,131 @@
 
 <h1 id="netapp-operations-alerts">NetApp Operations — Alerts<a class="headerlink" href="#netapp-operations-alerts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Alerts reference covering ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority and 2 more sections.</p>
-<p><em>Applies to: ONTAP 9.x</em></p>
+<p>Get ONTAP alerts to the right people, test them, and know what to do first.</p>
+<p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<p><img alt="NetApp Operations — Alerts diagram: ONTAP EMS Alerts, AutoSupport Notifications, SNMP Alerting, BlueXP Alerts (Keystone / Cloud Manager), Alert Triage Priority" src="kroki-generated-1a1c5f99-5383-3944-8eb8-5d09f516f5ff.svg" /></p>
+<p><img alt="NetApp Operations — Alerts diagram: ONTAP finds a fault, Event (EMS), Health alert, with steps to fix it, AutoSupport: message to NetApp" src="kroki-generated-e01a0f16-332c-3fd3-aecf-ffa27df1fae8.svg" /></p>
+<p>ONTAP doesn't tell <strong>your team</strong> about events until you set it up. AutoSupport goes to NetApp.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's guides, but <strong>weren't run on a real cluster</strong></li>
 </ul>
-<hr />
-<h2 id="ontap-ems-alerts">ONTAP EMS Alerts<a class="headerlink" href="#ontap-ems-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show active health alerts</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show recent critical/error events</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span><span class="s2">"&gt;24h"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Show subsystem health</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>system<span class="w"> </span>health<span class="w"> </span>subsystem<span class="w"> </span>show
+<h2 id="get-alerts-by-mail">Get alerts by mail<a class="headerlink" href="#get-alerts-by-mail" title="Permanent link">&para;</a></h2>
+<p>ONTAP has a ready-made filter, <code>important-events</code>, for serious events:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>event<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-mail-server<span class="w"> </span>mail.example.com<span class="w"> </span>-mail-from<span class="w"> </span>cluster1@example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>storage-team<span class="w"> </span>-email<span class="w"> </span>storage-team@example.com
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>important-events<span class="w"> </span>-destinations<span class="w"> </span>storage-team
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>event<span class="w"> </span>notification<span class="w"> </span>show
 </code></pre></div>
-<h2 id="autosupport-notifications">AutoSupport Notifications<a class="headerlink" href="#autosupport-notifications" title="Permanent link">&para;</a></h2>
-<p>AutoSupport triggers automatic case creation with NetApp support for critical events. Verify it is configured:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,support,transport,mail-hosts
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/error-messages/configure-ems-events-send-email-task.html
 </code></pre></div>
-<p>Expected: <code>state: enable</code>, <code>support: true</code>.</p>
-<h2 id="snmp-alerting">SNMP Alerting<a class="headerlink" href="#snmp-alerting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show SNMP communities and trap hosts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>show
+<p>Send it to a <strong>shared mailbox</strong>, not to one person. For a log server, use <code>-syslog</code> with its address in place of <code>-email</code>.</p>
+<p>Check the filter: <code>event filter show -filter-name important-events</code>. Some faults have a low level. For example, a disk group that loses protection (<code>raid.rg.degraded</code>) is only a <code>NOTICE</code>. You may want to add it to your own filter.</p>
+<h2 id="snmp">SNMP<a class="headerlink" href="#snmp" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>show
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>show
 </code></pre></div>
-<p>Verify trap destinations are configured to route to your monitoring platform (SCOM, Zabbix, etc.).</p>
-<h2 id="bluexp-alerts-keystone-cloud-manager">BlueXP Alerts (Keystone / Cloud Manager)<a class="headerlink" href="#bluexp-alerts-keystone-cloud-manager" title="Permanent link">&para;</a></h2>
-<p>For Keystone subscriptions and Cloud Volumes ONTAP, alerts are surfaced in:
-- <strong>BlueXP → Notifications</strong> — capacity, health, and service alerts
-- <strong>BlueXP → Digital Wallet</strong> — burst capacity warnings</p>
-<h2 id="alert-triage-priority">Alert Triage Priority<a class="headerlink" href="#alert-triage-priority" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Example</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Emergency</td>
-<td>Aggregate offline</td>
-<td>Immediate — page on-call</td>
-</tr>
-<tr>
-<td>Alert</td>
-<td>Disk failed, HA link down</td>
-<td>Same business day</td>
-</tr>
-<tr>
-<td>Error</td>
-<td>LIF down, volume near full</td>
-<td>Investigate within 24h</td>
-</tr>
-<tr>
-<td>Warning</td>
-<td>Efficiency below threshold</td>
-<td>Review at next available</td>
-</tr>
-</tbody>
-</table>
-<h2 id="resolving-health-alerts">Resolving Health Alerts<a class="headerlink" href="#resolving-health-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># View active alerts with detail</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Acknowledge an alert (after resolution)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-alert-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span>-acknowledge<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Clear alert after fixing underlying issue</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>delete<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-alert-id<span class="w"> </span>&lt;id&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/networking/commands_for_managing_snmp.html
 </code></pre></div>
-<h2 id="common-alerts">Common Alerts<a class="headerlink" href="#common-alerts" title="Permanent link">&para;</a></h2>
+<p>Use <strong>SNMP version 3</strong>, with a password and encryption. Versions 1 and 2c send everything as plain text. See <a href="../../ontap/security/hardening/">Hardening</a>.</p>
+<h2 id="autosupport">AutoSupport<a class="headerlink" href="#autosupport" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,support,transport,last-subject,last-time
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-show.html
+</code></pre></div>
+<p>You want <code>state</code> and <code>support</code> to be <code>enable</code>, <code>transport</code> to be <code>https</code>, and a recent time.</p>
+<p><strong>Planned work?</strong> Tell NetApp, so that it doesn't open cases. This is for 4 hours:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span>all<span class="w"> </span>-message<span class="w"> </span><span class="nv">MAINT</span><span class="o">=</span>4h
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/system-admin/autosupport-case-suppression-maintenance.html
+</code></pre></div>
+<p>Give a realistic time. While it runs, <strong>you must watch the cluster yourself</strong>.</p>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>show
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-message<span class="w"> </span><span class="s2">"Alert test"</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="p">|</span>ALERT<span class="p">|</span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;7d
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-notification-destination-show.html
+</code></pre></div>
+<p>The AutoSupport test checks only the way to NetApp, <strong>not your own mail or log server</strong>. NetApp's command reference has no test for those. So compare the event log with the mailbox: is there a mail for each important event? Also check that the mail server accepts mail from this cluster.</p>
+<p>Does somebody read the mailbox? <strong>Check again after every change</strong> to mail or the network.</p>
+<h2 id="what-to-do-first">What to do first<a class="headerlink" href="#what-to-do-first" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Alert</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th>How fast</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Volume full</td>
-<td>Data growth</td>
-<td>Resize or enable autosize</td>
+<td>Node down, or takeover</td>
+<td><strong>Now</strong></td>
+<td><a href="../../ontap/troubleshooting/common-issues/#a-node-was-taken-over">A node was taken over</a></td>
 </tr>
 <tr>
-<td>Disk failed</td>
-<td>Hardware failure</td>
-<td>Replace disk, verify RAID rebuild</td>
+<td>Two or more disks failed in a group</td>
+<td><strong>Now. Phone NetApp</strong></td>
+<td><a href="../../ontap/troubleshooting/escalation/#when-to-call-straight-away">When to call</a></td>
 </tr>
 <tr>
-<td>HA interconnect down</td>
-<td>Cable/port failure</td>
-<td>Investigate HA link</td>
+<td>Local tier almost full</td>
+<td><strong>Now, above 95%</strong></td>
+<td><a href="../../ontap/troubleshooting/common-issues/#a-local-tier-aggregate-is-full">A local tier is full</a></td>
 </tr>
 <tr>
-<td>AutoSupport failure</td>
-<td>Proxy or network</td>
-<td>Verify outbound connectivity</td>
+<td>Link between partner nodes is down</td>
+<td><strong>Now.</strong> Takeover may not work</td>
+<td>Call NetApp Support</td>
+</tr>
+<tr>
+<td>One disk failed</td>
+<td>Today</td>
+<td><a href="../../ontap/troubleshooting/common-issues/#a-disk-failed">A disk failed</a></td>
+</tr>
+<tr>
+<td>Volume almost full</td>
+<td>Today</td>
+<td><a href="../../ontap/troubleshooting/common-issues/#a-volume-is-full">A volume is full</a></td>
+</tr>
+<tr>
+<td>SnapMirror is late</td>
+<td>Today</td>
+<td><a href="../../snapmirror/troubleshooting/common-issues/">SnapMirror — Common Issues</a></td>
+</tr>
+<tr>
+<td>Ransomware warning</td>
+<td><strong>Now. Call the security team</strong></td>
+<td>Don't clear the alert first</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>These times are a sensible start, not NetApp's rules. Agree on your own.</p>
+<h2 id="health-alerts">Health alerts<a class="headerlink" href="#health-alerts" title="Permanent link">&para;</a></h2>
+<p>These come with steps to fix the fault. Read them first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>node1<span class="w"> </span>-monitor<span class="w"> </span>node-connect<span class="w"> </span>-alert-id<span class="w"> </span>DualPathToDiskShelf_Alert<span class="w"> </span>-alerting-resource<span class="w"> </span><span class="s2">"50:05:0c:c1:02:00:0f:02"</span><span class="w"> </span>-acknowledge<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
+</code></pre></div>
+<p><code>-acknowledge</code> means that somebody is working on it. <strong>It doesn't fix anything.</strong> Most alerts go away by themselves after the repair. Don't use <code>delete</code> or <code>-suppress</code> to make the screen look clean: you may hide the next fault.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>A real event reached the team's mailbox</li>
+<li>AutoSupport's last message was sent, and is recent</li>
+<li>Somebody is on duty for the "Now" alerts, also at night</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../health-checks/">NetApp — Health Checks</a></li>
+<li><a href="../support-cases/">NetApp — Support Cases</a></li>
+<li><a href="../../ontap/troubleshooting/diagnostics/#events">ONTAP — Diagnostics</a> — what the events mean</li>
 </ul>
 
 
@@ -8077,7 +8079,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
   </span>
 
     
