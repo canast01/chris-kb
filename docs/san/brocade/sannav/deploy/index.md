@@ -226,7 +226,7 @@ Navigate to **Analytics > Traffic > Heatmap**. This shows which switch-to-switch
 4. Verify performance data is collecting:
    - Navigate to **Analytics > Port Utilization** and confirm graphs show 30-second interval data.
 5. Confirm SANnav is receiving SNMP traps:
-   - On a switch, generate a test trap: `snmpMibCapSet` → trigger a severity-1 event by briefly disabling and re-enabling a non-production port.
+   - On a switch, generate a test trap: run `snmptraps --send -trap_name <name>`. Use `snmptraps --show` for the names. Don't turn off a port to test this.
    - SANnav **Events** log should show the corresponding event within 30 seconds.
 
 ---
@@ -241,6 +241,6 @@ Navigate to **Analytics > Traffic > Heatmap**. This shows which switch-to-switch
 
 ## See also
 
-- [Sannav — Procedures](../operations/procedures/)
-- [Sannav — Common Issues](../troubleshooting/common-issues/)
-- [Sannav — How It Works](../architecture/how-it-works/)
+- [Sannav — Procedures](../operations/procedures.md)
+- [Sannav — Common Issues](../troubleshooting/common-issues.md)
+- [Sannav — How It Works](../architecture/how-it-works.md)

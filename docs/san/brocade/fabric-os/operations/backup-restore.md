@@ -129,7 +129,7 @@ Use this procedure before any change that touches the zone database, port config
 
 ```bash
 # Step 1 — Confirm switch is healthy
-switchstatusshow
+mapsdb --show
 fabricshow
 
 # Step 2 — Save zone database to flash
@@ -241,6 +241,6 @@ A valid config backup file begins with a comment block identifying the switch ho
 
 ## See also
 
-- [Fabric Os — Procedures](../procedures/)
-- [Fabric Os — Health Checks](../health-checks/)
-- [Fabric Os — Common Issues](../../troubleshooting/common-issues/)
+- [Fabric Os — Procedures](procedures.md)
+- [Fabric Os — Health Checks](health-checks.md)
+- [Fabric Os — Common Issues](../troubleshooting/common-issues.md)

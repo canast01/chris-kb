@@ -5,56 +5,53 @@ tags:
   - brocade
   - san
   - known-issues
-description: "Catalog of known SANnav bugs, error codes, and workarounds covering switch discovery, performance data, and upgrade issues."
+description: "SANnav limits and problems that Broadcom documents, with the fix for each, and where to find defects for your version."
 ---
 # Brocade SANnav — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known SANnav bugs, error codes, and workarounds covering switch discovery, performance data, and upgrade issues.
+Limits and problems that Broadcom documents, the fix for each, and where to find faults in your version.
 
-*Applies to: SANnav 2.3.x*
+*Applies to: Brocade SANnav Management Portal 3.0*
 </div>
-![Brocade SANnav — Known Issues and Error Codes](../../../../assets/san-brocade-sannav-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-switch_discovery: "Switch Discovery" {shape: rectangle}
-performance_data: "Performance Data" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> switch_discovery: investigate
-symptom -> performance_data: investigate
-switch_discovery -> resolution
-performance_data -> resolution
+v: "Find your SANnav version"
+r: "Read its release notes"
+q: "Is your problem listed?" {shape: diamond}
+fix: "Use the fix, or plan the update"
+c: "Collect support files, open a case"
+v -> r -> q
+q -> fix: "Yes"
+q -> c: "No"
 ```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.0 and 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- SANnav errors appear in Dashboard → Events and in SANnav → Administration → Logs.
-- Most discovery failures are SNMP or SSH connectivity issues from SANnav to switches.
+Find your full version under **About SANnav**. Then read the release notes for it, such as the ones for [3.0.1](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes).
 
-## Switch Discovery
+## Limits to Know
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Switch not appearing after add | SANnav 2.3 | SNMP community mismatch or UDP 161 blocked | Verify SNMP community string; verify UDP 161 from SANnav to switch | N/A |
-| `SSH authentication failed` during discovery | SANnav 2.3 | SANnav credentials incorrect for switch admin | Update switch credentials in SANnav → Administration → Credentials | N/A |
-| SNMP trap not appearing in SANnav | SANnav 2.3 | Switch SNMP trap destination not pointing to SANnav | Configure trap on switch: `snmpconfig --set snmpv1` with SANnav IP | N/A |
+| Limit | What it means |
+|---|---|
+| Fabric OS versions | SANnav 3.0.1 manages 8.2.3e2 up to 10.0.1x. **Update SANnav before you go past that** |
+| Base license | A director can't be the seed switch, and directors stay unmonitored |
+| Delay to the switches | Over 100 ms, SANnav is unpredictable |
 
-## Performance Data
+## Problems That Broadcom Documents
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Performance graphs empty for discovered switch | SANnav 2.3 | Performance monitoring not enabled for switch | Enable monitoring: SANnav → Monitoring → Performance Monitoring → Add Targets | N/A |
-| Port utilization showing 0% for active ports | SANnav 2.3 | Counter polling interval set too high | Reduce polling interval to 30 seconds for active monitoring | N/A |
+| Problem | Fix |
+|---|---|
+| No performance data when SANnav logs in to a switch with an LDAP name | The same SNMP user name must also exist on the switch. Create it through a change |
+| A replaced switch with the same IP address can't be managed | Check its login, version and HTTP or HTTPS setting. Then follow Broadcom's replacement steps |
+| **Fabric already discovered**, but you can't see it | A deleted logical switch may still be listed |
+| Time sync event | It often clears by itself. If it lasts a day or more, contact support |
 
 ## See also
 
-- [Brocade SANnav — Common Issues](../common-issues/)
-- [Brocade Fabric OS — Known Issues](../../fabric-os/troubleshooting/known-issues.md)
+- [SANnav — Common Issues](common-issues.md)
+- [Fabric OS — Known Issues](../../fabric-os/troubleshooting/known-issues.md)

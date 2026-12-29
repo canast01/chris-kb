@@ -107,10 +107,10 @@ ssh admin@<switch-mgmt-ip>
 curl -s -o /dev/null -w "%{http_code}" https://<switch-mgmt-ip>/
 
 # From switch CLI — test NTP
-tsclockserver show
+tsclockserver --show
 
-# From switch CLI — test syslog connectivity
-syslogdiagshow
+# From switch CLI — show the syslog servers
+syslogadmin --show -ip
 
 # From switch CLI — test SNMP (from switch perspective)
 snmpconfig --show snmpv1
@@ -128,6 +128,6 @@ snmpget -v2c -c <community> <switch-mgmt-ip> 1.3.6.1.2.1.1.1.0
 
 ## See also
 
-- [Brocade FOS — Architecture](../how-it-works/)
-- [Brocade FOS — Operations](../../operations/)
+- [Brocade FOS — Architecture](how-it-works.md)
+- [Brocade FOS — Operations](../operations/index.md)
 - [Brocade SANnav — Ports](../../sannav/architecture/ports.md)

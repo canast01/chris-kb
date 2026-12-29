@@ -306,9 +306,9 @@ echo ----------------------------------------
 %PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "errdump"
 
 echo ----------------------------------------
-echo INSTALLED LICENSES (licenseshow)
+echo INSTALLED LICENSES (license --show)
 echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "licenseshow"
+%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "license --show"
 
 echo Done.
 ```
@@ -391,6 +391,6 @@ foreach ($p in $ports | Sort-Object { [int]$_.Port }) {
 
 ## See also
 
-- [Fabric Os — Procedures](../procedures/)
-- [Fabric Os — CLI Reference](../cli-reference/)
-- [Fabric Os — Health Checks](../health-checks/)
+- [Fabric Os — Procedures](procedures.md)
+- [Fabric Os — CLI Reference](cli-reference.md)
+- [Fabric Os — Health Checks](health-checks.md)

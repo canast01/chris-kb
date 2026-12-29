@@ -10,10 +10,10 @@ tags:
 
 ```bash
 switchshow         # ports, state, speed, and connected WWNs — most useful daily command
-switchstatusshow   # overall switch health status (expected: HEALTHY)
+mapsdb --show      # overall switch health, and the reasons
 version            # Fabric OS version
 ipAddrShow         # management IP addresses
-licenseShow        # installed licenses
+license --show     # installed licenses
 chassisShow        # chassis hardware inventory
 slotShow           # blade/slot population
 ```
@@ -28,12 +28,12 @@ sensorShow  # all environmental sensors
 ```bash
 uptime
 snmpConfig --show
-syslogDIPShow    # syslog destinations
+syslogadmin --show -ip    # syslog destinations
 ```
 
 ```bash
 switchshow
-switchstatusshow
+mapsdb --show
 fabricshow
 nsShow
 aliShow
@@ -54,8 +54,8 @@ portDisable <slot/port>
 portEnable <slot/port>
 
 # Persistent disable/enable — survives switch reboot
-portPersistentDisable <slot/port>
-portPersistentEnable <slot/port>
+portCfgPersistentDisable <slot/port>
+portCfgPersistentEnable <slot/port>
 ```
 
 ```bash
@@ -71,7 +71,7 @@ portCfgLongDistance <slot/port> <mode>
 ```bash
 portStatsShow <slot/port>
 portErrShow
-portStatsReset <slot/port>    # reset counters after investigation
+portStatsClear <slot/port>    # clears the counters. Save them first
 ```
 
 ```bash
@@ -87,7 +87,7 @@ nsAllShow       # name server across entire fabric
 
 # Domain IDs and routing
 lsanZoneShow
-routeShow
+uRouteShow
 pathInfo <target_wwn>
 
 # Fabric events
@@ -110,7 +110,7 @@ trunkDebug <port>
 # Name server
 nsShow
 nsAllShow
-nsLookup <wwn>
+nodeFind <wwn>
 
 # FLOGI / login database
 portLoginShow
@@ -159,7 +159,7 @@ zonecreate --peerzone "<zone_name>" -principal "<wwn>" -members "<wwn1>;<wwn2>"
     | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 
 ```bash
-switchStatusShow       # overall health: HEALTHY / MARGINAL / DOWN
+mapsDb --show          # overall health, and the reasons
 supportShow            # full diagnostic dump (used when opening support cases)
 supportSave            # save diagnostics bundle to FTP/SCP for TAC
 ```
@@ -171,12 +171,6 @@ errClear               # clear error log (use with caution)
 ```
 
 ```bash
-# Run a port loopback test (port must be offline)
-portTest <slot/port>
-
-# Spin fabric test (inter-switch frame forwarding)
-spinFab <slot/port>
-
 # View port event history
 portLogShow <slot/port>
 portLogClear <slot/port>
@@ -186,11 +180,8 @@ portLogClear <slot/port>
 # Show MAPS policy status
 mapsPolicy --show
 
-# Show MAPS alerts
+# Show overall health and the rules that were triggered
 mapsDb --show
-
-# Show current dashboard (health summary)
-mapsDashboard --show
 ```
 
 ```bash
@@ -208,7 +199,7 @@ psShow
 ```
 
 ```bash
-portBufShow <slot/port>     # buffer-to-buffer credits
+portBufferShow <slot/port>  # buffers for long links
 ```
 
 ```bash
@@ -337,6 +328,6 @@ lscfg --port <slot/port> -lport <fid>    # assign port as XISL
 
 ## See also
 
-- [Fabric Os — Procedures](../procedures/)
-- [Fabric Os — Scripts](../scripts/)
-- [Fabric Os — Health Checks](../health-checks/)
+- [Fabric Os — Procedures](procedures.md)
+- [Fabric Os — Scripts](scripts.md)
+- [Fabric Os — Health Checks](health-checks.md)

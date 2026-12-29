@@ -119,7 +119,7 @@ When a device logs into the fabric, it registers its WWPN, WWNN, and FC4 type wi
 ```bash
 nsshow        # devices registered in local name server
 nsallshow     # name server across entire fabric (all domains)
-nslookup <wwpn>
+nodefind <wwpn>
 portloginshow # FLOGI database — all logged-in devices
 ```
 
@@ -171,8 +171,7 @@ lscfg --config <fid> -port <slot/port>   # assign port to logical switch
 MAPS provides threshold-based automated health monitoring. It monitors port error counters, ISL utilization, C3 discard rates, BB credit zero (slow drain), switch environment, fabric events, and security events.
 
 ```bash
-mapsdashboard --show    # current MAPS health dashboard
-mapsdb --show           # all triggered MAPS alerts
+mapsdb --show           # overall health, and the rules that were triggered
 mapspolicy --show       # active MAPS policy
 ```
 
@@ -190,6 +189,6 @@ fcipcircuit --show -perf
 
 ## See also
 
-- [Fabric Os — Design Standards](../design-standards/)
-- [Fabric Os — Integrations](../integrations/)
-- [Fabric Os — Deploy](../../deploy/)
+- [Fabric Os — Design Standards](design-standards.md)
+- [Fabric Os — Integrations](integrations.md)
+- [Fabric Os — Deploy](../deploy/index.md)

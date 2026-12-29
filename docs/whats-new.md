@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Brocade troubleshooting pages rewritten
+
+- **Wrong command names fixed:** about 15 Fabric OS commands on these pages aren't in Broadcom's 9.2 list. For example, use `mapsdb --show` for switch health, not `switchstatusshow`. See the [CLI reference](san/brocade/fabric-os/operations/cli-reference.md).
+- **Safer advice for a split fabric:** [the new steps](san/brocade/fabric-os/troubleshooting/common-issues.md#the-fabric-has-split) explain each reason, and warn against clearing zoning.
+- **SANnav:** [the new pages](san/brocade/sannav/troubleshooting/common-issues.md) use its own test menu, and list the ports that alerts and charts need.
+- **New diagrams:** each of the eight pages has its own. They replace the generic ones and the "Flowchart removed" warnings.
+- Nothing was run on a real switch or SANnav server.
+
 ### 2026-12-28 — Storage latency and replication failure pages rewritten
 
 - **[Replication Failures](storage/troubleshooting/replication-failures/index.md)** now starts with protecting both copies, and has no commands that change replication. The old page still needed a safety review.

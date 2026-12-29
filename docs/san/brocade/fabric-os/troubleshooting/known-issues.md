@@ -2,70 +2,58 @@
 tags:
   - troubleshooting
   - brocade
-  - fabric-os
   - san
   - known-issues
-description: "Catalog of known Fabric OS bugs, error codes, and workarounds covering switch health, zoning, and ISL issues."
+description: "Where to find confirmed Fabric OS defects for your version, and how to read zone merge and port messages safely."
 ---
 # Brocade Fabric OS — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Fabric OS bugs, error codes, and workarounds covering switch health, zoning, and ISL issues.
+Where to find confirmed faults for your version, and how to read common messages safely.
 
-*Applies to: Fabric OS 9.x*
+*Applies to: Brocade Fabric OS 9.x*
 </div>
-![Brocade Fabric OS — Known Issues and Error Codes](../../../../assets/san-brocade-fabric-os-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-switch_and_port_health: "Switch and Port Health" {shape: rectangle}
-zoning: "Zoning" {shape: rectangle}
-isl_trunking: "ISL / Trunking" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> switch_and_port_health: investigate
-symptom -> zoning: investigate
-symptom -> isl_trunking: investigate
-switch_and_port_health -> resolution
-zoning -> resolution
-isl_trunking -> resolution
+v: "Find your version"
+r: "Read its release notes"
+q: "Is your problem listed?" {shape: diamond}
+fix: "Plan the version that fixes it"
+c: "Collect support files, open a case"
+v -> r -> q
+q -> fix: "Yes"
+q -> c: "No"
 ```
+
+!!! note "What was checked"
+    Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Command names and options can differ in other versions, so check yours with `help <command>`. On a director, `<port>` means slot and port, such as `3/12`.
+
+!!! note "No defect list here"
+    The old page listed general faults as if they were known defects. They weren't linked to a Broadcom defect number, so they were removed. **The release notes for your version are the real list.**
 
 ## Before you begin
 
-- Run `switchshow` for port status; `fabricshow` for fabric topology.
-- `supportshow` generates full diagnostic output for support escalation.
-- FOS RAS messages are logged in `errdump` — check for persistent error patterns.
+Run `firmwareshow` on each switch, and write down the full version, including the letter at the end.
 
-## Switch and Port Health
+## Where to Look
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Port `Faulty` state | FOS 9.x | SFP fault, dirty connector, or link training failure | Clean SFP; replace SFP; run `portdisable/portenable` to re-init | N/A |
-| `Too many errors — port disabled` | FOS 9.x | CRC error count threshold exceeded on port | Check fiber connector; replace SFP; inspect cable | N/A |
-| F_Port stuck in `Initializing` | FOS 9.x | HBA not completing FLOGI | Check zoning for HBA WWN; verify HBA driver; check `nsshow` for login | N/A |
+- **Release notes** for your version and for every later one. They list open and fixed defects
+- [Brocade software support list](https://docs.broadcom.com/doc/Brocade-SW-Support-RM), which shows the versions that are still supported
+- **Your switch vendor**, who may support different versions from Broadcom
 
-## Zoning
+## Common Messages
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Zone not found` after fabric merge | FOS 9.x | Zone databases conflict during merge; merge aborted | Resolve zone conflict: `cfgshow` on both switches; manually align zone DBs | N/A |
-| Host sees extra devices after zoning change | FOS 9.x | Host HBA cached old RSCNs; did not re-query name server | Rescan HBA on host: `echo "- - -" > /sys/class/scsi_host/hostX/scan` | N/A |
+| Message | What it means | Next step |
+|---|---|---|
+| **Zone conflict** on a link | The two sides' zoning can't be merged | [The Fabric Has Split](common-issues.md#the-fabric-has-split) |
+| **`ZONE-1071`** | The zoning is too big for the fabric | Remove unused zones through a change |
+| **`MAPS-1022`** | A port was marked as a slow device | [A Slow Device Is Holding Up Others](common-issues.md#a-slow-device-is-holding-up-others) |
+| **`No device found`** from `nodefind` | That device isn't logged in | [A Host Can't See Its Storage](common-issues.md#a-host-cant-see-its-storage) |
 
-## ISL / Trunking
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| ISL `Offline` after maintenance | FOS 9.x | ISL port disabled; or speed mismatch between switches | Verify speed: `portcfgspeed`; re-enable ISL port | N/A |
-| FSPF routing suboptimal — traffic not using fastest ISL | FOS 9.x | FSPF cost metric not reflecting ISL bandwidth | Set FSPF link cost proportional to bandwidth: `linkCost` command | N/A |
+To look up any other code, search Broadcom's [Fabric OS message reference](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/fc-networking/fabric-os-messages/fos-92x-messageref.pdf).
 
 ## See also
 
-- [Brocade Fabric OS — Common Issues](../common-issues/)
-- [Brocade SANnav — Known Issues](../../sannav/troubleshooting/known-issues.md)
+- [Fabric OS — Common Issues](common-issues.md)
+- [SANnav — Known Issues](../../sannav/troubleshooting/known-issues.md)

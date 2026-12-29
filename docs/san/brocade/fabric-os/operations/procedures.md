@@ -373,7 +373,7 @@ Full health snapshot to run before any change window.
 
 ```bash
 # Overall pass/fail status
-switchstatusshow
+mapsdb --show
 
 # Temperature, fan, and power sensor readings
 sensorshow
@@ -452,6 +452,6 @@ A non-zero B2B credit 0 count in `portbuffershow` indicates the remote end is no
 
 ## See also
 
-- [Fabric Os — Health Checks](../health-checks/)
-- [Fabric Os — CLI Reference](../cli-reference/)
-- [Fabric Os — Common Issues](../../troubleshooting/common-issues/)
+- [Fabric Os — Health Checks](health-checks.md)
+- [Fabric Os — CLI Reference](cli-reference.md)
+- [Fabric Os — Common Issues](../troubleshooting/common-issues.md)

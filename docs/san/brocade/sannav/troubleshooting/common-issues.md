@@ -4,123 +4,126 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "Fix common SANnav problems: switches that cannot be reached, missing alerts, empty charts, login failures and firmware jobs that fail."
 ---
 # Brocade SANnav — Troubleshooting Common Issues
 
-*Applies to: Brocade FOS 9.x*
-![Brocade SANnav — Troubleshooting Common Issues](../../../../assets/san-brocade-sannav-troubleshooting-common-issues.svg)
+<div class="kb-summary">
+Fix common SANnav problems: switches it can't reach, missing alerts, empty charts, failed logins and failed firmware jobs.
 
-```bash
-# Step 1: Confirm SANnav IP is the trap destination on the switch (FOS CLI)
-snmpconfig --show trapdest
-# Should list SANnav management IP on port 162
-
-# Step 2: Confirm UDP 162 is not blocked between switch and SANnav
-# From a host with tcpdump on the SANnav management network:
-sudo tcpdump -i eth0 -n udp port 162
-
-# Trigger a test trap from the switch
-snmptraps --send 1  # sends a test trap
-
-# Step 3: Confirm SANnav event engine is processing traps
-tail -f /opt/sannav/logs/event-engine.log | grep "trap\|SNMP"
-
-# Step 4: If traps arrive but are discarded, check community/credential mismatch
-# Ensure SNMPv3 credentials on switch match what SANnav has configured
-```
-
-```bash
-# Test LDAP connectivity from SANnav appliance
-openssl s_client -connect ldap.corp.example.com:636 -brief
-# Expected: CONNECTED with no certificate errors
-
-# Test bind with the service account
-ldapsearch -H ldaps://ldap.corp.example.com \
-  -D "CN=sannav-svc,OU=Service Accounts,DC=corp,DC=example,DC=com" \
-  -w <bind-password> \
-  -b "DC=corp,DC=example,DC=com" \
-  "(sAMAccountName=testuser)" sAMAccountName mail
-# Expected: returns the test user's attributes
-```
-
-```bash
-# On the switch (FOS CLI)
-firmwareshow
-# Shows current and backup partition firmware
-
-# If the switch is in firmware download state, check progress:
-firmwaredownload --status
-
-# If upgrade is stuck, check system logs on the switch
-errdump
-```
-
-```bash
-# Verify switch firmware from SANnav after reconnect
-# Inventory > Switches > [Switch] > Details
-# If firmware matches target, mark the upgrade as complete in SANnav
-```
-```bash
-# Test SCP connectivity from SANnav to backup server
-ssh admin@sannav-dc1.corp.example.com
-scp /tmp/testfile.txt sannav-bkp@backup-server.corp.example.com:/backups/sannav/
-# If this fails, investigate:
-# - SSH key or password authentication to backup server
-# - Firewall between SANnav and backup server (TCP 22)
-# - Write permissions on the remote backup directory
-
-# Check SANnav backup logs
-grep -i "backup\|transfer\|ERROR" /opt/sannav/logs/server.log | tail -50
-```
-
-```bash
-df -h | grep backup
-# If not mounted: sudo mount -a
-```
+*Applies to: Brocade SANnav Management Portal 3.0*
+</div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+q1: "Does the login page open?" {shape: diamond}
+srv: "Check SANnav's status and disk space"
+q2: "Can SANnav reach the switch?" {shape: diamond}
+net: "Check port 443, filters and login"
+q3: "Alerts or charts missing?" {shape: diamond}
+snmp: "Test SNMP and Syslog in the menu"
+tel: "Test Telemetry in the menu"
+q1 -> srv: "No"
+q1 -> q2: "Yes"
+q2 -> net: "No"
+q2 -> q3: "Yes"
+q3 -> snmp: "Alerts"
+q3 -> tel: "Charts"
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.0 and 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** a SANnav login, and the `sannavmgr` account on the server
+- **Gather first:** the time it started, the switches affected, and any change to passwords, certificates, firewalls or versions
+- **Good to know:** SANnav manages the switches. **If it's down, storage traffic normally keeps going**
 
----
+**Start with the firewall.** Broadcom says that closed ports are the most common cause of problems. See [SANnav ports](../architecture/ports.md).
 
----
+## SANnav Can't Find or Reach a Switch
+
+1. From the SANnav server, test the switch's HTTPS port:
+
+```bash
+nc -zv <switch-ip> 443
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+2. On the switch, run `ipfilter --show`. The filter must allow SANnav's address
+3. Check that SANnav and the switch use the same choice of HTTP or HTTPS
+4. Check the login that SANnav has for the switch. It can't use `root` or `maintenance`
+5. Check that SANnav supports the switch's version
+6. Check the delay with `ping`. It must be **100 ms or less**
+
+| Message or event | What to do |
+|---|---|
+| **Fabric already discovered** | An old entry may still be there. Find out what it is before you delete it |
+| **`SSMP-DISC-3013`** | SANnav can't reach the seed switch, the one it uses to read the fabric |
+| **`SSMP-DISC-3009`** | SANnav is moving to another seed switch |
+| Only one switch appears | The seed may be in Access Gateway mode. Use a different switch |
+
+## Alerts Don't Arrive
+
+As `sannavmgr`, start the SANnav menu and choose **8) Monitor and Troubleshoot SANnav**. In 3.0.0, the menu command also needs an option, so follow the guide for your version:
+
+```bash
+cd <install_home>/bin
+./sannavcc
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Then choose **7) Troubleshoot SNMP and Syslog**. It tests the ports, the SNMP login and the alert address for the switches you name.
+
+| Port into SANnav | Used for |
+|---|---|
+| **162** UDP | SNMP alerts |
+| **514** | Syslog |
+| **6514** | Secure Syslog |
+
+To send test alerts, run `snmptraps --send` on the switch. **It sends every kind of alert to every receiver**, so tell the monitoring team first. To send only one, add `-trap_name <name>`.
+
+## Charts Are Empty
+
+Use the same menu, and choose **8) Troubleshoot Telemetry**. The switches send this data **to** SANnav, so these ports must be open in that direction:
+
+| Port into SANnav | Used for |
+|---|---|
+| **18082** TCP | Describes the data |
+| **19094** TCP | The data, from switches with IPv4 |
+| **19095** TCP | The data, from switches with IPv6 |
+
+Also check the clocks. SANnav can fail to save data if the times differ by **more than 10 seconds**.
+
+## People Can't Log In
+
+| Problem | What to check |
+|---|---|
+| **This external user does not have a role/AOR assigned** | The person needs a role and an area of responsibility (AOR) in SANnav |
+| **Invalid username or password**, with Active Directory | With SSL/TLS, use `name@domain`. Without it, use just `name` |
+| The page keeps loading after login | The browser may no longer trust the certificate. Close it, open it again, and **check the certificate is really yours** before you accept it |
+
+## Firmware or Support File Jobs Fail
+
+- Check port **2222**, which SANnav uses for file transfers
+- Check for an SSH settings mismatch. Broadcom's fix resets the switch's SSH ciphers to the defaults. **That also undoes your security hardening and drops open sessions**, so ask the security team first
+- For a stuck firmware job, run `firmwaredownloadstatus` on the switch. **Don't restart it halfway through**
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
-
----
+- The switch shows as reachable
+- A test alert arrives
+- Charts have new data
 
 ## See also
 
-- [Sannav — Diagnostics](../diagnostics/)
-- [Sannav — Escalation](../escalation/)
-- [Sannav — Health Checks](../../operations/health-checks/)
+- [SANnav — Diagnostics](diagnostics.md)
+- [SANnav — Escalation](escalation.md)
+- [Fabric OS — Common Issues](../../fabric-os/troubleshooting/common-issues.md)

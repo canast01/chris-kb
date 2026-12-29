@@ -282,11 +282,8 @@ SANnav is Brocade's management and analytics platform. Adding the switch to SANn
 6. Enable SNMP traps from the switch to SANnav:
 
 ```bash
-snmpMibCapSet
-# Set the SNMP trap destination to the SANnav server IP
-snmpConfig --set mibCapability
-agtcfgSet
-# Enter the SANnav server IP as the trap recipient
+# Check that the SANnav server is listed as an SNMPv3 receiver
+snmpconfig --show snmpv3
 ```
 
 7. In SANnav, configure alert policies under **Monitoring > Alerts** for link-down events, port errors, and fabric changes.
@@ -350,6 +347,6 @@ portErrShow
 
 ## See also
 
-- [Fabric Os — Procedures](../operations/procedures/)
-- [Fabric Os — Common Issues](../troubleshooting/common-issues/)
-- [Fabric Os — How It Works](../architecture/how-it-works/)
+- [Fabric Os — Procedures](../operations/procedures.md)
+- [Fabric Os — Common Issues](../troubleshooting/common-issues.md)
+- [Fabric Os — How It Works](../architecture/how-it-works.md)

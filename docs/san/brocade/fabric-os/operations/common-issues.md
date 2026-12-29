@@ -77,7 +77,7 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 |---|---|---|
 | Switch status not HEALTHY | Environmental or hardware | Check `psShow`, `fanShow`, `tempShow` |
 | Firmware version mismatch | `version` | Schedule Fabric OS upgrade |
-| License missing | `licenseShow` | Add license key via `licenseAdd` |
+| License missing | `license --show` | Get the right key, then add it with `license --install` |
 | Fabric segmented | `fabricshow` | Investigate ISL state, domain ID conflicts |
 | Principal switch changed | `fabricshow` | Review recent switch events; verify domain ID settings |
 
@@ -87,8 +87,8 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 
 | Issue | Check | Action |
 |---|---|---|
-| Switch status MARGINAL | `errShow` | Investigate hardware errors |
-| Port diagnostics fail | Port offline | Disable port before running `portTest` |
+| Switch isn't healthy | `mapsdb --show` | Investigate hardware errors |
+| A link needs testing | `portdporttest --show all` | See [Diagnostics](../troubleshooting/diagnostics.md#step-2-the-port). Tests stop traffic on the port |
 | MAPS alert firing | `mapsDb --show` | Investigate threshold breach |
 | High error rate | `errShow` | Correlate with port errors |
 
@@ -100,7 +100,7 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 |---|---|---|
 | Device not visible | Wrong FID context | `setContext <fid>` then `switchshow` |
 | Port in wrong FID | `lscfg --show` | Reassign port to correct FID |
-| VF not enabled | License | Verify VF license with `licenseShow` |
+| VF not enabled | License | Check with `license --show` |
 
 ---
 
@@ -116,7 +116,7 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 - [Brocade Fabric OS — CLI Reference](cli-reference.md)
 - [FabricOS — Health Checks](health-checks.md)
 - [FabricOS — Operations](index.md)
-- [Brocade Fabric OS — Architecture](../../architecture/)
-- [Brocade FabricOS — Initial Deployment](../../deploy/)
-- [FabricOS — Security](../../security/)
-- [FabricOS — Troubleshooting](../../troubleshooting/)
+- [Brocade Fabric OS — Architecture](../architecture/index.md)
+- [Brocade FabricOS — Initial Deployment](../deploy/index.md)
+- [FabricOS — Security](../security/index.md)
+- [FabricOS — Troubleshooting](../troubleshooting/index.md)
