@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources.">
+        <meta name="description" content="What to check in GitHub Actions each day, week and month: failed and waiting runs, runners, disk space, versions, secrets and costs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Health Checks", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Health Checks", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check in GitHub Actions each day, week and month: failed and waiting runs, runners, disk space, versions, secrets and costs.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources." />
+<meta property="og:description" content="What to check in GitHub Actions each day, week and month: failed and waiting runs, runners, disk space, versions, secrets and costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources." />
+<meta property="twitter:description" content="What to check in GitHub Actions each day, week and month: failed and waiting runs, runners, disk space, versions, secrets and costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/health-checks/index.png" />
 </head>
   
@@ -7544,473 +7544,122 @@
 
 <h1 id="github-actions-health-checks">GitHub Actions — Health Checks<a class="headerlink" href="#github-actions-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources.</p>
-<p><em>Applies to: GitHub Actions</em></p>
+<p>What to look at each day, week and month, and what is normal.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<p><img alt="GitHub Actions — Health Checks diagram: Begin Checks, Run This Routine, Workflow Failures, Secrets and Credentials, Runner Resources, Daily Checks, Verify" src="kroki-generated-7ff5ec8b-2a99-361a-b90a-7eb6cd7858f7.svg" /></p>
+<p><img alt="GitHub Actions — Health Checks diagram: GitHub itself works?, Failed runs?, Waiting runs?, Runners online?" src="kroki-generated-259956bb-82ec-3fe8-a4f9-c6b2c840564e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> read access for the runs. Admin for runners and secrets</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Runner status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,status,busy}'</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Failed workflows (last 24h)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Pending runs (stuck) — flag if any &gt;30 min old</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>queued<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 4. Secret expiry — review in UI</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Settings → Secrets and variables → Actions → check for expiring credentials</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 5. Runner disk space — SSH to self-hosted runner</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>df<span class="w"> </span>-h<span class="w"> </span>/
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 6. Actions usage (organization billing usage report)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>gh<span class="w"> </span>api<span class="w"> </span>/organizations/&lt;org&gt;/settings/billing/usage<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--jq<span class="w"> </span><span class="s1">'.usageItems[] | select(.product | ascii_downcase == "actions")'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://www.githubstatus.com/api/v2/components.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.components[] | select(.name=="Actions") | .status'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>queued<span class="w"> </span>--limit<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>waiting<span class="w"> </span>--limit<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/OWNER/REPO/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name, status, busy, version}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners , https://cli.github.com/manual/gh_run_list and https://docs.github.com/en/rest/billing/usage
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Check</th>
+<th>Good</th>
+<th>If not</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>No space left on device</code></td>
-<td>Runner disk is full; SSH to the runner, clean old <code>_work/</code> directories or increase disk allocation.</td>
+<td>GitHub</td>
+<td><code>operational</code></td>
+<td>Wait. Don't change your workflows</td>
 </tr>
-</tbody>
-</table>
-</div>
-<p><strong>List runners at the organisation level</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/&lt;org&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,status,busy}'</span>
-</code></pre></div>
-<p><strong>Check runner version (outdated runners may stop receiving jobs)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,version}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>One object per runner with "name" and "version" (runner fields: id, runner_group_id, name, os, status, busy, labels, ephemeral, version); see https://docs.github.com/en/rest/actions/self-hosted-runners
-</code></pre></div>
-<p><strong>Remove a stale offline runner</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>DELETE<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners/&lt;runner-id&gt;
-</code></pre></div>
-<p><strong>Verify runner labels match workflow <code>runs-on</code> values</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Compare runner labels from API output against runs-on values in workflow files</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | .labels[].name'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"runs-on:"</span><span class="w"> </span>.github/workflows/<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
 <tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
+<td>Failed runs</td>
+<td>None on the main branch</td>
+<td><a href="../../troubleshooting/diagnostics/">Find the cause</a></td>
 </tr>
-</thead>
-<tbody>
 <tr>
-<td>Runner status</td>
+<td>Queued runs</td>
+<td>Gone after some minutes</td>
+<td><a href="../../troubleshooting/common-issues/#the-job-waits">The job waits</a></td>
+</tr>
+<tr>
+<td>Waiting runs</td>
+<td>Someone knows about them</td>
+<td>They need an approval</td>
+</tr>
+<tr>
+<td>Runners</td>
 <td><code>online</code></td>
-<td>Restart runner service on host</td>
-</tr>
-<tr>
-<td>Runner busy</td>
-<td>Some idle capacity</td>
-<td>Add runners if all are perpetually busy</td>
-</tr>
-<tr>
-<td>Runner version</td>
-<td>Current</td>
-<td>Update runner application on host</td>
-</tr>
-<tr>
-<td>Runner labels</td>
-<td>Match workflow <code>runs-on</code></td>
-<td>Fix labels or update workflow</td>
-</tr>
-<tr>
-<td>Offline duration</td>
-<td>&lt;5 minutes</td>
-<td>Investigate host availability</td>
+<td><a href="../../troubleshooting/common-issues/#the-runner-is-offline">The runner is offline</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="workflow-failures">Workflow Failures<a class="headerlink" href="#workflow-failures" title="Permanent link">&para;</a></h2>
-<p>Workflow failures should be investigated promptly. Recurring failures in the same workflow indicate a systemic issue rather than a transient one.</p>
-<p><strong>List recent failed runs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
+<p>You can do the same with <a href="../scripts/">a script</a>.</p>
+<h2 id="on-your-own-runner">On Your Own Runner<a class="headerlink" href="#on-your-own-runner" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;runner-folder&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>df<span class="w"> </span>-h<span class="w"> </span>.
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>du<span class="w"> </span>-sh<span class="w"> </span>_work<span class="w"> </span>_diag
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ls<span class="w"> </span>-lt<span class="w"> </span>_diag<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
-</code></pre></div>
-<p><strong>View details of a specific failed run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies; see https://cli.github.com/manual/gh_run_view
-</code></pre></div>
-<p><strong>View logs for a failed run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log-failed
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies; see https://cli.github.com/manual/gh_run_view
-</code></pre></div>
-<p><strong>List failed runs for a specific workflow</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>&lt;workflow-filename.yml&gt;<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
-</code></pre></div>
-<p><strong>Check if a workflow is disabled</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>gh<span class="w"> </span>workflow<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Columns: NAME, STATE, ID (add --all to include disabled workflows); see https://cli.github.com/manual/gh_workflow_list
-</code></pre></div>
-<p>A workflow marked <code>disabled</code> will not trigger. Re-enable with <code>gh workflow enable &lt;workflow-name&gt;</code>.</p>
-<p><strong>Key health indicators</strong></p>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
+<th>Check</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Failure rate</td>
-<td>&lt;5% over 7 days</td>
-<td>Investigate recurring failures</td>
-</tr>
-<tr>
-<td>Queued duration</td>
-<td>&lt;5 minutes</td>
-<td>Check runner availability</td>
-</tr>
-<tr>
-<td>Cancelled runs</td>
-<td>Occasional (manual)</td>
-<td>Investigate if systematic</td>
-</tr>
-<tr>
-<td>Disabled workflows</td>
-<td>None unexpected</td>
-<td>Re-enable or document intentional disablement</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="secrets-and-credentials">Secrets and Credentials<a class="headerlink" href="#secrets-and-credentials" title="Permanent link">&para;</a></h2>
-<p>Expired or missing secrets cause silent authentication failures during workflow runs. Secrets should be audited on a regular cadence.</p>
-<p><strong>List secrets configured for a repository</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Columns: NAME, UPDATED (names only; values are never returned); see https://cli.github.com/manual/gh_secret_list
-</code></pre></div>
-<p>This shows secret names only — values are never returned by the API.</p>
-<p><strong>List organisation-level secrets</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span>&lt;org&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Columns: NAME, UPDATED, VISIBILITY; see https://cli.github.com/manual/gh_secret_list
-</code></pre></div>
-<p><strong>Check environment secrets</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--env<span class="w"> </span>&lt;environment-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Columns: NAME, UPDATED; see https://cli.github.com/manual/gh_secret_list
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: environment not found</code></td>
-<td>Verify the environment name exists with <code>gh api repos/{owner}/{repo}/environments --jq '.environments[].name'</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Identify expiring credentials (manual check)</strong></p>
-<p>Navigate to <strong>Settings → Secrets and variables → Actions</strong> and review each secret's purpose and expected expiry date against your credential rotation schedule.</p>
-<p><strong>Update a secret</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;SECRET_NAME&gt;<span class="w"> </span>--body<span class="w"> </span><span class="s2">"&lt;new-value&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>✓ Set Actions secret &lt;SECRET_NAME&gt; for &lt;owner&gt;/&lt;repo&gt;
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Required secrets present</td>
-<td>All expected secrets listed</td>
-<td>Add missing secrets</td>
-</tr>
-<tr>
-<td>Credential expiry</td>
-<td>&gt;30 days remaining</td>
-<td>Rotate and update secret value</td>
-</tr>
-<tr>
-<td>Scope</td>
-<td>Repo or environment scoped</td>
-<td>Audit org-level secrets for over-broad access</td>
-</tr>
-<tr>
-<td>Unused secrets</td>
-<td>None</td>
-<td>Remove orphaned secrets</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="runner-resources">Runner Resources<a class="headerlink" href="#runner-resources" title="Permanent link">&para;</a></h2>
-<p>Self-hosted runner hosts require adequate disk, CPU, and memory. Resource exhaustion causes job failures and may leave workspace directories filling up the disk.</p>
-<p><strong>Check disk space on runner host</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/
-</code></pre></div>
-<p>Alert if usage exceeds 80%. Runner workspace directories at <code>_work/</code> accumulate artefacts from past runs.</p>
-<p><strong>Clean up stale runner workspaces</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># List workspace directories older than 7 days</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Stop the runner service first: a folder can look old while a job is using files inside it.</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="c1"># Remove stale workspaces</span>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-exec<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
-</code></pre></div>
-<p><strong>Check runner service status</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># systemd-based runner</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service<span class="w">   </span><span class="c1"># exact name: cat .service in the runner directory</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unit actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service could not be found.</code></td>
-<td>Read the exact unit name from the runner's <code>.service</code> file (<code>cat .service</code>); the name is truncated if it exceeds 80 characters.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Check runner process is active</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Runner.Listener
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>No <code>Runner.Listener</code> process listed</td>
-<td>The runner is not running; start it with <code>sudo ./svc.sh start</code> from the runner directory.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Disk usage</td>
-<td>&lt;80%</td>
-<td>Clean <code>_work/</code> directories or expand disk</td>
-</tr>
-<tr>
-<td>Runner service</td>
+<td>Service</td>
 <td><code>active (running)</code></td>
-<td>Restart service; check logs for crash reason</td>
 </tr>
 <tr>
-<td>CPU during jobs</td>
-<td>&lt;90% sustained</td>
-<td>Reduce job concurrency or upgrade host</td>
+<td>Free disk</td>
+<td>More than 20%. This is our own rule. Builds with containers need much more</td>
 </tr>
 <tr>
-<td>Memory</td>
-<td>No OOM events</td>
-<td>Review job resource requirements</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Low latency to GitHub</td>
-<td>Investigate if jobs are timing out on checkout</td>
+<td>Newest log</td>
+<td>From today, if there were jobs</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Validate using ajv-cli: -s takes a schema FILE, so download the schema first</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>ajv-cli
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>github-workflow.json<span class="w"> </span>https://json.schemastore.org/github-workflow.json
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>ajv<span class="w"> </span>validate<span class="w"> </span>-s<span class="w"> </span>github-workflow.json<span class="w"> </span>-d<span class="w"> </span>.github/workflows/ci.yml
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
-</code></pre></div>
-<h3 id="required-status-checks">Required Status Checks<a class="headerlink" href="#required-status-checks" title="Permanent link">&para;</a></h3>
-<p>Configure branch protection to require workflow jobs to pass before merging.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Enable branch protection with required checks via gh CLI</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span>/repos/OWNER/REPO/branches/main/protection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="w">  </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="s">{</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="s">  "required_status_checks": {</span>
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="s">    "strict": true,</span>
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="s">    "contexts": ["build", "test (3.11)", "test (3.12)"]</span>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="s">  },</span>
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="s">  "enforce_admins": true,</span>
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="s">  "required_pull_request_reviews": {</span>
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="s">    "required_approving_review_count": 1</span>
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="s">  },</span>
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="s">  "restrictions": null</span>
-<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a><span class="s">}</span>
-<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a><span class="s">EOF</span>
-</code></pre></div>
-<h3 id="validating-workflows-in-ci">Validating Workflows in CI<a class="headerlink" href="#validating-workflows-in-ci" title="Permanent link">&para;</a></h3>
-<p>Run actionlint automatically as part of the CI pipeline.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># .github/workflows/lint-workflows.yml</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lint Workflows</span>
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="nt">on</span><span class="p">:</span>
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a><span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'.github/workflows/**'</span>
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="w">  </span><span class="nt">actionlint</span><span class="p">:</span>
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a><span class="w">      </span><span class="c1"># rhysd/actionlint ships no action.yml; use its download script</span>
-<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Download actionlint</span>
-<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">get_actionlint</span>
-<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash &lt;(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)</span>
-<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
-<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>
-<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run actionlint</span>
-<a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.get_actionlint.outputs.executable }} -color</span>
-<a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
-</code></pre></div>
-<h3 id="common-validation-errors-and-fixes">Common Validation Errors and Fixes<a class="headerlink" href="#common-validation-errors-and-fixes" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>unexpected key "enviroment"</code></td>
-<td>Typo in key name</td>
-<td>Fix spelling — schema check catches this</td>
-</tr>
-<tr>
-<td><code>expression syntax error</code></td>
-<td>Malformed <code>${{ }}</code> expression</td>
-<td>Validate expression brackets and quotes</td>
-</tr>
-<tr>
-<td><code>"on" is required</code></td>
-<td>Missing trigger</td>
-<td>Add <code>on:</code> block</td>
-</tr>
-<tr>
-<td><code>job ID must match pattern</code></td>
-<td>Job name has spaces</td>
-<td>Use hyphens: <code>my-job</code> not <code>my job</code></td>
-</tr>
-<tr>
-<td><code>uses: action@</code> missing version</td>
-<td>Unpinned action</td>
-<td>Append version tag: <code>@v4</code></td>
-</tr>
-<tr>
-<td>Workflow never runs</td>
-<td><code>on.paths</code> filter mismatch</td>
-<td>Test with <code>act</code> or temporarily broaden filter</td>
-</tr>
-</tbody>
-</table>
-<h3 id="pinning-action-versions">Pinning Action Versions<a class="headerlink" href="#pinning-action-versions" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Avoid using @main or @master — pin to a specific tag or SHA</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span><span class="w">           </span><span class="c1"># semver tag (recommended)</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v7</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="w">  </span><span class="c1"># For maximum security, pin to the commit SHA</span>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span class="w">  </span><span class="c1"># v7.0.1</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># .github/dependabot.yml</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="nt">updates</span><span class="p">:</span>
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">package-ecosystem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github-actions</span>
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="w">    </span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/</span>
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a><span class="w">    </span><span class="nt">schedule</span><span class="p">:</span>
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">weekly</span>
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="w">    </span><span class="nt">groups</span><span class="p">:</span>
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a><span class="w">      </span><span class="nt">actions</span><span class="p">:</span>
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"*"</span><span class="p p-Indicator">]</span>
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<p>GitHub deletes a runner that didn't connect for <strong>14 days</strong>. For an <em>ephemeral</em> runner, it's 1 day.</p>
+<div class="admonition danger">
+<p class="admonition-title">Never delete files in <code>_work</code> while a job runs</p>
+<p>A folder can look old and still be in use. Do it like this:</p>
+<ol>
+<li>Stop the service with <code>sudo ./svc.sh stop</code>. <strong>This breaks a job that is running</strong>, so check first that <code>busy</code> is <code>false</code>.</li>
+<li>Look at what is there. Delete only folders of repositories that you know.</li>
+<li>Start it again with <code>sudo ./svc.sh start</code>.</li>
+</ol>
+<p>Cleaning up at the end of each job, or a new machine for each job, is better.</p>
+</div>
+<h2 id="each-week">Each Week<a class="headerlink" href="#each-week" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at the pull requests from Dependabot for actions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Workflows that fail <strong>often</strong>, even if they pass the second time. Repair them, or people stop looking at red checks</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Workflows that are off: <code>gh workflow list --all</code></li>
 </ul>
-<hr />
+<h2 id="each-month">Each Month<a class="headerlink" href="#each-month" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Read the <a href="https://github.blog/changelog/label/actions/">changelog</a>, and compare it with our <a href="../../release-notes/">Release Notes</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Runner versions: <a href="../../release-notes/#how-long-does-a-runner-version-work">when do they stop?</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Secrets that nobody changed for a long time: <code>gh secret list</code> shows the date. GitHub <strong>doesn't</strong> know when a password ends, so keep your own list</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Costs and free minutes: <strong>Settings &gt; Billing and licensing</strong> of the account or organization</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Who can approve production? Are they still the right people?</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">GitHub Actions — Procedures</a></li>
-<li><a href="../cli-reference/">GitHub Actions — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">GitHub Actions — Common Issues</a></li>
+<li><a href="../install-upgrade/">Install &amp; Upgrade</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -8034,7 +7683,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

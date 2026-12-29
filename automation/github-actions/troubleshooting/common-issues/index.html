@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="GitHub Actions troubleshooting: failed steps, permission errors, runner connectivity issues, secret resolution failures, and cache invalidation problems.">
+        <meta name="description" content="Find and fix common GitHub Actions problems: workflow does not start, job waits, runner offline, permission errors, empty secrets and cache.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Common Issues", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions troubleshooting: failed steps, permission errors, runner connectivity issues, secret resolution failures, and cache invalidation problems.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Common Issues", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find and fix common GitHub Actions problems: workflow does not start, job waits, runner offline, permission errors, empty secrets and cache.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Common Issues - Chris KB" />
-<meta property="og:description" content="GitHub Actions troubleshooting: failed steps, permission errors, runner connectivity issues, secret resolution failures, and cache invalidation problems." />
+<meta property="og:description" content="Find and fix common GitHub Actions problems: workflow does not start, job waits, runner offline, permission errors, empty secrets and cache." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Common Issues - Chris KB" />
-<meta property="twitter:description" content="GitHub Actions troubleshooting: failed steps, permission errors, runner connectivity issues, secret resolution failures, and cache invalidation problems." />
+<meta property="twitter:description" content="Find and fix common GitHub Actions problems: workflow does not start, job waits, runner offline, permission errors, empty secrets and cache." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7364,44 +7364,235 @@
 
 <h1 id="github-actions-common-issues">GitHub Actions — Common Issues<a class="headerlink" href="#github-actions-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>GitHub Actions troubleshooting: failed steps, permission errors, runner connectivity issues, secret resolution failures, and cache invalidation problems.</p>
-<p><em>Applies to: GitHub Actions</em></p>
+<p>Look for your problem here, and go to the right part of the page.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<hr />
-<p><img alt="GitHub Actions — Common Issues diagram: Diagnostic Flow, Common Failures, Verify resolution" src="kroki-generated-3ff0e709-9132-318e-8c71-58c20094ecae.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="GitHub Actions — Common Issues diagram: Is there a run in the Actions tab?, Has a job started?, The workflow doesn&#x27;t start, The job waits" src="kroki-generated-efbb9d3d-eee7-3fcc-a343-a5be22c2c743.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> read access for the logs. Admin for settings and runners</li>
+<li><strong>Changes:</strong> look first. Before you run a deployment again, check how far it came</li>
+<li>
+<p><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</p>
+</li>
+<li>
+<p><strong>Is it GitHub?</strong> Look at <a href="https://www.githubstatus.com/">githubstatus.com</a> before you change anything</p>
+</li>
 </ul>
-<hr />
-<h2 id="common-failures">Common Failures<a class="headerlink" href="#common-failures" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="the-workflow-doesnt-start">The Workflow Doesn't Start<a class="headerlink" href="#the-workflow-doesnt-start" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A mistake in the YAML file</td>
+<td>The <strong>Actions</strong> tab shows the file with an error. Run <code>actionlint</code></td>
+</tr>
+<tr>
+<td>The filter doesn't fit</td>
+<td>Compare <code>branches</code>, <code>tags</code> and <code>paths</code> with your push</td>
+</tr>
+<tr>
+<td>The workflow is off</td>
+<td><code>gh workflow list --all</code></td>
+</tr>
+<tr>
+<td>Another workflow made the push with <code>GITHUB_TOKEN</code></td>
+<td>That's on purpose. Use a <a href="../../security/authentication/#other-repositories-a-github-app">GitHub App</a></td>
+</tr>
+<tr>
+<td>There is no button to start it</td>
+<td>The file with <code>workflow_dispatch</code> must be on the <strong>default</strong> branch</td>
+</tr>
+<tr>
+<td>The schedule doesn't run</td>
+<td>It must be on the default branch. In a public repository, it stops after 60 days without activity</td>
+</tr>
+<tr>
+<td>A pull request from a new person</td>
+<td>Someone must click <strong>Approve workflows to run</strong></td>
+</tr>
+<tr>
+<td>The pull request has a merge conflict</td>
+<td>Solve the conflict. <code>pull_request</code> workflows don't run before that</td>
+</tr>
+<tr>
+<td>The commit message has <code>[skip ci]</code></td>
+<td>Push another commit</td>
+</tr>
+<tr>
+<td><code>Event '…' is not allowed to trigger Actions workflows</code></td>
+<td>A <a href="../../security/access-control/#who-may-start-a-workflow">policy</a> blocks it. Since December 2026, this is normal for <code>pull_request_target</code> in public repositories</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-job-waits">The Job Waits<a class="headerlink" href="#the-job-waits" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>The page shows</th>
+<th>Cause</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Waiting for a runner to pick up this job</em></td>
+<td>No runner has <strong>all</strong> the labels in <code>runs-on</code></td>
+<td>Compare the labels, letter by letter</td>
+</tr>
+<tr>
+<td>The same, but the labels fit</td>
+<td>The runners are busy or offline, or the group doesn't allow this repository</td>
+<td>Look at <strong>Settings &gt; Actions &gt; Runners</strong></td>
+</tr>
+<tr>
+<td><em>Waiting for review</em></td>
+<td>It needs an approval</td>
+<td><strong>Review deployments</strong></td>
+</tr>
+<tr>
+<td><em>Pending</em>, because of concurrency</td>
+<td>Another run in the group is working</td>
+<td>Wait. Don't cancel a deployment only to be faster</td>
+</tr>
+<tr>
+<td>Many jobs wait, with GitHub's runners</td>
+<td>You reached the limit of your plan</td>
+<td>See <a href="../../architecture/how-it-works/#limits">the limits</a></td>
+</tr>
+</tbody>
+</table>
+<p>On your own runner, a job that waits for 24 hours fails.</p>
+<h2 id="the-runner-is-offline">The Runner Is Offline<a class="headerlink" href="#the-runner-is-offline" title="Permanent link">&para;</a></h2>
+<p>On the runner:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;runner-folder&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>df<span class="w"> </span>-h<span class="w"> </span>.
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ls<span class="w"> </span>-t<span class="w"> </span>_diag/Runner_*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>tail<span class="w"> </span>-50
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The service is stopped</td>
+<td>Find out why, then <code>sudo ./svc.sh start</code></td>
+</tr>
+<tr>
+<td>The disk is full</td>
+<td><a href="../../operations/health-checks/#on-your-own-runner">Clean up safely</a></td>
+</tr>
+<tr>
+<td>Errors about the network</td>
+<td><a href="../../architecture/ports/#verify">Test the network</a></td>
+</tr>
+<tr>
+<td>The runner isn't in GitHub's list any more</td>
+<td>It was offline for more than 14 days. Set it up again</td>
+</tr>
+<tr>
+<td><strong>Online, but no jobs</strong></td>
+<td>The version can be too old: <a href="../../release-notes/#how-long-does-a-runner-version-work">check it</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="permission-errors">Permission Errors<a class="headerlink" href="#permission-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Resource not accessible by integration</code></td>
+<td>Add the right line in <a href="../../security/access-control/#what-the-job-may-do"><code>permissions</code></a>. For a pull request from a fork, the token can only read. That's on purpose</td>
+</tr>
+<tr>
+<td><code>403</code> at <code>git push</code></td>
+<td><code>contents: write</code> is missing, or a branch rule blocks it</td>
+</tr>
+<tr>
+<td><code>denied</code> when you push to GHCR</td>
+<td><code>packages: write</code> is missing, or the package belongs to another repository</td>
+</tr>
+<tr>
+<td><code>Unable to get ACTIONS_ID_TOKEN_REQUEST_URL</code></td>
+<td><code>id-token: write</code> is missing</td>
+</tr>
+<tr>
+<td><code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code></td>
+<td>The rule in AWS doesn't fit. <a href="../diagnostics/#oidc-doesnt-work">Compare <code>sub</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-secret-is-empty">A Secret Is Empty<a class="headerlink" href="#a-secret-is-empty" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the name right? <code>gh secret list</code></li>
+<li>Is it in an environment? Then the job needs <code>environment: &lt;name&gt;</code>.</li>
+<li>Is it a secret of the organization? The repository must be on its list.</li>
+<li>Does the pull request come from a fork, or from Dependabot? Then normal secrets aren't there. Dependabot has its own list.</li>
+<li>Is it a reusable workflow? The caller must pass it on, with <code>secrets:</code>.</li>
+</ol>
+<h2 id="the-cache-doesnt-work">The Cache Doesn't Work<a class="headerlink" href="#the-cache-doesnt-work" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Cache not found</em> in each run</td>
+<td>The key changes each time, or the first run failed before it saved the cache</td>
+</tr>
+<tr>
+<td>A branch can't use the cache of another branch</td>
+<td>On purpose. A branch sees only its own cache, and the one of the default branch</td>
+</tr>
+<tr>
+<td>Old files</td>
+<td>The key doesn't have the hash of the lock file</td>
+</tr>
+<tr>
+<td>A warning that the cache can't be saved</td>
+<td>The event is one that strangers can start. It may only read</td>
+</tr>
+</tbody>
+</table>
+<h2 id="it-worked-yesterday">It Worked Yesterday<a class="headerlink" href="#it-worked-yesterday" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><code>ubuntu-latest</code> or <code>windows-latest</code> moved to a new version. See the <a href="../../release-notes/">Release Notes</a></li>
+<li>An action or a package without a fixed version got an update</li>
+<li>A password, key or certificate ended</li>
+<li>Someone renamed the repository, so OIDC doesn't fit any more</li>
 </ul>
-<hr />
+<p>Compare the step <strong>Set up job</strong> of the last good run and the first bad one. It shows the image and the exact version of each action.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A <strong>new</strong> run with your fix is green</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know the cause. If only a second try helped, write it down</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">GitHub Actions — Diagnostics</a></li>
-<li><a href="../escalation/">GitHub Actions — Escalation</a></li>
-<li><a href="../../operations/health-checks/">GitHub Actions — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Error messages</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7425,7 +7616,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

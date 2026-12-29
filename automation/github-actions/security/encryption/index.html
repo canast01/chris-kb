@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="GitHub Actions encryption: encrypted secrets storage, environment-level secret scoping, OIDC token federation for AWS and Azure, and artifact encryption...">
+        <meta name="description" content="How GitHub protects secrets, when they can still be seen in logs, how to mask values, and how to handle large secrets and artifacts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Encryption", "url": "https://chrisanastasiadis.com/automation/github-actions/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions encryption: encrypted secrets storage, environment-level secret scoping, OIDC token federation for AWS and Azure, and artifact encryption...", "dateModified": "2026-11-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Encryption", "url": "https://chrisanastasiadis.com/automation/github-actions/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How GitHub protects secrets, when they can still be seen in logs, how to mask values, and how to handle large secrets and artifacts.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Encryption - Chris KB" />
-<meta property="og:description" content="GitHub Actions encryption: encrypted secrets storage, environment-level secret scoping, OIDC token federation for AWS and Azure, and artifact encryption..." />
+<meta property="og:description" content="How GitHub protects secrets, when they can still be seen in logs, how to mask values, and how to handle large secrets and artifacts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Encryption - Chris KB" />
-<meta property="twitter:description" content="GitHub Actions encryption: encrypted secrets storage, environment-level secret scoping, OIDC token federation for AWS and Azure, and artifact encryption..." />
+<meta property="twitter:description" content="How GitHub protects secrets, when they can still be seen in logs, how to mask values, and how to handle large secrets and artifacts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/security/encryption/index.png" />
 </head>
   
@@ -7396,40 +7396,102 @@
 
 <h1 id="github-actions-encryption">GitHub Actions — Encryption<a class="headerlink" href="#github-actions-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>GitHub Actions encryption: encrypted secrets storage, environment-level secret scoping, OIDC token federation for AWS and Azure, and artifact encryption policies.</p>
-<p><em>Applies to: GitHub Actions</em></p>
+<p>How GitHub keeps secrets safe, and how they can still leak.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<hr />
-<p><img alt="GitHub Actions — Encryption diagram: Secrets Management, Masking Dynamic Values" src="kroki-generated-9929af26-1149-3fc2-945c-b6e2064ea284.svg" /></p>
+<p><img alt="GitHub Actions — Encryption diagram: You type it in, GitHub stored encrypted, Runner plain text, Log hidden as, encrypted, only for the job" src="kroki-generated-9dd7efa7-c57f-3f8e-ac54-59ab164741bd.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> write access to the repository</li>
+<li><strong>Changes:</strong> if you print a secret by mistake, everyone who can read the log can see it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
-<h2 id="secrets-management">Secrets Management<a class="headerlink" href="#secrets-management" title="Permanent link">&para;</a></h2>
-<p><img alt="Secrets Management diagram: Developer sets secret, GitHub Settings Repo / Env / Org, GitHub Encrypted Store LibSodium public key encryption" src="kroki-generated-d2fc00fc-9535-3f2e-bb00-af1941e849c7.svg" /></p>
-<h2 id="masking-dynamic-values">Masking Dynamic Values<a class="headerlink" href="#masking-dynamic-values" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Mask a dynamically generated value in logs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Get token</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auth</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="no">TOKEN=$(get-token.sh)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="no">echo "::add-mask::$TOKEN"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="no">echo "token=$TOKEN" &gt;&gt; "$GITHUB_OUTPUT"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Never echo a secret directly — it will appear as ***</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># but the pattern is still bad practice:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># run: echo ${{ secrets.MY_SECRET }}  # avoid this</span>
+<h2 id="what-github-does">What GitHub Does<a class="headerlink" href="#what-github-does" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Your browser or <code>gh</code> encrypts a secret <strong>before</strong> it sends it. GitHub stores it encrypted</li>
+<li>Nobody can read it again, not even you</li>
+<li>The job gets it as <strong>plain text</strong>. All steps and actions in this job can reach it</li>
+<li>All traffic uses HTTPS</li>
+</ul>
+<h2 id="isnt-enough"><code>***</code> Isn't Enough<a class="headerlink" href="#isnt-enough" title="Permanent link">&para;</a></h2>
+<p>GitHub replaces the <strong>exact text</strong> of a secret with <code>***</code>. It can miss it if:</p>
+<ul>
+<li>a program changes it, for example to Base64, or splits it into lines</li>
+<li>the secret is JSON, XML or YAML, and only a part of it is printed</li>
+<li>the job <strong>makes</strong> the value itself. GitHub doesn't know it</li>
+</ul>
+<p>Save each password as its own secret, not as one JSON file. Hide a value that you make in the job:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Get a short token</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">token</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="no">TOKEN="$(./get-token.sh)"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="no">echo "::add-mask::$TOKEN"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="no">echo "value=$TOKEN" &gt;&gt; "$GITHUB_OUTPUT"</span>
 </code></pre></div>
-<hr />
+<p><code>add-mask</code> works only for what comes <strong>after</strong> it. In the next job, the value isn't there: GitHub doesn't pass on outputs that look like a secret.</p>
+<h2 id="use-a-secret-the-right-way">Use a Secret the Right Way<a class="headerlink" href="#use-a-secret-the-right-way" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./deploy.sh</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">API_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.API_TOKEN }}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Don't</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run: ./deploy.sh ${{ secrets.API_TOKEN }}</code></td>
+<td>Other processes on the machine can see it, and special characters can break the command</td>
+</tr>
+<tr>
+<td><code>run: env</code> or <code>printenv</code></td>
+<td>Prints everything</td>
+</tr>
+<tr>
+<td><code>set -x</code> in a script with secrets</td>
+<td>Prints each command with its values</td>
+</tr>
+<tr>
+<td><code>echo '${{ toJSON(secrets) }}'</code></td>
+<td>Gives the step <strong>all</strong> secrets</td>
+</tr>
+<tr>
+<td>A secret in a file that you upload</td>
+<td>Everyone who can read the repository can download it</td>
+</tr>
+</tbody>
+</table>
+<p>To check that a secret <strong>exists</strong>, without showing it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="s">'[</span><span class="nv"> </span><span class="s">-n</span><span class="nv"> </span><span class="s">"$API_TOKEN"</span><span class="nv"> </span><span class="s">]</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">{</span><span class="nv"> </span><span class="s">echo</span><span class="nv"> </span><span class="s">"API_TOKEN</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">empty";</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1;</span><span class="nv"> </span><span class="s">}'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">API_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.API_TOKEN }}</span>
+</code></pre></div>
+<h2 id="large-secrets">Large Secrets<a class="headerlink" href="#large-secrets" title="Permanent link">&para;</a></h2>
+<p>A secret can have 48 KB. For a certificate file, save it as Base64:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>base64<span class="w"> </span>&lt;<span class="w"> </span>&lt;file.pfx&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>CERT_BASE64
+</code></pre></div>
+<p>Base64 <strong>isn't encryption</strong>. In the job, write it to <code>$RUNNER_TEMP</code>, and delete it in a last step with <code>if: always()</code>.</p>
+<h2 id="artifacts-and-caches">Artifacts and Caches<a class="headerlink" href="#artifacts-and-caches" title="Permanent link">&para;</a></h2>
+<p>GitHub encrypts them on its disks, but <strong>everyone who can read the repository can download the artifacts</strong>. In a public repository, that's every person with a GitHub account. If you must pass on something private, encrypt it yourself first.</p>
+<h2 id="if-a-secret-was-in-a-log">If a Secret Was in a Log<a class="headerlink" href="#if-a-secret-was-in-a-log" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../troubleshooting/escalation/#a-secret-was-seen">the emergency steps</a>. <strong>Deleting the log isn't enough.</strong> Replace the secret.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You looked through a real log, also one from a <strong>failed</strong> run, and saw no secret</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Secret scanning and push protection are on: <strong>Settings &gt; Advanced Security</strong></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">GitHub Actions — Hardening</a></li>
-<li><a href="../authentication/">GitHub Actions — Authentication</a></li>
-<li><a href="../access-control/">GitHub Actions — Access Control</a></li>
+<li><a href="../../operations/procedures/#change-a-secret">Change a secret</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="https://docs.github.com/en/actions/reference/security/secrets">GitHub: secrets</a></li>
 </ul>
 
 
@@ -7453,7 +7515,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:52 UTC"><span class="timeago" datetime="2026-11-22T18:38:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:52 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and...">
+        <meta name="description" content="Find the cause of a failed GitHub Actions run: read logs, turn on debug output, check OIDC, secrets and self-hosted runners step by step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Diagnostics", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Diagnostics", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of a failed GitHub Actions run: read logs, turn on debug output, check OIDC, secrets and self-hosted runners step by step.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Diagnostics - Chris KB" />
-<meta property="og:description" content="GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and..." />
+<meta property="og:description" content="Find the cause of a failed GitHub Actions run: read logs, turn on debug output, check OIDC, secrets and self-hosted runners step by step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and..." />
+<meta property="twitter:description" content="Find the cause of a failed GitHub Actions run: read logs, turn on debug output, check OIDC, secrets and self-hosted runners step by step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7364,217 +7364,141 @@
 
 <h1 id="github-actions-diagnostics">GitHub Actions — Diagnostics<a class="headerlink" href="#github-actions-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and secret injection issues, and collect runner _diag/ logs for GitHub support cases.</p>
-<p><em>Applies to: GitHub Actions (Cloud and self-hosted runners)</em></p>
+<p>Find the cause of a failed run, step by step.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="GitHub Actions — Diagnostics diagram: 1. First error in the log, 2. What changed since the last good run?, 3. Debug log, 4. OIDC, secret or runner?" src="kroki-generated-4c7f11d9-c1d9-3355-9cbf-a2fd67727a2d.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
 </div>
-<p><img alt="GitHub Actions — Diagnostics diagram: Step 1 — Inspect run logs with gh CLI, Step 2 — Enable debug logging, Step 3 — Diagnose OIDC and authentication issues" src="kroki-generated-82ba8695-e1d8-3637-996f-cd5f71827e2a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Repository admin or Actions write access; <code>gh</code> CLI authenticated (<code>gh auth login</code>)</li>
-<li><strong>Gather first:</strong> the run ID (shown in the Actions UI URL), the failing step name, and the exact error text from the step log</li>
-<li><strong>Scope:</strong> confirm whether the failure is in a specific step, a specific job, only on self-hosted runners, or all workflows in the repository</li>
-<li><strong>Secrets caution:</strong> debug secrets (<code>ACTIONS_STEP_DEBUG</code>, <code>ACTIONS_RUNNER_DEBUG</code>) cause verbose output that may include environment variable values — never set these in public repositories</li>
+<li><strong>Access:</strong> read access for the logs. Write access for debug logs. Admin for runners</li>
+<li><strong>Changes:</strong> running a job again repeats <strong>everything</strong> it does, also a deployment</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
-<h2 id="step-1-inspect-run-logs-with-gh-cli">Step 1 — Inspect run logs with gh CLI<a class="headerlink" href="#step-1-inspect-run-logs-with-gh-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List recent workflow runs for a repository</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--repo<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Output columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED, AGE</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># View a specific run summary</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Shows: job list, each job's status, timing</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># View detailed logs for a run (all jobs)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Streams the complete log; useful for piping through grep</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># View only failing steps (faster for long runs)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log-failed
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Download the full log archive as a ZIP (gh run download fetches artifacts, not logs)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/<span class="o">{</span>owner<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/actions/runs/&lt;run-id&gt;/logs<span class="w"> </span>&gt;<span class="w"> </span>run-logs-&lt;run-id&gt;.zip
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Watch a currently-running workflow in real time</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>gh<span class="w"> </span>run<span class="w"> </span>watch<span class="w"> </span>&lt;run-id&gt;
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Search logs for a specific error pattern</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|failed\|exit code"</span>
+<h2 id="1-read-the-first-error">1. Read the First Error<a class="headerlink" href="#1-read-the-first-error" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log-failed
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view
-</code></pre></div>
-<hr />
-<h2 id="step-2-enable-debug-logging">Step 2 — Enable debug logging<a class="headerlink" href="#step-2-enable-debug-logging" title="Permanent link">&para;</a></h2>
-<p>Debug logging is activated by setting a secret <strong>or a variable</strong> named <code>ACTIONS_STEP_DEBUG</code> / <code>ACTIONS_RUNNER_DEBUG</code> to <code>true</code>; if both are set, the secret takes precedence (https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>To enable in GitHub UI:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  1. Navigate to: Repository → Settings → Secrets and variables → Actions
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  2. Click "New repository secret" (or use the Variables tab)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  3. Add: Name = ACTIONS_STEP_DEBUG, Value = true
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  4. Add: Name = ACTIONS_RUNNER_DEBUG, Value = true
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  5. Re-run the failing jobs: Actions → select the run → Re-run failed jobs
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ACTIONS_STEP_DEBUG = true  → more debug events in the step logs
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>ACTIONS_RUNNER_DEBUG = true → adds the runner and worker process logs (runner-diagnostic-logs folder in the log archive)
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>Remove these secrets/variables when done — they increase log volume.
-</code></pre></div>
-<p>To dump all environment variables in a workflow step (useful for diagnosing secret injection and context issues):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dump environment</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">env | sort</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="c1"># WARNING: this will print all env vars including injected secrets as masked values</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="c1"># Secrets show as *** but their PRESENCE is confirmed</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dump GitHub context</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo '${{ toJSON(github) }}'</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dump runner context</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo '${{ toJSON(runner) }}'</span>
-</code></pre></div>
-<hr />
-<h2 id="step-3-diagnose-oidc-and-authentication-issues">Step 3 — Diagnose OIDC and authentication issues<a class="headerlink" href="#step-3-diagnose-oidc-and-authentication-issues" title="Permanent link">&para;</a></h2>
-<p>GitHub Actions can obtain short-lived cloud tokens via OIDC. If OIDC fails, verify the workflow permissions and the cloud trust policy.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Required permission block for OIDC token issuance</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">permissions</span><span class="p">:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Add a diagnostic step in the workflow to verify identity after OIDC</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># For AWS:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Verify OIDC identity</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws sts get-caller-identity</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="c1"># Expected JSON: { "UserId": "...", "Account": "123456789012", "Arn": "arn:aws:sts::..." }</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="c1"># If fails: "An error occurred (AccessDenied)" → OIDC trust policy is not matching the token claims</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># For Azure:</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Verify Azure identity</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">az account show</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="c1"># Expected: subscription details showing the service principal</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># GitHub OIDC token claims that the cloud trust policy must match:</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1">#   iss:  https://token.actions.githubusercontent.com</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1">#   sub:  repo:&lt;owner&gt;/&lt;repo&gt;:ref:refs/heads/&lt;branch&gt;   (or :environment:&lt;name&gt;)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1">#   aud:  sts.amazonaws.com (AWS) or api://AzureADTokenExchange (Azure)</span>
-</code></pre></div>
-<p><strong>If OIDC fails with "AccessDenied" or "InvalidIdentityToken":</strong>
-1. Verify the workflow has <code>permissions: id-token: write</code>
-2. Check the cloud trust policy <code>Condition</code> block — the <code>sub</code> claim must match the exact branch or environment
-3. For GitHub Enterprise: verify the OIDC provider URL matches your GHE instance hostname</p>
-<hr />
-<h2 id="step-4-check-secrets-and-variables">Step 4 — Check secrets and variables<a class="headerlink" href="#step-4-check-secrets-and-variables" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List all secrets defined in a repository (names only; values are never shown)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--repo<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># List secrets for a specific environment</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--repo<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;<span class="w"> </span>--env<span class="w"> </span>&lt;environment-name&gt;
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># List organization-level secrets</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span>&lt;org-name&gt;
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Set a secret from CLI (e.g., to update a rotated credential)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>MY_SECRET<span class="w"> </span>--repo<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;<span class="w"> </span>&lt;<span class="w"> </span>/path/to/secret-value.txt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>gh secret list columns: NAME, UPDATED (org adds VISIBILITY); gh secret set prints: ✓ Set Actions secret MY_SECRET for &lt;owner&gt;/&lt;repo&gt;
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>See https://cli.github.com/manual/gh_secret_list and https://cli.github.com/manual/gh_secret_set
-</code></pre></div>
-<p><strong>Secret scope troubleshooting:</strong>
-- If a secret is set at org level, confirm the org secret's repository access policy includes this repository; if the same name exists at several levels, the environment secret overrides the repository secret, which overrides the organization secret (https://docs.github.com/en/actions/reference/security/secrets)
-- If the secret is <code>***</code> in the log but the step still fails auth, the secret value itself may be wrong — re-set it
-- If <code>${{ secrets.MY_SECRET }}</code> evaluates to an empty string, the secret name is likely misspelled or the wrong scope (repo vs env)</p>
-<hr />
-<h2 id="step-5-diagnose-self-hosted-runner-issues">Step 5 — Diagnose self-hosted runner issues<a class="headerlink" href="#step-5-diagnose-self-hosted-runner-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check runner registration status in GitHub</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Repository → Settings → Actions → Runners</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Status: Idle (healthy), Offline (not connected), Active (running a job)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># On the self-hosted runner host:</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">cd</span><span class="w"> </span>/path/to/actions-runner
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Check runner service status (if configured as a service)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># On Linux (systemd):</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>cat<span class="w"> </span>.service<span class="w">                      </span><span class="c1"># prints the exact unit name</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># On Windows:</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>Get-Service<span class="w"> </span>-DisplayName<span class="w"> </span><span class="s2">"GitHub Actions Runner*"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>Status
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Read runner diagnostic logs</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>ls<span class="w"> </span>_diag/
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Runner_&lt;UTC timestamp&gt;.log: new file each time the runner application starts</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Worker_&lt;UTC timestamp&gt;.log: one detailed log per job processed</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>tail<span class="w"> </span>-200<span class="w"> </span>_diag/Runner_*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|warn\|fail"</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>tail<span class="w"> </span>-200<span class="w"> </span>_diag/Worker_*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|warn\|fail"</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="c1"># Test network from runner host</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>curl<span class="w"> </span>-v<span class="w"> </span>https://github.com<span class="w">            </span><span class="c1"># Must succeed (443)</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>curl<span class="w"> </span>-v<span class="w"> </span>https://api.github.com<span class="w">        </span><span class="c1"># GitHub API endpoint</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>nslookup<span class="w"> </span>github.com<span class="w">                   </span><span class="c1"># DNS must resolve</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>./config.sh<span class="w"> </span>--check<span class="w"> </span>--url<span class="w"> </span>https://github.com/&lt;org&gt;/&lt;repo&gt;<span class="w"> </span>--pat<span class="w"> </span>&lt;PAT&gt;<span class="w">   </span><span class="c1"># PASS/FAIL per GitHub service</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
-</code></pre></div>
-<p><strong>Common self-hosted runner problems:</strong>
-- <code>Runner is offline</code> → runner service crashed or host rebooted without auto-start; check systemd service
-- <code>No runners matching labels</code> → job <code>runs-on</code> label doesn't match any registered runner; check label assignments
-- <code>Workflow is pending</code> → all matching runners are busy; check runner concurrency limits
-- Registration token expired (tokens expire; see <code>expires_at</code> in the API response) → create a new one and re-register: <code>./config.sh --url &lt;url&gt; --token &lt;new-token&gt;</code></p>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p>Look for the <strong>first</strong> error, not the last one. <code>Process completed with exit code 1</code> only says that a command failed. The reason is above it.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Path / Location</th>
-<th>What to look for</th>
+<th>Exit code</th>
+<th>Often means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Run logs</td>
-<td>GitHub UI → Actions → select run → download logs</td>
-<td>Step-level output and timing</td>
+<td>1</td>
+<td>The program found a mistake</td>
 </tr>
 <tr>
-<td>Runner diagnostics</td>
-<td><code>&lt;runner-dir&gt;/_diag/Runner_*.log</code></td>
-<td>Registration errors, job pickup failures</td>
+<td>126</td>
+<td>The file isn't allowed to run. Use <code>chmod +x</code>, or start it with <code>bash</code></td>
 </tr>
 <tr>
-<td>Job execution</td>
-<td><code>&lt;runner-dir&gt;/_diag/Worker_*.log</code></td>
-<td>Per-job execution trace</td>
+<td>127</td>
+<td>The command isn't installed, or the name is wrong</td>
 </tr>
 <tr>
-<td>Runner service</td>
-<td><code>journalctl -u actions.runner.*.service</code> (Linux)</td>
-<td>Service start/stop/crash events</td>
+<td>137</td>
+<td>Something killed the process, often because the memory was full</td>
 </tr>
 <tr>
-<td>GitHub audit log</td>
-<td>Organization → Settings → Audit log</td>
-<td>Workflow permission changes, secret access</td>
+<td>143</td>
+<td>The job was cancelled, or the runner stopped</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="2-compare-with-the-last-good-run">2. Compare with the Last Good Run<a class="headerlink" href="#2-compare-with-the-last-good-run" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>&lt;file.yml&gt;<span class="w"> </span>--branch<span class="w"> </span>main<span class="w"> </span>--status<span class="w"> </span>success<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;good-run-id&gt;<span class="w"> </span>--log<span class="w"> </span>&gt;<span class="w"> </span>good.log
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;bad-run-id&gt;<span class="w"> </span>--log<span class="w"> </span>&gt;<span class="w"> </span>bad.log
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Image:|Version:|Download action'</span><span class="w"> </span>good.log
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Image:|Version:|Download action'</span><span class="w"> </span>bad.log
+</code></pre></div>
+<p>This shows another image, or another version of an action. Look at the code changes too.</p>
+<h2 id="3-turn-on-the-debug-log">3. Turn On the Debug Log<a class="headerlink" href="#3-turn-on-the-debug-log" title="Permanent link">&para;</a></h2>
+<p>For one run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gh<span class="w"> </span>run<span class="w"> </span>rerun<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--failed<span class="w"> </span>--debug
+</code></pre></div>
+<p>For all runs, set the <strong>variables</strong> <code>ACTIONS_STEP_DEBUG</code> and <code>ACTIONS_RUNNER_DEBUG</code> to <code>true</code>. Delete them when you're done.</p>
+<div class="admonition danger">
+<p class="admonition-title">Debug logs can show more than you want</p>
+<p>Everyone who can read the repository can read the logs. In a public repository, that's everyone. <strong>Never print all variables</strong> with <code>env</code>, <code>printenv</code> or <code>toJSON(secrets)</code>. Print only one value that you know isn't secret.</p>
+</div>
+<p>The log of the runner itself is in the ZIP file, in the folder <code>runner-diagnostic-logs</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/OWNER/REPO/actions/runs/&lt;run-id&gt;/logs<span class="w"> </span>&gt;<span class="w"> </span>logs.zip
+</code></pre></div>
+<h2 id="oidc-doesnt-work">OIDC Doesn't Work<a class="headerlink" href="#oidc-doesnt-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does the job have <code>id-token: write</code>? If you set <code>permissions</code> for the <strong>job</strong>, the ones at the top don't count.</li>
+<li>What does GitHub send?</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/OWNER/REPO/actions/oidc/customization/sub
+</code></pre></div>
+<ol>
+<li>Build the text yourself: the prefix, then <code>:environment:&lt;name&gt;</code> if the job has an environment. If not, <code>:ref:refs/heads/&lt;branch&gt;</code>, or <code>:pull_request</code>.</li>
+<li>Compare it with the rule in the cloud, letter by letter. In AWS, CloudTrail shows the <code>sub</code> that came: search for <code>AssumeRoleWithWebIdentity</code>.</li>
+<li>Was the repository made, renamed or moved after 15 July 2026? Then it has <a href="../../security/authentication/#sign-in-to-a-cloud-without-a-key">ID numbers</a>.</li>
+</ol>
+<p><strong>Don't make the rule wide with <code>*</code> to test it.</strong> That opens your cloud account.</p>
+<h2 id="a-secret-seems-wrong">A Secret Seems Wrong<a class="headerlink" href="#a-secret-seems-wrong" title="Permanent link">&para;</a></h2>
+<p>You can't look at it. Check that it's there, without showing it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "Length ${#API_TOKEN}"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">API_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.API_TOKEN }}</span>
+</code></pre></div>
+<ul>
+<li><code>0</code>: the job doesn't get it. See <a href="../common-issues/#a-secret-is-empty">A Secret Is Empty</a></li>
+<li>One more than you expect: there is a line break at the end. Set it again with <code>printf '%s'</code>, or type it in</li>
+</ul>
+<p>Remove this step afterwards.</p>
+<h2 id="your-own-runner">Your Own Runner<a class="headerlink" href="#your-own-runner" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;runner-folder&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.service<span class="k">)</span><span class="s2">"</span><span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span>--no-pager
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>ls<span class="w"> </span>-t<span class="w"> </span>_diag<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>File in <code>_diag</code></th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Runner_*.log</code></td>
+<td>The connection to GitHub, and updates</td>
+</tr>
+<tr>
+<td><code>Worker_*.log</code></td>
+<td>One file for each job</td>
+</tr>
+</tbody>
+</table>
+<p>Then test the network: <a href="../../architecture/ports/#verify">Ports</a>.</p>
+<p><em>Lost communication with the server</em> usually means that the machine had no memory or CPU left, or that it was switched off:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>free<span class="w"> </span>-h
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'out of memory'</span>
+</code></pre></div>
+<h2 id="make-it-small">Make It Small<a class="headerlink" href="#make-it-small" title="Permanent link">&para;</a></h2>
+<p>If you still don't see it, copy the workflow to a branch in a <strong>test repository</strong>. Remove steps until the error goes away. The last step that you removed is the reason. Take out all parts that deploy first.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A new run is green</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The debug variables, and your test steps, are gone</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">GitHub Actions — Common Issues</a></li>
-<li><a href="../escalation/">GitHub Actions — Escalation</a></li>
-<li><a href="../../operations/health-checks/">GitHub Actions — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The failing workflow run completes with a green checkmark on the same branch</li>
-<li><code>gh run view &lt;run-id&gt;</code> shows all jobs as <code>completed</code> with <code>conclusion: success</code></li>
-<li>If debug secrets were added, remove <code>ACTIONS_STEP_DEBUG</code> and <code>ACTIONS_RUNNER_DEBUG</code> after resolution</li>
-<li>For self-hosted runners: <code>systemctl status actions.runner.*</code> shows <code>active (running)</code> with no recent restarts</li>
-<li>Run the workflow 2–3 more times to confirm the fix is stable</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../known-issues/">Error messages</a></li>
+<li><a href="https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging">GitHub: debug logs</a></li>
 </ul>
 
 
@@ -7598,7 +7522,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Update, move and remove a self-hosted GitHub Actions runner, turn automatic updates off safely, and move to a new runner image.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Update, move and remove a self-hosted GitHub Actions runner, turn automatic updates off safely, and move to a new runner image.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Update, move and remove a self-hosted GitHub Actions runner, turn automatic updates off safely, and move to a new runner image." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Update, move and remove a self-hosted GitHub Actions runner, turn automatic updates off safely, and move to a new runner image." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/install-upgrade/index.png" />
 </head>
   
@@ -7543,39 +7543,85 @@
 
 
 <h1 id="github-actions-install-upgrade">GitHub Actions — Install &amp; Upgrade<a class="headerlink" href="#github-actions-install-upgrade" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/actions-runner<span class="w">   </span><span class="c1"># or wherever the runner is installed</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./config.sh<span class="w"> </span>--version
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Prints the runner version only (for example 2.338.2); compare with https://github.com/actions/runner/releases
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">workflow_dispatch</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">validate</span><span class="p">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">self-hosted</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">&lt;runner-label&gt;</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "Runner version check"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/actions-runner/config.sh --version</span>
-</code></pre></div>
-<p><img alt="GitHub Actions — Install &amp; Upgrade diagram: Plan, Verify, Validate" src="kroki-generated-75d6777c-73c4-3f42-9964-0b77eba977db.svg" /></p>
+<div class="kb-summary">
+<p>GitHub updates itself. You update your own runners, your actions, and the runner images that you use.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
+</div>
+<p><img alt="GitHub Actions — Install &amp; Upgrade diagram: New version of the runner, Automatic update the normal way, By hand if you turned it off, Too old: no more jobs" src="kroki-generated-0a7ceb3f-5030-32ad-a2dd-38a916aa08c3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> admin of the repository or organization, and <code>sudo</code> on the runner</li>
+<li><strong>Changes:</strong> a restart of the runner breaks a job that is running. Check first that it isn't busy</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
-<hr />
+<p>To install a new runner, see <a href="../../deploy/#4-add-your-own-runner-if-you-need-one">Environment Setup</a>.</p>
+<h2 id="which-version-do-i-have">Which Version Do I Have?<a class="headerlink" href="#which-version-do-i-have" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;runner-folder&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./config.sh<span class="w"> </span>--version
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/OWNER/REPO/actions/runners/deprecations/&lt;version&gt;
+</code></pre></div>
+<p>The second command shows the date when this version gets no more jobs. The newest version is on <a href="https://github.com/actions/runner/releases">the release page</a>.</p>
+<h2 id="automatic-updates">Automatic Updates<a class="headerlink" href="#automatic-updates" title="Permanent link">&para;</a></h2>
+<p>A runner updates itself when it gets a job, or within a week. It needs access to <a href="../../architecture/ports/#to-github">these names</a>. You have nothing to do.</p>
+<p>If the runner is in a <strong>container image</strong>, turn the updates off, because each new container would update itself again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./config.sh<span class="w"> </span>--url<span class="w"> </span>https://github.com/OWNER/REPO<span class="w"> </span>--token<span class="w"> </span>&lt;token&gt;<span class="w"> </span>--disableupdate
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Then you must update it yourself</p>
+<p>If you forget it, the runner stays <em>online</em>, but gets no jobs. Build a new image at least <strong>each month</strong>.</p>
+</div>
+<h2 id="update-by-hand">Update by Hand<a class="headerlink" href="#update-by-hand" title="Permanent link">&para;</a></h2>
+<p>The safest way is a second runner:</p>
+<ol>
+<li>Set up a new machine, or a new folder, with the newest version. Give it the <strong>same labels</strong>.</li>
+<li>Start a test job, and check that the new runner did it.</li>
+<li>Stop the old runner when it isn't busy, and <a href="#remove-a-runner">remove it</a>.</li>
+</ol>
+<p>This way you can go back at any time. <strong>Don't copy new files over a runner that is running.</strong></p>
+<h2 id="move-a-runner">Move a Runner<a class="headerlink" href="#move-a-runner" title="Permanent link">&para;</a></h2>
+<p>You can't move the registration. Set up a new runner on the new machine, with the same labels, and remove the old one. Think of what else was on the old machine: tools, certificates, firewall rules, and access to your servers.</p>
+<h2 id="remove-a-runner">Remove a Runner<a class="headerlink" href="#remove-a-runner" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look for workflows that use it: search for its labels in <code>runs-on</code>. <strong>If no other runner has these labels, the jobs wait for 24 hours and then fail.</strong></li>
+<li>Check that <code>busy</code> is <code>false</code>.</li>
+<li>In GitHub, open <strong>Settings &gt; Actions &gt; Runners</strong>, choose the runner, and click <strong>Remove</strong>. You see a command with a token.</li>
+<li>On the machine:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;runner-folder&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>stop
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>uninstall
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>./config.sh<span class="w"> </span>remove<span class="w"> </span>--token<span class="w"> </span>&lt;token&gt;
+</code></pre></div>
+<ol>
+<li>If the machine is gone, use <strong>Force remove this runner</strong> on the same page.</li>
+<li>Delete the keys and passwords that were only for this runner.</li>
+</ol>
+<h2 id="move-to-a-new-runner-image">Move to a New Runner Image<a class="headerlink" href="#move-to-a-new-runner-image" title="Permanent link">&para;</a></h2>
+<p>This is for GitHub's runners, for example from <code>ubuntu-24.04</code> to <code>ubuntu-26.04</code>:</p>
+<ol>
+<li>Read <a href="https://github.com/actions/runner-images">what is different</a>. Some tools are removed or have a new version.</li>
+<li>On a branch, change <code>runs-on</code>, and run <strong>all</strong> workflows.</li>
+<li>Install missing tools in the workflow itself, with a fixed version.</li>
+<li>Merge it before GitHub removes the old image.</li>
+</ol>
+<h2 id="update-actions">Update Actions<a class="headerlink" href="#update-actions" title="Permanent link">&para;</a></h2>
+<p>Dependabot makes a pull request for each update. Read the release notes for a new <strong>major</strong> version (<code>v6</code> to <code>v7</code>), because it can change how the action works. With a <a href="../../architecture/design-standards/#fixed-versions">lockfile</a>, Dependabot updates it in the same pull request.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The runner is <em>Idle</em>, with the new version</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test job ran on it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> After a restart of the machine, it comes back by itself</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The old runner is gone from the list</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Github Actions — Deploy</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
+<li><a href="../health-checks/">Health Checks</a></li>
+<li><a href="https://docs.github.com/en/actions/reference/runners/self-hosted-runners">GitHub: self-hosted runners</a></li>
 </ul>
 
 
@@ -7599,7 +7645,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up GitHub Actions step by step: safe settings, a first workflow, secrets, environments, your own runner, and required checks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Environment Setup", "url": "https://chrisanastasiadis.com/automation/github-actions/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Environment Setup", "url": "https://chrisanastasiadis.com/automation/github-actions/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up GitHub Actions step by step: safe settings, a first workflow, secrets, environments, your own runner, and required checks.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Environment Setup - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up GitHub Actions step by step: safe settings, a first workflow, secrets, environments, your own runner, and required checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Environment Setup - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up GitHub Actions step by step: safe settings, a first workflow, secrets, environments, your own runner, and required checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/deploy/index.png" />
 </head>
   
@@ -7118,235 +7118,159 @@
 
 
 <h1 id="github-actions-environment-setup">GitHub Actions — Environment Setup<a class="headerlink" href="#github-actions-environment-setup" title="Permanent link">&para;</a></h1>
-<p>This guide walks through the initial setup of GitHub Actions for a repository: enabling
-the feature, creating your first workflow, managing secrets and environments, adding
-self-hosted runners, and enforcing status checks on protected branches.</p>
-<hr />
-<p><img alt="GitHub Actions — Environment Setup diagram: Plan, Enable GitHub Actions on a Repository, Create the Workflow Directory, Write a Basic CI Workflow" src="kroki-generated-99a935fb-33f8-34fc-b50e-80cc5599e295.svg" /></p>
+<div class="kb-summary">
+<p>From an empty repository to a tested workflow that must pass before anyone can merge.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
+</div>
+<p><img alt="GitHub Actions — Environment Setup diagram: Safe settings, First workflow, Secrets and environments, Your own runner if you need one, Must pass before merge" src="kroki-generated-ce55cab2-a9a6-37aa-89ed-6e3c1ad2291e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> admin of the repository. Some settings belong to the owner of the organization</li>
+<li><strong>Changes:</strong> steps 1, 3 and 5 change settings for everyone who works in the repository</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
-<h2 id="enable-github-actions-on-a-repository">Enable GitHub Actions on a Repository<a class="headerlink" href="#enable-github-actions-on-a-repository" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open the repository on GitHub.</li>
-<li>Go to <strong>Settings → Actions → General</strong>.</li>
-<li>Under <strong>Actions permissions</strong>, select <strong>Allow all actions and reusable workflows</strong>.</li>
-<li>Click <strong>Save</strong>.</li>
-</ol>
-<p>For organisations, the same policy is set at <strong>Org Settings → Actions → Policies</strong>.
-Repository-level settings cannot exceed org-level permissions, so configure the org
-policy first if individual repos appear locked.</p>
-<hr />
-<h2 id="create-the-workflow-directory">Create the Workflow Directory<a class="headerlink" href="#create-the-workflow-directory" title="Permanent link">&para;</a></h2>
-<p>GitHub Actions looks for workflow definitions in <code>.github/workflows/</code> at the root of
-the repository. Create the directory and an initial workflow file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>.github/workflows
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>touch<span class="w"> </span>.github/workflows/ci.yml
-</code></pre></div>
-<p>Commit and push the directory. GitHub will begin scanning it for valid YAML files on
-every push once at least one workflow file is present.</p>
-<hr />
-<h2 id="write-a-basic-ci-workflow">Write a Basic CI Workflow<a class="headerlink" href="#write-a-basic-ci-workflow" title="Permanent link">&para;</a></h2>
-<p>Paste the following into <code>.github/workflows/ci.yml</code> as a starting point:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">build</span><span class="p">:</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run tests</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "add your test command here"</span>
-</code></pre></div>
-<p>Key fields to customise:</p>
+<h2 id="1-choose-safe-settings">1. Choose Safe Settings<a class="headerlink" href="#1-choose-safe-settings" title="Permanent link">&para;</a></h2>
+<p>Go to <strong>Settings &gt; Actions &gt; General</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Purpose</th>
+<th>Setting</th>
+<th>Choose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>on</code></td>
-<td>Events that trigger the workflow (push, PR, schedule, etc.)</td>
+<td>Actions permissions</td>
+<td>Allow GitHub's own actions, and a list of others that you trust</td>
 </tr>
 <tr>
-<td><code>runs-on</code></td>
-<td>Runner image (<code>ubuntu-latest</code>, <code>windows-latest</code>, <code>macos-latest</code>)</td>
+<td>Require actions to be pinned to a full-length commit SHA</td>
+<td>On, when your workflows are ready. A lockfile is enough for this too</td>
 </tr>
 <tr>
-<td><code>uses</code></td>
-<td>Reusable action reference (org/repo@version)</td>
+<td>Approval for pull requests from forks</td>
+<td>At least for people who are new to the repository</td>
 </tr>
 <tr>
-<td><code>run</code></td>
-<td>Shell command executed on the runner</td>
+<td>Workflow permissions</td>
+<td><strong>Read repository contents</strong></td>
+</tr>
+<tr>
+<td>Allow GitHub Actions to create and approve pull requests</td>
+<td>Off, unless you need it</td>
 </tr>
 </tbody>
 </table>
-<p>Replace the <code>echo</code> line with your actual test or build command once the workflow
-structure is confirmed working.</p>
-<hr />
-<h2 id="set-up-repository-secrets">Set Up Repository Secrets<a class="headerlink" href="#set-up-repository-secrets" title="Permanent link">&para;</a></h2>
-<p>Secrets are encrypted values injected into workflows at runtime. They are never
-exposed in logs.</p>
-<ol>
-<li>Go to <strong>Settings → Secrets and variables → Actions</strong>.</li>
-<li>Click <strong>New repository secret</strong>.</li>
-<li>Enter a name (e.g. <code>DOCKER_PASSWORD</code>) and the value.</li>
-<li>Click <strong>Add secret</strong>.</li>
-</ol>
-<p>Reference secrets in a workflow using the <code>secrets</code> context:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Log in to registry</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u myuser --password-stdin</span>
+<p>A repository can't allow more than its organization does. If a setting is grey, ask the owner of the organization.</p>
+<h2 id="2-write-the-first-workflow">2. Write the First Workflow<a class="headerlink" href="#2-write-the-first-workflow" title="Permanent link">&para;</a></h2>
+<p>Save this as <code>.github/workflows/ci.yml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CI</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">on</span><span class="p">:</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">push</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">branches</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">main</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nt">permissions</span><span class="p">:</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">timeout-minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "Put your test command here"</span>
 </code></pre></div>
-<p>Common secrets to add at this stage: container registry credentials, cloud provider
-API keys, SSH deploy keys, and notification webhook URLs.</p>
-<hr />
-<h2 id="configure-environments-prodstaging">Configure Environments (Prod/Staging)<a class="headerlink" href="#configure-environments-prodstaging" title="Permanent link">&para;</a></h2>
-<p>Environments let you add approval gates and environment-scoped secrets for sensitive
-deployment targets.</p>
+<p>Push it to a branch, and open a pull request. The check <code>test</code> appears there after some seconds. Then put your real test command in the last line.</p>
+<p><code>workflow_dispatch</code> adds a button to start it by hand. The button appears only when the file is on the <strong>default branch</strong>.</p>
+<h2 id="3-add-secrets-and-environments">3. Add Secrets and Environments<a class="headerlink" href="#3-add-secrets-and-environments" title="Permanent link">&para;</a></h2>
+<p>A <strong>secret</strong> is for passwords and keys. A <strong>variable</strong> is for values that anyone may see.</p>
 <ol>
-<li>Go to <strong>Settings → Environments → New environment</strong>.</li>
-<li>Name the environment (<code>production</code>, <code>staging</code>, etc.).</li>
-<li>Add <strong>protection rules</strong>:</li>
-<li><strong>Required reviewers</strong> — one or more GitHub users must approve before the job runs.</li>
-<li><strong>Deployment branch filter</strong> — restrict to <code>main</code> or a release pattern.</li>
-<li>Add <strong>environment secrets</strong> that override or supplement repository secrets for
-   this target.</li>
+<li>Before you store a cloud key, look at <a href="../security/authentication/#sign-in-to-a-cloud-without-a-key">OIDC</a>. It needs no key at all.</li>
+<li>Add a secret. The command asks for the value, so it isn't in your history:</li>
 </ol>
-<p>Reference an environment in a workflow job:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">deploy</span><span class="p">:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./deploy.sh</span>
-</code></pre></div>
-<p>The job will pause and request reviewer approval before executing.</p>
-<hr />
-<h2 id="set-up-a-self-hosted-runner">Set Up a Self-Hosted Runner<a class="headerlink" href="#set-up-a-self-hosted-runner" title="Permanent link">&para;</a></h2>
-<p>Use a self-hosted runner when you need access to internal network resources,
-specific hardware, or a locked-down OS image.</p>
-<ol>
-<li>Go to <strong>Settings → Actions → Runners → New self-hosted runner</strong>.</li>
-<li>Select the target OS and architecture.</li>
-<li>Follow the displayed registration commands on the target machine:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Example for Linux x64</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mkdir<span class="w"> </span>actions-runner<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>actions-runner
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-o<span class="w"> </span>actions-runner-linux-x64-2.x.x.tar.gz<span class="w"> </span>-L<span class="w"> </span>https://github.com/actions/runner/releases/download/...
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>tar<span class="w"> </span>xzf<span class="w"> </span>./actions-runner-linux-x64-2.x.x.tar.gz
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>./config.sh<span class="w"> </span>--url<span class="w"> </span>https://github.com/ORG/REPO<span class="w"> </span>--token<span class="w"> </span>&lt;TOKEN&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>./run.sh
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies (interactive prompts for runner group, name, labels and work folder); see https://github.com/actions/runner/releases for the current version and the exact download commands
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;SECRET_NAME&gt;<span class="w"> </span>--repo<span class="w"> </span>OWNER/REPO
 </code></pre></div>
 <ol>
-<li>Return to the <strong>Runners</strong> page and confirm the runner shows status <strong>Idle</strong>.</li>
+<li>Go to <strong>Settings &gt; Environments &gt; New environment</strong>, and create <code>production</code>.</li>
+<li>Add <strong>Required reviewers</strong>, select <strong>Prevent self-review</strong>, and allow only the branch <code>main</code>.</li>
+<li>Put the secrets for production <strong>in this environment</strong>, not in the repository. A job gets them only after the approval.</li>
 </ol>
-<p>To run the runner as a service so it survives reboots:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>install
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>start
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; the unit is named actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service (the name is stored in the runner's .service file); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unit actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service could not be found</code></td>
-<td>Read the exact unit name with <code>cat .service</code> in the runner directory, then check it with <code>sudo ./svc.sh status</code> (https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot).</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Check your plan first</p>
+<p>In a <strong>private</strong> repository, required reviewers and wait timers need <strong>GitHub Enterprise</strong>. Without it, the job runs with no approval. Environments with secrets need at least Pro or Team there. In public repositories, all plans have them. See <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">GitHub's page</a>.</p>
 </div>
-<p>Label runners (e.g. <code>self-hosted</code>, <code>linux</code>, <code>gpu</code>) and reference them in workflows
-with <code>runs-on: [self-hosted, linux]</code>.</p>
-<hr />
-<h2 id="configure-branch-protection-with-status-checks">Configure Branch Protection with Status Checks<a class="headerlink" href="#configure-branch-protection-with-status-checks" title="Permanent link">&para;</a></h2>
-<p>Require that CI passes before any pull request can be merged.</p>
+<p>Use it in a job:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">deploy</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">timeout-minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">concurrency</span><span class="p">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deploy-production</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">queue</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">max</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./deploy.sh</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">          </span><span class="nt">DB_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.DB_PASSWORD }}</span>
+</code></pre></div>
+<h2 id="4-add-your-own-runner-if-you-need-one">4. Add Your Own Runner, If You Need One<a class="headerlink" href="#4-add-your-own-runner-if-you-need-one" title="Permanent link">&para;</a></h2>
+<p>You need one if a job must reach your internal network, or needs special hardware. If not, skip this step.</p>
+<div class="admonition danger">
+<p class="admonition-title">Not for public repositories</p>
+<p>Anyone can open a pull request there, and its code could run on your machine.</p>
+</div>
 <ol>
-<li>Go to <strong>Settings → Branches → Add rule</strong> (or edit an existing rule for <code>main</code>).</li>
-<li>Enable <strong>Require status checks to pass before merging</strong>.</li>
-<li>Search for and select the workflow job names you want to enforce (e.g. <code>build</code>).</li>
-<li>Enable <strong>Require branches to be up to date before merging</strong> to prevent stale
-   merges.</li>
-<li>Optionally enable <strong>Require a pull request before merging</strong> and set a minimum
-   reviewer count.</li>
-<li>Click <strong>Save changes</strong>.</li>
+<li>Use a separate Linux machine with nothing else on it. <strong>Don't use <code>root</code></strong>: create a normal user.</li>
 </ol>
-<p>Status check names must match exactly. Run the workflow at least once so GitHub
-registers the job names before you can add them as required checks.</p>
-<hr />
-<h2 id="validate-the-pipeline">Validate the Pipeline<a class="headerlink" href="#validate-the-pipeline" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--create-home<span class="w"> </span>--shell<span class="w"> </span>/bin/bash<span class="w"> </span>github-runner
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>-iu<span class="w"> </span>github-runner
+</code></pre></div>
 <ol>
-<li>Push a commit (or open a pull request) to the repository.</li>
-<li>Click the <strong>Actions</strong> tab on the repository page.</li>
-<li>Locate the triggered workflow run and open it.</li>
-<li>Verify each job and step completes with a green tick.</li>
-<li>If a step fails, expand its log output to read the error message.</li>
-<li>On a protected branch, confirm the pull request shows the required status check
-   as passing before the merge button becomes active.</li>
+<li>In GitHub, go to <strong>Settings &gt; Actions &gt; Runners &gt; New self-hosted runner</strong>, and choose your system.</li>
+<li>Run the commands that you see there, as the new user. They download the runner, check the file, and connect it. The token in them works for <strong>one hour</strong>.</li>
+<li>Go back to your admin user, and start it as a service:</li>
 </ol>
-<p>Common first-run issues:</p>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Workflow not triggered</td>
-<td>YAML syntax error or wrong trigger event</td>
-</tr>
-<tr>
-<td>Secret not found</td>
-<td>Secret name mismatch or wrong scope (repo vs environment)</td>
-</tr>
-<tr>
-<td>Runner offline</td>
-<td>Runner service not started or network blocked</td>
-</tr>
-<tr>
-<td>Status check missing</td>
-<td>Workflow never ran; push a commit to register the check name</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>/home/github-runner/actions-runner
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>install<span class="w"> </span>github-runner
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>start
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status
+</code></pre></div>
+<ol>
+<li>The page <strong>Runners</strong> now shows it as <strong>Idle</strong>.</li>
+<li>Use it with <code>runs-on: [self-hosted, linux]</code>.</li>
+</ol>
+<p>Then read <a href="../security/hardening/#your-own-runners">how to protect it</a>.</p>
+<h2 id="5-require-the-check">5. Require the Check<a class="headerlink" href="#5-require-the-check" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>Settings &gt; Rules &gt; Rulesets &gt; New branch ruleset</strong>.</li>
+<li>Choose the default branch as the target.</li>
+<li>Select <strong>Require a pull request before merging</strong> and <strong>Require status checks to pass</strong>.</li>
+<li>Add the check with the name of the <strong>job</strong>, here <code>test</code>. It must have passed in the last 7 days, or you can't find it.</li>
+<li>Set the ruleset to <strong>Active</strong>.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Don't require a workflow that has a <code>paths</code> filter</p>
+<p>If the filter skips the workflow, the check stays <em>pending</em>, and nobody can merge. If a <strong>job</strong> is skipped by an <code>if</code>, it counts as passed.</p>
+</div>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A pull request shows the check, and you can't merge while it's red</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A job for <code>production</code> waits for an approval</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The log doesn't show any secret</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Your own runner is <strong>Idle</strong>, and it comes back after a restart of the machine</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Github Actions — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Github Actions — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Github Actions — How It Works</a></li>
+<li><a href="../architecture/design-standards/">Standards</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7370,7 +7294,7 @@ registers the job names before you can add them as required checks.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

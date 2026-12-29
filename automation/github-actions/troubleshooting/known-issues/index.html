@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known GitHub Actions bugs, error codes, and workarounds covering self-hosted runners, workflow failures, and secrets.">
+        <meta name="description" content="GitHub Actions error messages and what they mean: runner, permissions, OIDC, git, artifacts, cache, YAML and required checks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known GitHub Actions bugs, error codes, and workarounds covering self-hosted runners, workflow failures, and secrets.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions error messages and what they mean: runner, permissions, OIDC, git, artifacts, cache, YAML and required checks.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known GitHub Actions bugs, error codes, and workarounds covering self-hosted runners, workflow failures, and secrets." />
+<meta property="og:description" content="GitHub Actions error messages and what they mean: runner, permissions, OIDC, git, artifacts, cache, YAML and required checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known GitHub Actions bugs, error codes, and workarounds covering self-hosted runners, workflow failures, and secrets." />
+<meta property="twitter:description" content="GitHub Actions error messages and what they mean: runner, permissions, OIDC, git, artifacts, cache, YAML and required checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/troubleshooting/known-issues.png" />
 </head>
   
@@ -4702,10 +4702,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#self-hosted-runners" class="md-nav__link">
+  <a href="#runner" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Self-Hosted Runners
+        Runner
       
     </span>
   </a>
@@ -4713,10 +4713,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#secrets-and-permissions" class="md-nav__link">
+  <a href="#permissions-and-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Secrets and Permissions
+        Permissions and Sign-In
       
     </span>
   </a>
@@ -4724,10 +4724,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#workflow-failures" class="md-nav__link">
+  <a href="#workflow-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Workflow Failures
+        Workflow File
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#artifacts-and-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Artifacts and Cache
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#git-and-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Git and Merge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-in-the-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not in the List?
       
     </span>
   </a>
@@ -7448,111 +7481,223 @@
 
 <h1 id="github-actions-known-issues-and-error-codes">GitHub Actions — Known Issues and Error Codes<a class="headerlink" href="#github-actions-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known GitHub Actions bugs, error codes, and workarounds covering self-hosted runners, workflow failures, and secrets.</p>
-<p><em>Applies to: GitHub Actions (cloud), GitHub Enterprise self-hosted runners</em></p>
+<p>What the messages of GitHub Actions mean, and what to do. Search this page for a part of your message.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<p><img alt="GitHub Actions — Known Issues and Error Codes" src="../../../../assets/automation-github-actions-troubleshooting-known-issues.svg" /></p>
-<p><img alt="GitHub Actions — Known Issues and Error Codes diagram: Self-Hosted Runners, Secrets and Permissions, Workflow Failures" src="kroki-generated-cd9c8894-5415-3fb3-9915-582f42ba77ae.svg" /></p>
+<p><img alt="GitHub Actions — Known Issues and Error Codes diagram: Copy a part of the message, Search this page, Not here? Diagnostics" src="kroki-generated-3e643e65-a582-3f01-bed1-510562f46e5f.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>GitHub Actions errors appear in the workflow run UI → expand failed step.</li>
-<li>Self-hosted runner logs: <code>&lt;runner-dir&gt;/_diag/Runner_*.log</code>.</li>
-<li>Most self-hosted runner issues are outbound connectivity (TCP 443 to github.com) or permissions.</li>
+<li>Look for the <strong>first</strong> error in the log</li>
+<li>Leave out names and numbers when you search</li>
+<li>The exact words can change with the version</li>
 </ul>
-<h2 id="self-hosted-runners">Self-Hosted Runners<a class="headerlink" href="#self-hosted-runners" title="Permanent link">&para;</a></h2>
+<h2 id="runner">Runner<a class="headerlink" href="#runner" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Runner shows <code>Offline</code> in GitHub</td>
-<td>Any</td>
-<td>Runner service stopped or TCP 443 to github.com blocked</td>
-<td>Restart runner: <code>./svc.sh start</code> (Linux) or Services.msc (Windows); verify TCP 443 outbound</td>
-<td>N/A</td>
+<td><code>Waiting for a runner to pick up this job</code></td>
+<td>No free runner fits</td>
+<td><a href="../common-issues/#the-job-waits">The job waits</a></td>
 </tr>
 <tr>
-<td>Runner idle — jobs not picked up</td>
-<td>Any</td>
-<td>Runner labels don't match workflow <code>runs-on</code> label</td>
-<td>Match runner labels in Settings → Actions → Runners to workflow <code>runs-on</code></td>
-<td>N/A</td>
+<td><code>The self-hosted runner lost communication with the server</code></td>
+<td>The machine stopped, had no memory, or lost the network</td>
+<td><a href="../diagnostics/#your-own-runner">Your own runner</a></td>
 </tr>
 <tr>
-<td><code>Error: Process completed with exit code 1</code> — generic</td>
-<td>Any</td>
-<td>Script error in job step</td>
-<td>Check step output; add <code>set -e</code> to bash scripts for early exit on error</td>
-<td>N/A</td>
+<td><code>The runner has received a shutdown signal</code></td>
+<td>Someone stopped the service or the machine</td>
+<td>Look at who restarted it, and at the memory</td>
+</tr>
+<tr>
+<td><code>Must not run with sudo</code></td>
+<td>You started <code>config.sh</code> as <code>root</code></td>
+<td>Use the normal user of the runner</td>
+</tr>
+<tr>
+<td><code>A runner exists with the same name</code></td>
+<td>The name is already used</td>
+<td>Find out if that runner is still needed. If you aren't sure, choose <strong>another name</strong></td>
+</tr>
+<tr>
+<td><code>No space left on device</code></td>
+<td>The disk is full</td>
+<td><a href="../../operations/health-checks/#on-your-own-runner">Clean up safely</a>. On GitHub's runner: make the job smaller</td>
 </tr>
 </tbody>
 </table>
-<h2 id="secrets-and-permissions">Secrets and Permissions<a class="headerlink" href="#secrets-and-permissions" title="Permanent link">&para;</a></h2>
+<h2 id="permissions-and-sign-in">Permissions and Sign-In<a class="headerlink" href="#permissions-and-sign-in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Secret shows <code>***</code> in log but job fails with auth error</td>
-<td>Any</td>
-<td>Secret value incorrect or missing from environment level</td>
-<td>Check secret is set at correct scope (repo/org/env); update value</td>
-<td>N/A</td>
+<td><code>Resource not accessible by integration</code></td>
+<td>The token may not do this</td>
+<td><a href="../../security/access-control/#what-the-job-may-do">Permissions</a></td>
 </tr>
 <tr>
-<td><code>Resource not accessible by integration</code> — GitHub API call</td>
-<td>Any</td>
-<td>GITHUB_TOKEN lacks required permission</td>
-<td>Add permission to workflow: <code>permissions: {contents: read, issues: write}</code></td>
-<td>N/A</td>
+<td><code>Unable to get ACTIONS_ID_TOKEN_REQUEST_URL</code></td>
+<td><code>id-token: write</code> is missing</td>
+<td>Add it to the job</td>
+</tr>
+<tr>
+<td><code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code></td>
+<td>The rule in AWS doesn't fit</td>
+<td><a href="../diagnostics/#oidc-doesnt-work">OIDC</a></td>
+</tr>
+<tr>
+<td><code>AADSTS700213</code> or <code>AADSTS70021</code></td>
+<td>No rule in Entra ID fits the token</td>
+<td>Compare <code>sub</code> in the <em>federated credential</em></td>
+</tr>
+<tr>
+<td><code>Bad credentials</code></td>
+<td>The token is wrong, or it ended</td>
+<td>Make a new one, or better, use a GitHub App</td>
+</tr>
+<tr>
+<td><code>gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN</code></td>
+<td><code>gh</code> has no token</td>
+<td>Add <code>GH_TOKEN: ${{ github.token }}</code> in <code>env</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="workflow-failures">Workflow Failures<a class="headerlink" href="#workflow-failures" title="Permanent link">&para;</a></h2>
+<h2 id="workflow-file">Workflow File<a class="headerlink" href="#workflow-file" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Workflow not triggering on push</td>
-<td>Any</td>
-<td>Branch filter or path filter not matching; or workflow YAML syntax error</td>
-<td>Validate YAML; check <code>on.push.branches</code> filter</td>
-<td>N/A</td>
+<td><code>Invalid workflow file</code></td>
+<td>A mistake in the YAML file</td>
+<td>The message shows the line. Run <code>actionlint</code></td>
 </tr>
 <tr>
-<td>Job stuck in <code>Queued</code> indefinitely</td>
-<td>Any</td>
-<td>No available runner matching labels</td>
-<td>Check runner availability in Settings → Actions → Runners</td>
-<td>N/A</td>
+<td><code>Unrecognized named-value</code></td>
+<td>This context isn't allowed here, or the name is wrong</td>
+<td>For example, <code>secrets</code> doesn't work in <code>if</code>. Put it in <code>env</code> first</td>
+</tr>
+<tr>
+<td><code>Unable to resolve action</code></td>
+<td>The action or the version doesn't exist, or it's private</td>
+<td>Check the name and the version</td>
+</tr>
+<tr>
+<td><code>Can't find 'action.yml'</code></td>
+<td>Your own action isn't on the runner</td>
+<td>Put <code>actions/checkout</code> before it</td>
+</tr>
+<tr>
+<td><code>is not allowed to be used in</code></td>
+<td>A setting blocks this action</td>
+<td>Ask the owner to look at it. Don't allow all actions</td>
+</tr>
+<tr>
+<td><code>lockfile missing pin for</code></td>
+<td>The lockfile is too old</td>
+<td>Run <code>gh actions-lock</code>, look at the changes, and commit</td>
+</tr>
+<tr>
+<td><code>Event '…' is not allowed to trigger Actions workflows</code></td>
+<td>A policy blocks this event</td>
+<td><a href="../../security/access-control/#who-may-start-a-workflow">Who may start a workflow</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="artifacts-and-cache">Artifacts and Cache<a class="headerlink" href="#artifacts-and-cache" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>an artifact with this name already exists</code></td>
+<td>Two jobs use the same name, often in a matrix</td>
+<td>Put the matrix value in the name</td>
+</tr>
+<tr>
+<td><code>Artifact not found for name</code></td>
+<td>The other job didn't save it, or <code>needs</code> is missing</td>
+<td>Look at the log of the first job</td>
+</tr>
+<tr>
+<td><code>No files were found with the provided path</code></td>
+<td>The path is wrong. This is only a <strong>warning</strong></td>
+<td>Set <code>if-no-files-found: error</code></td>
+</tr>
+<tr>
+<td><code>Artifact storage quota has been hit</code></td>
+<td>The free storage is full</td>
+<td>Delete old artifacts that nobody needs, and set <code>retention-days</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="git-and-merge">Git and Merge<a class="headerlink" href="#git-and-merge" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Expected — Waiting for status to be reported</code></td>
+<td>A required check never ran</td>
+<td>Look for a <code>paths</code> filter, or a job with a new name</td>
+</tr>
+<tr>
+<td><code>refusing to allow a GitHub App to create or update workflow</code></td>
+<td><code>GITHUB_TOKEN</code> can't change files in <code>.github/workflows/</code></td>
+<td>Use a GitHub App with the right <em>Workflows</em></td>
+</tr>
+<tr>
+<td><code>shallow update not allowed</code>, or no tags</td>
+<td><code>checkout</code> gets only the last commit</td>
+<td>Set <code>fetch-depth: 0</code></td>
+</tr>
+<tr>
+<td><code>Refusing to check out fork pull request code</code></td>
+<td><code>checkout@v7</code> stops something dangerous</td>
+<td><a href="../../security/hardening/#pull-requests-from-strangers">Read this first</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-in-the-list">Not in the List?<a class="headerlink" href="#not-in-the-list" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Search for the message on the <em>Issues</em> page of the action, for example <a href="https://github.com/actions/runner/issues">actions/runner</a> or <a href="https://github.com/actions/runner-images/issues">runner-images</a>.</li>
+<li>Go on with <a href="../diagnostics/">Diagnostics</a>.</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">GitHub Actions — Common Issues</a></li>
+<li><a href="../common-issues/">Common Issues</a></li>
 <li><a href="../../../ansible/troubleshooting/known-issues/">Ansible — Known Issues</a></li>
 <li><a href="../../../terraform/troubleshooting/known-issues/">Terraform — Known Issues</a></li>
 </ul>
@@ -7578,7 +7723,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     

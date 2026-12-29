@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up a GitHub repository and its Actions settings, keep secrets safe elsewhere, and restore to a new repository without starting deployments.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up a GitHub repository and its Actions settings, keep secrets safe elsewhere, and restore to a new repository without starting deployments.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GitHub Actions — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up a GitHub repository and its Actions settings, keep secrets safe elsewhere, and restore to a new repository without starting deployments." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/github-actions/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GitHub Actions — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up a GitHub repository and its Actions settings, keep secrets safe elsewhere, and restore to a new repository without starting deployments." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/github-actions/operations/backup-restore/index.png" />
 </head>
   
@@ -7543,153 +7543,148 @@
 
 
 <h1 id="github-actions-backup-restore">GitHub Actions — Backup &amp; Restore<a class="headerlink" href="#github-actions-backup-restore" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Mirror repository to backup location</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>backup<span class="w"> </span>git@backup-gitlab.example.com:org/repo.git
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>push<span class="w"> </span>backup<span class="w"> </span>--mirror
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Automate daily mirror</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/usr/local/bin/github-repo-mirror.sh<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">#!/bin/bash</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">set -euo pipefail</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">REPOS=(</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">  "git@github.com:org/infra.git"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">  "git@github.com:org/app.git"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s">BACKUP_DIR="/backups/github"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s">for repo in "${REPOS[@]}"; do</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s">  name=$(basename "$repo" .git)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s">  if [ -d "$BACKUP_DIR/$name.git" ]; then</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s">    git -C "$BACKUP_DIR/$name.git" fetch --all</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s">  else</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s">    git clone --mirror "$repo" "$BACKUP_DIR/$name.git"</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s">  fi</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s">done</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s">EOF</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>chmod<span class="w"> </span>+x<span class="w"> </span>/usr/local/bin/github-repo-mirror.sh
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"0 2 * * * /usr/local/bin/github-repo-mirror.sh"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>crontab<span class="w"> </span>-
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: destination path '/backups/github/infra.git' already exists and is not an empty directory.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Your workflows are in Git. The secrets, environments and rules aren't. This page shows how to save both.</p>
+<p><em>Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Recreate secrets from source systems</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># SSH deploy keys — from control node</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>DEPLOY_SSH_KEY<span class="w"> </span>&lt;<span class="w"> </span>~/.ssh/deploy_ed25519
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># AWS credentials — from IAM (or use OIDC — no secret needed)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>AWS_ACCESS_KEY_ID<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="nv">$AWS_ACCESS_KEY_ID</span><span class="s2">"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>AWS_SECRET_ACCESS_KEY<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="nv">$AWS_SECRET_ACCESS_KEY</span><span class="s2">"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Vault token — from HashiCorp Vault</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>VAULT_TOKEN<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>vault<span class="w"> </span>token<span class="w"> </span>create<span class="w"> </span>-field<span class="o">=</span>token<span class="w"> </span>-policy<span class="o">=</span>github-actions<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Slack bot token — from Slack app settings</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>SLACK_BOT_TOKEN<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="nv">$SLACK_BOT_TOKEN</span><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>✓ Set Actions secret &lt;NAME&gt; for &lt;owner&gt;/&lt;repo&gt;   (one line per gh secret set)
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>See https://cli.github.com/manual/gh_secret_set
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create environment</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span>repos/ORG/REPO/environments/production<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--field<span class="w"> </span><span class="nv">wait_timer</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--field<span class="w"> </span><span class="nv">prevent_self_review</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Add required reviewers</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span>repos/ORG/REPO/environments/production<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>-f<span class="w"> </span><span class="s1">'reviewers[][type]=User'</span><span class="w"> </span>-F<span class="w"> </span><span class="s1">'reviewers[][id]=123'</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Set environment secrets</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>PROD_DB_PASSWORD<span class="w"> </span>--env<span class="w"> </span>production<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD_DB_PASSWORD</span><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Each PUT prints the environment object (JSON); gh secret set prints: ✓ Set Actions secret PROD_DB_PASSWORD for &lt;owner&gt;/&lt;repo&gt;
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>See https://docs.github.com/en/rest/deployments/environments and https://cli.github.com/manual/gh_secret_set
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Get registration token</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">REG_TOKEN</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span>repos/ORG/REPO/actions/runners/registration-token<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>.token<span class="k">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Re-register runner</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">cd</span><span class="w"> </span>/home/github-runner/actions-runner
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>./config.sh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--url<span class="w"> </span>https://github.com/ORG/REPO<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--token<span class="w"> </span><span class="s2">"</span><span class="nv">$REG_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"prod-runner-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--labels<span class="w"> </span><span class="s2">"self-hosted,linux,prod"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--unattended
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Start service</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>install
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>start
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the organization and repository names; creating a registration token requires admin access to the repository (https://docs.github.com/en/rest/actions/self-hosted-runners).</td>
-</tr>
-<tr>
-<td><code>Error: Runner already exists with name 'prod-runner-01'</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="GitHub Actions — Backup &amp; Restore diagram: Git: code and workflows, Settings: rules, environments, Secrets, Backup, Password vault, git bundle, script, by hand" src="kroki-generated-74f03968-9adf-33c1-92de-6aad4c29d93e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. <strong>The examples that deploy, or that change settings, were not run.</strong> Try them in a test repository first.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Export org-level secrets (names only)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span>ORG<span class="w"> </span>&gt;<span class="w"> </span>org-secret-names.txt
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Export org-level workflow files (stored in .github repo)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:ORG/.github.git<span class="w"> </span>/backups/github/org-github-repo
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Export runner groups</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>gh<span class="w"> </span>api<span class="w"> </span>orgs/ORG/actions/runner-groups<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.runner_groups[]'</span><span class="w"> </span>&gt;<span class="w"> </span>runner-groups.json
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(no terminal output — results are written to org-secret-names.txt, /backups/github/org-github-repo and runner-groups.json; git clone prints progress)
-</code></pre></div>
-<p><img alt="GitHub Actions — Backup &amp; Restore diagram: Source (GitHub Actions), Backup Engine, Target / Vault" src="kroki-generated-48ff783d-6bbd-32a5-b615-80a8481f5230.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> read access for the code. Admin for the settings</li>
+<li><strong>Changes:</strong> a backup only reads. A restore writes to a repository</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>OWNER/REPO</code>, with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="what-you-must-save">What You Must Save<a class="headerlink" href="#what-you-must-save" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where it is</th>
+<th>How to save it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workflows and code</td>
+<td>Git</td>
+<td>A copy of the repository</td>
+</tr>
+<tr>
+<td>Rules, environments, variables</td>
+<td>Settings</td>
+<td><a href="#save-the-settings">The script below</a></td>
+</tr>
+<tr>
+<td><strong>Values of secrets</strong></td>
+<td>GitHub never shows them again</td>
+<td>A password vault, <strong>when you create them</strong></td>
+</tr>
+<tr>
+<td>Logs and artifacts</td>
+<td>Deleted after 90 days</td>
+<td>Download the ones that you must keep</td>
+</tr>
+<tr>
+<td>Your own runners</td>
+<td>On your machine</td>
+<td>Notes or code that can build a new one. Don't save the registration</td>
+</tr>
+<tr>
+<td>Issues, pull requests, releases</td>
+<td>GitHub</td>
+<td>Not part of this backup. See <a href="https://docs.github.com/en/repositories/archiving-a-github-repository/backing-up-a-repository">GitHub's page</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="save-the-code">Save the Code<a class="headerlink" href="#save-the-code" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span>https://github.com/OWNER/REPO.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>-C<span class="w"> </span>REPO.git<span class="w"> </span>bundle<span class="w"> </span>create<span class="w"> </span><span class="s2">"../REPO-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.bundle"</span><span class="w"> </span>--all
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>-C<span class="w"> </span>REPO.git<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span><span class="s2">"../REPO-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.bundle"</span>
+</code></pre></div>
+<p>A <em>bundle</em> is one file with all branches, tags and the history. Save it <strong>with another provider</strong>, and keep several days.</p>
+<div class="admonition warning">
+<p class="admonition-title">A mirror alone isn't a backup</p>
+<p>If someone deletes a branch, the next update of a mirror can delete it there too. The dated bundles keep it. Files in Git LFS aren't inside a bundle: also run <code>git lfs fetch --all</code>, and save the folder.</p>
+</div>
+<h2 id="save-the-settings">Save the Settings<a class="headerlink" href="#save-the-settings" title="Permanent link">&para;</a></h2>
+<p>This script saves the settings as files. It saves only the <strong>names</strong> of the secrets.</p>
+<div class="highlight"><span class="filename">save-settings.sh</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="ch">#!/usr/bin/env bash</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Saves the Actions settings of a repository as files. Only reads from GitHub.</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># It saves the NAMES of secrets. GitHub never gives out the values.</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Usage: save-settings.sh OWNER/REPO FOLDER</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nv">repo</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="p">:?Usage: save-settings.sh OWNER/REPO FOLDER</span><span class="si">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nv">out</span><span class="o">=</span><span class="si">${</span><span class="nv">2</span><span class="p">:?Usage: save-settings.sh OWNER/REPO FOLDER</span><span class="si">}</span>/<span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%dT%H%M%SZ<span class="k">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">"</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nv">failed</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>save<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">.json"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">.err"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">.err"</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"saved   </span><span class="nv">$1</span><span class="s2">"</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span><span class="k">else</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED  </span><span class="nv">$1</span><span class="s2">: </span><span class="k">$(</span>head<span class="w"> </span>-1<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">.err"</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="nv">failed</span><span class="o">=</span><span class="m">1</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="k">fi</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="o">}</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>save<span class="w"> </span>actions<span class="w">         </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/actions/permissions"</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>save<span class="w"> </span>token<span class="w">           </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/actions/permissions/workflow"</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>save<span class="w"> </span>secret-names<span class="w">    </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/actions/secrets?per_page=100"</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>save<span class="w"> </span>variables<span class="w">       </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/actions/variables?per_page=30"</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>save<span class="w"> </span>environments<span class="w">    </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/environments?per_page=100"</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>save<span class="w"> </span>rulesets<span class="w">        </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/rulesets?per_page=100"</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>save<span class="w"> </span>runners<span class="w">         </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/actions/runners?per_page=100"</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="k">for</span><span class="w"> </span>id<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[].id'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">/rulesets.json"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="w">  </span>save<span class="w"> </span><span class="s2">"ruleset-</span><span class="nv">$id</span><span class="s2">"</span><span class="w"> </span><span class="s2">"repos/</span><span class="nv">$repo</span><span class="s2">/rulesets/</span><span class="nv">$id</span><span class="s2">"</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="k">done</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Folder: </span><span class="nv">$out</span><span class="s2">"</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="nb">exit</span><span class="w"> </span><span class="s2">"</span><span class="nv">$failed</span><span class="s2">"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>save-settings.sh<span class="w"> </span>OWNER/REPO<span class="w"> </span>&lt;backup-folder&gt;
+</code></pre></div>
+<p>The files show how you protect your repository, so keep them private. Lists with more than 100 secrets or environments, or 30 variables, are cut off.</p>
+<h2 id="restore-a-deleted-file-or-workflow">Restore a Deleted File or Workflow<a class="headerlink" href="#restore-a-deleted-file-or-workflow" title="Permanent link">&para;</a></h2>
+<p>You don't need a backup for this. It's in the history:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>--all<span class="w"> </span>--<span class="w"> </span>.github/workflows/&lt;file.yml&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>restore<span class="w"> </span>--source<span class="w"> </span>&lt;commit&gt;<span class="w"> </span>.github/workflows/&lt;file.yml&gt;
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>git<span class="w"> </span>status<span class="w"> </span>--short
+</code></pre></div>
+<p>Use the last commit in which the file was still good. Then commit it on a branch, and open a pull request.</p>
+<h2 id="restore-a-deleted-repository">Restore a Deleted Repository<a class="headerlink" href="#restore-a-deleted-repository" title="Permanent link">&para;</a></h2>
+<p><strong>First ask GitHub to bring it back.</strong> An owner can restore many deleted repositories for <strong>90 days</strong>, in the settings of the account or organization, under <strong>Deleted repositories</strong>. See <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository">GitHub's page</a>.</p>
+<p>If that isn't possible, build a new one:</p>
+<ol>
+<li>Create a <strong>new, empty, private</strong> repository.</li>
+<li><strong>Turn Actions off</strong> before you push: <strong>Settings &gt; Actions &gt; General &gt; Disable actions</strong>. If not, the push can start your deployments.</li>
+<li>Push the branches and tags from the bundle:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span>REPO-&lt;date&gt;.bundle<span class="w"> </span>restore.git
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>-C<span class="w"> </span>restore.git<span class="w"> </span>push<span class="w"> </span>https://github.com/OWNER/&lt;new-repo&gt;.git<span class="w"> </span><span class="s1">'refs/heads/*:refs/heads/*'</span><span class="w"> </span><span class="s1">'refs/tags/*:refs/tags/*'</span>
+</code></pre></div>
+<ol>
+<li>Set the rules, environments and variables again. Use the saved files as a list.</li>
+<li>Set the secrets from your vault, one by one, with <code>gh secret set &lt;SECRET_NAME&gt;</code>.</li>
+<li>Set up your runners again.</li>
+<li>Check the trust rules in AWS, Azure or Vault. <strong>A new repository has another OIDC subject</strong>, so the old rule doesn't fit any more.</li>
+<li>Turn Actions on, and start a workflow that only tests.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>git bundle verify</code> says that the file is okay</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You restored it to a test repository, at least twice a year</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each name in the saved <code>secret-names.json</code> has a value in your vault</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">GitHub Actions — Procedures</a></li>
-<li><a href="../health-checks/">GitHub Actions — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">GitHub Actions — Common Issues</a></li>
+<li><a href="../procedures/#change-a-secret">Change a secret</a></li>
+<li><a href="../../../../itsm/git/">Git</a></li>
 </ul>
 
 
@@ -7713,7 +7708,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:58:12 UTC"><span class="timeago" datetime="2026-12-29T11:58:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:58:12 UTC">2026-12-29</span>
   </span>
 
     
