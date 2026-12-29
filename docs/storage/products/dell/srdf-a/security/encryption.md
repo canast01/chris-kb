@@ -14,17 +14,17 @@ How to check SRDF/A encryption and plan key or link changes safely.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+k: "Keys and certificates"
+a: "Stored data on the R1 array"
+n: "SRDF link and network devices"
+b: "Stored data on the R2 array"
+q: "Is EACH part encrypted?" {shape: hexagon}
+k -> a
+k -> n
+k -> b
+a -> q
+n -> q
+b -> q
 ```
 
 ## Before you begin
@@ -54,9 +54,9 @@ concurrent setups can work differently.**
 
 ## See also
 
-- [Srdf A — Hardening](../hardening/)
-- [Srdf A — Authentication](../authentication/)
-- [Srdf A — Access Control](../access-control/)
+- [Srdf A — Hardening](hardening.md)
+- [Srdf A — Authentication](authentication.md)
+- [Srdf A — Access Control](access-control.md)
 
 ## Verify
 

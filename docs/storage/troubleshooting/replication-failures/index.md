@@ -49,17 +49,17 @@ Replication failures degrade DR readiness and can result in RPO breaches. Each r
 
 ```d2
 direction: down
-
-s1: "Stop and check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Block writes to the other copy" {shape: rectangle}
-s4: "Check the copy direction" {shape: rectangle}
-s5: "Get approval and expert help" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+q: "Which copy has the right data?" {shape: diamond}
+u: "Don't know: STOP. Protect every copy"
+c: "Know it, and the owner agrees"
+b: "Block writes to the other copy"
+d: "Second person checks the direction"
+x: "One approved action"
+h: "Call the vendor" {shape: hexagon}
+q -> u: "no"
+q -> c: "yes"
+u -> h
+c -> b -> d -> x
 ```
 
 ### SRDF Error Codes
@@ -270,6 +270,6 @@ Escalate immediately to DR coordinator / management when:
 
 ## See also
 
-- [Storage — Storage Latency Troubleshooting](../storage-latency/)
+- [Storage — Storage Latency Troubleshooting](../storage-latency/index.md)
 - [Storage — Known Issues](../known-issues.md)
-- [Storage — Troubleshooting Overview](../)
+- [Storage — Troubleshooting Overview](../index.md)

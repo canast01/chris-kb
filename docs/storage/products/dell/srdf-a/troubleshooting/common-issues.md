@@ -16,17 +16,20 @@ What to check first when SRDF/A is slow, suspended or inconsistent.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+q: "What do you see?" {shape: diamond}
+b: "R2 falls further behind"
+s: "Group is suspended"
+x: "Split, partitioned or invalid"
+f: "R2 is short of space"
+b1: "Compare writes, links, cache and DSE"
+s1: "Find who or what stopped it"
+x1: "Both sides may have changed"
+f1: "Find the pool. Plan space with Dell"
+z: "Protect every copy before you act" {shape: hexagon}
+q -> b -> b1 -> z
+q -> s -> s1 -> z
+q -> x -> x1 -> z
+q -> f -> f1 -> z
 ```
 
 ## Before you begin
@@ -87,9 +90,9 @@ Don't choose a side by its R1 or R2 name.
 
 ## See also
 
-- [Srdf A — Diagnostics](../diagnostics/)
-- [Srdf A — Escalation](../escalation/)
-- [Srdf A — Health Checks](../../operations/health-checks/)
+- [Srdf A — Diagnostics](diagnostics.md)
+- [Srdf A — Escalation](escalation.md)
+- [Srdf A — Health Checks](../operations/health-checks.md)
 
 ## Verify
 

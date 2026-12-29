@@ -53,24 +53,18 @@ Dell Unity XT is a mid-range unified storage platform delivering block (FC, iSCS
 ## Architecture
 
 ```d2
-direction: right
-
-SPA: "Storage Processor A\n(active for owned LUNs/NAS" {shape: rectangle}
-SPB: "Storage Processor B" {shape: rectangle}
-POOL: "Drive Pool\nRAID-5 / RAID-10 / NL-SAS" {shape: rectangle}
-NAS: "NFS · SMB · FTP\nData Mover" {shape: rectangle}
-SAN: "iSCSI · FC\nBlock LUNs" {shape: rectangle}
-NH: "NAS Clients" {shape: rectangle}
-SH: "SAN Hosts" {shape: rectangle}
-
-SPA -> SPB
-SPB -> POOL
-SPA -> NAS
-SPA -> SAN
-SPB -> NAS
-NAS -> SAN
-NAS -> NH
-SAN -> SH
+direction: down
+n: "NAS clients: NFS, SMB"
+s: "Hosts: iSCSI, FC"
+a: "Storage Processor A"
+b: "Storage Processor B"
+p: "Pool of drives" {shape: cylinder}
+n -> a: "NAS server on A"
+s -> a: "LUN owned by A"
+s -> b: "LUN owned by B"
+a <-> b: "mirrored write cache"
+a -> p
+b -> p
 ```
 
 ## HA and Write Cache Mirroring
@@ -146,6 +140,6 @@ Every object has a **Health state**; anything other than **OK (5)** needs a look
 
 ## See also
 
-- [Unity — Design Standards](../design-standards/)
-- [Unity — Integrations](../integrations/)
-- [Unity — Deploy](../../deploy/)
+- [Unity — Design Standards](design-standards.md)
+- [Unity — Integrations](integrations.md)
+- [Unity — Deploy](../deploy/index.md)

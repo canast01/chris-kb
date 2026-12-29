@@ -16,17 +16,18 @@ SRDF/S behavior that can mislead people, and where to check for real bugs.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+f: "All links fail"
+d: "Domino mode: the app can stop"
+e: "Consistency: whole group stops"
+b: "The links come back"
+a: "Autolink: copying can start by itself"
+p: "Protect R2 BEFORE the repair" {shape: hexagon}
+f -> d: "if on"
+f -> e: "if on"
+d -> p
+e -> p
+p -> b
+b -> a: "if on"
 ```
 
 ## Before you begin
@@ -57,6 +58,6 @@ For any problem, use the [SRDF safety steps](../../srdf-a/operations/procedures.
 
 ## See also
 
-- [Dell SRDF-S — Common Issues](../common-issues/)
+- [Dell SRDF-S — Common Issues](common-issues.md)
 - [Dell PowerMax — Known Issues](../../powermax/troubleshooting/known-issues.md)
 - [Dell SRDF-A — Known Issues](../../srdf-a/troubleshooting/known-issues.md)

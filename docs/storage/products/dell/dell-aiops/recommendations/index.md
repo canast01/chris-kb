@@ -12,18 +12,17 @@ Where Dell AIOps gives advice: recommended remediation for health issues, recomm
 </div>
 
 ```d2
-direction: right
-
-recommended_remediation_for_health_i: "Recommended remediation for health issues" {shape: rectangle}
-recommended_updates: "Recommended updates" {shape: rectangle}
-optimize: "Optimize" {shape: rectangle}
-working_through_the_advice: "Working through the advice" {shape: rectangle}
-common_issues: "Common issues" {shape: rectangle}
-
-recommended_remediation_for_health_i -> recommended_updates
-recommended_updates -> optimize
-optimize -> working_through_the_advice
-working_through_the_advice -> common_issues
+direction: down
+h: "Health issues: how to fix each one"
+u: "System Updates: recommended versions"
+o: "Optimize: storage to get back"
+c: "Your change process"
+s: "Fix on the system"
+k: "Issue gone? Score back up?" {shape: diamond}
+h -> c: "weekly"
+u -> c: "monthly"
+o -> c
+c -> s -> k
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps has no separate

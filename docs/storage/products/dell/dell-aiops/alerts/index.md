@@ -1,26 +1,29 @@
 ---
 tags:
   - dell
-description: "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference covering Alert Correlation, Predicted Failure Alerts, Acknowledging and..."
+description: "Dell AIOps alerts, health issues, health scores and anomaly detection: what each one means and where to act."
 ---
 # Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation
 
 <div class="kb-summary">
-Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation.
+What alerts, health issues, health scores and anomalies mean, and where to act on them.
+
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: right
-
-alerts: "Alerts" {shape: rectangle}
-health_issues_and_the_health_score: "Health issues and the health score" {shape: rectangle}
-anomaly_detection: "Anomaly detection" {shape: rectangle}
-common_alert_issues: "Common alert issues" {shape: rectangle}
-
-alerts -> health_issues_and_the_health_score
-health_issues_and_the_health_score -> anomaly_detection
-anomaly_detection -> common_alert_issues
+direction: down
+s: "Your storage systems"
+a: "Alert: comes from the system"
+h: "Health issue: found by Dell AIOps"
+sc: "Health score: 100 minus the worst issue"
+f: "Clear it on the system itself"
+r: "Follow the recommended remediation"
+s -> a: "sends"
+s -> h: "data"
+a -> f
+h -> sc
+h -> r
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The REST API is read-only, so it

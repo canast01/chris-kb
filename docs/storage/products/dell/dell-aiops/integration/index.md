@@ -1,28 +1,28 @@
 ---
 tags:
   - dell
-description: "Dell AIOps Integration reference covering Overview, CloudIQ / SCG (Inbound Telemetry), Email and Webhook Notifications, SIEM Integration, Integration..."
+description: "How data gets into Dell AIOps, and how mail, webhooks and the read-only REST API send it to your other tools."
 ---
 # Dell AIOps Integration
 
 <div class="kb-summary">
-Dell AIOps Integration.
+How data gets into Dell AIOps, and how it reaches your other tools.
+
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
 direction: right
-
-inbound_how_data_arrives: "Inbound: how data arrives" {shape: rectangle}
-outbound_notifications_webhooks_and_: "Outbound: notifications, webhooks and the API" {shape: rectangle}
-audit_log: "Audit log" {shape: rectangle}
-integration_summary: "Integration summary" {shape: rectangle}
-integration_health_checks: "Integration health checks" {shape: rectangle}
-
-inbound_how_data_arrives -> outbound_notifications_webhooks_and_
-outbound_notifications_webhooks_and_ -> audit_log
-audit_log -> integration_summary
-integration_summary -> integration_health_checks
+g: "Secure connect gateway"
+c: "Dell AIOps Collector"
+d: "Dell AIOps" {shape: cloud}
+e: "Mail: each user subscribes"
+w: "ServiceNow, Teams, Slack"
+m: "Splunk, Grafana"
+c -> g -> d: "data in"
+d -> e: "mail"
+d -> w: "webhook"
+m -> d: "read-only REST API"
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps was called CloudIQ:
@@ -32,7 +32,7 @@ they are the same product, not two layers.
 
 Systems send data through **secure connect gateway**, set up from each system's own management tool. VMware vCenter,
 Connectrix and PowerSwitch data comes from the **Dell AIOps Collector** (a small vApp) through secure connect gateway.
-SC Series and PowerVault are onboarded on the **Connectivity** page. See [Deploy](../deploy/).
+SC Series and PowerVault are onboarded on the **Connectivity** page. See [Deploy](../deploy/index.md).
 
 ## Outbound: notifications, webhooks and the API
 
@@ -43,7 +43,7 @@ SC Series and PowerVault are onboarded on the **Connectivity** page. See [Deploy
   header so the receiver can check it. **Test Webhook** sends a NULL payload, and deliveries can be redelivered.
 - **REST API:** read-only (inventory, configuration, performance, capacity). OAuth2 client credentials from the
   Integrations page (DevOps role); the token lasts one hour and the credentials one year. See the
-  [calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference/).
+  [calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference.md).
 
 ## Audit log
 

@@ -16,17 +16,15 @@ SRDF/A behavior that can mislead people, and where to check bugs for your exact 
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+c: "Status says Consistent"
+r2: "Invalid tracks on the R1 side?" {shape: diamond}
+n: "R1 still needs data from R2"
+o: "Also check the R2 side and the app"
+d: "Don't resync. Protect every copy" {shape: hexagon}
+c -> r2: "not the full story"
+r2 -> n: "yes"
+r2 -> o: "no"
+n -> d
 ```
 
 ## Before you begin
@@ -57,6 +55,6 @@ For any problem, use the [SRDF safety steps](../operations/procedures.md#before-
 
 ## See also
 
-- [Dell SRDF-A — Common Issues](../common-issues/)
+- [Dell SRDF-A — Common Issues](common-issues.md)
 - [Dell PowerMax — Known Issues](../../powermax/troubleshooting/known-issues.md)
 - [Dell SRDF-S — Known Issues](../../srdf-s/troubleshooting/known-issues.md)

@@ -2,99 +2,89 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell CloudIQ. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell CloudIQ (now Dell AIOps) step by step: what to read, and a question to check each step."
 ---
 # Dell CloudIQ — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell CloudIQ. Follow these stages in order to build a complete mental model before working with it in production.
+Learn CloudIQ step by step: what to read, and a question to check that you understand each step.
 
-*Applies to: CloudIQ*
+*Applies to: CloudIQ, now called Dell AIOps*
 </div>
+
+**CloudIQ is now called Dell AIOps.** The newest pages are in the [Dell AIOps section](../../dell-aiops/index.md), so start there if you're new. Learn this picture first:
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+s: "Your storage systems"
+g: "Secure connect gateway"
+c: "CloudIQ (Dell AIOps)" {shape: cloud}
+u: "You: scores, issues, forecasts"
+s -> g: "health data"
+g -> c: "HTTPS"
+c -> u
+u -> s: "you fix it here"
 ```
 
-## Stage 1 — Architecture
-**Goal**: Understand how CloudIQ collects telemetry from Dell infrastructure, generates health scores, and delivers AIOps insights via its SaaS platform.
+## Step 1: How it works
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — CloudIQ SaaS architecture: telemetry collection from on-premises Dell systems via Secure Connect Gateway, health score algorithm (weighted component scoring), predictive analytics engine, capacity forecasting model, and performance anomaly detection.
-- [Design Standards](../architecture/design-standards/) — Which Dell products are CloudIQ-enabled, telemetry collection frequency, health score thresholds for alert generation, capacity forecast horizon configuration, and multi-system dashboard organisation.
-- [Integrations](../architecture/integrations/) — Secure Connect Gateway (SCG) as the on-premises telemetry forwarder, integration with ServiceNow for alert ticket creation, Slack and email notification webhooks, REST API for external reporting, and APEX Console integration.
+**Goal:** explain how the data travels, and what CloudIQ can't do.
 
-**Why first**: CloudIQ is a passive observer, not a management plane. Understanding what it can and cannot control prevents confusion about its role in the operations workflow.
+1. [How It Works](../architecture/how-it-works.md): the path of the data, and health scores
+2. [Design Standards](../architecture/design-standards.md): names, sizes and a checklist
+3. [Integrations](../architecture/integrations.md): mail, webhooks and the REST API
+4. [Ports](../architecture/ports.md): what the firewall must allow
 
----
+**Check yourself:** what does a **gray** health score mean?
 
-## Stage 2 — Deployment
-**Goal**: Connect your Dell systems to CloudIQ via Secure Connect Gateway and validate telemetry flow.
+## Step 2: Set it up
 
-**Read**:
-- [Deploy](../deploy/) — Secure Connect Gateway installation and registration, system onboarding to CloudIQ, telemetry validation in the CloudIQ dashboard, notification channel configuration, and ServiceNow integration setup.
-- [Install & Upgrade](../operations/install-upgrade/) — SCG software updates, CloudIQ connector updates for new product support, and re-registration procedures after system replacement.
+**Goal:** connect a system and see its data.
 
-**Why second**: SCG is the critical path for telemetry. If SCG is misconfigured, CloudIQ shows no data and health scores cannot be generated.
+1. [Deploy](../deploy/index.md): connect systems through the gateway
+2. [Install and Upgrade](../operations/install-upgrade.md): what Dell updates, and what you update
 
----
+**Check yourself:** a new system shows no data. Which part do you check first?
 
-## Stage 3 — Operations
-**Goal**: Use CloudIQ daily to monitor health scores, act on predictive alerts, review capacity forecasts, and integrate with ticketing systems.
+## Step 3: Use it every day
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers overall fleet health score, systems with degraded or critical health, active anomaly alerts, and capacity headroom forecast.
-- [CLI Reference](../operations/cli-reference/) — CloudIQ REST API endpoints for health score queries, capacity data export, alert retrieval, and system inventory listing.
-- [Procedures](../operations/procedures/) — Acknowledging and resolving alerts, setting up email notifications, adding new systems, and exporting monthly health reports.
-- [Backup & Restore](../operations/backup-restore/) — CloudIQ configuration backup (notification settings, thresholds), re-onboarding systems after SCG replacement, and alert history export for audit.
-- [Scripts](../operations/scripts/) — Why the scripts were removed, and how to check Dell AIOps by hand.
-- [Alerts](../operations/alerts/) — Alert type taxonomy (predictive, threshold, anomaly), alert severity mapping, and alert routing rules.
-- [Recommendations](../operations/recommendations/) — How CloudIQ generates remediation recommendations and how to evaluate and act on them.
-- [Capacity](../operations/capacity/) — Capacity forecast dashboard interpretation, trend analysis, and how to export capacity data for capacity planning tools.
-- [Reports](../operations/reports/) — Pre-built report types (health, capacity, performance), scheduling recurring reports, and sharing reports with stakeholders.
+**Goal:** find a problem before users do.
 
-**Why third**: CloudIQ's value is realised through consistent daily use. Operators who check it only on incidents miss the predictive alerts that prevent those incidents.
+1. [Health Checks](../operations/health-checks.md): the daily routine
+2. [Alerts](../operations/alerts.md): kinds of alerts, and who gets them
+3. [Recommendations](../operations/recommendations.md): advice, and how to act on it
+4. [Capacity](../operations/capacity.md): when will it be full?
+5. [Reports](../operations/reports.md): what to send, and to whom
+6. [Procedures](../operations/procedures.md): common tasks
+7. [CLI Reference](../operations/cli-reference.md): the REST API
+8. [Scripts](../operations/scripts.md): why the old scripts were removed
 
----
+**Check yourself:** where do you clear an alert: in CloudIQ, or on the storage system?
 
-## Stage 4 — Security
-**Goal**: Control who can view CloudIQ data, restrict API access, and understand the data privacy model for telemetry sent to Dell's SaaS platform.
+## Step 4: Make it safe
 
-**Read**:
-- [Access Control](../security/access-control/) — CloudIQ user roles (Administrator, Observer), system-level visibility scoping, and service account permissions for REST API integration.
-- [Authentication](../security/authentication/) — CloudIQ SSO configuration, MFA enforcement, REST API OAuth2 token management, and SCG authentication to Dell SaaS.
-- [Encryption](../security/encryption/) — Telemetry encryption in transit (TLS from SCG to CloudIQ SaaS), Dell data handling policy for telemetry data, and data residency considerations.
-- [Hardening](../security/hardening/) — Restricting CloudIQ user access to relevant systems only, audit log review for user access, MFA mandate, and SCG network egress restriction to CloudIQ endpoints only.
+**Goal:** limit who sees what, and protect the keys.
 
-**Why fourth**: Telemetry data leaves the on-premises environment. Understanding what is collected and how it is protected is required for compliance sign-off.
+1. [Access Control](../security/access-control.md): roles
+2. [Authentication](../security/authentication.md): sign-in and API keys
+3. [Encryption](../security/encryption.md): data on its way to Dell
+4. [Hardening](../security/hardening.md): a security checklist
 
----
+**Check yourself:** your health data leaves your site. Who approved that?
 
-## Stage 5 — Troubleshooting
-**Goal**: Diagnose missing telemetry, stale health scores, alert notification failures, and SCG connectivity issues.
+## Step 5: Fix it
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — System showing no data in CloudIQ (SCG connectivity lost), health score not updating (telemetry gap), alert notifications not arriving (webhook misconfiguration), and capacity forecast missing (insufficient historical data).
-- [Diagnostics](../troubleshooting/diagnostics/) — SCG connectivity test, CloudIQ system status page, telemetry gap analysis in CloudIQ, and SCG log review.
-- [Escalation](../troubleshooting/escalation/) — When to open a Dell support case for CloudIQ SaaS issues, SCG troubleshooting escalation, and how to report incorrect health score calculations.
+**Goal:** find out why data is missing or old.
 
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+1. [Common Issues](../troubleshooting/common-issues.md): first checks
+2. [Known Issues](../troubleshooting/known-issues.md): problems to look out for
+3. [Diagnostics](../troubleshooting/diagnostics.md): test the gateway and the connection
+4. [Escalation](../troubleshooting/escalation.md): what to send to Dell
 
----
+**Check yourself:** does "no alerts" prove that everything is healthy?
 
 ## See also
 
-- [Cloudiq — Deploy](../deploy/)
-- [Cloudiq — Procedures](../operations/procedures/)
-- [Cloudiq — Common Issues](../troubleshooting/common-issues/)
+- [CloudIQ — Procedures](../operations/procedures.md)
+- [CloudIQ — Common Issues](../troubleshooting/common-issues.md)
+- [Dell AIOps](../../dell-aiops/index.md)

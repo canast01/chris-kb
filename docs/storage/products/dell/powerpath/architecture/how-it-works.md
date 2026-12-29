@@ -50,25 +50,19 @@ Dell PowerPath is a host-side multipath I/O driver that sits between the OS bloc
 ## Host-Side MPIO Stack
 
 ```d2
-direction: right
-
-HOST: "Host — Linux / Windows / VMware" {shape: rectangle}
-PP: "PowerPath\n(MPIO driver" {shape: rectangle}
-P1: "HBA0 → Fabric A → SP-A" {shape: rectangle}
-P2: "HBA0 → Fabric A → SP-B" {shape: rectangle}
-P3: "HBA1 → Fabric B → SP-A" {shape: rectangle}
-P4: "HBA1 → Fabric B → SP-B" {shape: rectangle}
-ARRAY: "Storage Array\nPowerMax / Unity" {shape: rectangle}
-
-HOST -> PP
-PP -> P1
-PP -> P2
-PP -> P3
-PP -> P4
-P1 -> P2
-P2 -> P3
-P3 -> P4
-P4 -> ARRAY
+direction: down
+h: "Host: the app sees ONE disk"
+p: "PowerPath: picks a path"
+p1: "HBA 0, fabric A, SP-A"
+p2: "HBA 0, fabric A, SP-B"
+p3: "HBA 1, fabric B, SP-A"
+p4: "HBA 1, fabric B, SP-B"
+a: "Storage array" {shape: cylinder}
+h -> p
+p -> p1 -> a
+p -> p2 -> a
+p -> p3 -> a
+p -> p4 -> a
 ```
 
 ## Path States
@@ -117,5 +111,5 @@ powermt check_registration   # verify PowerPath license is registered
 
 ## See also
 
-- [Powerpath — Design Standards](../design-standards/)
-- [Powerpath — Integrations](../integrations/)
+- [Powerpath — Design Standards](design-standards.md)
+- [Powerpath — Integrations](integrations.md)

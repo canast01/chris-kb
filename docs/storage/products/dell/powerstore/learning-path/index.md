@@ -2,29 +2,32 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell PowerStore. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell PowerStore step by step: what to read, and a question to check each step."
 ---
 # Dell PowerStore — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell PowerStore. Follow these stages in order to build a complete mental model before working with it in production.
+Learn PowerStore step by step: what to read, and a question to check that you understand each step.
 
 *Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+direction: down
+h: "Hosts"
+a: "Appliance" {
+  direction: right
+  n1: "Node A"
+  n2: "Node B"
+  n1 <-> n2
+}
+d: "Drives" {shape: cylinder}
+m: "Other array: replication or Metro"
+b: "Separate backup"
+h -> a
+a -> d
+a -> m: "also copies mistakes"
+a -> b
 ```
 
 ## Stage 1: Architecture
@@ -96,6 +99,6 @@ official exam guide and hands-on practice too.
 
 ## See also
 
-- [Powerstore — Deploy](../deploy/)
-- [Powerstore — Procedures](../operations/procedures/)
-- [Powerstore — Common Issues](../troubleshooting/common-issues/)
+- [Powerstore — Deploy](../deploy/index.md)
+- [Powerstore — Procedures](../operations/procedures.md)
+- [Powerstore — Common Issues](../troubleshooting/common-issues.md)

@@ -4,27 +4,29 @@ tags:
   - deployment
 search:
   boost: 1.5
-description: "Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, enabling AI-driven recommendations, and configuring dashboards and capacity..."
+description: "Set up Dell AIOps (formerly CloudIQ): connect your systems, set roles and notifications, and check that data arrives."
 ---
 # Dell APEX AIOps — Initial Setup
 
 <div class="kb-summary">
-Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, enabling AI-driven recommendations, and configuring dashboards and capacity alerts.
+Connect your systems to Dell AIOps, set up roles and notifications, and check that the data arrives.
 
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
 direction: right
-
-how_systems_reach_dell_aiops: "How systems reach Dell AIOps" {shape: rectangle}
-connect_and_check_your_systems: "Connect and check your systems" {shape: rectangle}
-set_up_users_notifications_and_integ: "Set up users, notifications and integrations" {shape: rectangle}
-validate: "Validate" {shape: rectangle}
-
-how_systems_reach_dell_aiops -> connect_and_check_your_systems
-connect_and_check_your_systems -> set_up_users_notifications_and_integ
-set_up_users_notifications_and_integ -> validate
+a: "Storage, HCI, data protection"
+v: "vCenter and network switches"
+c: "Dell AIOps Collector"
+g: "Secure connect gateway"
+p: "PowerVault and SC Series"
+d: "Dell AIOps" {shape: cloud}
+a -> g
+v -> c: "read only"
+c -> g
+g -> d: "HTTPS"
+p -> d: "Connectivity page"
 ```
 
 ## Before you begin
@@ -96,11 +98,5 @@ Check the supported models and minimum code versions in the paper's requirements
 
 ## See also
 
-- [Dell Aiops — How It Works](../architecture/how-it-works/)
-- [Dell AIOps API calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference/)
-
----
-
-## See also
-
-- [Dell Aiops — How It Works](../architecture/how-it-works/)
+- [Dell Aiops — How It Works](../architecture/how-it-works.md)
+- [Dell AIOps API calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference.md)

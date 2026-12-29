@@ -1,18 +1,27 @@
 ---
 tags:
   - dell
+description: "Build, schedule, export and mail reports in Dell AIOps, with suggested reports for your team."
 ---
 # Dell AIOps — Reporting
 
+<div class="kb-summary">
+Build, schedule, export and mail reports in Dell AIOps.
+
+*Applies to: Dell AIOps*
+</div>
+
 ```d2
 direction: right
-
-custom_reports: "Custom reports" {shape: rectangle}
-quick_exports_without_a_report: "Quick exports without a report" {shape: rectangle}
-suggested_reports: "Suggested reports" {shape: rectangle}
-
-custom_reports -> quick_exports_without_a_report
-quick_exports_without_a_report -> suggested_reports
+v: "Any view"
+r: "Report Browser: tables and charts"
+c: "CSV file"
+p: "PDF file"
+m: "Mail to a list, on a schedule"
+v -> c: "Export CSV"
+r -> p
+r -> c: "tables"
+r -> m
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The REST API is read-only and the

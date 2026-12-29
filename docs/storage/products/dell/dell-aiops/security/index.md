@@ -13,20 +13,15 @@ Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell
 </div>
 
 ```d2
-direction: right
-
-roles: "Roles" {shape: rectangle}
-single_sign_on: "Single sign-on" {shape: rectangle}
-audit_log: "Audit Log" {shape: rectangle}
-data_and_hosting: "Data and hosting" {shape: rectangle}
-dell_aiops_collector: "Dell AIOps Collector" {shape: rectangle}
-security_checklist: "Security checklist" {shape: rectangle}
-
-roles -> single_sign_on
-single_sign_on -> audit_log
-audit_log -> data_and_hosting
-data_and_hosting -> dell_aiops_collector
-dell_aiops_collector -> security_checklist
+direction: down
+i: "Your sign-in system (SSO)"
+g: "Active Directory groups"
+r: "Roles in Dell AIOps"
+s: "Site access: which systems you see"
+d: "Data in Dell AIOps" {shape: cloud}
+l: "Audit Log: only Admin can see it"
+i -> g -> r -> s -> d
+r -> l
 ```
 
 ## Before you begin

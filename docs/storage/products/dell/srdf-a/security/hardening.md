@@ -14,17 +14,17 @@ How to protect SRDF/A management and spot risky changes quickly.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+n: "Only the network access you need"
+m: "Management servers, kept updated"
+j: "Scripts and jobs: reviewed"
+s: "SRDF" {shape: cylinder}
+g: "Separate, protected log system"
+w: "Alert: changes AND missing data" {shape: hexagon}
+n -> m -> s
+j -> s
+m -> g
+s -> g
+g -> w
 ```
 
 ## Before you begin
@@ -57,9 +57,9 @@ concurrent setups can work differently.**
 
 ## See also
 
-- [Srdf A — Authentication](../authentication/)
-- [Srdf A — Access Control](../access-control/)
-- [Srdf A — Encryption](../encryption/)
+- [Srdf A — Authentication](authentication.md)
+- [Srdf A — Access Control](access-control.md)
+- [Srdf A — Encryption](encryption.md)
 
 ## Verify
 

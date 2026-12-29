@@ -2,95 +2,98 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell PowerMax step by step: what to read, and a question to check each step."
 ---
 # Dell PowerMax — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production.
+Learn PowerMax step by step: what to read, and a question to check that you understand each step.
 
-*Applies to: PowerMax 2500 / 8500*
+*Applies to: PowerMax 2500 and 8500*
 </div>
 
+Learn this picture first. A server sees a disk only if **all three groups** are joined in a **masking view**:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+direction: down
+i: "Initiator group: the server's ports"
+p: "Port group: the array's ports"
+s: "Storage group: the disks"
+m: "Masking view" {shape: hexagon}
+h: "The server sees the disks"
+i -> m
+p -> m
+s -> m
+m -> h
 ```
 
-## Stage 1 — Architecture
-**Goal**: Understand how PowerMax is structured internally — directors, engines, service levels, SRDF topology — before you touch a single configuration.
+## Step 1: How it works
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — NVMe-native data path, front-end directors, back-end NVMe SSDs, and the HYPERMAX OS engine that drives all I/O.
-- [Design Standards](../architecture/design-standards/) — Service level objectives (SLOs), FAST policy tiering, host I/O limits, and workload placement rules.
-- [Integrations](../architecture/integrations/) — Unisphere for PowerMax REST API, Solutions Enabler (SYMCLI), VMware vVols, and SRDF replication topology across sites.
+**Goal:** follow a write from the server to the drives.
 
-**Why first**: PowerMax's performance model depends on SLOs and directors. Without this foundation, deploy and operations decisions are made blind.
+1. [How It Works](../architecture/how-it-works.md): directors, cache and drives
+2. [Design Standards](../architecture/design-standards.md): names, sizes and a checklist
+3. [Integrations](../architecture/integrations.md): VMware, backup and sign-in
+4. [Ports](../architecture/ports.md): what to confirm in Dell's guide
 
----
+**Check yourself:** what are the three groups in a masking view?
 
-## Stage 2 — Deployment
-**Goal**: Know what it takes to rack, register, and present storage before handling a production workload.
+## Step 2: Set it up
 
-**Read**:
-- [Deploy](../deploy/) — Unisphere initial configuration, host registration, storage group and port group creation, and masking view setup.
-- [Install & Upgrade](../operations/install-upgrade/) — HYPERMAX OS upgrades, non-disruptive upgrade (NDU) process, and rollback checkpoints.
+**Goal:** give a server its first disk.
 
-**Why second**: Deployment decisions (director zoning, host connectivity type, NVMe-oF vs FC) directly constrain your operations and DR options.
+1. [Deploy](../deploy/index.md): find the array, make the groups and the view
+2. [Install and Upgrade](../operations/install-upgrade.md): versions and planning
 
----
+**Check yourself:** how do you prove that no other server uses this disk?
 
-## Stage 3 — Operations
-**Goal**: Run PowerMax day-to-day — monitor health, execute procedures, manage snapshots and SRDF replication.
+## Step 3: Run it every day
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers director utilisation, cache hit ratio, SLO compliance dashboard in Unisphere.
-- [CLI Reference](../operations/cli-reference/) — SYMCLI and Unisphere REST API commands for storage groups, volumes, SRDF pairs, and performance queries.
-- [Procedures](../operations/procedures/) — Snap creation and restore, SRDF failover/failback, volume expansion, and host migration between storage groups.
-- [Backup & Restore](../operations/backup-restore/) — TimeFinder SnapVX schedules, Consistency Group snaps, and integration with Data Domain via DD Boost.
-- [Scripts](../operations/scripts/) — Automation examples: bulk volume creation, SRDF group validation, SLO compliance reporting via REST.
+**Goal:** check health, and change one thing at a time.
 
-**Why third**: You need the architecture context to interpret health metrics and understand what a failover actually does before you execute one.
+1. [Health Checks](../operations/health-checks.md): find failed and missing checks
+2. [CLI Reference](../operations/cli-reference.md): SYMCLI commands
+3. [Procedures](../operations/procedures.md): safety steps, then changes
+4. [Backup and Restore](../operations/backup-restore.md): SnapVX snapshots
+5. [Scripts](../operations/scripts.md): how to avoid false passes
 
----
+**Check yourself:** a check shows an empty result. Is that healthy?
 
-## Stage 4 — Security
-**Goal**: Harden PowerMax against unauthorised access and ensure audit trails satisfy compliance requirements.
+## Step 4: Learn SRDF separately
 
-**Read**:
-- [Access Control](../security/access-control/) — Role-based access in Unisphere, Solutions Enabler daemon security, and masking view locking.
-- [Authentication](../security/authentication/) — LDAP/AD integration, local Unisphere accounts, certificate-based Solutions Enabler auth.
-- [Encryption](../security/encryption/) — D@RE (Data at Rest Encryption) using self-encrypting drives, key management server (KMIP), and key rotation procedures.
-- [Hardening](../security/hardening/) — Disable unused management interfaces, TLS cipher restrictions, audit log export to SIEM.
+**Goal:** know the rules before you touch a copy at another site.
 
-**Why fourth**: Security configuration is non-disruptive and can be applied post-deploy, but you need to know the normal operating state first.
+1. [SRDF/S](../../srdf-s/learning-path/index.md): the write waits for the other site
+2. [SRDF/A](../../srdf-a/learning-path/index.md): the other site is a little behind
+3. [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change): read this **before any SRDF command**
 
----
+**Check yourself:** what happens to the newest data if you copy in the wrong direction?
 
-## Stage 5 — Troubleshooting
-**Goal**: Diagnose and resolve I/O performance drops, SRDF link faults, director failures, and Unisphere connectivity issues.
+## Step 5: Make it safe
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — SLO violations, SRDF link degradation, NVMe path loss, and masking view mismatches.
-- [Diagnostics](../troubleshooting/diagnostics/) — Performance Analyser collection, director event log review, SYMCLI diagnostic commands, and gathers for Dell support.
-- [Escalation](../troubleshooting/escalation/) — When to open a Dell support case, what logs and SRs to collect, and how to engage Dell engineering.
+**Goal:** limit who can change the array.
 
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+1. [Access Control](../security/access-control.md): roles and rules
+2. [Authentication](../security/authentication.md): how the array knows who you are
+3. [Encryption](../security/encryption.md): encrypted drives and their keys
+4. [Hardening](../security/hardening.md): a security checklist
 
----
+**Check yourself:** which of your accounts can delete a disk?
+
+## Step 6: Fix it
+
+**Goal:** collect facts without making it worse.
+
+1. [Common Issues](../troubleshooting/common-issues.md): safe first checks
+2. [Known Issues](../troubleshooting/known-issues.md): problems to look out for
+3. [Diagnostics](../troubleshooting/diagnostics.md): commands that only read
+4. [Escalation](../troubleshooting/escalation.md): what to send to Dell
+
+**Check yourself:** which output do you save before you call Dell?
+
+This path builds working knowledge. **It doesn't cover every exam topic.** Use Dell's official exam guide and hands-on practice too.
 
 ## See also
 
-- [Powermax — Deploy](../deploy/)
-- [Powermax — Procedures](../operations/procedures/)
-- [Powermax — Common Issues](../troubleshooting/common-issues/)
+- [PowerMax — Procedures](../operations/procedures.md)
+- [PowerMax — Common Issues](../troubleshooting/common-issues.md)

@@ -2,95 +2,87 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell Unity XT. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell Unity XT step by step: what to read, and a question to check each step."
 ---
 # Dell Unity XT — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell Unity XT. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Unity XT step by step: what to read, and a question to check that you understand each step.
 
 *Applies to: Unity XT*
 </div>
 
+Learn this picture first. One pool of drives gives both **block** storage (disks for servers) and **file** storage (shared folders):
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+direction: down
+p: "Pool of drives" {shape: cylinder}
+l: "LUN: a disk for a server"
+f: "File system"
+n: "NAS server: has the IP address"
+h: "Servers: FC or iSCSI"
+u: "Users: NFS or SMB"
+p -> l -> h
+p -> f -> n -> u
 ```
 
-## Stage 1 — Architecture
-**Goal**: Understand how Unity XT unifies block, file, and object storage within a single dual-controller architecture and how storage pools back all three protocols.
+## Step 1: How it works
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — Dual-controller active-active architecture, storage pools (RAID groups or dynamic pools), LUN and file system provisioning, and UnityVSA (virtual appliance) deployment model.
-- [Design Standards](../architecture/design-standards/) — Storage pool design (RAID 5/6/10 selection, drive count), LUN thin/thick provisioning, file system (NFS/SMB) sizing, and replication topology.
-- [Integrations](../architecture/integrations/) — Unisphere for Unity REST API, VMware vSphere (vVols, VAAI, VASA), NFS v4, SMB 3.0, iSCSI and FC connectivity, and Data Domain integration.
+**Goal:** explain pools, LUNs and NAS servers.
 
-**Why first**: Unity XT's storage pool model is the foundation for every LUN, file system, and snapshot. Misunderstanding pool composition leads to capacity and performance surprises.
+1. [How It Works](../architecture/how-it-works.md): two storage processors and the pool
+2. [Design Standards](../architecture/design-standards.md): pools, names and a checklist
+3. [Integrations](../architecture/integrations.md): VMware, backup and sign-in
+4. [Ports](../architecture/ports.md): what the firewall must allow
 
----
+**Check yourself:** what happens to a LUN when its storage processor fails?
 
-## Stage 2 — Deployment
-**Goal**: Configure Unity XT from initial setup through first host connectivity, covering both hardware and UnityVSA paths.
+## Step 2: Set it up
 
-**Read**:
-- [Deploy](../deploy/) — Initial configuration wizard (management IP, DNS, NTP, pool creation), host registration, LUN creation, iSCSI/FC masking, and NFS/SMB export setup.
-- [Install & Upgrade](../operations/install-upgrade/) — OE (Operating Environment) upgrades, language pack updates, UnityVSA OVA deployment, and non-disruptive upgrade validation.
+**Goal:** give a server its first disk, and users their first share.
 
-**Why second**: Pool type and drive configuration choices made at deploy time are irreversible without data migration. Deploy knowledge prevents costly mistakes.
+1. [Deploy](../deploy/index.md): first setup, network and pools
+2. [Install and Upgrade](../operations/install-upgrade.md): versions and upgrade commands
 
----
+**Check yourself:** what stops **every** LUN and share in a pool at the same time?
 
-## Stage 3 — Operations
-**Goal**: Manage Unity XT day-to-day — monitor pool health, manage snapshots, and administer file services and replication sessions.
+## Step 3: Run it every day
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers storage pool utilisation, LUN I/O latency, file system space, replication session state, and drive health.
-- [CLI Reference](../operations/cli-reference/) — UEMCLI and REST API commands for pool, LUN, file system, snapshot, and replication management.
-- [Procedures](../operations/procedures/) — Snapshot creation and restore, replication failover/failback, LUN expansion, NFS export permission changes, and SMB share management.
-- [Backup & Restore](../operations/backup-restore/) — Native snapshots, asynchronous replication to a second Unity, and integration with Data Domain via DD Boost.
-- [Scripts](../operations/scripts/) — Automation: bulk LUN creation, snapshot expiry cleanup, and replication health reporting via REST API.
+**Goal:** check health, and change storage safely.
 
-**Why third**: Pool health directly affects all three protocols simultaneously. Operational awareness prevents cascading failures across block and file workloads.
+1. [Health Checks](../operations/health-checks.md): every day, and around a change
+2. [CLI Reference](../operations/cli-reference.md): `uemcli` commands
+3. [Procedures](../operations/procedures.md): LUNs, snapshots, shares and replication
+4. [Backup and Restore](../operations/backup-restore.md): what a snapshot restore does
+5. [Scripts](../operations/scripts.md): how to write safer checks
 
----
+**Check yourself:** what do you lose when you restore a snapshot over a live LUN?
 
-## Stage 4 — Security
-**Goal**: Enforce access controls for block and file protocols, enable encryption, and harden Unisphere management.
+## Step 4: Make it safe
 
-**Read**:
-- [Access Control](../security/access-control/) — Unisphere roles (Administrator, Storage Administrator, Operator), NFS export host-based permissions, and SMB share ACLs.
-- [Authentication](../security/authentication/) — Active Directory join for SMB/NFS Kerberos, LDAP for Unisphere user management, and certificate management.
-- [Encryption](../security/encryption/) — D@RE using self-encrypting drives or software encryption, key manager integration, and encrypted replication in-flight.
-- [Hardening](../security/hardening/) — TLS version enforcement, disabling SNMPv1/v2c, management interface network restriction, and audit log export.
+**Goal:** limit who can change storage, and who can open a share.
 
-**Why fourth**: Security hardening is non-disruptive on a healthy Unity XT and is best applied once the operational baseline is established.
+1. [Access Control](../security/access-control.md): roles, shares and hosts
+2. [Authentication](../security/authentication.md): accounts, Active Directory and CHAP
+3. [Encryption](../security/encryption.md): drives, keys and connections
+4. [Hardening](../security/hardening.md): a security checklist
 
----
+**Check yourself:** where is the copy of your encryption keys?
 
-## Stage 5 — Troubleshooting
-**Goal**: Diagnose storage pool faults, NFS/SMB connectivity issues, replication session failures, and hardware alerts.
+## Step 5: Fix it
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — Pool space exhaustion, LUN path loss (iSCSI/FC), NFS mount stale, SMB share inaccessible, and replication session suspended.
-- [Diagnostics](../troubleshooting/diagnostics/) — Unisphere event log review, UEMCLI health query, SupportAssist bundle collection, and performance trace for latency investigations.
-- [Escalation](../troubleshooting/escalation/) — When to open a Dell support case, required log bundles, and drive/controller replacement engagement procedures.
+**Goal:** collect facts without making it worse.
 
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+1. [Common Issues](../troubleshooting/common-issues.md): safe first checks
+2. [Known Issues](../troubleshooting/known-issues.md): problems to look out for
+3. [Diagnostics](../troubleshooting/diagnostics.md): commands that only read
+4. [Escalation](../troubleshooting/escalation.md): what to send to Dell
 
----
+**Check yourself:** which output do you save before you call Dell?
+
+This path builds working knowledge. **It doesn't cover every exam topic.** Use Dell's official exam guide and hands-on practice too.
 
 ## See also
 
-- [Unity — Deploy](../deploy/)
-- [Unity — Procedures](../operations/procedures/)
-- [Unity — Common Issues](../troubleshooting/common-issues/)
+- [Unity XT — Procedures](../operations/procedures.md)
+- [Unity XT — Common Issues](../troubleshooting/common-issues.md)

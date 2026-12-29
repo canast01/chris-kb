@@ -14,17 +14,18 @@ How to limit who can change SRDF/S, and keep emergency access working.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+v: "View only"
+c: "Change: approved people"
+d: "Pairs, modes and consistency"
+l: "Domino, autolink and link limbo"
+r: "Data or app at risk" {shape: hexagon}
+k: "Second person checks"
+v -> d: "look"
+c -> k
+k -> d: "change"
+k -> l: "change"
+d -> r: "wrong change"
+l -> r: "wrong change"
 ```
 
 ## Before you begin
@@ -49,9 +50,9 @@ Follow the [full access steps](../../srdf-a/security/access-control.md), and the
 
 ## See also
 
-- [Srdf S — Authentication](../authentication/)
-- [Srdf S — Hardening](../hardening/)
-- [Srdf S — Encryption](../encryption/)
+- [Srdf S — Authentication](authentication.md)
+- [Srdf S — Hardening](hardening.md)
+- [Srdf S — Encryption](encryption.md)
 
 ## Verify
 

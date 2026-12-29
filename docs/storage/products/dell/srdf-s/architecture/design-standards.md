@@ -14,17 +14,20 @@ How to plan SRDF/S for speed, link failures, consistency and safe recovery.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+f: "All links fail"
+q: "What did you decide?" {shape: diamond}
+k: "App keeps running. R2 falls behind"
+s: "Domino mode: the app can stop"
+b: "Link comes back"
+a: "Autolink on: can copy by itself"
+m: "Autolink off: people check first"
+f -> q
+q -> k: "app first"
+q -> s: "data first"
+k -> b
+s -> b
+b -> a
+b -> m
 ```
 
 ## Before you begin
@@ -72,9 +75,9 @@ Don't change these settings on a live system to test them.
 
 ## See also
 
-- [Srdf S — How It Works](../how-it-works/)
-- [Srdf S — Integrations](../integrations/)
-- [Srdf S — Deploy](../../deploy/)
+- [Srdf S — How It Works](how-it-works.md)
+- [Srdf S — Integrations](integrations.md)
+- [Srdf S — Deploy](../deploy/index.md)
 
 ## Verify
 

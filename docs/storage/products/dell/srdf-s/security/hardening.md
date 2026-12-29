@@ -14,17 +14,18 @@ How to protect SRDF/S management and spot risky changes quickly.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+p: "People and jobs"
+m: "Management systems"
+s: "Pairs, modes, consistency, hosts"
+x: "Domino, autolink, link limbo"
+a: "Alert on every change" {shape: hexagon}
+n: "Alert when checks or logs stop" {shape: hexagon}
+p -> m
+m -> s
+m -> x
+s -> a
+x -> a
+m -> n
 ```
 
 ## Before you begin
@@ -49,9 +50,9 @@ Follow the [full hardening steps](../../srdf-a/security/hardening.md).
 
 ## See also
 
-- [Srdf S — Authentication](../authentication/)
-- [Srdf S — Access Control](../access-control/)
-- [Srdf S — Encryption](../encryption/)
+- [Srdf S — Authentication](authentication.md)
+- [Srdf S — Access Control](access-control.md)
+- [Srdf S — Encryption](encryption.md)
 
 ## Verify
 

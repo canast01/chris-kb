@@ -16,17 +16,20 @@ What to check first when SRDF/S is slow, suspended, split or unreachable.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+q: "What do you see?" {shape: diamond}
+w: "Writes are slow"
+l: "A link is down"
+s: "Suspended"
+x: "Split, partitioned or invalid"
+w1: "Compare host, arrays and links"
+l1: "Check autolink BEFORE the repair"
+s1: "R2 may be behind. Find the cause"
+x1: "Block writes. Compare the data"
+p: "Protect R2 before any copying" {shape: hexagon}
+q -> w -> w1
+q -> l -> l1 -> p
+q -> s -> s1 -> p
+q -> x -> x1 -> p
 ```
 
 ## Before you begin
@@ -91,9 +94,9 @@ skew limit. Check R2 and the mode's history before anyone changes it back.
 
 ## See also
 
-- [Srdf S — Diagnostics](../diagnostics/)
-- [Srdf S — Escalation](../escalation/)
-- [Srdf S — Health Checks](../../operations/health-checks/)
+- [Srdf S — Diagnostics](diagnostics.md)
+- [Srdf S — Escalation](escalation.md)
+- [Srdf S — Health Checks](../operations/health-checks.md)
 
 ## Verify
 

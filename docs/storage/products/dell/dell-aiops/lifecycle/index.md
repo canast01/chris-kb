@@ -12,16 +12,19 @@ Dell AIOps lifecycle: what Dell updates, what you update (Collector, API credent
 </div>
 
 ```d2
-direction: right
-
-platform_update_model: "Platform update model" {shape: rectangle}
-customer_responsibilities: "Customer responsibilities" {shape: rectangle}
-api_lifecycle: "API lifecycle" {shape: rectangle}
-decommissioning_a_system: "Decommissioning a system" {shape: rectangle}
-
-platform_update_model -> customer_responsibilities
-customer_responsibilities -> api_lifecycle
-api_lifecycle -> decommissioning_a_system
+direction: down
+d: "Dell"
+y: "You"
+p: "Platform and new features"
+c: "Collector updates"
+k: "API credentials: replace every year"
+r: "Roles: review every year"
+s: "Systems: connect and remove"
+d -> p: "does"
+y -> c: "do"
+y -> k: "do"
+y -> r: "do"
+y -> s: "do"
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691) and the Dell AIOps Collector

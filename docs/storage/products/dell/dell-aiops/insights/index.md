@@ -1,26 +1,31 @@
 ---
 tags:
   - dell
-description: "Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection reference covering Performance Predictions, Bottleneck Detection, Noisy..."
+description: "What Dell AIOps finds by itself: performance anomalies, competing workloads and capacity predictions, and where to look."
 ---
 # Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection
 
 <div class="kb-summary">
-Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection.
+What Dell AIOps finds by itself: anomalies, competing workloads and capacity predictions.
+
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: right
-
-what_dell_aiops_finds: "What Dell AIOps finds" {shape: rectangle}
-where_to_look: "Where to look" {shape: rectangle}
-common_bottlenecks: "Common bottlenecks" {shape: rectangle}
-common_issues: "Common issues" {shape: rectangle}
-
-what_dell_aiops_finds -> where_to_look
-where_to_look -> common_bottlenecks
-common_bottlenecks -> common_issues
+direction: down
+n: "New data from a system"
+h: "Compare with its own history"
+p: "Performance anomaly"
+i: "Performance impact"
+c: "Capacity surge"
+f: "Date when it will be full"
+w: "Names the objects that compete"
+n -> h
+h -> p: "outside the normal range"
+h -> c: "every hour"
+h -> f: "every day"
+p -> i: "latency goes up"
+i -> w
 ```
 
 Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The "noisy neighbour" API call and

@@ -13,18 +13,16 @@ How to manage the accounts used for SRDF/A without stopping recovery or monitori
 </div>
 
 ```d2
-direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+direction: right
+p: "Each person"
+t: "Each tool"
+v: "Vault: passwords and keys"
+m: "Solutions Enabler, Unisphere, API"
+a: "Alert" {shape: hexagon}
+p -> m: "own account"
+t -> v: "gets its key"
+t -> m: "own account"
+m -> a: "failed sign-in"
 ```
 
 ## Before you begin
@@ -53,9 +51,9 @@ A failed sign-in must raise an alert. **A tool with no data must report unknown.
 
 ## See also
 
-- [Srdf A — Access Control](../access-control/)
-- [Srdf A — Hardening](../hardening/)
-- [Srdf A — Encryption](../encryption/)
+- [Srdf A — Access Control](access-control.md)
+- [Srdf A — Hardening](hardening.md)
+- [Srdf A — Encryption](encryption.md)
 
 ## Verify
 

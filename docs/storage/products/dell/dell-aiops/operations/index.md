@@ -10,18 +10,21 @@ description: "Dell AIOps operations: daily checklist, alert and health issue tri
 Dell AIOps operations: daily checklist, alert and health issue triage, and health score decline.
 
 *Applies to: Dell AIOps*
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
 </div>
 
 ```d2
-direction: right
-
-daily_checklist: "Daily checklist" {shape: rectangle}
-alert_and_health_issue_triage: "Alert and health issue triage" {shape: rectangle}
-health_score_decline: "Health score decline" {shape: rectangle}
-
-daily_checklist -> alert_and_health_issue_triage
-alert_and_health_issue_triage -> health_score_decline
+direction: down
+s: "Start: the lowest health score"
+c: "Gray score?" {shape: diamond}
+n: "Fix the connection first"
+w: "Open the issue with most impact"
+r: "Read the recommended remediation"
+f: "Fix it on the system, in a change"
+v: "Check after the next upload"
+s -> c
+c -> n: "yes"
+c -> w: "no"
+w -> r -> f -> v
 ```
 
 ## Before you begin
@@ -67,19 +70,20 @@ Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691).
 
 ## See also
 
-- [Alerts](../alerts/)
-- [Architecture](../architecture/)
-- [Cli Reference](../cli-reference/)
-- [Deploy](../deploy/)
-- [Design Standards](../design-standards/)
-- [Insights](../insights/)
-- [Integration](../integration/)
-- [Learning Path](../learning-path/)
-- [Lifecycle](../lifecycle/)
-- [Recommendations](../recommendations/)
-- [Reporting](../reporting/)
-- [Scripts](../scripts/)
-- [Security](../security/)
-- [Troubleshooting](../troubleshooting/)
-- [Vendor Support](../vendor-support/)
-- [Dell AIOps — Overview](../)
+- [FAQ](faq.md)
+- [Alerts](../alerts/index.md)
+- [Architecture](../architecture/index.md)
+- [Cli Reference](../cli-reference/index.md)
+- [Deploy](../deploy/index.md)
+- [Design Standards](../design-standards/index.md)
+- [Insights](../insights/index.md)
+- [Integration](../integration/index.md)
+- [Learning Path](../learning-path/index.md)
+- [Lifecycle](../lifecycle/index.md)
+- [Recommendations](../recommendations/index.md)
+- [Reporting](../reporting/index.md)
+- [Scripts](../scripts/index.md)
+- [Security](../security/index.md)
+- [Troubleshooting](../troubleshooting/index.md)
+- [Vendor Support](../vendor-support/index.md)
+- [Dell AIOps — Overview](../index.md)

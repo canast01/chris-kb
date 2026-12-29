@@ -12,22 +12,19 @@ Suggested team standards for Dell AIOps: tags, response times by health score, a
 </div>
 
 ```d2
-direction: right
-
-system_tagging: "System tagging" {shape: rectangle}
-response_times_by_health_score: "Response times by health score" {shape: rectangle}
-alert_routing: "Alert routing" {shape: rectangle}
-change_management: "Change management" {shape: rectangle}
-deferral: "Deferral" {shape: rectangle}
-reporting_cadence: "Reporting cadence" {shape: rectangle}
-configuration_checklist: "Configuration checklist" {shape: rectangle}
-
-system_tagging -> response_times_by_health_score
-response_times_by_health_score -> alert_routing
-alert_routing -> change_management
-change_management -> deferral
-deferral -> reporting_cadence
-reporting_cadence -> configuration_checklist
+direction: down
+s: "Health score" {shape: diamond}
+p: "Poor, 0 to 70: ticket today"
+f: "Fair, 71 to 94: weekly queue"
+g: "Good, 95 to 100: nothing to do"
+n: "Gray: fix the connection today"
+c: "Normal change process"
+s -> p
+s -> f
+s -> g
+s -> n
+p -> c
+f -> c
 ```
 
 These are suggested team standards. The product facts they rely on are from Dell white paper "Dell AIOps: A Detailed

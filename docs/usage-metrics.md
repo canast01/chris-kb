@@ -26,7 +26,7 @@ section_page_counts -> health_checks: uses
 | Pages with full-width ASCII diagrams | 22 |
 | Pages with SVG diagrams | 837 |
 | Pages with Mermaid diagrams | 517 |
-| Pages with kb-summary | 2,696 |
+| Pages with kb-summary | 2,697 |
 | Pages with tags | 2,825 |
 | Audit score | 54 / 55 |
 

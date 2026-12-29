@@ -14,17 +14,15 @@ How to plan SRDF/A for busy times, outages, consistency and safe recovery.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+a: "App: all devices, also its logs"
+r1: "R1 and its cache"
+l: "Link: sized for the busiest time"
+r2: "R2: normally behind R1"
+c: "Protected copy of R2"
+b: "Separate backup"
+a -> r1 -> l -> r2
+r2 -> c: "before a resync"
+a -> b: "SRDF also copies mistakes"
 ```
 
 ## Before you begin
@@ -71,9 +69,9 @@ always check the array IDs, devices, roles and hosts.
 
 ## See also
 
-- [Srdf A — How It Works](../how-it-works/)
-- [Srdf A — Integrations](../integrations/)
-- [Srdf A — Deploy](../../deploy/)
+- [Srdf A — How It Works](how-it-works.md)
+- [Srdf A — Integrations](integrations.md)
+- [Srdf A — Deploy](../deploy/index.md)
 
 ## Verify
 

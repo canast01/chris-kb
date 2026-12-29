@@ -14,17 +14,14 @@ How to manage SRDF/S accounts without stopping recovery or monitoring.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+o: "Old login"
+u: "Who and what uses it, at BOTH sites?"
+n: "New login for each person and tool"
+t: "Test tools and emergency access"
+r: "Remove the old login"
+s: "Stolen? Call security now" {shape: hexagon}
+o -> u -> n -> t -> r
+o -> s
 ```
 
 ## Before you begin
@@ -49,9 +46,9 @@ steps](../../srdf-a/security/authentication.md).
 
 ## See also
 
-- [Srdf S — Access Control](../access-control/)
-- [Srdf S — Hardening](../hardening/)
-- [Srdf S — Encryption](../encryption/)
+- [Srdf S — Access Control](access-control.md)
+- [Srdf S — Hardening](hardening.md)
+- [Srdf S — Encryption](encryption.md)
 
 ## Verify
 

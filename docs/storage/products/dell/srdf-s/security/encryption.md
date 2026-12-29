@@ -13,18 +13,15 @@ How to check SRDF/S encryption and test its effect on each write.
 </div>
 
 ```d2
-direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+direction: right
+h: "Host waits"
+r1: "Array with R1"
+e: "Encryption on the link"
+r2: "Array with R2"
+h -> r1: "write"
+r1 -> e -> r2
+r2 -> r1: "received"
+r1 -> h: "done"
 ```
 
 ## Before you begin
@@ -51,9 +48,9 @@ Use the [full encryption checks](../../srdf-a/security/encryption.md) too.
 
 ## See also
 
-- [Srdf S — Hardening](../hardening/)
-- [Srdf S — Authentication](../authentication/)
-- [Srdf S — Access Control](../access-control/)
+- [Srdf S — Hardening](hardening.md)
+- [Srdf S — Authentication](authentication.md)
+- [Srdf S — Access Control](access-control.md)
 
 ## Verify
 

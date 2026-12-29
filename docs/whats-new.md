@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Dell storage: real diagrams on 38 pages
+
+- **SRDF:** sixteen pages all had the same drawing. Each page now has its own, such as [what happens when a link fails](storage/products/dell/srdf-s/architecture/design-standards.md) and [what "Consistent" can hide](storage/products/dell/srdf-a/troubleshooting/known-issues.md). The text and its safety steps are the same.
+- **Learning paths rewritten** in plain English, with a question to check each step: [CloudIQ](storage/products/dell/cloudiq/learning-path/index.md), [PowerMax](storage/products/dell/powermax/learning-path/index.md), [PowerPath](storage/products/dell/powerpath/learning-path/index.md), [RecoverPoint](storage/products/dell/recoverpoint/learning-path/index.md) and [Unity XT](storage/products/dell/unity/learning-path/index.md).
+- **Dell AIOps:** ten pages now show how data, alerts and roles fit together. Start with [alerts](storage/products/dell/dell-aiops/alerts/index.md).
+- **Corrected drawings:** [PowerPath](storage/products/dell/powerpath/architecture/how-it-works.md) and [Unity XT](storage/products/dell/unity/architecture/how-it-works.md) showed separate paths as one long chain.
+- The commands and settings on these pages weren't tested on real systems.
+
 ### 2026-12-28 — NetApp: thirteen pages rewritten
 
 - **Danger removed:** an old page told you to delete the oldest snapshot when a SnapMirror update fails, and another forced a node to give back storage. Both can lose data. Don't use saved copies.

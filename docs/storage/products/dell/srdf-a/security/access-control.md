@@ -14,17 +14,16 @@ How to limit who can change SRDF/A, and keep emergency access working.
 
 ```d2
 direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+v: "Viewers: can only look"
+c: "Approved people: can change"
+s: "Second person checks the direction"
+r: "SRDF" {shape: cylinder}
+l: "Log of every use"
+e: "Emergency access"
+v -> r: "read"
+c -> s -> r: "change"
+e -> r: "site or directory is down"
+r -> l
 ```
 
 ## Before you begin
@@ -60,9 +59,9 @@ still works.
 
 ## See also
 
-- [Srdf A — Authentication](../authentication/)
-- [Srdf A — Hardening](../hardening/)
-- [Srdf A — Encryption](../encryption/)
+- [Srdf A — Authentication](authentication.md)
+- [Srdf A — Hardening](hardening.md)
+- [Srdf A — Encryption](encryption.md)
 
 ## Verify
 

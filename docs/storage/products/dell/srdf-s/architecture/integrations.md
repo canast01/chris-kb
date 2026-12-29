@@ -13,18 +13,24 @@ How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S.
 </div>
 
 ```d2
-direction: down
-
-s1: "Check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Check which hosts can write" {shape: rectangle}
-s4: "Get approval before a change" {shape: rectangle}
-s5: "Check every pair and the app" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+direction: right
+s: "SRDF/S" {
+  h: "Hosts"
+  r1: "R1: can write"
+  r2: "R2: protected"
+  h -> r1
+  r1 -> r2: "copy"
+}
+m: "SRDF/Metro" {
+  h: "Hosts"
+  a: "Side A: can write"
+  b: "Side B: can write"
+  w: "Witness or bias"
+  h -> a
+  h -> b
+  w -> a
+  w -> b
+}
 ```
 
 ## Before you begin
@@ -64,8 +70,8 @@ restoring it. Follow Dell's TimeFinder guide for your SRDF setup.
 
 ## See also
 
-- [Srdf S — How It Works](../how-it-works/)
-- [Srdf S — Design Standards](../design-standards/)
+- [Srdf S — How It Works](how-it-works.md)
+- [Srdf S — Design Standards](design-standards.md)
 
 ## Verify
 

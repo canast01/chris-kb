@@ -2,30 +2,28 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell SRDF/A. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell SRDF/A step by step: what to read, and a question to check each step."
 ---
 # Dell SRDF/A (Asynchronous) — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell SRDF/A. Follow these stages in order to build a complete mental model before working with it in production.
+Learn SRDF/A step by step: what to read, and a question to check that you understand each step.
 
 *Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+h: "Host"
+r1: "R1: collects writes in cycles"
+q: "Cycles waiting to be sent"
+r2: "R2: normally a little behind"
+h -> r1: "write"
+r1 -> q
+q -> r2: "link"
 ```
+
+Learn this picture first. Writes wait in cycles before they reach R2, so **R2 is normally behind**.
 
 ## Stage 1: Architecture
 
@@ -90,6 +88,6 @@ official exam guide and hands-on practice too.
 
 ## See also
 
-- [Srdf A — Deploy](../deploy/)
-- [Srdf A — Procedures](../operations/procedures/)
-- [Srdf A — Common Issues](../troubleshooting/common-issues/)
+- [Srdf A — Deploy](../deploy/index.md)
+- [Srdf A — Procedures](../operations/procedures.md)
+- [Srdf A — Common Issues](../troubleshooting/common-issues.md)
