@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Lower the risk of a Brocade SANnav 3.0.x server: accounts, allowed addresses, firewall, login banner, FIPS mode and safe updates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Security Hardening", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Security Hardening", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lower the risk of a Brocade SANnav 3.0.x server: accounts, allowed addresses, firewall, login banner, FIPS mode and safe updates.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Security Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Lower the risk of a Brocade SANnav 3.0.x server: accounts, allowed addresses, firewall, login banner, FIPS mode and safe updates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Security Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Lower the risk of a Brocade SANnav 3.0.x server: accounts, allowed addresses, firewall, login banner, FIPS mode and safe updates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/hardening.png" />
 </head>
   
@@ -2360,6 +2360,105 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-who-can-open-the-web-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit Who Can Open the Web Page
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-firewall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Firewall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#show-a-login-banner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Show a Login Banner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#turn-off-weak-ciphers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn Off Weak Ciphers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fips-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FIPS Mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-it-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep It Updated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-change-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before You Change SSH
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7491,78 +7590,119 @@
 
 
 <h1 id="brocade-sannav-security-hardening">Brocade SANnav — Security Hardening<a class="headerlink" href="#brocade-sannav-security-hardening" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Security Hardening" src="../../../../../assets/san-brocade-sannav-security-hardening.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to SANnav appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@sannav-dc1.corp.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Change default admin password immediately after deployment</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>passwd<span class="w"> </span>admin
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Use a password that meets the corporate complexity policy (20+ characters)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Store in vault; treat as break-glass</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Change default OS root password (if accessible)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>sudo<span class="w"> </span>passwd<span class="w"> </span>root
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old block only allowed two accounts to use SSH, then restarted it <strong>before checking the settings or opening a new session</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the SAN and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
+<div class="kb-summary">
+<p>Lower the risk of a SANnav server with supported settings only.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
 </div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
-<ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
-</ol>
-<p><strong>SANnav OVA:</strong> don't run a general <code>yum update</code>. Broadcom provides <strong>OS update packages for SANnav</strong>, each with its own release notes. To go from 3.0.0 to 3.0.1 on an OVA, update the OS <strong>first</strong>, then run the 3.0.1 prerequisites as root. Follow the <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">release notes</a> and the install guide. Make a SANnav backup first.</p>
-<p><strong>Your own RHEL or Rocky server:</strong> check which OS versions your SANnav release supports before you update. Test it on another server first, and check every service in <code>sannavcc</code> afterwards.</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check NTP synchronization</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Expected: "synchronized: yes", NTP service active</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># If not synchronized, configure NTP</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/chrony.conf
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Add: server 10.10.0.10 prefer</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">#       server 10.10.0.11</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Expected: Reference ID should match your NTP server, offset &lt; 1ms</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>WARNING: This system is for authorized use only.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>All connections are monitored and recorded.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Unauthorized access or use is prohibited and may be subject to legal action.
-</code></pre></div></p>
-<div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old block restarted SSH to show a login message, <strong>without first checking the settings or testing a new sign-in</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the SAN and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
+<p><img alt="Brocade SANnav — Security Hardening diagram: Change every default password, Open only the needed ports, Allow only known addresses, Use your own certificate" src="kroki-generated-1204384b-19e0-318e-9d50-858725a94716.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
 </div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
-<ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
-</ol>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the <code>sannavmgr</code> account, root for the operating system, and User Management rights in SANnav</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> make a <a href="../../operations/backup-restore/#back-up-now">backup</a> first. Change one thing at a time</li>
 </ul>
-<hr />
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">SANnav isn't a normal Linux server</p>
+<p>General Linux hardening can stop it from working. Use only the settings in Broadcom's guide, and ask support before anything else.</p>
+</div>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SANnav <code>Administrator</code></td>
+<td>Change the default password at the first login. Keep the new one in your password vault</td>
+</tr>
+<tr>
+<td>OVA <code>root</code> and <code>sannavmgr</code></td>
+<td>Change both default passwords at the first login</td>
+</tr>
+<tr>
+<td>Logins</td>
+<td>Use <a href="../authentication/">LDAP or SAML</a>, and keep one local emergency account</td>
+</tr>
+<tr>
+<td>Roles</td>
+<td>Give <a href="../access-control/">the fewest rights</a></td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>Use <a href="../encryption/">your own CA</a></td>
+</tr>
+<tr>
+<td>Mail server</td>
+<td>Choose <strong>TLS</strong> in <strong>SANnav Email Setup</strong></td>
+</tr>
+<tr>
+<td>Switches</td>
+<td>Use HTTPS and <strong>secure syslog</strong>. Fabric OS 10 needs secure syslog</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Put SANnav on the management network, never on the internet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limit-who-can-open-the-web-page">Limit Who Can Open the Web Page<a class="headerlink" href="#limit-who-can-open-the-web-page" title="Permanent link">&para;</a></h2>
+<p>By default, <strong>every address</strong> can. To limit it:</p>
+<ol>
+<li>List the IPv4 addresses of every person, script and tool that connects. Include SANnav Global View if you use it</li>
+<li>As <code>sannavmgr</code>, open the menu, and choose <strong>7</strong>, then <strong>5</strong></li>
+<li>Choose <strong>2</strong>, and enter the addresses with commas between them</li>
+<li>Test from an allowed address and from one that isn't</li>
+</ol>
+<p>If you lock yourself out, use the same menu over SSH. Choice <strong>4</strong> removes the list. IPv6 addresses and host names don't work here.</p>
+<h2 id="check-the-firewall">Check the Firewall<a class="headerlink" href="#check-the-firewall" title="Permanent link">&para;</a></h2>
+<p>Open only the <a href="../../architecture/ports/">ports SANnav needs</a>. As root, the menu can show which ones are open (choice <strong>6</strong>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;prerequisites_home&gt;/bin
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sannavcc
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><strong>Don't turn off SELinux on the appliance.</strong> Broadcom only supports the 3.0.1x OVA with it on.</p>
+<h2 id="show-a-login-banner">Show a Login Banner<a class="headerlink" href="#show-a-login-banner" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>SANnav &gt; Security &gt; Login Banner</strong></li>
+<li>Enter the text your legal or security team approved</li>
+<li>Turn on <strong>Display login banner upon client login</strong>, then <strong>Save</strong></li>
+</ol>
+<h2 id="turn-off-weak-ciphers">Turn Off Weak Ciphers<a class="headerlink" href="#turn-off-weak-ciphers" title="Permanent link">&para;</a></h2>
+<p>In the menu, choose <strong>7</strong>, then the choice for SANnav ciphers. Test with one switch and one browser first, because old switches may not support the new ones.</p>
+<h2 id="fips-mode">FIPS Mode<a class="headerlink" href="#fips-mode" title="Permanent link">&para;</a></h2>
+<p>SANnav can run on Red Hat with FIPS-140 mode on, but <strong>SANnav itself isn't certified</strong>. If your company needs it, it's easiest to turn it on <strong>before</strong> you install SANnav. Read <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/enabling-fips-mode.html">Broadcom's steps</a>. It can make SANnav slower.</p>
+<h2 id="keep-it-updated">Keep It Updated<a class="headerlink" href="#keep-it-updated" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>OVA:</strong> don't run a general <code>yum</code> update. Use <strong>Broadcom's OS update packages for SANnav</strong>, each with its own release notes</li>
+<li><strong>Your own Red Hat server:</strong> check that SANnav supports the new version. Stop SANnav, update, then start it. Test it on another server first</li>
+<li><strong>SANnav:</strong> follow <a href="../../operations/install-upgrade/">Install and Upgrade</a></li>
+</ul>
+<h2 id="before-you-change-ssh">Before You Change SSH<a class="headerlink" href="#before-you-change-ssh" title="Permanent link">&para;</a></h2>
+<p>SANnav needs SSH keys to be allowed (<code>PubkeyAuthentication yes</code>), and uses SSH for its own work. If your rules need other SSH changes:</p>
+<ol>
+<li>Ask support if they're allowed</li>
+<li>Check that you can open the server's console, in case SSH stops</li>
+<li>Keep one session open, and test a new one before you close it</li>
+</ol>
+<p>If you used the old SSH steps from this page and can't log in, <strong>don't restart anything</strong>. Use the console, and contact support.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>No default password works</li>
+<li>A browser on an address that isn't allowed can't open the page</li>
+<li>Every service is running, and every switch is reachable</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Sannav — Authentication</a></li>
-<li><a href="../access-control/">Sannav — Access Control</a></li>
-<li><a href="../encryption/">Sannav — Encryption</a></li>
+<li><a href="../encryption/">Brocade SANnav — Encryption</a></li>
+<li><a href="../../../fabric-os/security/hardening/">Fabric OS — Hardening</a></li>
 </ul>
 
 
@@ -7586,7 +7726,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

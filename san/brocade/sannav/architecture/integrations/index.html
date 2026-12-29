@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Connect Brocade SANnav 3.0.x to email, SIEM, SNMP tools, login servers, vCenter and scripts, using its supported settings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Integrations", "url": "https://chrisanastasiadis.com/san/brocade/sannav/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Integrations", "url": "https://chrisanastasiadis.com/san/brocade/sannav/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect Brocade SANnav 3.0.x to email, SIEM, SNMP tools, login servers, vCenter and scripts, using its supported settings.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Integrations - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Connect Brocade SANnav 3.0.x to email, SIEM, SNMP tools, login servers, vCenter and scripts, using its supported settings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Integrations - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Connect Brocade SANnav 3.0.x to email, SIEM, SNMP tools, login servers, vCenter and scripts, using its supported settings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/architecture/integrations.png" />
 </head>
   
@@ -2062,6 +2062,50 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#forward-alerts-to-a-log-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forward Alerts to a Log Tool
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
@@ -7480,31 +7524,84 @@
 
 
 <h1 id="brocade-sannav-integrations">Brocade SANnav — Integrations<a class="headerlink" href="#brocade-sannav-integrations" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Integrations" src="../../../../../assets/san-brocade-sannav-architecture-integrations.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to SANnav appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@sannav-mgmt.corp.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Edit rsyslog configuration</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/rsyslog.d/sannav-forward.conf
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Add:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>*.*<span class="w"> </span>@10.10.3.50:514<span class="w">        </span><span class="c1"># UDP syslog</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># or</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>*.*<span class="w"> </span>@@10.10.3.50:514<span class="w">       </span><span class="c1"># TCP syslog (more reliable)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Restart rsyslog</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Verify forwarding</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>logger<span class="w"> </span>-t<span class="w"> </span>sannav-test<span class="w"> </span><span class="s2">"Test syslog message from SANnav"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Check SIEM for the test message</span>
-</code></pre></div>
-<hr />
+<div class="kb-summary">
+<p>Connect SANnav to email, log tools, login servers, vCenter and scripts.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — Integrations diagram: Switches, SANnav, Email, Log or SNMP tool, Scripts, Alerts and data, Alerts and reports, Forwarding" src="kroki-generated-197e4da1-d4a6-3fc6-a1e1-851d565f78c5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a SANnav login with Read &amp; Write rights for the feature</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Don't change the server's own syslog settings</p>
+<p>Older versions of this page did that with SSH. It only sends <strong>Linux</strong> messages, not the SAN alerts. Use SANnav's own forwarding instead.</p>
+</div>
+<h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Connect to</th>
+<th>Where to set it up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email</td>
+<td><strong>SANnav &gt; Services &gt; SANnav Email Setup</strong>. See <a href="../../operations/procedures/#set-up-email-alerts">Set Up Email Alerts</a></td>
+</tr>
+<tr>
+<td>Log tool (SIEM) or SNMP tool</td>
+<td><strong>SANnav &gt; Fault Management &gt; SNMP and Syslog Management &gt; Forwarding</strong></td>
+</tr>
+<tr>
+<td>Login server</td>
+<td><strong>SANnav &gt; Security &gt; SANnav Authentication and Authorization</strong>. See <a href="../../security/authentication/">Authentication</a></td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td>SANnav's <strong>vCenter Discovery</strong>. It needs port 443</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>The REST API. See <a href="../../operations/scripts/">Scripts</a></td>
+</tr>
+<tr>
+<td>Webhooks</td>
+<td>SANnav can send alerts to a web address. See Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v23746853/webhook-management.html">user guide</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="forward-alerts-to-a-log-tool">Forward Alerts to a Log Tool<a class="headerlink" href="#forward-alerts-to-a-log-tool" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Forwarding</strong> and choose <strong>+</strong></li>
+<li>Choose <strong>Syslog</strong> or <strong>SNMP Trap</strong>. For SNMP, add the login on the <strong>Forwarding Credentials</strong> tab first</li>
+<li>Enter the address and port, and add rules for what to send</li>
+<li>
+<p>Save, then send a test from a switch</p>
+</li>
+<li>
+<p><strong>Forwarded syslog isn't encrypted.</strong> Keep it on a protected network</p>
+</li>
+<li>Syslog messages from switches only go to syslog tools, and SNMP alerts only go to SNMP tools</li>
+<li>If SANnav is down, nothing is forwarded. For important switches, also send logs <strong>straight from the switch</strong>. See <a href="../../../fabric-os/architecture/integrations/">Fabric OS integrations</a></li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A test alert reaches each tool</li>
+<li>Someone gets a message when SANnav itself stops, from a tool <strong>outside</strong> SANnav</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Sannav — How It Works</a></li>
-<li><a href="../design-standards/">Sannav — Design Standards</a></li>
+<li><a href="../how-it-works/">Brocade SANnav — How It Works</a></li>
+<li><a href="../ports/">Brocade SANnav — Ports</a></li>
+<li><a href="../design-standards/">Brocade SANnav — Design Standards</a></li>
 </ul>
 
 
@@ -7528,7 +7625,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

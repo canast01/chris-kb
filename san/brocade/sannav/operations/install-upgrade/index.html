@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Check the upgrade path for Brocade SANnav 3.0.1x, prepare the server, and upgrade the prerequisites before SANnav itself.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check the upgrade path for Brocade SANnav 3.0.1x, prepare the server, and upgrade the prerequisites before SANnav itself.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Check the upgrade path for Brocade SANnav 3.0.1x, prepare the server, and upgrade the prerequisites before SANnav itself." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Check the upgrade path for Brocade SANnav 3.0.1x, prepare the server, and upgrade the prerequisites before SANnav itself." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/install-upgrade.png" />
 </head>
   
@@ -2348,6 +2348,50 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-upgrade-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Upgrade Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prepare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prepare
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update-only-the-operating-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update Only the Operating System
       
     </span>
   </a>
@@ -7614,66 +7658,115 @@
 
 
 <h1 id="brocade-sannav-install-and-upgrade">Brocade SANnav — Install and Upgrade<a class="headerlink" href="#brocade-sannav-install-and-upgrade" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Install and Upgrade" src="../../../../../assets/san-brocade-sannav-operations-install-upgrade.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># After VM powers on, access the console or SSH with default credentials</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Use the login from your own setup. Never leave a default password in place</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ssh<span class="w"> </span>admin@&lt;sannav-ip&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Verify network connectivity</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ping<span class="w"> </span><span class="m">8</span>.8.8.8<span class="w">       </span><span class="c1"># or internal NTP/DNS server</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>hostname<span class="w">           </span><span class="c1"># should return configured FQDN</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check service startup: cd &lt;install_home&gt;/bin &amp;&amp; ./sannavcc (as sannavmgr)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Wait 5-10 minutes for all services to start on first boot</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Change default admin password</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>passwd<span class="w"> </span>admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
-</code></pre></div>
+<div class="kb-summary">
+<p>Check your upgrade path, prepare the server, and upgrade SANnav in the right order.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — Install and Upgrade diagram: Check the upgrade path, Back up and copy it away, Stop SANnav and upgrade the OS" src="kroki-generated-fabafc01-c819-3b54-ad6a-f8f28b7e70b3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root or <code>sudo</code> for the first part, and <code>sannavmgr</code> for the second</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> you lose SANnav's alerts during the upgrade, so tell the monitoring team</li>
+</ul>
+<p>For a new server, use the <a href="../../deploy/">deployment page</a>.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Old commands and menus were removed</p>
+<p>Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="check-the-upgrade-path">Check the Upgrade Path<a class="headerlink" href="#check-the-upgrade-path" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You have</th>
+<th>You can go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Check the login from your own setup and that the admin account has not been locked; reset via console if needed.</td>
+<td>3.0.1a</td>
+<td>3.0.1b</td>
+</tr>
+<tr>
+<td>3.0.1</td>
+<td>3.0.1a or 3.0.1b</td>
+</tr>
+<tr>
+<td>3.0.0a</td>
+<td>3.0.1a or 3.0.1b, <strong>not 3.0.1</strong></td>
+</tr>
+<tr>
+<td>3.0.0 or 3.0.0.1</td>
+<td>3.0.1 or 3.0.1a</td>
+</tr>
+<tr>
+<td>2.4.0, 2.4.0a or earlier</td>
+<td><strong>Not straight to 3.0.1x.</strong> Go to 3.0.0 first</td>
+</tr>
+<tr>
+<td>2.4.0b, and later 2.4.0x patches</td>
+<td>Neither 3.0.0 nor 3.0.1. Ask support</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that removed a switch alert setting and account removed</p>
-<p>The old block gave no explanation. It cleared one of the switch's SNMP alert destinations, then <strong>deleted <code>sannav_svc</code></strong>. If anyone used it, ask the SAN team to check the switch alerts, the accounts and the SANnav connection. Send a test alert, and find out what used the account. <strong>Don't recreate it until they've checked.</strong> Before removing a switch from SANnav, set up and test other alerts. Use the guide for your version, and get approval first. This is general safety guidance.</p>
-</div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>This is from <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/smp-vm-baremetal-deployment/v25222592/migration-paths.html">Broadcom's table</a> and the <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">release notes</a>. Check it again <strong>before you install any patch</strong>, because a patch can close off an upgrade path.</p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>You can't upgrade a server you built yourself into the OVA appliance. Back it up, restore to an OVA of the <strong>same version</strong>, then upgrade that</li>
+<li>You can't go from IPv4 and IPv6 back to IPv4 only</li>
 </ul>
-<hr />
-<hr />
+<h2 id="prepare">Prepare<a class="headerlink" href="#prepare" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that every switch runs a <a href="../../troubleshooting/known-issues/#limits-to-know">version that SANnav supports</a></li>
+<li>Check that the <strong>seed switch</strong> of each fabric is still supported. If it isn't, change it first. Otherwise, the fabric <strong>stops being monitored for good</strong>, and you have to add it again</li>
+<li>Check that the license is valid</li>
+<li>Make a <a href="../backup-restore/#back-up-now">backup with the optional data</a>, and copy it to another server</li>
+<li>Then collect a <strong>full</strong> set of <a href="../../troubleshooting/escalation/#collect-the-support-files">support files</a></li>
+<li>Check that <code>/var/tmp</code> has at least <strong>5 GB</strong> free</li>
+<li>Plan how you'd rebuild the old version. <strong>A backup can't be restored to a newer one</strong></li>
+</ol>
+<h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
+<p><strong>The order matters.</strong> SANnav must be stopped for the first part, and running for the second:</p>
+<ol>
+<li>As <code>sannavmgr</code>, stop SANnav from the menu (choice <strong>4</strong>)</li>
+<li>Upgrade the operating system if the new version needs it. On the OVA, use <strong>Broadcom's OS update package</strong></li>
+<li>Download the new files, and check their signature. See <a href="../../deploy/#get-the-files">Get the Files</a></li>
+<li>As root, open the menu in the <strong>new</strong> prerequisites folder. Choose <strong>1</strong> to check the requirements, then <strong>2</strong> to install:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;prerequisites_home&gt;/bin
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sannavcc
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>As <code>sannavmgr</code>, start SANnav again (choice <strong>3</strong>), and check that it's running</li>
+<li>In the <strong>new</strong> installation folder, open the menu and choose <strong>1) Install SANnav</strong>. It finds the old version and asks if you want to upgrade</li>
+<li>Read each question before you answer. <strong>Don't restart anything while it's working</strong></li>
+<li>Clear your browser's cache, then log in</li>
+</ol>
+<p>If it fails, stop. Don't run it again. Keep the logs, and see <a href="../../troubleshooting/escalation/">Escalation</a>.</p>
+<p>The upgrade keeps your settings, history and imported firmware files. It keeps the last <strong>one million</strong> events. If you use a self-signed certificate, SANnav makes a new one.</p>
+<h2 id="update-only-the-operating-system">Update Only the Operating System<a class="headerlink" href="#update-only-the-operating-system" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>OVA:</strong> use Broadcom's OS update package for your version. Don't run a general <code>yum</code> update</li>
+<li><strong>Your own Red Hat server:</strong> first check that SANnav supports the version you'd get. Stop SANnav, update, then start it again</li>
+</ul>
+<p>Test on another server first if you can. Check the firewall afterwards.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>About SANnav</strong> shows the new version</li>
+<li>Every service is running</li>
+<li>Every fabric is monitored, and charts have new data. Switches that stream data can take 10 minutes</li>
+<li>A test email arrives</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Sannav — Procedures</a></li>
-<li><a href="../health-checks/">Sannav — Health Checks</a></li>
-<li><a href="../../deploy/">Sannav — Deploy</a></li>
+<li><a href="../../deploy/">Brocade SANnav — Deployment</a></li>
+<li><a href="../../release-notes/">Brocade SANnav — Release Notes</a></li>
+<li><a href="../backup-restore/">Brocade SANnav — Backup and Restore</a></li>
 </ul>
 
 
@@ -7697,7 +7790,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Replace the self-signed web certificate on a Brocade SANnav 3.0.x server, check when it expires, and see which traffic is encrypted.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Encryption", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Encryption", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replace the self-signed web certificate on a Brocade SANnav 3.0.x server, check when it expires, and see which traffic is encrypted.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Replace the self-signed web certificate on a Brocade SANnav 3.0.x server, check when it expires, and see which traffic is encrypted." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Replace the self-signed web certificate on a Brocade SANnav 3.0.x server, check when it expires, and see which traffic is encrypted." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/encryption.png" />
 </head>
   
@@ -2328,10 +2328,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#replace-a-certificate-safely" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replace a Certificate Safely
+        Before you begin
       
     </span>
   </a>
@@ -2339,10 +2339,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#what-is-encrypted" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        What Is Encrypted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Certificate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prepare-the-new-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prepare the New One
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replace-the-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replace the Certificate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-a-key-was-exposed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If a Key Was Exposed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7502,45 +7557,122 @@
 
 
 <h1 id="brocade-sannav-encryption">Brocade SANnav — Encryption<a class="headerlink" href="#brocade-sannav-encryption" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Encryption" src="../../../../../assets/san-brocade-sannav-security-encryption.svg" /></p>
-<h2 id="replace-a-certificate-safely">Replace a Certificate Safely<a class="headerlink" href="#replace-a-certificate-safely" title="Permanent link">&para;</a></h2>
-<p><strong>Don't use the old certificate example.</strong> It saved an unencrypted private key in <code>/tmp</code>. It also said that the reload wouldn't interrupt the service, but <strong>that wasn't checked</strong>.</p>
-<ol>
-<li>Use Broadcom's guide for your <strong>exact version</strong>. If it can create the key and request
-   itself, use that so the key doesn't need to be copied.</li>
-<li>If you have to create the key elsewhere, use your security team's approved tool. Keep the
-   key in a <strong>protected place that only approved people can open</strong>. Don't put it in <code>/tmp</code>,
-   email, chat or a ticket.</li>
-<li><strong>Don't put key or keystore passwords in commands, scripts or logs.</strong></li>
-<li>Check that the key and certificate match. Check every name people and tools use to
-   connect, the whole certificate chain and the dates. <strong>Don't turn off certificate
-   checks.</strong></li>
-<li>Back up the current setup safely, <strong>including its key</strong>. Plan how to undo the change if
-   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
-   connect.</li>
-<li>Get approval for a maintenance window, because the service may need to restart. Keep
-   another way to sign in, and follow the product's steps.</li>
-<li>Afterwards, check the certificate and every tool that connects. Remove any extra copies
-   of the key safely, using your security team's rules.</li>
-</ol>
-<p>If you used the old example with a real key or password, <strong>tell your security team</strong>. They
-can decide whether to replace the certificate and key, and how to do it without stopping
-other tools.</p>
+<div class="kb-summary">
+<p>Replace the web certificate on a SANnav server, check when it expires, and see what is encrypted.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — Encryption diagram: Create the key and request, Your CA signs it, Test the key and chain, Replace it in the menu" src="kroki-generated-c7109d80-9e43-33e8-a80b-a89e41bf6543.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the <code>sannavmgr</code> account, and someone who can sign certificates</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> SANnav restarts when you replace the certificate</li>
 </ul>
-<hr />
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Old commands and menus were removed</p>
+<p>Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="what-is-encrypted">What Is Encrypted<a class="headerlink" href="#what-is-encrypted" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Traffic</th>
+<th>Encrypted?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser to SANnav</td>
+<td>Yes, with HTTPS. TLS 1.3, or 1.2 if needed</td>
+</tr>
+<tr>
+<td>SANnav to the switches</td>
+<td>Yes, if you chose HTTPS during installation. SNMP uses version 3</td>
+</tr>
+<tr>
+<td>Performance data from the switches</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Syslog from the switches</td>
+<td>Only with secure syslog, port 6514</td>
+</tr>
+<tr>
+<td>Syslog that SANnav forwards</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Backup files</td>
+<td>Don't assume so. Keep them in a protected place</td>
+</tr>
+</tbody>
+</table>
+<p>SANnav doesn't encrypt the storage traffic itself. See <a href="../../../fabric-os/security/encryption/">Fabric OS encryption</a>.</p>
+<h2 id="check-the-certificate">Check the Certificate<a class="headerlink" href="#check-the-certificate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;sannav-name&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;sannav-name&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>The self-signed certificate from the installation lasts <strong>13 months</strong>. Broadcom recommends replacing it with one from your own certificate authority (CA).</p>
+<h2 id="prepare-the-new-one">Prepare the New One<a class="headerlink" href="#prepare-the-new-one" title="Permanent link">&para;</a></h2>
+<p>The certificate needs:</p>
+<ul>
+<li>A key of at least <strong>2048 bits</strong>, RSA or EC</li>
+<li>The server's <strong>full name</strong> as the common name, and as a Subject Alternative Name (secure syslog needs it)</li>
+<li>The CA's root and intermediate certificates, joined into one file. Keep that file <strong>under 13.65 KB</strong>, or performance data stops</li>
+<li>The private key in its own file, with no certificate inside</li>
+</ul>
+<p>If your security team has a tool for this, use it. Otherwise, create the key <strong>on the SANnav server</strong>, so that you never have to copy it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/certificates"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/certificates"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>openssl<span class="w"> </span>req<span class="w"> </span>-newkey<span class="w"> </span>rsa:2048<span class="w"> </span>-nodes<span class="w"> </span>-keyout<span class="w"> </span>sannav.key<span class="w"> </span>-out<span class="w"> </span>sannav.csr<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=&lt;sannav-full-name&gt;"</span><span class="w"> </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:&lt;sannav-full-name&gt;"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Send <strong>only</strong> <code>sannav.csr</code> to your CA. <strong>Never send the key</strong> by email, chat or ticket, and don't put it in <code>/tmp</code>.</p>
+<p>When the certificate comes back, check that it matches the key. The two results must be the same:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>sannav.crt<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>sannav.key<span class="w"> </span>-pubout<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="replace-the-certificate">Replace the Certificate<a class="headerlink" href="#replace-the-certificate" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make a <a href="../../operations/backup-restore/#back-up-now">backup</a>, and save the current certificate and key safely</li>
+<li>Tell people that SANnav will restart</li>
+<li>As <code>sannavmgr</code>, open the menu:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>./sannavcc
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>Choose <strong>7) Manage SANnav Security Configurations</strong></li>
+<li>Choose <strong>2</strong> to replace the certificate, and enter the full paths of the key and the certificate</li>
+<li>Wait for SANnav to start again. It can take 15 minutes</li>
+<li>If the switches use <strong>secure syslog</strong>, import the new CA certificate on them too, then restart SANnav's services</li>
+</ol>
+<p>Clean up extra copies of the key, using your security team's rules.</p>
+<h2 id="if-a-key-was-exposed">If a Key Was Exposed<a class="headerlink" href="#if-a-key-was-exposed" title="Permanent link">&para;</a></h2>
+<p>Older versions of this page put a private key in <code>/tmp</code>. <strong>If you used that, tell your security team.</strong> They can decide whether to replace the key and certificate.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The browser shows the new certificate, with no warning</li>
+<li>Charts and alerts still arrive</li>
+<li>The new end date is in your calendar</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Sannav — Hardening</a></li>
-<li><a href="../authentication/">Sannav — Authentication</a></li>
-<li><a href="../access-control/">Sannav — Access Control</a></li>
+<li><a href="../hardening/">Brocade SANnav — Hardening</a></li>
+<li><a href="../../operations/common-issues/">Brocade SANnav — Common Issues</a></li>
+<li><a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v23724104/v24282502.html">Broadcom — Managing signed certificates</a></li>
 </ul>
 
 
@@ -7564,7 +7696,7 @@ other tools.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 11:13:08 UTC"><span class="timeago" datetime="2026-11-30T11:13:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 11:13:08 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

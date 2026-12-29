@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Schedule Brocade SANnav 3.0.x backups, keep copies on another server, and restore to a server with the same version and build.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Backup and Restore", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Backup and Restore", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Schedule Brocade SANnav 3.0.x backups, keep copies on another server, and restore to a server with the same version and build.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Schedule Brocade SANnav 3.0.x backups, keep copies on another server, and restore to a server with the same version and build." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Schedule Brocade SANnav 3.0.x backups, keep copies on another server, and restore to a server with the same version and build." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/backup-restore.png" />
 </head>
   
@@ -2208,6 +2208,61 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-where-backups-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose Where Backups Go
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#schedule-the-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schedule the Backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#back-up-now" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Back Up Now
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#after-a-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After a Restore
       
     </span>
   </a>
@@ -7614,59 +7669,104 @@
 
 
 <h1 id="brocade-sannav-backup-and-restore">Brocade SANnav — Backup and Restore<a class="headerlink" href="#brocade-sannav-backup-and-restore" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Backup and Restore" src="../../../../../assets/san-brocade-sannav-operations-backup-restore.svg" /></p>
-<p><strong>Back up (SANnav 3.0.1):</strong> go to <strong>SANnav &gt; Services &gt; SANnav Backup &gt; Backup Now</strong>. You can also schedule daily or weekly backups. Make sure the notification says it worked, then copy the <code>.tar.gz</code> file to another server. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434.html">Backup and Restore</a>.</p>
+<div class="kb-summary">
+<p>Schedule SANnav backups, keep copies somewhere else, and restore them safely.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — Backup and Restore diagram: Weekly full backup, Copy it to another server, Same version, build and patches?, Restore from the menu" src="kroki-generated-3db70823-08ee-3552-9fc8-c4c8570109d0.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Not included:</strong> imported firmware files and CSI patches. Performance, event and report history is only included if you select it.</li>
-<li>Don't run a backup while support data is being collected. Check the free space and look for unusual file sizes.</li>
-<li>Keep a record of the <strong>exact SANnav version, build and CSI patches</strong> with each backup.</li>
+<li><strong>Access:</strong> <strong>Server Backup</strong> rights in SANnav to make a backup, and the <code>sannavmgr</code> account to restore one</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> a restore stops SANnav, so agree on a time first</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">Don't use VM snapshots as your backup</p>
+<p>Broadcom doesn't support VMware snapshots for backing up or restoring the SANnav VM. Use SANnav's own backup.</p>
+</div>
+<h2 id="choose-where-backups-go">Choose Where Backups Go<a class="headerlink" href="#choose-where-backups-go" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a folder <strong>outside</strong> the SANnav installation folder. It can be on another server that's mounted on this one</li>
+<li>Give <code>sannavmgr</code> permission to read and write there</li>
+<li>Go to <strong>SANnav &gt; Services &gt; SANnav Backup</strong>, and enter the full path in <strong>Backup Location</strong></li>
+<li>Choose <strong>Validate All Locations</strong>, then <strong>Save</strong></li>
+</ol>
+<p>You can add a second location. A backup that's only on the SANnav server is lost with it, so <strong>keep a copy somewhere else</strong>.</p>
+<h2 id="schedule-the-backups">Schedule the Backups<a class="headerlink" href="#schedule-the-backups" title="Permanent link">&para;</a></h2>
+<p>You can have two schedules: one daily and one weekly, or two weekly. They must start <strong>more than three hours apart</strong>.</p>
+<ol>
+<li>On the same page, choose <strong>New Backup</strong> and give it a name</li>
+<li>Pick the location, then <strong>Daily</strong> or <strong>Weekly</strong>, and the time</li>
+<li>For the weekly one, select the optional data: performance, events and reports</li>
+<li>Turn on <strong>Backup Schedule</strong>. Without it, nothing runs</li>
+<li>Turn on <strong>Purge Schedule</strong> if you want old scheduled backups deleted, and choose the number of days</li>
+<li>Choose <strong>Save</strong></li>
+</ol>
+<p>Broadcom recommends a <strong>full backup every week</strong>. A full one every day can slow the server.</p>
+<h2 id="back-up-now">Back Up Now<a class="headerlink" href="#back-up-now" title="Permanent link">&para;</a></h2>
+<p>Do this before every upgrade or big change:</p>
+<ol>
+<li>Go to <strong>SANnav &gt; Services &gt; SANnav Backup &gt; Backup Now</strong></li>
+<li>Pick the location, and select the optional data if you need the history</li>
+<li>Wait for the message that says it worked</li>
+<li>Copy the <code>.tar.gz</code> file to another server</li>
+<li>
+<p>Write down the <strong>exact SANnav version, build and CSI patches</strong> (special fixes from support)</p>
+</li>
+<li>
+<p><strong>Don't start a backup while support files are being collected</strong></p>
+</li>
+<li>Backups that you start yourself are never deleted automatically</li>
+<li>Imported firmware files and CSI patches <strong>aren't in the backup</strong></li>
+<li>The switches' own settings are separate. See <a href="../../../fabric-os/operations/backup-restore/">Fabric OS backups</a></li>
+</ol>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Before you restore</p>
 <ul>
 <li>A restore <strong>stops SANnav</strong>, and you can't interrupt it. Ask everyone to log out first.</li>
-<li>Both servers need the <strong>same version, build and CSI patches</strong>. The license type and
-  IP type (IPv4 or IPv6) must match too. A backup from a 96 GB server can't be restored
-  to a 48 GB one.</li>
+<li>Both servers need the <strong>same version, build and CSI patches</strong>. The license type and IP type (IPv4 or IPv6) must match too.</li>
+<li>A backup from a 96 GB server can't be restored to a 48 GB one.</li>
 <li>With disaster recovery on, <strong>you can't restore to the primary or standby server</strong>.</li>
 <li>On a different server, <strong>the license isn't restored</strong>.</li>
-<li>After a restore or failover, unmonitor and then monitor the data-streaming switches
-  again, or some performance data won't be collected.</li>
-<li><strong>Restoring a chassis configuration is different.</strong> SANnav 3.0.1 lists a known issue,
-  "The chassis is disabled after config restore" (SANN-164122). Read the
-  <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">release notes</a> first.</li>
 </ul>
 </div>
-<p><strong>Restore:</strong> check that <code>sannavmgr</code> can read the file, and can read and open its folder. Then log in to the server as <code>sannavmgr</code>, run the menu below and choose the restore option. Follow <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434/v26349490.html">Broadcom's restore steps</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SANnav 3.0.x: log in as sannavmgr and use the sannavcc menu</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># (it can start, stop, restart, restore and show the status of SANnav)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>./sannavcc
+<ol>
+<li>Check that <code>sannavmgr</code> can read the file, and can open its folder</li>
+<li>Log in to the server as <code>sannavmgr</code> and open the menu:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sannavcc
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Choose <strong>6) Manage SANnav System Configurations</strong></li>
+<li>Choose <strong>8) Restore SANnav Data</strong></li>
+<li>Enter the full path to the backup file, and wait for it to finish</li>
+</ol>
+<p>See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434/v26349490.html">Broadcom's restore steps</a>.</p>
+<h2 id="after-a-restore">After a Restore<a class="headerlink" href="#after-a-restore" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Import the firmware files again</li>
+<li>If you use SAML, add SANnav's details to the login provider again</li>
+<li><strong>Unmonitor and then monitor</strong> the switches that send performance data. Otherwise, some of it won't be collected</li>
+<li><strong>Restoring a chassis configuration is different.</strong> SANnav 3.0.1 has a known issue, "The chassis is disabled after config restore" (SANN-164122). Read the <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">release notes</a> first</li>
 </ul>
-<hr />
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>Outputs</strong> shows the new backup, and its size looks normal</li>
+<li>A copy is on another server</li>
+<li>After a restore, every service is running and every switch is reachable</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Sannav — Procedures</a></li>
-<li><a href="../health-checks/">Sannav — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Sannav — Common Issues</a></li>
+<li><a href="../install-upgrade/">Brocade SANnav — Install and Upgrade</a></li>
+<li><a href="../health-checks/">Brocade SANnav — Health Checks</a></li>
 </ul>
 
 
@@ -7690,7 +7790,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

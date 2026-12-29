@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="The sannavcc menu for a Brocade SANnav 3.0.x server: status, start, stop, restore, certificates and tests, plus the main REST API calls.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — CLI Reference", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — CLI Reference", "url": "https://chrisanastasiadis.com/san/brocade/sannav/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The sannavcc menu for a Brocade SANnav 3.0.x server: status, start, stop, restore, certificates and tests, plus the main REST API calls.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — CLI Reference - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="The sannavcc menu for a Brocade SANnav 3.0.x server: status, start, stop, restore, certificates and tests, plus the main REST API calls." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="The sannavcc menu for a Brocade SANnav 3.0.x server: status, start, stop, restore, certificates and tests, plus the main REST API calls." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/operations/cli-reference.png" />
 </head>
   
@@ -2236,6 +2236,61 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-the-sannav-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open the SANnav Menu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#let-other-people-check-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Let Other People Check It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-the-rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use the REST API
       
     </span>
   </a>
@@ -7614,68 +7669,143 @@
 
 
 <h1 id="brocade-sannav-cli-reference">Brocade SANnav — CLI Reference<a class="headerlink" href="#brocade-sannav-cli-reference" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — CLI Reference" src="../../../../../assets/san-brocade-sannav-operations-cli-reference.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SANnav 3.0.x: log in as sannavmgr and use the sannavcc menu</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># (it can start, stop, restart, restore and show the status of SANnav)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>./sannavcc
+<div class="kb-summary">
+<p>The <code>sannavcc</code> menu for a SANnav 3.0.x server, plus server checks and the main REST API calls.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — CLI Reference diagram: What do you need to do?, Log in as sannavmgr, Log in as root, Use the REST API, Start, stop, restore, test" src="kroki-generated-e8ab7f2f-fae9-374a-8840-55912f111ba7.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> the <code>sannavmgr</code> account on the server. Log in to it <strong>directly</strong>, because switching to it with <code>su</code> isn't supported</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Old commands and menus were removed</p>
+<p>Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="open-the-sannav-menu">Open the SANnav Menu<a class="headerlink" href="#open-the-sannav-menu" title="Permanent link">&para;</a></h2>
+<p>Almost everything on the server is done from one menu:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sannavcc
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show current IP configuration</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>eth0
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show hostname</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>hostname
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Show DNS configuration</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>cat<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Test connectivity to a managed switch</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;switch-ip&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># If it fails, check the network, the firewall and HTTPS on the switch</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Test LDAP connectivity</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://ldap.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=sannav-svc,OU=Service Accounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-w<span class="w"> </span>&lt;password&gt;<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=testuser)"</span>
+<p><code>&lt;install_home&gt;</code> is the folder where SANnav was installed. Its name looks like <code>Portal_&lt;version&gt;_bld&lt;number&gt;</code>. In 3.0.0, the command also needs an option, so follow the guide for your version.</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What it does</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Install SANnav</td>
+<td>Changes the server</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Uninstall SANnav</td>
+<td><strong>Removes SANnav</strong></td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Start SANnav</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Stop SANnav</td>
+<td>You lose its alerts and charts</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Restart SANnav</td>
+<td>The same, until it's back</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>System settings. <strong>Restore</strong> is choice 8 inside it</td>
+<td>Can replace all your data</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>Security settings: certificates, ciphers and allowed addresses</td>
+<td>Can lock people out</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>Monitor and troubleshoot</td>
+<td>Mostly reads</td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td>Disaster recovery</td>
+<td>Read the guide first</td>
+</tr>
+</tbody>
+</table>
+<p>Press <strong>?</strong> after a choice to see help for it. Press <strong>Esc</strong>, then Enter, to go back.</p>
+<h2 id="check-the-status">Check the Status<a class="headerlink" href="#check-the-status" title="Permanent link">&para;</a></h2>
+<p>Open choice <strong>8</strong>. These choices only read information:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Whether the server still meets the requirements</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Which services are running</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>The current settings</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Disk use</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>The license</td>
+</tr>
+</tbody>
+</table>
+<p>If a service is down, SANnav tries to start it again <strong>within 20 minutes</strong>. Choices <strong>7</strong> and <strong>8</strong> test alerts and charts. See <a href="../../troubleshooting/diagnostics/">Diagnostics</a>.</p>
+<h2 id="let-other-people-check-it">Let Other People Check It<a class="headerlink" href="#let-other-people-check-it" title="Permanent link">&para;</a></h2>
+<p>Root can add a Linux user to the <code>sannavmgr</code> group. That person then gets a smaller menu that can only start, stop, restart and show the status:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;user_home&gt;/sannavmgr_group_bin
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./sannavcc
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Main application log</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/sannav/logs/server.log
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Discovery engine log</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/sannav/logs/discovery.log
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Event processing log</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/sannav/logs/event-engine.log
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Upgrade log</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>cat<span class="w"> </span>/opt/sannav/logs/upgrade.log
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Search logs for errors in the last 100 lines</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"ERROR\|FATAL\|Exception"</span><span class="w"> </span>/opt/sannav/logs/server.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Show system journal (OS-level)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>sannav<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Disk usage</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>df<span class="w"> </span>-h
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check SANnav data directory size</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>du<span class="w"> </span>-sh<span class="w"> </span>/opt/sannav/data/
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check database sizes individually</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>du<span class="w"> </span>-sh<span class="w"> </span>/opt/sannav/data/postgres/
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>du<span class="w"> </span>-sh<span class="w"> </span>/opt/sannav/data/influxdb/
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Memory usage</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>free<span class="w"> </span>-h
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># CPU load</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>uptime
+<h2 id="check-the-server">Check the Server<a class="headerlink" href="#check-the-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-h
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>free<span class="w"> </span>-h
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uptime
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>timedatectl
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;switch-ip&gt;<span class="w"> </span><span class="m">443</span>
 </code></pre></div>
-<p>Use <code>sannav_api.py</code> from the <a href="../scripts/">Scripts</a> page. It logs in, checks certificates and logs out. The API addresses start with <code>/external-api/v1/</code>. See Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html">API list</a>.</p>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><strong>Don't delete SANnav's files to free up space.</strong> Its database is there too.</p>
+<p>After an installation or upgrade problem, look for the <code>install*.log</code> files in the <code>logs</code> folder, inside the installation folder.</p>
+<h2 id="use-the-rest-api">Use the REST API<a class="headerlink" href="#use-the-rest-api" title="Permanent link">&para;</a></h2>
+<p>Use <code>sannav_api.py</code> from the <a href="../scripts/">Scripts</a> page. It logs in, checks certificates and logs out. The addresses start with <code>/external-api/v1/</code>. See Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html">API list</a>.</p>
 <table>
 <thead>
 <tr>
@@ -7696,18 +7826,6 @@
 <td>Ports</td>
 <td><code>GET /external-api/v1/inventory/switchports/</code></td>
 </tr>
-</tbody>
-</table>
-<p>Switch and port lists can come in pages. Keep going while <code>numOfEntitiesNotReturned</code> is above 0.</p>
-<p>For events and alerts, use the Fault Module calls in Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html">API list</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>API call</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>Create a zoning snapshot (SANnav 2.4.0+, Fabric OS 9.0.0+)</td>
 <td><code>POST /external-api/v1/zoning/snapshots</code></td>
@@ -7718,31 +7836,24 @@
 </tr>
 </tbody>
 </table>
-<p>Snapshots stay in SANnav. To see the zoning on a switch, use <code>cfgshow</code> and <code>cfgactvshow</code>.</p>
-<p>The API returns JSON, not CSV. To make a CSV, start from <code>sannav-offline-ports.py</code> on the <a href="../scripts/">Scripts</a> page.</p>
-<p>Upgrade firmware with <strong>FOS Version Management</strong> in SANnav, and follow Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521913/v26343470.html">Firmware Management guide</a>. Check the supported path, upgrade one fabric at a time, and check that hosts have working paths through the other one first.</p>
-<p>To find ports that aren't online, use <code>sannav-offline-ports.py</code> on the <a href="../scripts/">Scripts</a> page. It reads every page, so it doesn't miss any.</p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Lists can come in pages. Keep going while <code>numOfEntitiesNotReturned</code> is above 0</li>
+<li>The API returns JSON. To make a CSV, or to find ports that aren't online, start from <code>sannav-offline-ports.py</code> on the <a href="../scripts/">Scripts</a> page</li>
+<li>SANnav allows <strong>25 open sessions</strong>, shared by people and scripts. Always log out at the end of a script</li>
+<li>People who log in with SAML can't use the API. Use a local account</li>
 </ul>
-<hr />
-<hr />
+<p>Snapshots stay in SANnav. To see the zoning on a switch, use <code>cfgshow</code> and <code>cfgactvshow</code>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Choice <strong>8</strong>, then <strong>2</strong>, shows every service running</li>
+<li>You can log in to the web page</li>
+<li>Charts have new data</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Sannav — Procedures</a></li>
-<li><a href="../scripts/">Sannav — Scripts</a></li>
-<li><a href="../health-checks/">Sannav — Health Checks</a></li>
+<li><a href="../health-checks/">Brocade SANnav — Health Checks</a></li>
+<li><a href="../scripts/">Brocade SANnav — Scripts</a></li>
+<li><a href="../../../fabric-os/operations/cli-reference/">Fabric OS — CLI Reference</a></li>
 </ul>
 
 
@@ -7766,7 +7877,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

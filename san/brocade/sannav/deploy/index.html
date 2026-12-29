@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install Brocade SANnav Management Portal 3.0.1x as an OVA appliance or on Red Hat: size, checks, installation, first login and first fabric.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>SANnav — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/brocade/sannav/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SANnav — Initial Deployment", "url": "https://chrisanastasiadis.com/san/brocade/sannav/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install Brocade SANnav Management Portal 3.0.1x as an OVA appliance or on Red Hat: size, checks, installation, first login and first fabric.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="SANnav — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Install Brocade SANnav Management Portal 3.0.1x as an OVA appliance or on Red Hat: size, checks, installation, first login and first fabric." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="SANnav — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Install Brocade SANnav Management Portal 3.0.1x as an OVA appliance or on Red Hat: size, checks, installation, first login and first fabric." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#sannav-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              SANnav — Initial Deployment
             
           </span>
         </div>
@@ -7304,205 +7304,198 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Deploy SANnav OVA or Install, Initial Configuration, Add First Fabric, Configure Alert Notifications" src="kroki-generated-7f03e9ac-527a-36fa-93d7-bd422a96f808.svg" /></p>
+<h1 id="sannav-initial-deployment">SANnav — Initial Deployment<a class="headerlink" href="#sannav-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Install SANnav 3.0.1x as an appliance or on your own Red Hat server, then add the first fabric.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="SANnav — Initial Deployment diagram: Do you want an appliance?, Deploy the OVA in vCenter, Prepare a Red Hat server, Install the prerequisites as root" src="kroki-generated-6bac1618-9043-33e0-933c-2d461cf0291b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> vCenter for the appliance, or root on your own server</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> this doesn't touch storage traffic, but adding a fabric changes SNMP and syslog settings on the switches</li>
 </ul>
-<hr />
-<h1 id="sannav-initial-deployment">SANnav — Initial Deployment<a class="headerlink" href="#sannav-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Brocade SANnav Management Portal from installation through validated fabric discovery and monitoring. SANnav replaces the legacy Brocade Network Advisor (BNA) and provides centralized SAN management, zoning, analytics, and alert handling.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>VM requirements (SANnav Management Portal):</strong></p>
+<div class="admonition warning">
+<p class="admonition-title">Old commands and menus were removed</p>
+<p>Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<p>To upgrade instead, see <a href="../operations/install-upgrade/">Install and Upgrade</a>.</p>
+<h2 id="check-the-size">Check the Size<a class="headerlink" href="#check-the-size" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Up to 3,000 ports</th>
+<th>Up to 15,000 ports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>License</td>
+<td>Base (600 ports) or Enterprise</td>
+<td>Enterprise</td>
+</tr>
+<tr>
+<td>CPUs</td>
+<td>16</td>
+<td>24</td>
+</tr>
+<tr>
+<td>CPU sockets and speed</td>
+<td>2, at 2 GHz or faster</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>48 GB</td>
+<td>96 GB</td>
+</tr>
+<tr>
+<td>Disk, your own server</td>
+<td>600 GB</td>
+<td>1.2 TB</td>
+</tr>
+<tr>
+<td>Disk, appliance</td>
+<td>680 GB</td>
+<td>1,160 GB</td>
+</tr>
+</tbody>
+</table>
+<p>With a Base license, SANnav <strong>can't manage directors</strong>. A bigger appliance than you need isn't faster.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Appliance runs on</th>
+<th>Your own server needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.0.1</td>
+<td>Rocky Linux 9.7</td>
+<td>Red Hat 9.7</td>
+</tr>
+<tr>
+<td>3.0.1a</td>
+<td>Rocky Linux 9.8</td>
+<td>Red Hat 9.8</td>
+</tr>
+<tr>
+<td>3.0.1b</td>
+<td>Rocky Linux 9.9</td>
+<td>Red Hat 9.9</td>
+</tr>
+</tbody>
+</table>
+<p>Check <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/smp-vm-baremetal-deployment/pre-installation-checks/v26510370.html">Broadcom's requirements</a> for the supported VMware and Hyper-V versions, because they change with each release.</p>
+<h2 id="prepare">Prepare<a class="headerlink" href="#prepare" title="Permanent link">&para;</a></h2>
 <ul>
-<li>4 vCPU, 16 GB RAM, 200 GB disk (thin-provisioned is fine; OS needs the first 100 GB and analytics data grows over time)</li>
-<li>VMware ESXi 7.0 or later (OVA deployment) or physical Linux server</li>
-<li>RHEL 8/9 or SLES 15 for the non-OVA installation path</li>
-<li>Static IP address with FQDN resolvable from all Brocade switches and management workstations</li>
+<li><strong>Use a server only for SANnav.</strong> Don't put it on storage from the SAN that it manages</li>
+<li>Give it a <strong>fixed address</strong> and a full name in DNS. <strong>Changing the address later means installing again</strong></li>
+<li>Set the time zone, and use the same time servers as the switches</li>
+<li>Open the <a href="../architecture/ports/">ports</a>. The delay to every switch must be <strong>100 ms or less</strong></li>
+<li>In VMware, turn on <strong>Reserve all guest memory</strong></li>
+<li>If Linux uses a web proxy, add SANnav's own address to <code>no_proxy</code>. Otherwise, SANnav may not start</li>
 </ul>
-<p><strong>OS requirements (Linux install path):</strong></p>
+<p>On your own Red Hat server, also:</p>
 <ul>
-<li><code>java-11-openjdk</code> (SANnav bundles its own JRE in the installer but confirming Java compatibility avoids post-install issues)</li>
-<li>Ports open inbound on the SANnav server:</li>
-<li>TCP 443: HTTPS browser access</li>
-<li>TCP 80: HTTP redirect to HTTPS</li>
-<li>UDP 162: SNMP trap receive</li>
-<li>TCP 2377, 7946, 4789: SANnav internal clustering (if deploying HA SANnav)</li>
-<li>Outbound from SANnav to Brocade switches:</li>
-<li>TCP 22: SSH (for configuration management)</li>
-<li>UDP 161: SNMP</li>
-<li>TCP 80/443: REST API access to FOS 9.x switches</li>
+<li>Use an x86 server with the language set to US English</li>
+<li>Install <strong>Podman 5.4.0</strong> or later, and remove Docker</li>
+<li>Leave at least <strong>5 GB</strong> free in <code>/var/tmp</code>, and don't use NFS</li>
+<li>Install and start <code>rngd</code></li>
 </ul>
-<p><strong>Brocade switch requirements:</strong></p>
-<ul>
-<li>Fabric OS 8.2.1 or later (FOS 9.x recommended for full analytics support)</li>
-<li>SNMP enabled on each switch with a community string matching what SANnav will use</li>
-<li>SSH enabled on each switch</li>
-<li>Admin credentials available for each switch</li>
-</ul>
-<hr />
-<h2 id="deploy-sannav-ova-or-install">Deploy SANnav OVA or Install<a class="headerlink" href="#deploy-sannav-ova-or-install" title="Permanent link">&para;</a></h2>
-<p><strong>OVA deployment (VMware):</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>timedatectl
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>hostname<span class="w"> </span>-i
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nslookup<span class="w"> </span>&lt;sannav-full-name&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>podman<span class="w"> </span>-v
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/tmp
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>systemctl<span class="w"> </span>status<span class="w"> </span>rngd
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><code>hostname -i</code> must show <strong>one</strong> address.</p>
+<h2 id="get-the-files">Get the Files<a class="headerlink" href="#get-the-files" title="Permanent link">&para;</a></h2>
+<p>Download SANnav from Broadcom or the vendor you bought it from. Download the verification tool too, and check the file before you use it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./sannav-verify-image<span class="w"> </span>-t<span class="w"> </span>&lt;mp-or-ova&gt;<span class="w"> </span>-v<span class="w"> </span>&lt;version&gt;<span class="w"> </span>&lt;path-to-the-file&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Use <code>mp</code> for your own server, or <code>ova</code> for the appliance. It must say <strong>Signature verified</strong>. If it doesn't, <strong>don't install the file</strong>.</p>
+<h2 id="install-the-appliance">Install the Appliance<a class="headerlink" href="#install-the-appliance" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Download the SANnav OVA from the Broadcom Support Portal (search for "SANnav Management Portal OVA").</li>
-<li>In vSphere Client, right-click the target cluster and select <strong>Deploy OVF Template</strong>.</li>
-<li>Upload the OVA file and follow the wizard:</li>
-<li>Select the destination datastore and network (place on the management VLAN).</li>
-<li>Set VM name (e.g., <code>sannav-mgmt-01</code>).</li>
-<li>After deployment, power on the VM.</li>
-<li>Open the VM console and log in with default credentials (shown in the Broadcom SANnav release notes — typically <code>admin</code> / <code>password</code>).</li>
-<li>Run the initial network configuration script:</li>
+<li>In vCenter, choose <strong>Deploy OVF Template</strong>, and upload the file. A web address doesn't work here</li>
+<li>Pick <strong>Small</strong> (48 GB) or <strong>Large</strong> (96 GB)</li>
+<li>Enter the fixed address, DNS and time servers. <strong>DHCP isn't supported</strong></li>
+<li>Check that the internal <strong>application services subnet</strong> doesn't clash with your network</li>
+<li>Turn on the VM, and log in on the console. <strong>Change the default passwords</strong> for <code>root</code> and <code>sannavmgr</code></li>
+<li>As <code>sannavmgr</code>, go to <code>/sannav-home/sannavmgr/Portal_&lt;version&gt;_bld&lt;number&gt;/bin</code></li>
+<li>Run <code>./sannavcc</code>, choose <strong>1</strong>, and answer each question</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/opt/sannav/tools/networkconfig.sh
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Set: IP address, netmask, gateway, DNS, hostname</span>
+<h2 id="install-on-red-hat">Install on Red Hat<a class="headerlink" href="#install-on-red-hat" title="Permanent link">&para;</a></h2>
+<p><strong>First, as root:</strong></p>
+<ol>
+<li>Create a folder with no spaces in its name, and unpack the file there:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>tar<span class="w"> </span>-xvzf<span class="w"> </span>Portal_&lt;version&gt;_installer-distribution.tar.gz
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <ol>
-<li>Restart the network service and verify the SANnav web interface is accessible.</li>
+<li>Go to the <code>bin</code> folder inside the new <code>rootuser</code> folder, and run <code>./sannavcc</code></li>
+<li>Choose <strong>1</strong> to check the server. Fix anything that fails</li>
+<li>Choose <strong>2</strong> to install the prerequisites. This also creates the <code>sannavmgr</code> account</li>
 </ol>
-<p><strong>RPM/DEB install (Linux):</strong></p>
+<p><strong>Then, as <code>sannavmgr</code>:</strong></p>
 <ol>
-<li>Download the SANnav installer package from Broadcom Support.</li>
-<li>Transfer to the Linux host and install:</li>
+<li>Open a <strong>new</strong> session and log in directly. <code>su</code> doesn't work</li>
+<li>Go to <code>Portal_&lt;version&gt;_bld&lt;number&gt;/bin</code> in the home folder, and run <code>./sannavcc</code></li>
+<li>Choose <strong>1</strong>, and answer each question. <strong>Some answers can't be changed later</strong>, such as the SNMP trap port</li>
+<li>Wait. It can take 15 minutes to start</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rpm<span class="w"> </span>-ivh<span class="w"> </span>SANnav-&lt;version&gt;.x86_64.rpm
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># or for Debian-based:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>dpkg<span class="w"> </span>-i<span class="w"> </span>SANnav-&lt;version&gt;.amd64.deb
-</code></pre></div>
+<p>Don't rename the installation folder or change its permissions afterwards.</p>
+<h2 id="first-login">First Login<a class="headerlink" href="#first-login" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Run the post-install configuration:</li>
+<li>Open <code>https://&lt;sannav-full-name&gt;</code></li>
+<li>Log in as <code>Administrator</code> with the default password from Broadcom's guide. <strong>SANnav makes you change it</strong></li>
+<li>Add the license</li>
+<li>Set the <a href="../security/authentication/#set-the-password-rules">password rules</a>, then add <a href="../security/access-control/">roles and users</a></li>
+<li><a href="../security/encryption/">Replace the certificate</a></li>
+<li>Set up <a href="../operations/procedures/#set-up-email-alerts">email alerts</a></li>
+<li>Schedule a <a href="../operations/backup-restore/#schedule-the-backups">weekly backup</a> to another server</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/opt/sannav/tools/postinstall.sh
-</code></pre></div>
+<h2 id="add-the-first-fabric">Add the First Fabric<a class="headerlink" href="#add-the-first-fabric" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../operations/procedures/#add-a-fabric">Add a Fabric</a>. Start with <strong>one</strong> fabric, and check it before you add the next.</p>
+<p>To test alerts, use <code>snmptraps --send</code> on a switch. <strong>Never turn off a port to test them.</strong> See <a href="../troubleshooting/common-issues/#alerts-dont-arrive">Alerts Don't Arrive</a>.</p>
+<h2 id="change-the-address-later">Change the Address Later<a class="headerlink" href="#change-the-address-later" title="Permanent link">&para;</a></h2>
+<p>This <strong>stops SANnav and removes it</strong>, so plan it like a new installation:</p>
 <ol>
-<li>Start the SANnav service:</li>
+<li>Back up SANnav, and copy the file to another server</li>
+<li>On an appliance, release the license and save the <strong>re-host key</strong>. Write down the VM's MAC address</li>
+<li>Uninstall SANnav. On an appliance, delete the VM only when you've checked the backup</li>
+<li>Change the address, or deploy a new appliance with it. Use the same MAC address if you can</li>
+<li>Install the <strong>same version</strong>, then restore the backup</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>sannav
-</code></pre></div>
-<hr />
-<h2 id="initial-configuration">Initial Configuration<a class="headerlink" href="#initial-configuration" title="Permanent link">&para;</a></h2>
-<p>After the service starts, access SANnav at <code>https://&lt;sannav_ip&gt;</code>.</p>
-<ol>
-<li>Log in with the default admin account and change the password immediately.</li>
-<li>Navigate to <strong>Settings &gt; System Settings</strong> and configure:</li>
-<li><strong>System name:</strong> Set a descriptive name (e.g., <code>SANnav-Prod</code>).</li>
-<li><strong>Time zone:</strong> Set to match your data center time zone.</li>
-<li><strong>NTP server:</strong> Enter the NTP server address.</li>
-<li>
-<p><strong>Email server (SMTP):</strong> Enter the relay server and default alert recipient email.</p>
-</li>
-<li>
-<p>Navigate to <strong>Settings &gt; Users</strong> and create role-based accounts:</p>
-</li>
-<li><code>sannav_admin</code> — Full administrative access</li>
-<li>
-<p><code>sannav_readonly</code> — Read-only for operations staff who need visibility without change permissions</p>
-</li>
-<li>
-<p>Configure LDAP or Active Directory integration (optional but recommended):</p>
-</li>
-<li>Navigate to <strong>Settings &gt; Authentication &gt; LDAP</strong>.</li>
-<li>Enter your LDAP server URL, bind DN, and user search base.</li>
-<li>
-<p>Map LDAP groups to SANnav roles.</p>
-</li>
-<li>
-<p>Apply a TLS certificate to replace the self-signed certificate:</p>
-</li>
-<li>Navigate to <strong>Settings &gt; Security &gt; Certificates</strong>.</li>
-<li>Upload a PEM-encoded certificate and private key signed by your internal CA.</li>
-</ol>
-<hr />
-<h2 id="add-first-fabric">Add First Fabric<a class="headerlink" href="#add-first-fabric" title="Permanent link">&para;</a></h2>
-<p>SANnav discovers a fabric by connecting to one switch — it then auto-discovers all other switches in the fabric via the name server.</p>
-<ol>
-<li>Navigate to <strong>Discover &gt; SAN Fabric Discovery &gt; Add Fabric</strong>.</li>
-<li>Enter:</li>
-<li><strong>IP address or hostname:</strong> The management IP of one switch in the target fabric</li>
-<li><strong>Admin username:</strong> <code>admin</code></li>
-<li><strong>Admin password:</strong> The switch admin password</li>
-<li><strong>SNMP community string:</strong> The read community string configured on the switch (default: <code>Secret C0de</code> on FOS — verify with <code>snmpConfig</code> on the switch)</li>
-<li>Click <strong>Discover</strong>. SANnav connects to the switch, authenticates, and queries the fabric for all other connected switches.</li>
-<li>SANnav auto-discovers all switches in the fabric and adds them to the inventory.</li>
-<li>Verify all switches appear in <strong>Fabric Summary</strong> with status <strong>Online</strong>.</li>
-</ol>
-<p><strong>Troubleshoot discovery failures:</strong></p>
-<ul>
-<li>SSH timeout: verify TCP 22 is reachable from SANnav to the switch; verify SSH is enabled on the switch (<code>sshutil status</code>)</li>
-<li>SNMP failure: verify the community string matches (<code>snmpConfig --show</code> on the switch)</li>
-<li>Firewall: confirm no ACL is blocking SANnav's management IP from reaching the switch management interface</li>
-</ul>
-<hr />
-<h2 id="configure-alert-notifications">Configure Alert Notifications<a class="headerlink" href="#configure-alert-notifications" title="Permanent link">&para;</a></h2>
-<p>SANnav alert policies define which events generate notifications and at what threshold.</p>
-<ol>
-<li>Navigate to <strong>Monitoring &gt; Alert Policies &gt; Create Policy</strong>.</li>
-<li>Name the policy (e.g., <code>critical_fabric_alerts</code>).</li>
-<li>Select event types to include:</li>
-<li>Port link down</li>
-<li>ISL down</li>
-<li>Fabric segmentation</li>
-<li>CRC error threshold exceeded</li>
-<li>Port utilization &gt; 80% sustained</li>
-<li>FC login failures (potential misconfiguration or hardware failure)</li>
-<li>Set the notification method:</li>
-<li><strong>Email:</strong> Enter one or more recipient addresses (use a team distribution list)</li>
-<li><strong>SNMP trap:</strong> Enter the IP of your NMS if you forward to a central monitoring platform</li>
-<li>Set severity threshold: generate alerts for <strong>Warning</strong> and above.</li>
-<li>Click <strong>Save</strong> and assign the policy to all discovered fabrics.</li>
-</ol>
-<p><strong>Test the alert:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Simulate a port event by disabling a non-production port on a switch:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>portDisable<span class="w"> </span>&lt;port_number&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># SANnav should generate a "Port Link Down" alert within 30 seconds</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>portEnable<span class="w"> </span>&lt;port_number&gt;
-</code></pre></div>
-<hr />
-<h2 id="set-up-performance-monitoring">Set Up Performance Monitoring<a class="headerlink" href="#set-up-performance-monitoring" title="Permanent link">&para;</a></h2>
-<p>SANnav collects per-port utilization, IOPS, and error statistics from Fabric OS switches.</p>
-<ol>
-<li>Navigate to <strong>Analytics &gt; Performance Monitoring</strong>.</li>
-<li>Enable <strong>Port Performance Monitoring</strong> for the discovered fabric:</li>
-<li>Select the fabric and click <strong>Enable Monitoring</strong>.</li>
-<li>Set polling interval: 30 seconds (default; lower intervals increase database growth).</li>
-<li>SANnav begins collecting data. Wait 5 minutes, then navigate to <strong>Analytics &gt; Dashboards &gt; Port Utilization</strong> to verify data is populating.</li>
-<li>Create a performance alert for high-utilization ports:</li>
-<li>Navigate to <strong>Monitoring &gt; Thresholds &gt; Create Threshold</strong>.</li>
-<li>Set: Port Tx Utilization &gt; 80% for more than 5 consecutive polling intervals.</li>
-<li>Attach to the critical alert policy created above.</li>
-</ol>
-<p><strong>Review traffic heatmap:</strong></p>
-<p>Navigate to <strong>Analytics &gt; Traffic &gt; Heatmap</strong>. This shows which switch-to-switch ISLs carry the most traffic, helping identify potential congestion before it becomes a problem.</p>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<ol>
-<li>All fabric switches appear in <strong>Fabric Summary</strong> with status <strong>Online</strong> and correct domain IDs.</li>
-<li>Navigate to <strong>SAN Fabric &gt; Zone View</strong> and confirm the active zone configuration matches what was configured on the switches.</li>
-<li>Send a test alert:</li>
-<li>Navigate to <strong>Settings &gt; Notifications &gt; Test Email</strong>.</li>
-<li>Confirm the test email arrives at the alert recipient.</li>
-<li>Verify performance data is collecting:</li>
-<li>Navigate to <strong>Analytics &gt; Port Utilization</strong> and confirm graphs show 30-second interval data.</li>
-<li>Confirm SANnav is receiving SNMP traps:</li>
-<li>On a switch, generate a test trap: run <code>snmptraps --send -trap_name &lt;name&gt;</code>. Use <code>snmptraps --show</code> for the names. Don't turn off a port to test this.</li>
-<li>SANnav <strong>Events</strong> log should show the corresponding event within 30 seconds.</li>
-</ol>
-<hr />
+<p>Read Broadcom's steps for an <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/changing-the-sannav-server-ip-address-if-deployed-as-ova.html">appliance</a> or <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/changing-sannav-server-ip-address.html">your own server</a> first.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>Every service is running</li>
+<li>Every switch in the fabric is reachable</li>
+<li>Charts have new data</li>
+<li>A test email arrives</li>
+<li>The first backup worked, and a copy is on another server</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Sannav — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Sannav — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Sannav — How It Works</a></li>
+<li><a href="../operations/procedures/">Brocade SANnav — Procedures</a></li>
+<li><a href="../troubleshooting/common-issues/">Brocade SANnav — Common Issues</a></li>
+<li><a href="../architecture/how-it-works/">Brocade SANnav — How It Works</a></li>
 </ul>
 
 
@@ -7526,7 +7519,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up LDAP, Active Directory or SAML sign-in for Brocade SANnav 3.0.x, choose a fallback, and keep a local account that works.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Authentication", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Authentication", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up LDAP, Active Directory or SAML sign-in for Brocade SANnav 3.0.x, choose a fallback, and keep a local account that works.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Authentication - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up LDAP, Active Directory or SAML sign-in for Brocade SANnav 3.0.x, choose a fallback, and keep a local account that works." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Authentication - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up LDAP, Active Directory or SAML sign-in for Brocade SANnav 3.0.x, choose a fallback, and keep a local account that works." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/security/authentication.png" />
 </head>
   
@@ -2304,6 +2304,72 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pick-a-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pick a Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-up-ldap-or-active-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set Up LDAP or Active Directory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-where-the-roles-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose Where the Roles Come From
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-up-saml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set Up SAML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-the-password-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set the Password Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7491,38 +7557,177 @@
 
 
 <h1 id="brocade-sannav-authentication">Brocade SANnav — Authentication<a class="headerlink" href="#brocade-sannav-authentication" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Authentication" src="../../../../../assets/san-brocade-sannav-security-authentication.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Copy CA cert to SANnav appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>scp<span class="w"> </span>corp-ca.crt<span class="w"> </span>admin@sannav-dc1.corp.example.com:/tmp/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># SSH to appliance and import</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ssh<span class="w"> </span>admin@sannav-dc1.corp.example.com
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Import CA certificate into Java truststore used by SANnav</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>sudo<span class="w"> </span>keytool<span class="w"> </span>-import<span class="w"> </span>-trustcacerts<span class="w"> </span>-alias<span class="w"> </span>corp-ldap-ca<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>-file<span class="w"> </span>/tmp/corp-ca.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>-keystore<span class="w"> </span>/opt/sannav/jre/lib/security/cacerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>-storepass<span class="w"> </span>changeit<span class="w"> </span>-noprompt
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Restart SANnav to pick up new truststore</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Use the sannavcc menu as sannavmgr: cd &lt;install_home&gt;/bin &amp;&amp; ./sannavcc</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># and choose the restart option</span>
-</code></pre></div>
+<div class="kb-summary">
+<p>Set up LDAP, Active Directory or SAML sign-in, and keep a way in if the login server fails.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0.x</em></p>
+</div>
+<p><img alt="Brocade SANnav — Authentication diagram: Someone logs in, Does the login server answer?, Check the role and AOR, Local account, They&#x27;re in, Yes" src="kroki-generated-0bcacc65-3cbe-3ff3-8b29-5509e784d9eb.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a <strong>local</strong> SANnav account with User Management rights. Accounts from the login server can't see this page</li>
+<li><strong>Storage traffic:</strong> SANnav manages the switches. If it's down, storage traffic normally keeps going</li>
+<li><strong>Changes:</strong> keep one session open while you test, so that you can undo a mistake</li>
 </ul>
-<hr />
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Old commands and menus were removed</p>
+<p>Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="pick-a-method">Pick a Method<a class="headerlink" href="#pick-a-method" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Good to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local accounts</td>
+<td>Keep at least one, for emergencies</td>
+</tr>
+<tr>
+<td>Active Directory, CA LDAP or OpenLDAP</td>
+<td>Up to three servers, tried in order</td>
+</tr>
+<tr>
+<td>AD Global Catalog</td>
+<td>One server only</td>
+</tr>
+<tr>
+<td>SAML 2.0</td>
+<td>Single sign-on. Needs HTTPS. <strong>It doesn't work with the REST API</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Broadcom tested SAML with Okta, Microsoft ADFS, Microsoft Azure and Keycloak. RADIUS and TACACS+ aren't in SANnav's list. The switches have <a href="../../../fabric-os/security/authentication/">their own settings</a>.</p>
+<h2 id="set-up-ldap-or-active-directory">Set Up LDAP or Active Directory<a class="headerlink" href="#set-up-ldap-or-active-directory" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>SANnav &gt; Security &gt; SANnav Authentication and Authorization</strong></li>
+<li>Choose the type, and add the servers. <strong>Use SSL</strong>, on port 636</li>
+<li>Under <strong>Secondary Authentication</strong>, choose <strong>Local Database</strong></li>
+<li>Under <strong>Failover Option</strong>, choose the one for servers that are <strong>not reachable</strong>. The other option also tries the local password after a <strong>wrong</strong> password</li>
+<li>Choose where the roles come from. See the next section</li>
+<li>Save. <strong>Keep this session open</strong>, and test a login in another browser</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>What people type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Active Directory with SSL</td>
+<td><code>name@domain</code></td>
+</tr>
+<tr>
+<td>Active Directory without SSL</td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>Global Catalog</td>
+<td><code>name@domain</code></td>
+</tr>
+<tr>
+<td>CA LDAP or OpenLDAP</td>
+<td>The common name (CN)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choose-where-the-roles-come-from">Choose Where the Roles Come From<a class="headerlink" href="#choose-where-the-roles-come-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local Database</strong></td>
+<td>Create each person in SANnav with the <strong>same user name</strong>, and give them a role and an AOR</td>
+</tr>
+<tr>
+<td><strong>Primary Authentication Server</strong></td>
+<td>The login server gives them. The names must match the ones in SANnav exactly. It isn't available for every method</td>
+</tr>
+</tbody>
+</table>
+<p>A person needs <strong>at least one role and one area of responsibility (AOR)</strong>. Without them, they can't log in. See <a href="../access-control/">Access Control</a>.</p>
+<p>Don't use the same name for a local account and one on the login server, such as <code>Administrator</code>. SANnav can block it.</p>
+<h2 id="set-up-saml">Set Up SAML<a class="headerlink" href="#set-up-saml" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create the group in your login provider, and a group with the <strong>same name</strong> in SANnav. Give it a role and an AOR</li>
+<li>Import the provider's details (metadata) into SANnav</li>
+<li>Export SANnav's details, and import them into the provider</li>
+<li>
+<p>Test with <strong>Continue with SSO</strong>, in another browser</p>
+</li>
+<li>
+<p>Logging out of SANnav doesn't log you out of the provider. <strong>To stop someone, disable them in both places</strong></p>
+</li>
+<li>After you restore a backup, add SANnav's details to the provider again</li>
+</ol>
+<h2 id="set-the-password-rules">Set the Password Rules<a class="headerlink" href="#set-the-password-rules" title="Permanent link">&para;</a></h2>
+<p>Go to <strong>SANnav &gt; Security &gt; SANnav Password and Lockout Policy</strong>. These rules only apply to <strong>local</strong> accounts:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Suggestion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimum length</td>
+<td>8</td>
+<td>14 or more</td>
+</tr>
+<tr>
+<td>Capitals, small letters, digits, symbols</td>
+<td>0</td>
+<td>At least 1 of each</td>
+</tr>
+<tr>
+<td>Password history</td>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Lock after failed logins</td>
+<td>3</td>
+<td>Keep 3</td>
+</tr>
+<tr>
+<td>Lockout time</td>
+<td>15 minutes</td>
+<td>30 to 60 minutes</td>
+</tr>
+<tr>
+<td>Log out when inactive</td>
+<td>30 minutes</td>
+<td>15 to 30 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>The suggestions are general advice, so follow your company's rules if they differ. To unlock someone sooner, open <strong>SANnav User Management</strong> and choose <strong>Unlock</strong> next to their name.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A person from the login server gets in, with the right role</li>
+<li>Someone who shouldn't have access is refused</li>
+<li>The local emergency account still works</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Sannav — Access Control</a></li>
-<li><a href="../hardening/">Sannav — Hardening</a></li>
-<li><a href="../encryption/">Sannav — Encryption</a></li>
+<li><a href="../access-control/">Brocade SANnav — Access Control</a></li>
+<li><a href="../hardening/">Brocade SANnav — Hardening</a></li>
+<li><a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v23724104/v26083712.html">Broadcom — External authentication</a></li>
 </ul>
 
 
@@ -7546,7 +7751,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:55:23 UTC"><span class="timeago" datetime="2026-12-29T05:55:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:55:23 UTC">2026-12-29</span>
   </span>
 
     
