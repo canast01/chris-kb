@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Who should have access to Dell PowerProtect Data Domain, and how to review it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Data Domain Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Data Domain Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who should have access to Dell PowerProtect Data Domain, and how to review it.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell Data Domain Access Control - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Who should have access to Dell PowerProtect Data Domain, and how to review it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/data-domain/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell Data Domain Access Control - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Who should have access to Dell PowerProtect Data Domain, and how to review it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/security/access-control.png" />
 </head>
   
@@ -2187,6 +2187,28 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review access
       
     </span>
   </a>
@@ -8900,26 +8922,37 @@
 
 
 <h1 id="dell-data-domain-access-control">Dell Data Domain Access Control<a class="headerlink" href="#dell-data-domain-access-control" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em>
-<img alt="Dell Data Domain Access Control" src="../../../../../../assets/storage-dell-data-domain-security-access-control.svg" /></p>
+<div class="kb-summary">
+<p>How to decide who gets access, and how to review it.</p>
+<p><em>Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9</em></p>
+</div>
+<p><img alt="Dell Data Domain Access Control" src="../../../../../../assets/storage-dell-data-domain-security-access-control.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> make sure a second administrator can sign in before you change any sign-in or security setting</li>
+<li><strong>Approval:</strong> follow your change process, and include the backup and security teams</li>
+<li><strong>Way back:</strong> write down the current settings first</li>
+<li><strong>Test:</strong> try it on a system that isn't in production if you can</li>
+</ul>
+<hr />
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give people the lowest role that lets them do their job</li>
+<li>Use named accounts, not shared ones</li>
+<li>Give each backup application its own DD Boost user</li>
+<li>Keep the person who controls retention lock separate from the person who runs backups</li>
+</ul>
+<h2 id="review-access">Review access<a class="headerlink" href="#review-access" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List the accounts in DD System Manager.</li>
+<li>Ask each account's owner whether it's still needed.</li>
+<li>Find out what uses an account <strong>before</strong> you change or remove it.</li>
+</ol>
 <div class="admonition danger">
 <p class="admonition-title">Commands that change users or sign-in settings removed</p>
 <p>The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have <strong>added, changed or deleted an account, or given people access</strong>. If someone used it, tell the backup and security teams. <strong>Don't delete or recreate an account to undo it.</strong> Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.</p>
 <p>Use Dell's guide for your version, and make <strong>one approved change at a time</strong>. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List current users and roles</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>user<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8949,7 +8982,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 09:19:44 UTC"><span class="timeago" datetime="2026-12-01T09:19:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 09:19:44 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 17:07:12 UTC"><span class="timeago" datetime="2026-12-30T17:07:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 17:07:12 UTC">2026-12-30</span>
   </span>
 
     

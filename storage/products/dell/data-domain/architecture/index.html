@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DDBoost integration with...">
+        <meta name="description" content="How Dell PowerProtect Data Domain works, what it connects to, its ports and our design rules.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DDBoost integration with...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Dell PowerProtect Data Domain works, what it connects to, its ports and our design rules.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Data Domain — Architecture - Chris KB" />
-<meta property="og:description" content="Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DDBoost integration with..." />
+<meta property="og:description" content="How Dell PowerProtect Data Domain works, what it connects to, its ports and our design rules." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Data Domain — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DDBoost integration with..." />
+<meta property="twitter:description" content="How Dell PowerProtect Data Domain works, what it connects to, its ports and our design rules." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/architecture/index.png" />
 </head>
   
@@ -8832,72 +8832,31 @@
 
 <h1 id="data-domain-architecture">Data Domain — Architecture<a class="headerlink" href="#data-domain-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DDBoost integration with backup software reduces network traffic by ~50% via source-side deduplication. Typical dedup ratios: 20:1 or greater.</p>
-<p><em>Applies to: Data Domain DD OS 7.x</em></p>
+<p>Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance with inline global deduplication via the SISL engine. DD Boost sends only new data from the backup server. How much space you save depends on your data.</p>
+<p><em>Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9</em></p>
 </div>
-<p><img alt="Data Domain — Architecture — Diagram" src="../../../../../assets/storage-dell-data-domain-architecture-diagram.svg" />
-<img alt="Data Domain Architecture" src="../../../../../assets/data-domain-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
     <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">SISL dedup engine, DDFS/MTree namespace, DDBoost source-side filtering, DD Replicator, cloud tier, and key CLI commands.</div>
+    <div class="kb-card-desc">SISL dedup engine, DDFS/MTree namespace, DDBoost source-side filtering, DD Replicator, cloud tier.</div>
   </a>
   <a class="kb-card" href="integrations/">
     <div class="kb-card-icon">🔗</div>
     <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">NetBackup, Commvault, Veeam DDBoost integration, VTL for legacy backup software, and cloud tier object storage.</div>
+    <div class="kb-card-desc">Veeam, Commvault, NetBackup, PowerStore and Dell AIOps.</div>
   </a>
   <a class="kb-card" href="design-standards/">
     <div class="kb-card-icon">📐</div>
     <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">MTree layout, replication topology, DDBoost vs NFS protocol selection, and cloud tier lifecycle policy design.</div>
+    <div class="kb-card-desc">MTree layout, replication topology, retention lock and a build checklist.</div>
+  </a>
+  <a class="kb-card" href="ports/">
+    <div class="kb-card-icon">🔌</div>
+    <div class="kb-card-title">Ports</div>
+    <div class="kb-card-desc">Which network ports are confirmed, and which to check with Dell.</div>
   </a>
 </div>
-
-<h2 id="protocol-access">Protocol Access<a class="headerlink" href="#protocol-access" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Port</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DDBoost over IP</td>
-<td>TCP 2052 / 2053</td>
-<td>Primary — backup software integration</td>
-</tr>
-<tr>
-<td>NFS v3</td>
-<td>TCP/UDP 2049</td>
-<td>Unix/Linux backup clients</td>
-</tr>
-<tr>
-<td>CIFS/SMB</td>
-<td>TCP 445</td>
-<td>Windows backup clients</td>
-</tr>
-<tr>
-<td>VTL</td>
-<td>FC</td>
-<td>Tape-emulation for legacy backup software</td>
-</tr>
-<tr>
-<td>DD Replicator</td>
-<td>TCP 2051</td>
-<td>DD-to-DD replication</td>
-</tr>
-<tr>
-<td>Management</td>
-<td>TCP 22 / 443</td>
-<td>SSH CLI and HTTPS UI</td>
-</tr>
-</tbody>
-</table>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
 
 
 
@@ -8920,7 +8879,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 17:07:12 UTC"><span class="timeago" datetime="2026-12-30T17:07:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 17:07:12 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Dell Data Domain. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="A reading order for learning Dell PowerProtect Data Domain.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Data Domain (PowerProtect DD) — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell Data Domain. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Data Domain (PowerProtect DD) — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A reading order for learning Dell PowerProtect Data Domain.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell Data Domain (PowerProtect DD) — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Dell Data Domain. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="A reading order for learning Dell PowerProtect Data Domain." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/data-domain/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell Data Domain (PowerProtect DD) — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Dell Data Domain. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="A reading order for learning Dell PowerProtect Data Domain." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/learning-path/index.png" />
 </head>
   
@@ -8715,50 +8715,41 @@
 
 <h1 id="dell-data-domain-powerprotect-dd-learning-path">Dell Data Domain (PowerProtect DD) — Learning Path<a class="headerlink" href="#dell-data-domain-powerprotect-dd-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Dell Data Domain. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Data Domain DD OS 7.x</em></p>
+<p>What to read first, and what to read next.</p>
+<p><em>Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9</em></p>
 </div>
 <p><img alt="Dell Data Domain (PowerProtect DD) — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how DD OS performs inline deduplication, how MTree namespaces partition the appliance, and how replication moves data between sites.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — Inline deduplication pipeline (segment fingerprinting, global index, local cache), DD Boost protocol for backup software integration, MTree namespace partitioning, and DDVE (virtual edition) architecture.
-- <a href="../architecture/design-standards/">Design Standards</a> — MTree sizing for backup streams, dedup ratio expectations by data type, network throughput planning for replication, NDMP path-to-tape configuration, and shelf expansion.
-- <a href="../architecture/integrations/">Integrations</a> — DD Boost integration with NetWorker, Avamar, Commvault, Veeam, and Veritas; NFS/CIFS for non-Boost backups; NDMP for NAS backup; and replication topology (collection, directory, MTree).</p>
-<p><strong>Why first</strong>: Deduplication efficiency depends on data type and stream configuration. Understanding the pipeline prevents capacity over-provisioning and throughput misconfigurations.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Commission a Data Domain appliance through first backup stream ingestion.</p>
-<p><strong>Read</strong>:
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Initial setup (management IP, licenses, filesystem creation), DD OS version upgrades, DDVE OVA deployment, and shelf addition.</p>
-<p><strong>Why second</strong>: Filesystem creation and MTree layout decisions at initial setup affect backup software integration and replication configuration.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor deduplication health, manage MTree replication, and operate backup software integrations.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers filesystem capacity and dedup savings, active stream count, replication lag per MTree, and hardware component alerts.
-- <a href="../operations/cli-reference/">CLI Reference</a> — DD OS CLI commands: filesys show, mtree list, replication show, ddboost show, and system health commands.
-- <a href="../operations/procedures/">Procedures</a> — MTree creation and quota assignment, replication pair setup (collection/directory/MTree), retention lock configuration, and DD Boost user management.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — Snapshot schedules on MTrees, replication failover for DR recovery, NDMP restore procedures, and DD Boost optimised restore from backup software.
-- <a href="../operations/scripts/">Scripts</a> — Automation: dedup savings reporting, replication status polling, MTree capacity alerts, and DD OS log export.</p>
-<p><strong>Why third</strong>: Replication health must be verified before a DR event. Operational familiarity with MTree replication prevents discovering broken pairs during an actual recovery.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Secure access to backup data, enforce retention lock, and harden the management plane.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — DD OS user roles (admin, user, backup-operator), DD Boost user permissions, NFS export client restrictions, and CIFS share ACLs.
-- <a href="../security/authentication/">Authentication</a> — Active Directory integration, RADIUS for admin authentication, and certificate management for the HTTPS management interface.
-- <a href="../security/encryption/">Encryption</a> — Data at rest encryption (software-based or SED), key management server (KMIP) integration, and in-flight encryption for DD Boost and replication streams.
-- <a href="../security/hardening/">Hardening</a> — Retention lock (Compliance and Governance mode), disabling unused protocols (Telnet, FTP), TLS enforcement, and audit log export to SIEM.</p>
-<p><strong>Why fourth</strong>: Retention lock and encryption settings require careful planning. Enabling Compliance mode is irreversible within a retention period.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose dedup ratio drops, replication failures, backup software connectivity issues, and hardware alerts.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — Low dedup ratio (new data types or backup configuration changes), replication connection failures, DD Boost stream exhaustion, and filesystem approaching capacity.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — log view commands, autosupport bundle collection, replication debug logging, and DD Boost statistics tracing.
-- <a href="../troubleshooting/escalation/">Escalation</a> — When to open a Dell support case, required autosupport bundles, and hardware replacement procedures for disk shelves and NVRAM.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="1-architecture">1. Architecture<a class="headerlink" href="#1-architecture" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../architecture/how-it-works/">How It Works</a>: how duplicate data is removed and where backups are stored</li>
+<li><a href="../architecture/integrations/">Integrations</a>: how backup software connects</li>
+<li><a href="../architecture/ports/">Ports</a>: what to open on the firewall</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: names, space limits and retention lock</li>
+</ul>
+<h2 id="2-deploy">2. Deploy<a class="headerlink" href="#2-deploy" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../release-notes/">Release Notes</a>: which version to run</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a>: what to check before an upgrade</li>
+</ul>
+<h2 id="3-operations">3. Operations<a class="headerlink" href="#3-operations" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../operations/health-checks/">Health Checks</a>: what to check every day</li>
+<li><a href="../operations/procedures/">Procedures</a>: adding storage, and when cleaning is safe</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a>: restores, failover and failback</li>
+</ul>
+<h2 id="4-security">4. Security<a class="headerlink" href="#4-security" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../security/access-control/">Access Control</a> and <a href="../security/authentication/">Authentication</a>: who can sign in, and how</li>
+<li><a href="../security/encryption/">Encryption</a>: what to decide first, and how to protect the keys</li>
+<li><a href="../security/hardening/">Hardening</a>: a security checklist</li>
+</ul>
+<h2 id="5-troubleshoot">5. Troubleshoot<a class="headerlink" href="#5-troubleshoot" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a>: find your problem</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a>: collect the facts</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a>: when to contact Dell, and what not to do</li>
+</ul>
+<p>Dell's own training covers more than these pages do.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8787,7 +8778,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 17:07:12 UTC"><span class="timeago" datetime="2026-12-30T17:07:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 17:07:12 UTC">2026-12-30</span>
   </span>
 
     

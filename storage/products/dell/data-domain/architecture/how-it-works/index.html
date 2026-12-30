@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections.">
+        <meta name="description" content="How Dell PowerProtect Data Domain removes duplicate data, stores backups and copies them to another system.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Dell PowerProtect Data Domain removes duplicate data, stores backups and copies them to another system.", "dateModified": "2026-12-30", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Data Domain — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections." />
+<meta property="og:description" content="How Dell PowerProtect Data Domain removes duplicate data, stores backups and copies them to another system." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/data-domain/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Data Domain — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections." />
+<meta property="twitter:description" content="How Dell PowerProtect Data Domain removes duplicate data, stores backups and copies them to another system." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/data-domain/architecture/how-it-works.png" />
 </head>
   
@@ -2018,10 +2018,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
+  <a href="#main-parts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture
+        Main parts
       
     </span>
   </a>
@@ -2029,43 +2029,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#components" class="md-nav__link">
+  <a href="#what-to-expect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Components
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ha-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HA Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#protocol-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protocol Access
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-cli-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key CLI Commands
+        What to expect
       
     </span>
   </a>
@@ -8956,134 +8923,69 @@
 
 <h1 id="data-domain-how-it-works">Data Domain — How It Works<a class="headerlink" href="#data-domain-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections.</p>
-<p><em>Applies to: Data Domain DD OS 7.x</em></p>
+<p>How Data Domain removes duplicate data, stores backups and copies them elsewhere.</p>
+<p><em>Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9</em></p>
 </div>
 <p><img alt="Data Domain — How It Works" src="../../../../../../assets/storage-dell-data-domain-architecture-how-it-works.svg" /></p>
-<p><img alt="Data Domain — How It Works diagram: Backup Client (Veeam / NetBackup), DD Boost Library (client-side), Data Domain OS (DDOS), SISL Dedup Engine" src="kroki-generated-e9a70f0c-d4f5-315a-bcb5-7d624541ccd8.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance built around <strong>inline global deduplication</strong>. All data is deduplicated as it is written using the SISL (Stream-Informed Segment Layout) engine — not in post-processing. Typical deduplication ratios: 20:1 or greater across mixed workloads.</p>
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram: Backup servers, Data Domain deduplicates and compresses, Second Data Domain DR copy, Cloud Tier object storage, DD Boost, NFS, CIFS or VTL" src="kroki-generated-15960fe2-f7ec-389c-a7a8-9351f64b11aa.svg" /></p>
-<p>DDBoost reduces network traffic by ~50% via source-side deduplication — only unique segments are sent to the DD appliance.</p>
-<h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
+<p>Data Domain is a storage system made for backups. It removes duplicate data <strong>while the backup is being written</strong>, so the same data is stored only once.</p>
+<p><img alt="Overview diagram: Backup servers, Data Domain removes duplicates and compresses, Second Data Domain copy at another site, Cloud Tier object storage" src="kroki-generated-1852de88-7ef4-39bd-b11f-50abe2d5dbfb.svg" /></p>
+<h2 id="main-parts">Main parts<a class="headerlink" href="#main-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Description</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DDBoost</td>
-<td>Protocol allowing backup software to perform source-side dedup filtering; integrates with NetBackup, Commvault, Veeam</td>
+<td>DD OS</td>
+<td>The operating system</td>
 </tr>
 <tr>
-<td>SISL Engine</td>
-<td>Stream-Informed Segment Layout; fingerprints segments and matches against global index; new unique segments go to NVRAM</td>
-</tr>
-<tr>
-<td>NVRAM</td>
-<td>Power-safe write buffer; writes acknowledged to backup software after NVRAM landing</td>
+<td>DD Boost</td>
+<td>Lets the backup server find duplicates first, so it sends only new data</td>
 </tr>
 <tr>
 <td>MTree</td>
-<td>Logical namespace partition (<code>/data/col1/&lt;name&gt;</code>); quotas, retention locks, and replication policies set per MTree</td>
+<td>A separate area for backups, under <code>/data/col1/</code>. Limits, retention lock and replication can be set for each one</td>
 </tr>
 <tr>
-<td>DD Replicator</td>
-<td>Asynchronous delta replication between DD systems; replicates only new unique segments (TCP 2051)</td>
+<td>Storage unit</td>
+<td>What backup software uses with DD Boost. Each one is stored in an MTree</td>
 </tr>
 <tr>
-<td>Cloud Tier</td>
-<td>Lifecycle policy to offload aged segments to S3-compatible or Azure Blob object storage</td>
+<td>Replication</td>
+<td>Copies backups to another Data Domain</td>
 </tr>
 <tr>
-<td>VTL</td>
-<td>Virtual Tape Library interface via FC for tape-based backup software integration</td>
+<td>Active Tier and Cloud Tier</td>
+<td>Local disks for recent backups, and object storage for older ones</td>
+</tr>
+<tr>
+<td>Virtual tape library (VTL)</td>
+<td>Looks like a tape library to older backup software</td>
+</tr>
+<tr>
+<td>Cleaning</td>
+<td>Frees the space used by deleted or expired backups. <strong>It can make a mistaken delete permanent</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="ha-options">HA Options<a class="headerlink" href="#ha-options" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>HA Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DD2200–DD9400</td>
-<td>Single node</td>
-<td>No controller failover; HA via MTree replication to remote DD</td>
-</tr>
-<tr>
-<td>DD9900</td>
-<td>Active-Standby pair</td>
-<td>Two DD heads sharing SAS disk shelves; standby monitors active; automatic failover</td>
-</tr>
-</tbody>
-</table>
-<h2 id="protocol-access">Protocol Access<a class="headerlink" href="#protocol-access" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Port</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DDBoost over IP</td>
-<td>TCP 2052 (HTTP) / 2053 (HTTPS)</td>
-<td>Primary — backup software integration</td>
-</tr>
-<tr>
-<td>NFS v3</td>
-<td>TCP/UDP 2049</td>
-<td>Unix/Linux backup clients</td>
-</tr>
-<tr>
-<td>CIFS/SMB</td>
-<td>TCP 445</td>
-<td>Windows backup clients</td>
-</tr>
-<tr>
-<td>VTL</td>
-<td>FC</td>
-<td>Tape-emulation for legacy backup software</td>
-</tr>
-<tr>
-<td>DD Replicator</td>
-<td>TCP 2051</td>
-<td>DD-to-DD replication</td>
-</tr>
-<tr>
-<td>Management (CLI/UI)</td>
-<td>TCP 22 (SSH) / 443 (HTTPS)</td>
-<td>Administration</td>
-</tr>
-</tbody>
-</table>
-<h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>filesys<span class="w"> </span>status<span class="w">                    </span><span class="c1"># filesystem enabled/disabled state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>filesys<span class="w"> </span>show<span class="w"> </span>space<span class="w">                </span><span class="c1"># pre/post-compression capacity</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>filesys<span class="w"> </span>show<span class="w"> </span>compression<span class="w">          </span><span class="c1"># global dedup ratio (healthy = 20:1+)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>replication<span class="w"> </span>show<span class="w">                  </span><span class="c1"># replication context states</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ddboost<span class="w"> </span>show<span class="w"> </span>clients<span class="w">              </span><span class="c1"># connected backup servers</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>alerts<span class="w"> </span>show<span class="w"> </span>current<span class="w">               </span><span class="c1"># active hardware/software alerts</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>system<span class="w"> </span>show<span class="w">                       </span><span class="c1"># hardware health (fans, PSUs, disks)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>mtree<span class="w"> </span>list<span class="w">                        </span><span class="c1"># all MTrees and their quota status</span>
-</code></pre></div>
+<h2 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Space savings depend on your data.</strong> Repeated full backups save the most. Encrypted or already compressed data saves very little. Use Dell's sizing tool, not a fixed ratio</li>
+<li><strong>Deleting a backup doesn't free space straight away.</strong> Cleaning does that later</li>
+<li><strong>Not every setup has a standby controller.</strong> Ask Dell whether your model supports high availability. Replication to a second system isn't the same thing</li>
+</ul>
+<p>The speeds, savings and list of high-availability models that were here had no source, so they were removed.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">Data Domain — Design Standards</a></li>
 <li><a href="../integrations/">Data Domain — Integrations</a></li>
+<li><a href="../ports/">Data Domain — Ports</a></li>
 </ul>
 
 
@@ -9107,7 +9009,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 17:07:12 UTC"><span class="timeago" datetime="2026-12-30T17:07:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 17:07:12 UTC">2026-12-30</span>
   </span>
 
     
