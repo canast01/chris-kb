@@ -112,7 +112,7 @@ Filter or search by VM name. Check:
 For a quick CLI check via PowerShell:
 
 ```powershell
-Add-PSSnapin -Name VeeamPSSnapIn
+Import-Module Veeam.Backup.PowerShell
 Get-VBRBackup | ForEach-Object {
     $backup = $_
     Get-VBRRestorePoint -Backup $backup | Group-Object -Property Name |

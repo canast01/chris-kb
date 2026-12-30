@@ -3,375 +3,217 @@ tags:
   - pure-storage
   - flasharray
   - veeam
-  - pure-protection
   - safemode
   - backup
   - ransomware-protection
-  - snapshots
   - runbook
-description: "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers..."
+description: "Protect VMs on Everpure (Pure Storage) FlashArray: protection groups, SafeMode, Veeam backup from storage snapshots, and tested restores."
 ---
-
-# Pure Storage FlashArray with Veeam and Pure Protection
-
-*Applies to: Storage (multi-vendor)*
+# FlashArray Snapshots with Veeam and SafeMode
 
 <div class="kb-summary">
-Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers FlashArray volume and protection group prep, Veeam storage snapshot integration, SafeMode immutability verification, and restore testing across crash-consistent and app-consistent scenarios.
+Protect VMs on FlashArray with locked snapshots and Veeam backups, then prove that you can restore them.
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity 6.3 or later · Veeam Backup & Replication 12.3 and 13*
 </div>
 
-![Pure Storage FlashArray with Veeam and Pure Protection — Diagram](../../assets/storage-runbooks-flasharray-veeam-pure-protection-diagram.svg)
+!!! danger "Older copies of this page don't work"
+    They used a command called `pureprotection`. It isn't in the Pure documents we read: the real one is `purepgroup`. The step for daily snapshots changed **replication** instead. If someone followed it, check that your snapshots really exist.
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+!!! note "What was checked"
+    The facts come from published excerpts of Everpure's and Veeam's guides, read in December 2026. Pure Storage is now called **Everpure**. The full Purity guide needs a support login, so the commands come from the public 5.3 guide and other public Everpure pages. **Nothing was run on a real array.** Check each command with its `-h` help first.
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+## What Protects You From What
 
-A -> B: Architecture Overview
-B --> A: OK
-A -> B: Phase 1 FlashArray Preparation
-B --> A: OK
-A -> B: Phase 2 Veeam Integration
-B --> A: OK
-A -> B: Phase 3 SafeMode Verification
-B --> A: OK
-A -> B: Phase 4 Restore Testing
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-
-@enduml
+```d2
+direction: right
+vm: "VMs on\nFlashArray"
+s: "Array snapshots\nlocked by SafeMode"
+b: "Veeam backup\non other storage"
+c: "Second copy\nat another site"
+vm -> s: "minutes to restore"
+vm -> b: "through a\nstorage snapshot"
+b -> c
 ```
 
-## Before You Begin
-
-**Prerequisites:**
-
-| Component | Requirement |
-|---|---|
-| FlashArray | Purity 6.1+; admin credentials; SafeMode must be requested via Pure Support |
-| Veeam B&R | v12+; Windows Server 2019+ or VBR appliance; connected to vCenter |
-| Pure Storage Plugin for Veeam | Installed on Veeam server (download from Pure1/support portal) |
-| Pure1 | Array registered in Pure1 (for SafeMode status view) |
-| Network | Veeam server has iSCSI/FC access to FlashArray management and data ports |
-| SafeMode | Must be enabled by Pure Support — submit SR before this runbook |
-
-**Accounts needed:**
-
-```text
-pureuser (FlashArray) — array admin role
-veeam_svc@corp.local  — Veeam service account, local admin on Veeam server
-vcenter_backup@corp.local — vCenter read/backup role for Veeam
-```
-
----
-
-## Architecture Overview
-
-![Pure Storage FlashArray with Veeam and Pure Protection — Diagram](../../assets/storage-runbooks-flasharray-veeam-pure-protection-d2.svg)
-
----
-
-## Phase 1: FlashArray Preparation
-
-### 1.1 Create Volumes and Host Group
-
-```bash
-# Connect to FlashArray CLI
-ssh pureuser@flasharray01.corp.local
-
-# Create volumes (one per VM datastore or per application)
-purevol create --size 2T vol_vmdata01
-purevol create --size 2T vol_vmdata02
-purevol create --size 500G vol_veeam_proxy
-
-# Create host entries for ESXi hosts
-purehost create --iqn iqn.1998-01.com.vmware:esxi01 esxi01
-purehost create --iqn iqn.1998-01.com.vmware:esxi02 esxi02
-
-# Group ESXi hosts
-purehgroup create --hostlist esxi01,esxi02 hg-esxi-cluster
-
-# Connect volumes to host group
-purevol connect --hgroup hg-esxi-cluster vol_vmdata01
-purevol connect --hgroup hg-esxi-cluster vol_vmdata02
-
-# Verify
-purevol list --connection
-```
-
-### 1.2 Create Pure Protection Group
-
-```bash
-# Create protection group for production VMs
-pureprotection create --vollist vol_vmdata01,vol_vmdata02 pg_prod
-
-# Set snapshot schedule:
-# Hourly snapshots retained for 24 hours
-# Daily snapshots retained for 30 days
-pureprotection set \
-  --snap-frequency 3600 \
-  --snap-retention 86400 \
-  pg_prod
-
-# Set daily schedule (runs at midnight)
-pureprotection set \
-  --replfreq 86400 \
-  --repl-retention 2592000 \
-  pg_prod
-
-# Enable the schedule
-pureprotection enable pg_prod
-
-# Verify schedule
-pureprotection list --schedule pg_prod
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection group 'pg_prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-### 1.3 Enable SafeMode on Protection Group
-
-```bash
-# NOTE: SafeMode must first be activated on the array by Pure Support
-# Once enabled, set eradication delay (minimum 24h, default 24h)
-
-pureprotection safemode --enable --eradication-delay 1440 pg_prod
-# eradication-delay is in minutes: 1440 = 24h
-
-# Verify SafeMode status
-pureprotection list pg_prod
-# Look for: safemode = enabled, eradication_delay = 1440
-
-# Take an immediate snapshot to verify SafeMode applies
-pureprotection snap --suffix manual-test pg_prod
-
-# List snapshots
-pureprotection list --snap pg_prod
-```
-
-### 1.4 Verify Initial Snapshot
-
-!!! danger "Permanent deletion command removed"
-    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
-    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
-    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
-    Pure Support before you delete anything.
-
----
-
-## Phase 2: Veeam Integration
-
-### 2.1 Add FlashArray as Storage System in Veeam
-
-1. Open **Veeam Backup and Replication Console**
-2. Navigate to **Storage Infrastructure → Add Storage → Pure Storage → FlashArray**
-3. Enter:
-   - **Management IP/FQDN:** `flasharray01.corp.local`
-   - **Credentials:** `pureuser` / `<password>`
-4. Click **Next** → Veeam discovers volumes and protection groups
-5. On **Storage Access** page — select iSCSI or Fibre Channel paths
-6. Click **Finish**
-
-### 2.2 Configure Backup Job with Storage Snapshot Integration
-
-1. Navigate to **Home → Backup Job → Virtual Machine**
-2. **Name:** `PROD-VMs-FlashArray`
-3. **Virtual Machines:** Add VM folder or individual VMs on FlashArray-backed datastores
-4. **Storage:** Backup repository (local repo or Scale-Out Backup Repository)
-5. **Advanced settings → Integration tab:**
-   - Enable: **Use storage snapshots to provide application consistency**
-   - Provider: `Pure Storage FlashArray`
-   - Select protection group: `pg_prod`
-6. **Schedule:** Daily at 22:00, keep 14 restore points
-7. Click **Finish**
-
-### 2.3 Veeam PowerShell — Verify Job Configuration
-
-```powershell
-# On Veeam server
-Add-PSSnapin VeeamPSSnapIn -ErrorAction SilentlyContinue
-
-# Get job details
-$job = Get-VBRJob -Name "PROD-VMs-FlashArray"
-$job | Select-Object Name, JobType, ScheduleOptions
-
-# Check storage integration is enabled
-$job.GetStorageIntegrationOptions()
-
-# Trigger an immediate backup run
-Start-VBRJob -Job $job
-
-# Monitor job progress
-Get-VBRBackupSession | Where-Object {$_.JobName -eq "PROD-VMs-FlashArray"} | 
-  Select-Object JobName, State, Progress, EndTime | Format-Table
-```
-
-### 2.4 Configure Backup Copy to Object Storage
-
-The commands that were here used cmdlet names and options that aren't in Veeam's PowerShell reference, and they put the S3 secret key in the command. **Use the Veeam console, or the cmdlets that Veeam documents:**
-
-1. `Add-VBRAmazonAccount` to save the S3 access key and secret key. Don't type the secret key into a saved script.
-2. `Connect-VBRAmazonS3CompatibleService` to connect to the S3 service.
-3. `Add-VBRAmazonS3CompatibleRepository` with `-EnableBackupImmutability` and `-ImmutabilityPeriod` to add the immutable repository. Veeam advises not setting immutability longer than the backup job's retention.
-4. Create the backup copy job to that repository, and check its restore points and retention with the backup team.
-
-Check every parameter in the [Veeam PowerShell reference](https://helpcenter.veeam.com/docs/vbr/powershell/add-vbramazons3compatiblerepository.html) for your Veeam version.
-
----
-
-## Phase 3: SafeMode Verification
-
-### 3.1 Verify Immutability from CLI
-
-```bash
-# Connect to FlashArray
-ssh pureuser@flasharray01.corp.local
-
-# List current SafeMode snapshots
-pureprotection list --snap pg_prod | head -20
-
-# Attempt to manually delete a SafeMode-protected snapshot
-pureprotection delete --name "pg_prod.3600"
-# Expected output:
-# Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active
-# Remaining lock time: 23h 45m
-```
-
-### 3.2 Verify SafeMode Status in Pure1
-
-1. Log into **Pure1:** `https://pure1.purestorage.com`
-2. Navigate to your array → **Protection → Protection Groups**
-3. Select `pg_prod` → verify **SafeMode: Enabled**
-4. Check **Eradication Delay:** 1440 minutes
-5. Review snapshot count and oldest/newest timestamps
-
-### 3.3 Deletion Test (Controlled)
-
-!!! danger "Permanent deletion command removed"
-    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
-    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
-    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
-    Pure Support before you delete anything.
-
----
-
-## Phase 4: Restore Testing
-
-### 4.1 Veeam Instant VM Recovery from FlashArray Snapshot
-
-```powershell
-# On Veeam server — restore VM from latest FlashArray-integrated backup
-$restorePoint = Get-VBRRestorePoint -Name "webvm01" | 
-  Sort-Object CreationTime -Descending | Select-Object -First 1
-
-# Start Instant VM Recovery (VM runs directly from backup storage)
-$session = Start-VBRRestoreSession `
-  -RestorePoint $restorePoint `
-  -Reason "DR Test - Phase 4 Restore Validation"
-
-# Get the recovered VM details
-Get-VBRInstantRecoveryMount | Format-List VMName, DatastoreName, MountedAt
-```
-
-### 4.2 Granular Item Recovery (File-Level)
-
-```powershell
-# Mount backup for file-level restore
-$restorePoint = Get-VBRRestorePoint -Name "fileserver01" | 
-  Sort-Object CreationTime -Descending | Select-Object -First 1
-
-# Start file-level restore session
-Start-VBRWindowsFileRestore -RestorePoint $restorePoint
-
-# For Linux guests:
-Start-VBRLinuxFileRestore -RestorePoint $restorePoint
-```
-
-### 4.3 FlashArray Volume Restore from Pure Protection Snapshot
-
-```bash
-# SSH to FlashArray
-ssh pureuser@flasharray01.corp.local
-
-# List available snapshots
-pureprotection list --snap pg_prod
-
-# Copy volume from snapshot to a restore target volume
-purevol copy pg_prod.86400.vol_vmdata01 vol_vmdata01_restore
-
-# Connect restore volume to a test host
-purevol connect --host esxi-test vol_vmdata01_restore
-
-# On ESXi host — rescan and mount the restored datastore
-# Then power on the VM from restored volume to validate data
-esxcli storage core adapter rescan --all
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Volume vol_vmdata01_restore already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-### 4.4 RPO/RTO Summary
-
-| Scenario | RPO | RTO | Method |
+| Problem | Array snapshot | Veeam backup | Second copy |
 |---|---|---|---|
-| Pure Protection snapshot (crash-consistent) | 1h | < 5 min | `purevol copy` from snapshot |
-| Pure Protection snapshot (app-consistent with Veeam) | 1h | < 5 min | Veeam + FlashArray snap integration |
-| Veeam Instant VM Recovery | Hours (last backup) | < 2 min | Instant recovery from repo |
-| Veeam full VM restore | Hours (last backup) | 15–45 min | Full restore to datastore |
-| Object storage backup copy | 24h | 1–4h | Restore from S3 immutable repo |
-| SafeMode snapshot (post-ransomware) | Varies | < 30 min | `purevol copy` after lock expires |
+| Deleted file or broken update | Yes | Yes | Yes |
+| Ransomware in the VMs | Yes, with SafeMode | Yes, if immutable | Yes, if immutable |
+| The array is lost | **No** | Yes, if it's on other storage | Yes |
+| The site is lost | **No** | Only if it's at another site | Yes |
 
----
+**A snapshot on the same array isn't a backup.** You need both.
 
-## Rollback
+!!! warning "Veeam can't lock FlashArray snapshots"
+    Veeam's table shows [no snapshot immutability for FlashArray](https://helpcenter.veeam.com/docs/vbr/userguide/supported_features.html). The lock has to come from **SafeMode on the array**.
 
-If Veeam integration with FlashArray storage snapshots causes backup failures:
+## Before you begin
 
-### Disable Storage Snapshot Integration
+- **Access:** an array admin, a Veeam Backup Administrator, and someone who can change vCenter
+- **Purity:** 6.3 or later for the Veeam plug-in
+- **Veeam:** 12.3 or later on Windows for plug-in 2.2.331. For other setups, check [KB4129](https://www.veeam.com/kb4129)
+- **Time and space:** SafeMode snapshots can't be deleted early to free space. Check the free space and how fast your data changes **first**
+- **Accounts:** make a separate array account for Veeam. Don't use `pureuser`
 
-```powershell
-# Revert to standard VADP backup (no FlashArray integration)
-$job = Get-VBRJob -Name "PROD-VMs-FlashArray"
-$options = $job.GetStorageIntegrationOptions()
-$options.UseStorageSnapshots = $false
-$job.SetStorageIntegrationOptions($options)
-$job.SaveOptions()
+Backup from storage snapshots [doesn't work](https://helpcenter.veeam.com/docs/vbr/userguide/storage_limitations_general.html) for VMs on vVol datastores, encrypted VMs or VM templates. Virtual RDM disks are skipped.
+
+## 1. Make a Protection Group
+
+A protection group takes snapshots of several volumes at the same moment.
+
+```bash
+purepgroup create --vollist <vol1>,<vol2> <pgroup>
+
+# A snapshot every hour. Keep all of them for 1 day, then 4 a day for 7 more days
+purepgroup schedule --snap-frequency 1h <pgroup>
+purepgroup retain --all-for 1d --per-day 4 --days 7 <pgroup>
+purepgroup enable --snap <pgroup>
+
+# Check the settings
+purepgroup list --schedule <pgroup>
+purepgroup list --retention <pgroup>
 ```
 
-### Disconnect FlashArray from Veeam (Emergency)
+- `--snap-frequency` is for snapshots on this array. `--replicate-frequency` is for copies to another array. **Don't mix them up**
+- Put **volumes** in the group, not hosts or host groups. SafeMode [won't lock a group](https://www.everpuredata.com/content/dam/pdf/en/reference-architectures/ra-veeam-pure-storage-security-blueprint.pdf) that has hosts in it
+- The numbers above are only an example. Agree on yours with the data owners
 
-1. Open Veeam Console → **Storage Infrastructure**
-2. Right-click `flasharray01.corp.local` → **Remove**
-3. Existing restore points remain valid — jobs revert to VADP mode
+Source: [FlashArray user guide](https://support-be.purestorage.com/bundle/PurityFA_5.3.7_FlashArray_UserGuide/raw/resource/enus/PurityFA_5.3.7_FlashArray_UserGuide.pdf).
 
-### Revert to Previous Protection Group Schedule
+**Wait for the first snapshot, then check that it's there:**
 
+```bash
+purevol list --snap <vol1>
+```
 
-!!! danger "Commands that turned off protection removed"
-    The old block turned off protection for `pg_prod`, changed its schedule, then turned it back on. **If a later step failed, scheduled snapshots or replication could stay off.** **If someone used it, check the schedule, new snapshots and replication with the storage and backup teams straight away.** Don't change it again until Pure support says it's safe. **Keep the existing snapshots.** Check Veeam backups too, and test a restore in a safe, separate place. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.
+## 2. Lock It With SafeMode
 
-**To go back to an earlier schedule:**
+!!! danger "You can't undo this yourself"
+    Once a group is locked (**ratcheted**), you can make its protection stronger, but not weaker. Unlocking it needs Everpure support and approval from more than one person. Get the schedule and retention right **first**.
 
-1. Find the approved settings. Check recovery needs and running jobs with the storage, backup and app teams.
-2. Ask Pure support for a safe plan that **doesn't leave data unprotected**. Get approval.
-3. Make one change at a time. Check that a new snapshot works, replication is up to date and a test restore succeeds.
-4. If anything fails, **keep every snapshot** and contact Pure support.
+1. Check that the group holds the right volumes, and that the array has room for all the snapshots.
+2. Get approval from the storage, backup and security owners.
+3. In the array's web page, open **Protection → Protection Groups**, and select the group.
+4. In the **SafeMode** box, select **Edit**. Turn on the lock so that it says **Ratcheted**, then save.
+5. Check that the group's **Retention Lock** column says ratcheted.
 
----
+You [don't need support to turn it on](https://blog.everpuredata.com/perspectives/flasharray-backup-best-practices) for a protection group. You do need them to turn it off, or to change SafeMode for the whole array.
 
-## See Also
+**Then check the eradication timer.** This is how long a deleted item can still be brought back. Everpure says the [default is 8 days, it recommends 14, and the usual maximum is 30](https://blog.everpuredata.com/products/enhanced-safemode-management). Older arrays may still have 24 hours, so look at yours.
 
-- [Storage Runbooks Index](../)
-- [Veeam + ONTAP SnapVault Integration](../veeam-ontap-snapvault-integration/)
-- [DR Failover: SRM + SnapMirror](../dr-failover-vmware-srm-snapmirror/)
-- [Pure Storage FlashArray](../../products/pure/flasharray/)
-- [Veeam Backup and Replication](../../../backup/products/veeam/)
+!!! danger "Don't test the lock by deleting a real snapshot"
+    If it isn't locked, you lose the snapshot. Check the setting instead. If you must test, use a new group with an empty test volume.
+
+## 3. Connect Veeam
+
+1. Install the FlashArray plug-in from [KB4129](https://www.veeam.com/kb4129) on the backup server.
+2. Get at least one [backup proxy](https://helpcenter.veeam.com/docs/vbr/userguide/storage_configure_proxy.html) ready:
+    - Its transport mode is **Automatic selection** or **Direct storage access**
+    - It can reach the array over iSCSI or Fibre Channel, and it's registered on the array
+    - For iSCSI, the proxy's own iSCSI initiator is turned on
+    - For Fibre Channel, it's zoned, and Veeam recommends a physical machine
+3. In Veeam, open [**Storage Infrastructure → Add Storage**](https://helpcenter.veeam.com/docs/vbr/userguide/usapi_add_launch_web.html), and choose FlashArray.
+4. Enter the array's name and the separate Veeam account. Check the certificate before you accept it.
+5. Limit it to the volumes you need, choose the proxies, and finish.
+6. Check that Veeam lists the right volumes.
+
+## 4. Set Up the Backup Job
+
+1. Create a normal VMware backup job, or edit one.
+2. Save the backups on **different storage** from the VMs. Use an immutable place, such as a [hardened repository](https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html).
+3. At the **Storage** step, open **Advanced → Integration**. Check that [**Enable backup from storage snapshots**](https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_integration_vm.html) is ticked. It's on by default.
+4. Turn on **Failover to standard backup**. Then a VM still gets a backup if the storage snapshot fails. Veeam [suggests watching for this](https://bp.veeam.com/vbr/Support/S_Vmware/storage_integration.html), because it adds load.
+5. For databases and mail servers, turn on **application-aware processing**. Without it, a restore is like starting after a power cut.
+6. Add a second copy at another site.
+7. Run the job once, and **read its log**. Check that it really used storage snapshots.
+
+Step by step: [Veeam Procedures](../../backup/products/veeam/operations/procedures/index.md).
+
+## 5. Practise a Restore
+
+**Do this before you rely on it**, then a few times a year.
+
+### From Veeam
+
+Use [Instant Recovery](../../backup/products/veeam/operations/backup-restore/index.md) with a new VM name, and **leave its network off**. Two copies of the same server on one network can damage data.
+
+Veeam can also restore from a snapshot on the array. It works on a [copy of the snapshot](https://helpcenter.veeam.com/docs/vbr/userguide/restore_storage_snapshots_hiw_hp.html), so the snapshot itself doesn't change. For snapshots that Veeam didn't make, it can only restore disks on the same datastore as the VM's settings file.
+
+### From an Array Snapshot
+
+This makes a **new** volume, and leaves the original alone.
+
+```bash
+# On the array
+purevol list --snap <vol1>
+purevol copy <pgroup>.<snapshot>.<vol1> <vol1>-restore
+purevol connect --host <test_host> <vol1>-restore
+```
+
+!!! danger "Never use --overwrite here"
+    It replaces the data on a live volume. Always copy to a **new** name, and check that name twice.
+
+ESXi sees the new volume as a copy of a datastore. It needs a new signature before you can use it next to the original:
+
+```bash
+# On the test host
+esxcli storage core adapter rescan --all
+esxcli storage vmfs snapshot list
+esxcli storage vmfs snapshot resignature -l <datastore_name>
+```
+
+Only do this to the **copy**. If the list shows anything you don't expect, stop. Read [KB 323142](https://knowledge.broadcom.com/external/article/323142) first.
+
+Then register the VM under a new name, disconnect its network, start it and check the data. Afterwards, remove the test VM, unmount the test datastore, and disconnect the test volume. **Check the name before you delete anything.**
+
+### Write Down the Times
+
+| What to record | Your result |
+|---|---|
+| How old the data was | |
+| Time until the VM worked | |
+| Time until the app owner said it was right | |
+
+Use **your own** numbers for your recovery targets. Older copies of this page listed times that had no source.
+
+## After an Attack
+
+1. **Don't restore yet.** Call the security team, and keep the evidence.
+2. Tell Everpure and Veeam support. Ask them how to keep your snapshots from expiring.
+3. Don't delete snapshots, volumes or backups, even infected ones.
+4. Find a copy from **before** the attack. The newest one may already be damaged.
+5. Restore to a separate network, scan it, and have the owner check it.
+
+## If Storage Snapshots Stop Working
+
+Your backups matter more than the integration.
+
+1. Check that the job failed over to a standard backup. If it didn't, untick **Enable backup from storage snapshots** in that job for now.
+2. Run the job, and check that you have a good backup.
+3. Then look for the cause:
+
+| Problem | First thing to check |
+|---|---|
+| Veeam can't see the volumes | The plug-in version, the account and the network |
+| No suitable proxy | Its transport mode, its host entry on the array, and zoning or iSCSI |
+| One VM is always skipped | vVols, encryption, a template or a virtual RDM |
+| The job starts slowly | Old VMware snapshots on the VM |
+
+**Don't turn off the protection group** to fix a backup job. They're separate.
+
+## Verify
+
+- [ ] New snapshots appear on time
+- [ ] The group's retention lock says ratcheted, and the timer is what you agreed on
+- [ ] The backups are on other storage, and are immutable
+- [ ] The job's log shows that it used storage snapshots
+- [ ] A test restore worked, and the app owner agreed
+
+## See also
+
+- [FlashArray Backup and Restore](../products/pure/flasharray/operations/backup-restore.md)
+- [FlashArray Hardening](../products/pure/flasharray/security/hardening.md)
+- [Veeam Backup and Restore](../../backup/products/veeam/operations/backup-restore/index.md)
+- [Veeam and ONTAP SnapVault](veeam-ontap-snapvault-integration.md)
+- [Storage Runbooks](index.md)

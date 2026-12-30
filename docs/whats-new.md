@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — Storage runbooks corrected
+
+- **Don't use old copies of the FlashArray with Veeam runbook.** Its snapshot commands didn't exist, and one step changed replication instead. If you followed it, check that your snapshots are there. [New version](storage/runbooks/flasharray-veeam-pure-protection.md).
+- **Don't use old copies of the vSAN stretched cluster runbook.** It had a made-up repair command and a failure test that didn't test a site failure. [New version](storage/runbooks/vsan-stretched-cluster-setup.md).
+- **DR failover with SRM and SnapMirror** now says who controls the mirror, and what to do before you move back. [Runbook](storage/runbooks/dr-failover-vmware-srm-snapmirror.md).
+- **NSX rules with Active Directory:** NSX can't see vCenter tags, so make the tags in NSX. The page also explains how not to lock yourself out. [Runbook](storage/runbooks/nsxt-microsegmentation-ad-integration.md).
+- **The general failover recipe is gone,** because the right order depends on the product. [Storage runbooks](storage/runbooks/index.md).
+- **Known issues** now covers 25 storage products. [Find yours](storage/troubleshooting/known-issues.md).
+- The facts come from the vendors' published documents. Nothing was run on a real system.
+
 ### 2026-12-29 — VMware health checks rewritten
 
 - **Don't trust old copies of the vSAN object check.** It printed lines even when everything was healthy. Another command, for capacity, didn't show capacity at all. 13 more VMware pages are corrected. [vSAN health checks](virtualization/vmware/products/vsan/operations/health-checks.md).

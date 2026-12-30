@@ -1,119 +1,91 @@
+---
+tags:
+  - storage
+  - runbook
+description: "Storage runbooks: volume expansion, DR failover, backup, vSAN and migration, with the checks to do before any storage change."
+---
 # Storage — Runbooks
 
 <div class="kb-summary">
-Cross-platform storage operational runbooks — volume expansion, LUN provisioning, replication failover, snapshot management, and host connectivity validation.
+Step-by-step storage runbooks, and what to check before any storage change.
+
+*Applies to: Storage (several vendors). Each runbook lists its own versions*
 </div>
 
-<div class="kb-grid kb-grid-1">
-<a class="kb-card" href="volume-expansion/"><strong>Volume Expansion</strong><span>End-to-end volume expansion runbook — array LUN resize, host rescan, partition extension, and filesystem grow across Linux, Windows, LVM, and ESXi.</span></a>
-<a class="kb-card" href="vmware-vsan-to-ontap-migration/"><strong>vSAN to ONTAP NFS Migration</strong><span>Cross-product runbook for migrating VM workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion — SVM prep, per-VM and bulk svmotion, validation, and cutover.</span></a>
-<a class="kb-card" href="veeam-ontap-snapvault-integration/"><strong>Veeam + ONTAP SnapVault Integration</strong><span>Integrate Veeam Backup &amp; Replication with NetApp SnapVault for long-term offload — SnapVault policy setup, Veeam job configuration, instant VM recovery, and granular file restore from vault snapshots.</span></a>
-<a class="kb-card" href="dr-failover-vmware-srm-snapmirror/"><strong>DR Failover: SRM + SnapMirror</strong><span>Full DR failover and failback runbook for VMware SRM with NetApp SnapMirror — pre-failover checks, recovery plan execution, SnapMirror break, VM validation, DNS cutover, and planned failback.</span></a>
-<a class="kb-card" href="nsxt-microsegmentation-ad-integration/"><strong>NSX-T Microsegmentation with AD Integration</strong><span>Cross-product runbook for deploying NSX-T microsegmentation backed by Active Directory identity — AD LDAP integration, DFW tier rules, Identity Firewall for user-based policies, and connectivity validation.</span></a>
-<a class="kb-card" href="flasharray-veeam-pure-protection/"><strong>FlashArray + Veeam + Pure Protection</strong><span>Integrate Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection SafeMode immutable snapshots for a layered ransomware-resilient backup strategy with tested restore paths.</span></a>
-<a class="kb-card" href="vsan-stretched-cluster-setup/"><strong>vSAN Stretched Cluster Setup and Validation</strong><span>End-to-end runbook for deploying a vSAN stretched cluster across two sites with a third-site witness — fault domains, SPBM storage policy, network validation, failover simulation, and optional SRM integration.</span></a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="volume-expansion/"><strong>Volume Expansion</strong><span>Make a volume bigger, then the partition and the file system. Linux and Windows.</span></a>
+<a class="kb-card" href="dr-failover-vmware-srm-snapmirror/"><strong>DR Failover: SRM and SnapMirror</strong><span>What to check before a failover or a move back, and when to stop.</span></a>
+<a class="kb-card" href="flasharray-veeam-pure-protection/"><strong>FlashArray with Veeam and SafeMode</strong><span>Locked snapshots, Veeam backups and practice restores.</span></a>
+<a class="kb-card" href="veeam-ontap-snapvault-integration/"><strong>Veeam with ONTAP SnapVault</strong><span>Veeam backups with NetApp snapshots and a second copy.</span></a>
+<a class="kb-card" href="vsan-stretched-cluster-setup/"><strong>vSAN Stretched Cluster</strong><span>Set up and check one vSAN cluster across two sites and a witness.</span></a>
+<a class="kb-card" href="vmware-vsan-to-ontap-migration/"><strong>vSAN to ONTAP NFS</strong><span>Move VMs from vSAN to a NetApp datastore.</span></a>
+<a class="kb-card" href="nsxt-microsegmentation-ad-integration/"><strong>NSX Firewall Rules with Active Directory</strong><span>Plan rules for apps and for signed-in users, without locking yourself out.</span></a>
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Which One Do You Need?
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: LUN Provisioning Runbook
-B --> A: OK
-A -> B: Snapshot Schedule Review
-B --> A: OK
-A -> B: Replication Failover Runbook (Generic)
-B --> A: OK
-A -> B: Capacity Expansion
-B --> A: OK
-A -> B: Host Connectivity Validation
-B --> A: OK
-
-@enduml
+```d2
+direction: down
+q: "What do you need to do?" {shape: diamond}
+f: "Something is broken" 
+s: "Storage Troubleshooting"
+c: "A planned change"
+r: "Choose a runbook above"
+d: "A site is down"
+p: "Call the incident lead first.\nThen open the DR runbook"
+q -> f
+f -> s
+q -> c
+c -> r
+q -> d
+d -> p
 ```
 
-## LUN Provisioning Runbook
+| You want to | Go to |
+|---|---|
+| Find out why storage is slow | [Storage Latency](../troubleshooting/storage-latency/index.md) |
+| Find out why replication stopped | [Replication Failures](../troubleshooting/replication-failures/index.md) |
+| Fail over a different product | Its own page. Start at [Replication Failures](../troubleshooting/replication-failures/index.md#use-the-page-for-your-product) |
+| Look up a bug | [Known Issues](../troubleshooting/known-issues.md) |
 
-```text title="LUN provisioning steps"
-1. Confirm capacity available in storage pool
-2. Create volume: name = <hostname>_<purpose>_<size>GB (e.g. sql01_data_500GB)
-3. Set protection policy (replication, snapshots)
-4. Map to host / host group
-5. On host: rescan HBAs / iSCSI
-   - Linux: echo "- - -" > /sys/class/scsi_host/hostX/scan
-   - Windows: Get-Disk; Initialize-Disk
-6. Identify new disk, create partition, format, mount
-7. Test I/O: fio or diskspd
-8. Document in CMDB
-```
+!!! danger "There's no general failover recipe"
+    Older copies of this page had one. The right steps, and their order, **depend on the product**. The wrong order can lose data.
 
-## Snapshot Schedule Review
+## Before Any Storage Change
+
+1. Get approval, and tell the people who use the system.
+2. Check that a recent backup **can be restored**.
+3. Check the array's alerts. Fix those first.
+4. Match the volume by its **serial number or WWN**, on the array and on the host. Names and `/dev/sd` letters aren't enough.
+5. Decide when you'll stop, and how you'll undo the change.
+
+## Give a Server a New Volume
+
+The commands are different on each array, so use its Procedures page. The order is the same:
+
+1. Check the free space on the array, and how fast it's filling up.
+2. Create the volume with a clear name. Add it to the right snapshot and replication group.
+3. Connect it to the right host or host group **only**. If two servers write to a normal file system, it gets damaged.
+4. Rescan on the host, then check the size, serial number and number of paths.
+5. **Make sure that the disk is new and empty** before you format it. Formatting erases it.
+6. Mount it by UUID, restart if you can, and check that it comes back.
+7. Write down the owner, the volume and the date.
+
+These Linux commands only read:
 
 ```bash
-# Pure FlashArray: check snapshot schedules
-purenetwork list   # verify array connectivity
-pureprotection list schedules   # review snapshot policies
-
-# Dell PowerMax / SRDF: verify snapshots active
-symsnap list -sid <sid> -lun <lun>
-
-# Validate latest snapshot is not stale
-# Alert if newest snapshot > 2× schedule interval
+lsblk -o NAME,SIZE,TYPE,FSTYPE,WWN,MOUNTPOINT
+sudo multipath -ll
 ```
 
-## Replication Failover Runbook (Generic)
+## Verify
 
-```text title="Failover steps"
-PRE-FAILOVER (planned):
-1. Quiesce writes to source (stop application, flush I/O)
-2. Verify replication in sync (lag = 0)
-3. Demote source volume / break replication pair
-4. Promote target volume to read-write
-5. Mount on DR host
-6. Start application at DR site
-7. Update DNS/load balancer
+- [ ] All paths are active
+- [ ] The app owner says that it works
+- [ ] Snapshots, replication and backup include the volume
 
-UNPLANNED FAILOVER:
-1. Confirm source site is unreachable
-2. Promote target (may have some lag — document RPO breach)
-3. Mount on DR host
-4. Start application
-5. Post-incident: quantify RPO breach, check data integrity
-```
+## See also
 
-## Capacity Expansion
-
-```bash
-# Add capacity to thin pool (Pure/Dell)
-# 1. Install additional shelves / drives (hardware team)
-# 2. Present new capacity to pool via array GUI
-# 3. Verify pool size increased
-# 4. No host-side action needed for thin-provisioned volumes
-
-# Expand an existing volume (online)
-# Pure FlashArray CLI:
-purevol resize --size 2T vol_name
-
-# Linux host: rescan and extend filesystem
-echo 1 > /sys/block/sdX/device/rescan
-pvresize /dev/sdX
-lvextend -l +100%FREE /dev/vg0/lv_data
-resize2fs /dev/vg0/lv_data
-```
-
-## Host Connectivity Validation
-
-```bash
-# List visible storage devices (Linux)
-lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
-multipath -ll   # show multipath device groups
-
-# Test I/O latency
-dd if=/dev/zero of=/mnt/data/test bs=4k count=10000 oflag=direct
-fio --name=test --rw=randread --bs=4k --ioengine=libaio --iodepth=32 --size=1G --runtime=30 --filename=/mnt/data/fio.tmp
-```
+- [Storage Troubleshooting](../troubleshooting/index.md)
+- [Storage Known Issues](../troubleshooting/known-issues.md)
+- [Storage](../index.md)

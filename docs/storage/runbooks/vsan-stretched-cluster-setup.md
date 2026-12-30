@@ -3,465 +3,242 @@ tags:
   - vsan
   - vmware
   - stretched-cluster
-  - witness-host
-  - spbm
-  - storage-policy
-  - srm
   - high-availability
   - runbook
-description: "Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness..."
+description: "Set up a vSAN 8 stretched cluster: network limits, witness size, the wizard, DRS and HA, storage policy, and safe failure tests."
 ---
-
-# vSAN Stretched Cluster Setup and Validation
-
-*Applies to: Storage (multi-vendor)*
+# vSAN Stretched Cluster Setup
 
 <div class="kb-summary">
-Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness appliance deployment, fault domain configuration, SPBM storage policy creation, network validation, failover simulation, and optional SRM integration for RPO=0 protection.
+Set up one vSAN cluster across two sites, with a witness at a third, and test that it survives losing a site.
+
+*Applies to: vSphere 8.0 · vSAN 8.0*
 </div>
 
-![vSAN Stretched Cluster Setup and Validation — Diagram](../../assets/storage-runbooks-vsan-stretched-cluster-setup-diagram.svg)
+!!! danger "Older copies of this page are unsafe"
+    They had a "force" command for emergencies and a failover test that turned off a firewall rule. **We found no Broadcom source for either.** Another script changed the storage policy on every VM at once. Don't use saved or printed copies.
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+!!! note "What was checked"
+    The facts come from published excerpts of Broadcom's vSAN 8.0 guides, read in December 2026. **Nothing was run on a real cluster.** Try it in a test environment first.
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: Phase 1 Deploy the Witness Host
-B --> A: OK
-A -> B: Phase 2 Enable vSAN Stretched Cluster
-B --> A: OK
-A -> B: Phase 3 Storage Policy for Stretched Cluster
-B --> A: OK
-A -> B: Phase 4 Network Validation
-B --> A: OK
-A -> B: Phase 5 Failover Simulation
-B --> A: OK
-A -> B: SRM Integration Note
-B --> A: OK
-
-@enduml
+```d2
+direction: right
+a: "Site A\n(preferred)\nfull copy of the data"
+b: "Site B\n(secondary)\nfull copy of the data"
+w: "Site C\nwitness\nonly votes, no VM data"
+a <-> b: "less than 5 ms\n10 Gbps or more"
+a <-> w: "less than 200 ms"
+b <-> w: "less than 200 ms"
 ```
 
-## Before You Begin
+If the sites lose contact, the side that can still reach the witness carries on. If only the link between A and B fails, **the preferred site wins**.
 
-**Network requirements:**
+## Before you begin
 
-| Path | Latency Requirement | Bandwidth |
+- **Access:** administrator in vCenter, and root on the hosts for the network checks
+- **Backups:** a tested backup of every VM. A stretched cluster copies deletions and damage to both sites, so **it isn't a backup**
+- **Health:** no open vSAN health problems, and no data still resyncing
+- **Space:** every mirrored VM needs room for a full copy at **each** site
+- **Licence:** check that yours covers stretched clusters
+- **Change window:** agreed with the network team and the VM owners
+
+### Network Limits
+
+| Between | Bandwidth | Round trip |
 |---|---|---|
-| Site A ↔ Site B (data) | RTT ≤ 5ms | ≥ 10 Gbps recommended |
-| Site A ↔ Witness | RTT ≤ 200ms | 100 Mbps minimum |
-| Site B ↔ Witness | RTT ≤ 200ms | 100 Mbps minimum |
+| Site A and site B | 10 Gbps or more | Less than 5 ms |
+| Each site and the witness, 1 host per site | 2 Mbps per 1,000 components | Less than 500 ms |
+| Each site and the witness, up to 10 hosts per site | 2 Mbps per 1,000 components | Less than 200 ms |
+| Each site and the witness, 11 to 15 hosts per site | 2 Mbps per 1,000 components | Less than 100 ms |
 
-**Component prerequisites:**
+Source: [Broadcom's bandwidth and latency requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/understanding-vsan-networking/network-requirements-for-vsan/bandwidth-and-latency-requirements.html). 10 Gbps is the minimum. How much you need depends on how much your VMs write.
 
-| Component | Requirement |
+- The path to the witness must be **separate** from the path between the sites. Otherwise one fault can cut both
+- The VM network must reach both sites, so that a VM keeps its IP address when it moves
+- If the witness is on another network, the hosts usually need [static routes](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-clusters-networking-design.html). Add them to **every** host and to the witness
+
+### Witness Size
+
+| Size | vSAN OSA | vSAN ESA | Components |
+|---|---|---|---|
+| Tiny | 2 vCPU, 8 GB | Not supported | Up to 750 |
+| Medium (Broadcom also calls it Normal) | 2 vCPU, 16 GB | 4 vCPU, 16 GB | Up to 21,833 |
+| Large | 2 vCPU, 32 GB | 4 vCPU, 32 GB | Up to 45,000 |
+| Extra Large | 6 vCPU, 32 GB | 8 vCPU, 64 GB | Up to 64,000 |
+
+Source: [Deploying a vSAN witness appliance](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/deploying-a-witness-appliance.html). Not sure if you have OSA or ESA? See [How It Works](../../virtualization/vmware/products/vsan/architecture/how-it-works.md).
+
+## 1. Check the Network
+
+Run this on a host at site A. Use the VMkernel adapter that carries vSAN traffic.
+
+```bash
+esxcli vsan network list                 # shows which vmk carries vSAN
+vmkping -I <vmk> -d -s 1472 <site_B_vsan_ip>
+vmkping -I <vmk> -d -s 1472 <witness_vsan_ip>
+```
+
+`-d` stops the packet from being split, and `-s` sets its size. `1472` fits a normal MTU of 1500. If every device on the path uses MTU 9000, use `8972` ([KB 419088](https://knowledge.broadcom.com/external/article/419088)).
+
+If the hosts use 9000 between the sites but 1500 to the witness, vSAN's own health check may show a failed **MTU check** for the witness. Broadcom says you [can ignore that alert](https://knowledge.broadcom.com/external/article/391812/vsan-mtu-check-ping-with-large-packet-si.html) in this case. First check that `1472` works to the witness, and `8972` between the sites.
+
+- [ ] No packets are lost, and the times are within the limits above
+- [ ] The same test works from **every** host, in both directions
+
+## 2. Deploy the Witness
+
+1. Get the witness appliance that matches your vSAN version **and** type (OSA or ESA).
+2. Deploy it at the third site. **Never put it on the cluster it protects**, or at site A or B.
+3. Choose the size, then set its password, network and DNS.
+4. In vCenter, add it as a host in the data centre. **Don't add it to the vSAN cluster.**
+5. Check that it's empty, and that only one of its VMkernel adapters carries vSAN traffic. [Broadcom requires both](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/configuring-vsan-stretched-cluster.html).
+
+### Optional: a Separate Adapter for Witness Traffic
+
+By default, the hosts reach the witness over the vSAN network. To use another adapter, run this on **each host at site A and site B**, not on the witness:
+
+```bash
+esxcli vsan network ip add -i <vmk> -T witness
+esxcli vsan network list                 # check that the adapter is listed for witness traffic
+```
+
+Source: [Configure a network interface for witness traffic](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/deploying-a-witness-appliance/configure-network-interface-for-witness-traffic.html).
+
+## 3. Turn On the Stretched Cluster
+
+!!! warning "This starts moving data"
+    vSAN may copy a lot of data between the sites. That can slow down VMs. Do it in the change window, and don't put a host into maintenance mode until the copying ends.
+
+1. Open the cluster, then **Configure → vSAN → Fault Domains**.
+2. Select **Configure Stretched Cluster**.
+3. Move the site B hosts to the **secondary** fault domain. The hosts you leave are the **preferred** site.
+4. Choose the witness host.
+5. Claim the disks on the witness.
+6. Check the summary, then select **Finish**.
+
+Source: [Manually configure a vSAN stretched cluster](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/configuring-vsan-stretched-cluster.html).
+
+Check the result in PowerCLI. This only reads settings:
+
+```powershell
+Get-VsanClusterConfiguration -Cluster "<cluster>" |
+    Select-Object StretchedClusterEnabled, PreferredFaultDomain, WitnessHost
+```
+
+## 4. Set Up DRS and HA
+
+vSAN keeps the data at both sites. **DRS decides where VMs run, and HA restarts them.** [Broadcom's design guidance](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-cluster-design-considerations.html):
+
+1. Turn on DRS.
+2. Make two host groups, one for each site.
+3. Make two VM groups, one for each site.
+4. Make two VM-Host rules that link each VM group to its host group. For VMs whose data is at **both** sites, use a [**should** rule](https://www.vmware.com/docs/vsan-stretched-cluster-guide). With a **must** rule, HA can't restart them at the other site. Use a **must** rule only for VMs whose data is kept at **one** site, because the other site doesn't have their data.
+5. Turn on HA host monitoring and admission control. Set the host failures to the number of hosts in **one** site.
+6. Turn off HA datastore heartbeats.
+7. In **Configure → vSphere Availability → Edit → Advanced Options**, set these:
+
+| Option | Value |
 |---|---|
-| vCenter | Single vCenter managing both sites (required) |
-| ESXi | Minimum 4 hosts (2 per site); vSAN 7.0 U1+ |
-| vSAN License | vSAN Enterprise (Stretched Cluster requires Enterprise) |
-| Witness Host | Dedicated VM or physical; 2 vCPU, 8 GB RAM minimum |
-| Network | Dedicated vmkernel for vSAN traffic on each host; L2 or L3 stretch |
-| Disk Groups | At least 1 disk group per host (cache + capacity) already configured |
+| `das.isolationaddress0` | An address on the vSAN network at the preferred site |
+| `das.isolationaddress1` | An address on the vSAN network at the secondary site |
+| `das.usedefaultisolationaddress` | `false` |
 
-**Pre-flight checks:**
+Source: [vSAN Stretched Cluster Guide](https://www.vmware.com/docs/vsan-stretched-cluster-guide). Choose addresses that always answer a ping.
 
-```bash
-# Verify RTT between sites — run from a vmkernel on Site A to Site B
-vmkping -I vmk_vsan -d 1400 192.168.20.1
+**Half of the cluster must be able to run everything.** Check CPU and memory, not only storage.
 
-# Verify NTP sync on all hosts (clock skew kills vSAN)
-esxcli system time get
-esxcli network ntp server list
+## 5. Make a Storage Policy
 
-# Verify vSAN health pre-stretch
-esxcli vsan health cluster get
+1. Open **Policies and Profiles → VM Storage Policies → Create**.
+2. Turn on the rules for **vSAN** storage.
+3. Set **Site disaster tolerance** to **Site mirroring - stretched cluster**.
+4. Set **Failures to tolerate** to what each site needs on its own. This also decides how many hosts and how much space each site needs.
+5. Check that your datastore is listed as compatible, then finish.
 
-# Check existing vSAN cluster status
-esxcli vsan cluster get
-```
+| Site disaster tolerance | If a site is lost |
+|---|---|
+| Site mirroring - stretched cluster | The VM can restart at the other site |
+| None - keep data on Preferred | The VM is lost if the preferred site is lost |
+| None - keep data on Secondary | The VM is lost if the secondary site is lost |
 
----
+Source: [About vSAN policies](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/using-vsan-policies/about-vsan-policies.html).
 
-## Phase 1: Deploy the Witness Host
+!!! warning "Change a few VMs at a time"
+    A new policy makes vSAN copy data. Start with one test VM. Then change small groups, and wait for the copying to end each time. Check the free space first.
 
-### 1.1 Download and Deploy Witness Appliance OVA
+## 6. Check It
 
-1. Download the **VMware vSAN Witness Appliance** OVA from VMware Customer Connect (matches your ESXi/vSAN version)
-2. In vCenter UI: **Actions → Deploy OVF Template**
-3. Select the witness OVA file
-4. **Name:** `vsan-witness-01`
-5. **Compute Resource:** Select the witness site host or cluster
-6. **Storage:** Any datastore at witness site (NOT vSAN)
-7. **Network mapping:**
-   - Management Network → witness management portgroup
-   - Witness Network → witness-site network reachable from both Site A and Site B vmkernel IPs
-8. **Customize template:**
-   - Set root password
-   - Set management IP, gateway, DNS
-9. Power on the appliance
+1. Open **Cluster → Monitor → vSAN → Skyline Health**. Look at **every** test, including the stretched cluster ones.
+2. Open **Resyncing Objects**, and wait until nothing is left.
+3. Open **Virtual Objects**. Pick a mirrored VM, and check that it has parts at site A, site B and the witness.
 
-### 1.2 Configure Witness vmkernel
+Or on a host:
 
 ```bash
-# SSH to witness appliance
-ssh root@vsan-witness-01.corp.local
-
-# Verify witness vmkernel interfaces
-esxcli network ip interface list
-
-# Add witness traffic vmkernel (if not auto-configured)
-esxcli network ip interface add --interface-name vmk1 --portgroup-name "Witness Traffic"
-esxcli network ip interface ipv4 set --interface-name vmk1 \
-  --ipv4 192.168.30.10 --netmask 255.255.255.0 --type static
-
-# Enable vSAN witness traffic on vmk1
-esxcli vsan network ip add --interface-name vmk1 --type=witness
-
-# Verify
-esxcli vsan network list
-# Should show vmk1 with trafficType = Witness
+esxcli vsan cluster get                          # every host and the witness should be members
+esxcli vsan health cluster list                  # all health tests
+esxcli vsan debug object health summary get      # everything should be under "healthy"
+esxcli vsan debug resync summary get             # nothing left to copy
 ```
 
-### 1.3 Add Witness Host to vCenter
-
-1. In vCenter UI: **Hosts and Clusters → Right-click datacenter → Add Host**
-2. Enter witness hostname/IP: `vsan-witness-01.corp.local`
-3. Accept certificate
-4. **Do NOT** add to the vSAN cluster — it will be added automatically during stretch configuration
-5. Verify host appears in vCenter inventory under a separate datacenter/folder
-
----
-
-## Phase 2: Enable vSAN Stretched Cluster
-
-### 2.1 Create Fault Domains (UI)
-
-1. Navigate to **Cluster → Configure → vSAN → Fault Domains**
-2. Click **Add Fault Domain**
-3. Create `FD-SiteA` — add ESXi-A01, ESXi-A02, ESXi-A03
-4. Create `FD-SiteB` — add ESXi-B01, ESXi-B02, ESXi-B03
-5. Verify both fault domains appear with correct host assignments
-
-### 2.2 Enable Stretched Cluster (UI Wizard)
-
-1. Navigate to **Cluster → Configure → vSAN → Services → Fault Tolerance → Configure**
-2. Select **Stretched Cluster**
-3. **Preferred Fault Domain:** `FD-SiteA`
-4. **Secondary Fault Domain:** `FD-SiteB`
-5. **Witness Host:** Select `vsan-witness-01` from the host list
-6. Review configuration summary
-7. Click **Finish**
-
-The wizard will:
-- Reconfigure vSAN object placement across both fault domains
-- Synchronize existing data (resync — can take minutes to hours depending on data size)
-- Enable the stretched cluster feature
-
-### 2.3 Verify via esxcli
-
-```bash
-# SSH to any Site A ESXi host
-ssh root@esxi-a01.corp.local
-
-# Verify stretched cluster is enabled
-esxcli vsan cluster get
-# Expected output includes:
-#   Stretched Cluster Enabled: true
-#   Preferred Fault Domain: FD-SiteA
-#   Witness Host: <witness UUID>
-
-# List fault domains
-esxcli vsan faultdomain get
-
-# Check vSAN object resync status (wait for completion before proceeding)
-esxcli vsan debug object list | grep -i "Resync"
-# Should return no objects in resync state after initial sync completes
-```
-
-### 2.4 PowerCLI — Verify Stretched Cluster Configuration
-
-```powershell
-Connect-VIServer -Server vcenter.corp.local
-
-$cluster = Get-Cluster -Name "vSAN-Stretched"
-$vsanConfig = Get-VsanClusterConfiguration -Cluster $cluster
-
-$vsanConfig | Select-Object SpbmEnabled, StretchedClusterEnabled, 
-  PreferredFaultDomainId, WitnessHost | Format-List
-```
-
----
-
-## Phase 3: Storage Policy for Stretched Cluster
-
-### 3.1 Create SPBM Policy (UI)
-
-1. Navigate to **Menu → Policies and Profiles → VM Storage Policies**
-2. Click **Create**
-3. **Name:** `vSAN-Stretched-FTT1-RAID1`
-4. **Policy rules:**
-   - Data service: **vSAN**
-   - Site disaster tolerance: **Dual site mirroring (stretched cluster)**
-   - Failures to tolerate per site: **1 failure — RAID-1 (mirroring)**
-   - Number of disk stripes per object: `1`
-5. Review — policy will place one component in each fault domain + witness
-6. Click **Finish**
-
-### 3.2 Create SPBM Policy via PowerCLI
-
-```powershell
-# Create the stretched cluster storage policy
-$ruleset = New-SpbmRuleSet -AllOfRules @(
-  New-SpbmRule -Capability (
-    Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate"
-  ) -Value 1,
-  New-SpbmRule -Capability (
-    Get-SpbmCapability -Name "VSAN.checksumDisabled"
-  ) -Value $false,
-  New-SpbmRule -Capability (
-    Get-SpbmCapability -Name "VSAN.stretchedCluster"
-  ) -Value $true
-)
-
-$policy = New-SpbmStoragePolicy `
-  -Name "vSAN-Stretched-FTT1-RAID1" `
-  -Description "Stretched cluster RAID-1 across both sites" `
-  -AnyOfRuleSets $ruleset
-```
+## 7. Test a Failure
 
-### 3.3 Assign Policy to VMs
+!!! danger "This stops real VMs"
+    Test before live VMs move in, or in a separate test cluster. On a live cluster, get written approval from every VM owner, and have a tested backup. **Don't start if anything in step 6 is wrong.** With one site off, you have no protection if something else fails.
 
-```powershell
-# Assign storage policy to all VMs in the cluster
-$vms = Get-Cluster "vSAN-Stretched" | Get-VM
+What [Broadcom says](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/vsan-stretched-cluster-site-fails-or-loses-network-connection.html) should happen:
 
-foreach ($vm in $vms) {
-  $harddisks = $vm | Get-HardDisk
-  foreach ($disk in $harddisks) {
-    Set-SpbmEntityConfiguration -StoragePolicy $policy -HardDisk $disk
-  }
-}
+| What fails | What should happen |
+|---|---|
+| Site B, or its network | Site A and the witness carry on. HA restarts site B's VMs at site A |
+| Site A, or its network | Site B and the witness carry on. HA restarts site A's VMs at site B |
+| The link between A and B | The preferred site carries on. HA restarts site B's VMs there |
+| The witness | VMs keep running, but show as noncompliant |
+| A site **and** the witness, at the same moment | Mirrored VMs stop. HA can't restart them |
 
-# Verify compliance
-$cluster = Get-Cluster "vSAN-Stretched"
-Get-SpbmEntityConfiguration -Cluster $cluster | 
-  Select-Object Entity, StoragePolicy, ComplianceStatus | Format-Table
-```
+To test the loss of a site, as in [VMware's test guide](https://www.vmware.com/docs/vsan-proof-of-concept-vsan-stretched-cluster-two-node-overview-testing):
 
----
+1. Write down which VMs run where.
+2. Use only test VMs at the site you'll turn off.
+3. Power off the hosts at that site.
+4. Check that the VMs restart at the other site. Ask the app owners to test them.
+5. Expect mirrored VMs to show as noncompliant.
+6. Power the hosts back on.
+7. **Wait for the copying to end** and for step 6 to be clean before you test anything else.
 
-## Phase 4: Network Validation
+## Turn It Off, or Replace the Witness
 
-### 4.1 Test Inter-Site vSAN Bandwidth
+Neither is a quick undo. Both leave VMs with less protection for a while.
 
-```bash
-# Run vmkping with large payload (1400 bytes = near MTU) — from Site A to Site B vmkernel
-# SSH to esxi-a01
-ssh root@esxi-a01.corp.local
+- **Back to one site:** follow [KB 413845](https://knowledge.broadcom.com/external/article/413845/how-to-convert-a-vsan-stretch-cluster-to.html). It moves all data to the preferred site **first**, a few VMs at a time, and then turns off the stretched cluster. You need enough free space at that site
+- **A new witness:** follow [KB 384420](https://knowledge.broadcom.com/external/article/384420/vsan-stretch-clusters-how-to-replace-th.html). Mirrored VMs have reduced protection until the new witness is ready
 
-# Ping vSAN vmkernel of a Site B host
-vmkping -I vmk_vsan -d 1400 192.168.20.11
-# Look for: RTT < 5ms, 0% packet loss
+## If Both a Site and the Witness Are Lost
 
-# Extended test — send 1000 packets
-vmkping -I vmk_vsan -d 1400 -c 1000 192.168.20.11 | tail -5
-```
+**Don't force anything.** The wrong step can lose the newest data.
 
-### 4.2 Verify Witness Traffic Routing
+1. Don't delete objects, rebuild disks or remove hosts from the cluster.
+2. Try to bring back the witness or the lost site. That's the safest way to get the data back.
+3. Open a top-priority case with Broadcom support, and tell them which site failed first and when.
+4. See [Escalation](../../virtualization/vmware/products/vsan/troubleshooting/escalation.md) for what to send them.
 
-```bash
-# From Site A ESXi — ping witness vmkernel
-vmkping -I vmk_vsan 192.168.30.10
-# Expected: RTT < 200ms
+If the site failed **first** and the witness a few minutes later, mirrored VMs should stay available on vSAN 7.0 Update 3 or later ([KB 394978](https://knowledge.broadcom.com/external/article?articleNumber=394978)).
 
-# From Site B ESXi — ping witness vmkernel
-ssh root@esxi-b01.corp.local
-vmkping -I vmk_vsan 192.168.30.10
-```
+## Site Recovery Manager
 
-### 4.3 Check vSAN Health Service
+A stretched cluster and SRM solve different problems. The stretched cluster keeps running after one site is lost. SRM runs a planned, tested recovery to a **separate** place. See [SRM](../../virtualization/vmware/products/srm/index.md).
 
-```bash
-# Run full health check from ESXi
-esxcli vsan health cluster get
+## Verify
 
-# Key checks to verify:
-# - vSAN cluster partition: Healthy
-# - Witness host fault domain: Healthy
-# - Network latency check: Healthy (RTT within limits)
-# - vSAN disk balance: Healthy
+- [ ] Every health test has been read, and none has a problem
+- [ ] Nothing is resyncing
+- [ ] A test VM restarted at the other site, and its app worked
+- [ ] Each site can run everything on its own
+- [ ] The witness is monitored, and someone knows how to replace it
 
-# Via PowerCLI
-$cluster = Get-Cluster "vSAN-Stretched"
-Invoke-VsanHealthCheck -Cluster $cluster -IncludeAllChecks | 
-  Where-Object {$_.Health -ne "Green"} | 
-  Select-Object TestName, Health, Suggestion | Format-Table -Wrap
-```
+## See also
 
-### 4.4 Verify vSAN Object Placement
-
-```bash
-# From any ESXi host — verify objects have components in both sites
-esxcli vsan debug object list
-
-# For each object, confirm:
-# - At least 1 component in FD-SiteA
-# - At least 1 component in FD-SiteB
-# - 1 witness component on witness host
-
-# Count objects per fault domain
-esxcli vsan debug object list | grep -c "FD-SiteA"
-esxcli vsan debug object list | grep -c "FD-SiteB"
-```
-
----
-
-## Phase 5: Failover Simulation
-
-### 5.1 Simulate Site A Isolation
-
-```bash
-# CAUTION: This causes a brief HA event — coordinate with change window
-
-# Option A: Block vSAN vmkernel traffic from Site A hosts (on network switch)
-# Block ports on Site A physical switches carrying vmk_vsan traffic
-
-# Option B: Manually isolate via firewall rule (lab only)
-# On each Site A host:
-esxcli network firewall ruleset set --enabled false --ruleset-id vsanEncryption
-
-# Monitor from vCenter — VMs should restart on Site B within HA timeout (default 30s–120s)
-```
-
-### 5.2 Verify VM Restart on Site B
-
-```powershell
-# Monitor HA events
-Connect-VIServer -Server vcenter.corp.local
-Get-VIEvent -MaxSamples 50 | Where-Object {$_.GetType().Name -like "*Ha*"} | 
-  Select-Object CreatedTime, FullFormattedMessage | Format-Table -Wrap
-
-# Verify VMs are running on Site B hosts
-Get-Cluster "vSAN-Stretched" | Get-VM | 
-  Where-Object {$_.PowerState -eq "PoweredOn"} | 
-  Select-Object Name, VMHost | Format-Table
-```
-
-### 5.3 Check vSAN Stretched Cluster Health During Isolation
-
-```bash
-# From a Site B host (during Site A isolation)
-ssh root@esxi-b01.corp.local
-
-# Verify cluster is still accessible and vSAN is healthy
-esxcli vsan cluster get
-# Expected: cluster accessible, Preferred site = unreachable (normal during test)
-
-# Check that Site B has quorum with witness
-esxcli vsan debug cluster get
-```
-
-### 5.4 Restore Site A and Verify Resync
-
-```bash
-# Re-enable Site A connectivity (reverse the isolation steps)
-# On each Site A host:
-esxcli network firewall ruleset set --enabled true --ruleset-id vsanEncryption
-
-# Monitor resync — components from Site A will resync with Site B
-esxcli vsan debug object list | grep -i resync
-
-# Wait until resync completes (no objects in resync state)
-# Large datasets can take hours — monitor progress
-watch -n 30 "esxcli vsan debug resync summary get"
-
-# Verify cluster health post-resync
-esxcli vsan health cluster get
-```
-
-### 5.5 vSAN Stretched Cluster Health in UI
-
-1. Navigate to **Cluster → Monitor → vSAN → Skyline Health**
-2. Verify:
-   - **Stretched cluster health:** Green
-   - **Witness host connectivity:** Healthy
-   - **Data resyncing:** 0 objects (after failover recovery)
-   - **Site A / Site B balance:** Within tolerance
-
----
-
-## SRM Integration Note
-
-If VMware Site Recovery Manager (SRM) is deployed alongside the stretched vSAN cluster:
-
-```text
-SRM + vSAN Stretched Cluster:
-- Protection groups use vSAN-Stretched-FTT1-RAID1 storage policy
-- VMs with this policy have RPO = 0 (synchronous replication built into vSAN)
-- SRM recovery plans can trigger HA restart on secondary site OR controlled
-  failover of VMs using vSphere Replication as the transport mechanism
-- vSAN stretched cluster is the recommended substitute for array-based
-  replication when both sites share the same vSAN cluster
-```
-
-```powershell
-# Verify SRM-protected VMs use stretched cluster policy
-$protectedVMs = Get-SrmProtectionGroup | Get-SrmProtectedVM
-
-foreach ($vm in $protectedVMs) {
-  $policy = Get-SpbmEntityConfiguration -VM (Get-VM -Id $vm.MoRef) |
-    Select-Object -ExpandProperty StoragePolicy
-  [PSCustomObject]@{
-    VM     = $vm.Name
-    Policy = $policy.Name
-    RPO    = if ($policy.Name -like "*Stretched*") { "0 (sync)" } else { "Per replication schedule" }
-  }
-} | Format-Table
-```
-
----
-
-## Rollback
-
-### Revert from Stretched Cluster to Standard vSAN
-
-```bash
-# CAUTION: Reverting removes stretch and collapses to single-site vSAN
-# All VM objects will be migrated back to single fault domain
-# Do not proceed if Site B has active VM workloads without migrating first
-
-# Migrate all VMs back to Site A hosts first
-# Then in vCenter UI:
-# Cluster → Configure → vSAN → Services → Fault Tolerance → Edit → Disable Stretched Cluster
-
-# Via CLI (after UI wizard completes conversion):
-esxcli vsan cluster get
-# Stretched Cluster Enabled should now read: false
-```
-
-### Emergency: Force vSAN to Site B Without Witness Quorum
-
-```bash
-# Use ONLY if Site A and Witness are both unreachable and VMs need to be accessed
-# This permanently marks Site B as authoritative — data loss risk if Site A was ahead
-
-ssh root@esxi-b01.corp.local
-esxcli vsan debug object repair --force-unsync
-# WARNING: Run only on instruction from VMware GSS
-```
-
----
-
-## See Also
-
-- [VMware vSAN Overview](../../../virtualization/vmware/products/vsan/)
-- [vSAN Troubleshooting](../../../virtualization/vmware/products/vsan/troubleshooting/)
-- [DR Failover: SRM + SnapMirror](../dr-failover-vmware-srm-snapmirror/)
-- [NSX-T Microsegmentation with AD Integration](../nsxt-microsegmentation-ad-integration/)
-- [vSAN to ONTAP NFS Migration](../vmware-vsan-to-ontap-migration/)
-- [VMware SRM](../../../virtualization/vmware/products/srm/)
+- [vSAN Ports](../../virtualization/vmware/products/vsan/architecture/ports.md)
+- [vSAN Procedures](../../virtualization/vmware/products/vsan/operations/procedures.md)
+- [vSAN Common Issues](../../virtualization/vmware/products/vsan/troubleshooting/common-issues.md)
+- [Storage Runbooks](index.md)
