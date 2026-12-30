@@ -1,178 +1,150 @@
 ---
 tags:
-  - operations
   - veeam
-description: "Veeam Backup & Replication provides comprehensive recovery options ranging from full VM restore to granular application-item recovery. Choosing the right..."
+  - operations
+description: "Restore files, machines and applications with Veeam, use Instant Recovery, prove backups with SureBackup, and protect the backup server itself."
 ---
-# Veeam — Backup & Restore
+# Veeam — Backup and Restore
 
 <div class="kb-summary">
-Veeam Backup & Replication provides comprehensive recovery options ranging from full VM restore to granular application-item recovery. Choosing the right restore type minimises RTO and avoids unnecessary data movement.
+How to get data back, and how to prove that it works before you need it.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
----
+```d2
+direction: right
+q: "What's lost?"
+f: "Files: file\nrestore"
+m: "One machine:\nInstant Recovery"
+d: "Machine can wait:\nentire VM restore"
+s: "Site: replica or\nsecond copy"
+q -> f
+q -> m
+q -> d
+q -> s
+```
 
-!!! warning "Diagram removed: don't use old copies"
-    It showed every restore writing to the backup storage, which is wrong.
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** Restore Operator or Backup Administrator
+- **Changes:** a restore to the original place **overwrites** data. Each section says so
+- **Names:** replace anything in `<angle_brackets>`, and `vbr.example.com`, with your own values
 
----
+## Before Every Restore
 
-## Restore Type Decision Tree
+1. **What happened?** After an attack or a virus, first read [If someone broke in](../../security/hardening/index.md#if-someone-broke-in)
+2. Which day is the last good one?
+3. Who decides that the current data may be overwritten? **Get that in writing**
+4. If you can, restore to a **new** place, and look at it first
 
-!!! danger "A restore can overwrite live data"
-    A restore or rollback can erase everything added since the backup or snapshot was taken. Don't restore to the original location until the current VM or data is protected, and the data owner, backup team and incident lead have approved the plan. If you're testing, use an isolated network that can't reach live systems. Check Veeam's guide for your exact version. This is a general safety rule, not a vendor procedure.
+## Files
 
----
+1. **Home > Backups > Disk** > right-click the machine > **Restore guest files**
+2. Choose the restore point, and write the reason
+3. In the browser, find the file:
+    - **Copy To:** to another folder. **The safe choice**
+    - **Compare:** shows what's different
+    - **Restore > Keep:** puts it back next to the original, with another name
+    - **Restore > Overwrite:** replaces the original
+4. Close the browser. While it's open, the backup is in use
 
-## Full VM Restore
+## Instant Recovery
 
-Full VM Restore copies the backup to a production datastore. Use for planned recoveries or when instant recovery is not required.
+The machine starts directly from the backup, in a few minutes. It's slower than normal.
 
-![Veeam — Backup & Restore — Diagram](../../../../../assets/backup-veeam-operations-backup-restore-diagram.svg)
+1. **Is the original still running? Turn it off first.** Two machines with the same address disturb each other
+2. Right-click the machine > **Instant recovery** > **VMware vSphere**
+3. Choose the restore point and the target
+4. For a test: **don't** select **Connect VMs to network**
+5. Check the machine. Then finish with **one** of these, under **Home > Instant Recovery**:
 
-!!! danger "Command removed: it restored over the original VM"
-    It used the newest restore point without checking that it was the right one or protecting newer data. Use Veeam's guide for your exact version, and read the warning under [Restore Type Decision Tree](#restore-type-decision-tree) first. This is a general safety rule, not a vendor procedure.
+| Choice | Result |
+|---|---|
+| **Migrate to production** | The machine moves to normal storage, and stays |
+| **Stop publishing** | The machine is removed. **All changes since the start are lost** |
 
----
+!!! warning "Not finished until it's migrated"
+    Until then, the machine depends on the mount server and the repository. A restart of either one stops it.
 
-## File-Level Recovery
+Free space on the mount server: at least the memory of the VM and 200 MB, and more with time. On vSphere 8 and later, it doesn't work for machines with disks on vVols.
 
-Restore individual files from any Windows or Linux guest backup without mounting the full VM.
+## Entire Machine
 
-!!! danger "Don't overwrite live files"
-    Don't choose **Overwrite** or the original location unless the current files are protected and their owner has approved it. If you can, restore to a separate folder and have the owner check the files there. This is a general safety rule, not a vendor procedure.
+1. Right-click the machine > **Restore entire VM**
+2. Choose:
+    - **To a new location:** the original stays. Give it another name. **Add the new VM to a job**
+    - **To the original location:** Veeam **turns the original VM off and overwrites its disks**. Disks that aren't in the backup stay as they are
+3. *Quick rollback* writes only the changed blocks. **Don't use it after a storage or host failure**, only after a mistake inside the machine
 
-```text
-Veeam Console → Home → Restore → Guest Files → Windows / Linux →
-  select backup → select restore point → browse guest file system →
-  right-click file → Restore to original location / Keep / Overwrite
-```
+## Databases and Applications
 
-```powershell
-# Mount backup for browse/copy
-$rp     = Get-VBRRestorePoint -Backup (Get-VBRBackup -Name "FILESERVER01") |
-          Sort-Object CreationTime -Descending | Select-Object -First 1
+SQL Server, Oracle, PostgreSQL, Active Directory, Exchange and SharePoint have their own **Veeam Explorer**. Right-click the machine > **Restore application items**.
 
-$session = Start-VBRWindowsFileRestore -RestorePoint $rp
-# Session opens Windows Explorer-like browser in console
-```
+- This needs a backup with application-aware processing
+- To go back to an exact minute, the job must also back up the logs
+- Restore a database under a **new name** first, and compare
 
----
+## Replica: Use the Second Machine
 
-## Application-Item Recovery
+| Step | When |
+|---|---|
+| **Failover now** | The original has failed. Start the replica |
+| **Planned failover** | You move on purpose. **Veeam turns the original off by itself.** Don't do that before |
+| **Undo failover** | Back to the original. **Changes on the replica are lost** |
+| **Permanent failover** | The replica becomes the real machine |
+| **Failback**, then **Commit failback** | Changes go back to the original, and you accept the result |
 
-### Exchange Mailbox Recovery
+**A failover isn't finished until you choose one of the last three.** For a planned failover, you need the role Backup Administrator, or both Backup Operator and Restore Operator.
 
-!!! danger "Protect the current mailbox first"
-    Don't restore to the original mailbox without its owner's approval. If you can, restore the items somewhere separate and check them first. This is a general safety rule, not a vendor procedure.
+## Prove It: SureBackup
 
-```text
-Veeam Console → Home → Restore → Microsoft Exchange Items →
-  select Exchange server backup → browse mailbox → select items →
-  Restore to: Original mailbox / PST export / Another mailbox
-```
+SureBackup starts machines from the backup in a closed test network, and checks them.
 
-### SQL Database Recovery
+1. Make a **virtual lab**: **Backup Infrastructure > SureBackup > Virtual Labs**
+2. Make an **application group** with what the others need, such as a domain controller
+3. Make a **SureBackup job**. Choose **Full recoverability testing**, and select **Perform backup integrity check**
+4. Schedule it each week
 
-**Read the warning below before you use this menu.** Restoring to the original location can overwrite the live database.
+If you can't build a lab: choose **Backup verification and content scan only**. That finds damaged files, but doesn't prove that the machine starts.
 
-```text
-Veeam Console → Home → Restore → Microsoft SQL Server Items →
-  select SQL server backup → select database → select restore point →
-  Restore to original location / Restore to another server
-```
+**Twice a year, a person should also restore something by hand**, from the second copy, and write down the time.
 
-!!! danger "Command removed: it restored over the original database"
-    Protect the current database first. If you can, restore to a **different** server and database name, then have the database owner check the data. Use Veeam's guide for your exact version. This is a general safety rule, not a vendor procedure.
+## The Backup Server Itself
 
-### Active Directory Object Recovery
+Main menu > **Configuration Backup**.
 
-!!! danger "An Active Directory restore changes the live directory"
-    Changes can copy to other domain controllers. Get approval from the directory owner, protect the current directory, and have a tested way to undo the change. This is a general safety rule, not a vendor procedure.
+- [ ] It's on, and runs each day
+- [ ] The target is **not** the backup server
+- [ ] **Encryption is on.** Without it, no passwords are saved
+- [ ] The password is in your password store
+- [ ] Never back up the backup server only with its own job. The snapshot can cut it off from its database
 
-```text
-Veeam Console → Home → Restore → Microsoft Active Directory Items →
-  select Domain Controller backup → browse AD → select object →
-  Restore to original location (will re-hydrate in AD)
-```
+### Get It Back
 
----
+1. Install the **same or a newer** version on a new server. Version 13 reads configuration backups from 12.3.1 and later
+2. Turn off MFA for the account that you use
+3. Main menu > **Configuration Backup** > **Restore**. This only works in the console **on the server itself**
+4. Choose the mode:
+    - **Restore:** the old server is gone or broken. Veeam scans repositories and replicas again
+    - **Migrate:** you move to another server. No scan
+5. **After this, all capacity tiers are in Sealed mode.** Rescan the scale-out repository, then turn off **Sealed**
+6. Set your own registry values again. They aren't in the backup
+7. If you use a hardened repository or agents, check that the server is trusted
+8. Start one job, and restore one file
 
-## Veeam DataLabs — Restore Testing
+**Never let the old and the new server run jobs at the same time.**
 
-DataLabs allows testing restores in an isolated sandbox without touching production.
+## Restore Test Log
 
-Recovery verification runs as a SureBackup job that uses a virtual lab (see below).
-
-**Scheduled SureBackup jobs automate this for all production backups:**
-
-```text
-Veeam Console → Home → Jobs → SureBackup Job →
-  configure virtual lab, application group, and backup job →
-  set schedule (weekly recommended)
-```
-
-SureBackup boots each VM in the isolated lab and runs application-specific tests (ping, heartbeat, port check, custom script).
-
----
-
-## Restore Validation Checklist
-
-| # | Check | Method |
-|---|---|---|
-| 1 | VM powered on and accessible | vCenter console / ping |
-| 2 | Guest OS booted successfully | Event log / OS login |
-| 3 | Disk count and capacity correct | `lsblk` / Disk Manager |
-| 4 | Network connectivity restored | `ping`, `traceroute`, port test |
-| 5 | Application services running | Service status / health endpoint |
-| 6 | Data integrity verified | Application-level check |
-| 7 | DNS and hostname correct | `hostname`, `nslookup` |
-| 8 | Backup jobs resumed targeting restored VM | Veeam console → Jobs |
-| 9 | Monitoring alerts cleared | Monitoring platform |
-| 10 | ITSM incident updated with restore details | Ticket notes + closure |
-
----
-
-## Common Restore Issues
-
-| Issue | Cause | Fix |
-|---|---|---|
-| Restore fails: no free space | Target datastore full | Free space or select different datastore |
-| Instant recovery VM unresponsive | Network conflict (duplicate IP) | Use isolated network for instant recovery |
-| File-level restore: guest OS not detected | VMware Tools missing | Use volume-level or full VM restore |
-| SQL restore fails: database in use | The restore may be aimed at a live database | **Stop. Don't disconnect users.** Check the target with the database owner, and protect its current data. If you can, restore to a different server and database name |
-| Exchange restore: mailbox not found | Old backup predates mailbox creation | Use newer restore point |
-| SureBackup: VM fails heartbeat test | Boot time exceeded | Increase boot delay in DataLabs settings |
-
----
-
-## Related Pages
-
-- [Veeam — Architecture](../../architecture/how-it-works/index.md)
-- [Veeam — Health Checks](../health-checks/index.md)
-- [Veeam — Troubleshooting](../../troubleshooting/common-issues/index.md)
-
----
-
-## Verify
-
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
-
----
+| Date | What | From which copy | Time needed | Worked? | Who |
+|---|---|---|---|---|---|
+| | | | | | |
 
 ## See also
 
-- [Veeam — Procedures](../procedures/)
-- [Veeam — Health Checks](../health-checks/)
-- [Veeam — Common Issues](../../troubleshooting/common-issues/)
+- [Procedures](../procedures/index.md)
+- [Health Checks](../health-checks/index.md)

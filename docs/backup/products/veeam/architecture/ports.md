@@ -12,7 +12,7 @@ description: "Firewall port reference for Veeam Backup & Replication. Covers VBR
 <div class="kb-summary">
 Firewall port reference for Veeam Backup & Replication. Covers VBR server, backup proxies, repositories, VMware infrastructure access, guest processing, and Veeam ONE monitoring.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 ![Veeam — Ports and Network Requirements](../../../../assets/backup-veeam-architecture-ports.svg)
 

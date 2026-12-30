@@ -1,58 +1,94 @@
 ---
 tags:
   - veeam
-description: "Version history and release notes for Veeam Backup & Replication."
+  - release-notes
+description: "Current Veeam Backup & Replication versions 13.2 and 12.3.2, security fixes with CVE numbers, end of support dates and which build to run."
 ---
-# Veeam Backup & Replication — Release Notes
-
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+# Veeam — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Veeam Backup & Replication.
+Which Veeam version should you run, and what did the last updates fix?
+
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
-![Release Notes](../../../assets/veeam-release-notes.svg)
+```d2
+direction: right
+a: "12.3.1 or later"
+b: "12.3.2 P5\nnow"
+c: "13.0, 13.1"
+d: "13.2"
+a -> b
+b -> d: "before Feb 2027"
+c -> d: "update"
+```
 
-## Version History
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-Source: Veeam KB2680, "Build Numbers and Versions of Veeam Backup & Replication" — <https://www.veeam.com/kb2680> (checked 2026-11-26).
+## Which Version to Run
 
-| Version | Build | Released | Source |
-|---------|-------|----------|--------|
-| 13.1.2 | 13.1.2.57 | 2026-10-27 | [KB2680](https://www.veeam.com/kb2680) |
-| 13.1.1 | 13.1.1.18 | 2026-08-13 | [KB2680](https://www.veeam.com/kb2680) |
-| 13.1 | 13.1.0.411 | 2026-07-29 | [KB2680](https://www.veeam.com/kb2680) |
-| 13.0.3 | 13.0.3.63 | 2026-08-25 | [KB2680](https://www.veeam.com/kb2680) |
-| 13.0.2 | 13.0.2.29 | 2026-05-27 | [KB2680](https://www.veeam.com/kb2680) |
-| 13.0.1 | 13.0.1.180 | 2025-11-19 | [KB2680](https://www.veeam.com/kb2680) |
-| 13 (Veeam Software Appliance) | 13.0.0.4967 | 2025-09-03 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.3.2 P4 | 12.3.2.4934 | 2026-09-29 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.3.2 | 12.3.2.3617 | 2025-06-17 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.3.1 | 12.3.1.1139 | 2025-03-19 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.3 | 12.3.0.310 | 2024-12-03 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.2 | 12.2.0.334 | 2024-08-28 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.1.2 | 12.1.2.172 | 2024-05-21 | [KB2680](https://www.veeam.com/kb2680) |
-| 12.1 | 12.1.0.2131 | 2023-12-05 | [KB2680](https://www.veeam.com/kb2680) |
-| 12 GA | 12.0.0.1420 | 2023-02-14 | [KB2680](https://www.veeam.com/kb2680) |
-| 11a GA | 11.0.1.1261 | 2021-10-07 | [KB2680](https://www.veeam.com/kb2680) |
-| 11 GA | 11.0.0.837 | 2021-02-24 | [KB2680](https://www.veeam.com/kb2680) |
+**Run 13.2, or at least 13.1.2.** Older builds have serious security holes. See [below](#security-fixes).
 
-Intermediate patch builds (for example 13.0.1 P1/P2 and 12.3.2 P1–P3) are listed in KB2680.
+| You have | Do this |
+|---|---|
+| 13.1 or 13.2 | Install the newest update |
+| 13.0 | Go to 13.1.2 or later. **13.0 gets no more fixes for the newest holes** |
+| 12.3.1 or 12.3.2 | Install 12.3.2 P5 now. Then plan the upgrade to 13.2 |
+| Older than 12.3.1 | Ask Veeam support how to get to 13.2 |
 
-## Key Terminology
+See [Install and Upgrade](operations/install-upgrade/index.md).
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+## Current Versions
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+| Version | Build | Date | Source |
+|---|---|---|---|
+| **13.2** | 13.2.0.193 | 2026-12-01 | [Release notes](https://helpcenter.veeam.com/rn/veeam_backup_13_2_release_notes.html) |
+| 13.1.2 | 13.1.2.57 | 2026-10-27 | [KB4738](https://www.veeam.com/kb4738) |
+| 13.1.1 | 13.1.1.18 | 2026-08-13 | [KB4738](https://www.veeam.com/kb4738) |
+| 13.1 | 13.1.0.411 | 2026-07-29 | [Release notes](https://helpcenter.veeam.com/rn/veeam_backup_13_1_release_notes.html) |
+| 13.0.3 | 13.0.3.63 | 2026-08-25 | [KB4738](https://www.veeam.com/kb4738) |
+| **12.3.2 P5** | 12.3.2.5029 | 2026-12-15 | [KB4696](https://www.veeam.com/kb4696) |
+| 12.3.2 P4 | 12.3.2.4934 | 2026-09-29 | [KB4696](https://www.veeam.com/kb4696) |
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+All builds: [KB2680](https://www.veeam.com/kb2680).
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+## End of Support
 
-## Upgrade Path
+| Version | Fixes end | Support ends |
+|---|---|---|
+| 13 | | November 2028 |
+| 12 | November 2025 | **February 2027** |
+| 11 | | February 2024 (ended) |
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Source: [Veeam product lifecycle](https://www.veeam.com/product-lifecycle.html). Until its support ends, version 12 still gets security fixes. But not every hole is fixed there, see below.
+
+## What's New in 13.2
+
+- A **migration tool** moves a Windows backup server to the Linux-based Veeam Software Appliance. There's no way back with this tool
+- Tools can sign in to the REST API as an **application**, with their own ID and secret. They need no user account
+- The REST API shows which restore points are **corrupted or incomplete**
+- New way to lock backups in the capacity tier. **The first copy to object storage after the upgrade takes long**
+- A watch on Active Directory forests finds domain controllers without a backup
+
+## Security Fixes
+
+These holes are fixed in **13.1.2** and later ([KB4948](https://www.veeam.com/kb4948)). The list has 24. These seven are critical:
+
+| CVE | Score | What an attacker could do | Fixed for version 12 in |
+|---|---|---|---|
+| CVE-2026-108144 | 9.5 | Become Backup Administrator **without signing in**. Only on Windows, while Enterprise Manager waits to be registered | Not affected |
+| CVE-2026-108145 | 9.4 | As Backup Operator, run commands on the backup server | Not affected |
+| CVE-2026-87904 | 9.4 | As Backup Operator, run code as SYSTEM on the backup server | 12.3.2 P4 |
+| CVE-2026-93025 | 9.4 | As Backup **Viewer**, read saved passwords | 12.3.2 P4 |
+| CVE-2026-93027 | 9.4 | As Backup Viewer or Operator, run commands as root on Linux servers | 12.3.2 P4 |
+| CVE-2026-105479 | 9.3 | With a token of the updater, run commands as root. Only on Linux-based servers | Not affected |
+| CVE-2026-108142 | 9.1 | Get past the rights check of the CDP service **without signing in** | Not affected |
+
+Two more to know:
+
+- **CVE-2026-108146** (8.5) also hits version 12, and **version 12 gets no fix**. A Backup Operator can run commands on Linux servers. Only the upgrade helps
+- **CVE-2026-98432** is a hole in the Linux kernel. It's fixed in 13.2 and 12.3.2 P5 ([KB4966](https://www.veeam.com/kb4966))
+
+!!! warning "After the update"
+    People with a small role could read saved passwords in older builds. If you don't trust everyone who had a role, **change all passwords that Veeam stores**, too.

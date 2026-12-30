@@ -1,79 +1,81 @@
 ---
 tags:
-  - troubleshooting
   - veeam
-  - backup
-  - known-issues
-description: "Catalog of known Veeam bugs, error codes, and workarounds covering backup jobs, restore operations, and VMware integration."
+  - troubleshooting
+description: "Known problems in Veeam 13.2 from the release notes: upgrade, proxies, HotAdd, scale-out repository, high availability and tape, with workarounds."
 ---
-# Veeam Backup & Replication — Known Issues and Error Codes
+# Veeam — Known Issues
 
 <div class="kb-summary">
-Catalog of known Veeam bugs, error codes, and workarounds covering backup jobs, restore operations, and VMware integration.
+Known problems in version 13.2, and what to do about them.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
-![Veeam Backup & Replication — Known Issues and Error Codes](../../../../assets/backup-veeam-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-vmware_backup: "VMware Backup" {shape: rectangle}
-restore: "Restore" {shape: rectangle}
-scaleout_backup_repository_sobr: "Scale-Out Backup Repository (SOBR)" {shape: rectangle}
-ports: "Ports" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> vmware_backup: investigate
-symptom -> restore: investigate
-symptom -> scaleout_backup_repository_sobr: investigate
-symptom -> ports: investigate
-vmware_backup -> resolution
-restore -> resolution
-scaleout_backup_repository_sobr -> resolution
-ports -> resolution
+direction: right
+a: "Your platform\nand version"
+b: "Known problem\nin this list?"
+c: "Use the\nworkaround"
+d: "Common Issues,\nthen support"
+a -> b
+b -> c: "yes"
+b -> d: "no"
 ```
+
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- Veeam job errors appear in the job session details — double-click the session for step-by-step log.
-- Veeam KB articles at `veeam.com/kb` by error code.
-- Most VMware backup failures are VSS/snapshot issues on the guest or transport mode problems.
+- **Access:** Backup Viewer to compare
+- **Changes:** nothing on this page by itself
+- **Names:** replace anything in `<angle_brackets>`, and `vbr.example.com`, with your own values
 
-## VMware Backup
+These come from [Veeam's 13.2 release notes](https://helpcenter.veeam.com/rn/veeam_backup_13_2_release_notes.html). The full list there is much longer. **Read the part for your platform before an upgrade.**
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Failed to create snapshot` on VM | Veeam v12.x | Existing snapshots on VM or consolidation required | Consolidate VM snapshots in vCenter; remove Veeam helper snapshots if orphaned | N/A |
-| `An error occurred while consolidating disks` | Veeam v12.x | vCenter disk consolidation failing post-backup (VMDK lock) | Manually consolidate in vCenter; check ESXi host for locked VMDK | N/A |
-| `Unable to truncate SQL logs` (app-aware processing) | Veeam v12.x | VSS writer failing on SQL Server in guest | Check VSS writer state in guest: `vssadmin list writers`; restart failing VSS writer service | N/A |
-| Backup job switches to Network mode (unexpectedly slow) | Veeam v12.x | Hot-add or Direct storage access failing; automatic failover to Network mode | Check proxy VM disk access or vCenter permissions; in proxy settings clear **Failover to network mode if primary mode fails, or is unavailable** to make the job fail instead (Network mode is still used if no other mode can process the data) | N/A |
+For error messages in daily work, see [Common Issues](common-issues/index.md).
 
-## Restore
+## Upgrade
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Instant Recovery VM shows `inaccessible` in vCenter | Veeam v12.x | vPower NFS datastore on the mount server not reachable from the ESXi host | Check the Veeam vPower NFS Service (`VeeamNFSSvc`) on the mount server and the vPower NFS ports (TCP/UDP 111, mount port 1058+ or 1063+) from ESXi | N/A |
-| `Cannot restore — backup file is corrupted` | Veeam v12.x | Repository storage I/O error during backup write | Check the backup file with Veeam Backup Validator ([docs](https://helpcenter.veeam.com/docs/vbr/userguide/backup_validator.html)); use earlier restore point if available | N/A |
+| Problem | When | What to do |
+|---|---|---|
+| Backup of Linux machines fails | From 12 to 13, if a mount point in `/etc/fstab` has a coded space | Rename the mount point, or ask support |
+| Upgrade fails with a remote PostgreSQL | The settings aren't the recommended ones | Set `max_connections = 3000` and `max_wal_senders = 0` before |
+| `An unexpected error occurred` in the web UI | The page was open during the upgrade | Reload the page |
+| `Failed to fetch` in the Veeam Updater | The updater updates itself | Wait, and reload |
+| Azure restore proxy: `Failed to start Azure proxy VM` | From 12.3.2 | Remove the old proxy, and make a new one |
+| IBM FlashSystem: `CMMVC6035E` | Old plug-in | Update the plug-in |
+| Nodes **Backups > Disk** and **Tape** open very slowly | After 13.1, with very many tape records | Fixed in 13.1.2 |
+| Copy job or tape job is suddenly as big as a full backup | First run after an *active full* | Normal, once |
 
-## Scale-Out Backup Repository (SOBR)
+## VMware
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Capacity tier offload stuck | Veeam v12.x | S3 endpoint unreachable (port 443) | Verify TCP 443 from VBR server to S3 endpoint; check S3 credentials in SOBR settings | N/A |
+| Problem | When | What to do |
+|---|---|---|
+| RHEL 10 doesn't work as a proxy | `libcrypt.so.1` is missing | Install the library, or use another Linux |
+| `NFC storage connection is unavailable` | Proxy on Debian or Ubuntu can't resolve the names of vCenter and ESXi | Repair DNS |
+| Job uses network mode for the proxy itself | A proxy can't back up itself with HotAdd | Normal. Better: don't back up proxies |
+| HotAdd doesn't work | VM has IDE disks | Use network mode, or change the disk to SCSI |
+| Windows proxy is never used | VMware Tools are missing on it | Install them |
+| Restore of a disk fails with `unitNumber` | SCSI slot above 15 | Add a paravirtual SCSI controller to the VM |
 
-## Ports
+## Appliance and High Availability
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Data mover connection timeout | Veeam v12.x | TCP 6162 / 2500–3300 blocked between proxy and repository | Open TCP 6162 and 2500–3300 (failover) between Veeam proxies and repositories ([Ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)) | N/A |
+| Problem | When | What to do |
+|---|---|---|
+| Jobs with HotAdd fail | You add a storage device to the appliance while they run | Wait until no job runs |
+| `Upgrading the backup server database` fails on a cluster node | Upgrade | Restart the node |
+| Maintenance job of the cluster fails | The two nodes have different log folders | Set the same folder on both, and restart both |
 
-## See also
+## Hardened Repository
 
-- [Veeam — Common Issues](../common-issues/)
-- [Dell Data Domain — Known Issues](../../../../storage/products/dell/data-domain/troubleshooting/known-issues.md)
+| Problem | When | What to do |
+|---|---|---|
+| The health check finds damage, but doesn't repair it | Always on immutable repositories | Start an **Active Full** |
+| Old backups aren't deleted any more, with a warning | The clock jumped by more than 24 hours | Repair the time source. Then ask support |
+
+## Check for News
+
+- Fixes in each update: [KB4738](https://www.veeam.com/kb4738) for version 13, [KB4696](https://www.veeam.com/kb4696) for version 12
+- [Release Notes](../release-notes.md) on this site

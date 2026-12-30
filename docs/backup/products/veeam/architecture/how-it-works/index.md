@@ -1,111 +1,99 @@
 ---
 tags:
-  - architecture
   - veeam
-description: "How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections."
+  - architecture
+description: "How Veeam Backup & Replication works: backup server, proxies, repositories, transport modes, backup chains, retention and the way of one backup."
 ---
 # Veeam — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections.
+What happens during a backup, and what does each part do?
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
-## Overview
-
-Veeam Backup & Replication provides backup, replication, recovery, and disaster recovery for virtual, physical, and cloud workloads. The Backup Server manages scheduling and configuration. Backup Proxies perform data movement via VMware VADP or agent-based reads. The Scale-Out Backup Repository (SOBR) provides tiered storage — fast disk for short-term, object storage for long-term.
-
-## Architecture
-
 ```d2
-direction: right
-
-VMs: "VMs / Workloads · vSphere · Hyper-V · Physical · Cloud" {shape: rectangle}
-Proxy: "Backup Proxy · transport: SAN / HotAdd / NBD · CBT\n· compression · dedup" {shape: rectangle}
-Repo: "Backup Repository · local disk · NAS · S3 · tape ·\nSOBR tiers" {shape: rectangle}
-VeeamONE: "Veeam ONE · monitoring · reporting · dashboards ·\ncapacity" {shape: rectangle}
-Console: "Veeam BR Console · admin · REST API · job engine ·\ncatalog" {shape: rectangle}
-
-VMs -> Proxy
-Proxy -> Repo
-VeeamONE -> Repo
-Console -> VMs
-Console -> Proxy
-Console -> Repo
-Console -> VeeamONE
+direction: down
+v: "Backup server:\nplans and controls"
+h: "vCenter\nand ESXi"
+p: "Proxy:\nreads, packs"
+r: "Repository:\nstores"
+c: "Second copy:\nother place"
+v -> h: "makes snapshot"
+h -> p: "changed blocks"
+p -> r: "small, encrypted"
+r -> c: "copy job"
 ```
 
-## Supported Platforms
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-| Platform | Method |
-|---|---|
-| VMware vSphere | VADP, agentless |
-| Microsoft Hyper-V | HV provider, agentless |
-| Physical Windows | Veeam Agent for Windows (VAW) |
-| Physical Linux | Veeam Agent for Linux (VAL) |
-| AWS EC2 | Veeam Backup for AWS (separate appliance) |
-| Azure VMs | Veeam Backup for Azure (separate appliance) |
+## The Parts
 
-## Retention Schedule
-
-| Level | Restore Points | Schedule | Repository |
-|---|---|---|---|
-| Daily | 14 | Incremental (synthetic full weekly) | Performance tier (fast disk) |
-| Weekly | 8 | Synthetic full | Performance tier |
-| Monthly | 12 | Active full (monthly) | SOBR capacity tier offload |
-| Yearly | 7 | Active full (yearly) | Object storage archive |
-
-## Backup Job Execution Flow
-
-```plantuml
-@startuml
-skinparam sequenceMessageAlign center
-
-participant "Backup Server\n(Scheduler)" as Sched
-participant "Backup Job\nEngine" as Job
-participant "Backup Proxy" as Proxy
-participant "VMware vCenter\n(VADP / VDDK)" as VC
-participant "Backup Repository\n(SOBR)" as Repo
-
-Sched -> Job: Trigger job per schedule
-Job -> VC: Create VM snapshot + enable CBT
-VC --> Job: Snapshot ID returned
-Job -> Proxy: Start transport session\n(SAN / HotAdd / NBD)
-Proxy -> VC: Read changed blocks via VDDK
-VC --> Proxy: Block data stream
-Proxy -> Proxy: Compress + deduplicate
-Proxy -> Repo: Write .vbk (full) or .vib (incremental)
-Repo --> Proxy: Write confirmed
-Proxy --> Job: Session complete
-Job -> VC: Delete VM snapshot
-VC --> Job: Snapshot removed
-Job --> Sched: Job result (Success / Warnings / Failed)
-@enduml
-```
-
-## Sizing Guidelines
-
-| Scale | Backup Server | Proxies per Site |
+| Part | What it does | If it fails |
 |---|---|---|
-| < 100 VMs | 8 vCPU, 16 GB RAM (Veeam minimum) | 1–2 |
-| 100–500 VMs | 8 vCPU, 16 GB RAM | 2–4 |
-| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ dedicated database instance) | 4–8 |
+| Backup server | Starts jobs, keeps settings and passwords | No jobs and no restores until it's back. The backups are still there |
+| Configuration database | PostgreSQL or Microsoft SQL Server. Holds all settings | Restore it from the [configuration backup](../../operations/backup-restore/index.md#the-backup-server-itself) |
+| Proxy | Reads data, makes it smaller, sends it on | Other proxies take over, if they can reach the data |
+| Repository | Stores the backup files | **Backups on it are gone.** That's why you need a second copy |
+| Mount server | Opens backups for file restores and Instant Recovery | Those restores don't work |
+| Guest interaction proxy | Talks to Windows and Linux inside the VM | Databases and applications aren't prepared for the backup |
 
-Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job ([system requirements](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html)).
+The backup server is also the first proxy. That's fine for a small site only.
 
-## Instant VM Recovery RTO Targets
+**Two ways to run the backup server:** the *Veeam Software Appliance* (Linux, made and updated by Veeam), or your own Windows server.
 
-| Application Tier | Target RTO |
+## One Backup, Step by Step
+
+1. The backup server starts the job, and picks a proxy and a repository
+2. For databases and similar applications, Veeam prepares them inside the VM (*application-aware processing*)
+3. vSphere makes a **snapshot** of the VM
+4. The proxy asks which blocks changed since the last backup (*changed block tracking*, CBT), and reads only those
+5. The proxy makes the data smaller, encrypts it if you want, and sends it to the repository
+6. vSphere removes the snapshot
+7. Veeam deletes restore points that are too old
+
+## How the Proxy Reads the Data
+
+| Mode | Needs | Good to know |
+|---|---|---|
+| Direct storage access | A proxy with its own path to the storage (SAN or NFS) | Fastest. **Never initialize the VMware disks in Windows on this proxy.** That destroys the datastore |
+| Virtual appliance (HotAdd) | A proxy that is a VM, and can reach the same datastore | Good for most virtual sites |
+| Network (NBD) | Only the network | Always works, but slower. Good from 10 Gbit/s |
+| Backup from storage snapshots | A supported storage system | The VM's own snapshot is open for a short time only |
+
+**Automatic** lets Veeam choose. That's the right start.
+
+## Backup Files
+
+| File | Content |
 |---|---|
-| Tier 1 (critical DB, ERP) | < 15 minutes via Instant VM Recovery |
-| Tier 2 (business apps) | < 1 hour |
-| Tier 3 (dev/test) | < 4 hours |
+| `.vbk` | Full backup |
+| `.vib` | Incremental backup |
+| `.vrb` | From the old *reverse incremental* way. Not for new jobs in version 13 |
+| `.vbm` | List of the files. Never locked, because Veeam updates it each time |
 
----
+Version 13 makes separate files for each machine. The older format with one file for all machines is only kept for old jobs.
+
+## How Long Backups Stay
+
+- New jobs in version 13 count **days**, not restore points. The default is 7 days, and at least 3 restore points stay
+- An old restore point can only go when no newer one needs it. So you'll often see **more points than you set**
+- GFS keeps chosen full backups for weeks, months or years. **It doesn't make full backups.** Plan those in the job
+- Data of deleted VMs stays forever, unless you turn on **Remove deleted items data after**. Use 7 days or more
+
+## The Second Copy
+
+| Way | How it works |
+|---|---|
+| Backup copy job, *immediate* | Copies each new restore point as soon as it's there |
+| Backup copy job, *periodic* | Copies the newest restore point on a schedule |
+| Capacity tier, *copy* | Sends each new backup to object storage |
+| Capacity tier, *move* | Sends **old** backups to object storage. They're then only there. **This isn't a second copy** |
+| Tape | Offline, so an attacker can't reach it |
 
 ## See also
 
-- [Veeam — Design Standards](../design-standards/)
-- [Veeam — Integrations](../integrations/)
-- [Veeam — Deploy](../../deploy/)
+- [Design Standards](../design-standards/index.md)
+- [Ports](../ports.md)
+- [Integrations](../integrations/index.md)

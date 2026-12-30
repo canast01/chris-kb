@@ -1,157 +1,109 @@
 ---
 tags:
-  - architecture
   - veeam
-description: "Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3..."
+  - architecture
+description: "Design rules for Veeam: copies, sizing of server, proxy and repository, hardened repository, scale-out repository, retention, jobs and names."
 ---
-# Veeam — Standards
+# Veeam — Design Standards
 
 <div class="kb-summary">
-Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3 more sections.
+Our rules for a Veeam setup that survives a disk failure, a fire and an attack.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
 ```d2
-direction: down
-
-job_naming_convention: "Job Naming Convention" {shape: rectangle}
-retention_schedule: "Retention Schedule" {shape: rectangle}
-backup_job_configuration_standards: "Backup Job Configuration Standards" {shape: rectangle}
-encryption_standard: "Encryption Standard" {shape: rectangle}
-proxy_standards: "Proxy Standards" {shape: rectangle}
-repository_standards: "Repository Standards" {shape: rectangle}
-
-job_naming_convention -> retention_schedule: hardens
-retention_schedule -> backup_job_configuration_standards: hardens
-backup_job_configuration_standards -> encryption_standard: hardens
-encryption_standard -> proxy_standards: hardens
-proxy_standards -> repository_standards: hardens
+direction: right
+vm: "Machines"
+a: "Copy 1: same site,\nhardened repository"
+b: "Copy 2: other site\nor cloud, locked"
+t: "Restore test:\nSureBackup"
+vm -> a
+a -> b
+a -> t
 ```
 
-## Job Naming Convention
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-| Object | Convention | Example |
-|---|---|---|
-| Backup job | `<env>-<workload>-<type>` | `prod-vm-daily`, `dr-fileserver-weekly` |
-| Backup copy job | `<env>-<workload>-copy-<dest>` | `prod-vm-copy-offsite` |
-| Replication job | `<env>-<workload>-repl` | `prod-critical-vm-repl` |
-| SOBR | `<site>-sobr-<tier>` | `dc1-sobr-primary` |
-| Repository | `<site>-repo-<type>-<seq>` | `dc1-repo-ssd-01`, `dc2-repo-linux-01` |
+## Rules
 
-## Retention Schedule
+1. **Three copies of the data, on two kinds of storage, one of them away from the site.** The original counts as one
+2. **At least one copy that nobody can delete:** locked (*immutable*) or offline
+3. **Test restores.** A green job doesn't prove that the machine starts
+4. The backup server isn't a member of the production domain
+5. The repository isn't on the same storage as the machines that it protects
+6. The configuration backup goes to **another** server, and is encrypted
 
-| Level | Restore Points | Schedule | Repository |
+## Size
+
+| Part | Processor | Memory | Disk |
 |---|---|---|---|
-| Daily | 14 | Incremental (synthetic full weekly) | Performance tier (fast disk) |
-| Weekly | 8 | Synthetic full | Performance tier |
-| Monthly | 12 | Active full (monthly) | SOBR capacity tier offload |
-| Yearly | 7 | Active full (yearly) | Object storage archive |
+| Backup server | 8 cores | 16 GB, better 20 GB, and 500 MB for each job that runs at the same time | Appliance: two disks of at least 240 GB |
+| Proxy | 2 cores, and 1 more for every 2 more tasks | 2 GB, and 1 GB for each task | Less than 1 GB |
+| Repository | Depends on the number of tasks | 4 GB, and 1 GB for each machine disk at the same time | Your calculation |
 
-SOBR capacity tier offload: configure automatic offload after 14 days → moves monthly/yearly points to object storage.
+A *task* is one machine disk. Sources: [backup server](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html), [proxy](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_vmware_proxy.html), [repository](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_repo.html).
 
-### Backup Job Types Comparison
+### How Much Space?
 
-## Backup Job Configuration Standards
+A rough start, for a machine with daily backups:
 
-- **Backup window**: 22:00–06:00 (default); set hard stop to prevent daytime impact
-- **Source-side deduplication**: Enabled on all jobs (reduces WAN for copy jobs)
-- **Compression**: Optimal (default) — do not use Extreme unless backup window permits extra CPU time
-- **Application-aware processing**: Enabled for all jobs containing SQL Server, Oracle, Exchange, Active Directory VMs
-- **Guest OS quiescence**: VSS quiescence for Windows VMs; file system freeze for Linux VMs
-
-## Encryption Standard
-
-Mandatory encryption for:
-- All backup copy jobs targeting off-site repositories
-- All cloud repository targets (SOBR capacity tier)
-- Any job protecting VMs with classified or regulated data (PII, financial, healthcare)
-
-Algorithm: AES-256.
-
-**Key management**:
-- Export encryption keys immediately after creation
-- Store in CyberArk → dedicated VBR Encryption Keys safe
-- Rotate keys annually — plan for re-encryption of existing backup files
-
-## Proxy Standards
-
-| Setting | Standard |
-|---|---|
-| Minimum proxies per site | 2 (redundancy + parallel capacity) |
-| Transport mode preference | Direct storage access (SAN / Direct NFS) > Virtual appliance (HotAdd) > Network (NBD) |
-| Max concurrent tasks per proxy | Auto-calculated; Veeam example: 8 tasks for 4 cores, 16 for 8 cores |
-| Proxy OS | Windows Server 2022 or RHEL 8+ (Linux proxy) |
-
-## Repository Standards
-
-| Repository Type | Use Case | Performance Target |
-|---|---|---|
-| Linux hardened (immutable) | Primary onsite backup | XFS (block cloning); 10 GbE minimum |
-| NFS/SMB share | Secondary onsite storage | Dedicated NAS volume; 10 GbE |
-| S3-compatible (SOBR capacity) | Long-term / archival | Glacier-class for yearly; Standard for monthly |
-
-## Sizing Guidelines
-
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {"text": "Backup Server — vCPU and RAM by Scale", "fontSize": 13, "fontWeight": "normal"},
-  "width": 360,
-  "height": 180,
-  "data": {
-    "values": [
-      {"scale": "<100 VMs",     "metric": "vCPU",    "val": 8},
-      {"scale": "<100 VMs",     "metric": "RAM (GB)", "val": 16},
-      {"scale": "100–500 VMs",  "metric": "vCPU",    "val": 8},
-      {"scale": "100–500 VMs",  "metric": "RAM (GB)", "val": 16},
-      {"scale": "500–2000 VMs", "metric": "vCPU",    "val": 16},
-      {"scale": "500–2000 VMs", "metric": "RAM (GB)", "val": 32}
-    ]
-  },
-  "mark": {"type": "bar", "cornerRadiusEnd": 3},
-  "encoding": {
-    "x": {
-      "field": "scale", "type": "nominal",
-      "sort": ["<100 VMs", "100–500 VMs", "500–2000 VMs"],
-      "axis": {"title": "Deployment Scale"}
-    },
-    "y": {"field": "val", "type": "quantitative", "axis": {"title": "Count / GB"}},
-    "color": {
-      "field": "metric", "type": "nominal",
-      "scale": {"domain": ["vCPU", "RAM (GB)"], "range": ["#1d4ed8", "#15803d"]},
-      "legend": {"title": "Resource"}
-    },
-    "xOffset": {"field": "metric", "type": "nominal"},
-    "tooltip": [
-      {"field": "scale",  "type": "nominal",     "title": "Scale"},
-      {"field": "metric", "type": "nominal",     "title": "Resource"},
-      {"field": "val",    "type": "quantitative","title": "Value"}
-    ]
-  }
-}
+```text
+one full backup   = data in use x 0.5          (packed; your data can be very different)
+one incremental   = data in use x change per day x 0.5
+space             = full backups x full + incrementals x incremental, and 20 % more
 ```
 
-| Scale | Backup Server | Proxies per Site |
-|---|---|---|
-| < 100 VMs | 8 vCPU, 16 GB RAM (Veeam minimum) | 1–2 |
-| 100–500 VMs | 8 vCPU, 16 GB RAM | 2–4 |
-| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ dedicated database instance) | 4–8 |
+Example: 10 TB in use, 5 % change per day, 2 full backups and 14 incrementals: 2 x 5 + 14 x 0.25 = 13.5 TB. With 20 % more: **about 16 TB**. The factor 0.5 is only a guess. **Measure your own** after two weeks.
 
-Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job ([system requirements](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html)).
+## Hardened Repository
 
-## Instant VM Recovery RTO Targets
+This is a Linux server that locks backup files. It's the best first copy.
 
-| Application Tier | Target RTO |
+- Use a **physical** server with its own disks. An attacker who controls vSphere can delete a virtual one
+- RAID 6 or 60, and the XFS file system. No NFS or SMB
+- The easiest way: install it from the **Veeam Infrastructure Appliance** ISO. It needs no SSH
+- It works with incremental backups that have regular full backups (*active* or *synthetic*)
+- Set the lock time as long as your short-term retention. At least 7 days; more is better, because attackers often wait for weeks
+- Protect the server's own remote control (iDRAC, iLO). **Someone with that access can wipe the disks**
+- Set its clock correctly, and guard the time server. Veeam stops deleting if the clock jumps by more than 24 hours
+
+## Scale-Out Repository
+
+- **Performance tier:** fast disks for new backups. All locked extents need the same lock time
+- **Capacity tier:** object storage. Choose **copy** to get a second copy, or **copy and move**
+- **Archive tier:** for backups that you read once in three months or less. The restore takes hours
+- Before you service an extent, use **Maintenance mode**. To stop using one, use **Seal extent**
+
+Object storage adds some days to the lock time by itself (10 days, or 30 for Amazon S3, IBM, Google and 11:11). So the data costs a little longer than you set.
+
+## Jobs
+
+| Rule | Why |
 |---|---|
-| Tier 1 (critical DB, ERP) | < 15 minutes via Instant VM Recovery |
-| Tier 2 (business apps) | < 1 hour |
-| Tier 3 (dev/test) | < 4 hours |
+| Put machines with the same needs in one job | One schedule and one retention for all |
+| Choose machines by **tag** or folder | New machines are protected without a change to the job |
+| Turn on application-aware processing for databases and domain controllers | Without it, the backup is like after a power cut |
+| Keep the compression at **Optimal** | *High* needs twice the processor time, and restores are half as fast. *Extreme* needs much more again |
+| Keep the health check on | It finds bad blocks in the newest restore point |
+| Leave the block size alone | A new value only works after a new full backup |
+| Encrypt every copy that leaves the site | Lost tapes and buckets are then useless to others |
 
-Document agreed RTOs in the DR plan; validate quarterly via Instant VM Recovery test.
+## Names
 
----
+`<site>-<type>-<class>-<schedule>`, for example `ath-vm-sql-daily`. For repositories: `<site>-<kind>-<number>`, for example `ath-hard-01`.
+
+## Checklist
+
+- [ ] Second copy in another place, and one copy that can't be deleted
+- [ ] Configuration backup: encrypted, on another server, tested
+- [ ] Free space: 20 % or more on each repository
+- [ ] SureBackup job for the important machines
+- [ ] MFA on, and the [hardening list](../../security/hardening/index.md) done
+- [ ] Written down: who may restore, and in which order
 
 ## See also
 
-- [Veeam — Deploy](../../deploy/)
+- [How It Works](../how-it-works/index.md)
+- [Hardening](../../security/hardening/index.md)

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Veeam pages rewritten
+
+- **26 pages rewritten** in plain English for Veeam Backup & Replication 13.2 and 12.3.2, checked against Veeam's guides, release notes and API list.
+- **Security:** run 13.1.2 or later, or 12.3.2 P5. In older builds, even a read-only user could read saved passwords. One hole stays open in version 12. [Check your version](backup/products/veeam/release-notes.md#security-fixes).
+- **Support for version 12 ends in February 2027.** [How to upgrade](backup/products/veeam/operations/install-upgrade/index.md).
+- **Dangerous advice removed:** deleting "orphaned" backups to get space, stopping the Veeam service while jobs run, and wrong steps for a planned failover.
+- **Roles corrected:** two roles on the old page never existed. [The real ones](backup/products/veeam/security/access-control/index.md).
+- **Three scripts,** tested with a stand-in server: [check jobs, find old backups, export runs](backup/products/veeam/operations/scripts/index.md).
+- Nothing was run on a real Veeam server.
+
 ### 2026-12-29 — Confluence pages rewritten
 
 - **22 pages rewritten** in plain English for Confluence Data Center and Cloud, checked against Atlassian's documentation and API lists.

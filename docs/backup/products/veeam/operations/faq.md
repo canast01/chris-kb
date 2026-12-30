@@ -2,59 +2,88 @@
 tags:
   - veeam
   - faq
-  - operations
-description: "Common questions about Veeam Backup & Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Veeam: versions, retention, chains, encryption, immutability, replicas, MFA, licenses, restore speed and object storage."
 ---
-# Veeam Backup & Replication — Frequently Asked Questions
-
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+# Veeam — FAQ
 
 <div class="kb-summary">
-Common questions about Veeam Backup & Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about Veeam.
+
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
-![Veeam Backup & Replication — Frequently Asked Questions](../../../../assets/backup-veeam-operations-faq.svg)
 
-## General
+```d2
+direction: right
+a: "Question"
+b: "Short answer\nhere"
+c: "Page with\nthe steps"
+a -> b
+b -> c
+```
 
-**Q: What Veeam version is recommended for new deployments?**
-A: Veeam Backup & Replication v13 (13.1.2, build 13.1.2.57, released 2026-10-27 per [Veeam KB2680](https://www.veeam.com/kb2680)) is current; 12.3.2 remains the latest v12 line. Check under Main Menu → Help → About. Keep the VBR server updated — older agents and proxies continue to work with newer VBR servers.
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Q: How do I check the current Veeam Backup & Replication version?**
-A: `Get-VBRBackupServerInfo` in Veeam PowerShell returns the backup server name, build and patch level ([cmdlet reference](https://helpcenter.veeam.com/docs/vbr/powershell/get-vbrbackupserverinfo.html)).
+**Q: Which version should I run?**
 
-## Configuration
+A: 13.2, or 12.3.2 P5 if you can't upgrade yet. Support for version 12 ends in February 2027. See [Release Notes](../release-notes.md).
 
-**Q: What is the difference between SOBR and a simple repository, and when to use each?**
-A: Scale-Out Backup Repository (SOBR) spans multiple extents and supports capacity tier offload to object storage. Use SOBR for large environments. Simple repositories suit small setups or dedicated extents within a SOBR.
+**Q: Can I upgrade directly from version 11?**
 
-**Q: How do I enable immutability on a Linux hardened repository?**
-A: During repository configuration, select 'Make recent backups immutable for X days'. The Linux machine needs local or remotely attached block storage (not NFS/SMB) with a file system that supports immutable files and extended attributes (XFS recommended); the backup directory must be owned by the connecting account with 0700 permissions; only forward incremental with active or synthetic fulls is supported. A Veeam Infrastructure Appliance hardened repository uses certificate-based authentication, not SSH. See [Requirements and Limitations](https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_limitations.html).
+A: No. The way to 13.2 starts at 12.3.1. Ask Veeam support about the steps before that.
 
-## Operations
+**Q: I set 7 days. Why do I see more restore points?**
 
-**Q: How do I perform a rolling upgrade of Veeam proxies without disrupting jobs?**
-A: Upgrade VBR server first. Then upgrade proxies via VBR Console → Backup Infrastructure → right-click proxy → Upgrade. VBR will drain jobs from the proxy before upgrading. Upgrade one proxy at a time.
+A: Newer points may still need the older ones. Veeam deletes a part of a chain only when nothing depends on it.
 
-**Q: What is the correct procedure to add a new backup proxy?**
-A: In VBR Console, go to Backup Infrastructure → Backup Proxies → Add VMware Backup Proxy. Provide the server credentials. Set transport mode (Direct SAN, HotAdd, or NBD). Assign to backup jobs.
+**Q: Why can't I choose "restore points" in a new job?**
 
-## Troubleshooting
+A: Version 13 counts days for new jobs. Old jobs keep their setting.
 
-**Q: Job shows 'Warning: Backup file is located on the same datastore as the processed VM'. What does it mean?**
-A: The target repository is on the same datastore as source VMs. This reduces resilience and can cause storage contention. Move the repository to a separate storage device.
+**Q: Is a green job enough?**
 
-**Q: Synthetic full backup takes much longer than expected — where do I start?**
-A: Check repository disk I/O (synthetic full reads all increments). Consider switching to Active Full if repository IOPS are a bottleneck.
+A: No. It says that the data was copied. Only a restore proves that the machine starts. Use [SureBackup](backup-restore/index.md#prove-it-surebackup).
 
-## Backup and Recovery
+**Q: Is a replica a backup?**
 
-**Q: How often should I run SureBackup verification?**
-A: Weekly for critical VMs, monthly for non-critical. SureBackup uses an isolated virtual lab — it does not affect production. Results are emailed and logged in VBR reports.
+A: No. It copies mistakes and viruses, too, and it has only few old states.
 
-**Q: Can I restore a single file from a VM backup without restoring the full VM?**
-A: Yes — use Instant File-Level Recovery (FLR). In VBR Console, right-click the restore point → Restore Guest Files. Supports Windows, Linux (via helper appliance), and application-aware extracts.
+**Q: Is a storage snapshot a backup?**
 
-## See Also
+A: No. If the storage system fails, the snapshot is gone, too.
 
-- [Veeam Backup & Replication Operations](index.md)
-- [Veeam Backup & Replication Troubleshooting](../../troubleshooting/)
+**Q: I lost the encryption password. What now?**
+
+A: If Enterprise Manager with password loss protection was connected **before**, it can help. Otherwise nobody can open the backups, not even Veeam. Change the password in the job now, so that at least new backups are safe.
+
+**Q: Can I delete a locked backup?**
+
+A: No, and that's the idea. Wait until the lock ends. Plan enough space.
+
+**Q: Capacity tier: copy or move?**
+
+A: *Copy* gives you a second copy. *Move* only makes space: the old backup is then in one place only.
+
+**Q: The machine is slow during the backup. Why?**
+
+A: Often when vSphere removes the snapshot. See [Common Issues](../troubleshooting/common-issues/index.md#vm-hangs-at-the-end-of-the-backup).
+
+**Q: Can I use MFA for scripts?**
+
+A: No. Use an application (13.2), or a separate service account. See [Authentication](../security/authentication/index.md#scripts-and-monitoring).
+
+**Q: Does Instant Recovery replace a restore?**
+
+A: It's the first half. The machine runs from the backup until you choose **Migrate to production**.
+
+**Q: Do I have to turn off the VM before a planned failover?**
+
+A: No. Veeam does it, after it has copied the last changes.
+
+**Q: May I back up the backup server with Veeam?**
+
+A: Use the **configuration backup**. Veeam says not to rely on a normal backup job for its own server.
+
+**Q: What does the free Community Edition offer?**
+
+A: Up to 10 machines, without support. Good for learning. See [Veeam's comparison](https://www.veeam.com/products/free/backup-recovery.html).

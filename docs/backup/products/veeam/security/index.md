@@ -2,36 +2,36 @@
 tags:
   - security
   - veeam
-description: "Veeam hardening — RBAC, immutable repositories, backup encryption, Linux hardened repository, and access controls."
+description: "Protect Veeam: updates, sign-in with MFA, roles, four-eyes authorization, encryption and backups that nobody can delete."
 ---
 # Veeam — Security
 
 <div class="kb-summary">
-Veeam hardening — RBAC, immutable repositories, backup encryption, Linux hardened repository, and access controls.
+How to protect the backups, so that they are still there after an attack.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-4">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>MFA, SAML, TOTP, and CyberArk credential management.</span>
+  <span>MFA, accounts for scripts, and saved passwords.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles, AD groups, and audit log.</span>
+  <span>Roles, four-eyes authorization, and who did what.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Backup encryption, immutable repositories, and key management.</span>
+  <span>Encrypt backups, and be able to open them again.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Network security, port restrictions, and hardening checklist.</span>
+  <span>What protects you best, and what to do after a break-in.</span>
 </a>
 
 </div>

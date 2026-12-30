@@ -2,54 +2,54 @@
 tags:
   - operations
   - veeam
-description: "Veeam day-to-day operations — backup job management, restore procedures, scale-out repository, and immutability settings."
+description: "Run Veeam each day: restores, tasks, health checks, upgrades, PowerShell and REST commands, and tested scripts."
 ---
 # Veeam — Operations
 
 <div class="kb-summary">
-Veeam day-to-day operations — backup job management, restore procedures, scale-out repository, and immutability settings.
+Daily work with Veeam, restores, and care of the server.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>Veeam PowerShell module, restore points, restores, repositories, and configuration backup.</span>
+  <span>PowerShell 7 and REST API for version 13.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Daily checks, job review, repository space, SureBackup, and tape status.</span>
+  <span>What to check each week, each month, and twice a year.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Change readiness, maintenance windows, and operational procedures.</span>
+  <span>Jobs, replicas, passwords, space and planned work.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install &amp; Upgrade</strong>
-  <span>Version matrix, upgrade workflow, and lifecycle management.</span>
+  <span>Update version 13, or upgrade from version 12.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup &amp; Restore</strong>
-  <span>Backup policies, restore procedures, and recovery validation.</span>
+  <span>Get files and machines back, and prove that it works.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for health checks and operations.</span>
+  <span>Three tested scripts that only read.</span>
 </a>
 
 <a class="kb-card" href="morning-health-check/">
   <strong>Morning Health-Check</strong>
-  <span>Daily Veeam job and repository health-check runbook — takes ~5 minutes.</span>
+  <span>Five minutes each morning.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>
 
 ---

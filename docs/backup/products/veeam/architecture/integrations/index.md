@@ -9,7 +9,7 @@ description: "What Veeam Backup & Replication connects to: hypervisors, storage 
 <div class="kb-summary">
 What can Veeam connect to, and what do you need to know first?
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
 ```d2

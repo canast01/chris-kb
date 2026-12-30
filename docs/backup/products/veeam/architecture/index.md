@@ -2,32 +2,54 @@
 tags:
   - architecture
   - veeam
-description: "Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered..."
+description: "How Veeam Backup & Replication fits together: backup server, proxy, repository, scale-out repository and a locked second copy."
 ---
 # Veeam — Architecture
 
 <div class="kb-summary">
-Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered storage with immutable object offload.
+The parts of Veeam, and how they work together.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
-![Veeam — Architecture — Diagram](../../../../assets/backup-veeam-architecture-diagram.svg)
 
 
-![Veeam Architecture](../../../../assets/veeam-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Proxy transport modes, SOBR tiers, supported platforms, retention schedule, and sizing.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware vSphere, Hyper-V, physical agents, and cloud (AWS/Azure) integrations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Job naming, retention schedule, SOBR design, proxy placement, and immutability settings.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>What happens during a backup, and what each part does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Hypervisors, storage snapshots and object storage.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Copies, sizes, locked backups, jobs and names.</span></a>
 </div>
 
-| Component | Role |
-|---|---|
-| Backup Server | Management, scheduler, config DB; Windows Server + SQL |
-| Backup Proxy | Data mover; reads VM data via VADP (hot-add, Direct NFS, NBD) or agent |
-| Backup Repository | Target storage for .vbk/.vib backup files |
-| Scale-Out Backup Repository (SOBR) | Tiered pool: performance extent (fast disk) + capacity tier (object storage) |
-| Veeam ONE | Monitoring, alerting, and reporting; separate server |
+## How the Parts Fit Together
 
+```d2
+direction: right
+b: "Backup server"
+v: "vCenter
+and ESXi"
+p: "Proxy"
+r: "Repository"
+c: "Second copy,
+locked"
+b -> v: "plans"
+v -> p: "data"
+p -> r: "backup"
+r -> c: "copy"
+```
+
+| Part | What it does |
+|---|---|
+| Backup server | Starts jobs, keeps settings and passwords |
+| Proxy | Reads the data and makes it smaller |
+| Repository | Stores the backups |
+| Scale-out repository | Several repositories that act as one, with object storage behind them |
+| Veeam ONE | Watches and reports. An extra product |
+
+More: [How it works](how-it-works/index.md).
+
+## See also
+
+- [Ports](ports.md)
+- [Initial Deployment](../deploy/index.md)
+- [Hardening](../security/hardening/index.md)

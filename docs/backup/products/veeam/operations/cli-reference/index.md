@@ -1,120 +1,153 @@
 ---
 tags:
-  - operations
   - veeam
-description: "CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections."
+  - operations
+description: "Veeam PowerShell 7 cmdlets and REST API calls for version 13: connect, jobs, sessions, restore points, repositories, analyzer, logs, validator."
 ---
 # Veeam — CLI Reference
 
 <div class="kb-summary">
-CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.
+PowerShell and REST API commands for version 13.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
+
+```d2
+direction: right
+p: "PowerShell 7:\nBackup Administrator"
+r: "REST API:\nany role"
+v: "Backup server,\nport 443"
+p -> v
+r -> v
+```
+
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
+
+The PowerShell examples come from Veeam's command pages. **They weren't run.**
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** PowerShell needs the role **Backup Administrator** and an account **without MFA**. The REST API works with smaller roles
+- **Changes:** only the sections that say so
+- **Names:** replace anything in `<angle_brackets>`, and `vbr.example.com`, with your own values
 
----
-
-## Backup Infrastructure Topology
-
-The Veeam component hierarchy governs how jobs are routed, where data lands, and which components need to be healthy for a job to succeed.
-
-![Backup Infrastructure Topology](../../../../../assets/backup-veeam-operations-cli-reference-mermaid-svg.svg)
-
----
-
-## Veeam PowerShell module
-
-v13 and v12 use the **Veeam.Backup.PowerShell** module, installed with the Veeam Backup & Replication Console (the old `VeeamPSSnapIn` snap-in is not used). Start a session from the console main menu (**Console > PowerShell**) or from Windows PowerShell, then connect:
+## Connect
 
 ```powershell
-# Confirm the module is installed
-Get-Module -Name Veeam.Backup.PowerShell -ListAvailable
-
-# Connect to a local or remote backup server
-Connect-VBRServer -Server "<vbr-server>" -Credential (Get-Credential)
-
-# Backup server name, build and patch level
-Get-VBRBackupServerInfo
+# PowerShell 7 (pwsh), on a computer with the Veeam console
+Import-Module Veeam.Backup.PowerShell
+$cred = Get-Credential
+Connect-VBRServer -Server vbr.example.com -Credential $cred
+Get-VBRBackupServerInfo        # name, build, patch level
+Disconnect-VBRServer
 ```
 
-Source: <https://helpcenter.veeam.com/docs/vbr/powershell/running_ps_sessions_windows.html>
+- Don't use `-Password`. The password ends up in the command history
+- Don't use `-ForceAcceptTlsCertificate`. It accepts a false server, too. Install the right certificate instead
 
----
+## Look
 
-## Restore Points
+| Command | Shows |
+|---|---|
+| `Get-VBRJob` | Backup, replication, and other jobs. **Not** backup copy jobs |
+| `Get-VBRBackupCopyJob` | Backup copy jobs |
+| `Get-VBRComputerBackupJob` | Agent jobs |
+| `Get-VBRBackupSession` | Runs of backup, replication and copy jobs |
+| `Get-VBRComputerBackupJobSession` | Runs of agent jobs |
+| `Get-VBRTapeBackupSession` | Runs of tape jobs |
+| `Get-VBRSureBackupSession` | Runs of SureBackup jobs |
+| `Get-VBRUnstructuredBackupSession` | Runs of file share jobs |
+| `Get-VBRBackupRepository` | Simple repositories only |
+| `Get-VBRBackupRepository -ScaleOut` | Scale-out repositories |
+| `Get-VBRObjectStorageRepository` | Object storage |
+| `Get-VBRViProxy` | VMware proxies |
+
+**A script with only `Get-VBRJob` and `Get-VBRBackupSession` misses half of the jobs.**
+
+### Useful Questions
 
 ```powershell
-# List restore points for a VM
-Get-VBRRestorePoint -Name "vm01" | Select Name, CreationTime, IsCorrupted
+# Runs with a warning or an error
+Get-VBRBackupSession | Where-Object { $_.Result -in 'Warning', 'Failed' } |
+    Sort-Object EndTimeUTC -Descending | Select-Object -First 20
 
-# Find latest restore point for a VM
-Get-VBRRestorePoint -Name "vm01" | Sort-Object CreationTime -Descending | Select -First 1
+# Which machines had a problem in one run?
+Get-VBRBackupSession -Name "<job> (Incremental)" | Get-VBRTaskSession
 
-# Find restore points for all VMs in a job
-Get-VBRBackup -Name "prod-vm-daily" | Get-VBRRestorePoint
+# Newest restore point of one machine
+$backup = Get-VBRBackup -Name "<job>"
+Get-VBRRestorePoint -Backup $backup -Name "<vm>" |
+    Sort-Object CreationTime -Descending | Select-Object -First 1
 ```
 
----
+For agent jobs, `Get-VBRRestorePoint` needs a star after the name: `-Name "<name>*"`.
 
-## VM Restore
-
-!!! danger "Restore commands removed: never use them as a test"
-    One restore labelled "DR test" could overwrite the live VM. The Instant Recovery example didn't use an isolated network. **Don't use saved copies.** See [Backup and Restore](../backup-restore/#restore-type-decision-tree), then use Veeam's guide for your exact version. The command below only finds the newest restore point. It doesn't prove that it's the right one. This is a general safety rule, not a vendor procedure.
+## Change Something
 
 ```powershell
-$rp = Get-VBRRestorePoint -Name "vm01" | Sort-Object CreationTime -Descending | Select -First 1
-
+Get-VBRJob -Name "<job>" | Start-VBRJob
+Get-VBRJob -Name "<job>" | Start-VBRJob -RetryBackup
+Get-VBRJob -Name "<job>" | Stop-VBRJob -Gracefully      # finishes the current machine
+Get-VBRJob -Name "<job>" | Disable-VBRJob
+Start-VBRConfigurationBackupJob                         # configuration backup now
 ```
 
----
+**Always name the job.** `Get-VBRJob | Disable-VBRJob` turns off all of them.
 
-## Infrastructure
+To stop a backup copy job, use `Stop-VBRBackupCopyJob`.
+
+## Security Check
 
 ```powershell
-# List standalone repositories with cached free/total space
-Get-VBRBackupRepository | Select Name,
-  @{N="FreeTB"; E={[math]::Round($_.GetContainer().CachedFreeSpace/1TB,2)}},
-  @{N="TotalTB"; E={[math]::Round($_.GetContainer().CachedTotalSpace/1TB,2)}}
-
-# List scale-out backup repositories
-Get-VBRBackupRepository -ScaleOut
-
-# List VMware backup proxies
-Get-VBRViProxy
+Start-VBRSecurityComplianceAnalyzer -Wait
+Get-VBRSecurityComplianceAnalyzerResults
 ```
 
----
-
-## Configuration Backup
+## Logs for Support
 
 ```powershell
-# Run the configuration backup job now (no parameters; target and schedule
-# come from the configuration backup job settings in the console)
-Export-VBRConfiguration
-
-# Show configuration backup job settings (Enabled, Repository, RestorePointsToKeep, ...)
-Get-VBRConfigurationBackupJob
+$job = Get-VBRJob -Name "<job>"
+Export-VBRLogs -Job $job -FolderPath "D:\logs" -From (Get-Date).AddDays(-3) -Compress -Wait
 ```
 
----
+## Check Backup Files
 
-## Verify
+On a Windows backup server, in the installation folder (`%ProgramFiles%\Veeam\Backup and Replication\Backup`):
 
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
+```text
+Veeam.Backup.Validator.exe /backup:"<job> - <vm>" /report:"D:\report.html" /format:html
+```
 
----
+It reads the whole backup, so it takes long. It proves that the file isn't damaged, **not** that the machine starts.
+
+## REST API
+
+The address is `https://<server>/api/v1/...`, port 443. Version 12 uses port 9419.
+
+| Version of Veeam | Header `x-api-version` |
+|---|---|
+| 13.2 | `1.3-rev3` |
+| 13.1 | `1.3-rev2` |
+| 13.0.1 | `1.3-rev1` |
+| 12.3.1 and later | `1.2-rev1` |
+
+| Call | Shows | Smallest role |
+|---|---|---|
+| `GET /api/v1/jobs/states` | All jobs, with the last result | Backup Viewer |
+| `GET /api/v1/sessions` | Runs | Backup Viewer |
+| `GET /api/v1/backupInfrastructure/repositories/states` | Free space | Backup Viewer |
+| `GET /api/v1/backupInfrastructure/proxies/states` | Proxies that are offline | Backup Viewer |
+| `GET /api/v1/restorePoints?isCorruptedFilter=true` | Damaged restore points (13.2) | Backup Viewer |
+| `GET /api/v1/malwareDetection/events` | Malware warnings | Backup Viewer |
+| `POST /api/v1/jobs/{id}/start` | **Starts** a job | Backup Operator |
+| `GET /api/v1/configBackup` | Settings of the configuration backup | Backup Administrator |
+
+Lists come in pages of 200. **Read all pages**, or you'll miss jobs. The [scripts](../scripts/index.md) do that.
+
+Full list: [REST API reference](https://helpcenter.veeam.com/references/vbr/13/rest/index.html).
 
 ## See also
 
-- [Veeam — Procedures](../procedures/)
-- [Veeam — Scripts](../scripts/)
-- [Veeam — Health Checks](../health-checks/)
+- [Scripts](../scripts/index.md)
+- [All cmdlets](https://helpcenter.veeam.com/docs/vbr/powershell/)

@@ -1,100 +1,64 @@
 ---
 tags:
-  - learning-path
   - veeam
-description: "Recommended reading order for Veeam Backup & Replication. Follow these stages in order to build a complete mental model before working with it in..."
+  - learning
+description: "Learn Veeam Backup & Replication in six steps: parts, first backup, restores, a safe second copy, daily checks and protection."
 ---
-# Veeam Backup & Replication — Learning Path
+# Veeam — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Veeam Backup & Replication. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Veeam in six steps. Each step has something to read and something to do.
 
-*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
+*Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1. Parts"
+b: "2. First\nbackup"
+c: "3. Restore"
+d: "4. Second\ncopy"
+e: "5. Daily\nchecks"
+f: "6. Protect"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
 
-## Stage 1 — Architecture
+!!! note "What was checked"
+    The facts come from Veeam's guides, release notes and API list, read in December 2026. **Nothing was run on a real Veeam server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Goal**: Understand the Veeam data movement model — backup jobs vs replication jobs, the role of proxies and repositories, and how SOBR extends capacity.
+You need a test server. The free Community Edition is enough for most steps.
 
-**Read in this order**:
+| Step | Read | Do | You're ready when |
+|---|---|---|---|
+| 1. Parts | [How It Works](../architecture/how-it-works/index.md) | Draw your own backup path on paper | You can say what a proxy and a repository do |
+| 2. First backup | [Initial Deployment](../deploy/index.md) | Install Veeam and back up one test VM | The job ends with **Success** |
+| 3. Restore | [Backup and Restore](../operations/backup-restore/index.md) | Get back one file, then the whole VM | You did both without help |
+| 4. Second copy | [Design Standards](../architecture/design-standards/index.md) | Make a backup copy job to a second place | You can restore from the copy |
+| 5. Daily checks | [Morning Health Check](../operations/morning-health-check/index.md) | Do the check for five days | You know the cause of each warning |
+| 6. Protect | [Hardening](../security/hardening/index.md) | Run the Security & Compliance Analyzer | You can explain each line that isn't **Passed** |
 
-- [How It Works](../architecture/how-it-works/) — Veeam Backup & Replication architecture: VBR server as orchestrator, VMware/Hyper-V backup proxies for data movement, backup repositories as landing targets, Scale-Out Backup Repository (SOBR) for tiered storage; backup job vs replication job vs backup copy job differentiation
-- [Design Standards](../architecture/design-standards/) — Proxy sizing (vCPU, RAM, concurrent tasks), repository selection (Windows vs Linux hardened repository), SOBR extent design (performance tier vs capacity tier), RPO/RTO matrix for job scheduling, tape integration for long-term retention
-- [Integrations](../architecture/integrations/) — vCenter and vSphere integration (VADP), Hyper-V integration, NetApp SnapMirror/SnapVault storage snapshot integration, object storage integration for capacity tier, Veeam ONE for monitoring, SureBackup virtual lab for automated recovery verification
+**Step 3 matters most.** A backup that you never restored is only a hope.
 
-**Why first**: Veeam's proxy-repository-SOBR data path determines backup throughput and recovery speed — designing this correctly before deployment avoids performance bottlenecks and RPO misses.
+## Words to Know
 
----
-
-## Stage 2 — Deployment
-
-**Goal**: Install VBR, configure proxies and repositories, and create the first backup jobs.
-
-**Read**:
-
-- [Deploy](../deploy/) — VBR server installation, vCenter credential configuration, backup proxy deployment (managed agent on Windows/Linux), repository creation (SMB/NFS/dedup appliance), SOBR creation with performance and capacity extents, license activation
-- [Install & Upgrade](../operations/install-upgrade/) — VBR version upgrade sequence, component update (proxies, agents, plugins), database backup before upgrade, post-upgrade job validation
-
----
-
-## Stage 3 — Operations
-
-**Goal**: Monitor backup job results, manage repository capacity, execute restores, and validate backup health via SureBackup.
-
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; review session results for failures and warnings, check repository free space, validate SOBR capacity tier offload, review SureBackup results
-- [CLI Reference](../operations/cli-reference/) — Veeam PowerShell module: `Get-VBRJob`, `Start-VBRJob`, `Get-VBRRestorePoint`, `Start-VBRInstantRecovery`, `Get-VBRBackupRepository`; REST API v1 endpoints for job control
-- [Procedures](../operations/procedures/) — Instant Recovery (mount VM directly from backup), full VM restore, guest-level file/folder restore, application item restore (SQL, Exchange, Active Directory), SureBackup lab run for restore verification
-- [Backup & Restore](../operations/backup-restore/) — Full restore workflow, instant recovery to production, cross-platform restore (VMware to Hyper-V), restore from tape, SOBR capacity tier recall for restore
-- [Scripts](../operations/scripts/) — Automated job result reporting, repository capacity alerts, SureBackup schedule automation, backup copy verification scripts
-
----
-
-## Stage 4 — Security
-
-**Goal**: Harden the backup infrastructure as a last line of defence, enforce immutability, and control access to restore capabilities.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — Veeam RBAC roles (Veeam Backup Administrator, Restore Operator, Veeam Backup Viewer), security for backup console access, vCenter credential least-privilege
-- [Authentication](../security/authentication/) — AD integration for Veeam console login, MFA for VBR server access, backup proxy service account management, encrypted credentials database
-- [Encryption](../security/encryption/) — Backup file encryption (AES-256) for at-rest and tape encryption, HTTPS for Veeam console and REST API, Linux hardened repository immutability (immutable file attribute; XFS recommended)
-- [Hardening](../security/hardening/) — Isolated backup network for proxy traffic, Linux hardened repository as single-use backup target, 3-2-1-1-0 rule implementation, disable VBR console RDP from production networks
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose failed backup jobs, restore failures, and repository issues.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Backup job failing with proxy error, repository out of space, instant recovery VM not booting, SureBackup test failing for known-good backup, SOBR capacity tier offload stuck
-- [Diagnostics](../troubleshooting/diagnostics/) — VBR session logs in console, `C:\ProgramData\Veeam\Backup` job logs, VMware VADP error codes, proxy task trace logging, repository health check
-- [Escalation](../troubleshooting/escalation/) — Veeam support case process, log export via Veeam Log Collector tool, vSphere support for VADP-level issues, storage vendor support for storage snapshot integration failures
-
-**Why last**: Troubleshooting Veeam requires knowing the expected data path (proxy → repository → SOBR) and normal job sequence — both established in the Architecture and Operations stages.
-
----
+| Word | Meaning |
+|---|---|
+| Restore point | The state of a machine at one time |
+| Full, incremental | A full backup has everything. An incremental has only what changed |
+| Chain | One full backup and the incrementals after it. **If one file is lost, all later points are lost** |
+| Proxy | The server that reads the data |
+| Repository | The place where backups are stored |
+| Scale-out repository | Several repositories that act as one |
+| Immutable | Can't be changed or deleted until a set date |
+| GFS | Keeps some weekly, monthly and yearly full backups for longer |
+| RPO | How much new data you may lose |
+| RTO | How long the restore may take |
 
 ## See also
 
-- [Veeam — Deploy](../deploy/)
-- [Veeam — Procedures](../operations/procedures/)
-- [Veeam — Common Issues](../troubleshooting/common-issues/)
+- [Veeam's own guide](https://helpcenter.veeam.com/docs/vbr/userguide/overview.html)
+- [FAQ](../operations/faq.md)
