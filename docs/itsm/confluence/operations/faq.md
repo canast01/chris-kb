@@ -2,59 +2,80 @@
 tags:
   - confluence
   - faq
-  - operations
-description: "Common questions about Confluence operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Confluence: Data Center end of life, versions, upgrades, clusters, search, backups, restricted pages and tokens."
 ---
-# Confluence — Frequently Asked Questions
-
-*Applies to: Confluence*
+# Confluence — FAQ
 
 <div class="kb-summary">
-Common questions about Confluence operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about Confluence.
+
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
-![Confluence — Frequently Asked Questions](../../../assets/itsm-confluence-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Question"
+a: "Short answer"
+p: "Full page"
+q -> a
+a -> p
+```
 
-**Q: What Confluence version is recommended?**
-A: Confluence Data Center 8.x for self-hosted. Cloud is always current. Check version via Admin → System Information. Stay within 2 major versions of latest for security support.
+## Versions
 
-**Q: How do I check the current Confluence version?**
-A: `Admin → System Information → Confluence version`
+**Q: Which version should I run?**
+A: The newest 10.2 (Long Term Support). See [Release Notes](../release-notes.md).
 
-## Configuration
+**Q: How long will Data Center exist?**
+A: Until March 28, 2029. Then it's read-only. New customers can't buy it any more.
 
-**Q: What is the default attachment storage location and when should it change?**
-A: Local filesystem by default. For Data Center, switch to shared NFS/object storage immediately — local storage does not support clustering. Configure in Admin → Attachments.
+**Q: Can I upgrade without downtime?**
+A: Often yes, on a cluster, for bug fixes and the next feature version. Not for a new main version, and **not to 11.1**. See [Install and Upgrade](install-upgrade/index.md#with-or-without-downtime).
 
-**Q: How do I enable Confluence Analytics?**
-A: Analytics is built into Confluence Cloud. For Data Center, install the Confluence Analytics (Beta) app from Marketplace. Requires Data Center license. Enable per-space under Space Settings.
+**Q: Can I go back after an upgrade?**
+A: Only by restoring the backup.
 
-## Operations
+## Running Confluence
 
-**Q: How do I upgrade Confluence Data Center with minimal downtime?**
-A: Put Confluence in read-only mode before upgrade. Back up the home directory and database. Run the installer. For clustered DC, stop all nodes, upgrade one, verify, then start remaining nodes. Rolling upgrades are not supported.
+**Q: Does a cluster replace a backup?**
+A: No. All nodes use the same database and the same files.
 
-**Q: What is the correct procedure to create a new Space with consistent permissions?**
-A: Create via Spaces → Create Space. Apply a Space Permission Template if configured. Add the Space to the relevant group permissions. Set the Space home page and description before announcing to users.
+**Q: Is the daily XML backup enough?**
+A: No. Atlassian recommends a database backup together with the home folders. See [Backup and Restore](backup-restore/index.md).
 
-## Troubleshooting
+**Q: Can I restore a single space?**
+A: Yes. Restore the backup on a second server, export the space there, and import it. See [the steps](backup-restore/index.md#restore-one-space).
 
-**Q: Confluence shows 'Your Confluence installation is approaching its user limit'. What does it mean?**
-A: The licensed user count is near the cap. Audit inactive users (Admin → User Management → filter by last login) and deactivate dormant accounts. Or purchase additional user licenses from Atlassian.
+**Q: A page exists, but search doesn't find it. Is it lost?**
+A: No. The index is behind. See [Common Issues](../troubleshooting/common-issues/index.md#search-doesnt-find-a-page).
 
-**Q: Confluence pages load slowly — where do I start?**
-A: Check the Confluence thread dump (Admin → Logging and Profiling → Thread dump). Review JVM heap usage. Check database slow query log. Disable unused plugins (Admin → Manage Apps → filter inactive). Index rebuild may help.
+**Q: May I change data directly in the database?**
+A: No. Use the web pages or the API.
 
-## Backup and Recovery
+**Q: Where are the attachments?**
+A: In `attachments/` in the shared home of a cluster, or in the home folder without a cluster. In AWS, they can be in S3.
 
-**Q: How often should I back up Confluence?**
-A: Database backup daily (outside backup window). Home directory backup daily (includes attachments). Built-in XML backup is for migration only — not suitable for production backup due to size and restore time.
+**Q: How many people can edit one page together?**
+A: Up to 12.
 
-**Q: Can I restore a single Space without a full Confluence restore?**
-A: For Data Center, use the Space Export/Import feature (Space Settings → Export). This exports pages and attachments for that space. For a full point-in-time restore of a space, you need to restore to a separate instance and re-import.
+## People and Access
 
-## See Also
+**Q: Who can read a restricted page?**
+A: The people in the restriction, and **everyone in the group `confluence-administrators`**. Keep that group small.
 
-- [Confluence Operations](index.md)
-- [Confluence Troubleshooting](../../troubleshooting//)
+**Q: I gave someone access to a page, but they can't open it. Why?**
+A: They also need the right to see the space, and all pages above this page. **Inspect permissions** shows the reason.
+
+**Q: How do scripts sign in?**
+A: With a [personal access token](../security/authentication/index.md#personal-access-tokens) in Data Center, and an API token in Cloud. Not with a password.
+
+**Q: Someone left. Should I delete the account?**
+A: No, disable it. Then their pages keep the right name.
+
+**Q: We reached the license limit. What now?**
+A: Take the right to use Confluence away from people who don't need it. Disabled people don't count. From March 30, 2028, you can't buy more.
+
+## See also
+
+- [Procedures](procedures/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

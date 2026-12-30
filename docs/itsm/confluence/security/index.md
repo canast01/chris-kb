@@ -2,36 +2,36 @@
 tags:
   - confluence
   - security
-description: "Confluence hardening — access control, SSL termination, application links security, and user session management."
+description: "Protect Confluence: sign-in, tokens, permissions, HTTPS and certificates, updates and safe settings."
 ---
 # Confluence — Security
 
 <div class="kb-summary">
-Confluence hardening — access control, SSL termination, application links security, and user session management.
+How to protect Confluence and the pages in it.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>SSO, SAML, and authentication configuration.</span>
+  <span>Single sign-on, tokens, and the emergency way in.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>Space and page permission management.</span>
+  <span>Groups, spaces, locked pages, and a regular check.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Data encryption at rest and in transit.</span>
+  <span>HTTPS, certificates, database, files and backups.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security hardening and compliance settings.</span>
+  <span>What protects Confluence best, and what to do after a break-in.</span>
 </a>
 
 </div>

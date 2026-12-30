@@ -2,366 +2,199 @@
 tags:
   - confluence
   - troubleshooting
+  - common-issues
 search:
   boost: 1.5
+description: "Fix common Confluence problems: not starting, slow, editor and Synchrony, missing search results, cluster panic, sign-in, mail and full disk."
 ---
 # Confluence — Common Issues
 
-```bash
-# Check heap size in setenv.sh
-grep -E "(Xmx|Xms)" /opt/atlassian/confluence/bin/setenv.sh
+<div class="kb-summary">
+Common Confluence problems, and the safest first steps.
 
-# Look for OOM events in logs
-grep "OutOfMemoryError" /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -10
-
-# Identify heap dump files
-ls -lh /var/atlassian/application-data/confluence/dumps/*.hprof 2>/dev/null
-
-# Live heap usage via JMX (requires jconsole or jstat)
-CONF_PID=$(pgrep -f confluence | head -1)
-jstat -gcutil "$CONF_PID" 5000 5   # 5 samples, 5-second interval
-# "O" column = Old generation %. Alert if > 90% consistently
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jstat: command not found` | Ensure the JDK (not just the JRE) is installed, since `jstat` ships only with the JDK; Confluence's bundled JRE does not include it. |
-
-```bash
-# 1. Run VACUUM ANALYZE on the Confluence database
-psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
-  -c "VACUUM ANALYZE;"
-
-# 2. Rebuild the search index (reduces DB fallback queries)
-# Admin > General Configuration > Content Indexing > Rebuild
-
-# 3. Disable profiling macro or limit results in Jira Issues macros
-# Edit affected pages: reduce JQL result counts, add caching
-
-# 4. Enable macro performance warnings
-# Admin > General Configuration > Logging > 
-#   com.atlassian.confluence.macro = WARN
-```
-
-```bash
-# Check index errors
-grep -E "(IndexException|LuceneIndex|index corrupt|Lucene)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
-
-# Check index directory size and modification time
-ls -lh /mnt/confluence-shared/index/
-
-# Check available disk space
-df -h /mnt/confluence-shared
-```
-
-```bash
-# Option A: Partial re-index (faster; recovers without full rebuild)
-# Admin > General Configuration > Content Indexing > Re-index
-
-# Option B: Full index rebuild (use when corruption suspected)
-# 1. Stop Confluence (or put in maintenance mode)
-# 2. Rename or delete the corrupt index:
-mv /mnt/confluence-shared/index /mnt/confluence-shared/index_corrupt_$(date +%Y%m%d)
-# 3. Start Confluence — it will auto-detect missing index and start rebuild
-# 4. Monitor: Admin > Content Indexing
-# Note: Confluence is usable but search is degraded during rebuild
-
-# Check rebuild progress via REST
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/search/index" | jq '{status, progress}'
-```
-
-```bash
-# Enable LDAP debug logging
-# Admin > Logging and Profiling:
-#   com.atlassian.confluence.user.crowd = DEBUG
-#   com.atlassian.crowd = DEBUG
-
-# Test LDAP connectivity from the Confluence server
-ldapsearch -H ldaps://dc01.example.com:636 \
-  -D "CN=svc-confluence,OU=Services,DC=example,DC=com" \
-  -w "<password>" \
-  -b "DC=example,DC=com" \
-  "(sAMAccountName=testuser)" \
-  cn mail sAMAccountName
-
-# Check the directory sync log
-grep "CrowdException\|LDAPException\|directory.*error" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ldapsearch: error code 49 "80090308: LdapErr: DSID-0C090446, comment: AcceptSecurityContext error, data 52e, v3839"` | Verify the service account password is correct and the account is not locked in Active Directory. |
-    | `ldapsearch: error code 1 "Operations error"` | Confirm the LDAP server hostname resolves correctly and port 636 is open from the Confluence server (test with `nc -zv dc01.example.com 636`). |
-    | `LDAPException: Referral limit exceeded` | Increase the referral limit in Confluence LDAP configuration or simplify the search base to avoid excessive referral chasing across domain controllers. |
-
-```bash
-# 1. Update bind account password in Confluence:
-# Admin > User Management > User Directories > [Directory] > Edit
-# Update the "Password" field with the new service account password
-
-# 2. Test connection using the "Test Connection" button in the directory config
-
-# 3. Trigger manual sync:
-# Admin > User Directories > [Directory] > Synchronise
-
-# 4. If nested groups cause issues — flatten or enable nested group support:
-# Admin > User Directories > [Directory] > Enable nested groups
-
-# 5. Verify LDAP TLS cert if using ldaps://
-openssl s_client -connect dc01.example.com:636 -showcerts 2>/dev/null \
-  | openssl x509 -noout -dates
-```
-
-```bash
-# Find plugin errors in the log
-grep -E "(PluginException|BundleException|OSGi)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
-
-# Identify which macros are on a broken page:
-# - View page source → search for "ac:name" attributes
-
-# Check plugin state via REST
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/plugins/1.0/plugins/com.example.problematic-plugin" \
-  | jq '{key, version, enabled, state}'
-```
-
-```bash
-# Disable the conflicting plugin via REST
-curl -s -X PUT \
-  -H "Authorization: Bearer $CF_TOKEN" \
-  -H "Content-Type: application/vnd.atl.plugins+json" \
-  "${CF_URL}/rest/api/plugins/1.0/plugins/com.example.problematic-plugin/enabled" \
-  -d '{"enabled": false}'
-
-# Stop Confluence on ALL nodes before touching the plugin cache (run this on each one)
-/opt/atlassian/confluence/bin/stop-confluence.sh
-
-# Move the cache aside instead of deleting it. Check the path for your version first.
-mv /mnt/confluence-shared/plugins-osgi-cache "/mnt/confluence-shared/plugins-osgi-cache.old.$(date +%s)"
-/opt/atlassian/confluence/bin/start-confluence.sh
-
-# Update plugin to latest compatible version via Admin > Manage Apps
-```
-
-```bash
-# Check security log for failed auth events
-tail -50 /var/atlassian/application-data/confluence/logs/atlassian-confluence-security.log
-
-# Verify the admin account is in the internal directory (failsafe)
-# Admin > User Management > Users > search for "admin" → check directory source
-
-# Check for cookie/session issues in Tomcat config
-grep -E "(sessionCookieName|sessionCookiePath|secure)" \
-  /opt/atlassian/confluence/conf/server.xml
-```
-
-```bash
-# Recover admin access with Atlassian's recovery mode. Don't edit password hashes in the database.
-# https://confluence.atlassian.com/doc/restore-passwords-to-recover-admin-user-rights-158390.html
-# 1. Stop Confluence, then add this to the JVM options (use a strong temporary password):
-#      -Datlassian.recovery.password=<temporary-password>
-# 2. Start Confluence and find the generated username in atlassian-confluence-security.log
-#    (look for "Recovery admin username"). Sign in with it and the temporary password,
-#    then fix the admin account by following the steps at the link above.
-# 3. Stop Confluence, REMOVE the option, and start it again
-
-# For reverse proxy login loops — ensure these headers are set:
-# X-Forwarded-Proto: https
-# X-Forwarded-Host: confluence.example.com
-# And server.xml has: proxyName="confluence.example.com" proxyPort="443" scheme="https"
-```
-
-```text title="Expected output"
-(no output: these are manual steps)
-```
-
-```bash
-# Check NFS mount status
-mount | grep confluence
-df -h /mnt/confluence-shared
-
-# Test write access to attachments directory
-touch /mnt/confluence-shared/attachments/test_write_$(date +%s) && \
-  echo "Write OK" || echo "Write FAILED"
-
-# Check attachment size limit
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/settings/attachmentSettings" | jq '.'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `mount | grep confluence: command not found` | Ensure you're running this on the Confluence server itself, not a client machine; if using a container, verify the NFS mount exists in the pod spec. |
-
-```bash
-# 1. Increase attachment size limit
-# Admin > General Configuration > Further Configuration > Attachment Size
-
-# Or via REST:
-curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" \
-  -H "Content-Type: application/json" \
-  "${CF_URL}/rest/api/settings/attachmentSettings" \
-  -d '{"attachmentSize": 209715200}'  # 200 MB in bytes
-
-# 2. Fix nginx body size limit (nginx.conf or site config)
-# client_max_body_size 250m;
-# Then: nginx -s reload
-
-# 3. Re-mount NFS if disconnected
-umount /mnt/confluence-shared
-mount -t nfs nfs-server:/confluence-shared /mnt/confluence-shared
-```
-
-```bash
-# Current connection count vs maximum
-psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
-  -c "SELECT count(*) AS used,
-             (SELECT setting::int FROM pg_settings WHERE name='max_connections') AS max_conn
-      FROM pg_stat_activity;"
-
-# Identify long-running queries
-psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
-  -c "SELECT pid, now() - query_start AS duration, state, query
-      FROM pg_stat_activity
-      WHERE state != 'idle'
-      AND query_start < now() - interval '30 seconds'
-      ORDER BY duration DESC;"
-```
-
-```bash
-# 1. Kill long-running/stuck queries
-psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
-  -c "SELECT pg_terminate_backend(pid)
-      FROM pg_stat_activity
-      WHERE state != 'idle'
-      AND query_start < now() - interval '5 minutes';"
-
-# 2. Increase connection pool in confluence.cfg.xml
-# <property name="hibernate.c3p0.max_size">60</property>
-# <property name="hibernate.c3p0.min_size">20</property>
-# (requires restart)
-
-# 3. Increase PostgreSQL max_connections (requires DB restart)
-psql -h "$DB_HOST" -U postgres \
-  -c "ALTER SYSTEM SET max_connections = 300;"
-# Then restart PostgreSQL
-```
-
-```bash
-# Check cluster membership on each node
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/cluster/nodes" | jq '.nodes[].address'
-
-# Test Hazelcast port reachability between nodes
-nc -zv 10.0.1.12 5801 && echo "OK" || echo "BLOCKED"
-
-# Check Hazelcast-specific logs
-grep -E "(Hazelcast|ClusterService|MemberLeft|MemberJoined)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
-```
-
-```bash
-# 1. Confirm firewall rules allow TCP 5801 between all cluster node IPs
-iptables -L -n | grep 5801
-
-# 2. Recheck NFS mount on isolated node
-mount | grep /mnt/confluence-shared
-# Remount if stale:
-umount -l /mnt/confluence-shared && mount /mnt/confluence-shared
-
-# 3. Restart the isolated node after fixing connectivity
-/opt/atlassian/confluence/bin/stop-confluence.sh
-/opt/atlassian/confluence/bin/start-confluence.sh
-
-# 4. After node rejoin, verify cluster in Admin > Clustering
-# 5. Flush caches: Admin > Cache Management > Flush All Caches
-```
-
-```bash
-# Check mail queue and error queue
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/admin/mail/queue" | jq '.'
-
-# Check logs for mail errors
-grep -E "(MailException|SMTPException|JavaMailSender)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -10
-
-# Test SMTP from the server
-python3 -c "
-import smtplib
-s = smtplib.SMTP('smtp.example.com', 587)
-s.starttls()
-s.login('user@example.com', 'password')
-print('SMTP login OK')
-s.quit()
-"
-```
-
-```bash
-# 1. Flush the error queue
-# Admin > Mail > Mail Error Queue > Resend All
-
-# 2. Restart mail queue if paused
-curl -s -X DELETE -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/admin/mail/queue"  # Flushes queue
-
-# 3. Update SMTP credentials
-# Admin > General Configuration > Mail Servers > Edit
-
-# 4. Send test email from admin UI
-# Admin > General Configuration > Mail Servers > Send Test Email
-```
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+q: "What do people see?"
+a: "No page at all"
+b: "Slow"
+c: "The editor fails"
+d: "Search is wrong"
+x1: "Confluence doesn't start"
+x2: "Confluence is slow"
+x3: "The editor doesn't work"
+x4: "Search doesn't find a page"
+q -> a
+q -> b
+q -> c
+q -> d
+a -> x1
+b -> x2
+c -> x3
+d -> x4
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** system administrator, and a login on the nodes
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+**First, always:** What changed? Is it one person, one node or everyone? Save the log before you restart, because a restart can hide the cause.
 
----
+```bash
+sudo tail -200 /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+sudo tail -200 /opt/atlassian/confluence/logs/catalina.out
+```
 
-## Verify resolution
+## Confluence Doesn't Start
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+| In the log or on the page | Meaning | Do |
+|---|---|---|
+| `Connection refused` to the database | The database is off or blocked | `nc -zv <database> 5432`. Repair the database, then start Confluence |
+| `password authentication failed` | The password changed | Correct it in `confluence.cfg.xml` in every local home and in the shared home |
+| It can't read its secrets | `keys/`, `secured/` or `secrets-config.yaml` is missing | Get them from the backup |
+| `Address already in use` | Something uses 8090 or 8091 | `sudo ss -ltnp` |
+| `UnsupportedClassVersionError` | Wrong Java | Confluence 11 needs Java 25 |
+| `No space left on device` | The disk is full | See [below](#the-disk-is-full) |
+| `Permission denied` | Files belong to root | Someone started Confluence as root. Give the home folder back to its user |
+| The setup wizard appears | Confluence doesn't find its settings | **Stop. Don't go through the wizard.** Is the home folder mounted, and is `confluence.home` right? |
 
----
+### An App Stops the Start
+
+On a single server, start once without the apps that you installed:
+
+```bash
+sudo su <confluence_user> -s /bin/bash -c '<install>/bin/start-confluence.sh --disable-all-addons'
+```
+
+This counts only for this start. If it works, look for the app in the log, and update or disable it in **Manage apps**. Atlassian describes this for a single node only.
+
+## Cluster Panic
+
+Confluence stops, and the log says that *the database is being updated by an instance which is not part of the current cluster*.
+
+**It means:** two Confluences use one database, but don't see each other. Confluence stops to protect your data.
+
+1. **Is there a second Confluence that shouldn't be there?** Often it's a test copy that still uses the real database. Stop it **now**
+2. Can the nodes reach each other? `nc -zv <other_node> 5801`, **both ways**
+3. Do all nodes have the same list in `confluence.cluster.peers`, in `confluence.cfg.xml`?
+4. With multicast: does the network allow it? A fixed list of addresses is easier
+5. Stop all nodes. Repair the cause. Start **one** node, wait, then the next
+
+Source: [cluster problems](https://confluence.atlassian.com/doc/data-center-troubleshooting-203618.html).
+
+## A Node Is Missing
+
+1. Does it run? `curl -s http://localhost:8090/status`
+2. Is the shared home mounted? Is the disk full?
+3. Is the clock right? `timedatectl`
+4. Can the other nodes reach port 5801?
+5. Restart only this node, outside the load balancer
+
+## Confluence Is Slow
+
+1. One node or all? One page or all?
+2. Did it start after an app, an upgrade or a new script? Look at that first
+3. Look at the server: `top`, `df -h`, `free -h`
+4. Look at the database: [long queries](../diagnostics/index.md#database)
+5. Take [thread dumps](../diagnostics/index.md#thread-dumps) **while it's slow**
+
+| Cause | Do |
+|---|---|
+| One page with many macros | Split the page. Limit lists of Jira tickets |
+| One script sends too many requests | Find it in the access log. Set a [rate limit](../../security/hardening/index.md#rate-limits) |
+| `OutOfMemoryError` | See the next part |
+| The database is slow | Ask the database admin. Don't change its settings by guessing |
+
+### `OutOfMemoryError`
+
+Restart the node. Then raise `-Xmx` in `<install>/bin/setenv.sh`, **1 to 2 GB at a time**, with whole numbers only. Leave memory for the system, Synchrony and the helper processes. If it comes back, take a [heap dump](../diagnostics/index.md#heap-dump) and find the cause.
+
+## The Editor Doesn't Work
+
+*Something went wrong*, or changes aren't saved together.
+
+1. **Collaborative editing:** is Synchrony running? If not, look at `logs/atlassian-synchrony.log`, and select **Restart Synchrony**
+2. Synchrony runs, but the editor fails: the **proxy** often is the cause. Does it let WebSockets through? Are `proxyName`, `proxyPort` and `scheme` in `server.xml` right?
+3. Do people open Confluence by its real address, the *Server Base URL*? By IP address or node name, the editor doesn't work
+4. Port 8091 already in use? `sudo ss -ltnp | grep 8091`
+5. More than 12 people on one page? Ask some to leave
+
+Turning collaborative editing off isn't a repair. People can lose text that they haven't published. Ask them to publish first.
+
+Source: [editing problems](https://confluence.atlassian.com/doc/troubleshooting-collaborative-editing-858772087.html).
+
+## Search Doesn't Find a Page
+
+The page opens by its address, but search doesn't find it.
+
+1. May the person see it? See [Access Control](../../security/access-control/index.md#why-can-or-cant-someone-see-it)
+2. Was it changed just now? Wait some minutes. **Content Indexing** shows how many pages wait
+3. Is the space archived?
+4. One space only: rebuild the index of this **space**
+5. Everything, or people can't be found: rebuild the whole [index](../../operations/procedures/index.md#rebuild-the-search-index)
+6. If it comes back, look for a full disk, or a local home on NFS
+
+## People Can't Sign In
+
+| Who | Look at |
+|---|---|
+| One person | Is the account active, and in the right group? CAPTCHA? |
+| All, with single sign-on | Certificate ended? Clock wrong? Service down? Use the [emergency way](../../security/authentication/index.md#emergency-access) |
+| All, from the directory | **User Directories > Test**. Password of the service account ended? |
+| *License limit* | **License Details**: how many people use it? Take *Can use* away from people who don't need it |
+
+Test the directory from a node. `-W` asks for the password:
+
+```bash
+ldapsearch -H ldaps://<directory>:636 -D '<service_account_dn>' -W -b '<base_dn>' '(sAMAccountName=<user>)' cn memberOf
+```
+
+## Someone Can't Open a Page
+
+Use **Inspect permissions**. Often a page **above** it has a view restriction. See [Access Control](../../security/access-control/index.md#how-the-rights-work-together).
+
+## No Mail
+
+1. **Mail Servers:** send a test mail
+2. **Mail Queue:** do mails wait, or have an error?
+3. `nc -zv <mail_server> 587` from each node
+4. `logs/atlassian-confluence-outgoing-mail.log`
+
+If thousands of old mails wait, think before you send them all.
+
+## Attachments Don't Open
+
+1. Is the shared home mounted on **this** node? `mount | grep <shared_home>`
+2. Does the user of Confluence own the files?
+3. File missing? Get it from the backup. Don't change the database
+
+## The Disk Is Full
+
+```bash
+sudo du -xhd2 /var/atlassian/application-data/confluence | sort -h | tail -15
+sudo du -xhd1 /opt/atlassian/confluence | sort -h | tail
+```
+
+- Safe to move away: old logs, old heap dumps, and old ZIP files in `backups/`. **First check that your real backup works**
+- **Never delete** `attachments`, `index`, `journal`, `keys` or `secured`
+- Many old versions of files? Set [retention rules](../../operations/procedures/index.md#old-versions-and-trash)
+- Afterwards, restart the node and check the index. A full disk can damage it
+
+## Verify
+
+- The person who reported it says that it works
+- No new errors in the log for 15 minutes
+- [check-confluence.sh](../../operations/scripts/index.md#check-confluence) shows no problem
 
 ## See also
 
-- [Confluence — Diagnostics](../diagnostics/)
-- [Confluence — Escalation](../escalation/)
-- [Confluence — Health Checks](../../operations/health-checks/)
+- [Diagnostics](../diagnostics/index.md)
+- [Known Issues](../known-issues.md)
+- [Escalation](../escalation/index.md)

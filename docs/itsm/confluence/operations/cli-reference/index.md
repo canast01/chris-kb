@@ -2,282 +2,210 @@
 tags:
   - confluence
   - operations
+description: "Confluence commands and REST API examples for Data Center and Cloud: service, search with CQL, pages, labels, spaces, people, backup and index."
 ---
 # Confluence — CLI Reference
 
-```bash
-# Set common variables to avoid repetition
-export CF_URL="https://confluence.example.com"
-export CF_TOKEN="<your-PAT-here>"
-export CF_AUTH="Authorization: Bearer ${CF_TOKEN}"
-```
+<div class="kb-summary">
+Commands and API examples for Data Center and Cloud.
 
-```bash
-# Get current authenticated user
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/user/current" | jq '{username, displayName, email}'
-
-# Get a user by username
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/user?username=chris.a" | jq '.'
-
-# List members of a group
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/group/confluence-administrators/member" \
-  | jq '.results[].username'
-
-# Add user to a group
-curl -s -X POST -H "$CF_AUTH" -H "Content-Type: application/json" \
-  "${CF_URL}/rest/api/group/confluence-users/user?accountId=<accountId>" 
-
-# Get all groups
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/group?limit=50" | jq '.results[].name'
-```
-
-```bash
-# Get labels on a page
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/content/12345/label" | jq '.results[].name'
-
-# Add a label to a page
-curl -s -X POST -H "$CF_AUTH" -H "Content-Type: application/json" \
-  "${CF_URL}/rest/api/content/12345/label" \
-  -d '[{"prefix": "global", "name": "runbook"}]'
-
-# List watchers of a page
-curl -s -H "$CF_AUTH" \
-  "${CF_URL}/rest/api/content/12345/notification/child-created" | jq '.'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"statusCode":401,"message":"Unauthorized"}` | Ensure `$CF_AUTH` is set correctly (e.g., `"Authorization: Bearer $TOKEN"` or `curl -u user` (curl then asks for the token)) and the token/credentials have not expired. |
-
-```bash
-#!/bin/bash
-# export-all-pages.sh — outputs CSV: space_key,page_id,page_title
-
-CF_URL="https://confluence.example.com"
-CF_TOKEN="<PAT>"
-OUTPUT="all_pages_$(date +%Y%m%d).csv"
-
-echo "space_key,page_id,page_title" > "$OUTPUT"
-
-# Get all space keys
-spaces=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/space?limit=500" | jq -r '.results[].key')
-
-for space in $spaces; do
-  start=0
-  limit=50
-  while true; do
-    resp=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
-      "${CF_URL}/rest/api/content?spaceKey=${space}&type=page&limit=${limit}&start=${start}")
-    count=$(echo "$resp" | jq '.results | length')
-    [ "$count" -eq 0 ] && break
-    echo "$resp" | jq -r --arg s "$space" \
-      '.results[] | [$s, .id, .title] | @csv' >> "$OUTPUT"
-    start=$((start + limit))
-  done
-  echo "  Exported space: $space"
-done
-
-echo "Done. Output: $OUTPUT"
-```
-
-```bash
-#!/bin/bash
-# delete-pages-by-label.sh — trash all pages with a given label in a space
-
-SPACE="OPS"
-LABEL="deprecated"
-CF_URL="https://confluence.example.com"
-CF_TOKEN="<PAT>"
-
-page_ids=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/content/search?cql=space=${SPACE}+AND+label=${LABEL}+AND+type=page&limit=200" \
-  | jq -r '.results[].id')
-
-for pid in $page_ids; do
-  echo "Trashing page ID: $pid"
-  curl -s -X DELETE -H "Authorization: Bearer $CF_TOKEN" \
-    "${CF_URL}/rest/api/content/${pid}"
-done
-```
-
-```bash
-# Download from https://bobswift.atlassian.net/wiki/spaces/ACLI/
-# Requires Java 11+
-
-wget https://bobswift.atlassian.net/wiki/download/.../acli-9.x.x-distribution.zip
-unzip acli-9.x.x-distribution.zip -d /opt/acli
-chmod +x /opt/acli/acli.sh
-ln -s /opt/acli/acli.sh /usr/local/bin/acli
-```
-
-```bash
-# Base connection options (use in all commands)
-ACLI_OPTS="--server https://confluence.example.com \
-  --user admin \
-  --password ${ADMIN_PASS} \
-  --product confluence"
-
-# Get space info
-acli $ACLI_OPTS --action getSpace --space OPS
-
-# Create a page from a file
-acli $ACLI_OPTS \
-  --action addPage \
-  --space OPS \
-  --title "New Page from CLI" \
-  --file page_content.html \
-  --parent "Parent Page Title"
-
-# Export a space to XML
-acli $ACLI_OPTS \
-  --action exportSpace \
-  --space OPS \
-  --exportType xml \
-  --file /tmp/OPS_export.zip
-
-# Copy a page to another space
-acli $ACLI_OPTS \
-  --action copyPage \
-  --space OPS \
-  --title "Source Page Title" \
-  --toSpace ARCHIVE \
-  --toTitle "Archived: Source Page Title"
-
-# Run a CQL query and export results to CSV
-acli $ACLI_OPTS \
-  --action runFromCql \
-  --cql "space = OPS AND label = runbook" \
-  --outputFormat csv \
-  --file runbooks.csv
-```
-
-```bash
-# Start Confluence
-/opt/atlassian/confluence/bin/start-confluence.sh
-
-# Stop Confluence (graceful)
-/opt/atlassian/confluence/bin/stop-confluence.sh
-
-# Check if Confluence process is running
-pgrep -fl "confluence" || echo "Not running"
-
-# Check listen port
-ss -tlnp | grep 8090
-```
-
-```bash
-# Production-recommended JVM flags
-JAVA_OPTS="-Xms4g -Xmx8g \
-  -XX:+UseG1GC \
-  -XX:G1HeapRegionSize=16m \
-  -XX:MaxGCPauseMillis=500 \
-  -XX:MaxMetaspaceSize=1g \
-  -XX:+HeapDumpOnOutOfMemoryError \
-  -XX:HeapDumpPath=/var/atlassian/application-data/confluence/dumps/ \
-  -Djava.awt.headless=true \
-  -Dfile.encoding=UTF-8 \
-  -Dconfluence.document.conversion.threads=4"
-```
-
-```bash
-# Find the Confluence PID
-CONF_PID=$(pgrep -f "confluence" | head -1)
-
-# Capture three thread dumps 10 seconds apart (for analysis)
-for i in 1 2 3; do
-  kill -3 "$CONF_PID"      # Dumps to catalina.out / GC log
-  # OR use jstack:
-  jstack "$CONF_PID" > "/tmp/threaddump_${i}_$(date +%H%M%S).txt"
-  sleep 10
-done
-```
-
-```bash
-# On-demand heap dump (non-destructive, app stays up)
-CONF_PID=$(pgrep -f "confluence" | head -1)
-jmap -dump:format=b,file=/tmp/confluence-heap-$(date +%Y%m%d%H%M).hprof "$CONF_PID"
-
-# Analyze with Eclipse MAT or VisualVM
-```
-```text
-Admin > General Configuration > Logging and Profiling
-```
-```bash
-# Enable debug for LDAP
-curl -s -X PUT -H "$CF_AUTH" -H "Content-Type: application/json" \
-  "${CF_URL}/rest/api/admin/logging" \
-  -d '{"level": "DEBUG", "package": "com.atlassian.confluence.user.crowd"}'
-```
-```groovy
-// List all spaces with page counts
-import com.atlassian.confluence.spaces.SpaceManager
-import com.atlassian.confluence.pages.PageManager
-import com.atlassian.spring.container.ContainerManager
-
-def spaceManager = ContainerManager.getComponent('spaceManager') as SpaceManager
-def pageManager  = ContainerManager.getComponent('pageManager') as PageManager
-
-spaceManager.getAllSpaces().each { space ->
-    def count = pageManager.getPages(space, true).size()
-    println "${space.key}: ${count} pages"
-}
-```
-```groovy
-// Find pages not updated in 2+ years
-import com.atlassian.confluence.pages.PageManager
-import com.atlassian.confluence.spaces.SpaceManager
-import com.atlassian.spring.container.ContainerManager
-import java.time.Instant
-import java.time.temporal.ChronoUnit
-
-def cutoff = Instant.now().minus(730, ChronoUnit.DAYS)
-def pageManager = ContainerManager.getComponent('pageManager') as PageManager
-def spaceManager = ContainerManager.getComponent('spaceManager') as SpaceManager
-
-spaceManager.getAllSpaces().each { space ->
-    pageManager.getPages(space, true).each { page ->
-        if (page.getLastModificationDate().toInstant().isBefore(cutoff)) {
-            println "${space.key} | ${page.id} | ${page.title} | ${page.getLastModificationDate()}"
-        }
-    }
-}
-```
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+a: "Token in\na file"
+b: "api command"
+c: "Confluence"
+a -> b
+b -> c: "HTTPS"
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a login on the server for the service commands, and a token for the API
+- **Changes:** the commands only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+## Service
 
----
+```bash
+sudo /etc/init.d/confluence stop
+sudo /etc/init.d/confluence start
+curl -s http://localhost:8090/status
+```
 
-## Verify
+If you made a systemd unit yourself, use `systemctl`. See [Atlassian's example](https://confluence.atlassian.com/confkb/run-confluence-as-a-systemd-service-on-linux-937177781.html).
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Sign In Without Showing the Token
 
----
+```bash
+export CONF_URL=https://confluence.example.com
+export CONF_TOKEN_FILE=~/.conf-token      # a file that only you can read: chmod 600
+api() { curl -sSf -K <(printf 'header = "Authorization: Bearer %s"\n' "$(cat "$CONF_TOKEN_FILE")") "$@"; }
+```
+
+The token goes through a hidden file, so other people on the server don't see it with `ps`.
+
+## Data Center
+
+### Version and Size
+
+```bash
+api "$CONF_URL/rest/api/server-information" | python3 -m json.tool
+api "$CONF_URL/rest/api/instance-metrics"
+api "$CONF_URL/rest/api/accessmode"
+```
+
+### Search
+
+CQL is the search language of Confluence.
+
+```bash
+api -G "$CONF_URL/rest/api/content/search" \
+  --data-urlencode 'cql=space = "OPS" AND type = page AND title ~ "backup"' \
+  --data-urlencode limit=25 | python3 -c '
+import json, sys
+for p in json.load(sys.stdin)["results"]: print(p["id"], p["title"])'
+```
+
+| You want | CQL |
+|---|---|
+| Changed in the last 7 days | `type = page AND lastmodified > now("-7d")` |
+| Not changed for two years | `type = page AND lastmodified < now("-730d")` |
+| With a label | `label = "runbook" AND space = "OPS"` |
+| All pages under one page | `ancestor = 123456` |
+| Written by one person | `creator = "jdoe"` |
+
+You get one part of the list at a time. Go on with `start=25`, `start=50` until the list is empty.
+
+### Read a Page
+
+```bash
+api "$CONF_URL/rest/api/content/<page_id>?expand=body.storage,version,space"
+api "$CONF_URL/rest/api/content/<page_id>/restriction/byOperation"
+```
+
+### Create a Page
+
+!!! warning "This changes Confluence"
+    Watchers get a mail.
+
+```bash
+cat > page.json <<'JSON'
+{"type": "page", "title": "Test page", "space": {"key": "OPS"},
+ "body": {"storage": {"value": "<p>Hello</p>", "representation": "storage"}}}
+JSON
+api -X POST -H 'Content-Type: application/json' -d @page.json "$CONF_URL/rest/api/content"
+```
+
+### Change a Page
+
+Read the version first, and send the **next** number. If someone else was faster, you get an error, and nothing is lost.
+
+```bash
+cat > change.json <<'JSON'
+{"type": "page", "title": "Test page", "version": {"number": 2},
+ "body": {"storage": {"value": "<p>New text</p>", "representation": "storage"}}}
+JSON
+api -X PUT -H 'Content-Type: application/json' -d @change.json "$CONF_URL/rest/api/content/<page_id>"
+```
+
+The new text replaces the **whole** page.
+
+### Labels
+
+```bash
+api "$CONF_URL/rest/api/content/<page_id>/label"
+api -X POST -H 'Content-Type: application/json' -d '[{"prefix": "global", "name": "runbook"}]' "$CONF_URL/rest/api/content/<page_id>/label"
+```
+
+### Spaces
+
+```bash
+api "$CONF_URL/rest/api/space?limit=100"
+api "$CONF_URL/rest/api/space/OPS/permissions" | python3 -m json.tool
+api -X PUT "$CONF_URL/rest/api/space/OPS/archive"
+```
+
+The last command archives the space. Undo it with `/restore` in place of `/archive`.
+
+### People and Groups
+
+```bash
+api "$CONF_URL/rest/api/user?username=jdoe"
+api "$CONF_URL/rest/api/user/memberof?username=jdoe"
+api "$CONF_URL/rest/api/group/confluence-administrators/member?limit=200"
+```
+
+These two change something: the first puts a person into a group, the second turns off an account.
+
+```bash
+api -X PUT "$CONF_URL/rest/api/user/jdoe/group/ops-team"
+api -X PUT "$CONF_URL/rest/api/admin/user/jdoe/disable"
+```
+
+### Back Up a Space
+
+```bash
+api -X POST -H 'Content-Type: application/json' -d '{"spaceKeys": ["OPS"], "keepPermanently": false}' "$CONF_URL/rest/api/backup-restore/backup/space"
+api "$CONF_URL/rest/api/backup-restore/jobs/<job_id>"
+```
+
+Wait for `FINISHED`. Confluence deletes the file after three days, so copy it.
+
+### Index
+
+From version 10.2 or later. It's not in Atlassian's list for 9.2:
+
+```bash
+api "$CONF_URL/rest/api/index/reindex"
+```
+
+This only shows how far a reindex is. Start one [on the web page](../procedures/index.md#rebuild-the-search-index), so that you see the warnings.
+
+## Cloud
+
+Cloud uses your e-mail address and an API token. Put this line into a file with `chmod 600`: `user = "you@example.com:<token>"`
+
+```bash
+export SITE=https://<your_site>.atlassian.net
+capi() { curl -sSf -K ~/.conf-cloud "$@"; }
+capi "$SITE/wiki/api/v2/spaces?limit=25"
+capi "$SITE/wiki/api/v2/spaces/<space_id>/pages?limit=25"
+capi "$SITE/wiki/api/v2/pages/<page_id>?body-format=storage"
+capi -G "$SITE/wiki/rest/api/content/search" --data-urlencode 'cql=type = page AND label = "runbook"'
+```
+
+- Cloud needs the **ID number** of a space, not its key
+- The next part of a list is in `_links.next`. Don't use `start`
+- The old address `/wiki/rest/api/content/<page_id>` is gone. See [Integrations](../../architecture/integrations/index.md#rest-api)
+
+## Database
+
+Only read. **Never change data in the database.** Confluence keeps data in memory and in the index too.
+
+```bash
+psql -h <database> -U confluence -d confluence -c "SELECT count(*) FROM content WHERE contenttype = 'PAGE' AND prevver IS NULL AND content_status = 'current';"
+psql -h <database> -U confluence -d confluence -c "SELECT pg_size_pretty(pg_database_size('confluence'));"
+```
+
+## If a Command Fails
+
+| Answer | Meaning |
+|---|---|
+| 401 | The token is wrong or too old |
+| 403 | This person may not do it, or basic sign-in is turned off |
+| 404 | It doesn't exist, **or you may not see it** |
+| 409 | Someone changed the page. Read the version again |
+| 429 | Too many requests. Wait, then go on more slowly |
+
+Sources: [Data Center API](https://developer.atlassian.com/server/confluence/rest/), [Cloud API v2](https://developer.atlassian.com/cloud/confluence/rest/v2/intro/).
 
 ## See also
 
-- [Confluence — Procedures](../procedures/)
-- [Confluence — Scripts](../scripts/)
-- [Confluence — Health Checks](../health-checks/)
+- [Scripts](../scripts/index.md)
+- [Authentication](../../security/authentication/index.md)

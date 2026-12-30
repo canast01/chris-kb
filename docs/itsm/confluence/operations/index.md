@@ -2,47 +2,47 @@
 tags:
   - confluence
   - operations
-description: "Confluence day-to-day operations — space administration, permissions, content maintenance, and user management."
+description: "Run Confluence each day: tasks, commands, health checks, backup, upgrades and tested scripts for Data Center and Cloud."
 ---
 # Confluence — Operations
 
 <div class="kb-summary">
-Confluence day-to-day operations — space administration, permissions, content maintenance, and user management.
+Daily work with Confluence, and care of the servers.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>REST API commands and CLI tooling.</span>
+  <span>Commands and API calls for Data Center and Cloud.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Instance health monitoring and validation.</span>
+  <span>What to check each day, week and month.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Page management, cleanup, and search procedures.</span>
+  <span>Spaces, pages, people, clean-up and servers.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>Installation and upgrade procedures.</span>
+  <span>Upgrade with or without downtime, and go back.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup & Restore</strong>
-  <span>Backup strategies and restore procedures.</span>
+  <span>Tested scripts, and how to test a restore.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts and utilities.</span>
+  <span>Three tested scripts for checks and old pages.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>

@@ -2,194 +2,155 @@
 tags:
   - confluence
   - operations
+description: "Upgrade Confluence Data Center safely: choose the path, check apps and database, back up, upgrade with or without downtime, and go back."
 ---
 # Confluence — Install and Upgrade
 
-```bash
-# Record current version
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/settings/systemInfo" \
-  | jq '{version, buildNumber}'
+<div class="kb-summary">
+How to upgrade Confluence, with or without downtime, and how to go back.
 
-# List installed apps and versions
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/plugins/1.0/" \
-  | jq '.plugins[] | {key: .key, version: .version, enabled: .enabled}'
-```
-
-```bash
-# Back up the install directory
-TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-cp -rp /opt/atlassian/confluence /opt/atlassian/confluence_backup_${TIMESTAMP}
-
-# Back up the local home
-cp -rp /var/atlassian/application-data/confluence \
-  /var/atlassian/application-data/confluence_backup_${TIMESTAMP}
-
-echo "Backup created: confluence_backup_${TIMESTAMP}"
-```
-
-```bash
-# Make the installer executable
-chmod +x atlassian-confluence-9.x.x-x64.bin
-
-# Run the installer (interactive)
-./atlassian-confluence-9.x.x-x64.bin
-
-# The installer will:
-# 1. Detect existing installation
-# 2. Offer "Upgrade existing installation"
-# 3. Confirm install directory and home directory
-# 4. Upgrade application files
-
-# For unattended/automated upgrades, use a response file:
-./atlassian-confluence-9.x.x-x64.bin -q -varfile response.varfile
-```
-```properties
-app.install.service$Boolean=true
-existingInstallationDir=/opt/atlassian/confluence
-sys.confirmedUpdateInstallationString=true
-launch.application$Boolean=false
-```
-```bash
-INSTALL_DIR="/opt/atlassian/confluence"
-BACKUP_DIR="/opt/atlassian/confluence_backup_${TIMESTAMP}"
-
-# Compare and restore JVM settings
-diff "${BACKUP_DIR}/bin/setenv.sh" "${INSTALL_DIR}/bin/setenv.sh"
-# Manually apply custom -Xmx, -Xms, -D flags to the new setenv.sh
-
-# Compare and restore server.xml
-diff "${BACKUP_DIR}/conf/server.xml" "${INSTALL_DIR}/conf/server.xml"
-# Re-apply: port overrides, TLS config, AJP settings, proxyName/proxyPort
-```
-
-```bash
-# Start the application
-/opt/atlassian/confluence/bin/start-confluence.sh
-
-# Tail the startup log
-tail -f /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
-
-# For Data Center: Confluence will run database schema migrations on first start
-# This can take 10–60 minutes for large databases — do NOT interrupt
-```
-```text
-INFO  [main] [DatabaseUpgradeTask] Running upgrade task: UpgradeTask_Build_XXXXX
-INFO  [main] [DatabaseUpgradeTask] Upgrade task completed in 12345ms
-INFO  [main] [ConfluenceBootstrapManager] Bootstrap complete
-```
-```bash
-# On each remaining node:
-# 1. Run installer (same procedure as above)
-# 2. Start Confluence
-# 3. Verify it joins the cluster: Admin > Clustering
-
-# Verify cluster membership via REST
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/cluster/nodes" \
-  | jq '.nodes[] | {address, state}'
-```
-
-```bash
-# View upgrade task history in the database
-psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SELECT classname, ranon FROM JIRAACTION ORDER BY ranon DESC LIMIT 20;"
-
-# Check for failed upgrade tasks
-grep -E "(UpgradeTask.*FAILED|upgrade.*failed)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
-```
-
-```bash
-# Export current plugin list with versions
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/plugins/1.0/" \
-  | jq -r '.plugins[] | select(.userInstalled == true) | "\(.key)\t\(.version)\t\(.enabled)"' \
-  > plugins_before_upgrade.tsv
-
-cat plugins_before_upgrade.tsv
-```
-
-```bash
-# Check for plugins that failed to start post-upgrade
-grep -E "(Plugin.*FAILED|PluginException|osgi.*error)" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log \
-  | grep -i plugin | tail -30
-
-# Admin UI: Admin > Manage Apps — filter by "Needs update" or "Incompatible"
-```
-
-```bash
-# Disable a plugin
-curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" \
-  -H "Content-Type: application/vnd.atl.plugins+json" \
-  "https://confluence.example.com/rest/api/plugins/1.0/plugins/com.example.plugin/enabled" \
-  -d '{"enabled": false}'
-
-# Re-enable
-curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" \
-  -H "Content-Type: application/vnd.atl.plugins+json" \
-  "https://confluence.example.com/rest/api/plugins/1.0/plugins/com.example.plugin/enabled" \
-  -d '{"enabled": true}'
-```
-
-```bash
-# 1. Stop Confluence on ALL nodes (run this on each one)
-/opt/atlassian/confluence/bin/stop-confluence.sh
-
-# 2. Check the backup, then move the upgraded version aside (don't delete it)
-( set -euo pipefail
-INSTALL_BACKUP="/opt/atlassian/confluence_backup_<timestamp>"   # the exact folder name
-[ -x "$INSTALL_BACKUP/bin/start-confluence.sh" ]
-mv /opt/atlassian/confluence "/opt/atlassian/confluence_failed_$(date +%Y%m%d%H%M)"
-cp -a "$INSTALL_BACKUP" /opt/atlassian/confluence
-)
-
-# 3. Restore the pre-upgrade database with the steps on the Backup & Restore page.
-#    They keep the current database. Confirm the backup is from BEFORE the upgrade:
-#    changes made after it will be lost.
-
-# 4. Restore the shared home (and local home folders) from the same time as the database
-# rsync /backup/confluence/shared-home/pre_upgrade/ /mnt/confluence-shared/
-
-# 5. Start Confluence on the primary node
-/opt/atlassian/confluence/bin/start-confluence.sh
-
-# 6. Verify service returns to RUNNING state
-curl -s "https://confluence.example.com/status" | jq '.state'
-```
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-verify: "Verify" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> verify
-verify -> validate
+a: "Choose the\nversion"
+b: "Test on a\ncopy"
+c: "Back up"
+d: "Upgrade"
+e: "Check"
+f: "Go back"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f: "if it fails"
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root on every node, and a Confluence system administrator
+- **Changes:** the program, the database and the index. **The only way back is your backup**
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+For a new server, see [Initial Deployment](../../deploy/index.md).
 
----
+## 1. Choose the Path
+
+| You have | Go to |
+|---|---|
+| 5.0 to 7.11 | 7.19.x first, then the next line |
+| 7.12 to 10.2.12 | The newest **10.2.x** first, then 11 |
+| 10.2.13 or later | 11 directly |
+
+Take the newest bug fix version of your target. See [Release Notes](../../release-notes.md#which-version-to-run).
+
+### With or Without Downtime?
+
+| Upgrade | Without downtime (*rolling*)? |
+|---|---|
+| Bug fix, such as 10.2.20 to 10.2.23 | Yes, on a cluster |
+| The next feature version, such as 10.1 to 10.2 | Yes, on a cluster |
+| A new main version, such as 10.2 to 11 | No |
+| **Any version to 11.1** | **No.** Atlassian says so in the release notes |
+
+## 2. Check Before You Start
+
+- **Plan your upgrade** and **Troubleshooting and support tools**, both in General Configuration. Repair what they report
+- **Manage apps > Confluence Update Check.** Every app that you need must work with the new version
+- License: software maintenance must still be valid
+- Database and Java: see [Supported Platforms](https://confluence.atlassian.com/doc/supported-platforms-207488198.html). **Upgrade the database first** if the new Confluence doesn't support it
+- Read the upgrade notes of the new version and of all versions between
+- For version 11: the attachments must already be in the `v4` layout, and custom HTML and layouts will be locked
+
+## 3. Test on a Copy
+
+Restore your backup on a separate server, and upgrade that one first. Before you start the copy:
+
+- It must use **its own database and its own folders**. Check `confluence.cfg.xml` in the local **and** the shared home
+- It must not send mail. Add this to `CATALINA_OPTS` in `<install>/bin/setenv.sh`:
+
+```text
+-Datlassian.mail.senddisabled=true -Datlassian.notifications.disabled=true
+```
+
+- It should not reach real systems: turn off webhooks and application links, or block them in the firewall
+
+Atlassian's page still has SQL commands for the table `BANDANA`. In version 11 that table doesn't exist any more.
+
+## 4. Back Up
+
+Make a [full backup](../backup-restore/index.md), and check it. Also copy the program folder. Keep all of it until the new version has run well for some days.
+
+## Upgrade with Downtime
+
+1. Tell people when it starts. **Read-only mode** (General Configuration > Maintenance) shows a message and stops changes by people. Scheduled jobs can still write
+2. Stop Confluence on **all** nodes. Also stop a separate Synchrony cluster
+3. Make the last backup now
+4. On node 1, run the installer, and choose **Upgrade an existing installation**:
+
+    ```bash
+    sha256sum atlassian-confluence-<version>-x64.bin
+    chmod u+x atlassian-confluence-<version>-x64.bin
+    sudo ./atlassian-confluence-<version>-x64.bin
+    ```
+
+5. Put your own settings into the **new** files: `conf/server.xml` and `bin/setenv.sh`. **Don't copy the old files over the new ones**, and never copy an old `context.xml` to 11.1
+6. Start node 1, and follow the log until it's finished:
+
+    ```bash
+    tail -f /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+    ```
+
+7. [Check](#verify) node 1. Only then upgrade and start the other nodes, **one after the other**
+
+If you use the `.tar.gz` file: unpack it into a **new** folder, and set `confluence.home` in `confluence/WEB-INF/classes/confluence-init.properties`. For MySQL or Oracle, also copy the database driver to `confluence/WEB-INF/lib`.
+
+## Upgrade Without Downtime
+
+Only for a cluster, and only for the versions in the table above.
+
+1. **General Configuration > Rolling upgrades**: turn on **Upgrade mode**
+2. Choose the node with the fewest tasks and people. Stop it the normal way: `sudo /etc/init.d/confluence stop`. Wait until the page shows it as offline
+3. Upgrade this node, as in steps 4 and 5 above. Start it, and wait for **Active**
+4. Sign in on this node, and look at its log. **Until you finalize, you can still go back**
+5. Do the same with each other node
+6. The status becomes *Ready to finalize* or *Ready to run upgrade tasks*. Select the button. Wait for **Stable**
+
+Finish this on the same day. Some tasks wait while upgrade mode is on. A separate Synchrony cluster needs its own upgrade.
+
+Sources: [which versions](https://confluence.atlassian.com/doc/upgrade-confluence-without-downtime-1027127923.html), [steps](https://confluence.atlassian.com/doc/upgrade-a-confluence-cluster-manually-without-downtime-1027127924.html).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- **System Information** shows the new version, and **Clustering** shows all nodes
+- `https://confluence.example.com/status` says `RUNNING`
+- Open, change and search for a page. Open an attachment
+- Edit a page with two people. **Collaborative editing** shows Synchrony as running
+- Your most important apps and macros work
+- The log has no new errors
+- [check-confluence.sh](../scripts/index.md#check-confluence) ends with exit code 0
 
----
+## If It Fails
+
+!!! danger "Don't start again, and don't start the old version"
+    After a failed upgrade, Atlassian says: **restore the backup first**. The database may be half changed. The old page told you to change tables by hand. It even used a table of Jira. Never do that.
+
+1. Save the logs
+2. Stop all nodes
+3. Restore the database, the home folders and the old program folder. See [Backup and Restore](../backup-restore/index.md#restore-everything)
+4. Start one node, and check it
+5. Find the cause on the test system before you try again
+
+During a rolling upgrade, before you finalize: put the old version back on the upgraded nodes, one after the other, and turn off upgrade mode.
+
+Sources: [upgrade guide](https://confluence.atlassian.com/doc/upgrading-confluence-manually-255363437.html), [upgrade matrix](https://confluence.atlassian.com/doc/confluence-upgrade-matrix-960695895.html).
 
 ## See also
 
-- [Confluence — Deploy](../../deploy/)
+- [Release Notes](../../release-notes.md)
+- [Backup and Restore](../backup-restore/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)

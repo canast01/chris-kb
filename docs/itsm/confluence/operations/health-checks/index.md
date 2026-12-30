@@ -2,344 +2,114 @@
 tags:
   - confluence
   - operations
-description: "This page defines the daily health check procedure for Confluence Data Center. Run these checks as part of a morning operational routine or automate them..."
+description: "Check Confluence Data Center each day and week: status, nodes, search index, Synchrony, disk, database, backups, certificates and versions."
 ---
 # Confluence — Health Checks
 
 <div class="kb-summary">
-This page defines the daily health check procedure for Confluence Data Center. Run these checks as part of a morning operational routine or automate them with a monitoring script.
+What to check each day, each week and each month.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
-
----
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-health_check_flow: "Health Check Flow" {shape: rectangle}
-run_this_routine: "Run This Routine" {shape: rectangle}
-2_log_checks: "2. Log Checks" {shape: rectangle}
-3_disk_space: "3. Disk Space" {shape: rectangle}
-4_database_connectivity_and_latency: "4. Database Connectivity and Latency" {shape: rectangle}
-5_search_index_status: "5. Search Index Status" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> health_check_flow
-health_check_flow -> run_this_routine
-run_this_routine -> 2_log_checks
-2_log_checks -> 3_disk_space
-3_disk_space -> 4_database_connectivity_and_latency
-4_database_connectivity_and_latency -> 5_search_index_status
-5_search_index_status -> generate_report
+a: "Each day\n5 minutes"
+b: "Each week\n20 minutes"
+c: "Each month\n1 hour"
+a -> b
+b -> c
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Health Check Flow
+- **Access:** a Confluence administrator, and a login on the servers
+- **Changes:** nothing. All checks only read
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
 ## Run This Routine
 
-1. **Confluence service status** — On Linux run `systemctl status confluence`; on Windows run `net start | findstr /i confluence`; the service must be active and running; if stopped, check `catalina.out` for the last error before restarting.
-2. **Cluster health (Data Center)** — Navigate to **Confluence Admin → General Configuration → Clustering**; confirm all expected nodes appear with state `ACTIVE`; a missing or `OFFLINE` node means the cluster is degraded and failover capacity is reduced.
-3. **Database connectivity** — Navigate to **Confluence Admin → General Configuration → Troubleshooting and Support → System Information**; confirm the database connection pool shows active connections and no pool exhaustion; alternatively check via `psql -U confluence -d confluencedb -c "SELECT 1;"` from the app server.
-4. **Index status** — Navigate to **Confluence Admin → General Configuration → Content Indexing**; confirm the index state is not currently rebuilding and the queue depth is near zero; a persistently growing queue or a stuck reindex will cause search results to be stale or unavailable.
-5. **Disk space** — Run `df -h /var/atlassian/application-data/confluence` and also check the shared home mount if Data Center; alert if any volume exceeds 80%; the shared home fills gradually with attachments and backups and is the most common cause of disk-related outages.
-6. **Mail server** — Navigate to **Confluence Admin → Mail Servers** and use the **Send Test Email** function; confirm the test email is received; a failing mail server means all Confluence notifications (page watches, mentions, space admin alerts) are silently dropped.
-7. **Recent errors** — Run `tail -100 /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | grep -i error`; review any error lines for patterns such as `OutOfMemoryError`, `Could not get JDBC Connection`, or `LuceneIndex`; recurring errors should be opened as incidents rather than ignored.
-
-Response states:
-
-| State | Meaning |
-|---|---|
-| `RUNNING` | Fully operational |
-| `STARTING` | Startup in progress (wait) |
-| `STOPPING` | Shutdown in progress |
-| `ERROR` | Failed — check logs immediately |
-| `FIRST_RUN` | Awaiting setup wizard |
-
----
-
-## 2. Log Checks
-
-### Log Locations
-
-| Log File | Purpose |
-|---|---|
-| `<CONFLUENCE_HOME>/logs/atlassian-confluence.log` | Main application log |
-| `<INSTALL>/logs/catalina.out` | Tomcat stdout / JVM output |
-| `<CONFLUENCE_HOME>/logs/atlassian-confluence-security.log` | Authentication events |
-| `<CONFLUENCE_HOME>/logs/atlassian-confluence-index-recovery.log` | Index recovery events |
-
-### Quick Error Scan
-
 ```bash
-LOG="/var/atlassian/application-data/confluence/logs/atlassian-confluence.log"
-
-# Count errors in the last 24 hours (assumes log rotation daily)
-grep -c "ERROR" "$LOG"
-
-# Show the last 20 error lines with timestamp
-grep "ERROR" "$LOG" | tail -20
-
-# Look for OOM indicators
-grep -E "(OutOfMemoryError|java.lang.OutOfMemory)" "$LOG" | tail -5
-
-# Check for LDAP/login failures
-grep -E "(AuthenticationException|CrowdException|LDAP)" "$LOG" | tail -10
-
-# Check for index errors
-grep -E "(IndexException|LuceneIndex|index corrupt)" "$LOG" | tail -10
+CONF_URL=https://confluence.example.com CONF_TOKEN_FILE=~/.conf-token EXPECTED_NODES=2 ./check-confluence.sh
 ```
 
----
-
-## 3. Disk Space
+The script is in [Scripts](../scripts/index.md#check-confluence). Then, on each node:
 
 ```bash
-#!/bin/bash
-# confluence-disk-check.sh
-
-WARN_THRESHOLD=80
-CRIT_THRESHOLD=90
-INSTALL_DIR="/opt/atlassian/confluence"
-HOME_DIR="/var/atlassian/application-data/confluence"
-SHARED_HOME="/mnt/confluence-shared"
-
-check_disk() {
-  local path="$1"
-  local label="$2"
-  local pct
-  pct=$(df -h "$path" | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
-  if [ "$pct" -ge "$CRIT_THRESHOLD" ]; then
-    echo "CRITICAL: $label at ${pct}% ($path)"
-  elif [ "$pct" -ge "$WARN_THRESHOLD" ]; then
-    echo "WARNING: $label at ${pct}% ($path)"
-  else
-    echo "OK: $label at ${pct}% ($path)"
-  fi
-}
-
-check_disk "$INSTALL_DIR"  "Install directory"
-check_disk "$HOME_DIR"     "Local home"
-check_disk "$SHARED_HOME"  "Shared home (attachments/index)"
-
-# Show largest directories under shared home
-echo ""
-echo "Top 10 directories in shared home:"
-du -sh "${SHARED_HOME}/"* 2>/dev/null | sort -rh | head -10
+df -h /var/atlassian/application-data/confluence /data/confluence/shared
+grep -cE ' (ERROR|FATAL) ' /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+free -h
 ```
 
----
-
-## 4. Database Connectivity and Latency
-
-### Connectivity Test
+And on the backup server:
 
 ```bash
-# PostgreSQL connectivity from app server
-psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SELECT version();" 2>&1 | grep -E "(PostgreSQL|error|FATAL)"
-
-# Connection count (compare to max_connections)
-psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SELECT count(*) AS active_connections FROM pg_stat_activity WHERE state = 'active';"
-
-# Check max connections setting
-psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SHOW max_connections;"
+ls -ltd /backup/confluence/*/ | head -3
 ```
 
-### Latency Test
+## Each Day
 
-```bash
-# Simple query latency measurement
-time psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SELECT id, title FROM content WHERE contenttype = 'PAGE' LIMIT 100;" \
-  > /dev/null
-```
-
-| Metric | OK | Warning | Critical |
-|---|---|---|---|
-| DB connect time | < 100 ms | 100–500 ms | > 500 ms |
-| Simple query time | < 200 ms | 200 ms–1 s | > 1 s |
-| Active connections | < 70% of max | 70–90% of max | > 90% of max |
-
----
-
-## 5. Search Index Status
-
-```bash
-# REST API — check indexing queue size
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/search/index" | jq '.'
-
-# Admin UI equivalents:
-# Admin > General Configuration > Content Indexing
-# Admin > General Configuration > Troubleshooting and Support > Index Tracker
-```
-
-Via the admin console, check:
-
-- **Index state**: Should be `CONNECTED` or `NORMAL`
-- **Queue size**: Should be near 0 during off-peak; a persistently growing queue indicates the indexer is falling behind
-- **Last reindex time**: Should match the last content modification time
-
-### Trigger a Re-index (if needed)
-
-```bash
-# Trigger re-indexing via REST
-curl -s -X POST -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/search/index/reindex"
-```
-
----
-
-## 6. Cluster Node Status (Data Center)
-
-```bash
-# Admin UI: Admin > General Configuration > Clustering
-
-# REST API — cluster node info
-curl -s -H "Authorization: Bearer $CF_TOKEN" \
-  "https://confluence.example.com/rest/api/cluster/nodes" | jq '.'
-
-# Expected output structure:
-# {
-#   "nodes": [
-#     { "id": "...", "address": "10.0.1.11", "state": "ACTIVE", "version": "8.5.4" },
-#     { "id": "...", "address": "10.0.1.12", "state": "ACTIVE", "version": "8.5.4" },
-#     { "id": "...", "address": "10.0.1.13", "state": "ACTIVE", "version": "8.5.4" }
-#   ]
-# }
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Cluster checks:
-
-| Check | Expected | Alert If |
+| Check | Good | If not |
 |---|---|---|
-| All nodes present | N nodes active | Any node absent |
-| Hazelcast membership | N members | Member count < N |
-| Node version | All identical | Version mismatch |
-| Cache sync status | In sync | Drift > 1 min |
+| `/status` | `RUNNING` | [Not starting](../../troubleshooting/common-issues/index.md#confluence-doesnt-start) |
+| Nodes | All are there | [Lost node](../../troubleshooting/common-issues/index.md#a-node-is-missing) |
+| Free disk | Enough for some weeks | Look at `attachments/`, `logs/` and `backups/` |
+| Errors in the log | About as many as yesterday | Read the new ones |
+| Backup | A new folder from last night, without `.partial` | Repair it **today** |
 
-### Hazelcast Port Connectivity
+Write down normal numbers for **your** site. Then you see a change quickly. The old page had fixed limits for heap, disk and speed. We found no source for them.
 
-```bash
-# From node-2, verify port 5801 is reachable on node-1
-nc -zv 10.0.1.11 5801 && echo "OK" || echo "FAIL"
-```
+## Each Week
 
----
+| Check | Where |
+|---|---|
+| Red or yellow lines | **Troubleshooting and support tools > Instance health** |
+| Search is up to date | **Content Indexing**: the queues get shorter, not longer |
+| Editing together | **Collaborative editing**: Synchrony is running |
+| Mail | **Mail Queue**, and the error queue |
+| Jobs | **Scheduled Jobs**: did they run? |
+| Security warnings | `https://confluence.example.com/plugins/servlet/lighthouse` |
 
-## 7. Scheduled Jobs
+## Each Month
 
-**Admin > General Configuration > Scheduled Jobs**
+- **Updates:** compare your version with [Release Notes](../../release-notes.md#security-fixes)
+- **Apps:** update them. Remove the ones that nobody uses
+- **Administrators:** is each person in `confluence-administrators` still right?
+- **Open spaces:** run [open-spaces.sh](../scripts/index.md#open-spaces)
+- **Licenses:** how many people can you still add?
 
-Jobs to verify are not failing:
+    ```bash
+    api "$CONF_URL/rest/license/1.0/license/remainingSeats"
+    ```
 
-| Job | Default Schedule | Failure Impact |
-|---|---|---|
-| Send Batch Notification Email | Every 10 min | Delayed email notifications |
-| Flush Edit Sessions | Every 30 min | Stale collaborative edits |
-| Clean Temporary Directory | Daily 01:00 | Disk fill up |
-| Storage Optimisation | Weekly | Increased DB/attachment storage |
-| Cluster Safety Check | Every 5 min (DC) | Split-brain risk undetected |
+    First define `api` as in [CLI Reference](../cli-reference/index.md#sign-in-without-showing-the-token)
 
----
+- **Certificate:** how long is it still valid?
 
-## Key Metrics Reference Table
+    ```bash
+    echo | openssl s_client -connect confluence.example.com:443 -servername confluence.example.com 2>/dev/null | openssl x509 -noout -enddate
+    ```
 
-| Metric | Collection Method | Healthy Range | Action if Breached |
-|---|---|---|---|
-| JVM heap used | JMX / `/status` endpoint | < 80% Xmx | Increase heap or tune |
-| GC pause time | GC log / JMX | < 500 ms | Tune G1GC settings |
-| HTTP response time | Synthetic monitor | < 3 s (page load) | Investigate DB / plugin |
-| DB active connections | `pg_stat_activity` | < 70% of max_connections | Increase pool or max_conn |
-| Disk usage (shared home) | `df -h` | < 80% | Archive old content, expand vol |
-| Index queue depth | Admin UI | 0–10 (off-peak) | Trigger re-index |
-| Cluster nodes active | Admin > Clustering | = expected node count | Investigate offline node |
-| Error rate in log | `grep -c ERROR` | 0–5 / hour | Triage each error |
-| Mail queue depth | Admin > Mail | 0 (queue clears) | Check SMTP connectivity |
+- **Growth:** pages, spaces and database size. Compare with [the size limits](../../architecture/design-standards/index.md#size-limits-to-know)
 
----
-
-## Health Check Script (Automated)
-
-```bash
-#!/bin/bash
-# confluence-healthcheck.sh — run via cron, output to log / alerting system
-
-CF_URL="https://confluence.example.com"
-CF_TOKEN="<PAT>"
-REPORT="/var/log/confluence-health-$(date +%Y%m%d).log"
-FAILURES=0
-
-check() {
-  local label="$1"
-  local result="$2"
-  local expected="$3"
-  if [[ "$result" == *"$expected"* ]]; then
-    echo "OK  | $label" | tee -a "$REPORT"
-  else
-    echo "FAIL| $label — got: $result" | tee -a "$REPORT"
-    ((FAILURES++))
-  fi
-}
-
-# 1. HTTP status
-status=$(curl -sf "${CF_URL}/status" | jq -r '.state' 2>/dev/null)
-check "HTTP status" "$status" "RUNNING"
-
-# 2. Disk space
-disk_pct=$(df /mnt/confluence-shared | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
-[ "$disk_pct" -lt 80 ] && check "Disk space (shared home)" "OK" "OK" \
-  || check "Disk space (shared home)" "FAIL (${disk_pct}%)" "OK"
-
-# 3. DB connectivity
-db_ok=$(psql -h db.internal.example.com -U confluence -d confluencedb \
-  -c "SELECT 1;" -t 2>&1 | grep -c "1")
-[ "$db_ok" -eq 1 ] && check "DB connectivity" "OK" "OK" \
-  || check "DB connectivity" "FAIL" "OK"
-
-# 4. Error count in log
-error_count=$(grep -c "ERROR" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log 2>/dev/null)
-[ "$error_count" -lt 10 ] && check "Log error count" "OK (${error_count})" "OK" \
-  || check "Log error count" "FAIL (${error_count} errors)" "OK"
-
-echo "---" | tee -a "$REPORT"
-echo "Health check complete. Failures: $FAILURES" | tee -a "$REPORT"
-
-# Exit non-zero so cron / monitoring detects failures
-exit $FAILURES
-```
-
----
+Every three months: [test a restore](../backup-restore/index.md#verify).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+Your monitoring should send an alert for at least these:
 
----
+- `/status` isn't `RUNNING`, or a node is missing
+- No new backup for 26 hours
+- Disk is nearly full
+- The certificate ends in less than 30 days
+
+Test each alert once. An alert that never came may be broken.
 
 ## See also
 
-- [Confluence — Procedures](../procedures/)
-- [Confluence — CLI Reference](../cli-reference/)
-- [Confluence — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)

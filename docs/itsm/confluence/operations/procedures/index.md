@@ -2,387 +2,162 @@
 tags:
   - confluence
   - operations
+description: "Everyday Confluence tasks: spaces, pages, permissions, archiving, trash and old versions, people, search index, node restarts and apps."
 ---
-# Confluence — Operations Procedures
+# Confluence — Procedures
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Create a page via REST API
-curl -u user -X POST \
-  "https://your-instance.atlassian.net/wiki/rest/api/content" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "type": "page",
-    "title": "My New Page",
-    "space": {"key": "ENG"},
-    "ancestors": [{"id": "12345"}],
-    "body": {
-      "storage": {
-        "value": "<p>Page content here</p>",
-        "representation": "storage"
-      }
-    }
-  }'
+<div class="kb-summary">
+Daily tasks in Confluence, step by step.
 
-# Update an existing page (increment version number)
-curl -u user -X PUT \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345" \
-  -H "Content-Type: application/json" \
-  -d '{"version":{"number":4},"type":"page","title":"Updated Title","body":{"storage":{"value":"<p>New content</p>","representation":"storage"}}}'
-```
-
-```bash
-read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
-# Get current restrictions
-api \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction"
-
-# Add a view restriction for a specific group
-api -X PUT \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction/byOperation/read/group/developers"
-
-# Remove all restrictions (inherit from space)
-api -X DELETE \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction"
-unset PW
-```
-
-```bash
-read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
-# Watch a page (receive change notifications)
-api -X POST \
-  "https://your-instance.atlassian.net/wiki/rest/api/user/watch/content/12345"
-
-# Unwatch
-api -X DELETE \
-  "https://your-instance.atlassian.net/wiki/rest/api/user/watch/content/12345"
-
-# List watchers of a page
-api \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/notification/child-created"
-unset PW
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `401 Unauthorized` | Verify your Confluence API token is valid in the `-u user` parameter. |
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Archive a single page via REST API
-curl -u user -X PUT \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345" \
-  -H "Content-Type: application/json" \
-  -d '{"version":{"number":3},"type":"page","status":"archived"}'
-
-# List all archived pages in a space
-curl -u user \
-  "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&status=archived&limit=50"
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Find pages with no parent using CQL in Advanced Search:
-# space = "ENG" AND ancestor = null AND status = current
-
-# Via API — fetch pages and filter for empty ancestors
-curl -u user \
-  "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&expand=ancestors&limit=100" \
-  | jq '.results[] | select(.ancestors == []) | {id, title}'
-```
-
-```bash
-read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
-# Delete a page by ID
-api -X DELETE \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/67890"
-
-# Move multiple pages to a new parent
-for PAGE_ID in 111 222 333; do
-  api -X PUT \
-    "https://your-instance.atlassian.net/wiki/rest/api/content/${PAGE_ID}/move/append/TARGET_ID"
-done
-
-# Export a page list to CSV for review
-api \
-  "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&limit=200&expand=version,ancestors" \
-  | jq -r '.results[] | [.id, .title, .version.when] | @csv' > space_audit.csv
-unset PW
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Find pages not updated in 365+ days (paste in Advanced Search CQL box)
-# space = "ENG" AND lastModified < "2025-05-01" AND status = current
-
-# Find stub pages (under 100 characters of body content)
-# Use export + jq pipeline to check body length
-curl -u user \
-  "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&expand=body.storage&limit=50" \
-  | jq '.results[] | select((.body.storage.value | length) < 100) | {id, title}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (401) Unauthorized` | Verify your API token is valid in the Authorization header, or use `-u user` format with proper credentials. |
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# List attachments for a page
-curl -u user \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/child/attachment"
-
-# Delete a specific attachment version
-curl -u user -X DELETE \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/ATTACHMENT_ID/version/1"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"statusCode":401,"data":{"authorized":false,"valid":true,"errors":["INVALID_USER_OR_PASSWORD"]}}` | Verify your Confluence API token is valid in the `-u user` parameter. |
-
-```bash
-# Pages in a space modified in the last 30 days
-space = "ENG" AND lastModified > "2025-04-01" AND type = page
-
-# Pages by title keyword
-title ~ "runbook" AND space = "OPS"
-
-# Pages created by a specific user
-creator = "jsmith" AND type = page AND space = "ENG"
-
-# Pages with a specific label
-label = "incident" AND type = page
-
-# Combine multiple filters
-space IN ("ENG", "OPS") AND label = "on-call" AND status = current
-```
-
-```bash
-# Filter by content type
-type IN (page, blogpost, comment, attachment)
-
-# Filter by ancestor page (all children and grandchildren)
-ancestor = 12345
-
-# Date range — ISO 8601 format
-created >= "2025-01-01" AND created <= "2025-03-31"
-
-# Pages that do NOT have a specific label
-label != "archived" AND space = "ENG"
-
-# Full-text body search
-text ~ "kubernetes deployment" AND space = "ENG"
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Run a CQL query from the command line
-curl -u user -G \
-  "https://your-instance.atlassian.net/wiki/rest/api/search" \
-  --data-urlencode 'cql=space = "ENG" AND label = "on-call"' \
-  --data-urlencode 'limit=25' \
-  | jq '.results[] | {title: .title, url: ._links.webui}'
-
-# Paginate through large result sets
-START=0; LIMIT=50
-while true; do
-  RESULT=$(curl -s -u user -G \
-    "https://your-instance.atlassian.net/wiki/rest/api/search" \
-    --data-urlencode 'cql=space = "ENG" AND type = page' \
-    --data-urlencode "limit=${LIMIT}" \
-    --data-urlencode "start=${START}")
-  echo "$RESULT" | jq '.results[].title'
-  SIZE=$(echo "$RESULT" | jq '.size')
-  [[ "$SIZE" -lt "$LIMIT" ]] && break
-  START=$((START + LIMIT))
-done
-```
-
-```bash
-read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
-# Add a label to a page
-api -X POST \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/label" \
-  -H "Content-Type: application/json" \
-  -d '[{"prefix":"global","name":"runbook"}]'
-
-# Remove a label
-api -X DELETE \
-  "https://your-instance.atlassian.net/wiki/rest/api/content/12345/label/runbook"
-
-# List all labels in a space
-api \
-  "https://your-instance.atlassian.net/wiki/rest/api/space/ENG/label"
-
-# Find all pages with a label
-api -G \
-  "https://your-instance.atlassian.net/wiki/rest/api/search" \
-  --data-urlencode 'cql=label = "runbook" AND space = "OPS"'
-unset PW
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Export search results to a file for reporting
-curl -s -u user -G \
-  "https://your-instance.atlassian.net/wiki/rest/api/search" \
-  --data-urlencode 'cql=space = "ENG" AND label = "needs-review"' \
-  --data-urlencode 'limit=100' \
-  | jq -r '.results[] | [.title, ._links.webui] | @tsv' > needs_review.tsv
-```
-
----
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
 direction: right
-
-create_a_space: "Create a Space" {shape: rectangle}
-manage_space_permissions: "Manage Space Permissions" {shape: rectangle}
-create_and_publish_a_page: "Create and Publish a Page" {shape: rectangle}
-restrict_page_access: "Restrict Page Access" {shape: rectangle}
-manage_user_accounts_admin: "Manage User Accounts (Admin)" {shape: rectangle}
-run_a_space_backup: "Run a Space Backup" {shape: rectangle}
-
-create_a_space -> manage_space_permissions
-manage_space_permissions -> create_and_publish_a_page
-create_and_publish_a_page -> restrict_page_access
-restrict_page_access -> manage_user_accounts_admin
-manage_user_accounts_admin -> run_a_space_backup
+a: "Spaces and\npages"
+b: "People and\nrights"
+c: "Clean-up"
+d: "Servers"
+a -> b
+b -> c
+c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** it depends on the task: page, space or system administrator
+- **Changes:** pages, rights or services. Each task says what can be lost
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+Menu names are from Data Center. *Space tools* is at the bottom of the left side.
 
-## Create a Space
+## Spaces and Pages
 
-Spaces are the top-level containers in Confluence — use them to group content by team, project, or product.
+### Create a Space
 
-1. Navigate to **Spaces > Create Space**.
-2. Choose the space type: **Team** (for ongoing team work), **Personal** (for individual notes), or **Software** (for project/product docs).
-3. Set the space name and a short, unique space key (e.g., `ENG`, `OPS`).
-4. Configure permissions — by default the creator has admin; add groups at creation or via Space Settings later.
-5. Add a space description so users can identify the space from the Spaces directory.
-6. Click **Create**.
+1. **Spaces > Create space**. Choose a template, a name and a short key. **You can't easily change the key later**
+2. Write on the home page: what is here, who owns it, whom to ask
+3. **Space tools > Permissions**: give rights to groups. Remove what you don't need
+4. Sign in as a normal person, and check what they see
 
----
+### Move or Copy Pages
 
-## Manage Space Permissions
+- **Page > … > Move.** The pages below move too
+- In another space, the page gets the rights of **that** space. Check who can see it now
+- A **copy** has no page restrictions. A secret page may become open
 
-Control who can view, add pages, and administer a space.
+### Get an Old Version Back
 
-1. Navigate to the space and click **Space Settings > Permissions**.
-2. Add or remove groups or individual users in the permissions table.
-3. Set permission levels: **View**, **Add Pages**, **Add Comments**, **Add Attachments**, or **Admin**.
-4. Note the difference between **inherited** permissions (from global settings) and **explicit** permissions set on the space.
-5. Click **Save All** to apply changes.
-6. Verify by logging in as a test user or using an incognito session.
+**Page > … > Page history**, compare, and select **Restore**. The version from today stays in the history.
 
----
+### Get a Deleted Page Back
 
-## Create and Publish a Page
+**Space tools > Content tools > Trash > Restore.** You need to be space administrator. If someone *purged* it, only a backup helps.
 
-Standard procedure for adding content to a Confluence space.
+### Export
 
-1. Click **Create** in the top navigation bar.
-2. Select a template (e.g., Meeting Notes, Runbook) or start with a **Blank Page**.
-3. Write content using the rich-text editor — use headings, tables, code blocks, and macros as needed.
-4. Set the **parent page** in the page properties sidebar to place the page in the correct hierarchy.
-5. Add **labels** to improve searchability (e.g., `runbook`, `incident`, `on-call`).
-6. Click **Publish** to make the page live, or **Save as Draft** to continue editing later.
+**Page > … > Export to PDF** or **Word**. For a whole space: **Space tools > Content tools > Export**.
 
----
+!!! warning "An export has no locks"
+    Everybody who gets the file can read all of it.
 
-## Restrict Page Access
+### Archive a Space
 
-Use restrictions to limit who can view or edit a specific page, overriding space-level permissions.
+**Space tools > Overview > Edit space details > Status: Archived.** Pages stay and links work, but search shows them only if you ask for archived spaces. You can undo it.
 
-1. Open the target page.
-2. Click the **...** (more actions) menu and select **Restrictions**.
-3. Add users or groups with either **View** or **Edit** restrictions.
-4. Note that restrictions narrow access below space permissions — they cannot grant access beyond what the space allows.
-5. Test with an incognito browser session to confirm the restriction behaves as expected.
+Archive first. Delete only if the owner agrees in writing, and after a [backup of the space](../backup-restore/index.md#restore-one-space).
 
----
+## People and Rights
 
-## Manage User Accounts (Admin)
+### Give Access to a Space
 
-Use this for onboarding, offboarding, or group membership changes when Confluence is not fully LDAP-synced.
+1. Find the group that has this right already: **Space tools > Permissions**
+2. Put the person into the group, best in your directory (AD or LDAP)
+3. Don't give rights to one person directly. Nobody will remember them
 
-1. Navigate to **Confluence Admin > User Management**.
-2. Search for the user by name or email.
-3. Edit group membership to grant or revoke access (e.g., add to `confluence-users`, remove from `space-admins`).
-4. To deactivate a stale account: **User Management > Deactivate User** — this prevents login without deleting data.
-5. For LDAP-synced instances, deactivating the LDAP account is sufficient; Confluence picks up the change on the next sync.
+### Why Can't They See It?
 
----
+**Space tools > Permissions > Inspect permissions.** Enter the name, and also the page if only one page is the problem. It shows the reason: the space, a group, or a restriction.
 
-## Run a Space Backup
+### Someone Leaves
 
-Export a space for disaster recovery, migration, or archival purposes.
+1. Turn off the account in your directory. If it's a Confluence account: **User management > Disable**
+2. Find what they own: spaces, tokens, webhooks
+3. **Don't delete the account.** Their pages keep their name if you only disable it. Deleting makes them anonymous for ever. Do it only if the law or the person asks for it
 
-1. Navigate to **Confluence Admin > Backup & Restore**.
-2. Click **Export Space**.
-3. Select the target space from the list.
-4. Choose the export format: **HTML** (human-readable) or **XML** (for re-import into another Confluence instance).
-5. Click **Export** and wait for the archive to generate.
-6. Download the archive and store it in a secure location (e.g., object storage or encrypted backup target).
+Source: [delete or disable](https://confluence.atlassian.com/doc/delete-or-disable-users-138318.html).
 
----
+## Clean-Up
 
-## Index Rebuild (Search Fix)
+### Old Pages
 
-Run this when Confluence search returns stale, missing, or incorrect results.
+[old-pages.sh](../scripts/index.md#old-pages) makes a list. The owner decides, and only then the pages go to the trash.
 
-1. Navigate to **Confluence Admin > Content Indexing**.
-2. Click **Rebuild Index**.
-3. Confirm the operation — Confluence will display a warning that this is resource-intensive.
-4. Schedule during off-peak hours; indexing a large instance can take 30 minutes or more.
-5. Monitor progress in the Content Indexing page — the UI updates as pages are re-indexed.
-6. Once complete, verify search returns expected results by running known queries.
+### Old Versions and Trash
 
----
+**General Configuration > Retention rules.** Confluence then deletes old versions and old trash by itself.
 
-## Manage Macros and Add-ons
+!!! danger "This can't be undone"
+    Old versions and purged pages are gone for good. Ask your legal and audit teams how long you must keep them. Set an exemption for those spaces **first**. Then start with a long time, such as three years.
 
-Keep installed apps patched and remove unused add-ons to reduce attack surface and improve performance.
+By default, Confluence keeps everything. Source: [retention rules](https://confluence.atlassian.com/doc/set-retention-rules-to-delete-unwanted-data-1108681072.html).
 
-1. Navigate to **Confluence Admin > Manage Apps** (formerly Manage Add-ons).
-2. Review the list of installed apps — check version, vendor, and last updated date.
-3. Click **Update** on any apps with available updates.
-4. **Disable** any apps that are unused or no longer required — disabling is safer than uninstalling as it preserves configuration.
-5. Check the **Atlassian Marketplace** for security advisories on any installed apps before applying updates.
-6. Test core page creation, macro rendering, and search after changes to confirm no regressions.
+## Servers
 
----
+### Restart One Node
+
+1. Take the node out of the load balancer. Wait until people are gone
+2. Restart, and wait for `RUNNING`:
+
+    ```bash
+    sudo /etc/init.d/confluence stop
+    sudo /etc/init.d/confluence start
+    curl -s http://localhost:8090/status
+    ```
+
+3. Look at **General Configuration > Clustering**. All nodes must be there
+4. Put it back into the load balancer. Only then go on with the next node
+
+### Read-Only Mode
+
+**General Configuration > Maintenance > Read-only mode.** People can read but not change. Jobs, apps and administrators can still write, so it doesn't replace a stop before an upgrade.
+
+### Rebuild the Search Index
+
+First check if you need it: [Search doesn't find a page](../../troubleshooting/common-issues/index.md#search-doesnt-find-a-page).
+
+| Type | Effect while it runs |
+|---|---|
+| **Spaces reindex** | Search doesn't work for these spaces, on all nodes |
+| **Site reindex** | Search doesn't work on this node. Take it out of the load balancer first. The other nodes get the new index at the end |
+
+1. Check that the local and the shared home have enough free space for one more copy of the index
+2. **General Configuration > Content Indexing**. Choose spaces first. Use the whole site only if that didn't help
+3. Do it in the evening. It can take hours
+
+!!! danger "Don't delete the index folder"
+    The old page told you to delete it in the shared home. It isn't there. Each node has its own in the local home, and the button does the work safely.
+
+Source: [index administration](https://confluence.atlassian.com/doc/content-index-administration-148844.html).
+
+### Install or Update an App
+
+1. Who makes it, what may it do, and does it work with your version?
+2. Try it on the test system
+3. **Manage apps**: install or update. Look at the log for errors
+4. If it breaks something, **disable** it. Uninstall can delete its data
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- After a change of rights: sign in as a normal person, or use **Inspect permissions**
+- After work on a server: run [check-confluence.sh](../scripts/index.md#check-confluence)
+- **General Configuration > Audit log** shows who changed what
 
 ## See also
 
-- [Confluence — Health Checks](../health-checks/)
-- [Confluence — CLI Reference](../cli-reference/)
-- [Confluence — Common Issues](../../troubleshooting/common-issues/)
+- [Access Control](../../security/access-control/index.md)
+- [CLI Reference](../cli-reference/index.md)
+- [FAQ](../faq.md)

@@ -2,284 +2,202 @@
 tags:
   - confluence
   - operations
+description: "Tested scripts for Confluence Data Center: check health, find spaces that are open to everyone, and list old pages before they go to the trash."
 ---
-# Confluence — Operations Scripts
+# Confluence — Scripts
 
-```bash
-# Common variables — set these in your shell or CI/CD environment
-export CF_URL="https://confluence.example.com"
-export CF_TOKEN="<personal-access-token>"
-export DB_HOST="db.internal.example.com"
-export DB_PORT="5432"
-export DB_NAME="confluencedb"
-export DB_USER="confluence"
-export PGPASSWORD="<db-password>"
-export SHARED_HOME="/mnt/confluence-shared"
-export BACKUP_DIR="/backup/confluence"
-```
+<div class="kb-summary">
+Three tested scripts for checks and clean-up.
 
-```bash
-#!/bin/bash
-# stale-page-cleanup.sh
-# 1. ./stale-page-cleanup.sh                    report only: creates a CSV
-# 2. Review the CSV and remove every page you want to KEEP
-# 3. ./stale-page-cleanup.sh --execute FILE.csv  moves only the pages listed to the trash
-# Deleting a page can affect its child pages. Test on one page first.
-set -euo pipefail
-
-DAYS=730        # Pages older than 2 years
-SPACE="ARCHIVE"
-api() { curl -sSf --max-time 60 -H "Authorization: Bearer $CF_TOKEN" "$@"; }
-
-if [ "${1:-}" = "--execute" ]; then
-  REVIEWED="${2:?Give the reviewed CSV file}"
-  IDS=$(tail -n +2 "$REVIEWED" | cut -d, -f1 | tr -d '"\r')
-  [ -n "$IDS" ] || { echo "No pages listed in $REVIEWED"; exit 1; }
-  if grep -qvE '^[0-9]+$' <<< "$IDS"; then echo "ERROR: invalid page ID in $REVIEWED" >&2; exit 1; fi
-  echo "$(wc -l <<< "$IDS" | tr -d ' ') page(s) will be moved to the trash."
-  read -r -p "Type TRASH to continue: " OK
-  [ "$OK" = "TRASH" ] || { echo "Cancelled"; exit 1; }
-  for pid in $IDS; do
-    api -X DELETE "${CF_URL}/rest/api/content/${pid}" > /dev/null
-    echo "Trashed page: $pid"
-  done
-  exit 0
-fi
-
-CQL="space=${SPACE}+AND+type=page+AND+lastModified+<%3D+now(\"-${DAYS}d\")"
-REPORT="stale_pages_$(date +%Y%m%d).csv"
-TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
-echo "page_id,title,space,last_modified,url" > "$TMP"
-
-start=0; limit=50
-while true; do
-  resp=$(api --globoff "${CF_URL}/rest/api/content/search?cql=${CQL//\"/%22}&limit=${limit}&start=${start}&expand=version,space")
-  count=$(jq -er '.results | length' <<< "$resp")
-  [ "$count" -eq 0 ] && break
-  jq -r '.results[] | [.id, (.title | gsub("[\r\n]"; " ")), .space.key, .version.when, ._links.webui] | @csv' \
-    <<< "$resp" >> "$TMP"
-  start=$((start + count))
-done
-
-mv "$TMP" "$REPORT"
-echo "Report: $REPORT. Review it before using --execute."
-```
-
-```bash
-#!/bin/bash
-# audit-log-export.sh
-# Exports audit events for the past N days to CSV
-set -euo pipefail   # stop on errors instead of looping forever
-
-DAYS=30
-OUTPUT="confluence_audit_$(date +%Y%m%d).csv"
-START_EPOCH=$(( $(date +%s) - DAYS * 86400 ))
-START_MS=$((START_EPOCH * 1000))
-
-echo "timestamp,author,remote_addr,category,summary,description" > "$OUTPUT"
-
-start=0; limit=200
-while true; do
-  resp=$(curl -sf \
-    -H "Authorization: Bearer $CF_TOKEN" \
-    "${CF_URL}/rest/api/audit?startDate=${START_MS}&limit=${limit}&start=${start}")
-
-  count=$(echo "$resp" | jq -er '.results | length')
-  [ "$count" -eq 0 ] && break
-
-  echo "$resp" | jq -r '.results[] | [
-    .creationDate,
-    (.author.name // "system"),
-    (.remoteAddress // ""),
-    (.category // ""),
-    (.summary // ""),
-    (.description // "")
-  ] | @csv' >> "$OUTPUT"
-
-  start=$((start + count))
-done
-
-echo "Audit log exported: $OUTPUT ($(wc -l < "$OUTPUT") records)"
-```
-
-```bash
-#!/bin/bash
-# disk-usage-report.sh
-
-SHARED_HOME="/mnt/confluence-shared"
-WARN_GB=100   # Warn if any single category exceeds this
-OUTPUT="disk_report_$(date +%Y%m%d).txt"
-
-{
-  echo "Confluence Disk Usage Report — $(date)"
-  echo "======================================="
-  echo ""
-  echo "Total shared home:"
-  du -sh "$SHARED_HOME" 2>/dev/null
-  echo ""
-  echo "By category:"
-  du -sh "${SHARED_HOME}/"* 2>/dev/null | sort -rh
-  echo ""
-  echo "Attachment breakdown (top 20 spaces):"
-  du -sh "${SHARED_HOME}/attachments/"* 2>/dev/null | sort -rh | head -20
-  echo ""
-  echo "Database size:"
-  psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -t \
-    -c "SELECT pg_size_pretty(pg_database_size('${DB_NAME}'));"
-  echo ""
-  echo "Largest tables in database:"
-  psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -t \
-    -c "SELECT tablename, pg_size_pretty(pg_total_relation_size(tablename::regclass))
-        FROM pg_tables
-        WHERE schemaname = 'public'
-        ORDER BY pg_total_relation_size(tablename::regclass) DESC
-        LIMIT 15;"
-} | tee "$OUTPUT"
-
-echo "Report saved: $OUTPUT"
-```
-```python
-#!/usr/bin/env python3
-# token-rotation.py
-# Creates a new PAT, validates it, updates the secret store, revokes the old token
-
-import requests
-import json
-import subprocess
-import sys
-from datetime import datetime, timedelta
-
-CF_URL       = "https://confluence.example.com"
-ADMIN_USER   = "svc-confluence-admin"
-ADMIN_TOKEN  = "<current-admin-PAT>"   # Bootstrap token
-TARGET_USER  = "svc-automation"
-SECRET_NAME  = "confluence/svc-automation/pat"   # AWS Secrets Manager path
-TOKEN_TTL    = 90  # Days
-
-HEADERS = {
-    "Authorization": f"Bearer {ADMIN_TOKEN}",
-    "Content-Type":  "application/json",
-}
-
-def create_token(name: str, expiry_days: int) -> dict:
-    expiry = (datetime.utcnow() + timedelta(days=expiry_days)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    resp = requests.post(
-        f"{CF_URL}/rest/pat/latest/tokens",
-        headers=HEADERS,
-        json={"name": name, "expiringAt": expiry},
-    )
-    resp.raise_for_status()
-    return resp.json()
-
-def list_tokens() -> list:
-    resp = requests.get(f"{CF_URL}/rest/pat/latest/tokens", headers=HEADERS)
-    resp.raise_for_status()
-    return resp.json()
-
-def revoke_token(token_id: str):
-    resp = requests.delete(f"{CF_URL}/rest/pat/latest/tokens/{token_id}", headers=HEADERS)
-    resp.raise_for_status()
-
-def validate_token(new_token: str) -> bool:
-    resp = requests.get(
-        f"{CF_URL}/rest/api/user/current",
-        headers={"Authorization": f"Bearer {new_token}"},
-    )
-    return resp.status_code == 200
-
-def update_secret(token_value: str):
-    subprocess.run(
-        ["aws", "secretsmanager", "put-secret-value",
-         "--secret-id", SECRET_NAME,
-         "--secret-string", json.dumps({"pat": token_value})],
-        check=True, capture_output=True,
-    )
-
-# 1. Create new token
-token_name = f"svc-automation-{datetime.utcnow().strftime('%Y%m%d')}"
-new_token_data = create_token(token_name, TOKEN_TTL)
-new_token_value = new_token_data["token"]
-new_token_id    = new_token_data["id"]
-print(f"Created token: {token_name} (ID: {new_token_id})")
-
-# 2. Validate
-if not validate_token(new_token_value):
-    print("ERROR: New token validation failed — aborting rotation")
-    revoke_token(new_token_id)
-    sys.exit(1)
-print("Token validated successfully")
-
-# 3. Update secret store
-update_secret(new_token_value)
-print(f"Secret updated: {SECRET_NAME}")
-
-# 4. Revoke old tokens with the same prefix
-tokens = list_tokens()
-for t in tokens:
-    if t["name"].startswith("svc-automation-") and t["id"] != new_token_id:
-        print(f"Revoking old token: {t['name']} (ID: {t['id']})")
-        revoke_token(t["id"])
-
-print("Token rotation complete")
-```
-```bash
-#!/bin/bash
-# space-permission-audit.sh
-set -euo pipefail   # an incomplete audit must never look complete
-
-OUTPUT="space_permissions_$(date +%Y%m%d).csv"
-echo "space_key,space_name,principal_type,principal,permission" > "$OUTPUT"
-
-spaces=$(curl -sf \
-  -H "Authorization: Bearer $CF_TOKEN" \
-  "${CF_URL}/rest/api/space?limit=500" \
-  | jq -r '.results[] | "\(.key)\t\(.name)"')
-
-while IFS=$'\t' read -r key name; do
-  perms=$(curl -sf \
-    -H "Authorization: Bearer $CF_TOKEN" \
-    "${CF_URL}/rest/api/space/${key}/permission")
-
-  echo "$perms" | jq -r --arg k "$key" --arg n "$name" \
-    '.permissions[] | [$k, $n, .subjects.user.results[]?.displayName, .operation.key] | @csv' \
-    >> "$OUTPUT"
-
-  echo "$perms" | jq -r --arg k "$key" --arg n "$name" \
-    '.permissions[] | [$k, $n, "group", .subjects.group.results[]?.name, .operation.key] | @csv' \
-    >> "$OUTPUT"
-done <<< "$spaces"
-
-echo "Permission audit: $OUTPUT ($(wc -l < "$OUTPUT") rows)"
-```
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+a: "check-confluence.sh\nonly reads"
+b: "open-spaces.sh\nonly reads"
+c: "old-pages.sh\nlist, then trash"
+a -> b
+b -> c
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a [personal access token](../../security/authentication/index.md#personal-access-tokens) in a file with `chmod 600`. For `open-spaces.sh`: of an administrator
+- **Changes:** only `old-pages.sh --trash` changes something, after you type `TRASH`
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+All three were **tested** against a stand-in server: good answers, bad answers, a wrong token, no answer, and a list that breaks in the middle. They need `bash`, `curl` and `python3`. They're for Data Center, not for Cloud.
 
----
+## check-confluence
+
+Shows OK, PROBLEM or UNKNOWN. UNKNOWN means that the script couldn't check, so **it's not good news**.
+
+```bash
+#!/bin/bash
+# check-confluence.sh: check Confluence Data Center. It only reads.
+# Usage:  CONF_URL=https://confluence.example.com CONF_TOKEN_FILE=~/.conf-token ./check-confluence.sh
+# In a cluster, also set EXPECTED_NODES=3 (Confluence 10.2 and later)
+# Exit codes: 0 = all OK, 1 = a problem was found, 2 = something could not be checked
+set -uo pipefail
+: "${CONF_URL:?Set CONF_URL}" "${CONF_TOKEN_FILE:?Set CONF_TOKEN_FILE}"
+case "$CONF_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+TOKEN=$(cat "$CONF_TOKEN_FILE") && [ -n "$TOKEN" ] || { echo "Can't read the token" >&2; exit 2; }
+# The token goes through a config file descriptor, so "ps" doesn't show it
+api() { curl -sSf --max-time 30 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$CONF_URL$1"; }
+RC=0
+ok()   { echo "OK       $*"; }
+bad()  { echo "PROBLEM  $*"; RC=$(( RC == 2 ? 2 : 1 )); }
+cant() { echo "UNKNOWN  $*"; RC=2; }
+count() { python3 -c 'import json, sys; print(len(json.load(sys.stdin)["results"]))' 2>/dev/null; }
+
+# 1. Status page
+S=$(curl -s --max-time 30 "$CONF_URL/status")
+case "$S" in *'"RUNNING"'*) ok "Confluence says RUNNING";; "") cant "no answer from $CONF_URL/status";; *) bad "status is $S";; esac
+
+# 2. Can people save changes?
+if A=$(api /rest/api/accessmode 2>&1); then
+  case "$A" in *READ_WRITE*) ok "people can save changes";; *READ_ONLY*) bad "Confluence is in read-only mode";; *) cant "access mode: $A";; esac
+else cant "access mode: $A"; fi
+
+# 3. Search
+if R=$(api '/rest/api/content/search?cql=type=page&limit=1' 2>&1) && N=$(count <<< "$R"); then
+  if [ "$N" -gt 0 ]; then ok "search finds pages"; else bad "search finds no pages. Check the index"; fi
+else cant "search: $R"; fi
+
+# 4. Nodes
+if [ -n "${EXPECTED_NODES:-}" ]; then
+  if R=$(api '/rest/api/cluster/nodes?limit=100' 2>&1) && N=$(count <<< "$R"); then
+    if [ "$N" -eq "$EXPECTED_NODES" ]; then ok "$N nodes"; else bad "$N nodes, but $EXPECTED_NODES expected"; fi
+  else cant "nodes: $R"; fi
+fi
+exit $RC
+```
+
+`EXPECTED_NODES` needs a newer version. The address for nodes isn't in Atlassian's list for 9.2. There, look at the page **Clustering**.
+
+## open-spaces
+
+Lists the spaces that people can use without signing in. Compare the result with what you expect.
+
+```bash
+#!/bin/bash
+# open-spaces.sh: list the spaces that people can use without signing in. It only reads.
+# Usage:  CONF_URL=https://confluence.example.com CONF_TOKEN_FILE=~/.conf-token ./open-spaces.sh
+# Use the token of an administrator. The script only finds spaces that this person can see.
+# Exit codes: 0 = no open spaces, 1 = open spaces were found, 2 = the check is not complete
+set -euo pipefail
+: "${CONF_URL:?Set CONF_URL}" "${CONF_TOKEN_FILE:?Set CONF_TOKEN_FILE}"
+case "$CONF_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+TOKEN=$(cat "$CONF_TOKEN_FILE") || exit 2
+api() { curl -sSf --max-time 60 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$@"; }
+
+KEYS=""; START=0
+while :; do
+  PAGE=$(api "$CONF_URL/rest/api/space?limit=100&start=$START" | python3 -c '
+import json, sys
+for s in json.load(sys.stdin)["results"]: print(s["key"])') || { echo "STOP: can't read the list of spaces" >&2; exit 2; }
+  [ -n "$PAGE" ] || break
+  KEYS="$KEYS$PAGE"$'\n'; START=$((START + $(wc -l <<< "$PAGE")))
+done
+[ -n "$KEYS" ] || { echo "STOP: no spaces found. Is this the right person?" >&2; exit 2; }
+
+OPEN=0; TOTAL=0
+while read -r KEY; do
+  [ -n "$KEY" ] || continue
+  TOTAL=$((TOTAL + 1))
+  RIGHTS=$(api "$CONF_URL/rest/api/space/$KEY/permissions/anonymous" | python3 -c '
+import json, sys
+ops = [p["operation"] for p in json.load(sys.stdin)]
+print(", ".join(sorted(o["operationKey"] + " " + o["targetType"] for o in ops)))') \
+    || { echo "STOP: can't read the rights of $KEY" >&2; exit 2; }
+  [ -z "$RIGHTS" ] || { echo "OPEN  $KEY: $RIGHTS"; OPEN=$((OPEN + 1)); }
+done <<< "$KEYS"
+echo "Checked $TOTAL spaces. Open without sign-in: $OPEN"
+[ "$OPEN" -eq 0 ] || exit 1
+```
+
+An open space works for people outside only if anonymous access is also on for the whole site. Correct both. See [Access Control](../../security/access-control/index.md#anonymous-access).
+
+## old-pages
+
+Finds pages that nobody changed for a long time. **Old doesn't mean wrong**: a good runbook can be three years old. So the owner of the space goes through the list first.
+
+```bash
+#!/bin/bash
+# old-pages.sh: find pages that nobody has changed for a long time, and move the ones you choose to the trash
+# 1. List them:       ./old-pages.sh SPACEKEY 730 > old.csv      (730 = days)
+# 2. Open old.csv, and remove the line of every page that you want to KEEP
+# 3. Move the rest:   ./old-pages.sh --trash old.csv
+# A page that changed after step 1 is skipped. Test it on one page with child pages first.
+# Exit codes: 0 = all OK, 1 = a page was skipped or failed, 2 = nothing was changed
+set -euo pipefail
+: "${CONF_URL:?Set CONF_URL}" "${CONF_TOKEN_FILE:?Set CONF_TOKEN_FILE}"
+case "$CONF_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+[ $# -eq 2 ] || { echo "Usage: $0 <space> <days>  or  $0 --trash <file>" >&2; exit 2; }
+TOKEN=$(cat "$CONF_TOKEN_FILE") || exit 2
+api() { curl -sSf --max-time 60 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$@"; }
+
+if [ "$1" != "--trash" ]; then
+  [[ "$1" =~ ^[~A-Za-z0-9._-]+$ && "$2" =~ ^[1-9][0-9]*$ ]] || { echo "Wrong space key or number of days" >&2; exit 2; }
+  START=0; OUT="id,version,changed,title"$'\n'
+  while :; do
+    PAGE=$(api -G "$CONF_URL/rest/api/content/search" --data-urlencode "cql=space = \"$1\" AND type = page AND lastmodified < now(\"-$2d\")" \
+      --data-urlencode expand=version --data-urlencode limit=100 --data-urlencode "start=$START" | python3 -c '
+import csv, json, sys
+w = csv.writer(sys.stdout, lineterminator="\n")
+for p in json.load(sys.stdin)["results"]:
+    title = " ".join(p["title"].split())
+    if title[:1] in "=+-@": title = "\x27" + title      # a spreadsheet must not run it
+    w.writerow([p["id"], p["version"]["number"], p["version"]["when"][:10], title])') || { echo "STOP: the list is not complete" >&2; exit 2; }
+    [ -n "$PAGE" ] || break
+    OUT="$OUT$PAGE"$'\n'; START=$((START + $(wc -l <<< "$PAGE")))
+  done
+  printf '%s' "$OUT"; echo "Pages: $START" >&2; exit 0
+fi
+
+LIST=$(python3 -c '
+import csv, sys
+rows = list(csv.reader(open(sys.argv[1], newline="", encoding="utf-8-sig")))
+if not rows or rows[0][:2] != ["id", "version"]: sys.exit("The first line is wrong")
+for r in rows[1:]:
+    if not r: continue
+    if not (r[0].isdigit() and r[1].isdigit()): sys.exit("Wrong line: %s" % r)
+    print(r[0], r[1])' "$2") || { echo "Nothing changed" >&2; exit 2; }
+[ -n "$LIST" ] || { echo "The list is empty"; exit 0; }
+echo "$(wc -l <<< "$LIST" | tr -d ' ') pages on $CONF_URL go to the trash."
+read -r -p "Type TRASH to continue: " OK || OK=""
+[ "$OK" = "TRASH" ] || { echo "Cancelled"; exit 2; }
+DONE=0; PROBLEMS=0
+while read -r ID VERSION; do
+  NOW=$(api "$CONF_URL/rest/api/content/$ID?expand=version" | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"]["number"])' 2>/dev/null) || NOW=""
+  if [ "$NOW" != "$VERSION" ]; then echo "  SKIP $ID: changed, gone, or not readable"; PROBLEMS=$((PROBLEMS + 1))
+  elif api -o /dev/null -X DELETE "$CONF_URL/rest/api/content/$ID"; then echo "  OK $ID"; DONE=$((DONE + 1))
+  else echo "  FAIL $ID"; PROBLEMS=$((PROBLEMS + 1)); fi
+done <<< "$LIST"
+echo "In the trash: $DONE | Skipped or failed: $PROBLEMS"
+[ "$PROBLEMS" -eq 0 ] || exit 1
+```
+
+The list comes from the search index. If the index is behind, a page may be missing, but the script checks each page again before it goes to the trash. Pages in the trash can be [restored](../procedures/index.md#get-a-deleted-page-back), until a retention rule removes them.
+
+## Backup and Restore
+
+Two more scripts are in [Backup and Restore](../backup-restore/index.md#back-up).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+bash -n check-confluence.sh
+./check-confluence.sh; echo "exit code: $?"
+```
 
----
+Then use a wrong token once. The script must end with exit code 2, not 0.
 
 ## See also
 
-- [Confluence — Procedures](../procedures/)
-- [Confluence — CLI Reference](../cli-reference/)
-- [Confluence — Health Checks](../health-checks/)
+- [CLI Reference](../cli-reference/index.md)
+- [Health Checks](../health-checks/index.md)

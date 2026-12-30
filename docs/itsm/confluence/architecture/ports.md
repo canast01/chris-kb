@@ -1,86 +1,87 @@
 ---
 tags:
   - confluence
-  - itsm
-  - atlassian
-  - networking
-  - firewall
+  - architecture
   - ports
-description: "Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP."
+description: "Network ports for Confluence Data Center: web, Synchrony, Hazelcast cluster ports, database, mail and directory, and which must stay closed."
 ---
 # Confluence — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP.
+Which ports Confluence Data Center needs, and which ones must stay closed.
 
-*Applies to: Confluence Data Center 8.x*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
-![Confluence — Ports and Network Requirements](../../../assets/itsm-confluence-architecture-ports.svg)
 
-## Inbound — Client Access
+```d2
+direction: right
+u: "People"
+lb: "Load balancer"
+c: "Confluence nodes"
+db: "Database"
+x: "Mail, directory,\nMarketplace"
+u -> lb: "443"
+lb -> c: "8090"
+c -> db: "5432"
+c -> x
+c <-> c: "5801"
+```
 
-| Port | Protocol | Source | Purpose |
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
+
+## In
+
+| Port | From | To | For |
 |---|---|---|---|
-| 443 | TCP | All users | HTTPS — Confluence web UI and REST API (via reverse proxy) |
-| 8090 | TCP | Internal clients | Confluence direct port (Tomcat) |
-| 8091 | TCP | Users | Synchrony — collaborative editing websocket |
+| 443 | People, scripts | Load balancer | Confluence with HTTPS |
+| 8090 | Load balancer only | Confluence nodes | Confluence itself |
+| 8091 | Load balancer only, or nobody | Confluence nodes | Synchrony. Normally Confluence passes this traffic on, and 8091 can stay closed |
 
-## Confluence Data Center Cluster
+## Between the Nodes
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 5701 | TCP | Confluence nodes | Hazelcast cluster (node membership and cache) |
-| 25500 | TCP | Confluence nodes | Synchrony cluster communication |
-| 5701 | UDP | Confluence nodes | Hazelcast multicast discovery |
+| Port | For | Setting |
+|---|---|---|
+| **5801** TCP | Hazelcast of Confluence | `confluence.cluster.hazelcast.listenPort` |
+| 5701 TCP | Hazelcast of Synchrony | `cluster.listen.port` |
+| 25500 TCP | A Synchrony cluster | |
+| 54327 UDP | Finding other nodes by multicast | |
 
-## Confluence to Database
+!!! danger "Only the nodes may reach these ports"
+    Atlassian says that only cluster nodes may connect to them. Use a firewall or a separate network.
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 5432 | TCP | PostgreSQL | Confluence database (recommended) |
-| 1433 | TCP | SQL Server | Confluence database (MSSQL) |
+The old page named 5701 for the Confluence cluster. That port belongs to Synchrony. Confluence uses **5801**.
 
-## Confluence Outbound Services
+## Out
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 25 | TCP | SMTP relay | Email notifications |
-| 443 | TCP | Marketplace, license server | Plugin/add-on downloads and licensing |
-| 636/389 | TCP | Active Directory / LDAP | User directory |
-| 88 | TCP/UDP | Active Directory | Kerberos SSO |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Users | Load balancer / Confluence | 443 | Web UI — Synchrony websocket also via 443 with proxy |
-| Confluence nodes | Confluence nodes | 5701, 25500 | Cluster and Synchrony |
-| Confluence | PostgreSQL / SQL | 5432 or 1433 | Database |
-| Confluence | SMTP relay | 25 | Email |
+| Port | To | For |
+|---|---|---|
+| 5432, 3306, 1433 or 1521 | Database | PostgreSQL, MySQL, SQL Server or Oracle |
+| 2049 | File server | Shared home on NFS 4 |
+| 25, 465 or 587 | Mail server | Notifications |
+| 636 | Directory | LDAP with TLS. Port 389 sends passwords without protection, unless you use StartTLS |
+| 443 | Marketplace, webhooks, sign-in service, Jira | Apps and connections |
+| 9200 | OpenSearch | Only if you use it |
 
 ## Verify
 
+From a Confluence node:
+
 ```bash
-# Uses the system's trusted CAs. Never skip the certificate check with -k
-# From user — test Confluence web
-curl -s -o /dev/null -w "%{http_code}" https://<confluence-host>/
-
-# From Confluence node — test DB
-nc -zv <postgres-host> 5432
-
-# From second node — test Hazelcast
-nc -zv <peer-confluence-node> 5701
-
-# From second node — test Synchrony
-nc -zv <peer-confluence-node> 25500
+nc -zv <database> 5432
+nc -zv <other_node> 5801
+nc -zv <mail_server> 587
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+From a computer that is **not** a Confluence node, this must fail:
+
+```bash
+nc -zv -w 5 <confluence_node> 5801
+```
+
+Sources: [ports](https://confluence.atlassian.com/kb/ports-used-by-atlassian-data-center-applications-960136309.html), [cluster setup](https://confluence.atlassian.com/doc/set-up-a-confluence-data-center-cluster-982322030.html).
 
 ## See also
 
-- [Confluence — Architecture](../how-it-works/)
-- [Jira — Ports](../../jira/architecture/ports.md)
+- [How It Works](how-it-works/index.md)
+- [Hardening](../security/hardening/index.md)

@@ -2,36 +2,52 @@
 tags:
   - architecture
   - confluence
-description: "Confluence Data Center runs as an active-active Java cluster sharing a single PostgreSQL database, a distributed NFS/EFS home, and Hazelcast for cache..."
+description: "How Confluence Data Center fits together: load balancer, nodes, database, shared home, search index, shared editor and backup."
 ---
 # Confluence — Architecture
 
 <div class="kb-summary">
-Confluence Data Center runs as an active-active Java cluster sharing a single PostgreSQL database, a distributed NFS/EFS home, and Hazelcast for cache invalidation. Sticky sessions are mandatory at the load balancer.
+The parts of Confluence Data Center, and how they work together.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a page says so*
 </div>
 
-![Confluence — Architecture — Diagram](../../../assets/itsm-confluence-architecture-diagram.svg)
-![Confluence Architecture](../../../assets/confluence-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Deployment models, cluster topology, component roles, and port reference.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with other platforms and external systems.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, design standards, and best practices.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>The parts of Confluence, and what happens when one fails.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Jira, webhooks, API, directories and sign-in services.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Our rules for servers, spaces, pages and labels.</span></a>
 </div>
 
----
+## How the Parts Fit Together
 
-## Deployment Models
+```d2
+direction: right
+u: "People"
+lb: "Load balancer"
+n: "Confluence nodes"
+db: "Database"
+sh: "Shared home"
+b: "Backup"
+u -> lb
+lb -> n
+n -> db
+n -> sh
+db -> b
+sh -> b
+```
 
-| Model | Hosting | HA | Clustering | Atlassian Managed |
-|---|---|---|---|---|
-| Server (EOL) | Self-hosted | No | No | No |
-| **Data Center** | Self-hosted | Yes | Yes (active/active) | No |
-| Cloud | Atlassian infrastructure | Yes | Managed | Yes |
+| Part | What it does |
+|---|---|
+| Load balancer | Keeps each person on one node |
+| Nodes | Run Confluence and the shared editor. Each has its own search index |
+| Database | Holds pages, rights and settings. There's only one |
+| Shared home | Holds attachments and keys. There's only one |
 
----
+More: [How it works](how-it-works/index.md).
 
-## Data Center Topology
+## See also
 
+- [Ports](ports.md)
+- [Initial Deployment](../deploy/index.md)
+- [Hardening](../security/hardening/index.md)

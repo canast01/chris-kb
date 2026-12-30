@@ -2,155 +2,129 @@
 tags:
   - confluence
   - security
+  - permissions
+description: "Set up Confluence permissions: global rights, space rights and page restrictions, administrators, anonymous access and a regular check."
 ---
 # Confluence — Access Control
 
-```text
+<div class="kb-summary">
+Who may see and change what in Confluence, and how to check it.
 
-### Removing Default "All Logged-In Users" Access
-
-Many spaces default to allowing all logged-in users to view and edit. Restrict this for sensitive spaces:
-
-1. Go to **Space Settings** > **Permissions**.
-2. Under **Individual Users / Groups**, find the entry for **confluence-users** or **All logged-in users**.
-3. Remove or reduce their permissions to View only.
-4. Add explicit group entries for editors.
-
-```
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-auth: "Access Control\nAuthentication" {shape: rectangle}
-audit_space_permissions_via_rest_api: "Audit space permissions via REST API" {shape: rectangle}
-check_if_any_spaces_allow_anonymous_: "Check if any spaces allow anonymous access via REST API" {shape: rectangle}
-then_for_each_space_key_check_for_an: "Then for each space key, check for anonymous\npermissions:" {shape: rectangle}
-trigger_manual_ldap_sync_confluence_: "Trigger manual LDAP sync (Confluence admin)" {shape: rectangle}
-administration_user_directories_sync: "Administration > User Directories > Synchronise" {shape: rectangle}
-or_via_api: "Or via API" {shape: rectangle}
-resources: Protected Resources {shape: cylinder}
-
-auth -> audit_space_permissions_via_rest_api: grants
-audit_space_permissions_via_rest_api -> resources: access
-auth -> check_if_any_spaces_allow_anonymous_: grants
-check_if_any_spaces_allow_anonymous_ -> resources: access
-auth -> then_for_each_space_key_check_for_an: grants
-then_for_each_space_key_check_for_an -> resources: access
-auth -> trigger_manual_ldap_sync_confluence_: grants
-trigger_manual_ldap_sync_confluence_ -> resources: access
-auth -> administration_user_directories_sync: grants
-administration_user_directories_sync -> resources: access
-auth -> or_via_api: grants
-or_via_api -> resources: access
+direction: right
+g: "1. May use\nConfluence"
+s: "2. May see\nthe space"
+p: "3. Not locked out\nof the page"
+o: "Can read"
+g -> s
+s -> p
+p -> o
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** space administrator for a space, Confluence administrator for the rest
+- **Changes:** rights. A mistake can open secret pages or lock people out
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+## How the Rights Work Together
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-## Audit space permissions via REST API
-curl -u admin \
-  "https://confluence.example.local/rest/api/space/INFRA/permission" \
-  | python3 -m json.tool
-```
-```yaml
-When to use page restrictions:
-- HR or salary information within a general IT space
-- Security incident pages (restricted to Security team)
-- Confidential customer data within a project space
-- Draft pages not ready for general viewing
-```
-```text
-Avoid over-restricting individual pages — it creates maintenance overhead.
-Prefer separate restricted spaces for consistently sensitive content.
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-## Check if any spaces allow anonymous access via REST API
-curl -u admin \
-  "https://confluence.example.local/rest/api/space?limit=50" \
-  | python3 -m json.tool | grep "key"
+A person can read a page only if **all three** are true:
 
-## Then for each space key, check for anonymous permissions:
-curl -u admin \
-  "https://confluence.example.local/rest/api/space/SPACKEY/permission" \
-  | python3 -m json.tool | grep -A5 "anonymous"
-```
-```yaml
-AD Group Design for Confluence:
-- GG-Confluence-Users          → Maps to: confluence-users (can log in)
-- GG-Confluence-Admins         → Maps to: confluence-administrators
-- GG-Confluence-INFRA-Editors  → Maps to: confluence-infra-editors
-- GG-Confluence-HR-Viewers     → Maps to: confluence-hr-viewers
+1. **Global permission:** they have *Can use*
+2. **Space permission:** they, or one of their groups, have *View*
+3. **Page restriction:** if the page, or **any page above it**, has a view restriction, they're on that list
 
-These AD groups are managed in Active Directory; membership synced to Confluence via LDAP.
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-## Trigger manual LDAP sync (Confluence admin)
-## Administration > User Directories > Synchronise
+| Rule | Example |
+|---|---|
+| Space permissions **add up** | In two groups? You have the rights of both. There's no "deny" |
+| A restriction never **gives** a right | Someone on the list of a page still needs *View* for the space |
+| *View* restrictions go **down** the tree | A locked page also locks the pages below |
+| *Edit* restrictions **don't** | Pages below can still be changed |
 
-## Or via API
-curl -u admin -X PUT \
-  "https://confluence.example.local/rest/api/user-directory/1/sync" \
-  -H "Content-Type: application/json"
-```
+Source: [permissions](https://confluence.atlassian.com/doc/permissions-and-restrictions-139557.html), [restrictions](https://confluence.atlassian.com/doc/page-restrictions-139414.html).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"errorMessages":["User is not authenticated"],"statusCode":401}` | Verify admin credentials are correct; use `curl -u admin` with actual credentials or `-u admin`. |
+## Administrators
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-## List System Administrators
-curl -u admin \
-  "https://confluence.example.local/rest/api/group/confluence-administrators/member?limit=200" \
-  | python3 -m json.tool | grep "username"
+!!! danger "`confluence-administrators` can read everything"
+    This group is special. Its members see **all pages, also restricted ones**, and have all admin rights. Keep it as small as you can.
 
-## List users with Create Space permission
-curl -u admin \
-  "https://confluence.example.local/rest/api/group/confluence-space-creators/member?limit=200" \
-  | python3 -m json.tool | grep "username"
-```
+- Give daily admin work to **another** group that has the global permission *Confluence Administrator*
+- Each admin has two accounts: one for normal work, and one for admin work. No shared accounts
+- Space administrators can **remove** restrictions in their space. So a restriction doesn't hide a page from them for good
+- Keep one local account in this group for emergencies. See [Authentication](../authentication/index.md#emergency-access)
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+## Set Up a Space
+
+**Space tools > Permissions**
+
+| Group | View | Add pages, comments | Delete | Restrictions | Space admin |
+|---|---|---|---|---|---|
+| Everyone in the company | Yes | | | | |
+| The team | Yes | Yes | Own | Yes | |
+| Two owners | Yes | Yes | Yes | Yes | Yes |
+
+- Give rights to groups, not to single people
+- **Two** owners: one may be on holiday
+- Confluence gives every new space some rights at the start. Set them in **General Configuration > Space permissions**, so nobody has to remember
+
+## Restrict a Page
+
+Select the lock at the top of the page.
+
+- Always add **yourself and a second person** or group
+- Use it rarely. If many pages in a space are locked, make a new space for them
+- A **copy** of the page has no lock
+
+## Anonymous Access
+
+Anonymous means: no sign-in. Two things must both be on: *Can use* for anonymous people in **Global permissions**, and *View* in the space.
+
+!!! warning "Is Confluence open to the internet? Then so is that space"
+    If nobody needs it, turn it off in **Global permissions**. That closes all spaces at once.
+
+[open-spaces.sh](../../operations/scripts/index.md#open-spaces) lists all open spaces.
+
+## Why Can or Can't Someone See It?
+
+**Space tools > Permissions > Inspect permissions.** Enter the name, and the page if needed. Select a symbol to see the reason.
+
+## Check Every Three Months
+
+| Question | Where |
+|---|---|
+| Who is in `confluence-administrators`? | Command below |
+| Which spaces are open? | `open-spaces.sh` |
+| Do rights go to single people? | **Space tools > Permissions > Users** |
+| Do people who left still have an account? | Your directory, and **User management** |
+| Which pages are locked? | **Space tools > Permissions > Restricted pages** |
 
 ```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-## Confluence audit log records permission changes, space creation, and admin actions
-## Administration > Audit Log > Filter by category: Permissions
-
-## Via REST API — filter for permission-related audit events
-curl -u admin \
-  "https://confluence.example.local/rest/api/audit?limit=100" \
-  | python3 -m json.tool | grep -B2 -A5 "permission"
-
-## Application log — space access errors (403 events)
-grep -i "403\|permission denied\|access denied" \
-  /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
+api "$CONF_URL/rest/api/group/confluence-administrators/member?limit=200" | python3 -c '
+import json, sys
+for p in json.load(sys.stdin)["results"]: print(p.get("username"), "-", p.get("displayName"))'
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+First define `api` as in [CLI Reference](../../operations/cli-reference/index.md#sign-in-without-showing-the-token). This list doesn't show groups inside the group. Look there too.
 
----
+## Cloud
+
+The three steps are the same. But organization admins manage people and groups in [admin.atlassian.com](https://admin.atlassian.com/).
+
+## Verify
+
+- Sign in as a normal person: do you see only the right spaces?
+- Open a locked page by its address, as someone who isn't on the list. It must not open
+- Search for a word from that page. It must not appear
 
 ## See also
 
-- [Confluence — Authentication](../authentication/)
-- [Confluence — Hardening](../hardening/)
-- [Confluence — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
+- [Procedures](../../operations/procedures/index.md#people-and-rights)

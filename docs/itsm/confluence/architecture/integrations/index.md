@@ -1,252 +1,124 @@
 ---
 tags:
-  - architecture
   - confluence
-description: "Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active..."
+  - architecture
+description: "Connect Confluence to Jira, webhooks, directories, sign-in services and scripts, with the right API for Data Center and for Cloud."
 ---
 # Confluence — Integrations
 
 <div class="kb-summary">
-Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active Directory, SMTP, webhooks, and the REST API.
+How to connect Confluence to other systems, and what to check first.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
 
----
-
-## Jira Integration
-
-The Confluence–Jira integration is Atlassian's flagship integration and runs bidirectionally over the **Confluence–Jira Application Links** framework.
-
-### Application Link Setup
-
-1. Go to **Admin > Application Links**
-2. Enter the Jira base URL and click **Create new link**
-3. On the Jira side, accept the incoming link and grant **Trusted Application** or **OAuth** authentication
-4. Choose **2-legged OAuth (2LO)** for service-account-style access without per-user consent
-
-For live repository content, install the **Bitbucket for Confluence** app (Marketplace) which renders repository files inline with diffs and blame views.
-
-### Webhook from GitHub to Confluence (Custom Integration)
-
-If using the REST API to auto-update pages on push:
-
-```mermaid
-sequenceDiagram
-    participant GH as GitHub
-    participant MW as Middleware (Lambda / webhook handler)
-    participant CF as Confluence REST API
-
-    GH->>MW: POST /webhook (push event)
-    MW->>CF: GET /rest/api/content/{id} (fetch current version)
-    CF-->>MW: 200 { version.number, body }
-    MW->>CF: PUT /rest/api/content/{id} (update page body)
-    CF-->>MW: 200 OK
-    MW-->>GH: 200 Accepted
+```d2
+direction: right
+j: "Jira"
+d: "Directory and\nsign-in service"
+c: "Confluence"
+w: "Webhooks"
+o: "Scripts"
+j <-> c: "application link"
+d -> c: "people, groups"
+c -> w: "events"
+o -> c: "REST API"
 ```
 
----
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-## LDAP / Active Directory Authentication
+## Before you begin
 
-Confluence supports external user directories via **LDAP** or **Microsoft Active Directory**. Configuration is per-directory and supports multiple directories with priority ordering.
+- **Access:** Confluence administrator. For directories and webhooks: system administrator
+- **Changes:** each connection can send your data out, or let another system change pages
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
-### Adding a Directory
+## The Allowlist Comes First
 
-**Admin > User management > User Directories > Add Directory > Microsoft Active Directory** (or Generic LDAP)
+**General Configuration > Allowlist** controls which addresses Confluence may call. It's on by default. Leave it on. See [Atlassian's guide](https://confluence.atlassian.com/doc/configuring-the-allowlist-381255821.html).
 
-Key settings:
+!!! warning "Confluence 11.0 checks more"
+    From 11.0, **webhooks, OAuth, gadgets and app updates** also follow this list. Confluence also refuses private networks and cloud metadata addresses by default. Before you upgrade, write down which internal addresses it calls, and test them.
 
-| Setting | Example Value | Notes |
+## Jira
+
+**General Configuration > Application links.** Choose OAuth, and do it on both sides. Then a page can show live tickets with the **Jira** macro.
+
+- People see only the tickets that they may see in Jira
+- Never use *Trusted Applications* from old guides. A link should not act for everybody
+
+## REST API
+
+| | Data Center | Cloud |
 |---|---|---|
-| URL | `ldaps://dc01.example.com:636` | Use `ldaps://` for TLS |
-| Base DN | `DC=example,DC=com` | Root search context |
-| User DN | `CN=svc-confluence,OU=Services,DC=example,DC=com` | Bind account |
-| User Object Filter | `(&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))` | Exclude disabled accounts |
-| User Name Attr | `sAMAccountName` | AD; use `uid` for OpenLDAP |
-| Group Object Filter | `(objectClass=group)` | |
-| Group Member Attr | `member` | AD; use `memberUid` for POSIX |
-| Sync Interval (min) | `60` | Background sync frequency |
+| Pages and spaces | `/rest/api/content`, `/rest/api/space` | **`/wiki/api/v2/pages`, `/wiki/api/v2/spaces`** |
+| Search | `/rest/api/content/search?cql=…` | `/wiki/rest/api/content/search?cql=…` |
+| Sign-in | [Personal access token](../../security/authentication/index.md#personal-access-tokens) as `Bearer` | E-mail address and API token, or OAuth 2.0 |
 
-### Sync Control
+!!! danger "Old page addresses are gone in Cloud"
+    Atlassian's list for Cloud no longer has `/wiki/rest/api/content` for reading, creating, changing or deleting pages. Use `/wiki/api/v2/pages`. And `/api/v2` doesn't exist in Data Center.
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Trigger an immediate sync via the admin UI:
-# Admin > User management > User Directories > [Directory] > Synchronise
+More dates for Cloud:
 
-# Or via REST (requires admin credentials):
-curl -u admin \
-  -X POST \
-  "https://confluence.example.com/rest/api/user-directory/{directoryId}/sync"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### Nested Groups
-
-Enable **Nested Groups** if AD groups contain other groups as members. This has a performance cost on large directories — set a sync interval accordingly and consider flattening the group tree where possible.
-
----
-
-## SMTP Email Configuration
-
-Confluence sends notifications, password resets, and alerts via SMTP.
-
-**Admin > General Configuration > Mail Servers > Add SMTP Mail Server**
-
-| Field | Example |
+| Address | End |
 |---|---|
-| From Address | `confluence@example.com` |
-| SMTP Host | `smtp.example.com` |
-| SMTP Port | `587` |
-| TLS | Enabled (STARTTLS) |
-| Username | `svc-confluence-mail@example.com` |
-| Password | (service account password / app password) |
+| Audit log, `GET /wiki/rest/api/audit` | From May 31, 2027. The new way is the *Workspace Events API* |
+| Page restrictions in v1 | June 15, 2027. Use v2 |
 
-### Test SMTP from CLI
-
-```bash
-# Quick connectivity test
-telnet smtp.example.com 587
-
-# Send a test email via Python (run on the Confluence server)
-python3 -c "
-import smtplib
-from email.message import EmailMessage
-
-msg = EmailMessage()
-msg['Subject'] = 'Confluence SMTP Test'
-msg['From'] = 'confluence@example.com'
-msg['To'] = 'admin@example.com'
-msg.set_content('SMTP test from Confluence server.')
-
-with smtplib.SMTP('smtp.example.com', 587) as s:
-    s.starttls()
-    s.login('svc-confluence-mail@example.com', 'PASSWORD')
-    s.send_message(msg)
-    print('Sent OK')
-"
-```
-
-### Notification Troubleshooting
-
-- Check **Admin > Mail > Mail Queue** for stuck messages
-- Check **Admin > Mail > Mail Error Queue** for failed deliveries
-- Enable debug logging: `com.atlassian.confluence.mail` → DEBUG
-
----
+Examples: [CLI Reference](../../operations/cli-reference/index.md). Sources: [Data Center API](https://developer.atlassian.com/server/confluence/rest/), [Cloud changes](https://developer.atlassian.com/cloud/confluence/changelog/).
 
 ## Webhooks
 
-Confluence Data Center supports outbound webhooks for real-time event notification to external systems.
+**General Configuration > Webhooks > Create webhook.** Confluence sends a message to your address when something happens, such as `page_created` or `page_trashed`.
 
-**Admin > General Configuration > Webhooks > Create Webhook**
+1. Enter a name, an **HTTPS** address and a long random **secret**
+2. Choose only the events that you need
+3. Select **Test connection**, then save
 
-### Supported Events
+- The message has mostly ID numbers, not names or text. Your system asks the API for the rest
+- **Check the signature.** Confluence signs the message with your secret, and puts the result in `X-Hub-Signature`
+- **Don't count on every message.** After five failures, Confluence skips the webhook for a while. Once a day, let your system ask for pages changed since yesterday
 
-| Event Category | Example Events |
+Source: [webhooks](https://confluence.atlassian.com/doc/managing-webhooks-1021225606.html).
+
+## Directory (LDAP)
+
+**General Configuration > User Directories > Add Directory.**
+
+| Setting | Value for Active Directory |
 |---|---|
-| Page | page_created, page_updated, page_removed, page_restored |
-| Blog | blog_created, blog_updated, blog_removed |
-| Space | space_created, space_updated, space_removed |
-| Comment | comment_created, comment_updated, comment_removed |
-| Attachment | attachment_created, attachment_updated |
-| User | user_created, user_deactivated |
+| Port and SSL | 636, with **Use SSL** on |
+| Username | A service account that can only **read** |
+| Permissions | Read only, with local groups |
+| User filter | Only members of one group, not the whole company |
 
-### Webhook Payload Structure
+- Keep one **local administrator** in the internal directory. If the LDAP server is down, you can still sign in
+- You can't change the directory that you're signed in through. Use that local administrator
+- To sync now: **User Directories > Synchronise**. We found no REST call for this in Atlassian's list. The one on the old page isn't there
 
-```json
-{
-  "timestamp": 1715170800000,
-  "event": "page_updated",
-  "userKey": "user:abc123",
-  "page": {
-    "id": "98304",
-    "title": "Deployment Runbook",
-    "spaceKey": "OPS",
-    "url": "https://confluence.example.com/display/OPS/Deployment+Runbook",
-    "version": {
-      "number": 5,
-      "by": "chris.a",
-      "when": "2026-05-08T09:00:00.000Z"
-    }
-  }
-}
-```
+## Sign-In Service (SAML or OpenID Connect)
 
-### Webhook Secret Verification (HMAC)
+See [Authentication](../../security/authentication/index.md#single-sign-on).
 
-```python
-import hashlib, hmac
+## Mail
 
-def verify_confluence_webhook(secret: str, payload: bytes, signature_header: str) -> bool:
-    expected = hmac.new(
-        secret.encode(), payload, hashlib.sha256
-    ).hexdigest()
-    return hmac.compare_digest(expected, signature_header)
-```
+**General Configuration > Mail Servers.** Use TLS, and a sender address that people can recognize. Send a test message before you save.
 
----
+## Monitoring
 
-## REST API Overview
+- `https://confluence.example.com/status` answers `{"state":"RUNNING"}` without sign-in. Use it for the load balancer
+- Turn off the load balancer's check while you **set up** a new server. It can disturb the setup wizard
+- [check-confluence.sh](../../operations/scripts/index.md#check-confluence) checks more, and gives an exit code
 
-Confluence exposes two REST API generations.
+## Verify
 
-| API Version | Base Path | Authentication | Notes |
-|---|---|---|---|
-| REST API v1 | `/rest/api/` | Basic auth, PAT, OAuth 1.0a | Full feature coverage for DC |
-| REST API v2 | `/api/v2/` | PAT, OAuth 2.0 | Available DC 8.x+; cleaner design |
-
-### Common Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/rest/api/space` | List all spaces |
-| GET | `/rest/api/space/{spaceKey}` | Get space details |
-| GET | `/rest/api/content?spaceKey=OPS&type=page` | List pages in a space |
-| GET | `/rest/api/content/{id}?expand=body.storage,version` | Get page with body |
-| POST | `/rest/api/content` | Create a new page |
-| PUT | `/rest/api/content/{id}` | Update page (must increment `version.number`) |
-| DELETE | `/rest/api/content/{id}` | Trash a page |
-| GET | `/rest/api/user/current` | Authenticated user info |
-| GET | `/rest/api/search?cql=space=OPS` | CQL search |
-
-### Authentication — Personal Access Tokens (PAT)
-
-```bash
-# Generate a PAT: Profile > Settings > Personal Access Tokens
-
-# Use in API calls
-curl -H "Authorization: Bearer <PAT>" \
-  "https://confluence.example.com/rest/api/space"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### CQL (Confluence Query Language)
-
-CQL is analogous to Jira's JQL for searching content:
-
-```bash
-# Pages modified in the last 7 days in the OPS space
-space = "OPS" AND type = page AND lastModified >= "-7d"
-
-# Pages containing specific text created by a user
-text ~ "runbook" AND creator = "chris.a" AND type = page
-
-# All blog posts in any space
-type = blogpost ORDER BY created DESC
-```
-
----
+- Change a test page, and look for the message in the other system
+- Turn the other system off, and check that Confluence still works
+- Look for errors in `<local_home>/logs/atlassian-confluence.log`
 
 ## See also
 
-- [Confluence — Design Standards](../design-standards/)
+- [Authentication](../../security/authentication/index.md)
+- [Ports](../ports.md)
+- [Hardening](../../security/hardening/index.md)

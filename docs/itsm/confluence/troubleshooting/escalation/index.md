@@ -2,233 +2,121 @@
 tags:
   - confluence
   - troubleshooting
-search:
-  boost: 1.5
-description: "This page defines the escalation process for Confluence incidents: who handles what, when to escalate, what to collect before raising a ticket, SLA..."
+  - support
+description: "Open a Confluence support case with Atlassian: when to call, severity levels, what to send, how to remove secrets and what to do meanwhile."
 ---
 # Confluence — Escalation
 
 <div class="kb-summary">
-This page defines the escalation process for Confluence incidents: who handles what, when to escalate, what to collect before raising a ticket, SLA expectations, and how to reach Atlassian Support in a production emergency.
+When and how to ask Atlassian for help with Confluence.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
 
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Escalation\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Escalation Matrix
-SYS --> ENG: Output
-ENG -> SYS: When to Escalate Immediately (P1 Criteria)
-SYS --> ENG: Output
-ENG -> SYS: Information to Collect Before Escalating
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```d2
+direction: right
+a: "Collect facts"
+b: "Remove\nsecrets"
+c: "Open a case"
+d: "Work with\nsupport"
+e: "Write down\nthe cause"
+a -> b
+b -> c
+c -> d
+d -> e
 ```
 
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** a technical contact of the license, and a login on the nodes
+- **Changes:** nothing in Confluence. But you send data to another company, so check it first
+- **Names:** replace anything in `<angle_brackets>`, and `confluence.example.com`, with your own values
 
----
+## When
 
-## Escalation Matrix
+**Now**, if one of these is true:
 
-| Level | Team / Role | Handles | Escalate When |
-|---|---|---|---|
-| **L1** | Service Desk / IT Helpdesk | Password resets, basic access issues, "how do I" questions, space permission requests | Issue requires server access, logs, or admin intervention |
-| **L2** | Platform / Infrastructure Engineer | Application restarts, log analysis, plugin issues, LDAP sync, performance, backup/restore, upgrades | Cannot resolve within SLA; root cause unknown after 1 hour investigation; production down |
-| **L3** | Senior Platform Engineer / Architect | Data corruption, cluster failures, complex upgrade issues, security incidents, cross-system integration failures | Requires Atlassian Support involvement; incident affects business-critical data |
-| **Atlassian Support** | Atlassian Platinum / Premier Support | Product defects, confirmed bugs, DC cluster internals, licensing | Product bug confirmed; P1 production outage without L2/L3 resolution path |
+- Confluence is down for everyone, and [the first steps](../common-issues/index.md) don't help
+- You see lost or wrong data
+- An upgrade failed, and you're not sure how to go back
+- You think that someone broke in. Call your **own security team first**
 
----
+!!! danger "Before you try something risky"
+    Never change the database by hand, and don't restore or delete, without a fresh backup. If you aren't sure, ask first.
 
-## When to Escalate Immediately (P1 Criteria)
+## Where
 
-Escalate directly to L3 and open an Atlassian Support ticket **without waiting** if:
+[support.atlassian.com/contact](https://support.atlassian.com/contact/). You need your license's **support number (SEN)**, in **General Configuration > License Details**, and must be a *technical contact* of the license.
 
-- Confluence is completely unavailable and cannot be restarted within 15 minutes
-- Data loss is suspected (pages missing, attachments inaccessible)
-- Database corruption detected
-- Security incident: unauthorized access, data exfiltration suspicion
-- Cluster split-brain persisting after node restart
-- Upgrade failure with database schema partially migrated and no clean rollback path
+- Apps from other companies: ask **their** support. The address is in **Manage apps**
+- Is Cloud down? See [status.atlassian.com](https://status.atlassian.com/) first
+- Atlassian helps only with [supported versions](../../release-notes.md#supported-versions)
 
----
+The old page had a telephone number and fixed answer times. We didn't find them in Atlassian's documentation.
 
-## Information to Collect Before Escalating
+## Severity
 
-Collect all of the following **before** contacting L3 or Atlassian. Providing this upfront avoids back-and-forth and reduces time-to-resolution significantly.
-
-### Required for All Escalations
-
----
-
-## How to Open the Case on Atlassian Support
-
-1. Go to **support.atlassian.com** and sign in with your Atlassian account linked to your license.
-2. Click **Get help** > **Create a support request**.
-3. Select **Product**: Confluence Data Center or Confluence Cloud (match your deployment).
-4. Select **Request type**: Technical issue for operational problems; use Licensing only for activation/billing problems.
-5. Under **Priority**, select:
-   - **P1 — Critical** — Confluence completely down, data loss suspected, or security incident
-   - **P2 — High** — major feature broken, no workaround
-   - **P3 — Medium** — degraded performance, workaround exists
-   - **P4 — Low** — cosmetic issue, how-to question
-6. In **Summary**, write product + symptom + scope in one line.
-7. In **Description**, paste the Confluence version/build, when the issue started, and what you have already tried.
-8. Under **Attachments**, upload the support zip (Admin > Troubleshooting > Create Support Zip) and any thread/heap dumps collected for OOM or hang issues.
-9. Click **Submit** — you receive a case number by email immediately.
-10. **P1 only:** use the "Escalate to Critical" option in the portal, or call your Premier Support hotline if contracted.
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart Confluence repeatedly hoping it self-resolves | Repeated restarts can mask the real error and leave the search index in an inconsistent state | Restart once, capture logs and a thread dump if it hangs, then stop and escalate |
-| Delete and rebuild the search index without a backup | If indexing was not the actual problem, you lose the ability to compare before/after | Back up the index directory before rebuilding |
-| Apply a plugin update mid-incident | Adds a new variable to an already-broken system | Freeze all changes until the current incident is resolved |
-| Edit the database directly to "fix" page content | Can violate referential integrity Confluence expects; unsupported by Atlassian | Use Confluence's own admin tools or trash/restore; get guidance from Atlassian Support first |
-| Run a full space export/import as a troubleshooting step on a large instance | Can take hours and load the database heavily during an active incident | Schedule exports for a maintenance window unless explicitly needed for recovery |
-
----
-
-## SLA Expectations
-
-### Atlassian Support SLAs (Data Center — Platinum / Premier)
-
-| Priority | Initial Response | Target Resolution |
-|---|---|---|
-| P1 — Critical (production down) | 1 hour (24/7) | Best effort / case-by-case |
-| P2 — High (major feature broken) | 4 hours (business hours) | 3 business days |
-| P3 — Medium (degraded function) | 8 business hours | 5 business days |
-| P4 — Low (cosmetic / question) | 2 business days | 10 business days |
-
-> SLAs are for **initial response**, not resolution. Complex Data Center issues can take days to weeks if a hotfix or patch is required.
-
-### Internal SLAs
-
-| Severity | Description | L1 Response | L1 → L2 Escalation | L2 → L3 Escalation |
-|---|---|---|---|---|
-| SEV1 | Production fully unavailable | 15 min | Immediate | 30 min if unresolved |
-| SEV2 | Major feature broken, no workaround | 30 min | 1 hour | 2 hours |
-| SEV3 | Degraded performance, workaround exists | 2 hours | Next business day | 2 business days |
-| SEV4 | Minor issue, minimal impact | Best effort | Not required | Not required |
-
----
-
-## Emergency Contact Paths
-
-### Internal Escalation
-
-| Role | Contact | Availability |
-|---|---|---|
-| On-call Platform Engineer | PagerDuty rotation — alert `confluence-oncall` | 24/7 |
-| Platform Engineering Lead | Slack: `#platform-ops` → `@platform-lead` | Business hours; PD after-hours |
-| CISO / Security (security incidents) | Slack: `#security-incidents` | 24/7 |
-
-### Atlassian Support
-
-| Method | Details | Use For |
-|---|---|---|
-| Support portal | [support.atlassian.com](https://support.atlassian.com) | All tickets |
-| Emergency escalation | Request via portal: "Escalate to Critical" button | P1 only |
-| Premier Support hotline | Available for Premier plan customers — see your contract | P1 production down |
-| Atlassian Community | [community.atlassian.com](https://community.atlassian.com) | Non-urgent how-to questions |
-| Atlassian Partner | Your regional Atlassian partner (if contracted) | Implementation issues |
-
-### Useful References
-
-| Resource | URL |
+| Level | Atlassian's meaning |
 |---|---|
-| Confluence release notes | https://confluence.atlassian.com/doc/confluence-release-notes |
-| Known issues | https://jira.atlassian.com/projects/CONFSERVER |
-| Upgrade notes | https://confluence.atlassian.com/doc/upgrading-confluence-4578.html |
-| Supported platforms | https://confluence.atlassian.com/doc/supported-platforms-207488198.html |
-| Data Center docs | https://confluence.atlassian.com/doc/confluence-data-center-790795844.html |
+| 1 | The live system is down, or a main function fails for many people |
+| 2 | Serious: Confluence works, but badly |
+| 3 | Moderate effect on the business |
+| 4 | Question, or small effect |
 
----
+Be honest. For level 1, someone must be there to work with support **all the time**. The times for an answer depend on your contract. See [Atlassian's offer](https://confluence.atlassian.com/support/atlassian-support-offerings-193299636.html).
 
-## Post-Incident Review Template
+## What to Send
 
-After every SEV1 or SEV2 incident, complete a post-incident review within 5 business days.
-
-```markdown
-## Post-Incident Review — Confluence [INCIDENT-ID]
-
-**Date of Incident:** YYYY-MM-DD
-**Duration:** HH:MM (detection to resolution)
-**Severity:** SEV1 / SEV2
-**Affected Users:** N
-
-### Timeline
-| Time (UTC+2) | Event |
-|---|---|
-| 09:00 | First alert received |
-| 09:05 | L2 engaged |
-| ... | ... |
-| 10:30 | Service restored |
-
-### Root Cause
-[One paragraph: what failed and why]
-
-### Impact
-[User-facing impact, data risk, SLA breach?]
-
-### Resolution
-[What fixed it: steps taken]
-
-### Contributing Factors
-- [e.g. No monitoring on index queue depth]
-- [e.g. NFS mount timeout setting too aggressive]
-
-### Action Items
-| Action | Owner | Due Date |
-|---|---|---|
-| Add index queue depth alert to monitoring | Platform | 2026-05-15 |
-| Increase NFS timeout in fstab | Platform | 2026-05-12 |
-| Schedule quarterly restore test | Platform | 2026-06-01 |
+```text
+Problem:        <one sentence>
+Since:          <date, time, time zone>
+Who:            <all / one node / one space / some people>
+Version:        <Confluence 10.2.x, database, number of nodes, Java>
+Changed before: <upgrade, app, network, nothing known>
+First error:    <copy from the log, with the time>
+Tried so far:   <steps and results>
+Effect:         <how many people, what can't they do>
 ```
 
----
+Add the [support zip](../diagnostics/index.md#support-zip) from each affected node. For *slow*: also [thread dumps](../diagnostics/index.md#thread-dumps).
 
-## Verify resolution
+If you can't sign in, pack the logs by hand:
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+```bash
+( umask 077
+sudo tar -czf - /var/atlassian/application-data/confluence/logs /opt/atlassian/confluence/logs/catalina.out \
+  > ~/confluence-logs-$(hostname -s)-$(date +%Y%m%d).tar.gz )
+```
 
----
+## Check for Secrets
+
+!!! danger "Look inside before you upload"
+    Logs and settings can contain passwords, tokens, names and page text.
+
+```bash
+mkdir -m 700 ~/check && unzip -q <support.zip> -d ~/check
+grep -rniE 'password|passwd|secret|token|authorization|bearer|private key' ~/check | cut -c1-200 | less
+```
+
+- This finds many secrets, **not all**. Look at the files yourself too
+- Replace what you find, and make a new zip
+- Never send a heap dump, a database copy, `confluence.cfg.xml` or the folder `keys/` without the OK of your security team
+- Did a real secret get out? **Replace it.** Deleting the file isn't enough
+
+## While You Wait
+
+- Tell people what's going on, and when they'll hear more
+- Write down every step with the time
+- Change **one thing at a time**. Don't change what support is looking at
+
+## Verify
+
+The case is finished when Confluence is stable again, the cause is known or written down as unknown, risky settings are back to normal, and the collected files are deleted.
 
 ## See also
 
-- [Confluence — Diagnostics](../diagnostics/)
-- [Confluence — Common Issues](../common-issues/)
+- [Diagnostics](../diagnostics/index.md)
+- [Common Issues](../common-issues/index.md)

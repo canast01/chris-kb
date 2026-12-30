@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Confluence pages rewritten
+
+- **22 pages rewritten** in plain English for Confluence Data Center and Cloud, checked against Atlassian's documentation and API lists.
+- **Security:** Confluence needs at least 11.1.0, 10.2.22 or 9.2.31. [Check your version](itsm/confluence/release-notes.md#security-fixes).
+- **Data Center ends on March 28, 2029,** and 9.2 already on March 31, 2027. [See all dates](itsm/confluence/release-notes.md#supported-versions).
+- **Dangerous steps removed:** a database setting that Atlassian warns about, changes in database tables (one was from Jira), and deleting the search index.
+- **Wrong facts corrected:** the [cluster port](itsm/confluence/architecture/ports.md) is 5801, the search index is on each node, and several tools and API addresses never existed.
+- **Five scripts,** tested with stand-ins: [checks and old pages](itsm/confluence/operations/scripts/index.md), and [backup and restore](itsm/confluence/operations/backup-restore/index.md).
+- Nothing was run on a real Confluence server.
+
 ### 2026-12-29 — Jira pages rewritten
 
 - **22 pages rewritten** in plain English for Jira Data Center and Cloud, checked against Atlassian's documentation and API lists.

@@ -1,121 +1,107 @@
 ---
 tags:
-  - architecture
   - confluence
-description: "Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: Server (EOL), Data Center (self-managed..."
+  - architecture
+description: "How Confluence Data Center works: nodes, load balancer, database, shared home, search index and Synchrony, and what happens when one fails."
 ---
 # Confluence — How It Works
 
 <div class="kb-summary">
-Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: **Server** (EOL), **Data Center** (self-managed, HA-capable), and **Cloud** (SaaS).
+The parts of Confluence Data Center, and what happens when one of them fails.
 
-*Applies to: Confluence Cloud / Data Center*
+*Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so*
 </div>
 
- This page covers the internal component architecture and deployment topology for on-premises Data Center deployments.
+```d2
+direction: down
+u: "People"
+lb: "Load balancer"
+n1: "Node 1\nown search index\nand Synchrony"
+n2: "Node 2\nown search index\nand Synchrony"
+db: "Database\npages and settings"
+sh: "Shared home\nattachments and keys"
+u -> lb
+lb -> n1
+lb -> n2
+n1 <-> n2: "Hazelcast"
+n1 -> db
+n2 -> db
+n1 -> sh
+n2 -> sh
+```
 
----
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Confluence server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-## Deployment Models
+## Three Kinds of Confluence
 
-| Model | Hosting | HA | Clustering | Atlassian Managed |
-|---|---|---|---|---|
-| Server | Self-hosted | No | No | No |
-| Data Center | Self-hosted | Yes | Yes (active/active) | No |
-| Cloud | Atlassian infrastructure | Yes | Managed | Yes |
-
-> Confluence Server reached End of Life on **February 15, 2024**. All self-managed deployments should be on Data Center.
-
----
-
-## Core Components
-
-### Application Server
-
-Confluence runs as a Java web application inside an embedded **Apache Tomcat** servlet container.
-
-| File | Purpose |
-|---|---|
-| `<CONFLUENCE_HOME>/confluence.cfg.xml` | Database connection, home directory, cluster settings |
-| `<CONFLUENCE_INSTALL>/conf/server.xml` | Tomcat connector ports, TLS offload, AJP |
-| `<CONFLUENCE_INSTALL>/bin/setenv.sh` | JVM heap, GC flags, system properties |
-| `<CONFLUENCE_HOME>/confluence-init.properties` | Override home directory path |
-
-### Database
-
-| Database | Minimum Version | Notes |
+| Kind | Who runs it | State |
 |---|---|---|
-| PostgreSQL | 14 | Recommended; best tested |
-| Microsoft SQL Server | 2017 | Requires JDBC driver drop-in |
-| MySQL | 8.0 | Requires explicit collation config |
-| Oracle | 19c | Supported; least common |
+| **Cloud** | Atlassian | Atlassian updates it. You can't reach its database or files |
+| **Data Center** | You | **Ends on March 28, 2029.** After that it's read-only. See [Release Notes](../../release-notes.md) |
+| **Server** | You | Support ended on February 15, 2024. Don't use it |
 
-### Search (Lucene)
+These pages are mostly about Data Center. It runs on one server or as a cluster.
 
-Confluence uses an embedded **Apache Lucene** index for full-text search. In Data Center mode, the index lives in the **shared home** directory so all nodes share a single index.
+## The Parts
 
-- Index location: `<SHARED_HOME>/index/`
-- Rebuilding: **Admin > General Configuration > Content Indexing**
-
-### File / Attachment Storage
-
-| Mode | Location |
-|---|---|
-| Single node (Server) | `<LOCAL_HOME>/attachments/` |
-| Data Center | `<SHARED_HOME>/attachments/` (must be accessible by all nodes) |
-
-### Shared Home vs Local Home (Data Center)
-
-| Directory | Scope | Contents |
+| Part | What it holds | If it fails |
 |---|---|---|
-| Local home (`confluence.home`) | Per node | Temp files, caches, local logs |
-| Shared home (`confluence.shared-home`) | Cluster-wide | Attachments, index, avatars, backups, plugins |
+| Load balancer | Keeps each person on one node (*session affinity*). WebSockets help the editor | Nobody can reach Confluence |
+| Node | Runs Confluence. Its **local home** has the search index, logs and settings | People on that node move to another one |
+| Database | Pages, comments, users, rights, settings | All of Confluence stops |
+| Shared home | Attachments, keys, exports | Attachments don't open |
+| Synchrony | Lets several people edit one page at the same time | People can't edit together |
 
----
+**The database and the shared home exist only once.** A cluster doesn't protect you if one of them is lost. You need [backups](../../operations/backup-restore/index.md).
 
-## Deployment Topology
+## Local Home and Shared Home
 
-### Data Center — Active/Active Cluster
+| Folder | Where | What is in it |
+|---|---|---|
+| Local home | Each node, on a **local disk**. The Linux installer uses `/var/atlassian/application-data/confluence` | `confluence.cfg.xml`, `index/`, `journal/`, `logs/` |
+| Shared home | One folder that all nodes reach by the same path. NFS is fine here | `attachments/`, `secrets-config.yaml`, `keys/`, `secured/`, `restore/`, and its own `confluence.cfg.xml` |
 
-![Data Center — Active/Active Cluster](../../../../assets/itsm-confluence-architecture-how-it-works-mermaid-svg.svg)
+- **The search index is in the local home,** on every node. The old page said it was in the shared home
+- Atlassian doesn't support NFS for the local home, because the search index needs a local disk
+- Without a cluster, attachments are in `<home>/attachments`, and the shared files are in `<home>/shared-home`
+- In AWS, attachments can be in S3. See [Atlassian's guide](https://confluence.atlassian.com/doc/configuring-s3-object-storage-1206794554.html)
 
----
+Source: [important directories](https://confluence.atlassian.com/doc/confluence-home-and-other-important-directories-590259707.html).
 
-## Network Port Reference
+## Pages and Spaces
 
-| Port | Protocol | Component | Notes |
-|---|---|---|---|
-| 8090 | TCP | Confluence HTTP | Default; front with nginx/443 |
-| 5801 | TCP | Hazelcast | Inter-node cluster comms |
-| 5432 | TCP | PostgreSQL | From app nodes to DB |
-| 25 / 587 | TCP | SMTP | Outbound email |
-| 636 / 389 | TCP | LDAP/AD | User directory sync |
+- A **space** holds pages in a tree. Each space has its own permissions
+- A page can have **restrictions**. A *view* restriction also covers the pages below it. An *edit* restriction doesn't
+- Confluence keeps every version of a page, until a [retention rule](../../operations/procedures/index.md#old-versions-and-trash) removes them
 
----
+## How Nodes Work Together
 
-## Plugin Architecture
+Each node keeps data in memory. Confluence uses **Hazelcast** to keep it the same on all nodes, on port **5801**. The nodes find each other by multicast, by a list of addresses, or through AWS.
 
-Confluence plugins use the **Atlassian Plugin Framework (APF2)**. Plugin states and compatibility flags are stored in the database table `PLUGINVERSION`.
+If two nodes use one database but can't see each other, Confluence **stops itself**. Atlassian calls this a *cluster panic*. It protects your data. See [Common Issues](../../troubleshooting/common-issues/index.md#cluster-panic).
 
-- `<SHARED_HOME>/plugins-osgi-cache/` — compiled plugin artifacts
-- `<SHARED_HOME>/bundled-plugins/` — plugins shipped with Confluence
+## Editing Together
 
----
+**Synchrony** sends each change to the other people on the page.
 
-## Key Admin URLs
-
-| URL | Purpose |
+| Who runs Synchrony | When |
 |---|---|
-| `/admin/systeminfo.action` | JVM info, memory, uptime |
-| `/admin/clustering.action` | Cluster node status |
-| `/admin/indexqueue.action` | Search index queue |
-| `/admin/scheduledjobs.action` | Scheduled task status |
-| `/admin/logging.action` | Log level control |
+| Confluence itself | The normal way. Atlassian recommends it. Nothing to install |
+| You, as a separate cluster | Only if you need full control. You must also update it yourself |
 
----
+At most **12 people** can edit one page at the same time.
+
+## Search
+
+Each node has its own index. A changed page goes into the database first, and into the index a little later. If the index is wrong, pages are **missing in search but not lost**.
+
+Confluence can use OpenSearch in place of its own index.
+
+Source: [clustering](https://confluence.atlassian.com/doc/clustering-with-confluence-data-center-790795847.html), [Synchrony setups](https://confluence.atlassian.com/doc/possible-confluence-and-synchrony-configurations-958779064.html).
 
 ## See also
 
-- [Confluence — Design Standards](../design-standards/)
-- [Confluence — Integrations](../integrations/)
-- [Confluence — Deploy](../../deploy/)
+- [Ports](../ports.md)
+- [Install and Upgrade](../../operations/install-upgrade/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
