@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="What to check before a DR failover or failback with SRM and NetApp SnapMirror, when to stop, and which steps to follow.">
+        <meta name="description" content="Fail over and back with VMware SRM (Live Site Recovery) and NetApp SnapMirror: who controls the mirror, which type to run, checks and reprotect.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>DR Failover: VMware SRM with NetApp SnapMirror - Chris KB</title>
+        <title>DR Failover: SRM with NetApp SnapMirror - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Failover: VMware SRM with NetApp SnapMirror", "url": "https://chrisanastasiadis.com/storage/runbooks/dr-failover-vmware-srm-snapmirror/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check before a DR failover or failback with SRM and NetApp SnapMirror, when to stop, and which steps to follow.", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Failover: SRM with NetApp SnapMirror", "url": "https://chrisanastasiadis.com/storage/runbooks/dr-failover-vmware-srm-snapmirror/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fail over and back with VMware SRM (Live Site Recovery) and NetApp SnapMirror: who controls the mirror, which type to run, checks and reprotect.", "dateModified": "2026-12-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="DR Failover: VMware SRM with NetApp SnapMirror - Chris KB" />
-<meta property="og:description" content="What to check before a DR failover or failback with SRM and NetApp SnapMirror, when to stop, and which steps to follow." />
+<meta property="og:title" content="DR Failover: SRM with NetApp SnapMirror - Chris KB" />
+<meta property="og:description" content="Fail over and back with VMware SRM (Live Site Recovery) and NetApp SnapMirror: who controls the mirror, which type to run, checks and reprotect." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/dr-failover-vmware-srm-snapmirror.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/dr-failover-vmware-srm-snapmirror/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="DR Failover: VMware SRM with NetApp SnapMirror - Chris KB" />
-<meta property="twitter:description" content="What to check before a DR failover or failback with SRM and NetApp SnapMirror, when to stop, and which steps to follow." />
+<meta property="twitter:title" content="DR Failover: SRM with NetApp SnapMirror - Chris KB" />
+<meta property="twitter:description" content="Fail over and back with VMware SRM (Live Site Recovery) and NetApp SnapMirror: who controls the mirror, which type to run, checks and reprotect." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/dr-failover-vmware-srm-snapmirror.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dr-failover-vmware-srm-with-netapp-snapmirror" class="md-skip">
+        <a href="#dr-failover-srm-with-netapp-snapmirror" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              DR Failover: VMware SRM with NetApp SnapMirror
+              DR Failover: SRM with NetApp SnapMirror
             
           </span>
         </div>
@@ -1424,7 +1424,7 @@
   <span class="md-ellipsis">
     
   
-    DR Failover: VMware SRM with NetApp SnapMirror
+    DR Failover: SRM with NetApp SnapMirror
   
 
     
@@ -1442,7 +1442,7 @@
   <span class="md-ellipsis">
     
   
-    DR Failover: VMware SRM with NetApp SnapMirror
+    DR Failover: SRM with NetApp SnapMirror
   
 
     
@@ -1471,7 +1471,7 @@
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before You Begin
+        Before you begin
       
     </span>
   </a>
@@ -1479,10 +1479,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-failover-checks" class="md-nav__link">
+  <a href="#who-controls-the-mirror" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Failover Checks
+        Who Controls the Mirror?
       
     </span>
   </a>
@@ -1490,10 +1490,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#failover-and-failback-steps" class="md-nav__link">
+  <a href="#choose-the-type" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failover and Failback Steps
+        Choose the Type
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-check-before-you-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Check Before You Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-run-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Run It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-check-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Check the Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-protect-it-again-and-go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Protect It Again, and Go Back
       
     </span>
   </a>
@@ -1512,10 +1556,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#escalation-contacts-template" class="md-nav__link">
+  <a href="#set-it-up-before-you-need-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Escalation Contacts Template
+        Set It Up Before You Need It
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Set It Up Before You Need It">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contact-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contact List
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -1526,7 +1598,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -1556,7 +1628,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray with Veeam and Pure Protection
+    FlashArray Snapshots with Veeam and SafeMode
   
 
     
@@ -1584,7 +1656,7 @@
   <span class="md-ellipsis">
     
   
-    NSX-T Microsegmentation with Active Directory Integration
+    NSX Firewall Rules with Active Directory
   
 
     
@@ -1668,7 +1740,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Setup and Validation
+    vSAN Stretched Cluster Setup
   
 
     
@@ -6968,7 +7040,7 @@
 
     
     <a href="../flasharray-veeam-pure-protection/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Pure Storage FlashArray with Veeam and Pure Protection</span>
+      <span class="kb-topnav__title">FlashArray Snapshots with Veeam and SafeMode</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6984,20 +7056,6 @@
       
       
         <span class="md-tag">disaster-recovery</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">failback</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">failover</span>
       
     
       
@@ -7042,137 +7100,271 @@
   
 
 
-<h1 id="dr-failover-vmware-srm-with-netapp-snapmirror">DR Failover: VMware SRM with NetApp SnapMirror<a class="headerlink" href="#dr-failover-vmware-srm-with-netapp-snapmirror" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Storage (multi-vendor)</em></p>
+<h1 id="dr-failover-srm-with-netapp-snapmirror">DR Failover: SRM with NetApp SnapMirror<a class="headerlink" href="#dr-failover-srm-with-netapp-snapmirror" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>What to check before a DR failover or failback with SRM and NetApp SnapMirror, when to stop, and which steps to follow.</p>
+<p>Move VMs to the DR site and back. Find out who controls the mirror, choose the right type, and know when to stop.</p>
+<p><em>Applies to: VMware Live Site Recovery 9.0 (formerly SRM) · ONTAP 9</em></p>
 </div>
-<p><img alt="DR Failover: VMware SRM with NetApp SnapMirror — Diagram" src="../../../assets/storage-runbooks-dr-failover-vmware-srm-snapmirror-diagram.svg" /></p>
-<h2 id="before-you-begin">Before You Begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<p><strong>Architecture prerequisites:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Don't use saved or printed copies of this page</p>
+<p>An old script here ran a real failover on the <strong>first</strong> recovery plan it found. Another step copied the main site over the DR site, which could erase data that existed only at DR.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Broadcom's and NetApp's guides, read in December 2026. <strong>Nothing was run on real systems.</strong> SRM is now called <strong>VMware Live Site Recovery</strong>. This page says SRM for short.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> in SRM, the right to run plans is separate from the right to test them. Give people only the one they need</li>
+<li><strong>People:</strong> an incident lead who can decide, a second person to check each choice, and the app owners</li>
+<li><strong>Support:</strong> know how to open a case with Broadcom and NetApp, and have your contract numbers ready</li>
+<li><strong>A tested plan:</strong> if the plan never passed a <a href="../../../virtualization/vmware/products/srm/operations/procedures/#safe-recovery-test">safe test</a>, tell the incident lead before you run it</li>
+</ul>
+<h2 id="who-controls-the-mirror">Who Controls the Mirror?<a class="headerlink" href="#who-controls-the-mirror" title="Permanent link">&para;</a></h2>
+<p><strong>Find this out first.</strong> If SRM manages the storage, it does the SnapMirror work for you: a final update if it can, then it breaks the mirror and connects the datastores at DR (<a href="https://docs.netapp.com/us-en/ontap-apps-dbs/vmware/vmware-srm-overview.html">NetApp</a>).</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Primary Site</th>
-<th>DR Site</th>
+<th>Your setup</th>
+<th>What to use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>vcenter-prod.corp.local</td>
-<td>vcenter-dr.corp.local</td>
+<td>SRM with NetApp's storage adapter (SRA)</td>
+<td><strong>SRM only.</strong> Don't run SnapMirror commands yourself unless support tells you to</td>
 </tr>
 <tr>
-<td>SRM</td>
-<td>srm-prod.corp.local (Appliance 9.x+)</td>
-<td>srm-dr.corp.local (paired)</td>
+<td>SRM with vSphere Replication</td>
+<td>SRM only. SnapMirror isn't part of it</td>
 </tr>
 <tr>
-<td>ONTAP</td>
-<td>ontap-primary cluster</td>
-<td>ontap-dr cluster</td>
+<td>SnapMirror without SRM</td>
+<td>The <a href="../../products/netapp/snapmirror/operations/procedures/#failover-procedure">SnapMirror failover steps</a></td>
 </tr>
 <tr>
-<td>SnapMirror</td>
-<td>Source SVM: svm_prod</td>
-<td>Destination SVM: svm_dr</td>
-</tr>
-<tr>
-<td>Networking</td>
-<td>Production VLANs</td>
-<td>DR VLANs (mapped in SRM network mappings)</td>
-</tr>
-<tr>
-<td>SRM Protection Groups</td>
-<td>Configured and tested</td>
-<td>—</td>
-</tr>
-<tr>
-<td>SRM Recovery Plans</td>
-<td>At least one full-site plan</td>
-<td>—</td>
+<td>A whole SVM is copied</td>
+<td><a href="../../products/netapp/snapmirror/operations/procedures/#svm-disaster-recovery">SVM disaster recovery</a>, which uses a <strong>different order</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Required credentials for DR execution:</strong></p>
-<ul>
-<li>vCenter administrator (both sites)</li>
-<li>SRM administrator (both sites)</li>
-<li>ONTAP cluster-admin (both clusters)</li>
-<li>Application owner contacts (see Escalation section)</li>
-</ul>
-<hr />
-<h2 id="pre-failover-checks">Pre-Failover Checks<a class="headerlink" href="#pre-failover-checks" title="Permanent link">&para;</a></h2>
+<p>Not sure? In vCenter, open <strong>Site Recovery → Array Based Replication</strong>. If your array pair is listed, SRM manages it.</p>
+<h2 id="choose-the-type">Choose the Type<a class="headerlink" href="#choose-the-type" title="Permanent link">&para;</a></h2>
+<p><img alt="Choose the Type diagram: Is it only a test?, Are both sites running?, Is the main site really down?, Test, then Cleanup" src="kroki-generated-b2311f3d-964c-351e-abe7-b0eb1f530181.svg" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Test</th>
+<th>Planned Migration</th>
+<th>Disaster Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it's for</td>
+<td>Practice</td>
+<td>Moving while both sites work</td>
+<td>The main site is lost</td>
+</tr>
+<tr>
+<td>Main VMs</td>
+<td>Keep running</td>
+<td>Shut down</td>
+<td>It tries to shut them down</td>
+</tr>
+<tr>
+<td>If there's an error at the main site</td>
+<td></td>
+<td>It <strong>stops</strong></td>
+<td>It <strong>carries on</strong></td>
+</tr>
+<tr>
+<td>Data loss</td>
+<td>None</td>
+<td>It copies the last changes first</td>
+<td>Changes since the last good copy can be lost</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan.html">Broadcom's guide to running a plan</a>.</p>
 <div class="admonition danger">
-<p class="admonition-title">The old steps were removed: they could lose data or fail over the wrong systems</p>
-<p>The script ran a real failover on the <strong>first</strong> recovery plan it found. If the checks at DR failed, another step resynced the DR copy from the main site. That could erase data that existed only at DR. <strong>Don't use saved or printed copies.</strong> This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Losing contact doesn't prove that a site is down</p>
+<p>If the main VMs are still running, a disaster recovery can leave <strong>two live copies</strong> of each VM. Check by phone, out-of-band access or the data centre staff.</p>
 </div>
-<p><img alt="Pre-Failover Checks diagram: A switch between sites is needed, Follow the approved guide Have the owners check the data, No or not sure, Yes" src="kroki-generated-3b9b9104-531f-3d05-afe5-457e092ce71c.svg" /></p>
-<p><em>This is a general safety rule, not a vendor procedure.</em></p>
-<p>These commands only show the replication status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:*<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,lag-time,last-transfer-error
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-</code></pre></div>
-<p>A short lag or a status of <code>Idle</code> <strong>doesn't prove</strong> that the latest changes were copied. Check that the final update <strong>succeeded</strong>.</p>
+<h2 id="1-check-before-you-start">1. Check Before You Start<a class="headerlink" href="#1-check-before-you-start" title="Permanent link">&para;</a></h2>
+<p><strong>In SRM</strong> (<a href="https://knowledge.broadcom.com/external/article/426549/vmware-live-recovery-checklist-for-test.html">Broadcom's checklist</a>):</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two people have checked the exact recovery plan, sites, VMs and volumes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The copy you're leaving is stopped, or fully cut off from users and storage</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The final update succeeded, or the data owner has accepted in writing what will be lost</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Data and snapshots at both sites are protected</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The incident lead has approved the plan, and the vendor can be reached</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The two sites show as <strong>Connected</strong> (not possible if the main site is down)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The protection groups and the plan show no errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The storage adapter shows no errors, and no device is <strong>Unknown</strong> or <strong>In Progress</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The network mappings and IP settings are right for the DR site</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two people have checked the plan's name, its direction and its VMs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two people have read <strong>every custom step</strong> in the plan</li>
 </ul>
-<h2 id="failover-and-failback-steps">Failover and Failback Steps<a class="headerlink" href="#failover-and-failback-steps" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>SRM:</strong> <a href="../../../virtualization/vmware/products/srm/operations/procedures/#planned-migration">planned migration</a>, <a href="../../../virtualization/vmware/products/srm/operations/procedures/#run-a-disaster-recovery-protected-site-down">disaster recovery</a>, <a href="../../../virtualization/vmware/products/srm/operations/procedures/#reprotect">reprotect</a>, <a href="../../../virtualization/vmware/products/srm/operations/procedures/#failback">failback</a> and <a href="../../../virtualization/vmware/products/srm/operations/procedures/#resolve-a-failed-recovery-plan-step">failed steps</a>. If SRM manages the storage, don't run the replication commands yourself unless support tells you to.</li>
-<li><strong>SnapMirror:</strong> <a href="../../products/netapp/snapmirror/operations/procedures/#failover-procedure">failover</a> and <a href="../../products/netapp/snapmirror/operations/procedures/#failback">failback</a>. <a href="../../products/netapp/snapmirror/operations/procedures/#svm-disaster-recovery">SVM disaster recovery</a> uses a <strong>different order</strong>.</li>
-<li><strong>SRDF:</strong> <a href="../../products/dell/srdf-a/operations/procedures/#before-any-srdf-change">read the safety steps first</a>.</li>
-<li><strong>Anything else:</strong> use the vendor's guide for your exact version, or contact the vendor.</li>
-</ul>
-<h2 id="if-something-fails">If Something Fails<a class="headerlink" href="#if-something-fails" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">If something has already gone wrong, stop</p>
-<p>Don't run another break, resync, restore, reprotect or cleanup. Don't cancel a running recovery plan without help from support. Keep the data and snapshots at <strong>both</strong> sites. Record what has switched, then contact the storage team, data owners and vendor. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="escalation-contacts-template">Escalation Contacts Template<a class="headerlink" href="#escalation-contacts-template" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ESCALATION MATRIX — fill in before DR exercise:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Level 1 (Operations):
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  On-call engineer: ________________________  Mobile: ________________
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Storage SME:      ________________________  Mobile: ________________
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  VMware SME:       ________________________  Mobile: ________________
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Level 2 (Management):
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  IT Manager:       ________________________  Mobile: ________________
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  CTO/VP Infra:     ________________________  Mobile: ________________
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Vendor Support:
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  NetApp Support:   1-888-4-NETAPP  (Case: __________________)
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  VMware Support:   1-877-4-VMWARE  (SR: _____________________)
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  Veeam Support:    +1-800-691-1991 (Case: __________________)
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>Application Owners:
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  App-1 owner:      ________________________  Mobile: ________________
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  DB owner:         ________________________  Mobile: ________________
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>INCIDENT BRIDGE: +XX-XXXX-XXXXXX  |  Slack: #dr-bridge
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>CHANGE TICKET:   __________________
+<p><strong>On the DR cluster.</strong> These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,lag-time,last-transfer-error
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span><span class="w"> </span>-fields<span class="w"> </span>unhealthy-reason
 </code></pre></div>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="/virtualization/vmware/products/srm/operations/">VMware SRM Operations</a></li>
-<li><a href="/virtualization/vmware/products/srm/architecture/">VMware SRM Architecture</a></li>
-<li><a href="/virtualization/vmware/products/srm/deploy/">VMware SRM Deploy</a></li>
-<li><a href="/storage/products/netapp/snapmirror/operations/">SnapMirror Operations</a></li>
-<li><a href="/storage/products/netapp/snapmirror/architecture/">SnapMirror Architecture</a></li>
-<li><a href="/storage/products/netapp/snapmirror/deploy/">SnapMirror Deploy</a></li>
-<li><a href="/storage/products/netapp/ontap/operations/">ONTAP Operations</a></li>
-<li><a href="/virtualization/vmware/products/vsan/architecture/">vSAN Architecture</a></li>
-<li><a href="/storage/runbooks/">Storage Runbooks Index</a></li>
+<li><code>lag-time</code> is roughly how much data you could lose. Give that number to the incident lead</li>
+<li><code>Idle</code> only means that no copy is running now. It <strong>doesn't prove</strong> that the last one worked</li>
+<li>An empty second result means that ONTAP reports <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">no unhealthy mirror</a>. It doesn't mean that <strong>every</strong> volume is mirrored, so compare the first list with your own</li>
+</ul>
+<h2 id="2-run-it">2. Run It<a class="headerlink" href="#2-run-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>To do this</th>
+<th>Follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Practise</td>
+<td><a href="../../../virtualization/vmware/products/srm/operations/procedures/#safe-recovery-test">Safe recovery test</a></td>
+</tr>
+<tr>
+<td>Move while both sites work</td>
+<td><a href="../../../virtualization/vmware/products/srm/operations/procedures/#planned-migration">Planned migration</a></td>
+</tr>
+<tr>
+<td>Recover from a lost site</td>
+<td><a href="../../../virtualization/vmware/products/srm/operations/procedures/#run-a-disaster-recovery-protected-site-down">Disaster recovery</a></td>
+</tr>
+<tr>
+<td>Fail over without SRM</td>
+<td><a href="../../products/netapp/snapmirror/operations/procedures/#failover-procedure">SnapMirror failover</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A test with NetApp storage:</strong> SRM makes a temporary copy (a FlexClone) of the newest snapshot at DR, and the mirror keeps running. This needs a FlexClone licence. Always run <strong>Cleanup</strong> afterwards. You <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-do-i-protect-my-environment/how-do-i-use-vmware-site-recovery-to-protect-my-environment/clean-up-after-testing-a-recovery-plan.html">can't fail over or test again</a> until it's done.</p>
+<p><strong>Forced recovery</strong> doesn't touch the main site at all, so its VMs may still be running. Afterwards, the mirror may need repair. Use it only when the incident lead <strong>and</strong> support agree (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan/running-a-recovery-plan-with-forced-recovery.html">Broadcom</a>).</p>
+<h2 id="3-check-the-result">3. Check the Result<a class="headerlink" href="#3-check-the-result" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every step in the plan's history is read, including the warnings</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The VMs run at DR, and the app owners have tested their apps</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owners have checked how old the data is, and the time is written down</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DNS, sign-in, backups and monitoring work at DR</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nobody can reach the old copies</li>
+</ul>
+<p><strong>You have no DR protection now.</strong> The mirror stopped when you failed over. Plan the next step soon, but don't rush it.</p>
+<h2 id="4-protect-it-again-and-go-back">4. Protect It Again, and Go Back<a class="headerlink" href="#4-protect-it-again-and-go-back" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This can overwrite good data</p>
+<p>Reprotect turns the mirror round, so the <strong>DR copy replaces the main copy</strong>. Before you start, the data owner must confirm <strong>in writing</strong> which copy is right.</p>
+</div>
+<ol>
+<li><strong>After a disaster recovery, run a planned migration first</strong>, when both sites work again. <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html">Broadcom requires it</a>. It also shuts down any old VMs that are still running.</li>
+<li>Fix every error, and run it again until none are left.</li>
+<li><a href="../../../virtualization/vmware/products/srm/operations/procedures/#reprotect">Reprotect</a>.</li>
+<li>NetApp says to run <a href="https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/protect/enable-storage-replication-adapter.html">storage discovery at both sites</a> after each reprotect.</li>
+<li>Run a safe test in the new direction.</li>
+<li>To go back, follow <a href="../../../virtualization/vmware/products/srm/operations/procedures/#failback">Failback</a>. Then reprotect once more.</li>
+</ol>
+<p>Without SRM, use the <a href="../../products/netapp/snapmirror/operations/procedures/#resync-procedure">SnapMirror resync and failback steps</a>.</p>
+<h2 id="if-something-fails">If Something Fails<a class="headerlink" href="#if-something-fails" title="Permanent link">&para;</a></h2>
+<p><strong>Stop.</strong> Don't run another break, resync, reprotect or cleanup to see if it helps.</p>
+<ol>
+<li>Keep the data and snapshots at <strong>both</strong> sites.</li>
+<li>Write down which VMs run where, and which volumes can be written to.</li>
+<li>Read the <a href="../../../virtualization/vmware/products/srm/operations/procedures/#resolve-a-failed-recovery-plan-step">failed step advice</a>.</li>
+<li>Call the storage team, the data owners and support.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>First thing to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A planned migration stopped</td>
+<td>Read the error. Steps that worked are skipped when you run it again</td>
+</tr>
+<tr>
+<td>VMs run at both sites</td>
+<td>Keep users on <strong>one</strong> side. Don't reprotect. Get the incident lead</td>
+</tr>
+<tr>
+<td>Reprotect fails on a new setup</td>
+<td>NetApp says that skipping the <a href="https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/protect/enable-storage-replication-adapter.html">first test failover</a> can cause this</td>
+</tr>
+<tr>
+<td>Datastore actions are missing after a failover</td>
+<td>Run datastore discovery in ONTAP tools</td>
+</tr>
+</tbody>
+</table>
+<h2 id="set-it-up-before-you-need-it">Set It Up Before You Need It<a class="headerlink" href="#set-it-up-before-you-need-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li>NetApp's adapter (SRA) comes with ONTAP tools for VMware. Check that your versions work together in <a href="https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/release-notes/ontap-tools-9-ontap-tools-10-feature-comparison.html">NetApp's comparison</a></li>
+<li>You need SnapMirror <strong>and</strong> FlexClone licences</li>
+<li>Use the <a href="https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/protect/verify-the-replicated-storage-environment.html">same SnapMirror policies and schedules</a> at both sites</li>
+<li>Run a test failover as soon as the setup is ready, then again on a regular schedule</li>
+</ul>
+<h3 id="contact-list">Contact List<a class="headerlink" href="#contact-list" title="Permanent link">&para;</a></h3>
+<p>Fill this in now, and keep a printed copy. Take the support numbers from your contracts.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Name</th>
+<th>Phone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incident lead</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Storage</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>VMware</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Network and DNS</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>App and data owners</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Broadcom support</td>
+<td>Site ID:</td>
+<td></td>
+</tr>
+<tr>
+<td>NetApp support</td>
+<td>Serial number:</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The plan, sites and type were checked by two people</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every app owner has confirmed their app and data</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reprotect finished, and its history has no errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A safe test passed in the new direction</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../virtualization/vmware/products/srm/operations/procedures/">SRM Procedures</a></li>
+<li><a href="../../products/netapp/snapmirror/operations/procedures/">SnapMirror Procedures</a></li>
+<li><a href="../../products/netapp/ontap/operations/">ONTAP Operations</a></li>
+<li><a href="../">Storage Runbooks</a></li>
 </ul>
 
 
@@ -7196,7 +7388,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:12:10 UTC"><span class="timeago" datetime="2026-12-01T04:12:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:12:10 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 06:15:01 UTC"><span class="timeago" datetime="2026-12-30T06:15:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 06:15:01 UTC">2026-12-30</span>
   </span>
 
     
@@ -7244,7 +7436,7 @@
 
     
     <a href="../flasharray-veeam-pure-protection/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Pure Storage FlashArray with Veeam and Pure Protection</span>
+      <span class="kb-topnav__title">FlashArray Snapshots with Veeam and SafeMode</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7263,7 +7455,7 @@
     </a>
 
     
-    <a href="../flasharray-veeam-pure-protection/" class="kb-mobile-nav__btn" title="Next: Pure Storage FlashArray with Veeam and Pure Protection">
+    <a href="../flasharray-veeam-pure-protection/" class="kb-mobile-nav__btn" title="Next: FlashArray Snapshots with Veeam and SafeMode">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7308,13 +7500,13 @@
         
         
           
-          <a href="../flasharray-veeam-pure-protection/" class="md-footer__link md-footer__link--next" aria-label="Next: Pure Storage FlashArray with Veeam and Pure Protection">
+          <a href="../flasharray-veeam-pure-protection/" class="md-footer__link md-footer__link--next" aria-label="Next: FlashArray Snapshots with Veeam and SafeMode">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Pure Storage FlashArray with Veeam and Pure Protection
+                FlashArray Snapshots with Veeam and SafeMode
               </div>
             </div>
             <div class="md-footer__button md-icon">

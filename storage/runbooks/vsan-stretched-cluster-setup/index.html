@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness...">
+        <meta name="description" content="Set up a vSAN 8 stretched cluster: network limits, witness size, the wizard, DRS and HA, storage policy, and safe failure tests.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSAN Stretched Cluster Setup and Validation - Chris KB</title>
+        <title>vSAN Stretched Cluster Setup - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Stretched Cluster Setup and Validation", "url": "https://chrisanastasiadis.com/storage/runbooks/vsan-stretched-cluster-setup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness...", "dateModified": "2026-12-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Stretched Cluster Setup", "url": "https://chrisanastasiadis.com/storage/runbooks/vsan-stretched-cluster-setup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up a vSAN 8 stretched cluster: network limits, witness size, the wizard, DRS and HA, storage policy, and safe failure tests.", "dateModified": "2026-12-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSAN Stretched Cluster Setup and Validation - Chris KB" />
-<meta property="og:description" content="Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness..." />
+<meta property="og:title" content="vSAN Stretched Cluster Setup - Chris KB" />
+<meta property="og:description" content="Set up a vSAN 8 stretched cluster: network limits, witness size, the wizard, DRS and HA, storage policy, and safe failure tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/vsan-stretched-cluster-setup.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/vsan-stretched-cluster-setup/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSAN Stretched Cluster Setup and Validation - Chris KB" />
-<meta property="twitter:description" content="Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness..." />
+<meta property="twitter:title" content="vSAN Stretched Cluster Setup - Chris KB" />
+<meta property="twitter:description" content="Set up a vSAN 8 stretched cluster: network limits, witness size, the wizard, DRS and HA, storage policy, and safe failure tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/vsan-stretched-cluster-setup.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsan-stretched-cluster-setup-and-validation" class="md-skip">
+        <a href="#vsan-stretched-cluster-setup" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSAN Stretched Cluster Setup and Validation
+              vSAN Stretched Cluster Setup
             
           </span>
         </div>
@@ -1415,7 +1415,7 @@
   <span class="md-ellipsis">
     
   
-    DR Failover: VMware SRM with NetApp SnapMirror
+    DR Failover: SRM with NetApp SnapMirror
   
 
     
@@ -1443,7 +1443,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray with Veeam and Pure Protection
+    FlashArray Snapshots with Veeam and SafeMode
   
 
     
@@ -1471,7 +1471,7 @@
   <span class="md-ellipsis">
     
   
-    NSX-T Microsegmentation with Active Directory Integration
+    NSX Firewall Rules with Active Directory
   
 
     
@@ -1564,7 +1564,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Setup and Validation
+    vSAN Stretched Cluster Setup
   
 
     
@@ -1582,7 +1582,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Setup and Validation
+    vSAN Stretched Cluster Setup
   
 
     
@@ -1611,30 +1611,19 @@
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before You Begin
+        Before you begin
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-1-deploy-the-witness-host" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 1: Deploy the Witness Host
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 1: Deploy the Witness Host">
+    <nav class="md-nav" aria-label="Before you begin">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#11-download-and-deploy-witness-appliance-ova" class="md-nav__link">
+  <a href="#network-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.1 Download and Deploy Witness Appliance OVA
+        Network Limits
       
     </span>
   </a>
@@ -1642,21 +1631,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#12-configure-witness-vmkernel" class="md-nav__link">
+  <a href="#witness-size" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.2 Configure Witness vmkernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#13-add-witness-host-to-vcenter" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.3 Add Witness Host to vCenter
+        Witness Size
       
     </span>
   </a>
@@ -1669,55 +1647,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-2-enable-vsan-stretched-cluster" class="md-nav__link">
+  <a href="#1-check-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 2: Enable vSAN Stretched Cluster
+        1. Check the Network
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Phase 2: Enable vSAN Stretched Cluster">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-deploy-the-witness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Deploy the Witness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Deploy the Witness">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#21-create-fault-domains-ui" class="md-nav__link">
+  <a href="#optional-a-separate-adapter-for-witness-traffic" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.1 Create Fault Domains (UI)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#22-enable-stretched-cluster-ui-wizard" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.2 Enable Stretched Cluster (UI Wizard)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#23-verify-via-esxcli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.3 Verify via esxcli
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#24-powercli-verify-stretched-cluster-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.4 PowerCLI — Verify Stretched Cluster Configuration
+        Optional: a Separate Adapter for Witness Traffic
       
     </span>
   </a>
@@ -1730,193 +1686,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-3-storage-policy-for-stretched-cluster" class="md-nav__link">
+  <a href="#3-turn-on-the-stretched-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 3: Storage Policy for Stretched Cluster
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 3: Storage Policy for Stretched Cluster">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#31-create-spbm-policy-ui" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.1 Create SPBM Policy (UI)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#32-create-spbm-policy-via-powercli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.2 Create SPBM Policy via PowerCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#33-assign-policy-to-vms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.3 Assign Policy to VMs
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-4-network-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 4: Network Validation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 4: Network Validation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#41-test-inter-site-vsan-bandwidth" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.1 Test Inter-Site vSAN Bandwidth
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#42-verify-witness-traffic-routing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.2 Verify Witness Traffic Routing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#43-check-vsan-health-service" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.3 Check vSAN Health Service
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#44-verify-vsan-object-placement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.4 Verify vSAN Object Placement
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-5-failover-simulation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 5: Failover Simulation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 5: Failover Simulation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#51-simulate-site-a-isolation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5.1 Simulate Site A Isolation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#52-verify-vm-restart-on-site-b" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5.2 Verify VM Restart on Site B
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#53-check-vsan-stretched-cluster-health-during-isolation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5.3 Check vSAN Stretched Cluster Health During Isolation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#54-restore-site-a-and-verify-resync" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5.4 Restore Site A and Verify Resync
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#55-vsan-stretched-cluster-health-in-ui" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5.5 vSAN Stretched Cluster Health in UI
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#srm-integration-note" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SRM Integration Note
+        3. Turn On the Stretched Cluster
       
     </span>
   </a>
@@ -1924,41 +1697,90 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
+  <a href="#4-set-up-drs-and-ha" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rollback
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Rollback">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#revert-from-stretched-cluster-to-standard-vsan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Revert from Stretched Cluster to Standard vSAN
+        4. Set Up DRS and HA
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#emergency-force-vsan-to-site-b-without-witness-quorum" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#5-make-a-storage-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Emergency: Force vSAN to Site B Without Witness Quorum
+        5. Make a Storage Policy
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#6-check-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Check It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-test-a-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Test a Failure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#turn-it-off-or-replace-the-witness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn It Off, or Replace the Witness
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-both-a-site-and-the-witness-are-lost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If Both a Site and the Witness Are Lost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site-recovery-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Recovery Manager
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1966,7 +1788,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7297,27 +7119,6 @@
       
       
       
-        <span class="md-tag">spbm</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">srm</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">storage-policy</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">stretched-cluster</span>
       
     
@@ -7335,13 +7136,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">witness-host</span>
-      
-    
   </nav>
 
 
@@ -7349,404 +7143,309 @@
   
 
 
-<h1 id="vsan-stretched-cluster-setup-and-validation">vSAN Stretched Cluster Setup and Validation<a class="headerlink" href="#vsan-stretched-cluster-setup-and-validation" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Storage (multi-vendor)</em></p>
+<h1 id="vsan-stretched-cluster-setup">vSAN Stretched Cluster Setup<a class="headerlink" href="#vsan-stretched-cluster-setup" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cross-product runbook for deploying and validating a VMware vSAN stretched cluster across two sites with a third-site witness host. Covers witness appliance deployment, fault domain configuration, SPBM storage policy creation, network validation, failover simulation, and optional SRM integration for RPO=0 protection.</p>
+<p>Set up one vSAN cluster across two sites, with a witness at a third, and test that it survives losing a site.</p>
+<p><em>Applies to: vSphere 8.0 · vSAN 8.0</em></p>
 </div>
-<p><img alt="vSAN Stretched Cluster Setup and Validation — Diagram" src="../../../assets/storage-runbooks-vsan-stretched-cluster-setup-diagram.svg" /></p>
-<p><img alt="vSAN Stretched Cluster Setup and Validation diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-ed65e6a5-1114-37b3-af9b-aae631d43b49.svg" /></p>
-<h2 id="before-you-begin">Before You Begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<p><strong>Network requirements:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Path</th>
-<th>Latency Requirement</th>
-<th>Bandwidth</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Site A ↔ Site B (data)</td>
-<td>RTT ≤ 5ms</td>
-<td>≥ 10 Gbps recommended</td>
-</tr>
-<tr>
-<td>Site A ↔ Witness</td>
-<td>RTT ≤ 200ms</td>
-<td>100 Mbps minimum</td>
-</tr>
-<tr>
-<td>Site B ↔ Witness</td>
-<td>RTT ≤ 200ms</td>
-<td>100 Mbps minimum</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Component prerequisites:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter</td>
-<td>Single vCenter managing both sites (required)</td>
-</tr>
-<tr>
-<td>ESXi</td>
-<td>Minimum 4 hosts (2 per site); vSAN 7.0 U1+</td>
-</tr>
-<tr>
-<td>vSAN License</td>
-<td>vSAN Enterprise (Stretched Cluster requires Enterprise)</td>
-</tr>
-<tr>
-<td>Witness Host</td>
-<td>Dedicated VM or physical; 2 vCPU, 8 GB RAM minimum</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Dedicated vmkernel for vSAN traffic on each host; L2 or L3 stretch</td>
-</tr>
-<tr>
-<td>Disk Groups</td>
-<td>At least 1 disk group per host (cache + capacity) already configured</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Pre-flight checks:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify RTT between sites — run from a vmkernel on Site A to Site B</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk_vsan<span class="w"> </span>-d<span class="w"> </span><span class="m">1400</span><span class="w"> </span><span class="m">192</span>.168.20.1
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify NTP sync on all hosts (clock skew kills vSAN)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>list
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Verify vSAN health pre-stretch</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check existing vSAN cluster status</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-</code></pre></div>
-<hr />
-<h2 id="phase-1-deploy-the-witness-host">Phase 1: Deploy the Witness Host<a class="headerlink" href="#phase-1-deploy-the-witness-host" title="Permanent link">&para;</a></h2>
-<h3 id="11-download-and-deploy-witness-appliance-ova">1.1 Download and Deploy Witness Appliance OVA<a class="headerlink" href="#11-download-and-deploy-witness-appliance-ova" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Download the <strong>VMware vSAN Witness Appliance</strong> OVA from VMware Customer Connect (matches your ESXi/vSAN version)</li>
-<li>In vCenter UI: <strong>Actions → Deploy OVF Template</strong></li>
-<li>Select the witness OVA file</li>
-<li><strong>Name:</strong> <code>vsan-witness-01</code></li>
-<li><strong>Compute Resource:</strong> Select the witness site host or cluster</li>
-<li><strong>Storage:</strong> Any datastore at witness site (NOT vSAN)</li>
-<li><strong>Network mapping:</strong></li>
-<li>Management Network → witness management portgroup</li>
-<li>Witness Network → witness-site network reachable from both Site A and Site B vmkernel IPs</li>
-<li><strong>Customize template:</strong></li>
-<li>Set root password</li>
-<li>Set management IP, gateway, DNS</li>
-<li>Power on the appliance</li>
-</ol>
-<h3 id="12-configure-witness-vmkernel">1.2 Configure Witness vmkernel<a class="headerlink" href="#12-configure-witness-vmkernel" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># SSH to witness appliance</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>root@vsan-witness-01.corp.local
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Verify witness vmkernel interfaces</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Add witness traffic vmkernel (if not auto-configured)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--portgroup-name<span class="w"> </span><span class="s2">"Witness Traffic"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">192</span>.168.30.10<span class="w"> </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0<span class="w"> </span>--type<span class="w"> </span>static
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Enable vSAN witness traffic on vmk1</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--type<span class="o">=</span>witness
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Should show vmk1 with trafficType = Witness</span>
-</code></pre></div>
-<h3 id="13-add-witness-host-to-vcenter">1.3 Add Witness Host to vCenter<a class="headerlink" href="#13-add-witness-host-to-vcenter" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In vCenter UI: <strong>Hosts and Clusters → Right-click datacenter → Add Host</strong></li>
-<li>Enter witness hostname/IP: <code>vsan-witness-01.corp.local</code></li>
-<li>Accept certificate</li>
-<li><strong>Do NOT</strong> add to the vSAN cluster — it will be added automatically during stretch configuration</li>
-<li>Verify host appears in vCenter inventory under a separate datacenter/folder</li>
-</ol>
-<hr />
-<h2 id="phase-2-enable-vsan-stretched-cluster">Phase 2: Enable vSAN Stretched Cluster<a class="headerlink" href="#phase-2-enable-vsan-stretched-cluster" title="Permanent link">&para;</a></h2>
-<h3 id="21-create-fault-domains-ui">2.1 Create Fault Domains (UI)<a class="headerlink" href="#21-create-fault-domains-ui" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Cluster → Configure → vSAN → Fault Domains</strong></li>
-<li>Click <strong>Add Fault Domain</strong></li>
-<li>Create <code>FD-SiteA</code> — add ESXi-A01, ESXi-A02, ESXi-A03</li>
-<li>Create <code>FD-SiteB</code> — add ESXi-B01, ESXi-B02, ESXi-B03</li>
-<li>Verify both fault domains appear with correct host assignments</li>
-</ol>
-<h3 id="22-enable-stretched-cluster-ui-wizard">2.2 Enable Stretched Cluster (UI Wizard)<a class="headerlink" href="#22-enable-stretched-cluster-ui-wizard" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Cluster → Configure → vSAN → Services → Fault Tolerance → Configure</strong></li>
-<li>Select <strong>Stretched Cluster</strong></li>
-<li><strong>Preferred Fault Domain:</strong> <code>FD-SiteA</code></li>
-<li><strong>Secondary Fault Domain:</strong> <code>FD-SiteB</code></li>
-<li><strong>Witness Host:</strong> Select <code>vsan-witness-01</code> from the host list</li>
-<li>Review configuration summary</li>
-<li>Click <strong>Finish</strong></li>
-</ol>
-<p>The wizard will:
-- Reconfigure vSAN object placement across both fault domains
-- Synchronize existing data (resync — can take minutes to hours depending on data size)
-- Enable the stretched cluster feature</p>
-<h3 id="23-verify-via-esxcli">2.3 Verify via esxcli<a class="headerlink" href="#23-verify-via-esxcli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to any Site A ESXi host</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>root@esxi-a01.corp.local
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify stretched cluster is enabled</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Expected output includes:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">#   Stretched Cluster Enabled: true</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1">#   Preferred Fault Domain: FD-SiteA</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">#   Witness Host: &lt;witness UUID&gt;</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># List fault domains</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>faultdomain<span class="w"> </span>get
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Check vSAN object resync status (wait for completion before proceeding)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Resync"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Should return no objects in resync state after initial sync completes</span>
-</code></pre></div>
-<h3 id="24-powercli-verify-stretched-cluster-configuration">2.4 PowerCLI — Verify Stretched Cluster Configuration<a class="headerlink" href="#24-powercli-verify-stretched-cluster-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="n">-Name</span> <span class="s2">"vSAN-Stretched"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">$vsanConfig</span> <span class="p">=</span> <span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">$vsanConfig</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SpbmEnabled</span><span class="p">,</span> <span class="n">StretchedClusterEnabled</span><span class="p">,</span> 
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="n">PreferredFaultDomainId</span><span class="p">,</span> <span class="n">WitnessHost</span> <span class="p">|</span> <span class="nb">Format-List</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-3-storage-policy-for-stretched-cluster">Phase 3: Storage Policy for Stretched Cluster<a class="headerlink" href="#phase-3-storage-policy-for-stretched-cluster" title="Permanent link">&para;</a></h2>
-<h3 id="31-create-spbm-policy-ui">3.1 Create SPBM Policy (UI)<a class="headerlink" href="#31-create-spbm-policy-ui" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Menu → Policies and Profiles → VM Storage Policies</strong></li>
-<li>Click <strong>Create</strong></li>
-<li><strong>Name:</strong> <code>vSAN-Stretched-FTT1-RAID1</code></li>
-<li><strong>Policy rules:</strong></li>
-<li>Data service: <strong>vSAN</strong></li>
-<li>Site disaster tolerance: <strong>Dual site mirroring (stretched cluster)</strong></li>
-<li>Failures to tolerate per site: <strong>1 failure — RAID-1 (mirroring)</strong></li>
-<li>Number of disk stripes per object: <code>1</code></li>
-<li>Review — policy will place one component in each fault domain + witness</li>
-<li>Click <strong>Finish</strong></li>
-</ol>
-<h3 id="32-create-spbm-policy-via-powercli">3.2 Create SPBM Policy via PowerCLI<a class="headerlink" href="#32-create-spbm-policy-via-powercli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Create the stretched cluster storage policy</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$ruleset</span> <span class="p">=</span> <span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  <span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.checksumDisabled"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  <span class="p">)</span> <span class="n">-Value</span> <span class="nv">$false</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  <span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.stretchedCluster"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  <span class="p">)</span> <span class="n">-Value</span> <span class="nv">$true</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nv">$policy</span> <span class="p">=</span> <span class="nb">New-SpbmStoragePolicy</span> <span class="p">`</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  <span class="n">-Name</span> <span class="s2">"vSAN-Stretched-FTT1-RAID1"</span> <span class="p">`</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>  <span class="n">-Description</span> <span class="s2">"Stretched cluster RAID-1 across both sites"</span> <span class="p">`</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>  <span class="n">-AnyOfRuleSets</span> <span class="nv">$ruleset</span>
-</code></pre></div>
-<h3 id="33-assign-policy-to-vms">3.3 Assign Policy to VMs<a class="headerlink" href="#33-assign-policy-to-vms" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Assign storage policy to all VMs in the cluster</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$vms</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"vSAN-Stretched"</span> <span class="p">|</span> <span class="nb">Get-VM</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nv">$vms</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  <span class="nv">$harddisks</span> <span class="p">=</span> <span class="nv">$vm</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  <span class="k">foreach</span> <span class="p">(</span><span class="nv">$disk</span> <span class="k">in</span> <span class="nv">$harddisks</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="nb">Set-SpbmEntityConfiguration</span> <span class="n">-StoragePolicy</span> <span class="nv">$policy</span> <span class="n">-HardDisk</span> <span class="nv">$disk</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  <span class="p">}</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">}</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c"># Verify compliance</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"vSAN-Stretched"</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span> <span class="p">|</span> 
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  <span class="nb">Select-Object</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">StoragePolicy</span><span class="p">,</span> <span class="n">ComplianceStatus</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-4-network-validation">Phase 4: Network Validation<a class="headerlink" href="#phase-4-network-validation" title="Permanent link">&para;</a></h2>
-<h3 id="41-test-inter-site-vsan-bandwidth">4.1 Test Inter-Site vSAN Bandwidth<a class="headerlink" href="#41-test-inter-site-vsan-bandwidth" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run vmkping with large payload (1400 bytes = near MTU) — from Site A to Site B vmkernel</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># SSH to esxi-a01</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ssh<span class="w"> </span>root@esxi-a01.corp.local
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Ping vSAN vmkernel of a Site B host</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk_vsan<span class="w"> </span>-d<span class="w"> </span><span class="m">1400</span><span class="w"> </span><span class="m">192</span>.168.20.11
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Look for: RTT &lt; 5ms, 0% packet loss</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Extended test — send 1000 packets</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk_vsan<span class="w"> </span>-d<span class="w"> </span><span class="m">1400</span><span class="w"> </span>-c<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="m">192</span>.168.20.11<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
-</code></pre></div>
-<h3 id="42-verify-witness-traffic-routing">4.2 Verify Witness Traffic Routing<a class="headerlink" href="#42-verify-witness-traffic-routing" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># From Site A ESXi — ping witness vmkernel</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk_vsan<span class="w"> </span><span class="m">192</span>.168.30.10
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Expected: RTT &lt; 200ms</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># From Site B ESXi — ping witness vmkernel</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ssh<span class="w"> </span>root@esxi-b01.corp.local
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk_vsan<span class="w"> </span><span class="m">192</span>.168.30.10
-</code></pre></div>
-<h3 id="43-check-vsan-health-service">4.3 Check vSAN Health Service<a class="headerlink" href="#43-check-vsan-health-service" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Run full health check from ESXi</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Key checks to verify:</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># - vSAN cluster partition: Healthy</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># - Witness host fault domain: Healthy</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># - Network latency check: Healthy (RTT within limits)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># - vSAN disk balance: Healthy</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Via PowerCLI</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"vSAN-Stretched"</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>Invoke-VsanHealthCheck<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span>-IncludeAllChecks<span class="w"> </span><span class="p">|</span><span class="w"> </span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.Health<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"Green"</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>Select-Object<span class="w"> </span>TestName,<span class="w"> </span>Health,<span class="w"> </span>Suggestion<span class="w"> </span><span class="p">|</span><span class="w"> </span>Format-Table<span class="w"> </span>-Wrap
-</code></pre></div>
-<h3 id="44-verify-vsan-object-placement">4.4 Verify vSAN Object Placement<a class="headerlink" href="#44-verify-vsan-object-placement" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># From any ESXi host — verify objects have components in both sites</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># For each object, confirm:</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># - At least 1 component in FD-SiteA</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># - At least 1 component in FD-SiteB</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># - 1 witness component on witness host</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Count objects per fault domain</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"FD-SiteA"</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"FD-SiteB"</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-5-failover-simulation">Phase 5: Failover Simulation<a class="headerlink" href="#phase-5-failover-simulation" title="Permanent link">&para;</a></h2>
-<h3 id="51-simulate-site-a-isolation">5.1 Simulate Site A Isolation<a class="headerlink" href="#51-simulate-site-a-isolation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># CAUTION: This causes a brief HA event — coordinate with change window</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Option A: Block vSAN vmkernel traffic from Site A hosts (on network switch)</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Block ports on Site A physical switches carrying vmk_vsan traffic</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Option B: Manually isolate via firewall rule (lab only)</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># On each Site A host:</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--ruleset-id<span class="w"> </span>vsanEncryption
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Monitor from vCenter — VMs should restart on Site B within HA timeout (default 30s–120s)</span>
-</code></pre></div>
-<h3 id="52-verify-vm-restart-on-site-b">5.2 Verify VM Restart on Site B<a class="headerlink" href="#52-verify-vm-restart-on-site-b" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Monitor HA events</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-like</span> <span class="s2">"*Ha*"</span><span class="p">}</span> <span class="p">|</span> 
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-Wrap</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c"># Verify VMs are running on Site B hosts</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nb">Get-Cluster</span> <span class="s2">"vSAN-Stretched"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> 
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOn"</span><span class="p">}</span> <span class="p">|</span> 
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VMHost</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-</code></pre></div>
-<h3 id="53-check-vsan-stretched-cluster-health-during-isolation">5.3 Check vSAN Stretched Cluster Health During Isolation<a class="headerlink" href="#53-check-vsan-stretched-cluster-health-during-isolation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># From a Site B host (during Site A isolation)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ssh<span class="w"> </span>root@esxi-b01.corp.local
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Verify cluster is still accessible and vSAN is healthy</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Expected: cluster accessible, Preferred site = unreachable (normal during test)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Check that Site B has quorum with witness</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>cluster<span class="w"> </span>get
-</code></pre></div>
-<h3 id="54-restore-site-a-and-verify-resync">5.4 Restore Site A and Verify Resync<a class="headerlink" href="#54-restore-site-a-and-verify-resync" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Re-enable Site A connectivity (reverse the isolation steps)</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c1"># On each Site A host:</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--ruleset-id<span class="w"> </span>vsanEncryption
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Monitor resync — components from Site A will resync with Site B</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>resync
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># Wait until resync completes (no objects in resync state)</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Large datasets can take hours — monitor progress</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s2">"esxcli vsan debug resync summary get"</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># Verify cluster health post-resync</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
-</code></pre></div>
-<h3 id="55-vsan-stretched-cluster-health-in-ui">5.5 vSAN Stretched Cluster Health in UI<a class="headerlink" href="#55-vsan-stretched-cluster-health-in-ui" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Cluster → Monitor → vSAN → Skyline Health</strong></li>
-<li>Verify:</li>
-<li><strong>Stretched cluster health:</strong> Green</li>
-<li><strong>Witness host connectivity:</strong> Healthy</li>
-<li><strong>Data resyncing:</strong> 0 objects (after failover recovery)</li>
-<li><strong>Site A / Site B balance:</strong> Within tolerance</li>
-</ol>
-<hr />
-<h2 id="srm-integration-note">SRM Integration Note<a class="headerlink" href="#srm-integration-note" title="Permanent link">&para;</a></h2>
-<p>If VMware Site Recovery Manager (SRM) is deployed alongside the stretched vSAN cluster:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>SRM + vSAN Stretched Cluster:
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>- Protection groups use vSAN-Stretched-FTT1-RAID1 storage policy
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>- VMs with this policy have RPO = 0 (synchronous replication built into vSAN)
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>- SRM recovery plans can trigger HA restart on secondary site OR controlled
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  failover of VMs using vSphere Replication as the transport mechanism
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>- vSAN stretched cluster is the recommended substitute for array-based
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  replication when both sites share the same vSAN cluster
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Verify SRM-protected VMs use stretched cluster policy</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nv">$protectedVMs</span> <span class="p">=</span> <span class="nb">Get-SrmProtectionGroup</span> <span class="p">|</span> <span class="nb">Get-SrmProtectedVM</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nv">$protectedVMs</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>  <span class="nv">$policy</span> <span class="p">=</span> <span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="n">-Id</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">StoragePolicy</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="n">VM</span>     <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="n">Policy</span> <span class="p">=</span> <span class="nv">$policy</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="n">RPO</span>    <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$policy</span><span class="p">.</span><span class="n">Name</span> <span class="o">-like</span> <span class="s2">"*Stretched*"</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"0 (sync)"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"Per replication schedule"</span> <span class="p">}</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>  <span class="p">}</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-</code></pre></div>
-<hr />
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<h3 id="revert-from-stretched-cluster-to-standard-vsan">Revert from Stretched Cluster to Standard vSAN<a class="headerlink" href="#revert-from-stretched-cluster-to-standard-vsan" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># CAUTION: Reverting removes stretch and collapses to single-site vSAN</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># All VM objects will be migrated back to single fault domain</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Do not proceed if Site B has active VM workloads without migrating first</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Migrate all VMs back to Site A hosts first</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># Then in vCenter UI:</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Cluster → Configure → vSAN → Services → Fault Tolerance → Edit → Disable Stretched Cluster</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Via CLI (after UI wizard completes conversion):</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1"># Stretched Cluster Enabled should now read: false</span>
-</code></pre></div>
-<h3 id="emergency-force-vsan-to-site-b-without-witness-quorum">Emergency: Force vSAN to Site B Without Witness Quorum<a class="headerlink" href="#emergency-force-vsan-to-site-b-without-witness-quorum" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Use ONLY if Site A and Witness are both unreachable and VMs need to be accessed</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># This permanently marks Site B as authoritative — data loss risk if Site A was ahead</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>ssh<span class="w"> </span>root@esxi-b01.corp.local
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>repair<span class="w"> </span>--force-unsync
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="c1"># WARNING: Run only on instruction from VMware GSS</span>
-</code></pre></div>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Older copies of this page are unsafe</p>
+<p>They had a "force" command for emergencies and a failover test that turned off a firewall rule. <strong>We found no Broadcom source for either.</strong> Another script changed the storage policy on every VM at once. Don't use saved or printed copies.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Broadcom's vSAN 8.0 guides, read in December 2026. <strong>Nothing was run on a real cluster.</strong> Try it in a test environment first.</p>
+</div>
+<p><img alt="vSAN Stretched Cluster Setup diagram: Site A (preferred) full copy of the data, Site B (secondary) full copy of the data, Site C witness only votes, no VM data" src="kroki-generated-7c8ebd31-f35e-37fb-a3ab-6c459f43766b.svg" /></p>
+<p>If the sites lose contact, the side that can still reach the witness carries on. If only the link between A and B fails, <strong>the preferred site wins</strong>.</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../virtualization/vmware/products/vsan/">VMware vSAN Overview</a></li>
-<li><a href="../../../virtualization/vmware/products/vsan/troubleshooting/">vSAN Troubleshooting</a></li>
-<li><a href="../dr-failover-vmware-srm-snapmirror/">DR Failover: SRM + SnapMirror</a></li>
-<li><a href="../nsxt-microsegmentation-ad-integration/">NSX-T Microsegmentation with AD Integration</a></li>
-<li><a href="../vmware-vsan-to-ontap-migration/">vSAN to ONTAP NFS Migration</a></li>
-<li><a href="../../../virtualization/vmware/products/srm/">VMware SRM</a></li>
+<li><strong>Access:</strong> administrator in vCenter, and root on the hosts for the network checks</li>
+<li><strong>Backups:</strong> a tested backup of every VM. A stretched cluster copies deletions and damage to both sites, so <strong>it isn't a backup</strong></li>
+<li><strong>Health:</strong> no open vSAN health problems, and no data still resyncing</li>
+<li><strong>Space:</strong> every mirrored VM needs room for a full copy at <strong>each</strong> site</li>
+<li><strong>Licence:</strong> check that yours covers stretched clusters</li>
+<li><strong>Change window:</strong> agreed with the network team and the VM owners</li>
+</ul>
+<h3 id="network-limits">Network Limits<a class="headerlink" href="#network-limits" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Between</th>
+<th>Bandwidth</th>
+<th>Round trip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site A and site B</td>
+<td>10 Gbps or more</td>
+<td>Less than 5 ms</td>
+</tr>
+<tr>
+<td>Each site and the witness, 1 host per site</td>
+<td>2 Mbps per 1,000 components</td>
+<td>Less than 500 ms</td>
+</tr>
+<tr>
+<td>Each site and the witness, up to 10 hosts per site</td>
+<td>2 Mbps per 1,000 components</td>
+<td>Less than 200 ms</td>
+</tr>
+<tr>
+<td>Each site and the witness, 11 to 15 hosts per site</td>
+<td>2 Mbps per 1,000 components</td>
+<td>Less than 100 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/understanding-vsan-networking/network-requirements-for-vsan/bandwidth-and-latency-requirements.html">Broadcom's bandwidth and latency requirements</a>. 10 Gbps is the minimum. How much you need depends on how much your VMs write.</p>
+<ul>
+<li>The path to the witness must be <strong>separate</strong> from the path between the sites. Otherwise one fault can cut both</li>
+<li>The VM network must reach both sites, so that a VM keeps its IP address when it moves</li>
+<li>If the witness is on another network, the hosts usually need <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-clusters-networking-design.html">static routes</a>. Add them to <strong>every</strong> host and to the witness</li>
+</ul>
+<h3 id="witness-size">Witness Size<a class="headerlink" href="#witness-size" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>vSAN OSA</th>
+<th>vSAN ESA</th>
+<th>Components</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiny</td>
+<td>2 vCPU, 8 GB</td>
+<td>Not supported</td>
+<td>Up to 750</td>
+</tr>
+<tr>
+<td>Medium (Broadcom also calls it Normal)</td>
+<td>2 vCPU, 16 GB</td>
+<td>4 vCPU, 16 GB</td>
+<td>Up to 21,833</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>2 vCPU, 32 GB</td>
+<td>4 vCPU, 32 GB</td>
+<td>Up to 45,000</td>
+</tr>
+<tr>
+<td>Extra Large</td>
+<td>6 vCPU, 32 GB</td>
+<td>8 vCPU, 64 GB</td>
+<td>Up to 64,000</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/deploying-a-witness-appliance.html">Deploying a vSAN witness appliance</a>. Not sure if you have OSA or ESA? See <a href="../../../virtualization/vmware/products/vsan/architecture/how-it-works/">How It Works</a>.</p>
+<h2 id="1-check-the-network">1. Check the Network<a class="headerlink" href="#1-check-the-network" title="Permanent link">&para;</a></h2>
+<p>Run this on a host at site A. Use the VMkernel adapter that carries vSAN traffic.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list<span class="w">                 </span><span class="c1"># shows which vmk carries vSAN</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;site_B_vsan_ip&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;witness_vsan_ip&gt;
+</code></pre></div>
+<p><code>-d</code> stops the packet from being split, and <code>-s</code> sets its size. <code>1472</code> fits a normal MTU of 1500. If every device on the path uses MTU 9000, use <code>8972</code> (<a href="https://knowledge.broadcom.com/external/article/419088">KB 419088</a>).</p>
+<p>If the hosts use 9000 between the sites but 1500 to the witness, vSAN's own health check may show a failed <strong>MTU check</strong> for the witness. Broadcom says you <a href="https://knowledge.broadcom.com/external/article/391812/vsan-mtu-check-ping-with-large-packet-si.html">can ignore that alert</a> in this case. First check that <code>1472</code> works to the witness, and <code>8972</code> between the sites.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No packets are lost, and the times are within the limits above</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The same test works from <strong>every</strong> host, in both directions</li>
+</ul>
+<h2 id="2-deploy-the-witness">2. Deploy the Witness<a class="headerlink" href="#2-deploy-the-witness" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Get the witness appliance that matches your vSAN version <strong>and</strong> type (OSA or ESA).</li>
+<li>Deploy it at the third site. <strong>Never put it on the cluster it protects</strong>, or at site A or B.</li>
+<li>Choose the size, then set its password, network and DNS.</li>
+<li>In vCenter, add it as a host in the data centre. <strong>Don't add it to the vSAN cluster.</strong></li>
+<li>Check that it's empty, and that only one of its VMkernel adapters carries vSAN traffic. <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/configuring-vsan-stretched-cluster.html">Broadcom requires both</a>.</li>
+</ol>
+<h3 id="optional-a-separate-adapter-for-witness-traffic">Optional: a Separate Adapter for Witness Traffic<a class="headerlink" href="#optional-a-separate-adapter-for-witness-traffic" title="Permanent link">&para;</a></h3>
+<p>By default, the hosts reach the witness over the vSAN network. To use another adapter, run this on <strong>each host at site A and site B</strong>, not on the witness:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>add<span class="w"> </span>-i<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-T<span class="w"> </span>witness
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list<span class="w">                 </span><span class="c1"># check that the adapter is listed for witness traffic</span>
+</code></pre></div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/deploying-a-witness-appliance/configure-network-interface-for-witness-traffic.html">Configure a network interface for witness traffic</a>.</p>
+<h2 id="3-turn-on-the-stretched-cluster">3. Turn On the Stretched Cluster<a class="headerlink" href="#3-turn-on-the-stretched-cluster" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">This starts moving data</p>
+<p>vSAN may copy a lot of data between the sites. That can slow down VMs. Do it in the change window, and don't put a host into maintenance mode until the copying ends.</p>
+</div>
+<ol>
+<li>Open the cluster, then <strong>Configure → vSAN → Fault Domains</strong>.</li>
+<li>Select <strong>Configure Stretched Cluster</strong>.</li>
+<li>Move the site B hosts to the <strong>secondary</strong> fault domain. The hosts you leave are the <strong>preferred</strong> site.</li>
+<li>Choose the witness host.</li>
+<li>Claim the disks on the witness.</li>
+<li>Check the summary, then select <strong>Finish</strong>.</li>
+</ol>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/configuring-vsan-stretched-cluster.html">Manually configure a vSAN stretched cluster</a>.</p>
+<p>Check the result in PowerCLI. This only reads settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">Select-Object</span> <span class="n">StretchedClusterEnabled</span><span class="p">,</span> <span class="n">PreferredFaultDomain</span><span class="p">,</span> <span class="n">WitnessHost</span>
+</code></pre></div>
+<h2 id="4-set-up-drs-and-ha">4. Set Up DRS and HA<a class="headerlink" href="#4-set-up-drs-and-ha" title="Permanent link">&para;</a></h2>
+<p>vSAN keeps the data at both sites. <strong>DRS decides where VMs run, and HA restarts them.</strong> <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-cluster-design-considerations.html">Broadcom's design guidance</a>:</p>
+<ol>
+<li>Turn on DRS.</li>
+<li>Make two host groups, one for each site.</li>
+<li>Make two VM groups, one for each site.</li>
+<li>Make two VM-Host rules that link each VM group to its host group. For VMs whose data is at <strong>both</strong> sites, use a <a href="https://www.vmware.com/docs/vsan-stretched-cluster-guide"><strong>should</strong> rule</a>. With a <strong>must</strong> rule, HA can't restart them at the other site. Use a <strong>must</strong> rule only for VMs whose data is kept at <strong>one</strong> site, because the other site doesn't have their data.</li>
+<li>Turn on HA host monitoring and admission control. Set the host failures to the number of hosts in <strong>one</strong> site.</li>
+<li>Turn off HA datastore heartbeats.</li>
+<li>In <strong>Configure → vSphere Availability → Edit → Advanced Options</strong>, set these:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>das.isolationaddress0</code></td>
+<td>An address on the vSAN network at the preferred site</td>
+</tr>
+<tr>
+<td><code>das.isolationaddress1</code></td>
+<td>An address on the vSAN network at the secondary site</td>
+</tr>
+<tr>
+<td><code>das.usedefaultisolationaddress</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://www.vmware.com/docs/vsan-stretched-cluster-guide">vSAN Stretched Cluster Guide</a>. Choose addresses that always answer a ping.</p>
+<p><strong>Half of the cluster must be able to run everything.</strong> Check CPU and memory, not only storage.</p>
+<h2 id="5-make-a-storage-policy">5. Make a Storage Policy<a class="headerlink" href="#5-make-a-storage-policy" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Policies and Profiles → VM Storage Policies → Create</strong>.</li>
+<li>Turn on the rules for <strong>vSAN</strong> storage.</li>
+<li>Set <strong>Site disaster tolerance</strong> to <strong>Site mirroring - stretched cluster</strong>.</li>
+<li>Set <strong>Failures to tolerate</strong> to what each site needs on its own. This also decides how many hosts and how much space each site needs.</li>
+<li>Check that your datastore is listed as compatible, then finish.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Site disaster tolerance</th>
+<th>If a site is lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site mirroring - stretched cluster</td>
+<td>The VM can restart at the other site</td>
+</tr>
+<tr>
+<td>None - keep data on Preferred</td>
+<td>The VM is lost if the preferred site is lost</td>
+</tr>
+<tr>
+<td>None - keep data on Secondary</td>
+<td>The VM is lost if the secondary site is lost</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/using-vsan-policies/about-vsan-policies.html">About vSAN policies</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Change a few VMs at a time</p>
+<p>A new policy makes vSAN copy data. Start with one test VM. Then change small groups, and wait for the copying to end each time. Check the free space first.</p>
+</div>
+<h2 id="6-check-it">6. Check It<a class="headerlink" href="#6-check-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Cluster → Monitor → vSAN → Skyline Health</strong>. Look at <strong>every</strong> test, including the stretched cluster ones.</li>
+<li>Open <strong>Resyncing Objects</strong>, and wait until nothing is left.</li>
+<li>Open <strong>Virtual Objects</strong>. Pick a mirrored VM, and check that it has parts at site A, site B and the witness.</li>
+</ol>
+<p>Or on a host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w">                          </span><span class="c1"># every host and the witness should be members</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w">                  </span><span class="c1"># all health tests</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get<span class="w">      </span><span class="c1"># everything should be under "healthy"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get<span class="w">             </span><span class="c1"># nothing left to copy</span>
+</code></pre></div>
+<h2 id="7-test-a-failure">7. Test a Failure<a class="headerlink" href="#7-test-a-failure" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This stops real VMs</p>
+<p>Test before live VMs move in, or in a separate test cluster. On a live cluster, get written approval from every VM owner, and have a tested backup. <strong>Don't start if anything in step 6 is wrong.</strong> With one site off, you have no protection if something else fails.</p>
+</div>
+<p>What <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/vsan-stretched-cluster-site-fails-or-loses-network-connection.html">Broadcom says</a> should happen:</p>
+<table>
+<thead>
+<tr>
+<th>What fails</th>
+<th>What should happen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site B, or its network</td>
+<td>Site A and the witness carry on. HA restarts site B's VMs at site A</td>
+</tr>
+<tr>
+<td>Site A, or its network</td>
+<td>Site B and the witness carry on. HA restarts site A's VMs at site B</td>
+</tr>
+<tr>
+<td>The link between A and B</td>
+<td>The preferred site carries on. HA restarts site B's VMs there</td>
+</tr>
+<tr>
+<td>The witness</td>
+<td>VMs keep running, but show as noncompliant</td>
+</tr>
+<tr>
+<td>A site <strong>and</strong> the witness, at the same moment</td>
+<td>Mirrored VMs stop. HA can't restart them</td>
+</tr>
+</tbody>
+</table>
+<p>To test the loss of a site, as in <a href="https://www.vmware.com/docs/vsan-proof-of-concept-vsan-stretched-cluster-two-node-overview-testing">VMware's test guide</a>:</p>
+<ol>
+<li>Write down which VMs run where.</li>
+<li>Use only test VMs at the site you'll turn off.</li>
+<li>Power off the hosts at that site.</li>
+<li>Check that the VMs restart at the other site. Ask the app owners to test them.</li>
+<li>Expect mirrored VMs to show as noncompliant.</li>
+<li>Power the hosts back on.</li>
+<li><strong>Wait for the copying to end</strong> and for step 6 to be clean before you test anything else.</li>
+</ol>
+<h2 id="turn-it-off-or-replace-the-witness">Turn It Off, or Replace the Witness<a class="headerlink" href="#turn-it-off-or-replace-the-witness" title="Permanent link">&para;</a></h2>
+<p>Neither is a quick undo. Both leave VMs with less protection for a while.</p>
+<ul>
+<li><strong>Back to one site:</strong> follow <a href="https://knowledge.broadcom.com/external/article/413845/how-to-convert-a-vsan-stretch-cluster-to.html">KB 413845</a>. It moves all data to the preferred site <strong>first</strong>, a few VMs at a time, and then turns off the stretched cluster. You need enough free space at that site</li>
+<li><strong>A new witness:</strong> follow <a href="https://knowledge.broadcom.com/external/article/384420/vsan-stretch-clusters-how-to-replace-th.html">KB 384420</a>. Mirrored VMs have reduced protection until the new witness is ready</li>
+</ul>
+<h2 id="if-both-a-site-and-the-witness-are-lost">If Both a Site and the Witness Are Lost<a class="headerlink" href="#if-both-a-site-and-the-witness-are-lost" title="Permanent link">&para;</a></h2>
+<p><strong>Don't force anything.</strong> The wrong step can lose the newest data.</p>
+<ol>
+<li>Don't delete objects, rebuild disks or remove hosts from the cluster.</li>
+<li>Try to bring back the witness or the lost site. That's the safest way to get the data back.</li>
+<li>Open a top-priority case with Broadcom support, and tell them which site failed first and when.</li>
+<li>See <a href="../../../virtualization/vmware/products/vsan/troubleshooting/escalation/">Escalation</a> for what to send them.</li>
+</ol>
+<p>If the site failed <strong>first</strong> and the witness a few minutes later, mirrored VMs should stay available on vSAN 7.0 Update 3 or later (<a href="https://knowledge.broadcom.com/external/article?articleNumber=394978">KB 394978</a>).</p>
+<h2 id="site-recovery-manager">Site Recovery Manager<a class="headerlink" href="#site-recovery-manager" title="Permanent link">&para;</a></h2>
+<p>A stretched cluster and SRM solve different problems. The stretched cluster keeps running after one site is lost. SRM runs a planned, tested recovery to a <strong>separate</strong> place. See <a href="../../../virtualization/vmware/products/srm/">SRM</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every health test has been read, and none has a problem</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test VM restarted at the other site, and its app worked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each site can run everything on its own</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The witness is monitored, and someone knows how to replace it</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../virtualization/vmware/products/vsan/architecture/ports/">vSAN Ports</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">vSAN Procedures</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/troubleshooting/common-issues/">vSAN Common Issues</a></li>
+<li><a href="../">Storage Runbooks</a></li>
 </ul>
 
 
@@ -7770,7 +7469,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 06:15:01 UTC"><span class="timeago" datetime="2026-12-30T06:15:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 06:15:01 UTC">2026-12-30</span>
   </span>
 
     

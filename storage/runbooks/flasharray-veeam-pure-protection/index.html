@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...">
+        <meta name="description" content="Protect VMs on Everpure (Pure Storage) FlashArray: protection groups, SafeMode, Veeam backup from storage snapshots, and tested restores.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Pure Storage FlashArray with Veeam and Pure Protection - Chris KB</title>
+        <title>FlashArray Snapshots with Veeam and SafeMode - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage FlashArray with Veeam and Pure Protection", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...", "dateModified": "2026-12-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray Snapshots with Veeam and SafeMode", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect VMs on Everpure (Pure Storage) FlashArray: protection groups, SafeMode, Veeam backup from storage snapshots, and tested restores.", "dateModified": "2026-12-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Pure Storage FlashArray with Veeam and Pure Protection - Chris KB" />
-<meta property="og:description" content="Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers..." />
+<meta property="og:title" content="FlashArray Snapshots with Veeam and SafeMode - Chris KB" />
+<meta property="og:description" content="Protect VMs on Everpure (Pure Storage) FlashArray: protection groups, SafeMode, Veeam backup from storage snapshots, and tested restores." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/flasharray-veeam-pure-protection.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Pure Storage FlashArray with Veeam and Pure Protection - Chris KB" />
-<meta property="twitter:description" content="Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers..." />
+<meta property="twitter:title" content="FlashArray Snapshots with Veeam and SafeMode - Chris KB" />
+<meta property="twitter:description" content="Protect VMs on Everpure (Pure Storage) FlashArray: protection groups, SafeMode, Veeam backup from storage snapshots, and tested restores." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/flasharray-veeam-pure-protection.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#pure-storage-flasharray-with-veeam-and-pure-protection" class="md-skip">
+        <a href="#flasharray-snapshots-with-veeam-and-safemode" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pure Storage FlashArray with Veeam and Pure Protection
+              FlashArray Snapshots with Veeam and SafeMode
             
           </span>
         </div>
@@ -1415,7 +1415,7 @@
   <span class="md-ellipsis">
     
   
-    DR Failover: VMware SRM with NetApp SnapMirror
+    DR Failover: SRM with NetApp SnapMirror
   
 
     
@@ -1452,7 +1452,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray with Veeam and Pure Protection
+    FlashArray Snapshots with Veeam and SafeMode
   
 
     
@@ -1470,7 +1470,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray with Veeam and Pure Protection
+    FlashArray Snapshots with Veeam and SafeMode
   
 
     
@@ -1496,10 +1496,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-protects-you-from-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Protects You From What
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before You Begin
+        Before you begin
       
     </span>
   </a>
@@ -1507,10 +1518,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture-overview" class="md-nav__link">
+  <a href="#1-make-a-protection-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture Overview
+        1. Make a Protection Group
       
     </span>
   </a>
@@ -1518,22 +1529,55 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-1-flasharray-preparation" class="md-nav__link">
+  <a href="#2-lock-it-with-safemode" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1: FlashArray Preparation
+        2. Lock It With SafeMode
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Phase 1: FlashArray Preparation">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-connect-veeam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Connect Veeam
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-set-up-the-backup-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Set Up the Backup Job
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-practise-a-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Practise a Restore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Practise a Restore">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#11-create-volumes-and-host-group" class="md-nav__link">
+  <a href="#from-veeam" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.1 Create Volumes and Host Group
+        From Veeam
       
     </span>
   </a>
@@ -1541,10 +1585,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#12-create-pure-protection-group" class="md-nav__link">
+  <a href="#from-an-array-snapshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.2 Create Pure Protection Group
+        From an Array Snapshot
       
     </span>
   </a>
@@ -1552,21 +1596,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#13-enable-safemode-on-protection-group" class="md-nav__link">
+  <a href="#write-down-the-times" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.3 Enable SafeMode on Protection Group
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#14-verify-initial-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.4 Verify Initial Snapshot
+        Write Down the Times
       
     </span>
   </a>
@@ -1579,224 +1612,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-2-veeam-integration" class="md-nav__link">
+  <a href="#after-an-attack" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 2: Veeam Integration
+        After an Attack
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Phase 2: Veeam Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#21-add-flasharray-as-storage-system-in-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.1 Add FlashArray as Storage System in Veeam
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#22-configure-backup-job-with-storage-snapshot-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.2 Configure Backup Job with Storage Snapshot Integration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#23-veeam-powershell-verify-job-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.3 Veeam PowerShell — Verify Job Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#24-configure-backup-copy-to-object-storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.4 Configure Backup Copy to Object Storage
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-3-safemode-verification" class="md-nav__link">
+  <a href="#if-storage-snapshots-stop-working" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 3: SafeMode Verification
+        If Storage Snapshots Stop Working
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Phase 3: SafeMode Verification">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#31-verify-immutability-from-cli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.1 Verify Immutability from CLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#32-verify-safemode-status-in-pure1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.2 Verify SafeMode Status in Pure1
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#33-deletion-test-controlled" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.3 Deletion Test (Controlled)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-4-restore-testing" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 4: Restore Testing
+        Verify
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Phase 4: Restore Testing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#41-veeam-instant-vm-recovery-from-flasharray-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.1 Veeam Instant VM Recovery from FlashArray Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#42-granular-item-recovery-file-level" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.2 Granular Item Recovery (File-Level)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#43-flasharray-volume-restore-from-pure-protection-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.3 FlashArray Volume Restore from Pure Protection Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#44-rporto-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4.4 RPO/RTO Summary
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rollback
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Rollback">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#disable-storage-snapshot-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disable Storage Snapshot Integration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#disconnect-flasharray-from-veeam-emergency" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disconnect FlashArray from Veeam (Emergency)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#revert-to-previous-protection-group-schedule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Revert to Previous Protection Group Schedule
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1804,7 +1648,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -1834,7 +1678,7 @@
   <span class="md-ellipsis">
     
   
-    NSX-T Microsegmentation with Active Directory Integration
+    NSX Firewall Rules with Active Directory
   
 
     
@@ -1918,7 +1762,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Setup and Validation
+    vSAN Stretched Cluster Setup
   
 
     
@@ -7207,7 +7051,7 @@
     
     <a href="../dr-failover-vmware-srm-snapmirror/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">DR Failover: VMware SRM with NetApp SnapMirror</span>
+      <span class="kb-topnav__title">DR Failover: SRM with NetApp SnapMirror</span>
     </a>
     
 
@@ -7218,7 +7062,7 @@
 
     
     <a href="../nsxt-microsegmentation-ad-integration/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NSX-T Microsegmentation with Active Directory Integration</span>
+      <span class="kb-topnav__title">NSX Firewall Rules with Active Directory</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7241,13 +7085,6 @@
       
       
         <span class="md-tag">flasharray</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">pure-protection</span>
       
     
       
@@ -7282,13 +7119,6 @@
       
       
       
-        <span class="md-tag">snapshots</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">veeam</span>
       
     
@@ -7299,378 +7129,242 @@
   
 
 
-<h1 id="pure-storage-flasharray-with-veeam-and-pure-protection">Pure Storage FlashArray with Veeam and Pure Protection<a class="headerlink" href="#pure-storage-flasharray-with-veeam-and-pure-protection" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Storage (multi-vendor)</em></p>
+<h1 id="flasharray-snapshots-with-veeam-and-safemode">FlashArray Snapshots with Veeam and SafeMode<a class="headerlink" href="#flasharray-snapshots-with-veeam-and-safemode" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers FlashArray volume and protection group prep, Veeam storage snapshot integration, SafeMode immutability verification, and restore testing across crash-consistent and app-consistent scenarios.</p>
+<p>Protect VMs on FlashArray with locked snapshots and Veeam backups, then prove that you can restore them.</p>
+<p><em>Applies to: Everpure (formerly Pure Storage) FlashArray, Purity 6.3 or later · Veeam Backup &amp; Replication 12.3 and 13</em></p>
 </div>
-<p><img alt="Pure Storage FlashArray with Veeam and Pure Protection — Diagram" src="../../../assets/storage-runbooks-flasharray-veeam-pure-protection-diagram.svg" /></p>
-<p><img alt="Pure Storage FlashArray with Veeam and Pure Protection diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-e3364eff-abea-30da-a910-5a0a5344b213.svg" /></p>
-<h2 id="before-you-begin">Before You Begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<p><strong>Prerequisites:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Older copies of this page don't work</p>
+<p>They used a command called <code>pureprotection</code>. It isn't in the Pure documents we read: the real one is <code>purepgroup</code>. The step for daily snapshots changed <strong>replication</strong> instead. If someone followed it, check that your snapshots really exist.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Everpure's and Veeam's guides, read in December 2026. Pure Storage is now called <strong>Everpure</strong>. The full Purity guide needs a support login, so the commands come from the public 5.3 guide and other public Everpure pages. <strong>Nothing was run on a real array.</strong> Check each command with its <code>-h</code> help first.</p>
+</div>
+<h2 id="what-protects-you-from-what">What Protects You From What<a class="headerlink" href="#what-protects-you-from-what" title="Permanent link">&para;</a></h2>
+<p><img alt="What Protects You From What diagram: VMs on FlashArray, Array snapshots locked by SafeMode, Veeam backup on other storage, Second copy at another site" src="kroki-generated-ae66a552-2a09-3905-9bcd-28d2c7082c73.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Requirement</th>
+<th>Problem</th>
+<th>Array snapshot</th>
+<th>Veeam backup</th>
+<th>Second copy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>FlashArray</td>
-<td>Purity 6.1+; admin credentials; SafeMode must be requested via Pure Support</td>
+<td>Deleted file or broken update</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Veeam B&amp;R</td>
-<td>v12+; Windows Server 2019+ or VBR appliance; connected to vCenter</td>
+<td>Ransomware in the VMs</td>
+<td>Yes, with SafeMode</td>
+<td>Yes, if immutable</td>
+<td>Yes, if immutable</td>
 </tr>
 <tr>
-<td>Pure Storage Plugin for Veeam</td>
-<td>Installed on Veeam server (download from Pure1/support portal)</td>
+<td>The array is lost</td>
+<td><strong>No</strong></td>
+<td>Yes, if it's on other storage</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Pure1</td>
-<td>Array registered in Pure1 (for SafeMode status view)</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Veeam server has iSCSI/FC access to FlashArray management and data ports</td>
-</tr>
-<tr>
-<td>SafeMode</td>
-<td>Must be enabled by Pure Support — submit SR before this runbook</td>
+<td>The site is lost</td>
+<td><strong>No</strong></td>
+<td>Only if it's at another site</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Accounts needed:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pureuser (FlashArray) — array admin role
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>veeam_svc@corp.local  — Veeam service account, local admin on Veeam server
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vcenter_backup@corp.local — vCenter read/backup role for Veeam
-</code></pre></div>
-<hr />
-<h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
-<p><img alt="Pure Storage FlashArray with Veeam and Pure Protection — Diagram" src="../../../assets/storage-runbooks-flasharray-veeam-pure-protection-d2.svg" /></p>
-<hr />
-<h2 id="phase-1-flasharray-preparation">Phase 1: FlashArray Preparation<a class="headerlink" href="#phase-1-flasharray-preparation" title="Permanent link">&para;</a></h2>
-<h3 id="11-create-volumes-and-host-group">1.1 Create Volumes and Host Group<a class="headerlink" href="#11-create-volumes-and-host-group" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Connect to FlashArray CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create volumes (one per VM datastore or per application)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>purevol<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>2T<span class="w"> </span>vol_vmdata01
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>purevol<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>2T<span class="w"> </span>vol_vmdata02
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>purevol<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>500G<span class="w"> </span>vol_veeam_proxy
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Create host entries for ESXi hosts</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>purehost<span class="w"> </span>create<span class="w"> </span>--iqn<span class="w"> </span>iqn.1998-01.com.vmware:esxi01<span class="w"> </span>esxi01
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>purehost<span class="w"> </span>create<span class="w"> </span>--iqn<span class="w"> </span>iqn.1998-01.com.vmware:esxi02<span class="w"> </span>esxi02
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Group ESXi hosts</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>purehgroup<span class="w"> </span>create<span class="w"> </span>--hostlist<span class="w"> </span>esxi01,esxi02<span class="w"> </span>hg-esxi-cluster
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Connect volumes to host group</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--hgroup<span class="w"> </span>hg-esxi-cluster<span class="w"> </span>vol_vmdata01
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--hgroup<span class="w"> </span>hg-esxi-cluster<span class="w"> </span>vol_vmdata02
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>purevol<span class="w"> </span>list<span class="w"> </span>--connection
-</code></pre></div>
-<h3 id="12-create-pure-protection-group">1.2 Create Pure Protection Group<a class="headerlink" href="#12-create-pure-protection-group" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create protection group for production VMs</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pureprotection<span class="w"> </span>create<span class="w"> </span>--vollist<span class="w"> </span>vol_vmdata01,vol_vmdata02<span class="w"> </span>pg_prod
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Set snapshot schedule:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Hourly snapshots retained for 24 hours</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Daily snapshots retained for 30 days</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>pureprotection<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--snap-frequency<span class="w"> </span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--snap-retention<span class="w"> </span><span class="m">86400</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>pg_prod
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Set daily schedule (runs at midnight)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>pureprotection<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--replfreq<span class="w"> </span><span class="m">86400</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--repl-retention<span class="w"> </span><span class="m">2592000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>pg_prod
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Enable the schedule</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>pureprotection<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pg_prod
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># Verify schedule</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--schedule<span class="w"> </span>pg_prod
-</code></pre></div>
+<p><strong>A snapshot on the same array isn't a backup.</strong> You need both.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Protection group 'pg_prod' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Veeam can't lock FlashArray snapshots</p>
+<p>Veeam's table shows <a href="https://helpcenter.veeam.com/docs/vbr/userguide/supported_features.html">no snapshot immutability for FlashArray</a>. The lock has to come from <strong>SafeMode on the array</strong>.</p>
 </div>
-<h3 id="13-enable-safemode-on-protection-group">1.3 Enable SafeMode on Protection Group<a class="headerlink" href="#13-enable-safemode-on-protection-group" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># NOTE: SafeMode must first be activated on the array by Pure Support</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Once enabled, set eradication delay (minimum 24h, default 24h)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>pureprotection<span class="w"> </span>safemode<span class="w"> </span>--enable<span class="w"> </span>--eradication-delay<span class="w"> </span><span class="m">1440</span><span class="w"> </span>pg_prod
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># eradication-delay is in minutes: 1440 = 24h</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Verify SafeMode status</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>pg_prod
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Look for: safemode = enabled, eradication_delay = 1440</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Take an immediate snapshot to verify SafeMode applies</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>pureprotection<span class="w"> </span>snap<span class="w"> </span>--suffix<span class="w"> </span>manual-test<span class="w"> </span>pg_prod
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># List snapshots</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod
-</code></pre></div>
-<h3 id="14-verify-initial-snapshot">1.4 Verify Initial Snapshot<a class="headerlink" href="#14-verify-initial-snapshot" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Permanent deletion command removed</p>
-<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
-an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
-SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
-Pure Support before you delete anything.</p>
-</div>
-<hr />
-<h2 id="phase-2-veeam-integration">Phase 2: Veeam Integration<a class="headerlink" href="#phase-2-veeam-integration" title="Permanent link">&para;</a></h2>
-<h3 id="21-add-flasharray-as-storage-system-in-veeam">2.1 Add FlashArray as Storage System in Veeam<a class="headerlink" href="#21-add-flasharray-as-storage-system-in-veeam" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Open <strong>Veeam Backup and Replication Console</strong></li>
-<li>Navigate to <strong>Storage Infrastructure → Add Storage → Pure Storage → FlashArray</strong></li>
-<li>Enter:</li>
-<li><strong>Management IP/FQDN:</strong> <code>flasharray01.corp.local</code></li>
-<li><strong>Credentials:</strong> <code>pureuser</code> / <code>&lt;password&gt;</code></li>
-<li>Click <strong>Next</strong> → Veeam discovers volumes and protection groups</li>
-<li>On <strong>Storage Access</strong> page — select iSCSI or Fibre Channel paths</li>
-<li>Click <strong>Finish</strong></li>
-</ol>
-<h3 id="22-configure-backup-job-with-storage-snapshot-integration">2.2 Configure Backup Job with Storage Snapshot Integration<a class="headerlink" href="#22-configure-backup-job-with-storage-snapshot-integration" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Home → Backup Job → Virtual Machine</strong></li>
-<li><strong>Name:</strong> <code>PROD-VMs-FlashArray</code></li>
-<li><strong>Virtual Machines:</strong> Add VM folder or individual VMs on FlashArray-backed datastores</li>
-<li><strong>Storage:</strong> Backup repository (local repo or Scale-Out Backup Repository)</li>
-<li><strong>Advanced settings → Integration tab:</strong></li>
-<li>Enable: <strong>Use storage snapshots to provide application consistency</strong></li>
-<li>Provider: <code>Pure Storage FlashArray</code></li>
-<li>Select protection group: <code>pg_prod</code></li>
-<li><strong>Schedule:</strong> Daily at 22:00, keep 14 restore points</li>
-<li>Click <strong>Finish</strong></li>
-</ol>
-<h3 id="23-veeam-powershell-verify-job-configuration">2.3 Veeam PowerShell — Verify Job Configuration<a class="headerlink" href="#23-veeam-powershell-verify-job-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># On Veeam server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Add-PSSnapin</span> <span class="n">VeeamPSSnapIn</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Get job details</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"PROD-VMs-FlashArray"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$job</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">ScheduleOptions</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Check storage integration is enabled</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nv">$job</span><span class="p">.</span><span class="n">GetStorageIntegrationOptions</span><span class="p">()</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c"># Trigger an immediate backup run</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">Start-VBRJob</span> <span class="n">-Job</span> <span class="nv">$job</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c"># Monitor job progress</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">JobName</span> <span class="o">-eq</span> <span class="s2">"PROD-VMs-FlashArray"</span><span class="p">}</span> <span class="p">|</span> 
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>  <span class="nb">Select-Object</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Progress</span><span class="p">,</span> <span class="n">EndTime</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-</code></pre></div>
-<h3 id="24-configure-backup-copy-to-object-storage">2.4 Configure Backup Copy to Object Storage<a class="headerlink" href="#24-configure-backup-copy-to-object-storage" title="Permanent link">&para;</a></h3>
-<p>The commands that were here used cmdlet names and options that aren't in Veeam's PowerShell reference, and they put the S3 secret key in the command. <strong>Use the Veeam console, or the cmdlets that Veeam documents:</strong></p>
-<ol>
-<li><code>Add-VBRAmazonAccount</code> to save the S3 access key and secret key. Don't type the secret key into a saved script.</li>
-<li><code>Connect-VBRAmazonS3CompatibleService</code> to connect to the S3 service.</li>
-<li><code>Add-VBRAmazonS3CompatibleRepository</code> with <code>-EnableBackupImmutability</code> and <code>-ImmutabilityPeriod</code> to add the immutable repository. Veeam advises not setting immutability longer than the backup job's retention.</li>
-<li>Create the backup copy job to that repository, and check its restore points and retention with the backup team.</li>
-</ol>
-<p>Check every parameter in the <a href="https://helpcenter.veeam.com/docs/vbr/powershell/add-vbramazons3compatiblerepository.html">Veeam PowerShell reference</a> for your Veeam version.</p>
-<hr />
-<h2 id="phase-3-safemode-verification">Phase 3: SafeMode Verification<a class="headerlink" href="#phase-3-safemode-verification" title="Permanent link">&para;</a></h2>
-<h3 id="31-verify-immutability-from-cli">3.1 Verify Immutability from CLI<a class="headerlink" href="#31-verify-immutability-from-cli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Connect to FlashArray</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List current SafeMode snapshots</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Attempt to manually delete a SafeMode-protected snapshot</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>pureprotection<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span><span class="s2">"pg_prod.3600"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Expected output:</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Remaining lock time: 23h 45m</span>
-</code></pre></div>
-<h3 id="32-verify-safemode-status-in-pure1">3.2 Verify SafeMode Status in Pure1<a class="headerlink" href="#32-verify-safemode-status-in-pure1" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Log into <strong>Pure1:</strong> <code>https://pure1.purestorage.com</code></li>
-<li>Navigate to your array → <strong>Protection → Protection Groups</strong></li>
-<li>Select <code>pg_prod</code> → verify <strong>SafeMode: Enabled</strong></li>
-<li>Check <strong>Eradication Delay:</strong> 1440 minutes</li>
-<li>Review snapshot count and oldest/newest timestamps</li>
-</ol>
-<h3 id="33-deletion-test-controlled">3.3 Deletion Test (Controlled)<a class="headerlink" href="#33-deletion-test-controlled" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Permanent deletion command removed</p>
-<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
-an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
-SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
-Pure Support before you delete anything.</p>
-</div>
-<hr />
-<h2 id="phase-4-restore-testing">Phase 4: Restore Testing<a class="headerlink" href="#phase-4-restore-testing" title="Permanent link">&para;</a></h2>
-<h3 id="41-veeam-instant-vm-recovery-from-flasharray-snapshot">4.1 Veeam Instant VM Recovery from FlashArray Snapshot<a class="headerlink" href="#41-veeam-instant-vm-recovery-from-flasharray-snapshot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># On Veeam server — restore VM from latest FlashArray-integrated backup</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"webvm01"</span> <span class="p">|</span> 
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c"># Start Instant VM Recovery (VM runs directly from backup storage)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">Start-VBRRestoreSession</span> <span class="p">`</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span> <span class="p">`</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  <span class="n">-Reason</span> <span class="s2">"DR Test - Phase 4 Restore Validation"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c"># Get the recovered VM details</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">Get-VBRInstantRecoveryMount</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">VMName</span><span class="p">,</span> <span class="n">DatastoreName</span><span class="p">,</span> <span class="n">MountedAt</span>
-</code></pre></div>
-<h3 id="42-granular-item-recovery-file-level">4.2 Granular Item Recovery (File-Level)<a class="headerlink" href="#42-granular-item-recovery-file-level" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Mount backup for file-level restore</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"fileserver01"</span> <span class="p">|</span> 
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c"># Start file-level restore session</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">Start-VBRWindowsFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c"># For Linux guests:</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">Start-VBRLinuxFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
-</code></pre></div>
-<h3 id="43-flasharray-volume-restore-from-pure-protection-snapshot">4.3 FlashArray Volume Restore from Pure Protection Snapshot<a class="headerlink" href="#43-flasharray-volume-restore-from-pure-protection-snapshot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># SSH to FlashArray</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List available snapshots</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Copy volume from snapshot to a restore target volume</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>purevol<span class="w"> </span>copy<span class="w"> </span>pg_prod.86400.vol_vmdata01<span class="w"> </span>vol_vmdata01_restore
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Connect restore volume to a test host</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>esxi-test<span class="w"> </span>vol_vmdata01_restore
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># On ESXi host — rescan and mount the restored datastore</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Then power on the VM from restored volume to validate data</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Volume vol_vmdata01_restore already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="44-rporto-summary">4.4 RPO/RTO Summary<a class="headerlink" href="#44-rporto-summary" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>RPO</th>
-<th>RTO</th>
-<th>Method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pure Protection snapshot (crash-consistent)</td>
-<td>1h</td>
-<td>&lt; 5 min</td>
-<td><code>purevol copy</code> from snapshot</td>
-</tr>
-<tr>
-<td>Pure Protection snapshot (app-consistent with Veeam)</td>
-<td>1h</td>
-<td>&lt; 5 min</td>
-<td>Veeam + FlashArray snap integration</td>
-</tr>
-<tr>
-<td>Veeam Instant VM Recovery</td>
-<td>Hours (last backup)</td>
-<td>&lt; 2 min</td>
-<td>Instant recovery from repo</td>
-</tr>
-<tr>
-<td>Veeam full VM restore</td>
-<td>Hours (last backup)</td>
-<td>15–45 min</td>
-<td>Full restore to datastore</td>
-</tr>
-<tr>
-<td>Object storage backup copy</td>
-<td>24h</td>
-<td>1–4h</td>
-<td>Restore from S3 immutable repo</td>
-</tr>
-<tr>
-<td>SafeMode snapshot (post-ransomware)</td>
-<td>Varies</td>
-<td>&lt; 30 min</td>
-<td><code>purevol copy</code> after lock expires</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<p>If Veeam integration with FlashArray storage snapshots causes backup failures:</p>
-<h3 id="disable-storage-snapshot-integration">Disable Storage Snapshot Integration<a class="headerlink" href="#disable-storage-snapshot-integration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Revert to standard VADP backup (no FlashArray integration)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"PROD-VMs-FlashArray"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">$options</span> <span class="p">=</span> <span class="nv">$job</span><span class="p">.</span><span class="n">GetStorageIntegrationOptions</span><span class="p">()</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">$options</span><span class="p">.</span><span class="n">UseStorageSnapshots</span> <span class="p">=</span> <span class="nv">$false</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SetStorageIntegrationOptions</span><span class="p">(</span><span class="nv">$options</span><span class="p">)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SaveOptions</span><span class="p">()</span>
-</code></pre></div>
-<h3 id="disconnect-flasharray-from-veeam-emergency">Disconnect FlashArray from Veeam (Emergency)<a class="headerlink" href="#disconnect-flasharray-from-veeam-emergency" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Open Veeam Console → <strong>Storage Infrastructure</strong></li>
-<li>Right-click <code>flasharray01.corp.local</code> → <strong>Remove</strong></li>
-<li>Existing restore points remain valid — jobs revert to VADP mode</li>
-</ol>
-<h3 id="revert-to-previous-protection-group-schedule">Revert to Previous Protection Group Schedule<a class="headerlink" href="#revert-to-previous-protection-group-schedule" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands that turned off protection removed</p>
-<p>The old block turned off protection for <code>pg_prod</code>, changed its schedule, then turned it back on. <strong>If a later step failed, scheduled snapshots or replication could stay off.</strong> <strong>If someone used it, check the schedule, new snapshots and replication with the storage and backup teams straight away.</strong> Don't change it again until Pure support says it's safe. <strong>Keep the existing snapshots.</strong> Check Veeam backups too, and test a restore in a safe, separate place. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.</p>
-</div>
-<p><strong>To go back to an earlier schedule:</strong></p>
-<ol>
-<li>Find the approved settings. Check recovery needs and running jobs with the storage, backup and app teams.</li>
-<li>Ask Pure support for a safe plan that <strong>doesn't leave data unprotected</strong>. Get approval.</li>
-<li>Make one change at a time. Check that a new snapshot works, replication is up to date and a test restore succeeds.</li>
-<li>If anything fails, <strong>keep every snapshot</strong> and contact Pure support.</li>
-</ol>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Storage Runbooks Index</a></li>
-<li><a href="../veeam-ontap-snapvault-integration/">Veeam + ONTAP SnapVault Integration</a></li>
-<li><a href="../dr-failover-vmware-srm-snapmirror/">DR Failover: SRM + SnapMirror</a></li>
-<li><a href="../../products/pure/flasharray/">Pure Storage FlashArray</a></li>
-<li><a href="../../../backup/products/veeam/">Veeam Backup and Replication</a></li>
+<li><strong>Access:</strong> an array admin, a Veeam Backup Administrator, and someone who can change vCenter</li>
+<li><strong>Purity:</strong> 6.3 or later for the Veeam plug-in</li>
+<li><strong>Veeam:</strong> 12.3 or later on Windows for plug-in 2.2.331. For other setups, check <a href="https://www.veeam.com/kb4129">KB4129</a></li>
+<li><strong>Time and space:</strong> SafeMode snapshots can't be deleted early to free space. Check the free space and how fast your data changes <strong>first</strong></li>
+<li><strong>Accounts:</strong> make a separate array account for Veeam. Don't use <code>pureuser</code></li>
+</ul>
+<p>Backup from storage snapshots <a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_limitations_general.html">doesn't work</a> for VMs on vVol datastores, encrypted VMs or VM templates. Virtual RDM disks are skipped.</p>
+<h2 id="1-make-a-protection-group">1. Make a Protection Group<a class="headerlink" href="#1-make-a-protection-group" title="Permanent link">&para;</a></h2>
+<p>A protection group takes snapshots of several volumes at the same moment.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>purepgroup<span class="w"> </span>create<span class="w"> </span>--vollist<span class="w"> </span>&lt;vol1&gt;,&lt;vol2&gt;<span class="w"> </span>&lt;pgroup&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># A snapshot every hour. Keep all of them for 1 day, then 4 a day for 7 more days</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>purepgroup<span class="w"> </span>schedule<span class="w"> </span>--snap-frequency<span class="w"> </span>1h<span class="w"> </span>&lt;pgroup&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>purepgroup<span class="w"> </span>retain<span class="w"> </span>--all-for<span class="w"> </span>1d<span class="w"> </span>--per-day<span class="w"> </span><span class="m">4</span><span class="w"> </span>--days<span class="w"> </span><span class="m">7</span><span class="w"> </span>&lt;pgroup&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>purepgroup<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--snap<span class="w"> </span>&lt;pgroup&gt;
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check the settings</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--schedule<span class="w"> </span>&lt;pgroup&gt;
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--retention<span class="w"> </span>&lt;pgroup&gt;
+</code></pre></div>
+<ul>
+<li><code>--snap-frequency</code> is for snapshots on this array. <code>--replicate-frequency</code> is for copies to another array. <strong>Don't mix them up</strong></li>
+<li>Put <strong>volumes</strong> in the group, not hosts or host groups. SafeMode <a href="https://www.everpuredata.com/content/dam/pdf/en/reference-architectures/ra-veeam-pure-storage-security-blueprint.pdf">won't lock a group</a> that has hosts in it</li>
+<li>The numbers above are only an example. Agree on yours with the data owners</li>
+</ul>
+<p>Source: <a href="https://support-be.purestorage.com/bundle/PurityFA_5.3.7_FlashArray_UserGuide/raw/resource/enus/PurityFA_5.3.7_FlashArray_UserGuide.pdf">FlashArray user guide</a>.</p>
+<p><strong>Wait for the first snapshot, then check that it's there:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>purevol<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>&lt;vol1&gt;
+</code></pre></div>
+<h2 id="2-lock-it-with-safemode">2. Lock It With SafeMode<a class="headerlink" href="#2-lock-it-with-safemode" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">You can't undo this yourself</p>
+<p>Once a group is locked (<strong>ratcheted</strong>), you can make its protection stronger, but not weaker. Unlocking it needs Everpure support and approval from more than one person. Get the schedule and retention right <strong>first</strong>.</p>
+</div>
+<ol>
+<li>Check that the group holds the right volumes, and that the array has room for all the snapshots.</li>
+<li>Get approval from the storage, backup and security owners.</li>
+<li>In the array's web page, open <strong>Protection → Protection Groups</strong>, and select the group.</li>
+<li>In the <strong>SafeMode</strong> box, select <strong>Edit</strong>. Turn on the lock so that it says <strong>Ratcheted</strong>, then save.</li>
+<li>Check that the group's <strong>Retention Lock</strong> column says ratcheted.</li>
+</ol>
+<p>You <a href="https://blog.everpuredata.com/perspectives/flasharray-backup-best-practices">don't need support to turn it on</a> for a protection group. You do need them to turn it off, or to change SafeMode for the whole array.</p>
+<p><strong>Then check the eradication timer.</strong> This is how long a deleted item can still be brought back. Everpure says the <a href="https://blog.everpuredata.com/products/enhanced-safemode-management">default is 8 days, it recommends 14, and the usual maximum is 30</a>. Older arrays may still have 24 hours, so look at yours.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't test the lock by deleting a real snapshot</p>
+<p>If it isn't locked, you lose the snapshot. Check the setting instead. If you must test, use a new group with an empty test volume.</p>
+</div>
+<h2 id="3-connect-veeam">3. Connect Veeam<a class="headerlink" href="#3-connect-veeam" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install the FlashArray plug-in from <a href="https://www.veeam.com/kb4129">KB4129</a> on the backup server.</li>
+<li>Get at least one <a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_configure_proxy.html">backup proxy</a> ready:<ul>
+<li>Its transport mode is <strong>Automatic selection</strong> or <strong>Direct storage access</strong></li>
+<li>It can reach the array over iSCSI or Fibre Channel, and it's registered on the array</li>
+<li>For iSCSI, the proxy's own iSCSI initiator is turned on</li>
+<li>For Fibre Channel, it's zoned, and Veeam recommends a physical machine</li>
+</ul>
+</li>
+<li>In Veeam, open <a href="https://helpcenter.veeam.com/docs/vbr/userguide/usapi_add_launch_web.html"><strong>Storage Infrastructure → Add Storage</strong></a>, and choose FlashArray.</li>
+<li>Enter the array's name and the separate Veeam account. Check the certificate before you accept it.</li>
+<li>Limit it to the volumes you need, choose the proxies, and finish.</li>
+<li>Check that Veeam lists the right volumes.</li>
+</ol>
+<h2 id="4-set-up-the-backup-job">4. Set Up the Backup Job<a class="headerlink" href="#4-set-up-the-backup-job" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a normal VMware backup job, or edit one.</li>
+<li>Save the backups on <strong>different storage</strong> from the VMs. Use an immutable place, such as a <a href="https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html">hardened repository</a>.</li>
+<li>At the <strong>Storage</strong> step, open <strong>Advanced → Integration</strong>. Check that <a href="https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_integration_vm.html"><strong>Enable backup from storage snapshots</strong></a> is ticked. It's on by default.</li>
+<li>Turn on <strong>Failover to standard backup</strong>. Then a VM still gets a backup if the storage snapshot fails. Veeam <a href="https://bp.veeam.com/vbr/Support/S_Vmware/storage_integration.html">suggests watching for this</a>, because it adds load.</li>
+<li>For databases and mail servers, turn on <strong>application-aware processing</strong>. Without it, a restore is like starting after a power cut.</li>
+<li>Add a second copy at another site.</li>
+<li>Run the job once, and <strong>read its log</strong>. Check that it really used storage snapshots.</li>
+</ol>
+<p>Step by step: <a href="../../../backup/products/veeam/operations/procedures/">Veeam Procedures</a>.</p>
+<h2 id="5-practise-a-restore">5. Practise a Restore<a class="headerlink" href="#5-practise-a-restore" title="Permanent link">&para;</a></h2>
+<p><strong>Do this before you rely on it</strong>, then a few times a year.</p>
+<h3 id="from-veeam">From Veeam<a class="headerlink" href="#from-veeam" title="Permanent link">&para;</a></h3>
+<p>Use <a href="../../../backup/products/veeam/operations/backup-restore/">Instant Recovery</a> with a new VM name, and <strong>leave its network off</strong>. Two copies of the same server on one network can damage data.</p>
+<p>Veeam can also restore from a snapshot on the array. It works on a <a href="https://helpcenter.veeam.com/docs/vbr/userguide/restore_storage_snapshots_hiw_hp.html">copy of the snapshot</a>, so the snapshot itself doesn't change. For snapshots that Veeam didn't make, it can only restore disks on the same datastore as the VM's settings file.</p>
+<h3 id="from-an-array-snapshot">From an Array Snapshot<a class="headerlink" href="#from-an-array-snapshot" title="Permanent link">&para;</a></h3>
+<p>This makes a <strong>new</strong> volume, and leaves the original alone.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the array</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>purevol<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>&lt;vol1&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>purevol<span class="w"> </span>copy<span class="w"> </span>&lt;pgroup&gt;.&lt;snapshot&gt;.&lt;vol1&gt;<span class="w"> </span>&lt;vol1&gt;-restore
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>&lt;test_host&gt;<span class="w"> </span>&lt;vol1&gt;-restore
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Never use --overwrite here</p>
+<p>It replaces the data on a live volume. Always copy to a <strong>new</strong> name, and check that name twice.</p>
+</div>
+<p>ESXi sees the new volume as a copy of a datastore. It needs a new signature before you can use it next to the original:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On the test host</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>vmfs<span class="w"> </span>snapshot<span class="w"> </span>list
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>vmfs<span class="w"> </span>snapshot<span class="w"> </span>resignature<span class="w"> </span>-l<span class="w"> </span>&lt;datastore_name&gt;
+</code></pre></div>
+<p>Only do this to the <strong>copy</strong>. If the list shows anything you don't expect, stop. Read <a href="https://knowledge.broadcom.com/external/article/323142">KB 323142</a> first.</p>
+<p>Then register the VM under a new name, disconnect its network, start it and check the data. Afterwards, remove the test VM, unmount the test datastore, and disconnect the test volume. <strong>Check the name before you delete anything.</strong></p>
+<h3 id="write-down-the-times">Write Down the Times<a class="headerlink" href="#write-down-the-times" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What to record</th>
+<th>Your result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How old the data was</td>
+<td></td>
+</tr>
+<tr>
+<td>Time until the VM worked</td>
+<td></td>
+</tr>
+<tr>
+<td>Time until the app owner said it was right</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>your own</strong> numbers for your recovery targets. Older copies of this page listed times that had no source.</p>
+<h2 id="after-an-attack">After an Attack<a class="headerlink" href="#after-an-attack" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Don't restore yet.</strong> Call the security team, and keep the evidence.</li>
+<li>Tell Everpure and Veeam support. Ask them how to keep your snapshots from expiring.</li>
+<li>Don't delete snapshots, volumes or backups, even infected ones.</li>
+<li>Find a copy from <strong>before</strong> the attack. The newest one may already be damaged.</li>
+<li>Restore to a separate network, scan it, and have the owner check it.</li>
+</ol>
+<h2 id="if-storage-snapshots-stop-working">If Storage Snapshots Stop Working<a class="headerlink" href="#if-storage-snapshots-stop-working" title="Permanent link">&para;</a></h2>
+<p>Your backups matter more than the integration.</p>
+<ol>
+<li>Check that the job failed over to a standard backup. If it didn't, untick <strong>Enable backup from storage snapshots</strong> in that job for now.</li>
+<li>Run the job, and check that you have a good backup.</li>
+<li>Then look for the cause:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>First thing to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Veeam can't see the volumes</td>
+<td>The plug-in version, the account and the network</td>
+</tr>
+<tr>
+<td>No suitable proxy</td>
+<td>Its transport mode, its host entry on the array, and zoning or iSCSI</td>
+</tr>
+<tr>
+<td>One VM is always skipped</td>
+<td>vVols, encryption, a template or a virtual RDM</td>
+</tr>
+<tr>
+<td>The job starts slowly</td>
+<td>Old VMware snapshots on the VM</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Don't turn off the protection group</strong> to fix a backup job. They're separate.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New snapshots appear on time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The group's retention lock says ratcheted, and the timer is what you agreed on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backups are on other storage, and are immutable</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The job's log shows that it used storage snapshots</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test restore worked, and the app owner agreed</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../products/pure/flasharray/operations/backup-restore/">FlashArray Backup and Restore</a></li>
+<li><a href="../../products/pure/flasharray/security/hardening/">FlashArray Hardening</a></li>
+<li><a href="../../../backup/products/veeam/operations/backup-restore/">Veeam Backup and Restore</a></li>
+<li><a href="../veeam-ontap-snapvault-integration/">Veeam and ONTAP SnapVault</a></li>
+<li><a href="../">Storage Runbooks</a></li>
 </ul>
 
 
@@ -7694,7 +7388,7 @@ Pure Support before you delete anything.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 06:15:01 UTC"><span class="timeago" datetime="2026-12-30T06:15:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 06:15:01 UTC">2026-12-30</span>
   </span>
 
     
@@ -7731,7 +7425,7 @@ Pure Support before you delete anything.</p>
     
     <a href="../dr-failover-vmware-srm-snapmirror/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">DR Failover: VMware SRM with NetApp SnapMirror</span>
+      <span class="kb-topnav__title">DR Failover: SRM with NetApp SnapMirror</span>
     </a>
     
 
@@ -7742,7 +7436,7 @@ Pure Support before you delete anything.</p>
 
     
     <a href="../nsxt-microsegmentation-ad-integration/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NSX-T Microsegmentation with Active Directory Integration</span>
+      <span class="kb-topnav__title">NSX Firewall Rules with Active Directory</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7751,7 +7445,7 @@ Pure Support before you delete anything.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../dr-failover-vmware-srm-snapmirror/" class="kb-mobile-nav__btn" title="Previous: DR Failover: VMware SRM with NetApp SnapMirror">
+    <a href="../dr-failover-vmware-srm-snapmirror/" class="kb-mobile-nav__btn" title="Previous: DR Failover: SRM with NetApp SnapMirror">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7761,7 +7455,7 @@ Pure Support before you delete anything.</p>
     </a>
 
     
-    <a href="../nsxt-microsegmentation-ad-integration/" class="kb-mobile-nav__btn" title="Next: NSX-T Microsegmentation with Active Directory Integration">
+    <a href="../nsxt-microsegmentation-ad-integration/" class="kb-mobile-nav__btn" title="Next: NSX Firewall Rules with Active Directory">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7789,7 +7483,7 @@ Pure Support before you delete anything.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../dr-failover-vmware-srm-snapmirror/" class="md-footer__link md-footer__link--prev" aria-label="Previous: DR Failover: VMware SRM with NetApp SnapMirror">
+          <a href="../dr-failover-vmware-srm-snapmirror/" class="md-footer__link md-footer__link--prev" aria-label="Previous: DR Failover: SRM with NetApp SnapMirror">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7799,20 +7493,20 @@ Pure Support before you delete anything.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                DR Failover: VMware SRM with NetApp SnapMirror
+                DR Failover: SRM with NetApp SnapMirror
               </div>
             </div>
           </a>
         
         
           
-          <a href="../nsxt-microsegmentation-ad-integration/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX-T Microsegmentation with Active Directory Integration">
+          <a href="../nsxt-microsegmentation-ad-integration/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX Firewall Rules with Active Directory">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NSX-T Microsegmentation with Active Directory Integration
+                NSX Firewall Rules with Active Directory
               </div>
             </div>
             <div class="md-footer__button md-icon">
