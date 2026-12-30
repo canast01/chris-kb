@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up the Jira database and shared home, check the files, restore them safely and test the backup on a second server.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Backup and Restore", "url": "https://chrisanastasiadis.com/itsm/jira/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Backup and Restore", "url": "https://chrisanastasiadis.com/itsm/jira/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up the Jira database and shared home, check the files, restore them safely and test the backup on a second server.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up the Jira database and shared home, check the files, restore them safely and test the backup on a second server." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up the Jira database and shared home, check the files, restore them safely and test the backup on a second server." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/backup-restore/index.png" />
 </head>
   
@@ -5606,7 +5606,7 @@
   <span class="md-ellipsis">
     
   
-    Jira — Frequently Asked Questions
+    Jira — FAQ
   
 
     
@@ -7499,7 +7499,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Jira — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Jira — FAQ</span>
     </a>
     
 
@@ -7525,6 +7525,13 @@
       
       
       
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">jira</span>
       
     
@@ -7543,267 +7550,182 @@
 
 
 <h1 id="jira-backup-and-restore">Jira — Backup and Restore<a class="headerlink" href="#jira-backup-and-restore" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Jira Data Center makes XML backups with its built-in backup service.</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Set it up in the Jira admin area, and check that new files are being created:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># https://confluence.atlassian.com/adminjiraserver/backing-up-data-938847673.html</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># XML backups don't include attachments, so also back up the database and shared home.</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># /etc/cron.d/jira-backup
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>0 1 * * * jira /opt/scripts/pg-backup-jira.sh &gt;&gt; /var/log/jira-backup.log 2&gt;&amp;1
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># filesystem-backup.sh</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Stop on any error, so a failed copy never becomes "latest"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">SHARED_HOME</span><span class="o">=</span><span class="s2">"/var/atlassian/application-data/jira/shared"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">BACKUP_DIR</span><span class="o">=</span><span class="s2">"/backup/jira/filesystem"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">TIMESTAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># If the shared home is not mounted, stop instead of backing up an empty folder</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="si">}</span><span class="s2">/data"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: shared home is not mounted"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Unchanged files are hard links to the previous backup (rsync warns on the first run)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>rsync<span class="w"> </span>-av<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--link-dest<span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/latest"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="si">}</span><span class="s2">/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">/"</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Update "latest" symlink</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>ln<span class="w"> </span>-snf<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/latest"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Create a compressed archive for off-site transfer</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/jira_fs_</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">.tar.gz"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>-C<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Filesystem backup complete: </span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">"</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ln: failed to create symbolic link '/backup/jira/filesystem/latest': File exists</code></td>
-<td>Check what <code>latest</code> is before you change it. It could be a real folder with backups in it. If so, <strong>don't remove it</strong>.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Back up Jira, restore it without destroying what you have, and test it.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Backup and Restore — Diagram" src="../../../../assets/itsm-jira-operations-backup-restore-diagram.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># snapshot-backup.sh — database + LVM snapshot backup (run as root)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># For a matching database and files, stop Jira on ALL nodes first.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Watch the snapshot's free space: if it fills up, it can't be used.</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="s2">"db.example.com"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">VG</span><span class="o">=</span><span class="s2">"vg_jira"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">LV</span><span class="o">=</span><span class="s2">"lv_shared"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nv">SNAP_NAME</span><span class="o">=</span><span class="s2">"lv_shared_snap_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M%S<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nv">SNAP_SIZE</span><span class="o">=</span><span class="s2">"50G"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nv">MOUNT_POINT</span><span class="o">=</span><span class="s2">"/mnt/jira-snap"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nv">STAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nv">DB_FILE</span><span class="o">=</span><span class="s2">"/backup/jira/db/jira_</span><span class="si">${</span><span class="nv">STAMP</span><span class="si">}</span><span class="s2">.pgdump"</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nv">FS_FILE</span><span class="o">=</span><span class="s2">"/backup/jira/fs/jira_fs_</span><span class="si">${</span><span class="nv">STAMP</span><span class="si">}</span><span class="s2">.tar.gz"</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nv">SNAP_CREATED</span><span class="o">=</span>false<span class="p">;</span><span class="w"> </span><span class="nv">MOUNTED</span><span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Always remove the snapshot, even after an error</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>cleanup<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span><span class="nv">rc</span><span class="o">=</span><span class="nv">$?</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="nv">$MOUNTED</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span>umount<span class="w"> </span><span class="s2">"</span><span class="nv">$MOUNT_POINT</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">rc</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="nv">$SNAP_CREATED</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">    </span>lvremove<span class="w"> </span>-f<span class="w"> </span><span class="s2">"/dev/</span><span class="si">${</span><span class="nv">VG</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SNAP_NAME</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: remove snapshot </span><span class="si">${</span><span class="nv">SNAP_NAME</span><span class="si">}</span><span class="s2"> by hand"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nv">rc</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span><span class="k">fi</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="s2">"</span><span class="nv">$rc</span><span class="s2">"</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="o">}</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="nb">trap</span><span class="w"> </span>cleanup<span class="w"> </span>EXIT
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$MOUNT_POINT</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="c1"># 1. Snapshot the files</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>lvcreate<span class="w"> </span>-L<span class="w"> </span><span class="s2">"</span><span class="nv">$SNAP_SIZE</span><span class="s2">"</span><span class="w"> </span>-s<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$SNAP_NAME</span><span class="s2">"</span><span class="w"> </span><span class="s2">"/dev/</span><span class="si">${</span><span class="nv">VG</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">LV</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="nv">SNAP_CREATED</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="c1"># 2. Back up the database, and check that the file can be read</span>
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_DB_PASSWORD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>pg_dump<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-Fc<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span><span class="w"> </span>jiradb
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="c1"># 3. Archive the snapshot (XFS also needs "-o ro,nouuid")</span>
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>mount<span class="w"> </span>-o<span class="w"> </span>ro<span class="w"> </span><span class="s2">"/dev/</span><span class="si">${</span><span class="nv">VG</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SNAP_NAME</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MOUNT_POINT</span><span class="s2">"</span>
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="nv">MOUNTED</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>ls<span class="w"> </span>-A<span class="w"> </span><span class="s2">"</span><span class="nv">$MOUNT_POINT</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: snapshot is empty"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$MOUNT_POINT</span><span class="s2">"</span><span class="w"> </span>.
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>tar<span class="w"> </span>-tzf<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup files created: </span><span class="nv">$DB_FILE</span><span class="s2"> and </span><span class="nv">$FS_FILE</span><span class="s2">"</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. The last line gives the two backup files.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># All nodes</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>jira
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify no Jira processes remain</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>jira<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>grep
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Jira must be stopped on ALL nodes. The old database is renamed, not dropped,</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># so you can go back to it. Check that there is enough free space for both.</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="s2">"db.example.com"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">BACKUP_FILE</span><span class="o">=</span><span class="s2">"/backup/jira/db/&lt;backup-file&gt;.pgdump"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">OLD_DB</span><span class="o">=</span><span class="s2">"jiradb_old_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Restore into a new database first. If this fails, the current one is unchanged.</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>psql<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE jiradb_new OWNER jira ENCODING 'UTF8' TEMPLATE template0;"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_DB_PASSWORD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>pg_restore<span class="w"> </span>--exit-on-error<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>-d<span class="w"> </span>jiradb_new<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span><span class="w"> </span>--no-acl<span class="w"> </span>--no-owner<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Check the restored data, then switch the names</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Restored data checked? Type yes to switch: "</span><span class="w"> </span>OK
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OK</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"yes"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>psql<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-1<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE jiradb RENAME TO </span><span class="nv">$OLD_DB</span><span class="s2">;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE jiradb_new RENAME TO jiradb;"</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Old database kept as </span><span class="nv">$OLD_DB</span><span class="s2">. Remove it only after Jira has been checked."</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. The last line gives the name of the old database.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Jira must be stopped on ALL nodes. Use files from the same backup as the database.</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># The new files are unpacked and checked before the current ones are moved aside.</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">HOME_DIR</span><span class="o">=</span><span class="s2">"/var/atlassian/application-data/jira"</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nv">ARCHIVE</span><span class="o">=</span><span class="s2">"/backup/jira/fs/&lt;backup-file&gt;.tar.gz"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nv">NEW</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME_DIR</span><span class="s2">/shared_new"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nv">OLD</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME_DIR</span><span class="s2">/shared_old_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="k">if</span><span class="w"> </span>mountpoint<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME_DIR</span><span class="s2">/shared"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"The shared home is a mount, so it can't be renamed. Restore it with your storage tools."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="k">fi</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: </span><span class="nv">$NEW</span><span class="s2"> already exists"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>tar<span class="w"> </span>-tzf<span class="w"> </span><span class="s2">"</span><span class="nv">$ARCHIVE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>mkdir<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$ARCHIVE</span><span class="s2">"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">/data"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: no data folder in the backup"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>chown<span class="w"> </span>-R<span class="w"> </span>jira:jira<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME_DIR</span><span class="s2">/shared"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OLD</span><span class="s2">"</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME_DIR</span><span class="s2">/shared"</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Old files kept in </span><span class="nv">$OLD</span><span class="s2">"</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. The last line shows where the old files are.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rm: remove write-protected regular file in '/var/atlassian/application-data/jira/shared/'?</code></td>
-<td><strong>Stop. Don't force a delete.</strong> The restore steps above don't delete the shared folder. Keep all the files and find out which command showed this message.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Jira — Backup and Restore diagram: Jira, Database, Shared home, Backup folder, Second place, Test server, 1 first, 2 then" src="kroki-generated-852ea3ef-e47d-3707-ace0-b7842d1baf84.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Start first node only</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>systemctl<span class="w"> </span>start<span class="w"> </span>jira
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Monitor startup logs</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/atlassian/jira/logs/catalina.out
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>INFO  [main] Jira starting up...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>INFO  [main] Jira has been successfully started
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="s2">"https://jira.example.com/rest/api/2/reindex"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"type": "FOREGROUND"}'</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check cluster node registration</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT node_id, node_name, status, last_heartbeat FROM clusternodeinfo;"</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Verify issue count matches backup</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT COUNT(*) FROM jiraissue;"</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Health endpoint</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://jira.example.com/status<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Start additional nodes after primary is healthy</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>systemctl<span class="w"> </span>start<span class="w"> </span>jira<span class="w">   </span><span class="c1"># on jira-app-02, jira-app-03</span>
-</code></pre></div>
-<p><img alt="Jira — Backup and Restore diagram: Source (Jira), Backup Engine, Target / Vault" src="kroki-generated-fefc86c1-9343-34be-921b-07a534a0dc29.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a system user that can read the shared home, and the <code>jira</code> database user</li>
+<li><strong>Changes:</strong> the backup changes nothing in Jira. <strong>The restore replaces all data</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<h2 id="what-you-need">What You Need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Database</strong></td>
+<td>PostgreSQL or other</td>
+<td>Tickets, people, settings</td>
+</tr>
+<tr>
+<td><strong>Shared home</strong></td>
+<td><code>&lt;shared_home&gt;</code></td>
+<td>Attachments, apps, avatars, keys</td>
+</tr>
+<tr>
+<td>Local home files</td>
+<td><code>dbconfig.xml</code>, <code>cluster.properties</code>, <code>jira-config.properties</code>, and the key files for encrypted passwords</td>
+<td>To build a node again</td>
+</tr>
+<tr>
+<td>Install files</td>
+<td><code>conf/server.xml</code>, <code>bin/setenv.sh</code></td>
+<td>Your own settings</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>On <strong>one node without a cluster</strong>, the local home is also the shared home</li>
+<li>Attachments in <strong>Amazon S3</strong> aren't in the shared home. Protect the bucket with versioning</li>
+<li>With <strong>OpenSearch</strong>, you can build the index again. Snapshots only save time</li>
 </ul>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">The built-in XML backup isn't enough</p>
+<p>Jira writes one every 12 hours. It has <strong>no attachments</strong>, and for big sites it's slow and may not match. Atlassian recommends the backup tools of the database.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">A backup is as secret as Jira</p>
+<p>It contains all tickets, password hashes and keys. Encrypt it, limit who can read it, and keep one copy where a Jira or server admin can't delete it.</p>
+</div>
+<h2 id="back-up">Back Up<a class="headerlink" href="#back-up" title="Permanent link">&para;</a></h2>
+<p><strong>Tested</strong> with stand-ins for the database tools. Save the database password in <code>~/.pgpass</code> (<code>chmod 600</code>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># backup-jira.sh: back up the Jira database (PostgreSQL) and the shared home</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Run it as a user that can read the shared home. Jira can stay on.</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># The database password comes from ~/.pgpass (chmod 600), so it's not in this file.</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Exit codes: 0 = both files are complete and readable, anything else = don't use them</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">                                   </span><span class="c1"># the files contain secrets</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="si">${</span><span class="nv">DB_HOST</span><span class="k">:-</span><span class="nv">db</span><span class="p">.example.com</span><span class="si">}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">SHARED_HOME</span><span class="o">=</span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="k">:-</span><span class="p">/data/jira/sharedhome</span><span class="si">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nv">TARGET</span><span class="o">=</span><span class="si">${</span><span class="nv">TARGET</span><span class="k">:-</span><span class="p">/backup/jira</span><span class="si">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">STAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">DB_FILE</span><span class="o">=</span><span class="nv">$TARGET</span>/db-<span class="nv">$STAMP</span>.pgdump
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nv">FS_FILE</span><span class="o">=</span><span class="nv">$TARGET</span>/files-<span class="nv">$STAMP</span>.tar.gz
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># An empty folder can mean that the shared home is not mounted</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">/data"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: </span><span class="nv">$SHARED_HOME</span><span class="s2">/data is missing. Is it mounted?"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: </span><span class="nv">$TARGET</span><span class="s2"> is missing. Is it mounted?"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">trap</span><span class="w"> </span><span class="s1">'rm -f "$DB_FILE.partial" "$FS_FILE.partial"'</span><span class="w"> </span>EXIT
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># 1. Database first. Files that people add later are then extra, not missing</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>pg_dump<span class="w"> </span>-w<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-Fc<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">.partial"</span><span class="w"> </span>jiradb
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">.partial"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># 2. Files. The search index is left out, because Jira can build it again</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nv">RC</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">.partial"</span><span class="w"> </span>--exclude<span class="o">=</span>./caches<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">"</span><span class="w"> </span>.<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">RC</span><span class="o">=</span><span class="nv">$?</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># GNU tar gives 1 if a file changed while it was read, and 2 for real errors</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$RC</span><span class="s2">"</span><span class="w"> </span>-le<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: tar failed (</span><span class="nv">$RC</span><span class="s2">)"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$RC</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Note: some files changed during the backup. See the messages above."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>tar<span class="w"> </span>-tzf<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">.partial"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">.partial"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">.partial"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">"</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup complete:"</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>ls<span class="w"> </span>-lh<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_FILE</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FS_FILE</span><span class="s2">"</span>
+</code></pre></div>
+<p>Every night, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># /etc/cron.d/jira-backup
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>0 1 * * * jira /opt/scripts/backup-jira.sh &gt;&gt; /var/log/jira-backup.log 2&gt;&amp;1
+</code></pre></div>
+<ul>
+<li>Let your monitoring tell you if <strong>no new file</strong> came. A job that doesn't run sends no error</li>
+<li>The script doesn't delete old files. Set a rule for that in your backup system</li>
+<li>If you change apps or settings while it runs, the two files may not match. Before an upgrade, stop Jira first</li>
+</ul>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This replaces everything in Jira</p>
+<p>All changes since the backup are lost. First ask: is only one project or ticket missing? Then restore to a <strong>test server</strong>, and copy it from there.</p>
+</div>
+<p><strong>1. Stop Jira on all nodes.</strong> Check with <code>pgrep -u jira -af java</code>.</p>
+<p><strong>2. Restore the database</strong> next to the current one. The script needs free space for both.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># restore-db.sh: restore a Jira database next to the current one, then switch the names</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Usage: ./restore-db.sh /backup/jira/db-&lt;date&gt;.pgdump      (Jira must be stopped on ALL nodes)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># The current database is renamed, not deleted, so you can go back to it.</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">FILE</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="p">:?Usage: </span><span class="nv">$0</span><span class="p"> &lt;backup-file&gt;</span><span class="si">}</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="si">${</span><span class="nv">DB_HOST</span><span class="k">:-</span><span class="nv">db</span><span class="p">.example.com</span><span class="si">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">OLD</span><span class="o">=</span>jiradb_old_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>admin<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>psql<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w">       </span><span class="c1"># stops here if the file is damaged</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># If jiradb_new already exists, this stops. Find out what it is before you do anything</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>admin<span class="w"> </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE jiradb_new OWNER jira ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;"</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>pg_restore<span class="w"> </span>-w<span class="w"> </span>--exit-on-error<span class="w"> </span>--no-owner<span class="w"> </span>--no-acl<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb_new<span class="w"> </span><span class="s2">"</span><span class="nv">$FILE</span><span class="s2">"</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Tickets in the restored database:"</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>psql<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb_new<span class="w"> </span>-Atc<span class="w"> </span><span class="s1">'SELECT count(*) FROM jiraissue;'</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Is this number right, and is Jira stopped on all nodes? Type SWITCH: "</span><span class="w"> </span>OK<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">OK</span><span class="o">=</span><span class="s2">""</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OK</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"SWITCH"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Not switched. jiradb is unchanged, jiradb_new is still there."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># Both renames work, or none. They fail if something is still connected</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>admin<span class="w"> </span>-1<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE jiradb RENAME TO </span><span class="nv">$OLD</span><span class="s2">;"</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE jiradb_new RENAME TO jiradb;"</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Done. The database from before is </span><span class="nv">$OLD</span><span class="s2">. Keep it until Jira is checked."</span>
+</code></pre></div>
+<p><strong>3. Put back the shared home</strong>, from the <strong>same</strong> backup. Unpack it into a new folder first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>&lt;shared_home&gt;_new
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>/backup/jira/files-&lt;date&gt;.tar.gz<span class="w"> </span>-C<span class="w"> </span>&lt;shared_home&gt;_new
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>ls<span class="w"> </span>&lt;shared_home&gt;_new/data<span class="w">        </span><span class="c1"># must show the attachments folder</span>
+</code></pre></div>
+<p>Then switch: rename the current folder to <code>&lt;shared_home&gt;_old</code>, and the new one to <code>&lt;shared_home&gt;</code>. If the shared home is a <strong>mounted</strong> disk, you can't rename it. Then switch the mount, or use a snapshot of your storage. The files must belong to the <code>jira</code> user.</p>
+<p><strong>4. Start one node.</strong> The index is now wrong. Open <strong>System &gt; Indexing</strong> and run a <strong>Full re-index</strong>.</p>
+<p><strong>5. Check it</strong>, then start the other nodes one by one.</p>
+<h2 id="test-the-backup">Test the Backup<a class="headerlink" href="#test-the-backup" title="Permanent link">&para;</a></h2>
+<p>A backup that nobody restored is only a hope. Do this every three months, and before each big upgrade.</p>
+<div class="admonition danger">
+<p class="admonition-title">A copy of Jira sends real mails and calls real systems</p>
+<p><strong>Before the first start</strong> of the copy:</p>
+<ul>
+<li>Remove the <code>#</code> before <code>DISABLE_NOTIFICATIONS</code> in <code>&lt;install&gt;/bin/setenv.sh</code>. This stops mail in both directions</li>
+<li>Block the way out in the firewall. Webhooks, automation rules and app links would still work</li>
+<li>Give the copy its <strong>own</strong> database, shared home and <code>dbconfig.xml</code>. Check this twice</li>
+</ul>
+</div>
+<ol>
+<li>Restore both files on the test server</li>
+<li>Start it, and build the index</li>
+<li>Change the base URL, so that nobody confuses the two</li>
+<li>Compare: number of tickets, three old attachments, the newest ticket</li>
+<li>Write down the time. That's how long a real restore takes</li>
+</ol>
+<p>The copy holds real data. Protect it like the real one, or delete it after the test. See <a href="https://confluence.atlassian.com/adminjiraserver/creating-a-test-environment-for-jira-966063324.html">Atlassian's guide</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ls<span class="w"> </span>-lht<span class="w"> </span>/backup/jira<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-4<span class="w">                                  </span><span class="c1"># new, and about the same size as before</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span>/backup/jira/db-&lt;date&gt;.pgdump<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">         </span><span class="c1"># hundreds of lines</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>tar<span class="w"> </span>-tzf<span class="w"> </span>/backup/jira/files-&lt;date&gt;.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>attachments<span class="w">  </span><span class="c1"># not 0, unless you use S3</span>
+</code></pre></div>
+<p>After a restore: <a href="../scripts/#check-jira">check-jira.sh</a> finds no problem, and old attachments open.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Jira — Procedures</a></li>
-<li><a href="../health-checks/">Jira — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Jira — Common Issues</a></li>
+<li><a href="../install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../../architecture/how-it-works/">How It Works</a></li>
+<li><a href="../scripts/">Scripts</a></li>
 </ul>
 
 
@@ -7827,7 +7749,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     
@@ -7864,7 +7786,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Jira — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Jira — FAQ</span>
     </a>
     
 
@@ -7884,7 +7806,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Jira — Frequently Asked Questions">
+    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Jira — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7922,7 +7844,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Jira — Frequently Asked Questions">
+          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Jira — FAQ">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7932,7 +7854,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Jira — Frequently Asked Questions
+                Jira — FAQ
               </div>
             </div>
           </a>

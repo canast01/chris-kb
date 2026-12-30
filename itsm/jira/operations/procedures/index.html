@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Jira operational procedures — story and epic creation, sprint management, backlog grooming, workflow configuration, user and permission management, board...">
+        <meta name="description" content="Everyday Jira tasks: tickets, epics, bulk changes, sprints, boards, reports, people, projects, workflows and index.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Procedures", "url": "https://chrisanastasiadis.com/itsm/jira/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Jira operational procedures — story and epic creation, sprint management, backlog grooming, workflow configuration, user and permission management, board...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Procedures", "url": "https://chrisanastasiadis.com/itsm/jira/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Everyday Jira tasks: tickets, epics, bulk changes, sprints, boards, reports, people, projects, workflows and index.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Procedures - Chris KB" />
-<meta property="og:description" content="Jira operational procedures — story and epic creation, sprint management, backlog grooming, workflow configuration, user and permission management, board..." />
+<meta property="og:description" content="Everyday Jira tasks: tickets, epics, bulk changes, sprints, boards, reports, people, projects, workflows and index." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Procedures - Chris KB" />
-<meta property="twitter:description" content="Jira operational procedures — story and epic creation, sprint management, backlog grooming, workflow configuration, user and permission management, board..." />
+<meta property="twitter:description" content="Everyday Jira tasks: tickets, epics, bulk changes, sprints, boards, reports, people, projects, workflows and index." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/procedures/index.png" />
 </head>
   
@@ -5606,7 +5606,7 @@
   <span class="md-ellipsis">
     
   
-    Jira — Frequently Asked Questions
+    Jira — FAQ
   
 
     
@@ -7510,7 +7510,7 @@
 
     
     <a href="../scripts/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Jira — Operations Scripts</span>
+      <span class="kb-topnav__title">Jira — Scripts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7535,6 +7535,13 @@
         <span class="md-tag">operations</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">procedures</span>
+      
+    
   </nav>
 
 
@@ -7544,605 +7551,196 @@
 
 <h1 id="jira-procedures">Jira — Procedures<a class="headerlink" href="#jira-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Jira operational procedures — story and epic creation, sprint management, backlog grooming, workflow configuration, user and permission management, board setup, and reporting.</p>
-<p><em>Applies to: Jira 9.x / Cloud</em></p>
+<p>Everyday Jira tasks, for teams and for admins.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Procedures diagram: Stories, Story Structure, Epics, Story Splitting, Tasks, Creating Tasks" src="kroki-generated-1c51fdd1-87ec-3de4-973e-d55e6648cab1.svg" /></p>
+<p><img alt="Jira — Procedures diagram: Epic big goal, Story, task or bug a few days, Sub-task one step, Sprint 1 to 4 weeks, plans" src="kroki-generated-4e928c91-4208-39f1-b3ca-aa2eeed7a459.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a normal account for team tasks. Admin tasks say so</li>
+<li><strong>Changes:</strong> see each task. Changes to shared settings hit <strong>all</strong> projects that use them</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="stories">Stories<a class="headerlink" href="#stories" title="Permanent link">&para;</a></h2>
-<p>Story structure, acceptance criteria, story points, epics, and estimation.</p>
-<h2 id="story-structure">Story Structure<a class="headerlink" href="#story-structure" title="Permanent link">&para;</a></h2>
-<p>A well-formed user story answers: who needs this, what they need, and why.</p>
-<p>Estimation tips:
-- Use planning poker for team alignment
-- Anchor estimates to reference stories the team knows
-- If a story reaches 8 points, consider splitting it
-- Avoid converting points to hours in team communication</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Set story points via API</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"fields": {"customfield_10016": 5}}'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Get story points for all issues in a sprint</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/search"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'jql=project = PLAT AND sprint in openSprints()'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'fields=summary,customfield_10016'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.issues[] | {key: .key, points: .fields.customfield_10016}'</span>
-</code></pre></div>
+<p>The steps use the web pages of Data Center. Names in Cloud differ a little. For the API, see <a href="../cli-reference/">CLI Reference</a>.</p>
+<h2 id="for-teams">For Teams<a class="headerlink" href="#for-teams" title="Permanent link">&para;</a></h2>
+<h3 id="write-a-good-ticket">Write a Good Ticket<a class="headerlink" href="#write-a-good-ticket" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summary</td>
+<td><em>Restore test for the order database</em></td>
+</tr>
+<tr>
+<td>Why</td>
+<td><em>We never tested it. The audit is in March</em></td>
+</tr>
+<tr>
+<td>Done when</td>
+<td><em>Restored on the test server, time written down, two people checked it</em></td>
+</tr>
+</tbody>
+</table>
+<p>Never put passwords, keys or customer data in a ticket. Many people can read it, and deleting it from the history is hard.</p>
+<h3 id="split-big-work">Split Big Work<a class="headerlink" href="#split-big-work" title="Permanent link">&para;</a></h3>
+<p>If a story doesn't fit in a sprint, split it: by step, by type of data, by role, or <em>simple case first</em>. Each part should be useful alone.</p>
+<ul>
+<li><strong>Epic to story:</strong> Data Center uses the field <em>Epic Link</em>. Cloud uses <em>Parent</em></li>
+<li><strong>Links:</strong> <em>blocks</em>, <em>duplicates</em>, <em>relates to</em>. Use <strong>More &gt; Link</strong></li>
+</ul>
+<h3 id="change-many-tickets">Change Many Tickets<a class="headerlink" href="#change-many-tickets" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Search for them, and <strong>check the number</strong></li>
+<li><strong>Tools &gt; Bulk Change</strong></li>
+<li>Choose the tickets and the change</li>
+<li>Turn off <strong>Send mail for this update</strong>, unless people need it</li>
+<li>Read the last page before you confirm</li>
+</ol>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>"errorMessages":["Field 'customfield_10016' cannot be set. It is not on the appropriate screen, or unknown."]</code></td>
-<td>Verify the custom field ID matches your Jira instance by checking Administration &gt; Fields or using <code>curl -u user https://your-instance.atlassian.net/rest/api/2/field | jq '.[] | select(.name=="Story Points")'</code>.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid numeric literal at line 1 column 10</code></td>
-<td>Ensure the API response is valid JSON by removing any authentication errors; check credentials with <code>curl -u user https://your-instance.atlassian.net/rest/api/2/myself</code>.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">There's no undo</p>
+<p>Try it with two tickets first. To move many tickets with a preview, use <a href="../scripts/#move-many-tickets">bulk-transition.sh</a>.</p>
 </div>
-<h2 id="epics">Epics<a class="headerlink" href="#epics" title="Permanent link">&para;</a></h2>
-<p>Epics group related stories under a theme or deliverable.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create an epic</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    "fields": {</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">      "project": {"key": "PLAT"},</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">      "summary": "Storage Automation",</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">      "issuetype": {"name": "Epic"},</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s1">      "customfield_10011": "Storage Automation"</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s1">    }</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Link a story to an epic</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>api<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"fields": {"customfield_10014": "PLAT-10"}}'</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># List all stories in an epic</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>api<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/search"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'jql=project = PLAT AND "Epic Link" = PLAT-10'</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<h2 id="story-splitting">Story Splitting<a class="headerlink" href="#story-splitting" title="Permanent link">&para;</a></h2>
-<p>Split large stories using these patterns:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Patterns for splitting</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>By<span class="w"> </span>workflow<span class="w"> </span>step:<span class="w">     </span>One<span class="w"> </span>story<span class="w"> </span>per<span class="w"> </span>step<span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span>user<span class="w"> </span>workflow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>By<span class="w"> </span>data<span class="w"> </span>type:<span class="w">         </span>Separate<span class="w"> </span>stories<span class="w"> </span><span class="k">for</span><span class="w"> </span>each<span class="w"> </span>entity/type
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>By<span class="w"> </span>interface:<span class="w">         </span>API<span class="w"> </span>first,<span class="w"> </span><span class="k">then</span><span class="w"> </span>UI
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>By<span class="w"> </span>acceptance<span class="w"> </span>criterion:<span class="w"> </span>Each<span class="w"> </span>criterion<span class="w"> </span>becomes<span class="w"> </span>its<span class="w"> </span>own<span class="w"> </span>story
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>By<span class="w"> </span>happy/unhappy<span class="w"> </span>path:<span class="w"> </span>Core<span class="w"> </span>flow<span class="w"> </span>first,<span class="w"> </span>error<span class="w"> </span>handling<span class="w"> </span>separate
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>By<span class="w"> </span>permission<span class="w"> </span>level:<span class="w">  </span>Admin<span class="w"> </span>view,<span class="w"> </span>user<span class="w"> </span>view<span class="w"> </span>as<span class="w"> </span>separate<span class="w"> </span>stories
-</code></pre></div>
+<h3 id="run-a-sprint">Run a Sprint<a class="headerlink" href="#run-a-sprint" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Signal</th>
-<th>Action</th>
+<th>Step</th>
+<th>Where</th>
+<th>Think of</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Story &gt; 8 points</td>
-<td>Split before sprint planning</td>
+<td>Plan</td>
+<td><strong>Backlog &gt; Create sprint</strong>, drag tickets in</td>
+<td>Take as much as you finished in the last three sprints</td>
 </tr>
 <tr>
-<td>Multiple "and" clauses in title</td>
-<td>Each clause is a separate story</td>
+<td>Start</td>
+<td><strong>Start sprint</strong></td>
+<td>Set the goal and dates. Later additions show as <em>scope change</em></td>
 </tr>
 <tr>
-<td>Multiple system touches</td>
-<td>Split by system boundary</td>
-</tr>
-<tr>
-<td>Unclear acceptance criteria</td>
-<td>Spike first, then story</td>
+<td>End</td>
+<td><strong>Complete sprint</strong></td>
+<td>Decide where open tickets go. Don't move them on without a talk</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
-<p>Task creation, sub-tasks, issue linking, workflow transitions, and bulk operations.</p>
-<h2 id="creating-tasks">Creating Tasks<a class="headerlink" href="#creating-tasks" title="Permanent link">&para;</a></h2>
-<p>Tasks represent technical work that does not map directly to a user story (infra changes, chores, spikes).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Create a task via REST API</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">    "fields": {</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">      "project": {"key": "PLAT"},</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">      "summary": "Upgrade Terraform AWS provider to v5",</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s1">      "issuetype": {"name": "Task"},</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">      "description": "Provider v5 required for new S3 features. See migration guide.",</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">      "priority": {"name": "Medium"},</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">      "assignee": {"name": "jsmith"},</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s1">      "labels": ["infrastructure", "terraform"]</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s1">    }</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s1">  }'</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Get a task by key</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>"errorMessages":["Issue Type 'Task' is not valid for project PLAT"]</code></td>
-<td>Check the project's available issue types via the project settings or use <code>curl -u user "https://your-instance.atlassian.net/rest/api/2/project/PLAT/issuetypes"</code> to list valid types.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="sub-tasks">Sub-tasks<a class="headerlink" href="#sub-tasks" title="Permanent link">&para;</a></h2>
-<p>Sub-tasks break a parent issue into trackable pieces of work.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Create a sub-task</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s1">    "fields": {</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s1">      "project": {"key": "PLAT"},</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s1">      "summary": "Test provider upgrade in dev environment",</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s1">      "issuetype": {"name": "Sub-task"},</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s1">      "parent": {"key": "PLAT-123"}</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s1">    }</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s1">  }'</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># List sub-tasks for a parent issue</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.fields.subtasks[] | {key: .key, summary: .fields.summary, status: .fields.status.name}'</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Issue Type</th>
-<th>Has Parent</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Epic</td>
-<td>No</td>
-<td>Large theme</td>
-</tr>
-<tr>
-<td>Story</td>
-<td>Epic (optional)</td>
-<td>User-facing feature</td>
-</tr>
-<tr>
-<td>Task</td>
-<td>Epic (optional)</td>
-<td>Technical work</td>
-</tr>
-<tr>
-<td>Bug</td>
-<td>Epic (optional)</td>
-<td>Defect</td>
-</tr>
-<tr>
-<td>Sub-task</td>
-<td>Story / Task / Bug</td>
-<td>Work breakdown</td>
-</tr>
-</tbody>
-</table>
-<h2 id="issue-linking">Issue Linking<a class="headerlink" href="#issue-linking" title="Permanent link">&para;</a></h2>
-<p>Link issues to express relationships: blocks, is blocked by, duplicates, relates to.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Create an issue link</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issueLink"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s1">    "type": {"name": "Blocks"},</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s1">    "inwardIssue": {"key": "PLAT-123"},</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="s1">    "outwardIssue": {"key": "PLAT-456"}</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="s1">  }'</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># List available link types</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issueLinkType"</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="c1"># Delete a link</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>api<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issueLink/LINK_ID"</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Link Type</th>
-<th>Direction</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Blocks</td>
-<td>A blocks B</td>
-<td>A must complete before B starts</td>
-</tr>
-<tr>
-<td>Clones</td>
-<td>A clones B</td>
-<td>A is a duplicate of B</td>
-</tr>
-<tr>
-<td>Relates to</td>
-<td>A relates to B</td>
-<td>General relationship</td>
-</tr>
-<tr>
-<td>Duplicates</td>
-<td>A duplicates B</td>
-<td>Same work tracked twice</td>
-</tr>
-</tbody>
-</table>
-<h2 id="workflow-transitions">Workflow Transitions<a class="headerlink" href="#workflow-transitions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Get available transitions for an issue</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.transitions[] | {id: .id, name: .name}'</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Perform a transition (move to "In Progress")</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"transition": {"id": "21"}}'</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Transition with a comment</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="s1">    "transition": {"id": "31"},</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="s1">    "update": {</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="s1">      "comment": [{"add": {"body": "Deployed to prod — monitoring for 30 min"}}]</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="s1">    }</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="s1">  }'</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<h2 id="bulk-operations">Bulk Operations<a class="headerlink" href="#bulk-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Bulk assign issues to a new assignee (via search + update loop)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">ISSUES</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/search"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'jql=project = PLAT AND assignee = "olduser" AND status != Done'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.issues[].key'</span><span class="k">)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">for</span><span class="w"> </span>ISSUE<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$ISSUES</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/</span><span class="si">${</span><span class="nv">ISSUE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span>-d<span class="w"> </span><span class="s1">'{"fields": {"assignee": {"name": "newuser"}}}'</span><span class="w"> </span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">done</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Bulk transition via Jira UI:</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># Board or issue list → select issues → Actions → Transition</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Verify the API token is valid in the <code>-u user</code> parameter, or use <code>-H "Authorization: Bearer $TOKEN"</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Add a label to multiple issues</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">for</span><span class="w"> </span>ISSUE<span class="w"> </span><span class="k">in</span><span class="w"> </span>PLAT-100<span class="w"> </span>PLAT-101<span class="w"> </span>PLAT-102<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/issue/</span><span class="si">${</span><span class="nv">ISSUE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>-d<span class="w"> </span><span class="s1">'{"update": {"labels": [{"add": "needs-review"}]}}'</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="k">done</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"errorMessages":["Authentication failed; invalid username, password, token, or CAPTCHA"]}</code></td>
-<td>Verify the API token is valid in the <code>-u user</code> parameter.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
-<p>Sprint reports, velocity, burndown charts, cumulative flow diagrams, and data exports.</p>
-<h2 id="sprint-reports">Sprint Reports<a class="headerlink" href="#sprint-reports" title="Permanent link">&para;</a></h2>
-<p>Sprint reports show which issues were completed, incomplete, or removed during a sprint.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Get sprint report data via API</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/sprintreport?rapidViewId=10&amp;sprintId=42"</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># List all sprints for a board</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/agile/1.0/board/10/sprint?state=closed&amp;maxResults=10"</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># Get issues completed in a sprint</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/agile/1.0/sprint/42/issue?jql=status+in+(Done,Resolved)"</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<p>Key sprint metrics to review:
-- Commitment (story points planned at sprint start)
-- Completed points vs committed points
-- Issues added mid-sprint (scope creep)
-- Carried-over issues (not completed)</p>
-<h2 id="velocity-chart">Velocity Chart<a class="headerlink" href="#velocity-chart" title="Permanent link">&para;</a></h2>
-<p>Velocity measures average story points completed per sprint. Use it for capacity planning.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Fetch velocity data (GreenHopper endpoint)</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/velocity?rapidViewId=10"</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Export last 10 sprints of velocity data with jq</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/velocity?rapidViewId=10"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.velocityStatEntries | to_entries[] | {sprint: .key, completed: .value.completed.value, estimated: .value.estimated.value}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "velocityStatEntries"</code></td>
-<td>Confirm the rapidViewId=10 exists and the GreenHopper endpoint is enabled; check the board ID with <code>curl -s -u user "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapidviews/list" | jq '.views'</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Formula</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Velocity</td>
-<td>Avg completed points / sprint</td>
-<td>Sprint capacity planning</td>
-</tr>
-<tr>
-<td>Predictability</td>
-<td>Completed / committed</td>
-<td>Team reliability signal</td>
-</tr>
-<tr>
-<td>Scope creep rate</td>
-<td>Mid-sprint added / committed</td>
-<td>Process health indicator</td>
-</tr>
-</tbody>
-</table>
-<h2 id="burndown-chart">Burndown Chart<a class="headerlink" href="#burndown-chart" title="Permanent link">&para;</a></h2>
-<p>Burndown shows remaining work over a sprint's timeline. A healthy burndown trends toward zero at sprint end.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># Fetch burndown data</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/scopechangeburndownchart?rapidViewId=10&amp;sprintId=42"</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Get current sprint remaining work via JQL</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/search"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'jql=sprint in openSprints() AND project = PLAT AND status != Done'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'fields=summary,story_points,status'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'[.issues[].fields.customfield_10016 // 0] | add'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Verify your Jira API token is valid in the <code>-u user</code> parameter.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="cumulative-flow-diagram-cfd">Cumulative Flow Diagram (CFD)<a class="headerlink" href="#cumulative-flow-diagram-cfd" title="Permanent link">&para;</a></h2>
-<p>CFD shows how many issues are in each status over time. Widening bands indicate bottlenecks.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Fetch CFD data</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/cumulativeflowdiagram?rapidViewId=10&amp;swimlaneId=0&amp;fromDate=2025-01-01&amp;toDate=2025-03-31"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"errorMessages":["Invalid rapidViewId: 10"],"errors":{}}</code></td>
-<td>Confirm the board ID exists by listing available boards with <code>curl -u user "https://your-instance.atlassian.net/rest/greenhopper/1.0/boards"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Interpreting the CFD:
-- <strong>Widening "In Progress" band</strong> — WIP is accumulating, throughput is slower than input
-- <strong>Flat "Done" band</strong> — work is not being completed
-- <strong>Steep "To Do" drop</strong> — sudden scope removal
-- <strong>Parallel bands</strong> — healthy, consistent flow</p>
-<h2 id="jql-for-reporting">JQL for Reporting<a class="headerlink" href="#jql-for-reporting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Issues closed in the last 2 weeks</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nv">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>PLAT<span class="w"> </span>AND<span class="w"> </span>status<span class="w"> </span>changed<span class="w"> </span>to<span class="w"> </span>Done<span class="w"> </span>after<span class="w"> </span><span class="s2">"-2w"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Issues created but not resolved in 30 days</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="nv">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>PLAT<span class="w"> </span>AND<span class="w"> </span>created<span class="w"> </span>&lt;<span class="o">=</span><span class="w"> </span><span class="s2">"-30d"</span><span class="w"> </span>AND<span class="w"> </span><span class="nv">resolution</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Unresolved
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Bugs by priority</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="nv">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>PLAT<span class="w"> </span>AND<span class="w"> </span><span class="nv">issuetype</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Bug<span class="w"> </span>AND<span class="w"> </span>status<span class="w"> </span>!<span class="o">=</span><span class="w"> </span>Done<span class="w"> </span>ORDER<span class="w"> </span>BY<span class="w"> </span>priority<span class="w"> </span>ASC
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Issues by assignee with story points</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="nv">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>PLAT<span class="w"> </span>AND<span class="w"> </span>sprint<span class="w"> </span><span class="k">in</span><span class="w"> </span>openSprints<span class="o">()</span><span class="w"> </span>AND<span class="w"> </span>assignee<span class="w"> </span>is<span class="w"> </span>not<span class="w"> </span>EMPTY
-</code></pre></div>
-<h2 id="exporting-data">Exporting Data<a class="headerlink" href="#exporting-data" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Export issues to CSV via REST API</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="s2">"https://your-instance.atlassian.net/rest/api/2/search"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'jql=project = PLAT AND sprint in closedSprints()'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'fields=summary,assignee,status,story_points,resolutiondate'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'maxResults=500'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.issues[] | [.key, .fields.summary, .fields.status.name, (.fields.customfield_10016 // ""), (.fields.resolutiondate // "")] | @csv'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">  </span>&gt;<span class="w"> </span>sprint_data.csv
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># Export via Jira UI</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Issues → Export → CSV (all fields) or Excel</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index number with string "fields"</code></td>
-<td>The custom field ID <code>customfield_10016</code> may not exist in your instance; run <code>curl -u user "https://your-instance.atlassian.net/rest/api/2/field" | jq '.[] | select(.name=="Story Points")'</code> to find the correct field ID.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h3 id="read-the-reports">Read the Reports<a class="headerlink" href="#read-the-reports" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Report</th>
-<th>Location in Jira</th>
-<th>Frequency</th>
+<th>Shows</th>
+<th>Warning sign</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Sprint Report</td>
-<td>Board → Reports → Sprint Report</td>
-<td>End of each sprint</td>
+<td>Burndown</td>
+<td>Work left in the sprint</td>
+<td>Flat, then a cliff on the last day</td>
 </tr>
 <tr>
 <td>Velocity</td>
-<td>Board → Reports → Velocity Chart</td>
-<td>Sprint planning</td>
+<td>Points finished per sprint</td>
+<td>Don't compare teams with it</td>
 </tr>
 <tr>
-<td>Burndown</td>
-<td>Board → Reports → Burndown</td>
-<td>Daily standup</td>
+<td>Sprint report</td>
+<td>What was done, and what was added</td>
+<td>Many additions</td>
 </tr>
 <tr>
-<td>CFD</td>
-<td>Board → Reports → Cumulative Flow</td>
-<td>Weekly</td>
-</tr>
-<tr>
-<td>Created vs Resolved</td>
-<td>Project → Reports → Created vs Resolved</td>
-<td>Monthly</td>
+<td>Cumulative flow</td>
+<td>Tickets per status</td>
+<td>One band gets wider: work waits there</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Old pages here used addresses with <code>greenhopper/1.0</code> to get these numbers. They're private, and Atlassian can change them at any time. Use the <a href="../cli-reference/#boards-and-sprints">public Agile API</a>.</p>
+<h2 id="for-admins">For Admins<a class="headerlink" href="#for-admins" title="Permanent link">&para;</a></h2>
+<h3 id="add-or-remove-a-person">Add or Remove a Person<a class="headerlink" href="#add-or-remove-a-person" title="Permanent link">&para;</a></h3>
+<p>If people come from a directory, do it <strong>there</strong>, not in Jira.</p>
+<p><strong>Add:</strong> User management &gt; Users &gt; Create user. Then add the person to a <strong>group</strong>, not to single projects.</p>
+<p><strong>Remove:</strong></p>
+<ol>
+<li>Turn off the account in the directory. For a local account: <strong>Edit &gt; Active</strong> off. <strong>Don't delete it.</strong> The history needs the name</li>
+<li>Look for their open tickets: <code>assignee = &lt;name&gt; AND resolution = Unresolved</code></li>
+<li>Look for filters, boards, automation rules and <a href="../../security/authentication/#personal-access-tokens">tokens</a> that belong to them. A rule can stop when its owner leaves</li>
+<li>If they must be forgotten by law: <strong>Anonymize</strong>. This can't be undone</li>
+</ol>
+<h3 id="create-a-project">Create a Project<a class="headerlink" href="#create-a-project" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Projects &gt; Create project</strong>, with a <a href="../../architecture/design-standards/#projects">good key</a></li>
+<li>Use <strong>Create with shared configuration</strong>, and choose your standard project. Otherwise Jira makes new schemes each time</li>
+<li>Put groups in the project roles: <strong>Project settings &gt; Users and roles</strong></li>
+<li>Check with a normal account what people can see</li>
+</ol>
+<h3 id="close-a-project">Close a Project<a class="headerlink" href="#close-a-project" title="Permanent link">&para;</a></h3>
+<p><strong>Project settings &gt; Archive project</strong> hides it and takes it out of the index. That makes Jira faster. You can restore it, and then you need a re-index of the project.</p>
+<p>Don't delete projects. It removes all tickets and attachments, and only a backup brings them back.</p>
+<h3 id="change-a-workflow">Change a Workflow<a class="headerlink" href="#change-a-workflow" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">Look at the Projects column first</p>
+<p>One workflow can belong to many projects.</p>
+</div>
+<ol>
+<li><strong>Issues &gt; Workflows</strong>, and <strong>copy</strong> the workflow. That's your way back</li>
+<li>Edit it. Jira makes a draft, and nothing changes yet</li>
+<li>If you remove a status, find out how many tickets are in it</li>
+<li>Test it in a test project</li>
+<li><strong>Publish draft</strong>, and let Jira save a backup copy</li>
+</ol>
+<p>Common steps: <em>set Resolution</em> when it ends, <em>clear Resolution</em> when it opens again.</p>
+<h3 id="build-the-index-again">Build the Index Again<a class="headerlink" href="#build-the-index-again" title="Permanent link">&para;</a></h3>
+<p>Needed after a restore, some upgrades and field changes. Jira then shows a message.</p>
+<table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster</td>
+<td>Take one node out of the load balancer. On that node: <strong>System &gt; Indexing &gt; Full re-index</strong>. Then put it back. The others get the new index from it</td>
+</tr>
+<tr>
+<td>One node</td>
+<td><strong>Full re-index</strong> is faster, but <strong>locks Jira</strong>. <em>Background re-index</em> lets people work, but is slow</td>
+</tr>
+<tr>
+<td>One project only</td>
+<td><strong>Project settings &gt; Re-index project</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Never delete index files by hand while Jira runs.</p>
+<h3 id="show-a-message-to-everyone">Show a Message to Everyone<a class="headerlink" href="#show-a-message-to-everyone" title="Permanent link">&para;</a></h3>
+<p><strong>System &gt; Announcement banner.</strong> Use it before maintenance. It accepts HTML, so paste only your own text. Remove it afterwards.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Open one changed ticket, and look at its <strong>History</strong></li>
+<li>Check a changed setting with a <strong>normal</strong> account, not as an admin</li>
+<li>Write down what you changed, and why</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Jira — Health Checks</a></li>
-<li><a href="../cli-reference/">Jira — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Jira — Common Issues</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
+<li><a href="../../security/access-control/">Access Control</a></li>
+<li><a href="../../architecture/design-standards/">Architecture Standards</a></li>
 </ul>
 
 
@@ -8166,7 +7764,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     
@@ -8214,7 +7812,7 @@
 
     
     <a href="../scripts/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Jira — Operations Scripts</span>
+      <span class="kb-topnav__title">Jira — Scripts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8233,7 +7831,7 @@
     </a>
 
     
-    <a href="../scripts/" class="kb-mobile-nav__btn" title="Next: Jira — Operations Scripts">
+    <a href="../scripts/" class="kb-mobile-nav__btn" title="Next: Jira — Scripts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8278,13 +7876,13 @@
         
         
           
-          <a href="../scripts/" class="md-footer__link md-footer__link--next" aria-label="Next: Jira — Operations Scripts">
+          <a href="../scripts/" class="md-footer__link md-footer__link--next" aria-label="Next: Jira — Scripts">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Jira — Operations Scripts
+                Jira — Scripts
               </div>
             </div>
             <div class="md-footer__button md-icon">

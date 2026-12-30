@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Jira diagnostic commands: check instance health via the /status endpoint and REST serverInfo API, inspect JVM heap with jmap and jcmd to identify memory...">
+        <meta name="description" content="Collect Jira logs, thread dumps, heap dumps, database facts and a support zip, without stopping Jira or sharing secrets.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/jira/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Jira diagnostic commands: check instance health via the /status endpoint and REST serverInfo API, inspect JVM heap with jmap and jcmd to identify memory...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/jira/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Collect Jira logs, thread dumps, heap dumps, database facts and a support zip, without stopping Jira or sharing secrets.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Diagnostics - Chris KB" />
-<meta property="og:description" content="Jira diagnostic commands: check instance health via the /status endpoint and REST serverInfo API, inspect JVM heap with jmap and jcmd to identify memory..." />
+<meta property="og:description" content="Collect Jira logs, thread dumps, heap dumps, database facts and a support zip, without stopping Jira or sharing secrets." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Jira diagnostic commands: check instance health via the /status endpoint and REST serverInfo API, inspect JVM heap with jmap and jcmd to identify memory..." />
+<meta property="twitter:description" content="Collect Jira logs, thread dumps, heap dumps, database facts and a support zip, without stopping Jira or sharing secrets." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -5742,7 +5742,7 @@
   <span class="md-ellipsis">
     
   
-    Jira — Known Issues and Error Codes
+    Jira — Known Issues
   
 
     
@@ -7345,6 +7345,13 @@
       
       
       
+        <span class="md-tag">diagnostics</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">jira</span>
       
     
@@ -7364,427 +7371,132 @@
 
 <h1 id="jira-diagnostics">Jira — Diagnostics<a class="headerlink" href="#jira-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Jira diagnostic commands: check instance health via the /status endpoint and REST serverInfo API, inspect JVM heap with jmap and jcmd to identify memory leaks, capture three thread dumps 10 seconds apart to diagnose deadlocks and blocking, run PostgreSQL pg_stat_statements and pg_stat_activity to identify slow JQL queries, and generate support.zip from the Atlassian Support Tools for escalation.</p>
-<p><em>Applies to: Jira 9.x / Data Center</em></p>
+<p>Collect the facts that explain a Jira problem.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Jira — Diagnostics diagram: Time and symptom, Logs, Thread dumps, Database, Support zip" src="kroki-generated-d39b05ed-b370-3240-9506-09b16f73a5a5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><img alt="Jira — Diagnostics diagram: Step 1 — Check instance health, Step 2 — JVM heap analysis, Step 3 — Thread dump capture and analysis" src="kroki-generated-38c0083e-f32d-3d0c-bce3-b66846c85118.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to Jira server(s) as root or jira OS user; PostgreSQL admin access (<code>psql -U postgres</code>); Jira Admin account for the web UI</li>
-<li><strong>Gather first:</strong> the exact error message from the UI, the Jira version from Admin &gt; System Information, the number of affected users, and whether the symptom started after a recent change (plugin install, upgrade, DB migration)</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one project, one user, or all users — a single slow project often points to a JQL index issue, while all-user slowness points to JVM or DB saturation</li>
+<li><strong>Access:</strong> root or the <code>jira</code> user on the node, and system admin</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="step-1-check-instance-health">Step 1 — Check instance health<a class="headerlink" href="#step-1-check-instance-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm the Jira application is running</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/status
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: {"state":"RUNNING"}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Recent application errors</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">JIRA_INSTALL</span><span class="o">=</span>/opt/atlassian/jira
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"ERROR\|OOM\|Exception"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_INSTALL</span><span class="si">}</span><span class="s2">/logs/catalina.out"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Full server info via REST API</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/serverInfo"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># System health check (Data Center only)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/cluster/health"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Current reindex status</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/reindex"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Disk usage on JIRA_HOME</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/atlassian/application-data/jira/
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/atlassian/application-data/jira/data/attachments/
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># System memory</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>free<span class="w"> </span>-h
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>top<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>java<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
-</code></pre></div>
-<hr />
-<h2 id="step-2-jvm-heap-analysis">Step 2 — JVM heap analysis<a class="headerlink" href="#step-2-jvm-heap-analysis" title="Permanent link">&para;</a></h2>
-<h3 id="check-live-heap-usage">Check live heap usage<a class="headerlink" href="#check-live-heap-usage" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JIRA_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s1">'atlassian-jira'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Heap summary</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>jcmd<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>GC.heap_info
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Histogram of object types by memory (top 30)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>jmap<span class="w"> </span>-histo:live<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-35
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Configured heap limits</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>jcmd<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>VM.flags<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"HeapSize|Xmx|Xms"</span>
-</code></pre></div>
-<h3 id="capture-heap-dump">Capture heap dump<a class="headerlink" href="#capture-heap-dump" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JIRA_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s1">'atlassian-jira'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">DUMP_FILE</span><span class="o">=</span><span class="s2">"/tmp/jira-heap-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span><span class="s2">.hprof"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Live objects only (reduces dump size, most useful for leak analysis)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>sudo<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>jmap<span class="w"> </span>-dump:format<span class="o">=</span>b,live,file<span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_PID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Heap dump: </span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2"> (</span><span class="k">$(</span>du<span class="w"> </span>-sh<span class="w"> </span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="k">)</span><span class="s2">)"</span>
-</code></pre></div>
-<h3 id="analyse-with-eclipse-mat">Analyse with Eclipse MAT<a class="headerlink" href="#analyse-with-eclipse-mat" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Download <a href="https://eclipse.dev/mat/">Eclipse Memory Analyser Tool (MAT)</a></li>
-<li>Open the <code>.hprof</code> file</li>
-<li>Run <strong>Leak Suspects Report</strong></li>
-<li>Look for classes with large retained heap (&gt; 20% of total)</li>
-<li>Common Jira leak sources:</li>
-<li><code>JiraIssue</code> cache not evicting</li>
-<li>Plugin holding references to closed sessions</li>
-<li>Lucene IndexSearcher not closed</li>
-<li>Scheduled tasks accumulating results</li>
-</ol>
-<h3 id="gc-log-analysis">GC log analysis<a class="headerlink" href="#gc-log-analysis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">GC_LOG</span><span class="o">=</span>/opt/atlassian/jira/logs/gc.log
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Count full GC events (expensive, stop-the-world)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"Pause Full"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GC_LOG</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Show full GC pause durations</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>grep<span class="w"> </span><span class="s2">"Pause Full"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GC_LOG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># GC throughput summary</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>grep<span class="w"> </span><span class="s2">"Pause"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GC_LOG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">  sum += $NF</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">  count++</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">} END {</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s1">  printf "GC events: %d, Total pause: %.1fs, Avg: %.0fms\n",</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s1">    count, sum/1000, sum/count</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s1">}'</span>
-</code></pre></div>
-<hr />
-<h2 id="step-3-thread-dump-capture-and-analysis">Step 3 — Thread dump capture and analysis<a class="headerlink" href="#step-3-thread-dump-capture-and-analysis" title="Permanent link">&para;</a></h2>
-<p>Thread dumps reveal: deadlocks, blocked threads, thread pool saturation, slow external calls.</p>
-<h3 id="capture-thread-dumps">Capture thread dumps<a class="headerlink" href="#capture-thread-dumps" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">JIRA_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s1">'atlassian-jira'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">DUMP_DIR</span><span class="o">=</span><span class="s2">"/tmp/jira-thread-dumps-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_DIR</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Capture 3 dumps 10 seconds apart (standard for hang analysis)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nv">DUMP_FILE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_DIR</span><span class="si">}</span><span class="s2">/dump-</span><span class="si">${</span><span class="nv">i</span><span class="si">}</span><span class="s2">-</span><span class="k">$(</span>date<span class="w"> </span>+%H%M%S<span class="k">)</span><span class="s2">.txt"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>jcmd<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>Thread.print<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Captured dump </span><span class="si">${</span><span class="nv">i</span><span class="si">}</span><span class="s2">: </span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">i</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-lt<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">done</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Thread dumps in: </span><span class="si">${</span><span class="nv">DUMP_DIR</span><span class="si">}</span><span class="s2">"</span>
-</code></pre></div>
-<h3 id="parse-thread-dumps">Parse thread dumps<a class="headerlink" href="#parse-thread-dumps" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">DUMP_FILE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_DIR</span><span class="si">}</span><span class="s2">/dump-1-*.txt"</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Count thread states</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^   java.lang.Thread.State:"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Find threads blocked on locks</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"BLOCKED"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Find long HTTP request threads</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>grep<span class="w"> </span>-B2<span class="w"> </span><span class="s2">"http-nio-8080"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Thread.State: RUNNABLE"</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Detect deadlocks</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>grep<span class="w"> </span>-A10<span class="w"> </span><span class="s2">"Found.*deadlock"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DUMP_FILE</span><span class="si">}</span><span class="s2">"</span>
-</code></pre></div>
-<h3 id="thread-states-interpretation">Thread states interpretation<a class="headerlink" href="#thread-states-interpretation" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Meaning</th>
-<th>Concern</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RUNNABLE</code></td>
-<td>Actively executing or in native code</td>
-<td>Normal, unless all threads RUNNABLE under load</td>
-</tr>
-<tr>
-<td><code>WAITING</code></td>
-<td>Waiting indefinitely (e.g., <code>Object.wait()</code>)</td>
-<td>Normal for idle threads</td>
-</tr>
-<tr>
-<td><code>TIMED_WAITING</code></td>
-<td>Waiting with timeout (e.g., <code>Thread.sleep()</code>)</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td><code>BLOCKED</code></td>
-<td>Waiting to acquire a monitor lock</td>
-<td>High count = contention / deadlock risk</td>
-</tr>
-</tbody>
-</table>
-<p>A healthy Jira shows mostly <code>TIMED_WAITING</code> threads (idle pool workers). Many <code>BLOCKED</code> threads indicate a lock contention issue.</p>
-<hr />
-<h2 id="step-4-database-slow-query-analysis">Step 4 — Database slow query analysis<a class="headerlink" href="#step-4-database-slow-query-analysis" title="Permanent link">&para;</a></h2>
-<h3 id="enable-pg_stat_statements">Enable pg_stat_statements<a class="headerlink" href="#enable-pg_stat_statements" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">-- Run as PostgreSQL superuser</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">pg_stat_statements</span><span class="p">;</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">-- Add to postgresql.conf:</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">-- shared_preload_libraries = 'pg_stat_statements'</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">-- pg_stat_statements.track = all</span>
-</code></pre></div>
-<h3 id="identify-slow-queries">Identify slow queries<a class="headerlink" href="#identify-slow-queries" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">-- Top 20 slowest queries by average execution time</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">SELECT</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="k">LEFT</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="n">calls</span><span class="p">,</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="n">ROUND</span><span class="p">(</span><span class="n">total_exec_time</span><span class="p">::</span><span class="nb">numeric</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_ms</span><span class="p">,</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="n">ROUND</span><span class="p">(</span><span class="n">mean_exec_time</span><span class="p">::</span><span class="nb">numeric</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_ms</span><span class="p">,</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="n">ROUND</span><span class="p">(</span><span class="n">max_exec_time</span><span class="p">::</span><span class="nb">numeric</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">max_ms</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_statements</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%pg_%'</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mean_exec_time</span><span class="w"> </span><span class="k">DESC</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1">-- Currently running queries &gt; 10 seconds</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">duration</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="p">,</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">       </span><span class="k">LEFT</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">150</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jiradb'</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s1">'idle'</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'10 seconds'</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">duration</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c1">-- Blocking queries (lock wait chains)</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="k">SELECT</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="w">  </span><span class="n">blocked</span><span class="p">.</span><span class="n">pid</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocked_pid</span><span class="p">,</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">  </span><span class="n">blocked</span><span class="p">.</span><span class="n">query</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocked_query</span><span class="p">,</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="w">  </span><span class="n">blocking</span><span class="p">.</span><span class="n">pid</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_pid</span><span class="p">,</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">  </span><span class="n">blocking</span><span class="p">.</span><span class="n">query</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_query</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocked</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">pg_stat_activity</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">blocking</span><span class="p">.</span><span class="n">pid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ANY</span><span class="p">(</span><span class="n">pg_blocking_pids</span><span class="p">(</span><span class="n">blocked</span><span class="p">.</span><span class="n">pid</span><span class="p">))</span>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">blocked</span><span class="p">.</span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jiradb'</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="kill-long-running-queries">Kill long-running queries<a class="headerlink" href="#kill-long-running-queries" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">-- Cancel query (graceful)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pg_cancel_backend</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jiradb'</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s1">'idle'</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'5 minutes'</span><span class="p">;</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1">-- Terminate session (hard)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pg_terminate_backend</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jiradb'</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">pg_backend_pid</span><span class="p">()</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'10 minutes'</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="missing-index-detection">Missing index detection<a class="headerlink" href="#missing-index-detection" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">-- Tables with high sequential scan count (candidates for indexing)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">schemaname</span><span class="p">,</span><span class="w"> </span><span class="n">relname</span><span class="p">,</span><span class="w"> </span><span class="n">seq_scan</span><span class="p">,</span><span class="w"> </span><span class="n">idx_scan</span><span class="p">,</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">seq_scan</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">seq_scan</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">idx_scan</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">seq_pct</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_user_tables</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">schemaname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'public'</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">seq_scan</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">seq_pct</span><span class="w"> </span><span class="k">DESC</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
-</code></pre></div>
-<hr />
-<h2 id="step-5-support-zip-collection">Step 5 — Support ZIP collection<a class="headerlink" href="#step-5-support-zip-collection" title="Permanent link">&para;</a></h2>
-<p>The Jira <code>support.zip</code> bundles all diagnostic information needed for Atlassian support escalation.</p>
-<h3 id="generate-via-admin-ui">Generate via Admin UI<a class="headerlink" href="#generate-via-admin-ui" title="Permanent link">&para;</a></h3>
-<p><code>Admin → System → Atlassian Support Tools → Create Support Zip</code></p>
-<p>Options to include (recommended set):</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" checked/><span class="task-list-indicator"></span></label> Application logs (last 3 days)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" checked/><span class="task-list-indicator"></span></label> Application properties</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" checked/><span class="task-list-indicator"></span></label> Thread dumps (auto-captured at generation time)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" checked/><span class="task-list-indicator"></span></label> Jira configuration</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" checked/><span class="task-list-indicator"></span></label> Plugin information</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Attachments (usually too large)</li>
-</ul>
-<h3 id="generate-via-script-headless">Generate via script (headless)<a class="headerlink" href="#generate-via-script-headless" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/plugins/1.0/resource/com.atlassian.support.stp%3Asupport-tools-plugin/data"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="s1">    "type": "supportZip",</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="s1">    "options": {</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="s1">      "logs": true,</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="s1">      "configuration": true,</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="s1">      "threadDump": true,</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="s1">      "plugins": true</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="s1">    }</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<p>The zip file is created in <code>&lt;jira-home&gt;/export/support/</code>. Retrieve and attach to your Atlassian support ticket.</p>
-<h3 id="what-the-support-zip-contains">What the Support ZIP contains<a class="headerlink" href="#what-the-support-zip-contains" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Included File</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>atlassian-jira.log</code> (last 3 days)</td>
-<td>Application events</td>
-</tr>
-<tr>
-<td><code>catalina.out</code></td>
-<td>JVM/Tomcat output</td>
-</tr>
-<tr>
-<td><code>thread-dump-*.txt</code></td>
-<td>Live thread dumps</td>
-</tr>
-<tr>
-<td><code>system-info.txt</code></td>
-<td>JVM args, OS info, Jira version</td>
-</tr>
-<tr>
-<td><code>application-properties.txt</code></td>
-<td>Jira configuration (sanitised)</td>
-</tr>
-<tr>
-<td><code>installed-plugins.txt</code></td>
-<td>Plugin list with versions</td>
-</tr>
-<tr>
-<td><code>database-statistics.txt</code></td>
-<td>DB table sizes and connection info</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-6-additional-diagnostic-commands">Step 6 — Additional diagnostic commands<a class="headerlink" href="#step-6-additional-diagnostic-commands" title="Permanent link">&para;</a></h2>
-<h3 id="database-record-counts">Database record counts<a class="headerlink" href="#database-record-counts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">-- Issue count by project</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">pkey</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">i</span><span class="p">.</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">issue_count</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">project</span><span class="w"> </span><span class="n">p</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">jiraissue</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">id</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">pkey</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">issue_count</span><span class="w"> </span><span class="k">DESC</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1">-- Attachment count and total size</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">attachments</span><span class="p">,</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">       </span><span class="n">pg_size_pretty</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">filesize</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_size</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">fileattachment</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="jmx-monitoring-optional">JMX monitoring (optional)<a class="headerlink" href="#jmx-monitoring-optional" title="Permanent link">&para;</a></h3>
-<p>Enable JMX in <code>setenv.sh</code> for external monitoring:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Add to JVM_SUPPORT_RECOMMENDED_ARGS in setenv.sh</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>-Dcom.sun.management.jmxremote
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>-Dcom.sun.management.jmxremote.port<span class="o">=</span><span class="m">9999</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>-Dcom.sun.management.jmxremote.authenticate<span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>-Dcom.sun.management.jmxremote.ssl<span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>-Djava.rmi.server.hostname<span class="o">=</span>&lt;node-ip&gt;
-</code></pre></div>
-<p>Key MBeans to monitor:</p>
-<table>
-<thead>
-<tr>
-<th>MBean</th>
-<th>Attribute</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>java.lang:type=Memory</code></td>
-<td><code>HeapMemoryUsage</code></td>
-<td>Live heap usage</td>
-</tr>
-<tr>
-<td><code>java.lang:type=GarbageCollector</code></td>
-<td><code>CollectionTime</code></td>
-<td>GC time</td>
-</tr>
-<tr>
-<td><code>java.lang:type=Threading</code></td>
-<td><code>ThreadCount</code></td>
-<td>Active threads</td>
-</tr>
-<tr>
-<td><code>Catalina:type=ThreadPool</code></td>
-<td><code>currentThreadsBusy</code></td>
-<td>HTTP threads in use</td>
-</tr>
-<tr>
-<td><code>Catalina:type=ThreadPool</code></td>
-<td><code>maxThreads</code></td>
-<td>Max HTTP threads</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Log</th>
-<th>Path</th>
-<th>What to look for</th>
+<th>Where</th>
+<th>Shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Application log</td>
-<td><code>JIRA_HOME/log/atlassian-jira.log</code></td>
-<td>Plugin errors, workflow exceptions, auth failures</td>
+<td>Jira</td>
+<td><code>&lt;local_home&gt;/log/atlassian-jira.log</code></td>
+<td>Most errors</td>
 </tr>
 <tr>
-<td>Tomcat stdout</td>
-<td><code>JIRA_INSTALL/logs/catalina.out</code></td>
-<td>JVM startup errors, OOM, thread dump output</td>
+<td>Start and Tomcat</td>
+<td><code>&lt;install&gt;/logs/catalina.out</code></td>
+<td>Start problems, thread dumps</td>
 </tr>
 <tr>
-<td>GC log</td>
-<td><code>JIRA_INSTALL/logs/gc.log</code></td>
-<td>Full GC frequency and pause durations</td>
+<td>Requests</td>
+<td><code>&lt;install&gt;/logs/access_log.&lt;date&gt;</code></td>
+<td>Who asked for what, and how long it took</td>
 </tr>
 <tr>
-<td>Access log</td>
-<td><code>JIRA_INSTALL/logs/access_log.*.txt</code></td>
-<td>HTTP request timing per endpoint</td>
+<td>Memory</td>
+<td><code>&lt;install&gt;/logs/*gc*</code></td>
+<td>Long pauses</td>
 </tr>
 <tr>
-<td>PostgreSQL slow queries</td>
-<td><code>pg_stat_statements</code> + pg log</td>
-<td>Slow or blocking JQL queries</td>
-</tr>
-<tr>
-<td>Support ZIP</td>
-<td><code>JIRA_HOME/export/support/</code></td>
-<td>All-in-one — required for Atlassian SR</td>
+<td>Audit</td>
+<td><code>&lt;local_home&gt;/log/audit/</code></td>
+<td>Who changed what</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Every node has its <strong>own</strong> logs. Look at all of them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">L</span><span class="o">=</span>/var/atlassian/application-data/jira/log/atlassian-jira.log
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">' (ERROR|FATAL) '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$L</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'OutOfMemoryError'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$L</span><span class="s2">"</span><span class="w"> </span>/opt/atlassian/jira/logs/catalina.out
+</code></pre></div>
+<p>Read the <strong>first</strong> error at the time when it began. Later ones are often only results. In a long Java error, look for the last <code>Caused by:</code>.</p>
+<p><strong>More detail:</strong> <strong>System &gt; Logging and profiling</strong>. It counts until the next restart, on this node only. Set it back afterwards.</p>
+<div class="admonition warning">
+<p class="admonition-title">DEBUG can write passwords to the log</p>
+<p>Atlassian says so. Use it only for one part and a short time, and protect the file.</p>
+</div>
+<h2 id="thread-dumps">Thread Dumps<a class="headerlink" href="#thread-dumps" title="Permanent link">&para;</a></h2>
+<p>They show what Jira is doing. Take six, ten seconds apart, <strong>while the problem happens</strong>. Jira goes on running.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pgrep<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>-af<span class="w"> </span>java<span class="w">         </span><span class="c1"># exactly one Jira? Then take its number</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PID</span><span class="o">=</span>&lt;number&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">D</span><span class="o">=</span>/var/tmp/jira-dumps<span class="p">;</span><span class="w"> </span>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>-o<span class="w"> </span>jira<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>sudo<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>top<span class="w"> </span>-b<span class="w"> </span>-H<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">/cpu-</span><span class="nv">$i</span><span class="s2">.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>sudo<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>&lt;java_home&gt;/bin/jstack<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">/threads-</span><span class="nv">$i</span><span class="s2">.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>sleep<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">done</span>
+</code></pre></div>
+<ul>
+<li>The same thread is in the same place in all six: it hangs there</li>
+<li>Many threads say <code>BLOCKED</code>: look who holds the lock</li>
+<li>Many wait for the database: look there next</li>
+<li>To find a busy thread: change its number from <code>top</code> to hexadecimal (<code>printf '0x%x\n' &lt;number&gt;</code>), and look for <code>nid=</code> with this value</li>
+</ul>
+<h2 id="heap-dump">Heap Dump<a class="headerlink" href="#heap-dump" title="Permanent link">&para;</a></h2>
+<p>Only for memory problems, and if support asks.</p>
+<div class="admonition danger">
+<p class="admonition-title">It stops Jira, and it contains secrets</p>
+<p>Jira stands still while it's written, for some minutes with a big memory. The file is as big as the used memory, and holds passwords, tokens and ticket text. Take the node out of the load balancer first.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/tmp<span class="w">                                   </span><span class="c1"># more free space than Jira's memory?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>&lt;java_home&gt;/bin/jcmd<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span>GC.heap_dump<span class="w"> </span>/var/tmp/jira-dumps/heap.hprof
+</code></pre></div>
+<p>Jira can also write one by itself when memory runs out: <code>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=&lt;folder&gt;</code> in <code>setenv.sh</code>. The folder needs enough space.</p>
+<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- PostgreSQL, only reads: what has been running for longer than a minute?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">runs_for</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="n">wait_event_type</span><span class="p">,</span><span class="w"> </span><span class="k">left</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jiradb'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'idle'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'1 minute'</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">runs_for</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">-- Who waits for whom?</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">pg_blocking_pids</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocked_by</span><span class="p">,</span><span class="w"> </span><span class="k">left</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">cardinality</span><span class="p">(</span><span class="n">pg_blocking_pids</span><span class="p">(</span><span class="n">pid</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>
+<p>Send the result to the database admin <strong>before</strong> anyone ends a session.</p>
+<h2 id="requests">Requests<a class="headerlink" href="#requests" title="Permanent link">&para;</a></h2>
+<p>The fields in the access log depend on your <code>server.xml</code>. Look at one line first. In many versions, the person is field 3:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span>/opt/atlassian/jira/logs/access_log.&lt;date&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>awk<span class="w"> </span><span class="s1">'/\/rest\// {print $3}'</span><span class="w"> </span>/opt/atlassian/jira/logs/access_log.&lt;date&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+<h2 id="cluster">Cluster<a class="headerlink" href="#cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">40001</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">40011</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>timedatectl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>sync
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;shared_home&gt;
+</code></pre></div>
+<p>Then <strong>System &gt; Clustering</strong>, or <a href="../../operations/cli-reference/#admin-data-center">the API</a>.</p>
+<h2 id="support-zip">Support Zip<a class="headerlink" href="#support-zip" title="Permanent link">&para;</a></h2>
+<p><strong>System &gt; Troubleshooting and support tools &gt; Create support zip.</strong> Do it on the node with the problem, and soon, because logs roll over.</p>
+<p>Jira removes passwords from the <strong>settings</strong> in it, but <strong>not names and text from the logs</strong>. <a href="../escalation/#check-for-secrets">Look inside before you send it</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can say in one sentence: <em>since when, for whom, what the first error is, and what changed</em></li>
+<li>Log levels are back to normal</li>
+<li>Dumps are deleted when the case is closed</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Jira — Common Issues</a></li>
-<li><a href="../escalation/">Jira — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Jira — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>curl -s http://localhost:8080/status</code> returns <code>{"state":"RUNNING"}</code></li>
-<li><code>jcmd $JIRA_PID GC.heap_info</code> shows heap below 80% of max (-Xmx) between GC cycles</li>
-<li><code>grep -c "BLOCKED" /tmp/jira-thread-dumps-*/dump-1-*.txt</code> returns a low count (&lt; 5)</li>
-<li>A Jira project board loads in under 3 seconds (browser network tab)</li>
-<li><code>grep -i "OOM\|OutOfMemoryError" /opt/atlassian/jira/logs/catalina.out</code> returns no new entries after the fix</li>
-<li>PostgreSQL: <code>SELECT count(*) FROM pg_stat_activity WHERE state != 'idle'</code> shows normal connection count for the cluster size</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -7808,7 +7520,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

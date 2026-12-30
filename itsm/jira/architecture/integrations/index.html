@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more...">
+        <meta name="description" content="Connect Jira to Git, build tools, webhooks, directories, sign-in services and other systems, safely and with the right API.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Integrations", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Integrations", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect Jira to Git, build tools, webhooks, directories, sign-in services and other systems, safely and with the right API.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Integrations - Chris KB" />
-<meta property="og:description" content="Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more..." />
+<meta property="og:description" content="Connect Jira to Git, build tools, webhooks, directories, sign-in services and other systems, safely and with the right API." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Integrations - Chris KB" />
-<meta property="twitter:description" content="Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more..." />
+<meta property="twitter:description" content="Connect Jira to Git, build tools, webhooks, directories, sign-in services and other systems, safely and with the right API." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/integrations/index.png" />
 </head>
   
@@ -7364,469 +7364,170 @@
 
 <h1 id="jira-integrations">Jira — Integrations<a class="headerlink" href="#jira-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more sections.</p>
-<p><em>Applies to: Jira Cloud / Data Center</em></p>
+<p>How to connect Jira to other systems, and what to check first.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<h2 id="integration-landscape">Integration Landscape<a class="headerlink" href="#integration-landscape" title="Permanent link">&para;</a></h2>
-<p><img alt="Integration Landscape" src="../../../../assets/itsm-jira-architecture-integrations-mermaid-svg.svg" /></p>
-<h3 id="commit-message-convention">Commit Message Convention<a class="headerlink" href="#commit-message-convention" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&lt;issue-key&gt;:<span class="w"> </span>&lt;imperative<span class="w"> </span>summary&gt;
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Examples</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>PROJ-123:<span class="w"> </span>Add<span class="w"> </span>OAuth2<span class="w"> </span>login<span class="w"> </span>flow
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>PROJ-456:<span class="w"> </span>Fix<span class="w"> </span>null<span class="w"> </span>pointer<span class="w"> </span><span class="k">in</span><span class="w"> </span>search<span class="w"> </span>controller
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Transition on commit (if workflow enabled)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>PROJ-123<span class="w"> </span><span class="c1">#done: Implement user authentication</span>
-</code></pre></div>
-<p>Supported smart commit commands (requires <strong>Smart Commits</strong> enabled in DVCS):</p>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>#comment &lt;text&gt;</code></td>
-<td>Adds comment to issue</td>
-</tr>
-<tr>
-<td><code>#done</code></td>
-<td>Transitions to "Done" (or configured transition)</td>
-</tr>
-<tr>
-<td><code>#time 2h 30m</code></td>
-<td>Logs 2h 30m work</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="bitbucket-integration">Bitbucket Integration<a class="headerlink" href="#bitbucket-integration" title="Permanent link">&para;</a></h2>
-<h3 id="dvcs-connector">DVCS Connector<a class="headerlink" href="#dvcs-connector" title="Permanent link">&para;</a></h3>
-<p>For Bitbucket Server/Data Center, connect via <strong>Admin → System → DVCS accounts</strong>:</p>
-<ol>
-<li>Add account → select Bitbucket Server</li>
-<li>Provide base URL, OAuth consumer key/secret</li>
-<li>Select repositories to sync</li>
-<li>Set sync interval (minimum 60 minutes for large repos)</li>
-</ol>
-<h3 id="bitbucket-pipelines-build-status">Bitbucket Pipelines Build Status<a class="headerlink" href="#bitbucket-pipelines-build-status" title="Permanent link">&para;</a></h3>
-<p>Bitbucket Pipelines posts build status to Jira automatically when the Jira integration is configured in the Bitbucket workspace. Build results appear in the <strong>Releases</strong> panel of the Jira issue.</p>
-<hr />
-<h2 id="cicd-pipeline-integration">CI/CD Pipeline Integration<a class="headerlink" href="#cicd-pipeline-integration" title="Permanent link">&para;</a></h2>
-<h3 id="jenkins">Jenkins<a class="headerlink" href="#jenkins" title="Permanent link">&para;</a></h3>
-<p>Use the <strong>Jira plugin for Jenkins</strong> (available on Jenkins Plugin Index).</p>
-<p>Pipeline snippet to update Jira issue on build result:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">pipeline</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="n">agent</span><span class="w"> </span><span class="n">any</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">stages</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="n">stage</span><span class="o">(</span><span class="s1">'Build'</span><span class="o">)</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">            </span><span class="n">steps</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">                </span><span class="n">sh</span><span class="w"> </span><span class="s1">'mvn clean package'</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">            </span><span class="o">}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="o">}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="o">}</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="n">post</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="n">success</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">            </span><span class="n">jiraSendBuildInfo</span><span class="w"> </span><span class="nl">site:</span><span class="w"> </span><span class="s1">'https://jira.example.com'</span><span class="o">,</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">                              </span><span class="nl">branch:</span><span class="w"> </span><span class="n">env</span><span class="o">.</span><span class="na">GIT_BRANCH</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">        </span><span class="o">}</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="n">failure</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">            </span><span class="n">jiraComment</span><span class="w"> </span><span class="nl">body:</span><span class="w"> </span><span class="s2">"Build ${env.BUILD_NUMBER} failed. See: ${env.BUILD_URL}"</span><span class="o">,</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">                        </span><span class="nl">issueKey:</span><span class="w"> </span><span class="n">getIssueKey</span><span class="o">(</span><span class="n">env</span><span class="o">.</span><span class="na">GIT_BRANCH</span><span class="o">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">        </span><span class="o">}</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="o">}</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="o">}</span>
-</code></pre></div>
-<h3 id="github-actions">GitHub Actions<a class="headerlink" href="#github-actions" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .github/workflows/ci.yml</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CI</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">build</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Build</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mvn clean package</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Update Jira</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always()</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">atlassian/gajira-transition@v3</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">          </span><span class="nt">issue</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ env.JIRA_ISSUE_KEY }}</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">          </span><span class="nt">transition</span><span class="p">:</span><span class="w"> </span><span class="s">"In</span><span class="nv"> </span><span class="s">Progress"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">        </span><span class="nt">env</span><span class="p">:</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">          </span><span class="nt">JIRA_BASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.JIRA_BASE_URL }}</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">          </span><span class="nt">JIRA_USER_EMAIL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.JIRA_USER_EMAIL }}</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">          </span><span class="nt">JIRA_API_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.JIRA_API_TOKEN }}</span>
-</code></pre></div>
-<hr />
-<h2 id="rest-api-overview">REST API Overview<a class="headerlink" href="#rest-api-overview" title="Permanent link">&para;</a></h2>
-<p>Jira exposes a versioned REST API at <code>/rest/api/3/</code> (Cloud) and <code>/rest/api/2/</code> (Server/DC).</p>
-<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Use Case</th>
-<th>Header</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Basic Auth</td>
-<td>Scripts, testing</td>
-<td><code>Authorization: Basic base64(user:token)</code></td>
-</tr>
-<tr>
-<td>API Token</td>
-<td>Cloud (replaces password)</td>
-<td><code>Authorization: Basic base64(email:token)</code></td>
-</tr>
-<tr>
-<td>OAuth 2.0</td>
-<td>App integrations</td>
-<td><code>Authorization: Bearer &lt;token&gt;</code></td>
-</tr>
-<tr>
-<td>Personal Access Token</td>
-<td>DC/Server</td>
-<td><code>Authorization: Bearer &lt;PAT&gt;</code></td>
-</tr>
-</tbody>
-</table>
-<h3 id="key-endpoints">Key Endpoints<a class="headerlink" href="#key-endpoints" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Endpoint</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>GET</code></td>
-<td><code>/rest/api/2/issue/{issueKey}</code></td>
-<td>Get issue</td>
-</tr>
-<tr>
-<td><code>POST</code></td>
-<td><code>/rest/api/2/issue</code></td>
-<td>Create issue</td>
-</tr>
-<tr>
-<td><code>PUT</code></td>
-<td><code>/rest/api/2/issue/{issueKey}</code></td>
-<td>Update issue</td>
-</tr>
-<tr>
-<td><code>DELETE</code></td>
-<td><code>/rest/api/2/issue/{issueKey}</code></td>
-<td>Delete issue</td>
-</tr>
-<tr>
-<td><code>POST</code></td>
-<td><code>/rest/api/2/issue/{issueKey}/transitions</code></td>
-<td>Transition issue</td>
-</tr>
-<tr>
-<td><code>POST</code></td>
-<td><code>/rest/api/2/issue/{issueKey}/comment</code></td>
-<td>Add comment</td>
-</tr>
-<tr>
-<td><code>GET</code></td>
-<td><code>/rest/api/2/search</code></td>
-<td>JQL search</td>
-</tr>
-<tr>
-<td><code>GET</code></td>
-<td><code>/rest/api/2/project</code></td>
-<td>List projects</td>
-</tr>
-<tr>
-<td><code>GET</code></td>
-<td><code>/rest/api/2/user</code></td>
-<td>Get user</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="webhook-configuration">Webhook Configuration<a class="headerlink" href="#webhook-configuration" title="Permanent link">&para;</a></h2>
-<p>Webhooks allow Jira to push events to external systems in real time.</p>
-<h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
-<p>Navigate to: <code>Admin → System → WebHooks → Create a WebHook</code></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Name</td>
-<td>Descriptive label</td>
-</tr>
-<tr>
-<td>URL</td>
-<td>Target endpoint (must return 2xx)</td>
-</tr>
-<tr>
-<td>Events</td>
-<td>Issue created/updated/deleted, Comment, Sprint events, etc.</td>
-</tr>
-<tr>
-<td>JQL Filter</td>
-<td>Scope events to matching issues (e.g., <code>project = PROJ</code>)</td>
-</tr>
-<tr>
-<td>Exclude body</td>
-<td>Send event metadata only (no payload), for lightweight receivers</td>
-</tr>
-</tbody>
-</table>
-<h3 id="payload-structure">Payload Structure<a class="headerlink" href="#payload-structure" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mi">1700000000000</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"webhookEvent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jira:issue_updated"</span><span class="p">,</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"issue_event_type_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"issue_generic"</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">"user"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe"</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">"emailAddress"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe@example.com"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nt">"issue"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"10042"</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROJ-123"</span><span class="p">,</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">      </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fix login bug"</span><span class="p">,</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">      </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"In Progress"</span><span class="w"> </span><span class="p">},</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">      </span><span class="nt">"assignee"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe"</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span><span class="nt">"changelog"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">      </span><span class="p">{</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">        </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"status"</span><span class="p">,</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">        </span><span class="nt">"fromString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"To Do"</span><span class="p">,</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">        </span><span class="nt">"toString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"In Progress"</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">    </span><span class="p">]</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="webhook-reliability">Webhook Reliability<a class="headerlink" href="#webhook-reliability" title="Permanent link">&para;</a></h3>
-<p>Jira retries failed webhooks up to 10 times with exponential backoff. Failed deliveries are visible in <code>Admin → System → WebHooks → [webhook name] → Recent Deliveries</code>.</p>
-<hr />
-<h2 id="ldap-active-directory-integration">LDAP / Active Directory Integration<a class="headerlink" href="#ldap-active-directory-integration" title="Permanent link">&para;</a></h2>
-<h3 id="connector-types">Connector Types<a class="headerlink" href="#connector-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Connector</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Internal Directory</td>
-<td>Standalone, no sync</td>
-</tr>
-<tr>
-<td>LDAP (read-only)</td>
-<td>Authenticate against AD, no write-back</td>
-</tr>
-<tr>
-<td>LDAP (read/write)</td>
-<td>Sync users/groups bidirectionally</td>
-</tr>
-<tr>
-<td>Atlassian Crowd</td>
-<td>Centralised SSO for multiple Atlassian apps</td>
-</tr>
-</tbody>
-</table>
-<h3 id="ldap-configuration-active-directory">LDAP Configuration (Active Directory)<a class="headerlink" href="#ldap-configuration-active-directory" title="Permanent link">&para;</a></h3>
-<p><code>Admin → User Management → User Directories → Add Directory → Microsoft Active Directory</code></p>
-<p>Key settings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">Hostname</span><span class="p">:</span><span class="w">               </span><span class="l l-Scalar l-Scalar-Plain">ad.example.com</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">Port</span><span class="p">:</span><span class="w">                   </span><span class="l l-Scalar l-Scalar-Plain">636 (LDAPS) or 389 (LDAP)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">Use SSL</span><span class="p">:</span><span class="w">                </span><span class="l l-Scalar l-Scalar-Plain">true (required for prod)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">Base DN</span><span class="p">:</span><span class="w">                </span><span class="l l-Scalar l-Scalar-Plain">DC=example,DC=com</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">Username DN</span><span class="p">:</span><span class="w">            </span><span class="l l-Scalar l-Scalar-Plain">CN=svc-jira,OU=ServiceAccounts,DC=example,DC=com</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">Password</span><span class="p">:</span><span class="w">               </span><span class="l l-Scalar l-Scalar-Plain">&lt;service account password&gt;</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nt">User Object Class</span><span class="p">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">user</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nt">User Object Filter</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">(&amp;(objectCategory=Person)(sAMAccountName=*))</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nt">User Name Attribute</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">sAMAccountName</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nt">User Email Attribute</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">mail</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nt">User Full Name Attr</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">displayName</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nt">Group Object Class</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">group</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nt">Group Object Filter</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">(objectCategory=Group)</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="nt">Group Name Attribute</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">cn</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nt">Group Members Attr</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">member</span>
-</code></pre></div>
-<h3 id="ldap-sync-schedule">LDAP Sync Schedule<a class="headerlink" href="#ldap-sync-schedule" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Synchronise Every:   60 minutes
-</code></pre></div>
-<p>Trigger immediate sync:
-<code>Admin → User Management → [Directory] → Synchronise</code></p>
-<p>Or via REST:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="s2">"https://jira.example.com/rest/api/2/user/bulk/migration/start"</span>
-</code></pre></div></p>
+<p><img alt="Jira — Integrations diagram: Git and builds, Directory and sign-in service, Jira, Webhooks, Other systems, commits, build results, people, groups, events" src="kroki-generated-b5e1ce1b-7645-3e93-9cde-a1a3adf51a1a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> Jira admin. For webhooks and directories: system admin</li>
+<li><strong>Changes:</strong> each connection can send your data out, or let another system change tickets</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
+</ul>
+<h2 id="the-allowlist-comes-first">The Allowlist Comes First<a class="headerlink" href="#the-allowlist-comes-first" title="Permanent link">&para;</a></h2>
+<p><strong>System &gt; Allowlist</strong> controls which addresses Jira may call. Leave it on.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Jira 12.0 checks more</p>
+<p>From 12.0, <strong>webhooks, sign-in with OAuth, app links, gadgets and app updates</strong> also follow this list. Before you upgrade, write down which addresses they use, and add them. If you forget one, that connection stops.</p>
 </div>
-<hr />
-<h2 id="saml-sso-integration">SAML / SSO Integration<a class="headerlink" href="#saml-sso-integration" title="Permanent link">&para;</a></h2>
-<p>Jira Data Center supports SAML 2.0 SP-initiated SSO.</p>
-<p><code>Admin → System → SAML 2.0 Single Sign-On</code></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single Sign-On URL</td>
-<td>IdP SSO endpoint URL</td>
-</tr>
-<tr>
-<td>Identity Provider Entity ID</td>
-<td>IdP entity ID from metadata</td>
-</tr>
-<tr>
-<td>X.509 Certificate</td>
-<td>IdP signing certificate (PEM)</td>
-</tr>
-<tr>
-<td>Username Mapping</td>
-<td><code>Email</code> or <code>Username</code> attribute</td>
-</tr>
-<tr>
-<td>Redirect URL</td>
-<td><code>https://jira.example.com/plugins/servlet/saml/auth</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>SP Metadata URL</strong> (provide to IdP):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>https://jira.example.com/plugins/servlet/saml/metadata
-</code></pre></div></p>
-<p>Common IdP configurations:</p>
-<table>
-<thead>
-<tr>
-<th>IdP</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Okta</td>
-<td>Use Atlassian SAML app template</td>
-</tr>
-<tr>
-<td>Azure AD / Entra ID</td>
-<td>Add Jira as Enterprise Application, configure attribute mapping</td>
-</tr>
-<tr>
-<td>ADFS</td>
-<td>Configure relying party trust with Jira SP metadata</td>
-</tr>
-<tr>
-<td>Google Workspace</td>
-<td>Custom SAML app, map <code>email</code> to NameID</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="servicenow-integration">ServiceNow Integration<a class="headerlink" href="#servicenow-integration" title="Permanent link">&para;</a></h2>
-<h3 id="patterns">Patterns<a class="headerlink" href="#patterns" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Pattern</th>
-<th>Description</th>
-<th>Direction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Incident → Jira Bug</td>
-<td>ITSM incidents that need development work create Jira bugs</td>
-<td>ServiceNow → Jira</td>
-</tr>
-<tr>
-<td>Jira Done → SNOW Resolve</td>
-<td>Completed Jira issues trigger incident/change resolution</td>
-<td>Jira → ServiceNow</td>
-</tr>
-<tr>
-<td>Bidirectional sync</td>
-<td>Status and comments mirrored between platforms</td>
-<td>Both</td>
-</tr>
-</tbody>
-</table>
-<h3 id="implementation-options">Implementation Options<a class="headerlink" href="#implementation-options" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Jira Automation + ServiceNow REST API</strong>: Use Jira Automation rules to call the ServiceNow Table API on status transitions.</li>
-<li><strong>ServiceNow IntegrationHub</strong>: Out-of-the-box Jira spoke available in ServiceNow Store.</li>
-<li><strong>Middleware (e.g., MuleSoft, Zapier, custom)</strong>: Webhook receiver transforms and forwards events.</li>
-</ol>
-<h3 id="example-jira-automation-rule-transition-jira-issue-on-snow-resolve">Example: Jira Automation Rule — Transition Jira Issue on SNOW Resolve<a class="headerlink" href="#example-jira-automation-rule-transition-jira-issue-on-snow-resolve" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">Trigger</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Incoming webhook (from ServiceNow)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nt">Condition</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{{</span><span class="nv">webhookData.state</span><span class="p p-Indicator">}}</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">equals "resolved"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nt">Action</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">Transition issue → Done</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nt">Action</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">Add comment → "Resolved via ServiceNow incident {{webhookData.number}}"</span>
+<h2 id="git">Git<a class="headerlink" href="#git" title="Permanent link">&para;</a></h2>
+<p>Connect GitHub, GitLab or Bitbucket in <strong>Applications &gt; DVCS accounts</strong>. Then put the ticket number in the commit message:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PROJ-123 Fix the sign-in page
 </code></pre></div>
-<h3 id="example-servicenow-jira-issue-creation-rest">Example: ServiceNow → Jira Issue Creation (REST)<a class="headerlink" href="#example-servicenow-jira-issue-creation-rest" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Create a Jira issue from a ServiceNow script</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>svc-jira<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="s2">"https://jira.example.com/rest/api/2/issue"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="s1">    "fields": {</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="s1">      "project":     { "key": "OPS" },</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="s1">      "issuetype":   { "name": "Bug" },</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="s1">      "summary":     "INC0012345 - Prod login failure",</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="s1">      "description": "Created from ServiceNow incident INC0012345",</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="s1">      "priority":    { "name": "High" },</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="s1">      "labels":      ["servicenow", "incident"]</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="s1">    }</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="s1">  }'</span>
-</code></pre></div>
-<hr />
+<p><em>Smart commits</em> can also change the ticket: <code>PROJ-123 #comment Fixed</code> or <code>PROJ-123 #time 2h</code>. The e-mail address in Git must be the same as in Jira.</p>
+<h2 id="build-tools">Build Tools<a class="headerlink" href="#build-tools" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jenkins</td>
+<td>The <a href="https://plugins.jenkins.io/jira/">Jira plugin</a>. For Cloud: <em>Atlassian Jira Software Cloud</em></td>
+</tr>
+<tr>
+<td>GitHub, GitLab, Bitbucket</td>
+<td>The official app for Jira. It shows branches, builds and releases in the ticket</td>
+</tr>
+</tbody>
+</table>
+<p>You don't need a script that moves tickets after a build. If you want one, use the REST API with a token that can only do that.</p>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Data Center</th>
+<th>Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address</td>
+<td><code>/rest/api/2/…</code></td>
+<td><code>/rest/api/3/…</code></td>
+</tr>
+<tr>
+<td>Sign-in</td>
+<td><a href="../../security/authentication/#personal-access-tokens">Personal access token</a> as <code>Bearer</code></td>
+<td>E-mail address and API token, or OAuth 2.0</td>
+</tr>
+<tr>
+<td>People</td>
+<td><code>name</code></td>
+<td><code>accountId</code></td>
+</tr>
+<tr>
+<td>Search</td>
+<td><code>/rest/api/2/search</code></td>
+<td><strong><code>/rest/api/3/search/jql</code></strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">The old search address is gone in Cloud</p>
+<p>Atlassian <a href="https://confluence.atlassian.com/jirakb/run-jql-search-query-using-jira-cloud-rest-api-1289424308.html">removed <code>/rest/api/3/search</code></a>. Use <code>/rest/api/3/search/jql</code>. It gives the next page with <code>nextPageToken</code>, not <code>startAt</code>. The old one still works in Data Center.</p>
+</div>
+<p>Examples: <a href="../../operations/cli-reference/">CLI Reference</a>.</p>
+<h2 id="webhooks">Webhooks<a class="headerlink" href="#webhooks" title="Permanent link">&para;</a></h2>
+<p><strong>System &gt; WebHooks &gt; Create a WebHook.</strong> Jira sends a message to your address when something happens.</p>
+<ul>
+<li>Use <strong>HTTPS</strong>, and limit the webhook with JQL, for example <code>project = PROJ</code></li>
+<li>The message contains ticket text and names. Send it only to systems that may have them</li>
+<li>The receiver should answer at once, and do the work later</li>
+<li><strong>Don't count on every message.</strong> Once a day, let the receiver ask Jira for tickets changed since yesterday</li>
+<li>From Jira 10, variables in the address have no <code>$</code>: write <code>{issue.key}</code>, not <code>${issue.key}</code></li>
+</ul>
+<p>The old page promised 10 repeats and a list of recent deliveries. We didn't find that in the Data Center documentation, so don't plan with it.</p>
+<h2 id="directory-ldap">Directory (LDAP)<a class="headerlink" href="#directory-ldap" title="Permanent link">&para;</a></h2>
+<p><strong>User management &gt; User Directories &gt; Add Directory.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value for Active Directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port and SSL</td>
+<td>636, with <strong>Use SSL</strong> on</td>
+</tr>
+<tr>
+<td>Username</td>
+<td>A service account that can only <strong>read</strong></td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Read only, with local groups</td>
+</tr>
+<tr>
+<td>User filter</td>
+<td><code>(&amp;(objectCategory=Person)(sAMAccountName=*))</code>. Better: only members of one group</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Keep one <strong>local admin</strong> in the internal directory. If the directory is down, you can still sign in</li>
+<li><strong>Order matters:</strong> if a name is in two directories, Jira uses the first one, for the password <strong>and</strong> the groups. Avoid the same name twice</li>
+<li>To sync now: <strong>User Directories &gt; Synchronise</strong>. We found no REST call for this. The one on the old page starts something else</li>
+</ul>
+<h2 id="sign-in-service-saml-or-openid-connect">Sign-In Service (SAML or OpenID Connect)<a class="headerlink" href="#sign-in-service-saml-or-openid-connect" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../security/authentication/#single-sign-on">Authentication</a>.</p>
+<h2 id="confluence">Confluence<a class="headerlink" href="#confluence" title="Permanent link">&para;</a></h2>
+<p>Use <strong>Applications &gt; Application links</strong>. Choose OAuth, not a shared user. Do it on both sides.</p>
+<h2 id="servicenow-and-others">ServiceNow and Others<a class="headerlink" href="#servicenow-and-others" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connector from ServiceNow or the Marketplace</td>
+<td>Two-way updates</td>
+</tr>
+<tr>
+<td>Automation in Jira, with <em>Send web request</em></td>
+<td>One simple message</td>
+</tr>
+<tr>
+<td>Your own small service</td>
+<td>Special rules</td>
+</tr>
+</tbody>
+</table>
+<p>For a two-way link, decide <strong>which system wins</strong> if both change. Add a mark to each update, so they don't answer each other for ever.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Change a test ticket, and look for the message in the other system</li>
+<li>Turn the other system off, and check that Jira still works</li>
+<li>Look for errors in <code>&lt;local home&gt;/log/atlassian-jira.log</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Jira — Design Standards</a></li>
+<li><a href="../../security/authentication/">Authentication</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7850,7 +7551,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

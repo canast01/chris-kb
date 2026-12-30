@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern...">
+        <meta name="description" content="Set up Jira groups, roles, permission schemes and security levels, and find people who can see or change too much.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Access Control", "url": "https://chrisanastasiadis.com/itsm/jira/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Access Control", "url": "https://chrisanastasiadis.com/itsm/jira/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up Jira groups, roles, permission schemes and security levels, and find people who can see or change too much.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Access Control - Chris KB" />
-<meta property="og:description" content="Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern..." />
+<meta property="og:description" content="Set up Jira groups, roles, permission schemes and security levels, and find people who can see or change too much." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Access Control - Chris KB" />
-<meta property="twitter:description" content="Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern..." />
+<meta property="twitter:description" content="Set up Jira groups, roles, permission schemes and security levels, and find people who can see or change too much." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/security/access-control/index.png" />
 </head>
   
@@ -7384,6 +7384,13 @@
       
       
       
+        <span class="md-tag">permissions</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7396,243 +7403,185 @@
 
 <h1 id="jira-access-control">Jira — Access Control<a class="headerlink" href="#jira-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern per-project actions, and issue security schemes further restrict who can see individual issues.</p>
-<p><em>Applies to: Jira 9.x / Cloud</em></p>
+<p>Decide who can see and change what in Jira, and check it.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<hr />
+<p><img alt="Jira — Access Control diagram: Person, Group, Project role, Permission scheme, Project, can see, can edit" src="kroki-generated-8223eb23-a923-3727-9e0a-372ef48b0fd9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Jira admin. For global permissions: system admin</li>
+<li><strong>Changes:</strong> a scheme can belong to many projects. A change hits all of them <strong>at once</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="access-control-architecture">Access Control Architecture<a class="headerlink" href="#access-control-architecture" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="project-roles">Project Roles<a class="headerlink" href="#project-roles" title="Permanent link">&para;</a></h2>
-<p>Project Roles define positions within a project (Developer, QA, PM). Users and groups are assigned to roles per-project.</p>
-<h3 id="standard-role-structure">Standard Role Structure<a class="headerlink" href="#standard-role-structure" title="Permanent link">&para;</a></h3>
+<h2 id="the-four-layers">The Four Layers<a class="headerlink" href="#the-four-layers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Typical Members</th>
-<th>Permissions</th>
+<th>Layer</th>
+<th>Question</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Administrators</td>
-<td>Project lead, IT admin</td>
-<td>Full project admin</td>
+<td>Application access</td>
+<td>Who may sign in, and uses a license?</td>
+<td><strong>Applications &gt; Application access</strong></td>
 </tr>
 <tr>
-<td>PM / Project Manager</td>
-<td>Product owner</td>
-<td>Manage sprints, schedule, delete</td>
+<td>Global permission</td>
+<td>Who is an admin? Who can do bulk changes?</td>
+<td><strong>System &gt; Global permissions</strong></td>
 </tr>
 <tr>
-<td>Developer</td>
-<td>Dev team members</td>
-<td>Create, edit, transition, view dev tools</td>
+<td>Permission scheme</td>
+<td>What can people do in a project?</td>
+<td><strong>Issues &gt; Permission schemes</strong></td>
 </tr>
 <tr>
-<td>QA</td>
-<td>QA team members</td>
-<td>Create, edit, transition, test execution</td>
-</tr>
-<tr>
-<td>Viewer</td>
-<td>Stakeholders, read-only users</td>
-<td>Browse only</td>
-</tr>
-<tr>
-<td>Service Desk Team</td>
-<td>SD agents</td>
-<td>Service Management specific</td>
+<td>Security level</td>
+<td>Who sees <strong>one</strong> ticket?</td>
+<td><strong>Issues &gt; Issue security schemes</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List all project roles in an instance</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/role"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[].name'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Get role members for a specific project</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Add a user to a project role</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"user": ["jsmith"]}'</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Add a group to a project role</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"group": ["jira-developers"]}'</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<hr />
-<h2 id="issue-security-schemes">Issue Security Schemes<a class="headerlink" href="#issue-security-schemes" title="Permanent link">&para;</a></h2>
-<p>Issue security schemes restrict which users can view specific issues — used for sensitive tickets (security bugs, HR incidents, executive escalations).</p>
-<h3 id="security-level-design">Security Level Design<a class="headerlink" href="#security-level-design" title="Permanent link">&para;</a></h3>
+<h2 id="admins">Admins<a class="headerlink" href="#admins" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Who Can View</th>
-<th>Use Case</th>
+<th>Right</th>
+<th>Can</th>
+<th>Give it to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Public (default)</td>
-<td>All project members</td>
-<td>Standard issues</td>
+<td><strong>System admin</strong></td>
+<td>Everything, also apps, mail server, directories and backups</td>
+<td>2 to 4 people</td>
 </tr>
 <tr>
-<td>Internal</td>
-<td>Staff only (no contractors)</td>
-<td>HR-adjacent issues</td>
+<td><strong>Jira admin</strong></td>
+<td>Projects, schemes, workflows, people</td>
+<td>The people who run Jira each day</td>
 </tr>
 <tr>
-<td>Security</td>
-<td>Security team + PM + Reporter</td>
-<td>Vulnerability reports</td>
-</tr>
-<tr>
-<td>Executive</td>
-<td>Exec group + PM</td>
-<td>Executive escalations</td>
-</tr>
-<tr>
-<td>Restricted</td>
-<td>Reporter + Assignee + PM only</td>
-<td>Confidential investigations</td>
+<td><strong>Project admin</strong></td>
+<td>One project</td>
+<td>The team's own people</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Create an issue security scheme</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/issuesecurityschemes"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">    "name": "Sensitive Issues Security",</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    "description": "Restricts visibility of sensitive issues",</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">    "defaultSecurityLevelId": 10100,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">    "levels": [</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">      {</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s1">        "name": "Public",</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s1">        "description": "Visible to all project members"</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s1">      },</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s1">      {</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s1">        "name": "Security Team Only",</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="s1">        "description": "Visible only to security team and PM"</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="s1">      }</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="s1">    ]</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># List existing security schemes</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/issuesecurityschemes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
-</code></pre></div>
-<hr />
-<h2 id="group-management">Group Management<a class="headerlink" href="#group-management" title="Permanent link">&para;</a></h2>
-<p>Maintain AD/LDAP group synchronisation as the source of truth. Avoid manually adding users to Jira-internal groups.</p>
-<h3 id="recommended-group-structure">Recommended Group Structure<a class="headerlink" href="#recommended-group-structure" title="Permanent link">&para;</a></h3>
-<p><img alt="Jira — Access Control — Diagram" src="../../../../assets/itsm-jira-security-access-control-diagram.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List group members</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Add a user to a group</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-software-users"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name": "jsmith"}'</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Remove a user from a group</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-administrators&amp;username=jsmith"</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<hr />
-<h2 id="access-audit-and-review">Access Audit and Review<a class="headerlink" href="#access-audit-and-review" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Audit Jira administrators</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">JIRA_URL</span><span class="o">=</span><span class="s2">"https://jira.corp.example.com"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="s2">"admin:API_TOKEN"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Jira Administrators ==="</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$JIRA_URL</span><span class="s2">/rest/api/2/group/member?groupname=jira-administrators"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.values[].displayName'</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Users with ADMINISTER permission ==="</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$JIRA_URL</span><span class="s2">/rest/api/2/user/permission/search?permissions=ADMINISTER&amp;maxResults=100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[] | "\(.displayName) - \(.emailAddress)"'</span>
-</code></pre></div>
-<p><strong>Quarterly review checklist:</strong></p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify jira-administrators membership matches approved admin list</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review service account activity — disable accounts inactive for 30+ days</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit outside contractor and vendor access — remove expired project access</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check projects with "Anyone" or "All logged-in users" in permission schemes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review issue security levels — verify sensitive issues use appropriate levels</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm LDAP/AD sync is current (no orphaned accounts)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review marketplace app permissions — revoke unused integrations</li>
+<p><strong>A system admin can install an app, and an app can run any code on the server.</strong> So this right is worth as much as root. Use a second account for it, not the one for daily work.</p>
+<h2 id="set-up-a-project">Set Up a Project<a class="headerlink" href="#set-up-a-project" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the scheme, give rights to <strong>roles</strong>, never to single people</li>
+<li>In each project, put <strong>groups</strong> in the roles</li>
+<li>Test with a normal account</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Right</th>
+<th>Developers</th>
+<th>Users</th>
+<th>Project admin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse projects</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Create tickets, comment</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Edit, move, assign</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Delete tickets</td>
+<td>No</td>
+<td>No</td>
+<td>Only if needed</td>
+</tr>
+<tr>
+<td>Administer project</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>This is an example. Start with less, and add what people really miss.</p>
+<div class="admonition danger">
+<p class="admonition-title">Two names that open more than you think</p>
+<ul>
+<li><strong>Anyone</strong> / <em>Anyone on the web</em>: people <strong>without</strong> an account</li>
+<li><strong>Any logged-in user</strong>: everybody with an account, also suppliers and customers</li>
 </ul>
-<hr />
-<h2 id="automation-and-integration-access">Automation and Integration Access<a class="headerlink" href="#automation-and-integration-access" title="Permanent link">&para;</a></h2>
-<h3 id="jira-automation-cloud">Jira Automation (Cloud)<a class="headerlink" href="#jira-automation-cloud" title="Permanent link">&para;</a></h3>
-<p>Jira automation rules run as a service account or as the rule owner. Always use a dedicated service account.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Jira Automation settings → Audit log → View all rule executions
+<p>Look for both in <strong>Browse projects</strong>, in filters and in dashboards.</p>
+</div>
+<h2 id="hide-single-tickets">Hide Single Tickets<a class="headerlink" href="#hide-single-tickets" title="Permanent link">&para;</a></h2>
+<p>For security problems or staff matters:</p>
+<ol>
+<li><strong>Issues &gt; Issue security schemes &gt; Add</strong>, and make a level such as <em>Security team</em></li>
+<li>Add the role or group. Add <strong>Reporter</strong>, if the person who wrote the ticket may see it</li>
+<li>Connect the scheme to the project, and set a <strong>default level</strong></li>
+<li>Test it with an account that must <strong>not</strong> see the ticket</li>
+</ol>
+<p>If your site has many hidden tickets, an own project is easier to control.</p>
+<h2 id="close-jira-to-the-public">Close Jira to the Public<a class="headerlink" href="#close-jira-to-the-public" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>System &gt; General configuration &gt; Mode:</strong> <em>Private</em>, so that nobody can create an own account</li>
+<li><strong>Sharing with anyone on the web:</strong> <em>Off</em>. Old filters that are already public <strong>stay public</strong>. Change them by hand</li>
+<li><strong>Browse Users</strong> global permission: never for <em>Anyone</em>. It would show names and e-mail addresses</li>
+</ul>
+<p>See <a href="https://confluence.atlassian.com/adminjiraserver/control-anonymous-user-access-975034642.html">Atlassian's guide</a>.</p>
+<h2 id="check-the-rights">Check the Rights<a class="headerlink" href="#check-the-rights" title="Permanent link">&para;</a></h2>
+<p>Every three months:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JIRA_URL</span><span class="o">=</span>https://jira.example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JIRA_TOKEN_FILE</span><span class="o">=</span>~/.jira-token<span class="w">      </span><span class="c1"># a file that only you can read: chmod 600</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'header = "Authorization: Bearer %s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span><span class="s2">"</span><span class="nv">$JIRA_TOKEN_FILE</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
 </code></pre></div>
-<p><strong>Service account for automation:</strong>
-- Minimum permissions: Create Issues, Edit Issues, Transition Issues
-- No global admin permissions
-- Named clearly: <code>svc-jira-automation@corp.example.com</code></p>
-<h3 id="application-links-data-center">Application Links (Data Center)<a class="headerlink" href="#application-links-data-center" title="Permanent link">&para;</a></h3>
-<p>Administration → Application Links — controls OAuth between Jira and Confluence, Bitbucket, Bamboo.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># List application links</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/applinks/1.0/applicationlink"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Who is an admin?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">for</span><span class="w"> </span>G<span class="w"> </span><span class="k">in</span><span class="w"> </span>jira-system-administrators<span class="w"> </span>jira-administrators<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== </span><span class="nv">$G</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span>api<span class="w"> </span>-G<span class="w"> </span><span class="s2">"</span><span class="nv">$JIRA_URL</span><span class="s2">/rest/api/2/group/member"</span><span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s2">"groupname=</span><span class="nv">$G</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.values[].name, "last page: \(.isLast)"'</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">done</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Which schemes give rights to everybody?</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$JIRA_URL</span><span class="s2">/rest/api/2/permissionscheme?expand=permissions"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.permissionSchemes[] | .name as $n | .permissions[] | select(.holder.type == "anyone") | [$n, .permission] | @tsv'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
 </code></pre></div>
 <ul>
-<li>Remove application links to decommissioned systems immediately.</li>
-<li>Use OAuth 2.0 (not OAuth 1.0) for new integrations.</li>
-<li>Audit application link permissions annually.</li>
+<li><code>last page: false</code> means that there are more than you see. Ask again with <code>startAt</code></li>
+<li>Your site may use other group names. Check <strong>Global permissions</strong></li>
+<li><code>anyone</code> covers people without an account. For <em>any logged-in user</em>, look at the scheme itself</li>
+<li>One person can't see a ticket? Use the <strong>Permission helper</strong> in <strong>System</strong>. It says which rule is missing</li>
 </ul>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Jira — Authentication</a></li>
-<li><a href="../encryption/">Jira — Encryption</a></li>
-<li><a href="../hardening/">Jira — Hardening</a></li>
+<li>Open Jira in a private window without signing in. You must see only the sign-in page</li>
+<li>A normal account sees only its projects</li>
+<li>Look at <strong>System &gt; Audit log</strong> for the last changes to rights</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Jira — Authentication</a></li>
-<li><a href="../hardening/">Jira — Hardening</a></li>
-<li><a href="../encryption/">Jira — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7656,7 +7605,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

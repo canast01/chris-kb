@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clustering, database, and SMTP.">
+        <meta name="description" content="Network ports for Jira Data Center: web, load balancer, cluster cache, database, mail and directory, and which ones must stay closed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clustering, database, and SMTP.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network ports for Jira Data Center: web, load balancer, cluster cache, database, mail and directory, and which ones must stay closed.", "dateModified": "2026-12-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clustering, database, and SMTP." />
+<meta property="og:description" content="Network ports for Jira Data Center: web, load balancer, cluster cache, database, mail and directory, and which ones must stay closed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clustering, database, and SMTP." />
+<meta property="twitter:description" content="Network ports for Jira Data Center: web, load balancer, cluster cache, database, mail and directory, and which ones must stay closed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/ports.png" />
 </head>
   
@@ -5465,10 +5465,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-access" class="md-nav__link">
+  <a href="#in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client Access
+        In
       
     </span>
   </a>
@@ -5476,10 +5476,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#jira-data-center-cluster-node-to-node" class="md-nav__link">
+  <a href="#between-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Jira Data Center Cluster (Node-to-Node)
+        Between the Nodes
       
     </span>
   </a>
@@ -5487,32 +5487,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#jira-to-database" class="md-nav__link">
+  <a href="#out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Jira to Database
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#jira-outbound-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Jira Outbound Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Out
       
     </span>
   </a>
@@ -7437,21 +7415,7 @@
       
       
       
-        <span class="md-tag">atlassian</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">firewall</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">itsm</span>
+        <span class="md-tag">architecture</span>
       
     
       
@@ -7459,13 +7423,6 @@
       
       
         <span class="md-tag">jira</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">networking</span>
       
     
       
@@ -7484,196 +7441,126 @@
 
 <h1 id="jira-ports-and-network-requirements">Jira — Ports and Network Requirements<a class="headerlink" href="#jira-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clustering, database, and SMTP.</p>
-<p><em>Applies to: Jira Data Center 9.x / Jira Software 9.x</em></p>
+<p>Which ports Jira Data Center needs, and which ones must stay closed.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Ports and Network Requirements" src="../../../../assets/itsm-jira-architecture-ports.svg" /></p>
-<h2 id="inbound-client-access">Inbound — Client Access<a class="headerlink" href="#inbound-client-access" title="Permanent link">&para;</a></h2>
+<p><img alt="Jira — Ports and Network Requirements diagram: People, Load balancer, Jira nodes, Database, Mail, directory, Marketplace" src="kroki-generated-04fa8bd6-20aa-373f-861e-8af286a45910.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="in">In<a class="headerlink" href="#in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>From</th>
+<th>To</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>443</td>
-<td>TCP</td>
-<td>All users (browser / API)</td>
-<td>HTTPS — Jira web UI and REST API (via reverse proxy)</td>
+<td>People, scripts</td>
+<td>Load balancer</td>
+<td>Jira with HTTPS</td>
 </tr>
 <tr>
 <td>8080</td>
-<td>TCP</td>
-<td>Internal clients</td>
-<td>Jira application direct port (behind reverse proxy on 443 externally)</td>
+<td>Load balancer only</td>
+<td>Jira nodes</td>
+<td>Jira itself</td>
 </tr>
 <tr>
-<td>80</td>
-<td>TCP</td>
-<td>Users</td>
-<td>HTTP — redirects to 443 (if configured)</td>
+<td>8005</td>
+<td>Only the node itself</td>
+<td>Jira node</td>
+<td>Stops Tomcat. Keep it closed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="jira-data-center-cluster-node-to-node">Jira Data Center Cluster (Node-to-Node)<a class="headerlink" href="#jira-data-center-cluster-node-to-node" title="Permanent link">&para;</a></h2>
+<h2 id="between-the-nodes">Between the Nodes<a class="headerlink" href="#between-the-nodes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>40001</td>
-<td>TCP</td>
-<td>Jira nodes</td>
-<td>Ehcache cluster communication (cache replication)</td>
+<td>Cache messages (<code>ehcache.listener.port</code>)</td>
 </tr>
 <tr>
 <td>40011</td>
-<td>TCP</td>
-<td>Jira nodes</td>
-<td>Ehcache heartbeat</td>
-</tr>
-<tr>
-<td>5701</td>
-<td>TCP</td>
-<td>Jira nodes</td>
-<td>Hazelcast cluster (Jira DC 9.x+)</td>
+<td>Cache objects (<code>ehcache.object.port</code>)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="jira-to-database">Jira to Database<a class="headerlink" href="#jira-to-database" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Only the Jira nodes may reach these</p>
+<p>Someone who reaches them may be able to take over Jira. If a firewall blocks them <strong>between</strong> the nodes, the nodes show different data.</p>
+</div>
+<p>You can change both ports in <code>cluster.properties</code>.</p>
+<h2 id="out">Out<a class="headerlink" href="#out" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL server</td>
-<td>Jira database (recommended DB for DC)</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>SQL Server</td>
-<td>Jira database (Microsoft SQL Server)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="jira-outbound-services">Jira Outbound Services<a class="headerlink" href="#jira-outbound-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Email notifications (issue updates, watchlists)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Marketplace plugins, license server</td>
-<td>Plugin downloads, license validation</td>
-</tr>
-<tr>
-<td>636/389</td>
-<td>TCP</td>
-<td>Active Directory / LDAP</td>
-<td>User directory authentication</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Active Directory</td>
-<td>Kerberos SSO</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Users</td>
-<td>Load balancer / Jira</td>
-<td>443</td>
-<td>Web UI and API</td>
-</tr>
-<tr>
-<td>Jira nodes</td>
-<td>Jira nodes</td>
-<td>5701, 40001</td>
-<td>Cluster replication</td>
-</tr>
-<tr>
-<td>Jira</td>
-<td>PostgreSQL / SQL</td>
-<td>5432 or 1433</td>
+<td>5432, 3306, 1433 or 1521</td>
 <td>Database</td>
+<td>PostgreSQL, MySQL, SQL Server or Oracle</td>
 </tr>
 <tr>
-<td>Jira</td>
-<td>SMTP relay</td>
-<td>25</td>
-<td>Email</td>
+<td>2049</td>
+<td>File server</td>
+<td>Shared home on NFS 4</td>
 </tr>
 <tr>
-<td>Jira</td>
-<td>AD / LDAP</td>
-<td>636, 88</td>
-<td>Auth</td>
+<td>25, 465 or 587</td>
+<td>Mail server</td>
+<td>Notifications</td>
+</tr>
+<tr>
+<td>636</td>
+<td>Directory</td>
+<td>LDAP with TLS. Port 389 sends passwords without protection, unless you use StartTLS</td>
+</tr>
+<tr>
+<td>443</td>
+<td>Marketplace, webhooks, sign-in service</td>
+<td>Apps and connections</td>
+</tr>
+<tr>
+<td>9200</td>
+<td>OpenSearch</td>
+<td>Only if you use it</td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From user workstation — test Jira web</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;jira-host&gt;/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From Jira node — test DB</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;postgres-host&gt;<span class="w"> </span><span class="m">5432</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From Jira node — test SMTP</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;smtp-relay&gt;<span class="w"> </span><span class="m">25</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From second Jira node — test cluster port</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;peer-jira-node&gt;<span class="w"> </span><span class="m">5701</span>
+<p>From a Jira node:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;database&gt;<span class="w"> </span><span class="m">5432</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">40001</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">40011</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mail_server&gt;<span class="w"> </span><span class="m">587</span>
 </code></pre></div>
+<p>From a computer that is <strong>not</strong> a Jira node, this must fail:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;jira_node&gt;<span class="w"> </span><span class="m">40001</span>
+</code></pre></div>
+<p>Sources: <a href="https://support.atlassian.com/atlassian-knowledge-base/kb/ports-used-by-atlassian-data-center-applications/">ports</a>, <a href="https://confluence.atlassian.com/adminjiraserver/installing-jira-data-center-938846870.html">cluster settings</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Jira — Architecture</a></li>
-<li><a href="../../operations/">Jira — Operations</a></li>
-<li><a href="../../../confluence/architecture/ports/">Confluence — Ports</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7697,7 +7584,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Make Jira Data Center safer: patches, closed cluster ports, admin access, allowlist, apps, rate limits, audit log and what to do after a break-in.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Hardening", "url": "https://chrisanastasiadis.com/itsm/jira/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Hardening", "url": "https://chrisanastasiadis.com/itsm/jira/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make Jira Data Center safer: patches, closed cluster ports, admin access, allowlist, apps, rate limits, audit log and what to do after a break-in.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Make Jira Data Center safer: patches, closed cluster ports, admin access, allowlist, apps, rate limits, audit log and what to do after a break-in." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Make Jira Data Center safer: patches, closed cluster ports, admin access, allowlist, apps, rate limits, audit log and what to do after a break-in." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/security/hardening/index.png" />
 </head>
   
@@ -7377,6 +7377,13 @@
       
       
       
+        <span class="md-tag">hardening</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">jira</span>
       
     
@@ -7395,204 +7402,128 @@
 
 
 <h1 id="jira-hardening">Jira — Hardening<a class="headerlink" href="#jira-hardening" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Audit current Jira administrators</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators&amp;maxResults=100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.values[] | "\(.displayName) - \(.emailAddress)"'</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Cloud: audit administrators</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>user@corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="s2">"https://your-org.atlassian.net/rest/api/3/group/member?groupname=jira-administrators"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.values[] | "\(.displayName) - \(.emailAddress)"'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># List all installed plugins</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/plugins/1.0/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.plugins[] | {key: .key, name: .name, version: .version, enabled: .enabled}'</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Identify plugins with vendor != Atlassian</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/plugins/1.0/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.plugins[] | select(.vendor.name != "Atlassian") | {name: .name, vendor: .vendor.name}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>The settings that protect Jira best, in order.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Disable a plugin</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/plugins/1.0/{plugin-key}-key/enabled"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/vnd.atl.plugins+json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"enabled": false}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Jira — Hardening diagram: 1 Patch, 2 Close the network, 3 Few admins, 4 Few apps, 5 Watch" src="kroki-generated-35eeff06-9aeb-3711-b948-90282d1c0560.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Export audit log entries via API</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/auditing/record?limit=1000"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.records[] | {created, summary, category, objectItem: .objectItem.name, author: .authorKey}'</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Filter by category</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/auditing/record?category=USER_MANAGEMENT&amp;limit=500"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: (null) is not defined at line 1, column 0</code></td>
-<td>Verify the API token is valid and the endpoint URL is correct; test with <code>curl -u admin https://jira.corp.example.com/rest/api/2/auditing/record -v</code> to see the actual response.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Forward Jira audit logs to SIEM (example: syslog export)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Jira Data Center: catalina.out + audit logs in /var/atlassian/application-data/jira/log/</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Automated log shipping with rsyslog</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/rsyslog.d/jira.conf<span class="w"> </span><span class="s">&lt;&lt; 'EOF'</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s"># Ship Jira access logs</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s">input(type="imfile"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s">      File="/var/atlassian/application-data/jira/log/atlassian-jira-audit.log"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s">      Tag="jira-audit"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s">      Severity="info"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s">      Facility="local3")</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s">local3.*  @siem.corp.example.com:514</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s">EOF</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># DANGER: a "drop everything" rule can cut off SSH, the database and DNS.</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Use your network firewall if you can, and have console access ready. First allow:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1">#   Both ways: loopback, and replies to existing connections</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">#   Inbound:   SSH from your management network</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">#              443 or 8080 from the proxy only (whichever Jira uses)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#              the cluster's cache and node ports, between Jira nodes only</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#   Outbound:  the database, shared storage, DNS, NTP, LDAPS (636), SMTP (587), syslog</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#              and any other systems Jira connects to</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Test SSH in a NEW session and check Jira before you add any block rule.</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Save the current rules, then review them (this changes nothing)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>iptables-save<span class="w"> </span>&gt;<span class="w"> </span>/root/iptables.before
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span>-v<span class="w"> </span>--line-numbers
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://man7.org/linux/man-pages/man8/iptables.8.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Disable issue votes if not used</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/configuration"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"votingEnabled": false, "watchingEnabled": false}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED in connection to jira.corp.example.com:443</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># /opt/atlassian/jira/bin/setenv.sh — JVM hardening options</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">JAVA_OPTS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$JAVA_OPTS</span><span class="s2"> -Djava.awt.headless=true"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">JAVA_OPTS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$JAVA_OPTS</span><span class="s2"> -Djava.security.egd=file:/dev/./urandom"</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">JAVA_OPTS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$JAVA_OPTS</span><span class="s2"> -Dfile.encoding=UTF-8"</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Disable HTTP TRACE method</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nv">JAVA_OPTS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$JAVA_OPTS</span><span class="s2"> -Dorg.apache.tomcat.util.http.HeaderParser=false"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="cm">&lt;!-- server.xml — remove or secure connectors --&gt;</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="cm">&lt;!-- Remove AJP connector (CVE-2020-1938 Ghostcat) --&gt;</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="cm">&lt;!-- &lt;Connector port="8009" protocol="AJP/1.3" redirectPort="8443" /&gt; --&gt;</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="cm">&lt;!-- Add security headers to ErrorReportValve --&gt;</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nt">&lt;Valve</span><span class="w"> </span><span class="na">className=</span><span class="s">"org.apache.catalina.valves.ErrorReportValve"</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">       </span><span class="na">showReport=</span><span class="s">"false"</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">       </span><span class="na">showServerInfo=</span><span class="s">"false"</span><span class="nt">/&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Check current Jira version</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="s2">"https://jira.corp.example.com/rest/api/2/serverInfo"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{version, buildNumber, deploymentType}'</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Monitor Atlassian security advisories</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># RSS: https://www.atlassian.com/trust/security/advisories/rss</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Email: security@atlassian.com notification list</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Check for known CVEs against installed version</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Reference: https://jira.atlassian.com/browse/JRASERVER (Data Center)</span>
-</code></pre></div></p>
-<p><img alt="Jira — Hardening diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> system admin, and root on the nodes</li>
+<li><strong>Changes:</strong> firewall and <code>setenv.sh</code> changes can stop Jira. Do one at a time</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
+<h2 id="1-patch">1. Patch<a class="headerlink" href="#1-patch" title="Permanent link">&para;</a></h2>
+<p>This matters more than everything below. Attackers look for old Jira servers.</p>
+<ul>
+<li>Use <a href="../../release-notes/#security-fixes">a version with the December 2026 fixes</a>, and plan one update each month</li>
+<li>Subscribe to <a href="https://www.atlassian.com/trust/security/advisories">Atlassian's alerts</a></li>
+<li>Update the system, the proxy and the apps too</li>
+</ul>
+<h2 id="2-close-the-network">2. Close the Network<a class="headerlink" href="#2-close-the-network" title="Permanent link">&para;</a></h2>
+<ul>
+<li>If only your own people use Jira, put it <strong>behind a VPN or an access proxy</strong>, not on the open internet</li>
+<li>Only the proxy may reach port 8080</li>
+<li>Only the nodes may reach <strong>40001 and 40011</strong>. See <a href="../../architecture/ports/">Ports</a></li>
+<li>From outside, block <code>/secure/admin</code> and <code>/plugins/servlet/upm</code> at the proxy</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Firewall rules can lock you out</p>
+<p>First allow SSH from your admin network, answers to open connections, and everything Jira needs. Keep a console open. Test a new SSH connection before you add the rule that blocks the rest.</p>
+</div>
+<h2 id="3-few-admins-and-safe-ones">3. Few Admins, and Safe Ones<a class="headerlink" href="#3-few-admins-and-safe-ones" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../access-control/#admins">2 to 4 system admins</a>, with own accounts and a second factor</li>
+<li>Jira asks for the password again before admin work, and forgets it after 10 minutes. <strong>Leave this on.</strong> You can also limit admin work to certain IP addresses. See <a href="https://confluence.atlassian.com/adminjiraserver/configuring-secure-administrator-sessions-938847882.html">Atlassian's guide</a></li>
+<li>Jira runs as the user <code>jira</code>, <strong>never as root</strong>. This user may write only to <code>logs</code>, <code>temp</code> and <code>work</code> in the install folder, and to the home folders</li>
+</ul>
+<h2 id="4-close-open-doors">4. Close Open Doors<a class="headerlink" href="#4-close-open-doors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mode</td>
+<td>Private</td>
+<td>System &gt; General configuration</td>
+</tr>
+<tr>
+<td>Sharing with anyone on the web</td>
+<td>Off</td>
+<td>System &gt; General configuration</td>
+</tr>
+<tr>
+<td>Allowlist</td>
+<td>On, with few entries</td>
+<td>System &gt; Allowlist</td>
+</tr>
+<tr>
+<td>Remote debugging, JMX over the network</td>
+<td>Off</td>
+<td><code>setenv.sh</code></td>
+</tr>
+<tr>
+<td>Attachments</td>
+<td>Limit the size</td>
+<td>System &gt; Attachments</td>
+</tr>
+</tbody>
+</table>
+<p>Never open <strong>JMX</strong> without a password and TLS. Someone could take over the server with it. An old page here did that.</p>
+<h2 id="5-few-apps">5. Few Apps<a class="headerlink" href="#5-few-apps" title="Permanent link">&para;</a></h2>
+<p>An app can read everything in Jira. For each app, ask: who uses it, is it still updated, and does it send data out? Remove what nobody needs, in <strong>Manage apps</strong>. Try it on a test system first, because its fields and workflow steps go too.</p>
+<h2 id="6-limit-scripts">6. Limit Scripts<a class="headerlink" href="#6-limit-scripts" title="Permanent link">&para;</a></h2>
+<p><strong>System &gt; Rate limiting</strong> protects Jira from scripts that ask too often. They get the answer <code>429</code>.</p>
+<ul>
+<li>It counts <strong>per person and per node</strong></li>
+<li>First look at the access log to see what's normal. Then set a limit above it</li>
+<li>Add an exception for important systems</li>
+</ul>
+<h2 id="7-watch">7. Watch<a class="headerlink" href="#7-watch" title="Permanent link">&para;</a></h2>
+<p><strong>System &gt; Audit log &gt; Settings:</strong> set <em>Security</em> and <em>Permissions</em> to <strong>Full</strong>, if you have the space.</p>
+<ul>
+<li>Each node writes files to <code>&lt;local_home&gt;/log/audit</code>: up to 100 files of 100 MB</li>
+<li>Send them to your central log system <strong>with TLS</strong>. Someone who takes over the server can delete the local ones</li>
+</ul>
+<p>Tell someone when you see:</p>
+<ul>
+<li>a new system admin, or a change to sign-in or directories</li>
+<li>a new or changed app</li>
+<li>an export of all data</li>
+<li>many failed sign-ins, or tokens used from new places</li>
+</ul>
+<h2 id="after-a-possible-break-in">After a Possible Break-In<a class="headerlink" href="#after-a-possible-break-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Take Jira off the network. <strong>Don't turn it off or build it again yet</strong>: the traces would be lost</li>
+<li>Call your security team. Save disks, memory and logs</li>
+<li>Look for unknown admins, apps, tokens, webhooks and automation rules</li>
+<li>Build it on <strong>new</strong> servers from a clean backup, with a fixed version</li>
+<li>Replace all secrets: database, directory, mail, app links, tokens, sign-in and web certificates. Also the ones that people wrote in tickets</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From <strong>outside</strong> your network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://jira.example.com/secure/admin/ViewApplicationProperties.jspa<span class="w">   </span><span class="c1"># 403 or no answer</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;jira_node&gt;<span class="w"> </span><span class="m">40001</span><span class="w">        </span><span class="c1"># must fail</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;jira_node&gt;<span class="w"> </span><span class="m">8080</span><span class="w">         </span><span class="c1"># must fail</span>
+</code></pre></div>
+<p>On a node:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ps<span class="w"> </span>-o<span class="w"> </span><span class="nv">user</span><span class="o">=</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>pgrep<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>-o<span class="w"> </span>java<span class="k">)</span><span class="s2">"</span><span class="w">                        </span><span class="c1"># jira</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span>-nE<span class="w"> </span><span class="s1">'jmxremote|jdwp'</span><span class="w"> </span>&lt;install&gt;/bin/setenv.sh<span class="w">                </span><span class="c1"># nothing</span>
+</code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Jira — Authentication</a></li>
-<li><a href="../access-control/">Jira — Access Control</a></li>
-<li><a href="../encryption/">Jira — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7616,7 +7547,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

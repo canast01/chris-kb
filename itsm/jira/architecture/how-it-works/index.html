@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference).">
+        <meta name="description" content="How Jira Data Center works: nodes, load balancer, database, shared home and search index, and what happens when one part fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — How It Works", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference).", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — How It Works", "url": "https://chrisanastasiadis.com/itsm/jira/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Jira Data Center works: nodes, load balancer, database, shared home and search index, and what happens when one part fails.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference)." />
+<meta property="og:description" content="How Jira Data Center works: nodes, load balancer, database, shared home and search index, and what happens when one part fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference)." />
+<meta property="twitter:description" content="How Jira Data Center works: nodes, load balancer, database, shared home and search index, and what happens when one part fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,158 +7364,127 @@
 
 <h1 id="jira-how-it-works">Jira — How It Works<a class="headerlink" href="#jira-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference).</p>
-<p><em>Applies to: Jira Cloud / Data Center</em></p>
+<p>The parts of Jira Data Center, and what happens when one of them fails.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
-<p>Jira is available in three deployment models, each with distinct architectural characteristics:</p>
+<p><img alt="Jira — How It Works diagram: People, Load balancer, Node 1 own search index, Node 2 own search index, Database tickets and settings" src="kroki-generated-91f32ced-54f5-35b6-aaae-4bfb4f7f8ebf.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="three-kinds-of-jira">Three Kinds of Jira<a class="headerlink" href="#three-kinds-of-jira" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Hosting</th>
-<th>Clustering</th>
-<th>DB Control</th>
-<th>Customisation</th>
+<th>Kind</th>
+<th>Who runs it</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Server</strong></td>
-<td>Self-hosted</td>
-<td>Single node</td>
-<td>Full</td>
-<td>Full</td>
+<td><strong>Cloud</strong></td>
+<td>Atlassian</td>
+<td>Atlassian updates it. You can't reach its database or files</td>
 </tr>
 <tr>
 <td><strong>Data Center</strong></td>
-<td>Self-hosted</td>
-<td>Active-active</td>
-<td>Full</td>
-<td>Full</td>
+<td>You</td>
+<td><strong>Ends on March 28, 2029.</strong> After that it's read-only. See <a href="../../release-notes/">Release Notes</a></td>
 </tr>
 <tr>
-<td><strong>Cloud</strong></td>
-<td>Atlassian-managed</td>
-<td>Managed</td>
-<td>None</td>
-<td>Limited</td>
+<td><strong>Server</strong></td>
+<td>You</td>
+<td>Support ended on February 15, 2024. Don't use it</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">Server End-of-Life</p>
-<p>Jira Server reached end of support on <strong>15 February 2024</strong>. All on-premises deployments should be on Data Center.</p>
-</div>
-<hr />
-<h2 id="data-center-reference-architecture">Data Center Reference Architecture<a class="headerlink" href="#data-center-reference-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Data Center Reference Architecture" src="../../../../assets/itsm-jira-architecture-how-it-works-mermaid-svg.svg" /></p>
-<p>NFS mount options:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nfs-server:/jira-shared /var/atlassian/application-data/jira/shared \
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  nfs4 rw,sync,hard,intr,noatime,rsize=131072,wsize=131072 0 0
-</code></pre></div>
-<h3 id="distributed-cache-hazelcast">Distributed Cache (Hazelcast)<a class="headerlink" href="#distributed-cache-hazelcast" title="Permanent link">&para;</a></h3>
-<p>Jira Data Center uses Hazelcast for in-cluster cache invalidation and distributed locking.</p>
+<p>These pages are mostly about Data Center. Data Center runs on one node or as a cluster.</p>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
+<th>Part</th>
+<th>What it holds</th>
+<th>If it fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>5701</td>
-<td>TCP</td>
-<td>Hazelcast cluster communication</td>
+<td>Load balancer</td>
+<td>Sends each person to one node. It needs <em>sticky sessions</em> <strong>and</strong> WebSockets</td>
+<td>Nobody can reach Jira</td>
 </tr>
 <tr>
-<td>40001</td>
-<td>TCP</td>
-<td>Ehcache replication (legacy)</td>
+<td>Node</td>
+<td>Runs Jira. Its <strong>local home</strong> has settings, logs and the search index</td>
+<td>People on that node lose their session, and move to another node</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Tickets, comments, users, workflows, settings</td>
+<td>All of Jira stops</td>
+</tr>
+<tr>
+<td>Shared home</td>
+<td>Attachments, apps, avatars, keys, exports</td>
+<td>Attachments don't open. New nodes can't start</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># /var/atlassian/application-data/jira/cluster.properties</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">jira.node.id</span><span class="o">=</span><span class="s">jira-app-01</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">jira.shared.home</span><span class="o">=</span><span class="s">/var/atlassian/application-data/jira/shared</span>
-</code></pre></div>
-<hr />
-<h2 id="clustering">Clustering<a class="headerlink" href="#clustering" title="Permanent link">&para;</a></h2>
-<h3 id="node-registration">Node Registration<a class="headerlink" href="#node-registration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Check active cluster nodes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">node_id</span><span class="p">,</span><span class="w"> </span><span class="n">node_name</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">last_heartbeat</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">clusternodeinfo</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">last_heartbeat</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="cluster-traffic-flow">Cluster Traffic Flow<a class="headerlink" href="#cluster-traffic-flow" title="Permanent link">&para;</a></h3>
-<p><img alt="Cluster Traffic Flow diagram" src="kroki-generated-139db197-b0eb-3a78-9f51-cf2c5121e8a5.svg" /></p>
-<hr />
-<h2 id="port-reference">Port Reference<a class="headerlink" href="#port-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Component</th>
-<th>Direction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Load Balancer (HTTPS)</td>
-<td>Inbound from clients</td>
-</tr>
-<tr>
-<td>8080</td>
-<td>TCP</td>
-<td>Jira Tomcat</td>
-<td>LB → App nodes</td>
-</tr>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL</td>
-<td>App nodes → DB</td>
-</tr>
-<tr>
-<td>9200</td>
-<td>TCP</td>
-<td>OpenSearch HTTP</td>
-<td>App nodes → Search</td>
-</tr>
-<tr>
-<td>5701</td>
-<td>TCP</td>
-<td>Hazelcast</td>
-<td>App nodes (internal)</td>
-</tr>
-<tr>
-<td>389 / 636</td>
-<td>TCP</td>
-<td>LDAP / LDAPS</td>
-<td>App nodes → Directory</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cloud-architecture-reference">Cloud Architecture (Reference)<a class="headerlink" href="#cloud-architecture-reference" title="Permanent link">&para;</a></h2>
-<p>For Jira Cloud, Atlassian manages all infrastructure on AWS:</p>
+<p><strong>The database and the shared home exist only once.</strong> A cluster doesn't protect you if one of them is lost. You need <a href="../../operations/backup-restore/">backups</a>.</p>
+<h2 id="local-home-and-shared-home">Local Home and Shared Home<a class="headerlink" href="#local-home-and-shared-home" title="Permanent link">&para;</a></h2>
 <ul>
-<li>No direct DB or file system access — all operations via REST API or UI</li>
-<li>Data residency configurable for Enterprise plans (EU, US, AUS)</li>
-<li>Atlassian Access required for SAML SSO and enforced MFA</li>
-<li>Connect / Forge app framework replaces Server plugins</li>
+<li><strong>Local home:</strong> <code>/var/atlassian/application-data/jira</code> on each node. It must be on a <strong>local disk</strong>. Atlassian doesn't support NFS here, because the search index would break</li>
+<li><strong>Shared home:</strong> one folder that all nodes reach by the same path. NFS 4.0 and 4.1 are supported</li>
 </ul>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># &lt;local home&gt;/cluster.properties</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">jira.node.id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">node1</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">jira.shared.home</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/data/jira/sharedhome</span>
+</code></pre></div>
+<p>Each node needs its own <code>jira.node.id</code>.</p>
+<p>Atlassian's NFS options:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rw,nfsvers=4.1,lookupcache=pos,noatime,intr,rsize=32768,wsize=32768,_netdev
+</code></pre></div>
+<h2 id="how-nodes-talk-to-each-other">How Nodes Talk to Each Other<a class="headerlink" href="#how-nodes-talk-to-each-other" title="Permanent link">&para;</a></h2>
+<p>Each node keeps data in memory. If something changes, the node tells the others. Jira uses <strong>Ehcache</strong> for this, on ports <strong>40001</strong> and <strong>40011</strong>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Close these two ports to everyone else</p>
+<p>Atlassian warns that open Ehcache ports can let someone take over Jira. Allow only the other nodes. See <a href="../ports/">Ports</a>.</p>
+</div>
+<p>The old page named port 5701. Jira doesn't use it.</p>
+<h2 id="node-states">Node States<a class="headerlink" href="#node-states" title="Permanent link">&para;</a></h2>
+<p><strong>Administration &gt; System &gt; Clustering</strong> shows them:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACTIVE</td>
+<td>The node works</td>
+</tr>
+<tr>
+<td>NO HEARTBEAT</td>
+<td>No sign of life for about 5 minutes. It may also be starting</td>
+</tr>
+<tr>
+<td>OFFLINE</td>
+<td>After two days without a sign of life, or after you set it. Two days later Jira removes it from the list</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-search-index">The Search Index<a class="headerlink" href="#the-search-index" title="Permanent link">&para;</a></h2>
+<p>Each node has its own copy, in <code>&lt;local home&gt;/caches/indexesV2</code>. Search, boards and filters use it. If the index is wrong, tickets are <strong>missing in search but not lost</strong>: they're in the database.</p>
+<p>Jira can use OpenSearch in place of its own index. See <a href="https://confluence.atlassian.com/adminjiraserver/configuring-opensearch-for-jira-1620511851.html">Atlassian's guide</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Jira — Design Standards</a></li>
-<li><a href="../integrations/">Jira — Integrations</a></li>
-<li><a href="../../deploy/">Jira — Deploy</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../operations/install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -7539,7 +7508,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

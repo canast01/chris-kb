@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Atlassian Jira. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn to run Jira in six steps, from the main ideas to upgrades and repairs, with a small exercise for each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Learning Path", "url": "https://chrisanastasiadis.com/itsm/jira/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Atlassian Jira. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Learning Path", "url": "https://chrisanastasiadis.com/itsm/jira/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn to run Jira in six steps, from the main ideas to upgrades and repairs, with a small exercise for each step.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Atlassian Jira. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn to run Jira in six steps, from the main ideas to upgrades and repairs, with a small exercise for each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Atlassian Jira. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn to run Jira in six steps, from the main ideas to upgrades and repairs, with a small exercise for each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/learning-path/index.png" />
 </head>
   
@@ -7119,86 +7119,34 @@
 
 <h1 id="jira-learning-path">Jira — Learning Path<a class="headerlink" href="#jira-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Atlassian Jira. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Jira Cloud / Data Center</em></p>
+<p>Learn to run Jira in six steps, with an exercise for each.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Project types, workflow, scheme model | 3–4 h |
-| 2 — Deployment | Installation, DB, upgrade, app compat | 3–4 h |
-| 3 — Operations | Admin tasks, REST API, backup cadence | ongoing |
-| 4 — Security | Permission schemes, SSO, audit log | 2–3 h |
-| 5 — Troubleshooting | Logs, index, workflow conditions, lockouts | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand Jira's project-issue-workflow model and how screens, field configurations, notification schemes, and permission schemes compose into a functioning project.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — project types (Scrum, Kanban, next-gen/team-managed vs company-managed), issue type hierarchy (Epic → Story → Task → Sub-task), workflow states and transitions, and the scheme inheritance model (shared schemes vs project-specific)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — project template selection criteria, issue type hierarchy design, field configuration standards (required fields, field contexts), and JQL naming conventions for saved filters and dashboards</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Confluence page and sprint linking, Bitbucket/GitHub development panel for commit and PR association, Jira Service Management integration, and the REST API for automation and external reporting</li>
-</ul>
-<p><strong>Key concepts before moving on</strong>:</p>
-<ul>
-<li>Company-managed projects share schemes; a change to a shared workflow affects every project using it — test workflow changes on a cloned scheme first</li>
-<li>JQL (<code>project = X AND status = "In Progress" ORDER BY updated DESC</code>) is the query language for all searches, filters, boards, and dashboards</li>
-<li>Notifications are driven by notification schemes tied to projects; a change to a shared scheme affects all projects sharing it</li>
-<li>Issue link types are global; adding a new link type is visible to all projects on the instance</li>
-</ul>
-<p><strong>Why first</strong>: Jira's shared scheme model means changes to workflows and fields can cascade across multiple projects. Understanding this before making changes prevents unintended instance-wide impacts.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Install or migrate a Jira Data Center instance, or onboard teams to Jira Cloud, with correct scheme configuration from the start.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — Data Center installation (application + PostgreSQL/Oracle + shared home for cluster), Jira Cloud site provisioning, and initial global configuration (base URL, SMTP, application links to Confluence)</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — upgrade wizard pre-check (app compatibility via <code>upm</code>), step-by-step upgrade procedure for Data Center, database migration considerations, and zero-downtime upgrade for cluster deployments</li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Create a baseline project template scheme set (workflow, issue types, screens, permissions, notifications) before provisioning any team projects — retrofitting is painful</li>
-<li>Configure application links to Confluence before teams start creating issues to enable two-way page linking from day one</li>
-<li>Always run a full backup before upgrading — Jira Data Center upgrades cannot be rolled back without a DB restore</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Administer Jira projects and users, maintain performance, and support teams day to day.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; application log errors, index health (<code>Indexing</code> in admin), DB connection pool saturation, license seat usage vs remaining, and mail queue depth</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — REST API patterns for issue creation, bulk status transitions, JQL searches, user account management, project listing, and issue export via <code>curl</code> or Python <code>requests</code></li>
-<li><a href="../operations/procedures/">Procedures</a> — creating a new company-managed project from a template, modifying a workflow (clone → edit → swap), bulk issue move between projects, and user deprovisioning workflow</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — XML backup configuration (schedule, exclusion of attachments for large instances), database dump schedule, attachment backup to object storage, and restore testing on a staging Jira instance</li>
-<li><a href="../operations/scripts/">Scripts</a> — JQL-based compliance reports, automation rule export and import, bulk field update via REST API, and stale issue identification scripts</li>
-</ul>
-<p><strong>Daily rhythm</strong>: Application log → index health → DB pool → mail queue → open IT support tickets for admin requests.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Control who can view, create, and transition issues across projects, and audit all administrative changes.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — permission schemes (Browse Projects, Create Issues, Transition Issues, Assign Issues, Admin), project role assignments (Administrators, Developers, Users), and global permissions (Jira Administrators, Create Shared Objects)</li>
-<li><a href="../security/authentication/">Authentication</a> — Atlassian Access SAML 2.0 / OIDC SSO configuration, 2FA enforcement for all users, API token management and expiry policy for service accounts, and session timeout configuration</li>
-<li><a href="../security/encryption/">Encryption</a> — TLS at the reverse proxy (port 443 → Tomcat port 8080), database encryption at rest, and attachment storage encryption for Data Center shared home or S3 backend</li>
-<li><a href="../security/hardening/">Hardening</a> — disabling public sign-up, restricting project creation to Jira Administrators, audit log retention and export to SIEM, and outbound webhook URL allowlisting to prevent SSRF</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose Jira performance issues, broken workflow transitions, and indexing problems without data loss or service interruption.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — transition button missing (permission scheme or workflow condition blocking), slow board loading (complex JQL or large backlog), search returning wrong results (index out of sync), mail notifications not sent (SMTP auth or mail queue stuck), and bulk move failures</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>atlassian-jira.log</code> and <code>atlassian-jira-outgoing-mail.log</code> analysis, Lucene index rebuild via Admin → Indexing, thread dump analysis with <code>jstack</code> for hang diagnosis, workflow condition and validator inspection, and <code>WorkflowScheme</code> audit trail</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Atlassian Support ticket creation with support ZIP, Data Center thread dump and GC log collection, plugin conflict isolation, and P1 critical incident escalation via Atlassian Support Portal</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand how workflows, schemes, and permissions interact and what healthy Jira logs and performance metrics look like.</p>
-<hr />
+<p><img alt="Jira — Learning Path diagram: 1 Ideas, 2 Install, 3 Daily work, 4 Access, 5 Care, 6 Problems" src="kroki-generated-dd2b59c1-e812-35a8-a41a-993e4653fcb1.svg" /></p>
+<p>Use a <strong>test system</strong> for the exercises. A free evaluation license is enough, if Atlassian still offers one to you. Otherwise use a free Jira Cloud site for steps 1, 3 and 4.</p>
+<h2 id="1-the-main-ideas">1. The Main Ideas<a class="headerlink" href="#1-the-main-ideas" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Architecture Standards</a></p>
+<p><strong>Remember:</strong> many projects can share one workflow or permission scheme. A change hits all of them.</p>
+<p><strong>Exercise:</strong> open a project, and find out which other projects use its permission scheme.</p>
+<h2 id="2-install">2. Install<a class="headerlink" href="#2-install" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Initial Deployment</a>, <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Exercise:</strong> install Jira with PostgreSQL. Find the local home, the database settings and the log.</p>
+<h2 id="3-daily-work">3. Daily Work<a class="headerlink" href="#3-daily-work" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/procedures/">Procedures</a>, <a href="../operations/cli-reference/">CLI Reference</a></p>
+<p><strong>Exercise:</strong> write a JQL search for open tickets that nobody changed for 30 days. Then get the same list with the REST API.</p>
+<h2 id="4-access">4. Access<a class="headerlink" href="#4-access" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Exercise:</strong> hide one project from everyone outside one group. Check it with a second account.</p>
+<h2 id="5-care">5. Care<a class="headerlink" href="#5-care" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/backup-restore/">Backup and Restore</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a></p>
+<p><strong>Exercise:</strong> make a backup, and restore it on a second server. Turn off mail there first. Write down how long it takes.</p>
+<h2 id="6-problems">6. Problems<a class="headerlink" href="#6-problems" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Exercise:</strong> stop the database of your test system. See what Jira shows, and find the first error in the log.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Jira — Deploy</a></li>
-<li><a href="../operations/procedures/">Jira — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Jira — Common Issues</a></li>
+<li><a href="../operations/faq/">FAQ</a></li>
+<li><a href="../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7222,7 +7170,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

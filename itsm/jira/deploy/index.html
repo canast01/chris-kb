@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment.">
+        <meta name="description" content="Install Jira Data Center: check requirements, prepare PostgreSQL, install, run the setup wizard, add HTTPS and build a cluster.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Initial Deployment", "url": "https://chrisanastasiadis.com/itsm/jira/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment.", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Initial Deployment", "url": "https://chrisanastasiadis.com/itsm/jira/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install Jira Data Center: check requirements, prepare PostgreSQL, install, run the setup wizard, add HTTPS and build a cluster.", "dateModified": "2026-12-30", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Initial Deployment - Chris KB" />
-<meta property="og:description" content="Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment." />
+<meta property="og:description" content="Install Jira Data Center: check requirements, prepare PostgreSQL, install, run the setup wizard, add HTTPS and build a cluster." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment." />
+<meta property="twitter:description" content="Install Jira Data Center: check requirements, prepare PostgreSQL, install, run the setup wizard, add HTTPS and build a cluster." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/deploy/index.png" />
 </head>
   
@@ -7119,317 +7119,190 @@
 
 <h1 id="jira-initial-deployment">Jira — Initial Deployment<a class="headerlink" href="#jira-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment.</p>
-<p><em>Applies to: Jira 9.x / Cloud</em></p>
+<p>Install Jira Data Center step by step, from an empty server to a cluster.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Initial Deployment diagram: Plan, Prerequisites, Download and Install Jira, Configure Database Connection, Configure Application Properties" src="kroki-generated-3bba8e3e-4b60-3b35-9a42-4c6add100503.svg" /></p>
+<p><img alt="Jira — Initial Deployment diagram: Check requirements, Database, Install Jira, Setup wizard, HTTPS and sign-in, More nodes, Test the backup" src="kroki-generated-455be3ef-f596-39ad-b1f1-b65df8bbac61.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Is Data Center the right choice?</p>
+<p>New customers can't buy it since March 30, 2026. For everyone else it <strong>ends on March 28, 2029</strong>. Plan the move to Cloud before you build something new. See <a href="https://www.atlassian.com/licensing/data-center-end-of-life">Atlassian's dates</a>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> root on the servers, admin on the database, and a Data Center license</li>
+<li><strong>Changes:</strong> a new installation. Do this on new servers, not on one that already runs Jira</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before installing Jira, confirm the following are in place.</p>
-<p><strong>JDK:</strong></p>
-<ul>
-<li>Use the Java version listed for <strong>your exact Jira version</strong> in <a href="https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html">Supported Platforms</a>. Jira 11.3 needs Java 21.</li>
-<li>Do not use the system JDK — install Temurin in a dedicated path</li>
-<li>Verify: <code>java -version</code> must return the correct version after installation</li>
-</ul>
-<p><strong>Database — PostgreSQL (recommended) or MySQL:</strong></p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Requirement</th>
+<th></th>
+<th>Jira 11.3 (LTS)</th>
+<th>Jira 12.0</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Java</td>
+<td>21 only</td>
+<td>25 only</td>
+</tr>
+<tr>
 <td>PostgreSQL</td>
-<td>16 or 17 for Jira 11.3. For other versions, check <a href="https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html">Supported Platforms</a></td>
+<td>16 (ends soon), 17</td>
+<td>17</td>
 </tr>
 <tr>
 <td>MySQL</td>
-<td>8.0.x (with specific driver — check Atlassian docs)</td>
+<td>8.4</td>
+<td>8.4, 9.7</td>
 </tr>
 <tr>
-<td>Database name</td>
-<td><code>jira</code> (or as preferred)</td>
+<td>SQL Server</td>
+<td>See the link</td>
+<td>2022, 2025</td>
 </tr>
 <tr>
-<td>Database user</td>
-<td>Dedicated <code>jira</code> user with CREATE/ALTER/DROP on the <code>jira</code> database</td>
-</tr>
-<tr>
-<td>Encoding</td>
-<td>UTF-8</td>
-</tr>
-<tr>
-<td>Collation</td>
-<td>C (PostgreSQL)</td>
+<td>OpenSearch, if you use it</td>
+<td>2.19</td>
+<td>3.5</td>
 </tr>
 </tbody>
 </table>
-<p><strong>System resources — minimum 8 GB RAM:</strong></p>
+<ul>
+<li>Look at <a href="https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html">Supported platforms</a>, and choose <strong>your</strong> version at the top</li>
+<li><strong>Which version?</strong> 11.3 is the Long Term Support version. Take the newest 11.3. See <a href="../release-notes/#security-fixes">Release Notes</a></li>
+<li>Processor: x86, 64 bit. Memory: 8 GB or more. Disk: fast and local</li>
+<li>The installer brings its own Java. MariaDB, Percona and SQL Server Express don't work</li>
+</ul>
+<h2 id="1-create-the-database">1. Create the Database<a class="headerlink" href="#1-create-the-database" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>createuser<span class="w"> </span>--pwprompt<span class="w"> </span>jira
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>createdb<span class="w"> </span>--owner<span class="o">=</span>jira<span class="w"> </span>--encoding<span class="o">=</span>UTF8<span class="w"> </span>--lc-collate<span class="o">=</span>C<span class="w"> </span>--lc-ctype<span class="o">=</span>C<span class="w"> </span>--template<span class="o">=</span>template0<span class="w"> </span>jiradb
+</code></pre></div>
+<p>The first command asks for the new password, so it isn't saved in your history. If PostgreSQL says that a name <strong>already exists</strong>, stop. Find out who uses it. Don't delete it.</p>
+<p>Allow only the Jira servers to connect, in <code>pg_hba.conf</code>. See <a href="https://confluence.atlassian.com/adminjiraserver/connecting-jira-applications-to-postgresql-938846851.html">Atlassian's PostgreSQL guide</a>.</p>
+<h2 id="2-install-jira">2. Install Jira<a class="headerlink" href="#2-install-jira" title="Permanent link">&para;</a></h2>
+<p>Download the installer from <a href="https://www.atlassian.com/software/jira/update">Atlassian</a>, and compare its checksum if the page shows one.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chmod<span class="w"> </span>a+x<span class="w"> </span>atlassian-jira-software-&lt;version&gt;-x64.bin
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>./atlassian-jira-software-&lt;version&gt;-x64.bin
+</code></pre></div>
+<p>Choose <strong>Custom Install</strong>. It asks for:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Minimum</th>
-<th>Recommended</th>
+<th>Question</th>
+<th>Usual answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RAM</td>
-<td>8 GB</td>
-<td>16 GB</td>
+<td>Installation folder</td>
+<td><code>/opt/atlassian/jira</code></td>
 </tr>
 <tr>
-<td>vCPU</td>
-<td>4</td>
-<td>8</td>
+<td>Home folder</td>
+<td><code>/var/atlassian/application-data/jira</code></td>
 </tr>
 <tr>
-<td>App disk</td>
-<td>50 GB</td>
-<td>100 GB</td>
+<td>Ports</td>
+<td>8080 and 8005</td>
 </tr>
 <tr>
-<td>Home/data disk</td>
-<td>200 GB</td>
-<td>500 GB</td>
+<td>Install as a service</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p><strong>OS:</strong></p>
-<ul>
-<li>RHEL 8/9 or Ubuntu 22.04 LTS</li>
-<li>Static IP, DNS forward and reverse records, NTP synchronised</li>
-<li><code>ulimit -n</code> must be ≥ 65536 — set in <code>/etc/security/limits.conf</code></li>
-</ul>
-<p><strong>Ports:</strong></p>
-<ul>
-<li>8080/TCP — Jira HTTP (proxied to 443 by nginx/Apache)</li>
-<li>8443/TCP — Jira HTTPS (if TLS termination is on Jira itself)</li>
-<li>40001/TCP, 40011/TCP — Jira Data Center cluster communication</li>
-</ul>
-<hr />
-<h2 id="download-and-install-jira">Download and Install Jira<a class="headerlink" href="#download-and-install-jira" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Download the Jira Data Center Linux installer from <code>https://www.atlassian.com/software/jira/download</code>.</li>
-<li>Make the installer executable and run it:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chmod<span class="w"> </span>+x<span class="w"> </span>atlassian-jira-software-X.Y.Z-x64.bin
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>./atlassian-jira-software-X.Y.Z-x64.bin
-</code></pre></div></li>
-<li>Follow the installer prompts:</li>
-<li><strong>Installation type:</strong> Custom (to control install and home directory paths)</li>
-<li><strong>Install directory:</strong> <code>/opt/atlassian/jira</code></li>
-<li><strong>Home directory:</strong> <code>/var/atlassian/application-data/jira</code></li>
-<li><strong>TCP ports:</strong> accept defaults (8080, 8005, 8443) unless conflicts exist</li>
-<li><strong>Start Jira automatically:</strong> yes</li>
-<li>The installer creates the <code>jira</code> system user and starts the service.</li>
-<li>Confirm Jira is running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>jira
-</code></pre></div></li>
-<li>Check the Jira startup log for errors:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/atlassian/jira/logs/catalina.out
-</code></pre></div></li>
-</ol>
-<hr />
-<h2 id="configure-database-connection">Configure Database Connection<a class="headerlink" href="#configure-database-connection" title="Permanent link">&para;</a></h2>
-<p>Before visiting the web UI, set up the PostgreSQL database.</p>
-<p><strong>Create the database and user (run as postgres):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>CREATE<span class="w"> </span>USER<span class="w"> </span>jira<span class="w"> </span>WITH<span class="w"> </span>PASSWORD<span class="w"> </span><span class="s1">'secure-password-here'</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>CREATE<span class="w"> </span>DATABASE<span class="w"> </span>jira<span class="w"> </span>OWNER<span class="w"> </span>jira<span class="w"> </span>ENCODING<span class="w"> </span><span class="s1">'UTF8'</span><span class="w"> </span>LC_COLLATE<span class="w"> </span><span class="s1">'C'</span><span class="w"> </span>LC_CTYPE<span class="w"> </span><span class="s1">'C'</span><span class="w"> </span>TEMPLATE<span class="w"> </span>template0<span class="p">;</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>GRANT<span class="w"> </span>ALL<span class="w"> </span>PRIVILEGES<span class="w"> </span>ON<span class="w"> </span>DATABASE<span class="w"> </span>jira<span class="w"> </span>TO<span class="w"> </span>jira<span class="p">;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="se">\q</span>
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: role "jira" already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>ERROR: database "jira" already exists</code></td>
-<td><strong>Don't drop a database to clear this error.</strong> It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">The installer can't upgrade Jira 10 or later</p>
+<p>From Jira 10, Atlassian supports only the <a href="../operations/install-upgrade/">manual upgrade</a>.</p>
 </div>
-<p><strong>Run the Jira setup wizard:</strong></p>
-<ol>
-<li>Open a browser to <code>http://&lt;jira-server&gt;:8080</code>.</li>
-<li>On the <strong>Set up application</strong> screen, select <strong>I'll set it up myself</strong>.</li>
-<li>On the <strong>Set up database</strong> screen:</li>
-<li>Select <strong>My own database</strong></li>
-<li>Database type: <strong>PostgreSQL</strong></li>
-<li>Hostname: <code>localhost</code> (or DB server IP)</li>
-<li>Port: <code>5432</code></li>
-<li>Database name: <code>jira</code></li>
-<li>Username: <code>jira</code></li>
-<li>Password: the password set above</li>
-<li>Click <strong>Test Connection</strong> — must return <strong>Connection Successful</strong>.</li>
-<li>Click <strong>Next</strong> — Jira will now create all required tables (takes 5–15 minutes).</li>
-</ol>
-<hr />
-<h2 id="configure-application-properties">Configure Application Properties<a class="headerlink" href="#configure-application-properties" title="Permanent link">&para;</a></h2>
-<ol>
-<li>On the <strong>Application Properties</strong> screen:</li>
-<li><strong>Application Title:</strong> your organisation name + "Jira" (e.g. <code>Acme Jira</code>)</li>
-<li><strong>Mode:</strong> Private</li>
-<li><strong>Base URL:</strong> set the externally accessible URL (e.g. <code>https://jira.company.local</code>) — this must match the DNS entry and proxy config</li>
-<li>Click <strong>Next</strong>.</li>
-<li>On the <strong>Licence</strong> screen, enter the Jira Data Center licence key (obtain from <code>my.atlassian.com</code>).</li>
-<li>Click <strong>Next</strong>.</li>
-<li>On the <strong>Administrator account</strong> screen, create the initial admin user:</li>
-<li>Username: <code>admin</code></li>
-<li>Full name: <code>Jira Admin</code></li>
-<li>Email: operations mailbox address</li>
-<li>Password: strong password (store in the team password manager)</li>
-<li>Click <strong>Next</strong> then <strong>Finish</strong>.</li>
-<li>Jira redirects to the dashboard after setup completes.</li>
-</ol>
-<p><strong>Set JVM heap (recommended):</strong></p>
-<p>Edit <code>/opt/atlassian/jira/bin/setenv.sh</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># For 16 GB server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">JVM_MINIMUM_MEMORY</span><span class="o">=</span><span class="s2">"2048m"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">JVM_MAXIMUM_MEMORY</span><span class="o">=</span><span class="s2">"8192m"</span>
+<p>Then allow more open files. Add this line to <code>&lt;install&gt;/bin/setenv.sh</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">ulimit</span><span class="w"> </span>-n<span class="w"> </span><span class="m">16384</span>
 </code></pre></div>
-<p>Restart Jira: <code>sudo systemctl restart jira</code></p>
-<hr />
-<h2 id="create-first-project">Create First Project<a class="headerlink" href="#create-first-project" title="Permanent link">&para;</a></h2>
+<h2 id="3-run-the-setup-wizard">3. Run the Setup Wizard<a class="headerlink" href="#3-run-the-setup-wizard" title="Permanent link">&para;</a></h2>
+<p>Jira isn't protected yet. <strong>Until the wizard is finished, let only your own computer reach port 8080.</strong> Open <code>http://&lt;server&gt;:8080</code>.</p>
 <ol>
-<li>Log in to Jira as the admin account.</li>
-<li>Click <strong>Projects → Create Project</strong>.</li>
-<li>Select the project type:</li>
-<li><strong>Scrum</strong> — for development teams using sprints</li>
-<li><strong>Kanban</strong> — for operations teams with continuous flow</li>
-<li><strong>Business</strong> — for non-development projects</li>
-<li>Enter the <strong>Project Name</strong> and <strong>Project Key</strong> (short identifier used in issue numbers, e.g. <code>OPS</code>).</li>
-<li>Click <strong>Create</strong>.</li>
-<li>The project board opens — confirm the board loads and issue creation works by clicking <strong>Create</strong> and submitting a test issue.</li>
+<li><strong>I'll set it up myself</strong></li>
+<li><strong>My own database</strong>: enter the data from step 1, and select <strong>Test connection</strong></li>
+<li><strong>Mode:</strong> <em>Private</em>. <em>Public</em> lets anyone create an account</li>
+<li><strong>Base URL:</strong> the address that people will use, with <code>https://</code>. There can be only one</li>
+<li>Enter the license</li>
+<li>Create the admin. Don't call it <code>admin</code>. Save the password in your password manager</li>
 </ol>
-<hr />
-<h2 id="configure-user-authentication-ldapsso">Configure User Authentication (LDAP/SSO)<a class="headerlink" href="#configure-user-authentication-ldapsso" title="Permanent link">&para;</a></h2>
-<p><strong>LDAP/Active Directory:</strong></p>
-<ol>
-<li>Navigate to <strong>Administration (cog icon) → User management → User directories</strong>.</li>
-<li>Click <strong>Add directory</strong> and select <strong>Microsoft Active Directory</strong> or <strong>LDAP</strong>.</li>
-<li>Configure the connection:</li>
-<li><strong>Server:</strong> LDAP server FQDN (e.g. <code>dc01.company.local</code>)</li>
-<li><strong>Port:</strong> 389 (LDAP) or 636 (LDAPS — recommended)</li>
-<li><strong>Bind DN:</strong> service account DN (e.g. <code>CN=svc-jira,OU=ServiceAccounts,DC=company,DC=local</code>)</li>
-<li><strong>Bind password:</strong> service account password</li>
-<li><strong>Base DN:</strong> base OU for user search (e.g. <code>OU=Users,DC=company,DC=local</code>)</li>
-<li>Under <strong>Schema settings</strong>, verify the user object class and username attribute match your directory schema (<code>sAMAccountName</code> for AD).</li>
-<li>Click <strong>Test Settings</strong> — must return a successful bind and user count.</li>
-<li>Click <strong>Save and Test</strong>.</li>
-<li>Set the directory order so LDAP is above the internal directory if LDAP is the primary auth source.</li>
-</ol>
-<p><strong>SAML SSO (Jira Data Center):</strong></p>
-<ol>
-<li>Navigate to <strong>Administration → System → SAML 2.0 single sign-on</strong>.</li>
-<li>Enter the IdP metadata URL or upload the metadata XML.</li>
-<li>Configure the user attribute mapping (NameID to Jira username).</li>
-<li>Test with a non-admin account before enabling SSO for all users.</li>
-</ol>
-<hr />
-<h2 id="install-required-plugins">Install Required Plugins<a class="headerlink" href="#install-required-plugins" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>Administration → Manage apps → Find new apps</strong>.</li>
-<li>Search for and install the following recommended apps:</li>
-</ol>
+<h2 id="4-add-https">4. Add HTTPS<a class="headerlink" href="#4-add-https" title="Permanent link">&para;</a></h2>
+<p>Put a proxy or load balancer with a certificate in front. Then tell Jira about it, in <code>&lt;install&gt;/conf/server.xml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">&lt;Connector</span><span class="w"> </span><span class="na">port=</span><span class="s">"8080"</span><span class="w"> </span><span class="na">maxParameterCount=</span><span class="s">"10000"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">           </span><span class="na">proxyName=</span><span class="s">"jira.example.com"</span><span class="w"> </span><span class="na">proxyPort=</span><span class="s">"443"</span><span class="w"> </span><span class="na">scheme=</span><span class="s">"https"</span><span class="w"> </span><span class="na">secure=</span><span class="s">"true"</span><span class="w"> </span><span class="nt">/&gt;</span>
+</code></pre></div>
+<p>This shows only the parts to add. <strong>Keep the other settings of the line.</strong> Restart Jira, then close port 8080 for everyone but the proxy. More: <a href="../security/encryption/">Encryption</a>.</p>
+<h2 id="5-set-up-the-rest">5. Set Up the Rest<a class="headerlink" href="#5-set-up-the-rest" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>App</th>
-<th>Purpose</th>
+<th>What</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>ScriptRunner for Jira</strong></td>
-<td>Groovy scripting for workflow automation</td>
+<td>Directory</td>
+<td><a href="../architecture/integrations/#directory-ldap">Integrations</a></td>
 </tr>
 <tr>
-<td><strong>Jira Misc Workflow Extensions (JMWE)</strong></td>
-<td>Additional workflow conditions and validators</td>
+<td>Single sign-on</td>
+<td><a href="../security/authentication/#single-sign-on">Authentication</a></td>
 </tr>
 <tr>
-<td><strong>BigPicture</strong></td>
-<td>Portfolio and project roadmap view</td>
+<td>Mail</td>
+<td><strong>System &gt; Outgoing Mail</strong>, then send a test mail</td>
 </tr>
 <tr>
-<td><strong>Insight (now Assets)</strong></td>
-<td>CMDB/asset management (included in Jira Service Management)</td>
+<td>Memory</td>
+<td><code>JVM_MINIMUM_MEMORY</code> and <code>JVM_MAXIMUM_MEMORY</code> in <code>setenv.sh</code>. Set both to the same value</td>
+</tr>
+<tr>
+<td>Safe settings</td>
+<td><a href="../security/hardening/">Hardening</a></td>
+</tr>
+<tr>
+<td>Backup</td>
+<td><a href="../operations/backup-restore/">Backup and Restore</a></td>
 </tr>
 </tbody>
 </table>
+<p>Install only the apps you need. Each one can slow Jira down and make upgrades harder.</p>
+<h2 id="6-build-a-cluster">6. Build a Cluster<a class="headerlink" href="#6-build-a-cluster" title="Permanent link">&para;</a></h2>
+<p>Skip this for one node. You need a load balancer with sticky sessions <strong>and WebSockets</strong>, and a shared folder.</p>
 <ol>
-<li>After installing each app, click <strong>Enable</strong> and confirm it shows <strong>Enabled</strong> in the app list.</li>
-<li>Apply any required app licences from the app vendor or <code>my.atlassian.com</code>.</li>
+<li>Create the shared folder. All nodes must reach it by the same path. It must <strong>not</strong> be inside the local home</li>
+<li>Stop Jira. Copy these from the local home to the shared folder: <code>data</code>, <code>plugins</code>, <code>logos</code>, <code>import</code>, <code>export</code>, <code>caches</code>, <code>keys</code>, <code>secrets-config.yaml</code>, <code>secured</code></li>
+<li>Create <code>cluster.properties</code> in the local home. See <a href="../architecture/how-it-works/#local-home-and-shared-home">How It Works</a></li>
+<li>Open ports 40001 and 40011 between the nodes, and <strong>only</strong> there</li>
+<li>Start Jira, and add the node to the load balancer</li>
+<li>Install the <strong>same version</strong> on the next node. Copy <code>dbconfig.xml</code>, <code>cluster.properties</code>, <code>server.xml</code> and <code>setenv.sh</code> to it. Change <code>jira.node.id</code>. Then start it</li>
 </ol>
-<hr />
-<h2 id="validate-deployment">Validate Deployment<a class="headerlink" href="#validate-deployment" title="Permanent link">&para;</a></h2>
-<p>Run through the following checks before handing the instance to users.</p>
-<p><strong>Application health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check Jira process</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>jira
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check no OOM errors in the last boot cycle</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>jira<span class="w"> </span>--since<span class="w"> </span>today<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Confirm Jira responds</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>curl<span class="w"> </span>-I<span class="w"> </span>http://localhost:8080/status
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Expected: HTTP 200, {"state":"RUNNING"}</span>
-</code></pre></div>
-<p><strong>Web UI:</strong></p>
-<ul>
-<li>Log in as admin and as an LDAP user — both must succeed</li>
-<li>Create a test issue in the first project and confirm it appears in the backlog</li>
-<li>Search using JQL: <code>project = OPS ORDER BY created DESC</code> — results must return</li>
-</ul>
-<p><strong>Database:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-d<span class="w"> </span>jira<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT count(*) FROM app_user;"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Should return the user count — confirms schema is populated</span>
-</code></pre></div>
-<p><strong>Email (if SMTP configured):</strong></p>
-<ul>
-<li>Navigate to <strong>Administration → System → Mail → Send test email</strong></li>
-<li>Confirm delivery to the configured test address</li>
-</ul>
-<p><strong>Plugins:</strong></p>
-<ul>
-<li>Navigate to <strong>Administration → Manage apps → Manage apps</strong> — all installed apps show <strong>Enabled</strong>, no <strong>Error</strong> status</li>
-</ul>
-<hr />
+<p>The full steps are in <a href="https://confluence.atlassian.com/adminjiraserver/installing-jira-data-center-938846870.html">Atlassian's guide</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://jira.example.com/status<span class="w">        </span><span class="c1"># {"state":"RUNNING"}</span>
+</code></pre></div>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li><strong>System &gt; Troubleshooting and support tools</strong>: all checks are green</li>
+<li><strong>System &gt; Clustering</strong>: all nodes are ACTIVE</li>
+<li>Create a ticket with an attachment. Open it on the other node, and find it with search</li>
+<li>Sign in with a normal account, and check that it sees no admin menu</li>
+<li>Make a backup, and <a href="../operations/backup-restore/#test-the-backup">restore it on a test server</a>. Do this <strong>before</strong> people start to work</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Jira — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Jira — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Jira — How It Works</a></li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../architecture/ports/">Ports</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7453,7 +7326,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     

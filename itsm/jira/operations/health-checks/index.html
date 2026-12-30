@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Health Check Overview, 2. Log Review, 3. Disk Space, 4. Database Connectivity, 5. Search Index Status and 3 more sections.">
+        <meta name="description" content="Check Jira Data Center each day and week: status page, cluster nodes, search index, disk, database, backups and logs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Health Checks", "url": "https://chrisanastasiadis.com/itsm/jira/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Health Check Overview, 2. Log Review, 3. Disk Space, 4. Database Connectivity, 5. Search Index Status and 3 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Jira — Health Checks", "url": "https://chrisanastasiadis.com/itsm/jira/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check Jira Data Center each day and week: status page, cluster nodes, search index, disk, database, backups and logs.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Jira — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Health Check Overview, 2. Log Review, 3. Disk Space, 4. Database Connectivity, 5. Search Index Status and 3 more sections." />
+<meta property="og:description" content="Check Jira Data Center each day and week: status page, cluster nodes, search index, disk, database, backups and logs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/jira/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Jira — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Health Check Overview, 2. Log Review, 3. Disk Space, 4. Database Connectivity, 5. Search Index Status and 3 more sections." />
+<meta property="twitter:description" content="Check Jira Data Center each day and week: status page, cluster nodes, search index, disk, database, backups and logs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/jira/operations/health-checks/index.png" />
 </head>
   
@@ -5606,7 +5606,7 @@
   <span class="md-ellipsis">
     
   
-    Jira — Frequently Asked Questions
+    Jira — FAQ
   
 
     
@@ -7525,6 +7525,13 @@
       
       
       
+        <span class="md-tag">health-checks</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">jira</span>
       
     
@@ -7544,455 +7551,136 @@
 
 <h1 id="jira-health-checks">Jira — Health Checks<a class="headerlink" href="#jira-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Health Check Overview, 2. Log Review, 3. Disk Space, 4. Database Connectivity, 5. Search Index Status and 3 more sections.</p>
-<p><em>Applies to: Jira 9.x / Cloud</em></p>
+<p>Quick checks that show whether Jira is healthy.</p>
+<p><em>Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so</em></p>
 </div>
-<p><img alt="Jira — Health Checks diagram: Begin Checks, Health Check Overview, Run This Routine, 2. Log Review, 3. Disk Space, 4. Database Connectivity" src="kroki-generated-85fcb367-201b-346b-92b2-bde807827b86.svg" /></p>
+<p><img alt="Jira — Health Checks diagram: Status, Nodes, Index, Disk and database, Backup, Log" src="kroki-generated-6053c733-669b-3f12-a02d-6c4ab630cd33.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Jira server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a system admin token for the API, and a login on the nodes</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>jira.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="health-check-overview">Health Check Overview<a class="headerlink" href="#health-check-overview" title="Permanent link">&para;</a></h2>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Jira service status</strong> — Run <code>systemctl status jira</code> on the app server; confirm the service is <code>active (running)</code>; if not, check the process list with <code>ps aux | grep jira</code> and review <code>catalina.out</code> for the last recorded error before attempting a restart.</li>
-<li><strong>Jira URL health</strong> — Run <code>curl -s https://&lt;jira-url&gt;/status</code>; the response must contain <code>{"state":"RUNNING"}</code>; any other state (<code>STARTING</code>, <code>ERROR</code>, <code>STOPPING</code>) indicates Jira is not ready to serve users and requires immediate investigation.</li>
-<li><strong>Database connection</strong> — Navigate to <strong>Jira Admin → System → Database → Connection Pool Monitoring</strong>; confirm active connections are below 80% of the pool maximum and the wait count is zero; elevated wait counts indicate connection starvation which causes request queuing and slow page loads.</li>
-<li><strong>Index integrity</strong> — Navigate to <strong>Jira Admin → System → Indexing</strong>; confirm no reindex is currently in progress and the last reindex completed successfully; a stale index causes JQL searches to return incorrect or missing results.</li>
-<li><strong>Disk space</strong> — Run <code>df -h /var/atlassian/application-data/jira</code>; alert if the shared home volume exceeds 80%; also check the app node OS disk and log directory with <code>du -sh /opt/atlassian/jira/logs/</code>; attachments accumulate silently and are the most common cause of disk fills.</li>
-<li><strong>Mail server</strong> — Navigate to <strong>Jira Admin → System → Outgoing Mail</strong> and use the <strong>Send a Test Email</strong> function; confirm delivery; a failed outgoing mail server means all issue notification emails (assignments, comments, transitions) are queued but not delivered.</li>
-<li><strong>Application log errors</strong> — Run <code>tail -100 /var/atlassian/application-data/jira/log/atlassian-jira.log | grep -iE "error|exception" | tail -20</code>; review the output for patterns such as <code>OutOfMemoryError</code>, <code>Could not get JDBC Connection</code>, or <code>Index is corrupted</code>; each unique error pattern should be triaged and tracked.</li>
-</ol>
-<p>Expected: All nodes show <code>healthy</code> / <code>UP</code>.</p>
-<hr />
-<h2 id="2-log-review">2. Log Review<a class="headerlink" href="#2-log-review" title="Permanent link">&para;</a></h2>
-<h3 id="log-locations">Log Locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h3>
+<p><strong>1. Everything that the API can tell.</strong> The script is on the <a href="../scripts/#check-jira">Scripts</a> page.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">JIRA_URL</span><span class="o">=</span>https://jira.example.com<span class="w"> </span><span class="nv">JIRA_TOKEN_FILE</span><span class="o">=</span>~/.jira-token<span class="w"> </span>./check-jira.sh
+</code></pre></div>
+<div class="highlight"><span class="filename">Example</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>OK       Jira says RUNNING
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>OK       node n1 ACTIVE
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>OK       node n2 ACTIVE
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>OK       index on n1 has 10072 of 10072 issues
+</code></pre></div>
+<p><strong>2. On each node:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/atlassian<span class="w"> </span>/opt/atlassian<span class="w"> </span>&lt;shared_home&gt;<span class="w">      </span><span class="c1"># space</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>df<span class="w"> </span>-i<span class="w"> </span>/var/atlassian<span class="w"> </span>&lt;shared_home&gt;<span class="w">                     </span><span class="c1"># number of files</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>free<span class="w"> </span>-h
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">' (ERROR|FATAL) '</span><span class="w"> </span>/var/atlassian/application-data/jira/log/atlassian-jira.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+</code></pre></div>
+<p><strong>3. Database</strong> (it asks for the password):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;database&gt;<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT state, count(*) FROM pg_stat_activity WHERE datname = 'jiradb' GROUP BY state;"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;database&gt;<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_size_pretty(pg_database_size('jiradb'));"</span>
+</code></pre></div>
+<p><strong>4. Backup:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ls<span class="w"> </span>-lht<span class="w"> </span>/backup/jira<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-4<span class="w">       </span><span class="c1"># from last night?</span>
+</code></pre></div>
+<h2 id="what-the-results-mean">What the Results Mean<a class="headerlink" href="#what-the-results-mean" title="Permanent link">&para;</a></h2>
+<p>The numbers are <strong>our starting points</strong>, not limits from Atlassian. Learn what's normal for your site.</p>
 <table>
 <thead>
 <tr>
-<th>Log File</th>
-<th>Location</th>
-<th>Purpose</th>
+<th>Check</th>
+<th>Good</th>
+<th>Do something</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Application log</td>
-<td><code>/opt/atlassian/jira/logs/atlassian-jira.log</code></td>
-<td>Main Jira application events</td>
+<td>Status</td>
+<td><code>RUNNING</code></td>
+<td><code>MAINTENANCE</code>: an upgrade or index build runs, or something is wrong. <code>ERROR</code>: read the log. <code>STARTING</code>: wait</td>
 </tr>
 <tr>
-<td>Catalina log</td>
-<td><code>/opt/atlassian/jira/logs/catalina.out</code></td>
-<td>JVM / Tomcat stdout</td>
+<td>Node</td>
+<td>ACTIVE</td>
+<td><em>No heartbeat</em>: see <a href="../../troubleshooting/common-issues/#a-node-is-missing">Common Issues</a></td>
 </tr>
 <tr>
-<td>GC log</td>
-<td><code>/opt/atlassian/jira/logs/gc.log</code></td>
-<td>Garbage collection events</td>
+<td>Index</td>
+<td>Close to the number of tickets</td>
+<td>More than a few are missing: see <a href="../../troubleshooting/common-issues/#search-shows-too-little">Common Issues</a></td>
 </tr>
 <tr>
-<td>Access log</td>
-<td><code>/opt/atlassian/jira/logs/localhost_access_log.*.txt</code></td>
-<td>HTTP request log</td>
+<td>Disk</td>
+<td>Under 80%</td>
+<td>A full disk can damage the index</td>
 </tr>
 <tr>
-<td>Audit log</td>
-<td>Jira Admin → Audit Log</td>
-<td>Admin-action audit trail</td>
+<td>Database connections</td>
+<td>Far below <code>pool-max-size</code> × nodes</td>
+<td>Look for slow queries first. Don't just make the number bigger</td>
+</tr>
+<tr>
+<td><code>idle in transaction</code></td>
+<td>0, or gone after seconds</td>
+<td>If it stays, find out which app does it</td>
+</tr>
+<tr>
+<td>Log</td>
+<td>No <strong>new</strong> kind of error</td>
+<td>Compare with last week</td>
 </tr>
 </tbody>
 </table>
-<h3 id="log-review-commands">Log Review Commands<a class="headerlink" href="#log-review-commands" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check for ERROR/WARN in last hour</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^[0-9]{4}-[0-9]{2}-[0-9]{2} </span><span class="k">$(</span>date<span class="w"> </span>+%H<span class="k">)</span><span class="s2">:"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>/opt/atlassian/jira/logs/atlassian-jira.log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ERROR|WARN"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Check for OutOfMemoryError</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"OutOfMemoryError\|Java heap space\|GC overhead"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>/opt/atlassian/jira/logs/catalina.out<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check for slow queries</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"slow query\|query took"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>/opt/atlassian/jira/logs/atlassian-jira.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Count errors in last 24h</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>grep<span class="w"> </span><span class="s2">"^</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span>/opt/atlassian/jira/logs/atlassian-jira.log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ERROR"</span>
-</code></pre></div>
-<h3 id="key-error-patterns">Key Error Patterns<a class="headerlink" href="#key-error-patterns" title="Permanent link">&para;</a></h3>
+<h2 id="point-the-load-balancer-at-status">Point the Load Balancer at <code>/status</code><a class="headerlink" href="#point-the-load-balancer-at-status" title="Permanent link">&para;</a></h2>
+<p><code>/status</code> needs no sign-in. Use it as the health check. It says <code>RUNNING</code> with code 200.</p>
+<p>Let your monitoring also <strong>sign in and open a ticket</strong>. Jira can say <code>RUNNING</code> while people can't work.</p>
+<h2 id="each-week">Each Week<a class="headerlink" href="#each-week" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Severity</th>
-<th>Meaning</th>
+<th>What</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>OutOfMemoryError: Java heap space</code></td>
-<td>Critical</td>
-<td>JVM heap exhausted — increase Xmx or investigate leak</td>
+<td>Jira's own checks</td>
+<td><strong>System &gt; Troubleshooting and support tools</strong></td>
 </tr>
 <tr>
-<td><code>OutOfMemoryError: Metaspace</code></td>
-<td>Critical</td>
-<td>Metaspace exhausted — increase MaxMetaspaceSize</td>
+<td>Nodes</td>
+<td><strong>System &gt; Clustering</strong></td>
 </tr>
 <tr>
-<td><code>Unable to acquire lock</code></td>
-<td>High</td>
-<td>Distributed lock contention — check cluster health</td>
+<td>Space for attachments</td>
+<td>How much did it grow?</td>
 </tr>
 <tr>
-<td><code>Could not get JDBC Connection</code></td>
-<td>High</td>
-<td>DB connection pool exhausted</td>
+<td>Mails that wait</td>
+<td><strong>System &gt; Mail queue</strong></td>
 </tr>
 <tr>
-<td><code>Index is corrupted</code></td>
-<td>High</td>
-<td>Lucene index corruption — reindex required</td>
-</tr>
-<tr>
-<td><code>LDAP: error code 49</code></td>
-<td>Medium</td>
-<td>LDAP bind failure — check service account credentials</td>
-</tr>
-<tr>
-<td><code>SocketTimeoutException</code></td>
-<td>Medium</td>
-<td>Network timeout — check external service connectivity</td>
-</tr>
-<tr>
-<td><code>com.hazelcast.*Exception</code></td>
-<td>Medium</td>
-<td>Cluster communication issue</td>
+<td>Security news</td>
+<td><a href="https://www.atlassian.com/trust/security/advisories">Atlassian's bulletins</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="3-disk-space">3. Disk Space<a class="headerlink" href="#3-disk-space" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check all relevant mount points</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>df<span class="w"> </span>-hT<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Filesystem|/var/atlassian|/opt/atlassian|/backup"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Shared home breakdown</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/atlassian/application-data/jira/shared/*<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-hr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Find large files</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>find<span class="w"> </span>/var/atlassian/application-data/jira/shared<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-size<span class="w"> </span>+100M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t/<span class="w"> </span>-k1<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Log directory size</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>du<span class="w"> </span>-sh<span class="w"> </span>/opt/atlassian/jira/logs/
-</code></pre></div>
-<h3 id="disk-usage-thresholds">Disk Usage Thresholds<a class="headerlink" href="#disk-usage-thresholds" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Mount Point</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Shared home</td>
-<td>70%</td>
-<td>85%</td>
-<td>Archive old exports, purge temp files</td>
-</tr>
-<tr>
-<td>App node OS disk</td>
-<td>75%</td>
-<td>90%</td>
-<td>Rotate logs, clear temp</td>
-</tr>
-<tr>
-<td>Database volume</td>
-<td>70%</td>
-<td>85%</td>
-<td>Archive old audit data, extend volume</td>
-</tr>
-<tr>
-<td>Backup storage</td>
-<td>80%</td>
-<td>90%</td>
-<td>Delete old backups per retention policy</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="4-database-connectivity">4. Database Connectivity<a class="headerlink" href="#4-database-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Test connection from app node</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"\conninfo"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check active connections</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT count(*), state FROM pg_stat_activity WHERE datname='jiradb' GROUP BY state;"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check for long-running queries (&gt; 30 seconds)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s2">SELECT pid, now() - query_start AS duration, state, query</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s2">FROM pg_stat_activity</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s2">WHERE datname = 'jiradb'</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s2">  AND state != 'idle'</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s2">  AND query_start &lt; now() - interval '30 seconds'</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s2">ORDER BY duration DESC;"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Check replication lag (if using replica)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>psql<span class="w"> </span>-h<span class="w"> </span>db-replica.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"</span>
-</code></pre></div>
-<h3 id="connection-pool-health-via-rest">Connection Pool Health (via REST)<a class="headerlink" href="#connection-pool-health-via-rest" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/configuration"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<p>Via UI: <code>Admin → System → Database → Connection Pool Monitoring</code></p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Active connections</td>
-<td>&gt; 80% of pool max</td>
-<td>&gt; 95% of pool max</td>
-</tr>
-<tr>
-<td>Wait count</td>
-<td>&gt; 0 persistent</td>
-<td>&gt; 5 for &gt; 30s</td>
-</tr>
-<tr>
-<td>Replication lag</td>
-<td>&gt; 30s</td>
-<td>&gt; 5 min</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="5-search-index-status">5. Search Index Status<a class="headerlink" href="#5-search-index-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check index age via REST</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/reindex"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<p>Expected response when healthy:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"progressUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/rest/api/2/reindex/progress"</span><span class="p">,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"BACKGROUND_PREFERRED"</span><span class="p">,</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"submittedTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-08T01:00:00.000+0000"</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">"startTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-08T01:00:05.000+0000"</span><span class="p">,</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">"finishTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-08T01:23:45.000+0000"</span><span class="p">,</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nt">"currentSubTask"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Completed"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">}</span>
-</code></pre></div>
-<p>Check index size on disk:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/atlassian/application-data/jira/caches/indexes/
-</code></pre></div>
-<p>Signs of index problems:</p>
+<h2 id="each-month">Each Month<a class="headerlink" href="#each-month" title="Permanent link">&para;</a></h2>
 <ul>
-<li>JQL searches returning 0 results for known issues</li>
-<li><code>Index is corrupted</code> in logs</li>
-<li>Reindex progress stuck at same percentage for &gt; 30 minutes</li>
+<li>End dates: license, web certificate, sign-in certificate, tokens for scripts</li>
+<li>Apps with updates, and apps that nobody uses</li>
+<li><a href="../../security/access-control/#check-the-rights">People who shouldn't have access</a></li>
+<li>Every three months: <a href="../backup-restore/#test-the-backup">test a restore</a></li>
 </ul>
-<hr />
-<h2 id="6-cluster-node-status">6. Cluster Node Status<a class="headerlink" href="#6-cluster-node-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Database-level cluster check</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s2">SELECT node_id, node_name, status, ip, last_heartbeat,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s2">       EXTRACT(EPOCH FROM (now() - last_heartbeat)) AS seconds_since_heartbeat</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="s2">FROM clusternodeinfo</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="s2">ORDER BY last_heartbeat DESC;"</span>
-</code></pre></div>
-<p>Via UI: <code>Admin → System → Clustering</code></p>
-<p>All expected nodes should appear with:
-- Status: <code>ACTIVE</code>
-- Last heartbeat: &lt; 60 seconds ago</p>
-<p>Via REST:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">JIRA_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/rest/api/2/cluster/nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<hr />
-<h2 id="7-key-metrics-reference">7. Key Metrics Reference<a class="headerlink" href="#7-key-metrics-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Healthy</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HTTP response time (P95)</td>
-<td>&lt; 1s</td>
-<td>1–3s</td>
-<td>&gt; 3s</td>
-<td>LB metrics / APM</td>
-</tr>
-<tr>
-<td>JVM heap usage</td>
-<td>&lt; 70%</td>
-<td>70–85%</td>
-<td>&gt; 85%</td>
-<td>JMX / <code>jstat</code></td>
-</tr>
-<tr>
-<td>JVM GC pause (P99)</td>
-<td>&lt; 200ms</td>
-<td>200–500ms</td>
-<td>&gt; 500ms</td>
-<td>GC log</td>
-</tr>
-<tr>
-<td>DB connection pool used</td>
-<td>&lt; 70%</td>
-<td>70–90%</td>
-<td>&gt; 90%</td>
-<td>Jira admin</td>
-</tr>
-<tr>
-<td>DB query time (P95)</td>
-<td>&lt; 100ms</td>
-<td>100–500ms</td>
-<td>&gt; 500ms</td>
-<td>pg_stat_statements</td>
-</tr>
-<tr>
-<td>Disk usage (shared home)</td>
-<td>&lt; 70%</td>
-<td>70–85%</td>
-<td>&gt; 85%</td>
-<td><code>df</code></td>
-</tr>
-<tr>
-<td>Cluster heartbeat age</td>
-<td>&lt; 30s</td>
-<td>30–60s</td>
-<td>&gt; 60s</td>
-<td>DB clusternodeinfo</td>
-</tr>
-<tr>
-<td>Replication lag</td>
-<td>&lt; 5s</td>
-<td>5–30s</td>
-<td>&gt; 30s</td>
-<td>PostgreSQL</td>
-</tr>
-<tr>
-<td>Active Jira threads</td>
-<td>&lt; 100</td>
-<td>100–200</td>
-<td>&gt; 200</td>
-<td>Thread dump / JMX</td>
-</tr>
-<tr>
-<td>Error log rate (/hour)</td>
-<td>&lt; 10</td>
-<td>10–100</td>
-<td>&gt; 100</td>
-<td>Log grep</td>
-</tr>
-<tr>
-<td>Failed logins (/hour)</td>
-<td>&lt; 5</td>
-<td>5–50</td>
-<td>&gt; 50</td>
-<td>Audit log</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="8-automated-health-check-script">8. Automated Health Check Script<a class="headerlink" href="#8-automated-health-check-script" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># jira-health-check.sh — Run daily via cron</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">JIRA_URL</span><span class="o">=</span><span class="s2">"https://jira.example.com"</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nv">JIRA_USER</span><span class="o">=</span><span class="s2">"health-check-svc"</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nv">JIRA_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_HEALTH_TOKEN</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nv">ALERT_EMAIL</span><span class="o">=</span><span class="s2">"ops-team@example.com"</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nv">FAILURES</span><span class="o">=()</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># --- 1. HTTP health endpoint ---</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="nv">STATUS</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">JIRA_URL</span><span class="si">}</span><span class="s2">/status"</span><span class="k">)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STATUS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="s2">"200"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"Jira health endpoint returned HTTP </span><span class="si">${</span><span class="nv">STATUS</span><span class="si">}</span><span class="s2">"</span><span class="o">)</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="k">fi</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># --- 2. Disk space ---</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="nv">DISK_PCT</span><span class="o">=</span><span class="k">$(</span>df<span class="w"> </span>/var/atlassian/application-data/jira/shared<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==2{print $5}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'%'</span><span class="k">)</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DISK_PCT</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">85</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"Shared home disk usage at </span><span class="si">${</span><span class="nv">DISK_PCT</span><span class="si">}</span><span class="s2">% — CRITICAL"</span><span class="o">)</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="k">elif</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DISK_PCT</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">70</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"Shared home disk usage at </span><span class="si">${</span><span class="nv">DISK_PCT</span><span class="si">}</span><span class="s2">% — WARNING"</span><span class="o">)</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="k">fi</span>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="c1"># --- 3. DB connectivity ---</span>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT 1"</span><span class="w"> </span>-q<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"PostgreSQL connection failed"</span><span class="o">)</span>
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="k">fi</span>
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a><span class="c1"># --- 4. Error log check ---</span>
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="nv">ERROR_COUNT</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span><span class="s2">"^</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="w">  </span>/opt/atlassian/jira/logs/atlassian-jira.log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ERROR"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span><span class="k">)</span>
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">ERROR_COUNT</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"High error rate: </span><span class="si">${</span><span class="nv">ERROR_COUNT</span><span class="si">}</span><span class="s2"> errors today"</span><span class="o">)</span>
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a><span class="k">fi</span>
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a><span class="c1"># --- 5. Cluster node heartbeat ---</span>
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a><span class="nv">STALE_NODES</span><span class="o">=</span><span class="k">$(</span>psql<span class="w"> </span>-h<span class="w"> </span>db.example.com<span class="w"> </span>-U<span class="w"> </span>jira<span class="w"> </span>-d<span class="w"> </span>jiradb<span class="w"> </span>-tAc<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a><span class="s2">  SELECT count(*) FROM clusternodeinfo</span>
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a><span class="s2">  WHERE status = 'ACTIVE'</span>
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a><span class="s2">    AND last_heartbeat &lt; now() - interval '2 minutes'"</span><span class="k">)</span>
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STALE_NODES</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a><span class="w">  </span><span class="nv">FAILURES</span><span class="o">+=(</span><span class="s2">"</span><span class="si">${</span><span class="nv">STALE_NODES</span><span class="si">}</span><span class="s2"> cluster node(s) have stale heartbeat"</span><span class="o">)</span>
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="k">fi</span>
-<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>
-<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a><span class="c1"># --- Report ---</span>
-<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="si">${#</span><span class="nv">FAILURES</span><span class="p">[@]</span><span class="si">}</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a><span class="w">  </span><span class="nv">BODY</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FAILURES</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="k">)</span>
-<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BODY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>mail<span class="w"> </span>-s<span class="w"> </span><span class="s2">"[JIRA HEALTH] </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2"> — </span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">ALERT_EMAIL</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"HEALTH CHECK FAILED:"</span>
-<a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a><span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'  - %s\n'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FAILURES</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-9-54" name="__codelineno-9-54" href="#__codelineno-9-54"></a><span class="k">else</span>
-<a id="__codelineno-9-55" name="__codelineno-9-55" href="#__codelineno-9-55"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Health check passed: </span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-9-56" name="__codelineno-9-56" href="#__codelineno-9-56"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-9-57" name="__codelineno-9-57" href="#__codelineno-9-57"></a><span class="k">fi</span>
-</code></pre></div>
-<p>Schedule:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>*/15 * * * * jira /opt/scripts/jira-health-check.sh &gt;&gt; /var/log/jira-health.log 2&gt;&amp;1
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Jira — Procedures</a></li>
-<li><a href="../cli-reference/">Jira — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Jira — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -8016,7 +7704,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 02:56:27 UTC"><span class="timeago" datetime="2026-12-30T02:56:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 02:56:27 UTC">2026-12-30</span>
   </span>
 
     
