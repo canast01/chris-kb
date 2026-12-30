@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install Commvault 11.44 on Linux: CommServe, storage, plan, VMware access node, first backup, first restore, and the DR backup.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Commvault — Deploy - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/commvault/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Deploy", "url": "https://chrisanastasiadis.com/backup/products/commvault/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install Commvault 11.44 on Linux: CommServe, storage, plan, VMware access node, first backup, first restore, and the DR backup.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Commvault — Deploy - Chris KB" />
+<meta property="og:description" content="Install Commvault 11.44 on Linux: CommServe, storage, plan, VMware access node, first backup, first restore, and the DR backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Commvault — Deploy - Chris KB" />
+<meta property="twitter:description" content="Install Commvault 11.44 on Linux: CommServe, storage, plan, VMware access node, first backup, first restore, and the DR backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#commvault-deploy" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Commvault — Deploy
             
           </span>
         </div>
@@ -7376,367 +7376,132 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Install CommServe (Primary Server), Install MediaAgent, Configure a Storage Library, Install Client Agents" src="kroki-generated-14e0151f-5e1b-3c26-8516-dab603e40120.svg" /></p>
+<h1 id="commvault-deploy">Commvault — Deploy<a class="headerlink" href="#commvault-deploy" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>From an empty server to the first tested restore.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
+</div>
+<p><img alt="Commvault — Deploy diagram: 1. Prepare, 2. CommServe, 3. Storage and plan, 4. VMware, 5. Restore test, 6. Secure" src="kroki-generated-4919701f-aae0-36cc-93a8-114f51dce289.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root on the new Linux server. An account for the Commvault download. For VMware, someone who can make a role in vCenter</li>
+<li><strong>Changes:</strong> this installs a new system. It changes nothing on the servers that you protect, until you install agents there</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
+</ul>
+<h2 id="1-prepare">1. Prepare<a class="headerlink" href="#1-prepare" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Release:</strong> 11.44, the long-term release. See <a href="../release-notes/">Release Notes</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Operating system:</strong> RHEL 8.2 to 10.1, or Rocky Linux 8.9 to 10.1, 64-bit. New main servers on Windows are <a href="https://documentation.commvault.com/11.44/software/deprecation_notice_for_commvault_control_plane_installations_on_windows.html">deprecated</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Size:</strong> see <a href="../architecture/design-standards/#size-of-the-commserve">the table</a>. A small one has 4 cores, 24 GB of memory and 100 GB of disk</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Processor:</strong> it must offer AVX. Test it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>grep<span class="w"> </span>-c<span class="w"> </span>-w<span class="w"> </span>avx<span class="w"> </span>/proc/cpuinfo
+</code></pre></div>
+<p><code>0</code> means: no AVX. On a virtual machine, change the CPU setting of the host or cluster</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Names:</strong> the full name of the server works in DNS, forwards and backwards. Don't change the name later</p>
+</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Time:</strong> all servers use the same time source</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Firewall:</strong> <a href="../architecture/ports/">the ports are open</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>fapolicyd:</strong> if your Linux uses it, it must allow the installer</li>
+</ul>
+<p><strong>Keep the CommServe outside</strong> the vCenter and the storage that it protects, if you can. Then one failure doesn't take both.</p>
+<h2 id="2-install-the-commserve">2. Install the CommServe<a class="headerlink" href="#2-install-the-commserve" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Download the Linux package from Commvault's portal to the new server. Unpack it</li>
+<li>
+<p>In its folder, as root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./cvpkgadd
+</code></pre></div>
+</li>
+<li>
+<p>Choose the packages: CommServe, MediaAgent, and the access node. In a bigger setup, put the MediaAgent on its own server</p>
+</li>
+<li>Choose a long password for the administrator. Save it in your vault</li>
+<li>
+<p>When it's done, look at the services:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>commvault<span class="w"> </span>-all<span class="w"> </span>list
+</code></pre></div>
+</li>
+<li>
+<p>Open <code>https://commandcenter.example.com/commandcenter/</code>. Replace the certificate with one from your own CA</p>
+</li>
+</ol>
+<p>New installations keep their programs in <code>/opt/commvault</code>, and data in <code>/var/opt/commvault</code>. More: <a href="https://documentation.commvault.com/11.44/software/install_commvault_platform_on_linux.html">Install on Linux</a>.</p>
 <!-- video-link -->
 <div class="admonition tip">
-<p class="admonition-title">Video Walkthrough</p>
-<p><a class="md-button" href="https://www.youtube.com/watch?v=sip-YLCcgeg">:fontawesome-brands-youtube: How to Install Commvault Software</a></p>
+<p class="admonition-title">Video</p>
+<p><a class="md-button" href="https://www.youtube.com/watch?v=sip-YLCcgeg">:fontawesome-brands-youtube: How to Install Commvault Software</a>
+The screens can differ from yours.</p>
 </div>
 <!-- /video-link -->
 
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
-</ul>
-<hr />
-<h1 id="commvault-initial-deployment">CommVault — Initial Deployment<a class="headerlink" href="#commvault-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying a CommVault CommCell environment from scratch — from
-CommServe installation through MediaAgent configuration, client onboarding, policy
-creation, and first-backup validation.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<h3 id="hardware-and-os">Hardware and OS<a class="headerlink" href="#hardware-and-os" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Windows Server 2016, 2019, 2022 or 2025 (<a href="https://documentation.commvault.com/11.46/commcell-console/commserve_server_system_requirements_windows.html">CommServe system requirements</a>); a Linux CommServe is also supported (<a href="https://documentation.commvault.com/11.44/commcell-console/installing_commserve_server_in_linux_environment.html">Installing the CommServe Server in a Linux Environment</a>)</li>
-<li>Minimum 8 vCPU, 16 GB RAM for CommServe; 32 GB recommended in production</li>
-<li>200 GB+ free disk for CommServe DB and working space (SSD strongly recommended)</li>
-<li>MediaAgent servers: Windows or Linux, sized by throughput requirements</li>
-</ul>
-<h3 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Microsoft SQL Server 2022 Standard is installed during a fresh CommServe installation; upgrades to 11.36 and later move existing instances to SQL Server 2022</li>
-<li>The SQL Server instance must be dedicated to Commvault and cannot be shared with other applications</li>
-<li>CommVault creates its own database (<code>CommServ</code>); the installer handles schema</li>
-<li>The CommServe service account needs <code>sysadmin</code> on the SQL instance during install,
-  <code>db_owner</code> ongoing</li>
-</ul>
-<h3 id="java-runtime">Java Runtime<a class="headerlink" href="#java-runtime" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Java JRE 11+ is bundled with the CommVault installer; no separate install required
-  on modern releases</li>
-<li>Legacy environments may require a manual JRE installation if the bundled version
-  fails a compatibility check</li>
-</ul>
-<h3 id="service-account">Service Account<a class="headerlink" href="#service-account" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Create a dedicated domain account (e.g. <code>SVC-CommVault</code>)</li>
-<li>Grant it <strong>Local Administrator</strong> on the CommServe server</li>
-<li>Grant it <strong>Local Administrator</strong> on all MediaAgent and client servers</li>
-<li>The account is used for the CommVault services and push installation</li>
-</ul>
-<h3 id="network-ports">Network Ports<a class="headerlink" href="#network-ports" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8400</td>
-<td>TCP</td>
-<td>Commvault Communications Service (GxCVD), default CVD port on all machines</td>
-</tr>
-<tr>
-<td>8401</td>
-<td>TCP</td>
-<td>Server Event Manager (GxEvMgrS) on the CommServe — CommCell Console access</td>
-</tr>
-<tr>
-<td>8403</td>
-<td>TCP</td>
-<td>Commvault firewall/tunnel port (GxFWD, CVD port + 3) — all data and control traffic through firewalls</td>
-</tr>
-<tr>
-<td>80, 443</td>
-<td>TCP</td>
-<td>Command Center (browser access)</td>
-</tr>
-<tr>
-<td>1433 (TCP), 1434 (UDP)</td>
-<td>TCP/UDP</td>
-<td>Direct SQL Server access to the CommServe from Web Server / Workflow Engine</td>
-</tr>
-</tbody>
-</table>
-<p>Source: <a href="https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html">Required Ports and Use Case-Specific Ports</a>,
-<a href="https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html">TCP Ports Used for Services</a>.
-Jobs also use dynamic ports from the OS range unless a firewall configuration restricts them.</p>
-<p>Ensure all firewall rules are in place before starting installation.</p>
-<h3 id="storage-planning">Storage Planning<a class="headerlink" href="#storage-planning" title="Permanent link">&para;</a></h3>
-<ul>
-<li>CommServe DB size scales with the number of clients and jobs; allow 50–100 GB
-  initially, growing over time</li>
-<li>MediaAgent index cache: 128 GB+ per MediaAgent (SSD preferred)</li>
-<li>Deduplicated store (DDB) requires fast I/O; use SSD or NVMe for DDB volumes</li>
-</ul>
-<hr />
-<h2 id="install-commserve-primary-server">Install CommServe (Primary Server)<a class="headerlink" href="#install-commserve-primary-server" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-download-the-installer">Step 1 — Download the Installer<a class="headerlink" href="#step-1-download-the-installer" title="Permanent link">&para;</a></h3>
+<h2 id="3-storage-and-plan">3. Storage and Plan<a class="headerlink" href="#3-storage-and-plan" title="Permanent link">&para;</a></h2>
+<p><strong>Core Setup</strong> in Command Center leads you through this. You can also do it by hand.</p>
+<p><strong>Disk storage:</strong></p>
 <ol>
-<li>Log in to the Commvault Support Portal (<code>support.commvault.com</code>) and open <strong>Downloads &amp; Packages</strong>.</li>
-<li>Download the installation package for the current LTS release (11.44) or the release you have chosen.</li>
-<li>Copy to the CommServe target server.</li>
+<li><strong>Manage &gt; Storage &gt; Disk &gt; Add</strong></li>
+<li>Name, MediaAgent, and the folder or share for the backups</li>
+<li>Turn on <strong>Use deduplication</strong>. Choose a folder for the database on a fast SSD</li>
 </ol>
-<h3 id="step-2-launch-setup">Step 2 — Launch Setup<a class="headerlink" href="#step-2-launch-setup" title="Permanent link">&para;</a></h3>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/configuring_disk_storage.html">Disk storage</a>.</p>
+<p><strong>Second copy:</strong> <strong>Manage &gt; Storage &gt; Cloud &gt; Add</strong>, or disk storage at another site. More: <a href="https://documentation.commvault.com/11.44/software/configuring_cloud_storage.html">Cloud storage</a>.</p>
+<p><strong>Plan:</strong></p>
 <ol>
-<li>Run <code>Setup.exe</code> as a local administrator.</li>
-<li>Select <strong>Install packages on this computer</strong>.</li>
-<li>Choose <strong>CommServe</strong> from the component list.</li>
+<li><strong>Manage &gt; Plans &gt; Create plan</strong>, for servers. In a newer menu: <strong>Policy &gt; Plans</strong></li>
+<li>Give it a name. Add the storage, and how long to keep the data</li>
+<li>Add the second copy</li>
+<li>Choose how often it runs, then <strong>Save</strong></li>
 </ol>
-<h3 id="step-3-commcell-configuration">Step 3 — CommCell Configuration<a class="headerlink" href="#step-3-commcell-configuration" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>CommCell name</strong>: enter a unique name (e.g. <code>COMMCELL-PROD</code>). This cannot be
-  changed after installation.</li>
-<li><strong>CommServe host</strong>: the FQDN of this server. Must be DNS-resolvable from all
-  clients.</li>
-<li><strong>SQL instance</strong>: enter <code>SERVER\INSTANCE</code> or use the default local instance.</li>
-<li>The installer creates the <code>CommServ</code> database and runs schema migrations.</li>
-</ul>
-<h3 id="step-4-service-account">Step 4 — Service Account<a class="headerlink" href="#step-4-service-account" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Enter the <code>DOMAIN\SVC-CommVault</code> account and password.</li>
-<li>The installer grants the account required SQL and local rights automatically.</li>
-</ul>
-<h3 id="step-5-firewall-exceptions">Step 5 — Firewall Exceptions<a class="headerlink" href="#step-5-firewall-exceptions" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Open the Commvault ports 8400, 8401 and 8403 in Windows Firewall (or your
-  third-party firewall) on the CommServe.</li>
-<li>Accept, or configure manually if a third-party firewall is in use.</li>
-</ul>
-<h3 id="step-6-complete-installation">Step 6 — Complete Installation<a class="headerlink" href="#step-6-complete-installation" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Click <strong>Finish</strong> and wait 20–30 minutes for the CommServe to initialize.</li>
-<li>After completion, open the <strong>CommCell Console</strong> (Java-based) or browse to
-  <code>https://&lt;webserver&gt;/commandcenter</code> for the <strong>Command Center</strong> (web UI, ports 80/443).</li>
-<li>Verify the CommServe services are running (for example <strong>Commvault Communications
-  Service (GxCVD)</strong>) in <strong>Commvault &gt; Process Manager</strong>.</li>
-</ul>
-<hr />
-<h2 id="install-mediaagent">Install MediaAgent<a class="headerlink" href="#install-mediaagent" title="Permanent link">&para;</a></h2>
-<p>MediaAgents manage data movement between clients and storage libraries.</p>
-<h3 id="step-1-push-install-from-commcell-console">Step 1 — Push Install from CommCell Console<a class="headerlink" href="#step-1-push-install-from-commcell-console" title="Permanent link">&para;</a></h3>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/creating_backup_plan.html">Create a plan</a>.</p>
+<h2 id="4-connect-vcenter">4. Connect vCenter<a class="headerlink" href="#4-connect-vcenter" title="Permanent link">&para;</a></h2>
+<p><strong>Make the role first.</strong> Commvault has a script for it, <code>CreateCVRole.ps1</code>. It needs PowerCLI. See <a href="https://documentation.commvault.com/11.44/software/create_vmware_permissions_for_commvault_using_powershell_script.html">Create the permissions</a>. Give the role to a separate account, not to an administrator.</p>
+<p><strong>Then add vCenter:</strong></p>
 <ol>
-<li>In the CommCell Console, go to <strong>Client Computers</strong> → right-click →
-   <strong>Install Software</strong>.</li>
-<li>Choose <strong>Install on a new client</strong>.</li>
-<li>Enter the target hostname and credentials (local admin account).</li>
+<li><strong>Explore &gt; Service catalog &gt; Virtual machines &gt; Configure &gt; VMware vCenter &gt; Add vCenter</strong></li>
+<li>Name of the vCenter, and the account from above</li>
+<li><strong>Access nodes:</strong> automatic, or the ones in the same site. An access node needs 100 GB free, and Linux 8 or 9, or Windows Server 2016 to 2025</li>
+<li>Make a <strong>VM group</strong>. Use rules or tags, so that new machines come in by themselves</li>
+<li>Choose the plan</li>
 </ol>
-<h3 id="step-2-component-selection">Step 2 — Component Selection<a class="headerlink" href="#step-2-component-selection" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Select <strong>MediaAgent</strong> as the package to install.</li>
-<li>Optionally add <strong>File System Agent</strong> if this server will also be backed up.</li>
-</ul>
-<h3 id="step-3-point-to-commserve">Step 3 — Point to CommServe<a class="headerlink" href="#step-3-point-to-commserve" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The installer pre-fills the CommServe hostname from the console session.</li>
-<li>Confirm the hostname is the FQDN.</li>
-</ul>
-<h3 id="step-4-registration">Step 4 — Registration<a class="headerlink" href="#step-4-registration" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The MediaAgent registers with the CommCell automatically after install.</li>
-<li>Verify it appears under <strong>Storage Resources</strong> → <strong>MediaAgents</strong> in the console.</li>
-<li>Status should show <strong>Ready</strong>.</li>
-</ul>
-<h3 id="step-5-index-cache-location">Step 5 — Index Cache Location<a class="headerlink" href="#step-5-index-cache-location" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Right-click the MediaAgent → <strong>Properties</strong> → <strong>Index Cache</strong>.</li>
-<li>Set the index cache path to a fast local volume (128 GB+ SSD).</li>
-<li>Restart the MediaAgent services after changing the path.</li>
-</ul>
-<hr />
-<h2 id="configure-a-storage-library">Configure a Storage Library<a class="headerlink" href="#configure-a-storage-library" title="Permanent link">&para;</a></h2>
-<p>Libraries define the physical or cloud storage attached to a MediaAgent.</p>
-<h3 id="step-1-open-library-configuration">Step 1 — Open Library Configuration<a class="headerlink" href="#step-1-open-library-configuration" title="Permanent link">&para;</a></h3>
-<p>In CommCell Console → <strong>Storage Resources</strong> → <strong>Libraries</strong> → right-click →
-<strong>Add Library</strong>.</p>
-<h3 id="step-2-library-types">Step 2 — Library Types<a class="headerlink" href="#step-2-library-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>When to Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Disk Library</td>
-<td>NAS share, SAN LUN, or local path on MediaAgent</td>
-</tr>
-<tr>
-<td>Cloud Library</td>
-<td>AWS S3, Azure Blob, Google Cloud Storage, etc.</td>
-</tr>
-<tr>
-<td>Tape Library</td>
-<td>Physical or virtual tape (VTL)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="step-3-disk-library-most-common">Step 3 — Disk Library (Most Common)<a class="headerlink" href="#step-3-disk-library-most-common" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">Certificate warning?</p>
+<p>Don't skip the check. Add the CA certificate of your vCenter to the access node. On Linux, it goes into the system's list of trusted CAs. Commvault explains it in <a href="https://documentation.commvault.com/11.44/software/configure_and_validate_backups_for_vmware_vsphere_vms.html">Configure backups for vSphere</a>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">An empty VM group can look successful</p>
+<p>With <strong>Allow empty content</strong>, a job is good even when it found no machine. After you change a rule, look at the <strong>number of machines</strong> in the job.</p>
+</div>
+<p><strong>For a server without VMware:</strong> <strong>Protect &gt; Files &gt; Add server</strong>. More: <a href="https://documentation.commvault.com/11.44/software/adding_additional_server_for_file_system.html">Add a file server</a>.</p>
+<h2 id="5-first-backup-and-restore">5. First Backup and Restore<a class="headerlink" href="#5-first-backup-and-restore" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Select <strong>Disk Library</strong>.</li>
-<li>Enter the MediaAgent that owns this library.</li>
-<li>Enter the mount path (e.g. <code>E:\CommVaultData</code> or UNC <code>\\NAS\CVBackups</code>).</li>
-<li>For NAS paths, enter credentials with write access.</li>
-<li>Set the <strong>Low water mark</strong> (minimum free space before jobs are held).</li>
+<li>Start a backup of one small machine</li>
+<li><strong>Monitor &gt; Jobs:</strong> wait for <em>Completed</em></li>
+<li>Restore the machine <strong>to a new name</strong>, without network. See <a href="../operations/backup-restore/#restore-a-vmware-machine">Restore a VMware machine</a></li>
+<li>Start it, and sign in</li>
+<li>Restore one file too</li>
 </ol>
-<h3 id="step-4-cloud-library">Step 4 — Cloud Library<a class="headerlink" href="#step-4-cloud-library" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Select <strong>Cloud Library</strong> → choose the provider.</li>
-<li>Enter cloud credentials (access key, secret, or storage account key).</li>
-<li>Enter bucket/container name and region.</li>
-<li>Set a <strong>Served by MediaAgent</strong> — all data flows through this server.</li>
-</ol>
-<h3 id="step-5-enable-deduplication-optional-but-recommended">Step 5 — Enable Deduplication (Optional but Recommended)<a class="headerlink" href="#step-5-enable-deduplication-optional-but-recommended" title="Permanent link">&para;</a></h3>
-<ul>
-<li>On a Disk Library, enable <strong>Software Deduplication</strong> under the mount path
-  properties.</li>
-<li>Set the Deduplication Database (DDB) location to a fast SSD volume.</li>
-<li>DDB location should not be on the same volume as backup data.</li>
+<p><strong>A backup without a restore test is only a hope.</strong></p>
+<h2 id="6-before-you-go-live">6. Before You Go Live<a class="headerlink" href="#6-before-you-go-live" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>DR backup:</strong> it runs each day, and goes to a share in another place, and to the cloud. See <a href="../operations/backup-restore/#recover-the-commserve">Recover the CommServe</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Two-factor</strong> is on. See <a href="../security/authentication/">Authentication</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The second copy is <a href="../security/hardening/#locked-copies">locked</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption is on, and the keys are safe. See <a href="../security/encryption/">Encryption</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alerts go to your team, and one test alert has arrived</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../operations/health-checks/">health check</a> runs each day</li>
 </ul>
-<hr />
-<h2 id="install-client-agents">Install Client Agents<a class="headerlink" href="#install-client-agents" title="Permanent link">&para;</a></h2>
-<p>Clients are the servers, VMs, or workstations being protected.</p>
-<h3 id="step-1-push-installation">Step 1 — Push Installation<a class="headerlink" href="#step-1-push-installation" title="Permanent link">&para;</a></h3>
-<ol>
-<li>CommCell Console → right-click <strong>Client Computers</strong> →
-   <strong>Install Software</strong> → <strong>Install on a new client</strong>.</li>
-<li>Enter the target hostname and admin credentials.</li>
-<li>Select the agent package:</li>
-<li><strong>Windows File System Agent</strong> — for Windows servers</li>
-<li><strong>Linux File System Agent</strong> — for Linux servers</li>
-<li><strong>Virtual Server Agent (VSA)</strong> — for VMware/Hyper-V protection</li>
-<li><strong>SQL Server Agent</strong> — for application-consistent SQL backups</li>
-<li><strong>Exchange Agent</strong>, <strong>Oracle Agent</strong>, etc. as needed</li>
-</ol>
-<h3 id="step-2-vmware-virtual-server-agent">Step 2 — VMware Virtual Server Agent<a class="headerlink" href="#step-2-vmware-virtual-server-agent" title="Permanent link">&para;</a></h3>
-<p>For VMware backups, install VSA on a proxy server (Windows or Linux):</p>
-<ol>
-<li>Select <strong>Virtual Server Agent</strong> and enter the proxy hostname.</li>
-<li>After install, configure the vCenter under
-   <strong>Virtualization</strong> → <strong>VMware</strong> → <strong>Add vCenter</strong>.</li>
-<li>Enter vCenter credentials (read + snapshot permissions minimum).</li>
-</ol>
-<h3 id="step-3-verify-client-registration">Step 3 — Verify Client Registration<a class="headerlink" href="#step-3-verify-client-registration" title="Permanent link">&para;</a></h3>
-<p>After installation, the client appears under <strong>Client Computers</strong> in the console
-with status <strong>Ready</strong>.</p>
-<hr />
-<h2 id="create-a-storage-policy">Create a Storage Policy<a class="headerlink" href="#create-a-storage-policy" title="Permanent link">&para;</a></h2>
-<p>Storage policies define how data is moved to and between storage targets.</p>
-<h3 id="step-1-new-storage-policy">Step 1 — New Storage Policy<a class="headerlink" href="#step-1-new-storage-policy" title="Permanent link">&para;</a></h3>
-<p>CommCell Console → <strong>Policies</strong> → <strong>Storage Policies</strong> → right-click →
-<strong>New Storage Policy</strong>.</p>
-<h3 id="step-2-policy-configuration">Step 2 — Policy Configuration<a class="headerlink" href="#step-2-policy-configuration" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Policy name</strong>: e.g. <code>SP-Daily-Disk-Tape</code></li>
-<li><strong>Primary copy</strong> (required): select the disk library for initial backup landing
-  target. Set retention (e.g. 30 days / 2 cycles).</li>
-<li><strong>Secondary copy</strong> (optional): select a tape library or cloud library for
-  long-term retention. Set retention independently (e.g. 1 year).</li>
-</ul>
-<h3 id="step-3-deduplication-and-compression">Step 3 — Deduplication and Compression<a class="headerlink" href="#step-3-deduplication-and-compression" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Enable <strong>Software Compression</strong> on the primary copy unless the library has
-  hardware compression.</li>
-<li>Enable <strong>Client-side Deduplication</strong> if clients have sufficient CPU and the
-  network is a bottleneck.</li>
-</ul>
-<h3 id="step-4-copy-precedence">Step 4 — Copy Precedence<a class="headerlink" href="#step-4-copy-precedence" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Set secondary copy jobs to run at a defined time (e.g. 02:00 daily) to prevent
-  tape/cloud operations from competing with backup windows.</li>
-</ul>
-<hr />
-<h2 id="create-a-subclient-and-backup-schedule">Create a Subclient and Backup Schedule<a class="headerlink" href="#create-a-subclient-and-backup-schedule" title="Permanent link">&para;</a></h2>
-<p>Subclients define what data is protected and when.</p>
-<h3 id="step-1-locate-the-client">Step 1 — Locate the Client<a class="headerlink" href="#step-1-locate-the-client" title="Permanent link">&para;</a></h3>
-<p>CommCell Console → <strong>Client Computers</strong> → expand the client →
-<strong>File System</strong> (or the relevant agent) → <strong>defaultBackupSet</strong> →
-right-click <strong>default</strong> (subclient) → <strong>Properties</strong>.</p>
-<h3 id="step-2-configure-content">Step 2 — Configure Content<a class="headerlink" href="#step-2-configure-content" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Go to the <strong>Content</strong> tab.</li>
-<li>Add the paths to protect (e.g. <code>C:\</code>, <code>D:\Data</code>, or specific folders).</li>
-<li>Add exclusions as needed (temp files, log directories, OS folders already
-  covered by system state).</li>
-</ul>
-<h3 id="step-3-assign-storage-policy">Step 3 — Assign Storage Policy<a class="headerlink" href="#step-3-assign-storage-policy" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Under the <strong>Storage Device</strong> tab, select the storage policy created above.</li>
-<li>Select the appropriate copy (usually the primary disk copy).</li>
-</ul>
-<h3 id="step-4-set-the-schedule">Step 4 — Set the Schedule<a class="headerlink" href="#step-4-set-the-schedule" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Under the <strong>Schedules</strong> tab, click <strong>Add</strong>.</li>
-<li>Create a <strong>Full</strong> schedule (e.g. weekly on Sunday at 21:00).</li>
-<li>Create an <strong>Incremental</strong> schedule (e.g. daily Monday–Saturday at 22:00).</li>
-<li>Enable <strong>Automatic Schedule</strong> to let CommVault manage catch-up runs.</li>
-</ul>
-<h3 id="step-5-additional-subclients">Step 5 — Additional Subclients<a class="headerlink" href="#step-5-additional-subclients" title="Permanent link">&para;</a></h3>
-<p>For complex clients, create multiple subclients with different content paths,
-storage policies, or schedules. For example, separate a database volume from
-a general file system volume to assign different retention.</p>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-run-a-full-backup">Step 1 — Run a Full Backup<a class="headerlink" href="#step-1-run-a-full-backup" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Right-click the subclient → <strong>Backup</strong> → <strong>Full</strong>.</li>
-<li>Monitor progress in <strong>Job Controller</strong> (CommCell Console) or <strong>Job History</strong>
-   in Command Center.</li>
-<li>A successful job ends in <strong>Completed</strong> state. Other terminal states
-   (Completed w/ one or more errors, Failed, Killed) indicate a problem to investigate
-   (<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_job.html">job statuses</a>).</li>
-</ol>
-<h3 id="step-2-review-job-details">Step 2 — Review Job Details<a class="headerlink" href="#step-2-review-job-details" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Open the completed job → <strong>View Logs</strong> to inspect the detail log.</li>
-<li>Check data protected (GB), transfer rate, and deduplication ratio.</li>
-<li>Confirm the storage policy copy shows the data in <strong>Storage Policy Copy Details</strong>.</li>
-</ul>
-<h3 id="step-3-test-restore">Step 3 — Test Restore<a class="headerlink" href="#step-3-test-restore" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Right-click the client → <strong>Browse and Restore</strong> → browse to a known file.</li>
-<li>Restore to an alternate path (e.g. <code>C:\RestoreTest\</code>) to avoid overwriting
-   live data.</li>
-<li>Verify the file is intact and accessible after restore.</li>
-</ol>
-<h3 id="step-4-confirm-alerts">Step 4 — Confirm Alerts<a class="headerlink" href="#step-4-confirm-alerts" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Go to <strong>Alerts</strong> → <strong>Add Alert</strong> in CommCell Console.</li>
-<li>Create alerts for: job failure, disk library low space, MediaAgent offline.</li>
-<li>Set the delivery method to email (SMTP settings under
-  <strong>Control Panel</strong> → <strong>Email Server</strong>).</li>
-<li>Trigger a test alert to verify email delivery.</li>
-</ul>
-<h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
-<p>Record the following for the operations runbook:</p>
-<ul>
-<li>CommServe hostname, IP, SQL instance, CommCell name</li>
-<li>MediaAgent hostnames and storage library paths</li>
-<li>Storage policy names and retention settings</li>
-<li>Client list with agent types and subclient content paths</li>
-<li>Backup schedule summary</li>
-<li>Alert recipients and SMTP server</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Commvault — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Commvault — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Commvault — How It Works</a></li>
+<li><a href="../architecture/design-standards/">Design Standards</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7760,7 +7525,7 @@ a general file system volume to assign different retention.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

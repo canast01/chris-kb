@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Commvault access control: RBAC role assignment, user group scoping, audit trail configuration, and MFA enforcement for CommCell Console and Web Console.">
+        <meta name="description" content="Who may do what in Commvault: users, groups, roles, approval by a second person, and the audit trail.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Access Control", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Commvault access control: RBAC role assignment, user group scoping, audit trail configuration, and MFA enforcement for CommCell Console and Web Console.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Access Control", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may do what in Commvault: users, groups, roles, approval by a second person, and the audit trail.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Access Control - Chris KB" />
-<meta property="og:description" content="Commvault access control: RBAC role assignment, user group scoping, audit trail configuration, and MFA enforcement for CommCell Console and Web Console." />
+<meta property="og:description" content="Who may do what in Commvault: users, groups, roles, approval by a second person, and the audit trail." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Access Control - Chris KB" />
-<meta property="twitter:description" content="Commvault access control: RBAC role assignment, user group scoping, audit trail configuration, and MFA enforcement for CommCell Console and Web Console." />
+<meta property="twitter:description" content="Who may do what in Commvault: users, groups, roles, approval by a second person, and the audit trail." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/access-control/index.png" />
 </head>
   
@@ -7655,27 +7655,103 @@
 
 <h1 id="commvault-access-control">Commvault — Access Control<a class="headerlink" href="#commvault-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Commvault access control: RBAC role assignment, user group scoping, audit trail configuration, and MFA enforcement for CommCell Console and Web Console.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>Who may do what, and who did what.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p>Forward audit logs to SIEM via syslog:
-- Command Center: Manage → Alerts → configure syslog destination
-- Alert on: admin account creation, policy modifications, job deletion, encryption key access</p>
-<p><img alt="Commvault — Access Control diagram: Commvault Authentication, Administrator, Operator, Auditor, Read-Only" src="kroki-generated-0247a082-5c4e-31d8-bdbd-bb4fda302355.svg" /></p>
+<p><img alt="Commvault — Access Control diagram: AD group, Association, Role: what, Entity: where" src="kroki-generated-72ca343b-97ce-30e4-b009-84574fba7dce.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a CommCell administrator</li>
+<li><strong>Changes:</strong> <strong>this changes what people can do.</strong> Test each change with a test user</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<hr />
+<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>Three things together make a right. Commvault calls this a <strong>security association</strong>:</p>
+<ul>
+<li><strong>Who:</strong> a user or a group</li>
+<li><strong>What:</strong> a role, which is a list of permissions</li>
+<li><strong>Where:</strong> a server, a server group, a plan, or the whole CommCell</li>
+</ul>
+<p>A role alone gives nothing. More: <a href="https://documentation.commvault.com/11.44/commcell-console/roles_overview.html">Roles</a>.</p>
+<h2 id="give-a-group-rights">Give a Group Rights<a class="headerlink" href="#give-a-group-rights" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Manage &gt; Account &gt; Security &gt; Roles</strong>. Take a ready role, or <strong>Add role</strong> with only what's needed</li>
+<li>Open the server group or plan, and add the group with this role</li>
+<li>Sign in as a test user from this group. Try what must work, <strong>and what must not</strong></li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/associating_or_disassociating_users_user_groups_and_roles.html">Users, groups and roles</a>, <a href="https://documentation.commvault.com/11.44/software/creating_user_group.html">make a group</a>.</p>
+<h2 id="who-gets-what-our-advice">Who Gets What (Our Advice)<a class="headerlink" href="#who-gets-what-our-advice" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two or three people</td>
+<td>Full administrator (the <em>master</em> group)</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Backup operators</td>
+<td>See jobs, start backups, restore</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>VMware team</td>
+<td>Restore</td>
+<td>Their VM groups</td>
+</tr>
+<tr>
+<td>Security team</td>
+<td>View, and approve. No changes</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>View</td>
+<td>Everything</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Restore is a strong right.</strong> Who can restore to another server can read all the data there. Give it only where it's needed.</p>
+<p><strong>Nobody should work each day as a full administrator.</strong> Give these people a second, normal account.</p>
+<h2 id="a-second-person-must-approve">A Second Person Must Approve<a class="headerlink" href="#a-second-person-must-approve" title="Permanent link">&para;</a></h2>
+<p><strong>Multi-person authorization</strong> stops a single person, or one stolen account, from destroying backups.</p>
+<ol>
+<li>Make a group of approvers, from <strong>different teams</strong></li>
+<li><strong>Manage &gt; Account &gt; Security &gt; Multi person authorization</strong></li>
+<li>Check which operations are on. Deleting and retiring servers is on by default</li>
+<li>Test it: retire a test server, and see that the request waits</li>
+</ol>
+<p>To switch an operation off, another administrator must agree. After 24 hours, it's on again by itself. More: <a href="https://documentation.commvault.com/11.44/commcell-console/multi_person_authorization_to_minimize_insider_threat.html">Why, and how</a>, <a href="https://documentation.commvault.com/11.44/commcell-console/faq_for_multi_person_authorization.html">questions and answers</a>, <a href="https://documentation.commvault.com/11.44/software/additional_multi_person_authorization_operations.html">more operations</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Shorter retention isn't covered everywhere</p>
+<p>By default, a second approval for shorter retention works only for <em>Air Gap Protect</em> copies. For all other copies, add the setting <code>nEnableDualAuthForReduceRetention</code>. See <a href="https://documentation.commvault.com/11.44/software/dual_approval_for_retention_and_copy_configuration_changes.html">Dual approval</a>.</p>
+</div>
+<h2 id="who-did-what">Who Did What?<a class="headerlink" href="#who-did-what" title="Permanent link">&para;</a></h2>
+<p><strong>Monitor &gt; Audit trail</strong> shows the user, the time and the change. Commvault keeps critical and high entries for a year, medium ones for 8 months, low ones for 4 months by default. More: <a href="https://documentation.commvault.com/11.44/software/audit_trail.html">Audit trail</a>.</p>
+<p><strong>Send it to your SIEM too.</strong> Then an attacker can't remove it. See <a href="../../architecture/integrations/#add-a-syslog-server">Add a syslog server</a>.</p>
+<h2 id="each-three-months">Each Three Months<a class="headerlink" href="#each-three-months" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Who is a full administrator? Is each one still needed?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove people who left, and old tokens</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Do the approvers still work here?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look through the audit trail for deleted servers and changed plans</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Commvault — Authentication</a></li>
-<li><a href="../hardening/">Commvault — Hardening</a></li>
-<li><a href="../encryption/">Commvault — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7699,7 +7775,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

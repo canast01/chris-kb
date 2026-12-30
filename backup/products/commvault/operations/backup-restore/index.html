@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Restore files, folders and VMware machines with Commvault, run a machine from the backup, recover after an attack, and recover the CommServe.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Commvault Backup and Restore — Procedures - Chris KB</title>
+        <title>Commvault — Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault Backup and Restore — Procedures", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Backup and Restore", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restore files, folders and VMware machines with Commvault, run a machine from the backup, recover after an attack, and recover the CommServe.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Commvault Backup and Restore — Procedures - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Commvault — Backup and Restore - Chris KB" />
+<meta property="og:description" content="Restore files, folders and VMware machines with Commvault, run a machine from the backup, recover after an attack, and recover the CommServe." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Commvault Backup and Restore — Procedures - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Commvault — Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="Restore files, folders and VMware machines with Commvault, run a machine from the backup, recover after an attack, and recover the CommServe." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/operations/backup-restore/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#commvault-backup-and-restore-procedures" class="md-skip">
+        <a href="#commvault-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Commvault Backup and Restore — Procedures
+              Commvault — Backup and Restore
             
           </span>
         </div>
@@ -3229,7 +3229,7 @@
   <span class="md-ellipsis">
     
   
-    Commvault — Frequently Asked Questions
+    Commvault — FAQ
   
 
     
@@ -7758,7 +7758,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Commvault — FAQ</span>
     </a>
     
 
@@ -7769,7 +7769,7 @@
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Commvault — CLI Reference</span>
+      <span class="kb-topnav__title">Commvault — Command Line</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7801,45 +7801,174 @@
   
 
 
-<h1 id="commvault-backup-and-restore-procedures">Commvault Backup and Restore — Procedures<a class="headerlink" href="#commvault-backup-and-restore-procedures" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Password must be Base64 UTF-8 encoded; since Platform Release 2024E use commandcenter/api</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://commandcenter.example.com/commandcenter/api/Login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"admin","password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.token'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; the token value starts with "QSDK ". See
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>https://documentation.commvault.com/11.46/software/rest_api_authentication_post_login.html
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Subclient → Restore → In-Place → Overwrite existing data: Yes
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Subclient → Restore → Out-of-Place → Specify destination client and path
-</code></pre></div>
-<img alt="Commvault Backup and Restore — Procedures diagram: Recovery request, Restore to a different place first, Is the restored data good?" src="kroki-generated-8775de32-2d89-372b-a121-5141f2f04165.svg" /></p>
-<p><img alt="Commvault Backup and Restore — Procedures diagram: Source (Commvault), Backup Engine, Target / Vault" src="kroki-generated-d3b45b9b-db09-3c79-9239-d273ae5f1908.svg" /></p>
+<h1 id="commvault-backup-and-restore">Commvault — Backup and Restore<a class="headerlink" href="#commvault-backup-and-restore" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>How to get files, machines, and the CommServe itself back.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
+</div>
+<p><img alt="Commvault — Backup and Restore diagram: What is lost?, Files, A machine, The CommServe, Restore files to another folder, Out of place, or Live recovery" src="kroki-generated-24fb743d-cb67-3be6-abd8-5ce191b06d4f.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a role with restore rights on the server or machine. For the CommServe: root on the new server</li>
+<li><strong>Changes:</strong> <strong>a restore writes data.</strong> <em>In place</em> overwrites what is there now</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
+<h2 id="before-each-restore">Before Each Restore<a class="headerlink" href="#before-each-restore" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Which data, and from which day?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is there an attack? Then go to <a href="#restore-after-an-attack">After an attack</a> first</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is there enough space at the target?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restore to <strong>another place</strong> first, if you have the time</li>
 </ul>
-<hr />
+<h2 id="restore-files">Restore Files<a class="headerlink" href="#restore-files" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Protect &gt; Files</strong>, then the <strong>Files</strong> tab. Open the server</li>
+<li><strong>Subclients</strong> tab, menu of the subclient, <strong>Restore</strong></li>
+<li>Choose the files or folders</li>
+<li><strong>Destination:</strong> the server, and a <strong>new folder</strong></li>
+<li>Start it, and watch <strong>Monitor &gt; Jobs</strong></li>
+<li>Let the owner check the files. Then move them</li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/performing_file_server_restores.html">Restore files</a>.</p>
+<p><strong>The first copy is broken?</strong> Choose <strong>Change source</strong>, and take another copy.</p>
+<h2 id="restore-a-vmware-machine">Restore a VMware Machine<a class="headerlink" href="#restore-a-vmware-machine" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Protect &gt; Virtual machines</strong>, then the <strong>Virtual machines</strong> tab. Open the machine</li>
+<li><strong>Recovery points:</strong> choose the day, then <strong>Restore</strong></li>
+<li>Choose the way:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>What it does</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full virtual machine, out of place</strong></td>
+<td>Makes a new machine beside the old one</td>
+<td>You want to look first. <strong>Our normal choice</strong></td>
+</tr>
+<tr>
+<td><strong>Full virtual machine, in place</strong></td>
+<td><strong>Overwrites the old machine</strong></td>
+<td>The old one is surely lost</td>
+</tr>
+<tr>
+<td><strong>Live recovery</strong></td>
+<td>Starts the machine from the backup, and copies the data while it runs</td>
+<td>It must run again in minutes</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>For <em>out of place</em>: new name, host, datastore. Take a network that is cut off</li>
+<li><strong>Validate restored VMs</strong> starts the machine and checks that the login screen comes</li>
+<li><strong>Submit</strong></li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/restore_vmware_vsphere_data_full_vms_files_or_disk_files.html">Restore vSphere machines and files</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Two machines with the same name and address</p>
+<p>Shut down the old machine before the new one gets a network. If not, both answer, and users write to the wrong one.</p>
+</div>
+<p><strong>Only one file from a machine?</strong> Use the same way, and choose files instead of the full machine.</p>
+<h2 id="test-a-machine-without-restoring-it">Test a Machine Without Restoring It<a class="headerlink" href="#test-a-machine-without-restoring-it" title="Permanent link">&para;</a></h2>
+<p><strong>Live mount</strong> runs a machine straight from the backup. It's temporary. Use it for tests, not for work.</p>
+<ol>
+<li>Same page, choose the day, then <strong>Live mount</strong></li>
+<li>Choose a host, and a network that is cut off</li>
+<li>Look, test, and end it</li>
+</ol>
+<p>ESXi must reach the MediaAgent or access node. More: <a href="https://documentation.commvault.com/11.44/software/run_vmware_vsphere_vms_from_backup_live_recovery_or_live_mount.html">Live recovery and live mount</a>.</p>
+<h2 id="restore-after-an-attack">Restore After an Attack<a class="headerlink" href="#restore-after-an-attack" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Stop.</strong> Take the attacked systems off the network. Call your security team</li>
+<li>Protect the backups: check that nobody is changing plans, storage or users. Look at <strong>Monitor &gt; Audit trail</strong></li>
+<li>Find the last clean backup. <a href="https://documentation.commvault.com/11.44/software/configuring_threat_scan.html">Threat Scan</a> can help. It has its own license</li>
+<li>Restore into a network that is cut off</li>
+<li>Check there. Change all passwords. Only then go live</li>
+</ol>
+<h2 id="recover-the-commserve">Recover the CommServe<a class="headerlink" href="#recover-the-commserve" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Never go back to a VM snapshot of the CommServe</p>
+<p>Commvault warns that this can lose data. Use the DR backup or LiveSync. See <a href="https://documentation.commvault.com/11.44/commcell-console/commserve_recovery.html">CommServe recovery</a>.</p>
+</div>
+<h3 id="prepare-it-now-not-on-that-day">Prepare it now, not on that day<a class="headerlink" href="#prepare-it-now-not-on-that-day" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Manage &gt; Maintenance &gt; DR backup (Daily) &gt; Edit</strong></li>
+<li>Export to a <strong>share of its own</strong>, on another system, that the new server can reach. Not to the local disk, not to <code>\\server\e$</code>, not to the installation folder</li>
+<li>Add a <strong>copy in the cloud</strong>: Commvault's Cloud Services portal, or cloud storage</li>
+<li>The export <strong>isn't encrypted by itself</strong>. So give very few people access to the share</li>
+<li>Make a full backup each day, and some differential ones between</li>
+<li>Write down, outside Commvault: the CommCell ID, the release with its maintenance release, the server's name, and where your encryption keys are</li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/configuration_of_disaster_recovery_dr_backups.html">DR backup settings</a> and <a href="https://documentation.commvault.com/11.44/software/configuring_local_drive_or_network_share_as_export_destination_for_disaster_recovery_dr_backups.html">the export folder</a>.</p>
+<h3 id="with-livesync">With LiveSync<a class="headerlink" href="#with-livesync" title="Permanent link">&para;</a></h3>
+<p>Switch over to the second CommServe. See <a href="https://documentation.commvault.com/11.44/software/commserve_livesync_for_high_availability_disaster_recovery.html">LiveSync</a>. Test it twice a year: a <a href="https://documentation.commvault.com/11.44/software/verifying_disaster_readiness.html">test failover</a> doesn't touch the real server.</p>
+<h3 id="with-the-dr-backup-on-linux">With the DR backup, on Linux<a class="headerlink" href="#with-the-dr-backup-on-linux" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Stop the services on the old CommServe,</strong> if it still runs. Two at the same time do harm</li>
+<li>Install the new server with the <strong>same release and maintenance release</strong>, or a newer one. The same goes for its SQL Server</li>
+<li>Copy the <strong>newest <code>SET_</code> folder</strong> from the share to the new server's own disk</li>
+<li>On Windows Web Servers of their own, stop IIS with <code>iisreset /stop</code></li>
+<li>
+<p>On the new server, as root, in the <code>Base64</code> folder of the installation:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./CSRecoveryAssistant.sh<span class="w"> </span>-operation<span class="w"> </span>Recovery<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-dbdumplocation<span class="w"> </span><span class="s2">"/DRBackup/&lt;SET_folder&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-dbfilelocation<span class="w"> </span><span class="s2">"/var/opt/commvault/Instance001/commvaultDB"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-dblogfilelocation<span class="w"> </span><span class="s2">"/var/opt/commvault/Instance001/commvaultDB"</span>
+</code></pre></div>
+<p><strong>This replaces the databases on this server.</strong> Your folders can be different</p>
+</li>
+<li>
+<p>Start the services, here and on the Web Servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>commvault<span class="w"> </span>-all<span class="w"> </span>start
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>commvault<span class="w"> </span>-all<span class="w"> </span>list
+</code></pre></div>
+</li>
+<li>
+<p>Check: people can sign in, MediaAgents are online, one <strong>restore</strong> works</p>
+</li>
+<li>Then let backups run again</li>
+</ol>
+<p><strong>This is normal afterwards:</strong> job numbers jump up. The deduplication databases are in maintenance for some time, while Commvault compares them with the CommServe.</p>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/recovering_commserve_database_using_recovery_assistant_tool_for_linux.html">Recovery Assistant for Linux</a>, <a href="https://documentation.commvault.com/11.44/software/commserve_recovery_using_disaster_recovery_dr_backups.html">the steps after it</a>.</p>
+<p><strong>Nobody can download the DR backup from the portal?</strong> There's an <a href="https://documentation.commvault.com/11.44/software/commserve_recovery_manager_promotion_request.html">emergency request</a>. You need the CommCell ID.</p>
+<h2 id="prove-that-it-works">Prove That It Works<a class="headerlink" href="#prove-that-it-works" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>How often</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each month</td>
+<td>Restore files, and one machine into a closed network</td>
+</tr>
+<tr>
+<td>Twice a year</td>
+<td>Restore a whole important system, and measure the time</td>
+</tr>
+<tr>
+<td>Once a year</td>
+<td>Recover the CommServe on a test server that can't reach the real one</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Commvault — Procedures</a></li>
-<li><a href="../health-checks/">Commvault — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Commvault — Common Issues</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../../security/encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7863,7 +7992,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     
@@ -7900,7 +8029,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Commvault — FAQ</span>
     </a>
     
 
@@ -7911,7 +8040,7 @@
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Commvault — CLI Reference</span>
+      <span class="kb-topnav__title">Commvault — Command Line</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7920,7 +8049,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Commvault — Frequently Asked Questions">
+    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Commvault — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7930,7 +8059,7 @@
     </a>
 
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: Commvault — CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: Commvault — Command Line">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7958,7 +8087,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Frequently Asked Questions">
+          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — FAQ">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7968,20 +8097,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Commvault — Frequently Asked Questions
+                Commvault — FAQ
               </div>
             </div>
           </a>
         
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: Commvault — CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: Commvault — Command Line">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Commvault — CLI Reference
+                Commvault — Command Line
               </div>
             </div>
             <div class="md-footer__button md-icon">

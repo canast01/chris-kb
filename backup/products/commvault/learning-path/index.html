@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in...">
+        <meta name="description" content="Learn Commvault step by step: the parts, a small lab, restores, security, and finding problems. With a task for each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Learning Path", "url": "https://chrisanastasiadis.com/backup/products/commvault/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Learning Path", "url": "https://chrisanastasiadis.com/backup/products/commvault/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Commvault step by step: the parts, a small lab, restores, security, and finding problems. With a task for each step.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="og:description" content="Learn Commvault step by step: the parts, a small lab, restores, security, and finding problems. With a task for each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="twitter:description" content="Learn Commvault step by step: the parts, a small lab, restores, security, and finding problems. With a task for each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/learning-path/index.png" />
 </head>
   
@@ -7333,7 +7333,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Commvault — Deploy</span>
     </a>
     
 
@@ -7378,64 +7378,49 @@
 
 <h1 id="commvault-learning-path">Commvault — Learning Path<a class="headerlink" href="#commvault-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>Learn Commvault in five steps, from the first look to recovering the main server.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p><img alt="Commvault — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the CommCell architecture — CommServe, MediaAgents, clients, storage policies, and subclient policies — and how data flows from source to primary to secondary storage.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="Commvault — Learning Path diagram: 1. Parts, 2. Build a lab, 3. Restore, 4. Protect, 5. Repair" src="kroki-generated-28a2a17e-a373-3461-9a62-b5b3add04fa6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="step-1-learn-the-parts">Step 1: Learn the Parts<a class="headerlink" href="#step-1-learn-the-parts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — CommCell hierarchy: CommServe as the control plane, MediaAgents as data movers, iDataAgents (clients) on protected systems; storage policy defines data path from primary (disk) to secondary (tape/cloud); subclient policies define what is backed up and at what frequency</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — MediaAgent sizing (streams, network bandwidth, library connections), storage policy copy design (primary, synchronous secondary, selective copy for archive), dedup (SIDB) engine placement, auxiliary copy scheduling for DR compliance</li>
-<li><a href="../architecture/integrations/">Integrations</a> — VMware vCenter integration (VADP), Oracle RMAN, SAP HANA, SQL Server VSS, IntelliSnap for storage snapshot integration, cloud libraries (Azure Blob, S3, Google Cloud), Commvault Cloud (formerly Metallic) SaaS option for cloud-managed CommServe</li>
+<li>Read <a href="../architecture/how-it-works/">How It Works</a> and <a href="../architecture/ports/">Ports</a></li>
+<li><strong>You're done when</strong> you can draw the way of the data, from a virtual machine to the second copy</li>
 </ul>
-<p><strong>Why first</strong>: Commvault's storage policy and subclient model is its most distinctive design concept — operators who skip this stage frequently create misconfigured policies that silently miss data.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Install CommServe, deploy MediaAgents and clients, configure libraries and storage policies, and run the first backup.</p>
-<p><strong>Read</strong>:</p>
+<h2 id="step-2-build-a-lab">Step 2: Build a Lab<a class="headerlink" href="#step-2-build-a-lab" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Deploy</a> — CommServe installation, MediaAgent installation and library configuration (disk library, tape library, cloud library), iDataAgent deployment to clients, storage policy and schedule policy creation, first backup job validation</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — CommCell upgrade sequence (CommServe first, then MediaAgents, then clients), maintenance release application, feature release upgrade planning</li>
+<li>Follow <a href="../deploy/">Deploy</a> with one CommServe and one test machine</li>
+<li>Learn how a <a href="../architecture/how-it-works/#plans">plan</a> joins storage, schedule and retention</li>
+<li><strong>You're done when</strong> the first backup job shows <em>Completed</em></li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor backup jobs, manage storage policy copies, run auxiliary copies, and execute restores.</p>
-<p><strong>Read in this order</strong>:</p>
+<h2 id="step-3-restore">Step 3: Restore<a class="headerlink" href="#step-3-restore" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; check CommCell dashboard for failed jobs, auxiliary copy lag, library health, dedup database status, MediaAgent connectivity</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>qoperation</code>, <code>qlist</code>, <code>qmodify</code> CLI reference; Commvault REST API for job queries and restore operations; Commvault Command Center web interface navigation</li>
-<li><a href="../operations/procedures/">Procedures</a> — Run an auxiliary copy, restore a VM (full and granular), restore a database to alternate location, configure a cloud storage library, modify a subclient backup content selection</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Full VM restore, file-level restore, database restore to production and alternate, cross-MediaAgent restore, cloud tier restore (recall from archive copy)</li>
-<li><a href="../operations/scripts/">Scripts</a> — Job failure alerting via REST API, auxiliary copy completion monitoring, storage usage reporting per client, dedup savings reporting</li>
+<li>Read <a href="../operations/backup-restore/">Backup and Restore</a></li>
+<li>Restore one file, then a whole machine to another name</li>
+<li>Run the <a href="../operations/health-checks/">health check</a></li>
+<li><strong>You're done when</strong> you have restored something without help</li>
 </ul>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce CommCell RBAC, protect the CommServe, and ensure backup data integrity.</p>
-<p><strong>Read</strong>:</p>
+<h2 id="step-4-protect-it">Step 4: Protect It<a class="headerlink" href="#step-4-protect-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — Commvault user roles and capabilities: Master Admin, Tenant Admin, Operator, View; CommCell security associations; subclient-level access restriction for self-service restore</li>
-<li><a href="../security/authentication/">Authentication</a> — Active Directory integration for CommCell login, service account management for iDataAgents, MFA for CommServe administrative access</li>
-<li><a href="../security/encryption/">Encryption</a> — Commvault data encryption (AES-256) for backup data on disk and tape, network encryption between CommServe and MediaAgents, encryption key management (per-client keys)</li>
-<li><a href="../security/hardening/">Hardening</a> — Commvault Ransomware Protection (immutable copy on HyperScale/cloud), restrict CommServe management network, audit log export to SIEM, disable default admin account</li>
+<li>Read <a href="../security/hardening/">Hardening</a> first. Then <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a> and <a href="../security/encryption/">Encryption</a></li>
+<li><strong>You're done when</strong> you can say why one stolen password isn't enough to delete all backups</li>
 </ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose failed backup jobs, auxiliary copy failures, library errors, and restore issues.</p>
-<p><strong>Read</strong>:</p>
+<h2 id="step-5-repair">Step 5: Repair<a class="headerlink" href="#step-5-repair" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Backup job failing with network error to MediaAgent, auxiliary copy not completing (library unavailable, SIDB issue), VM restore failing (proxy error, datastore space), dedup database corruption warning</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — CommCell Event Viewer, job detail logs (<code>/var/log/commvault</code>), MediaAgent log files, library diagnostic tests, <code>qoperation execscript -sn &lt;qscript&gt;</code> for QScripts</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Commvault support case process, log collection with Send Log Files, Commvault Cloud support for SaaS-managed CommServe issues</li>
+<li>Read <a href="../troubleshooting/diagnostics/">Diagnostics</a> and <a href="../troubleshooting/common-issues/">Common Issues</a></li>
+<li>Stop the service of a test client, and find the message that Commvault shows</li>
+<li>Recover the CommServe on a second test server, <a href="../operations/backup-restore/#recover-the-commserve">as described here</a></li>
+<li><strong>You're done when</strong> a test restore works from the recovered server</li>
 </ul>
-<p><strong>Why last</strong>: Commvault failures almost always trace back to storage policy copy misconfiguration or MediaAgent connectivity — context established by understanding the CommCell architecture in Stage 1.</p>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Commvault — Deploy</a></li>
-<li><a href="../operations/procedures/">Commvault — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Commvault — Common Issues</a></li>
+<li><a href="../">Commvault overview</a></li>
+<li><a href="../operations/faq/">FAQ</a></li>
+<li><a href="../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7459,7 +7444,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     
@@ -7496,7 +7481,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Commvault — Deploy</span>
     </a>
     
 
@@ -7516,7 +7501,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Commvault — Deploy">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7554,7 +7539,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Deploy">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7564,7 +7549,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                Commvault — Deploy
               </div>
             </div>
           </a>

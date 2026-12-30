@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard.">
+        <meta name="description" content="Rules for a good Commvault design: server sizes from the 11.44 guide, deduplication, copies, plans, retention and names.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Commvault — Standards - Chris KB</title>
+        <title>Commvault — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Standards", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Design Standards", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for a good Commvault design: server sizes from the 11.44 guide, deduplication, copies, plans, retention and names.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Commvault — Standards - Chris KB" />
-<meta property="og:description" content="Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard." />
+<meta property="og:title" content="Commvault — Design Standards - Chris KB" />
+<meta property="og:description" content="Rules for a good Commvault design: server sizes from the 11.44 guide, deduplication, copies, plans, retention and names." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Commvault — Standards - Chris KB" />
-<meta property="twitter:description" content="Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard." />
+<meta property="twitter:title" content="Commvault — Design Standards - Chris KB" />
+<meta property="twitter:description" content="Rules for a good Commvault design: server sizes from the 11.44 guide, deduplication, copies, plans, retention and names." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/architecture/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#commvault-standards" class="md-skip">
+        <a href="#commvault-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Commvault — Standards
+              Commvault — Design Standards
             
           </span>
         </div>
@@ -3035,7 +3035,7 @@
   <span class="md-ellipsis">
     
   
-    Commvault — Ports and Network Requirements
+    Commvault — Ports
   
 
     
@@ -7578,7 +7578,7 @@
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Commvault — Ports</span>
     </a>
     
 
@@ -7621,149 +7621,164 @@
   
 
 
-<h1 id="commvault-standards">Commvault — Standards<a class="headerlink" href="#commvault-standards" title="Permanent link">&para;</a></h1>
+<h1 id="commvault-design-standards">Commvault — Design Standards<a class="headerlink" href="#commvault-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>Sizes from Commvault's guide, and our rules for copies, plans and names.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p><img alt="Commvault — Standards diagram: Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard" src="kroki-generated-ae149262-425d-3b71-876d-01533864f126.svg" /></p>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<p><img alt="Commvault — Design Standards diagram: Servers and machines, Copy 1 fast disk, same site, Copy 2 other site or cloud, locked, Restore test every month" src="kroki-generated-6c719413-aa4a-3f28-b16a-7c4c3c9aaaf0.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="copies">Copies<a class="headerlink" href="#copies" title="Permanent link">&para;</a></h2>
+<p><strong>3-2-1-1-0:</strong> three copies, on two kinds of storage, one in another place, one that nobody can delete, and zero errors in the restore test.</p>
+<ul>
+<li>The original data is the first copy</li>
+<li><strong>Copy 1:</strong> disk near the servers, for fast restores</li>
+<li><strong>Copy 2:</strong> another site or a cloud, with <a href="../../security/hardening/#locked-copies">Storage lock</a></li>
+</ul>
+<p>Don't use archive storage, such as S3 Glacier, for copy 1.</p>
+<h2 id="size-of-the-commserve">Size of the CommServe<a class="headerlink" href="#size-of-the-commserve" title="Permanent link">&para;</a></h2>
+<p>From <a href="https://documentation.commvault.com/11.44/commcell-console/hardware_specifications_for_commserve_server.html">Commvault's hardware guide</a>:</p>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Convention</th>
+<th>Size</th>
+<th>Up to: servers / VMs / laptops</th>
+<th>CPU cores</th>
+<th>Memory</th>
+<th>Disk for software and database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small</td>
+<td>25 / 100 / 200</td>
+<td>4</td>
+<td>24 GB</td>
+<td>100 GB</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>500 / 1,000 / 5,000</td>
+<td>8</td>
+<td>32 GB</td>
+<td>200 GB</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>2,500 / 5,000 / 10,000</td>
+<td>12</td>
+<td>64 GB</td>
+<td>300 GB SSD</td>
+</tr>
+<tr>
+<td>Extra large</td>
+<td>10,000 / 20,000 / 50,000</td>
+<td>16</td>
+<td>128 GB</td>
+<td>500 GB SSD</td>
+</tr>
+</tbody>
+</table>
+<p>The processor needs <strong>AVX</strong>.</p>
+<h2 id="mediaagents-and-deduplication">MediaAgents and Deduplication<a class="headerlink" href="#mediaagents-and-deduplication" title="Permanent link">&para;</a></h2>
+<p>From the <a href="https://documentation.commvault.com/11.44/software/hardware_specifications_for_deduplication_mode.html">guide for deduplication</a>:</p>
+<ul>
+<li>One extra large MediaAgent takes up to <strong>650 TB</strong> on the storage. So 1 PB needs two</li>
+<li>Plan about <strong>1 %</strong> of the storage size for metadata. Take more for many small files</li>
+<li>No self-encrypting NVMe drives for the DDB or the index</li>
+<li>Partitions, when you create disk storage: 2 with one MediaAgent, 4 with two, 6 with three to six</li>
+<li><strong>All MediaAgents of one DDB must run the same release</strong></li>
+</ul>
+<p>Add one MediaAgent more than you need. Then you can restart one during the day.</p>
+<h2 id="plans">Plans<a class="headerlink" href="#plans" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Make <strong>three or four plans</strong>, not one for each team. Name them after the need, not after the technology</li>
+<li>A plan with a second copy is the normal case. One without it is the exception</li>
+<li>Use rules or tags to put virtual machines into a VM group. Then a new machine is protected without extra work</li>
+<li><strong>Keep placeholder machines of Site Recovery Manager out</strong></li>
+</ul>
+<p>An example. Agree on the numbers with the owners of the data:</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Backup every</th>
+<th>Copy 1</th>
+<th>Copy 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>critical</code></td>
+<td>4 hours</td>
+<td>30 days</td>
+<td>90 days, locked</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td>24 hours</td>
+<td>30 days</td>
+<td>30 days, locked</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>24 hours</td>
+<td>7 days</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Locked copies need more space</p>
+<p>A lock can't be made shorter. Start with a short time on a test bucket, look at the cost, then decide.</p>
+</div>
+<h2 id="backup-window">Backup Window<a class="headerlink" href="#backup-window" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Backups run all day unless you set a <a href="https://documentation.commvault.com/11.44/software/creating_blackout_window.html">blackout window</a></li>
+<li>Don't plan big jobs at 12:00. The cleaning job runs then</li>
+<li>Copies to the second site need time too. Measure whether the network can finish them each day</li>
+</ul>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>Short, lower case, always the same order:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Pattern</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Storage Policy</td>
-<td><code>&lt;app&gt;-&lt;retention&gt;-&lt;tier&gt;</code></td>
-<td><code>oracle-7yr-primary</code>, <code>vm-90d-secondary</code></td>
-</tr>
-<tr>
-<td>Subclient</td>
-<td><code>&lt;app&gt;-&lt;env&gt;-&lt;host&gt;-&lt;type&gt;</code></td>
-<td><code>oracle-prod-db01-full</code></td>
-</tr>
-<tr>
-<td>Client Group</td>
-<td><code>&lt;env&gt;-&lt;os&gt;-&lt;tier&gt;</code></td>
-<td><code>prod-linux-db</code>, <code>dev-windows-app</code></td>
-</tr>
-<tr>
-<td>Schedule Policy</td>
-<td><code>&lt;frequency&gt;-&lt;retention&gt;</code></td>
-<td><code>daily-14d</code>, <code>weekly-8w</code></td>
-</tr>
-<tr>
 <td>MediaAgent</td>
-<td><code>&lt;site&gt;-ma-&lt;seq&gt;</code></td>
-<td><code>dc1-ma-01</code>, <code>dc2-ma-01</code></td>
+<td><code>&lt;site&gt;-ma&lt;number&gt;</code></td>
+<td><code>ath-ma01</code></td>
+</tr>
+<tr>
+<td>Access node</td>
+<td><code>&lt;site&gt;-an&lt;number&gt;</code></td>
+<td><code>ath-an01</code></td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>&lt;site&gt;-&lt;kind&gt;-&lt;number&gt;</code></td>
+<td><code>ath-disk-01</code></td>
+</tr>
+<tr>
+<td>VM group</td>
+<td><code>&lt;site&gt;-&lt;plan&gt;</code></td>
+<td><code>ath-critical</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="retention-schedule">Retention Schedule<a class="headerlink" href="#retention-schedule" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>Copy</th>
-<th>Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Daily</td>
-<td>Primary (disk/dedup)</td>
-<td>14 days</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td>Primary (disk/dedup)</td>
-<td>8 weeks</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>Secondary (offsite or cloud)</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>Yearly</td>
-<td>Secondary (tape or cloud archive)</td>
-<td>7 years</td>
-</tr>
-</tbody>
-</table>
-<p>Configure via plans in Command Center (preferred) or directly in Storage Policy (CommCell Console).</p>
-<h3 id="capacity-planning-flow">Capacity Planning Flow<a class="headerlink" href="#capacity-planning-flow" title="Permanent link">&para;</a></h3>
-<h2 id="vmware-vsphere-standards">VMware vSphere Standards<a class="headerlink" href="#vmware-vsphere-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup proxy type</td>
-<td>Hot-add (SAN or VDDK) preferred over NBD</td>
-</tr>
-<tr>
-<td>Number of proxies</td>
-<td>Minimum 2 per site for redundancy</td>
-</tr>
-<tr>
-<td>VMware concurrent tasks per proxy</td>
-<td>Maximum 4 (adjust per MediaAgent CPU)</td>
-</tr>
-<tr>
-<td>VSA subclient granularity</td>
-<td>Per-datastore or per-folder; never entire vCenter in one subclient</td>
-</tr>
-<tr>
-<td>Application-aware backup</td>
-<td>Enabled for SQL Server, Oracle, Exchange VMs</td>
-</tr>
-</tbody>
-</table>
-<h2 id="encryption-standard">Encryption Standard<a class="headerlink" href="#encryption-standard" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Data Classification</th>
-<th>Encryption Required</th>
-<th>Algorithm</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PII / Regulated</td>
-<td>Yes — mandatory</td>
-<td>AES-256, MediaAgent-side minimum</td>
-</tr>
-<tr>
-<td>Business-sensitive</td>
-<td>Yes — recommended</td>
-<td>AES-256</td>
-</tr>
-<tr>
-<td>Internal non-sensitive</td>
-<td>Optional</td>
-<td>Per policy decision</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Encryption keys: exported and stored in CyberArk or offline secure vault</li>
-<li>Loss of key = loss of backup data — key management is as critical as backup data itself</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Commvault — Deploy</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Backup and Restore</a></li>
 </ul>
 
 
@@ -7787,7 +7802,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     
@@ -7824,7 +7839,7 @@
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Commvault — Ports</span>
     </a>
     
 
@@ -7844,7 +7859,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../ports/" class="kb-mobile-nav__btn" title="Previous: Commvault — Ports and Network Requirements">
+    <a href="../ports/" class="kb-mobile-nav__btn" title="Previous: Commvault — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7882,7 +7897,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Ports and Network Requirements">
+          <a href="../ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Ports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7892,7 +7907,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Commvault — Ports and Network Requirements
+                Commvault — Ports
               </div>
             </div>
           </a>

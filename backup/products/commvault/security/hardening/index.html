@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Network Security, Security Hardening Checklist.">
+        <meta name="description" content="Protect Commvault against attackers: locked copies, separate accounts, ransomware protection on MediaAgents, network, updates and alerts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Hardening", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Network Security, Security Hardening Checklist.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Hardening", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect Commvault against attackers: locked copies, separate accounts, ransomware protection on MediaAgents, network, updates and alerts.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Network Security, Security Hardening Checklist." />
+<meta property="og:description" content="Protect Commvault against attackers: locked copies, separate accounts, ransomware protection on MediaAgents, network, updates and alerts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Network Security, Security Hardening Checklist." />
+<meta property="twitter:description" content="Protect Commvault against attackers: locked copies, separate accounts, ransomware protection on MediaAgents, network, updates and alerts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/hardening/index.png" />
 </head>
   
@@ -7655,69 +7655,130 @@
 
 <h1 id="commvault-hardening">Commvault — Hardening<a class="headerlink" href="#commvault-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Hardening reference covering Network Security, Security Hardening Checklist.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>What protects your backups best, in the right order.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p><img alt="Commvault — Hardening diagram: Network Security, Security Hardening Checklist" src="kroki-generated-1187fff1-c34b-3bfa-abed-ef3f61734212.svg" /></p>
+<p><img alt="Commvault — Hardening diagram: Attacker with a stolen password, Two-factor, Few rights, Second person must approve, Locked copy" src="kroki-generated-4c528d89-0373-398c-8e43-dd0eddcb82f9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a CommCell administrator, root on the MediaAgents, and the owner of the storage</li>
+<li><strong>Changes:</strong> <strong>some steps can't be undone,</strong> mainly the locks. Read the warnings</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<h2 id="network-security">Network Security<a class="headerlink" href="#network-security" title="Permanent link">&para;</a></h2>
+<h2 id="the-list-best-first">The List, Best First<a class="headerlink" href="#the-list-best-first" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>1. A locked copy</strong> in another place. See <a href="#locked-copies">below</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>2. Two-factor</strong> for all, also in your identity provider. See <a href="../authentication/">Authentication</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>3. A second person</strong> must approve deletions. See <a href="../access-control/#a-second-person-must-approve">Access Control</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>4. A DR backup</strong> in another place, and in the cloud. See <a href="../../operations/backup-restore/#prepare-it-now-not-on-that-day">Recover the CommServe</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>5. Updates:</strong> the newest maintenance release within two weeks</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>6. Not in your AD domain:</strong> if someone takes over the domain, they mustn't get the backup servers too</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>7. Network:</strong> only the <a href="../../architecture/ports/">ports that are needed</a>. Command Center isn't on the internet</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>8. Ransomware protection</strong> is on for each MediaAgent</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>9. Logs</strong> go to your SIEM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>10. Restore tests</strong> each month</li>
+</ul>
+<p><strong>Security IQ</strong> in Command Center shows what is missing: <a href="https://documentation.commvault.com/11.44/software/security_iq_dashboard.html">Security IQ dashboard</a>. More: <a href="https://documentation.commvault.com/11.44/commcell-console/best_practices_for_ransomware_protection.html">Commvault's advice against ransomware</a>.</p>
+<h2 id="locked-copies">Locked Copies<a class="headerlink" href="#locked-copies" title="Permanent link">&para;</a></h2>
+<p>There are two kinds, and they aren't the same:</p>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Purpose</th>
-<th>Restriction</th>
+<th></th>
+<th>Compliance lock</th>
+<th>Storage lock</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>8400/TCP</td>
-<td>Default CVD port (GxCVD) on all Commvault machines</td>
-<td>Allow only between Commvault components</td>
+<td>Where is the lock?</td>
+<td>In Commvault</td>
+<td><strong>In the storage itself</strong></td>
 </tr>
 <tr>
-<td>8401/TCP</td>
-<td>CommServe Server Event Manager — CommCell Console</td>
-<td>Restrict to admin subnets</td>
+<td>Stops a Commvault administrator</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>8403/TCP</td>
-<td>Tunnel port (GxFWD) — all data and control traffic through firewalls</td>
-<td>Allow only between Commvault components, bidirectionally</td>
+<td>Stops someone with the cloud account or a login to the storage</td>
+<td><strong>No</strong></td>
+<td><strong>Yes</strong></td>
 </tr>
 <tr>
-<td>80, 443/TCP</td>
-<td>Command Center web UI</td>
-<td>Restrict to admin subnets</td>
+<td>Costs more space</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html">Required Ports and Use Case-Specific Ports</a>.</p>
-<h2 id="security-hardening-checklist">Security Hardening Checklist<a class="headerlink" href="#security-hardening-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> RBAC configured — all users assigned to roles via AD groups</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No shared admin credentials</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption enabled for all regulated data policies</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DDB encryption enabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> 2FA enabled for Command Center</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Commvault ports (8400, 8401, 8403) firewall-restricted to Commvault components and admin subnets</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CyberArk integration active for service account passwords</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit log forwarded to SIEM; alerts configured</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CommServe OS and SQL Server on supported, patched versions</li>
+<p><strong>Use Storage lock for the second copy.</strong></p>
+<p><strong>For Amazon S3:</strong></p>
+<ol>
+<li>Make a <strong>new bucket</strong> with <em>Object Lock</em>. Don't set a default retention on the bucket</li>
+<li>Add a lifecycle rule that removes old versions</li>
+<li>In Command Center: <strong>Manage &gt; Storage &gt; Cloud</strong>, open it, <strong>Configuration &gt; Immutability &gt; Storage lock</strong></li>
+<li>Choose the time. Type <code>Confirm</code></li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Nobody can shorten it later</p>
+<p>Not you, not Commvault, not Amazon. Test with a <strong>new bucket and a few days</strong> first. Look at the cost. Then do the real one.</p>
+</div>
+<p><strong>Good to know:</strong></p>
+<ul>
+<li>If the storage has a longest allowed lock time, set it to <strong>at least 20 days more</strong> than the retention in Commvault</li>
+<li>Put <strong>no</strong> backups of the deduplication database or of the index on a locked copy</li>
+<li>With <em>Flex lock</em>, watch the deduplication database: if it's offline for <strong>more than 5 days</strong>, its backups stop</li>
 </ul>
-<hr />
+<p>More: <a href="https://documentation.commvault.com/11.44/software/configuring_storage_lock.html">Storage lock</a>, <a href="https://documentation.commvault.com/11.44/software/configuring_immutability_on_disk_libraries.html">locks for disk storage</a>, <a href="https://documentation.commvault.com/11.44/software/manage_compliance_lock_on_storage.html">Compliance lock</a>, <a href="https://documentation.commvault.com/11.44/software/recommendations_for_worm_storage.html">advice</a>. For Data Domain: <a href="https://documentation.commvault.com/11.44/software/enabling_worm.html">Retention Lock</a>.</p>
+<h2 id="ransomware-protection-on-mediaagents">Ransomware Protection on MediaAgents<a class="headerlink" href="#ransomware-protection-on-mediaagents" title="Permanent link">&para;</a></h2>
+<p>It lets only Commvault write to the backup folders.</p>
+<p><strong>Windows:</strong> it's on by itself. If someone turns it off on a MediaAgent with disk storage, it comes back after 24 hours. See <a href="https://documentation.commvault.com/11.44/software/enabling_ransomware_protection_on_windows_mediaagent.html">Windows</a>.</p>
+<p><strong>Linux:</strong> you must turn it on. It uses SELinux.</p>
+<ol>
+<li>Check <a href="https://documentation.commvault.com/11.44/software/system_requirements_for_ransomware_protection.html">the requirements</a></li>
+<li>Put the MediaAgent into <a href="../../operations/procedures/#work-on-a-mediaagent">maintenance mode</a></li>
+<li>
+<p>Save the list of mounts, look up the instance, and stop the services:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cp<span class="w"> </span>/etc/fstab<span class="w"> </span>/etc/fstab.backupfile
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>commvault<span class="w"> </span>-all<span class="w"> </span>status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>commvault<span class="w"> </span>-all<span class="w"> </span>stop
+</code></pre></div>
+</li>
+<li>
+<p>Turn it on, then restart the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/commvault/MediaAgent64
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./cvsecurity.py<span class="w"> </span>enable_protection<span class="w"> </span>-i<span class="w"> </span>Instance001
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>reboot
+</code></pre></div>
+</li>
+<li>
+<p>After the restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/commvault/MediaAgent64
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./cvsecurity.py<span class="w"> </span>restart_cv_services<span class="w"> </span>-i<span class="w"> </span>Instance001
+</code></pre></div>
+</li>
+<li>
+<p>Turn maintenance mode off. Test a backup and a restore</p>
+</li>
+</ol>
+<p><strong>It doesn't protect</strong> the deduplication database, the index, or cloud storage. A share on NFS needs an extra step. <strong>Before each update of the kernel or the system,</strong> pause the protection. The commands are in the <a href="https://documentation.commvault.com/11.44/software/considerations_for_ransomware_protection.html">considerations</a>. All steps: <a href="https://documentation.commvault.com/11.44/software/configuring_ransomware_protection_for_linux_mediaagent.html">Linux</a>.</p>
+<h2 id="antivirus">Antivirus<a class="headerlink" href="#antivirus" title="Permanent link">&para;</a></h2>
+<p>Leave Commvault's folders out of the live scan, or backups become slow, and files can be locked. Use <strong>exactly</strong> Commvault's lists: <a href="https://documentation.commvault.com/11.44/commcell-console/antivirus_exclusions_for_commserve_server.html">CommServe</a>, <a href="https://documentation.commvault.com/11.44/software/antivirus_exclusions_for_linux.html">Linux</a>. Don't turn the antivirus off completely.</p>
+<h2 id="sessions">Sessions<a class="headerlink" href="#sessions" title="Permanent link">&para;</a></h2>
+<p>In the old CommCell Console, a session never ends by itself. Set a time: <a href="https://documentation.commvault.com/11.44/commcell-console/setting_time_out_period_for_inactive_sessions.html">Inactive sessions</a>.</p>
+<h2 id="security-notices">Security Notices<a class="headerlink" href="#security-notices" title="Permanent link">&para;</a></h2>
+<p>Commvault publishes holes here: <a href="https://documentation.commvault.com/securityadvisories/">Security advisories</a>. Look each week, or ask your security team to follow it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Commvault — Authentication</a></li>
-<li><a href="../access-control/">Commvault — Access Control</a></li>
-<li><a href="../encryption/">Commvault — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7741,7 +7802,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference.">
+        <meta name="description" content="Sign-in to Commvault: two-factor, AD over LDAPS, SAML single sign-on, lockout after wrong passwords, access tokens and CyberArk.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Authentication", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Authentication", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign-in to Commvault: two-factor, AD over LDAPS, SAML single sign-on, lockout after wrong passwords, access tokens and CyberArk.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference." />
+<meta property="og:description" content="Sign-in to Commvault: two-factor, AD over LDAPS, SAML single sign-on, lockout after wrong passwords, access tokens and CyberArk." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference." />
+<meta property="twitter:description" content="Sign-in to Commvault: two-factor, AD over LDAPS, SAML single sign-on, lockout after wrong passwords, access tokens and CyberArk." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/authentication/index.png" />
 </head>
   
@@ -7655,42 +7655,67 @@
 
 <h1 id="commvault-authentication">Commvault — Authentication<a class="headerlink" href="#commvault-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>How people and scripts prove who they are.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p><img alt="Commvault — Authentication diagram: User / Service, Commvault, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-9163e47a-1496-3ffd-8e5c-fbab0ad98114.svg" /></p>
+<p><img alt="Commvault — Authentication diagram: People, Scripts, Identity provider (SAML), Command Center, single sign-on + second step, local account + second step" src="kroki-generated-ec51eae5-c110-31c3-906b-0d3858fe5790.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a CommCell administrator</li>
+<li><strong>Changes:</strong> <strong>a mistake can lock people out.</strong> Keep one administrator signed in while you test</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<h2 id="two-factor-authentication">Two-Factor Authentication<a class="headerlink" href="#two-factor-authentication" title="Permanent link">&para;</a></h2>
-<p>Enable 2FA for Command Center:
-- Manage → Security → Identity Providers → configure SAML or TOTP
-- Require MFA for all admin-level accounts
-- Exempt automated service accounts (use dedicated service account with IP restriction instead)</p>
-<h2 id="cyberark-integration">CyberArk Integration<a class="headerlink" href="#cyberark-integration" title="Permanent link">&para;</a></h2>
-<p>CommVault supports CyberArk Central Credential Provider (CCP) for runtime password retrieval:</p>
+<h2 id="two-factor">Two-Factor<a class="headerlink" href="#two-factor" title="Permanent link">&para;</a></h2>
+<p>After the password, a 6-digit code from an app on the phone.</p>
 <ol>
-<li>Command Center: Manage → Security → Credential Manager</li>
-<li>Add credential → select CyberArk CCP as vault type</li>
-<li>Configure: CCP URL, app ID, safe name, object name</li>
+<li><strong>Manage &gt; CommCell</strong>, section <strong>General</strong></li>
+<li>Turn on <strong>Enable two factor authentication</strong></li>
+<li>Choose <strong>All</strong>. <em>User groups</em> is for a test with a few people</li>
+<li><strong>Save</strong>, and enter the code from your app. <strong>Send PIN to Email</strong> helps the first time</li>
 </ol>
-<p>Service account passwords never stored in CommVault config — retrieved from CyberArk at job runtime.</p>
-<hr />
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
+<p>Tell people a week before. More: <a href="https://documentation.commvault.com/11.44/software/enabling_two_factor_authentication_at_commcell_level_administrator.html">Two-factor</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">It doesn't work for people with single sign-on</p>
+<p>For them, Commvault doesn't ask for the code. Turn on the second step in <strong>your identity provider</strong>. If you don't, their password alone is enough.</p>
+</div>
+<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the domain controller, test LDAPS with the program <code>ldp</code>: port <strong>636</strong>, with <strong>SSL</strong></li>
+<li>Add the domain in Command Center</li>
+<li>Give rights to <strong>AD groups</strong>. See <a href="../access-control/">Access Control</a></li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/enabling_single_sign_on_with_active_directory.html">Add a domain</a>.</p>
+<h2 id="single-sign-on-with-saml">Single Sign-On With SAML<a class="headerlink" href="#single-sign-on-with-saml" title="Permanent link">&para;</a></h2>
+<p>Commvault works with Okta, Microsoft Entra ID, OneLogin, AD FS and others. Both sides exchange a file with metadata. More: <a href="https://documentation.commvault.com/11.44/software/adding_saml_application.html">Add a SAML application</a>.</p>
+<p><strong>Keep one or two local administrators</strong> for the day when the identity provider is down, or is attacked. Long password, two-factor, stored in a vault. Test them twice a year.</p>
+<h2 id="lock-after-wrong-passwords">Lock After Wrong Passwords<a class="headerlink" href="#lock-after-wrong-passwords" title="Permanent link">&para;</a></h2>
+<p><strong>Manage &gt; CommCell &gt; General &gt; Limit user logon attempts</strong>. For example: 5 wrong tries in 1 hour, then locked for 1 hour. It counts for the web interface, the console and the command line. More: <a href="https://documentation.commvault.com/11.44/software/limiting_user_logon_attempts.html">Limit logon attempts</a>.</p>
+<h2 id="scripts-access-tokens">Scripts: Access Tokens<a class="headerlink" href="#scripts-access-tokens" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<li><strong>Profile &gt; Access tokens &gt; Add token</strong></li>
+<li>A token can do what its user can do. So make a user with few rights</li>
+<li><strong>Scope: Custom</strong>, with only the addresses that the script needs</li>
+<li><strong>IP allowlist:</strong> only the script computer</li>
+<li>You see it once. Don't put it into the script</li>
 </ul>
-<hr />
+<p>The token expires soon, and the script renews it with the <strong>refresh token</strong>. More: <a href="https://documentation.commvault.com/11.44/software/creating_access_token.html">Create a token</a>, and our <a href="../../operations/scripts/">scripts</a>.</p>
+<h2 id="passwords-in-a-vault">Passwords in a Vault<a class="headerlink" href="#passwords-in-a-vault" title="Permanent link">&para;</a></h2>
+<p>Commvault can read the passwords of the systems that it protects from <strong>CyberArk</strong>:</p>
+<ol>
+<li><strong>Manage &gt; Account &gt; Security &gt; Credential vault &gt; Vault configuration</strong></li>
+<li><strong>Add &gt; CyberArk</strong>. You need the application ID, a client certificate, and an access node that reaches the vault</li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/adding_cyberark_vault.html">Add CyberArk</a>. CyberArk can also <a href="https://documentation.commvault.com/11.44/software/integrating_with_cyberark_to_secure_commcell_user_accounts.html">manage Commvault's own accounts</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Commvault — Access Control</a></li>
-<li><a href="../hardening/">Commvault — Hardening</a></li>
-<li><a href="../encryption/">Commvault — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7714,7 +7739,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

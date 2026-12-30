@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent...">
+        <meta name="description" content="Find the cause of a Commvault problem: job reason, events, readiness check, log files with their names, and tests of network and storage.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of a Commvault problem: job reason, events, readiness check, log files with their names, and tests of network and storage.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Diagnostics - Chris KB" />
-<meta property="og:description" content="Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent..." />
+<meta property="og:description" content="Find the cause of a Commvault problem: job reason, events, readiness check, log files with their names, and tests of network and storage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent..." />
+<meta property="twitter:description" content="Find the cause of a Commvault problem: job reason, events, readiness check, log files with their names, and tests of network and storage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -3365,7 +3365,7 @@
   <span class="md-ellipsis">
     
   
-    Commvault — Known Issues and Error Codes
+    Commvault — Known Issues
   
 
     
@@ -7611,6 +7611,13 @@
       
       
       
+        <span class="md-tag">logs</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">troubleshooting</span>
       
     
@@ -7623,230 +7630,189 @@
 
 <h1 id="commvault-diagnostics">Commvault — Diagnostics<a class="headerlink" href="#commvault-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent logs, and collect logs with Send Log Files for Commvault support cases.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud</em></p>
+<p>How to find the cause, step by step, and which log to read.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Commvault — Diagnostics diagram: Job: reason, Events, Check readiness, Log files, Support" src="kroki-generated-f1a22278-f4a5-3508-87c0-8c22d205db7b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><img alt="Commvault — Diagnostics diagram: Step 1 — Identify the failing job, Step 2 — Test connectivity to affected clients, Step 3 — Check MediaAgent and DDB health" src="kroki-generated-40578890-aee4-3803-9145-952bce45b3e2.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> CommServe admin credentials (Command Center or Java Console); SSH or RDP to CommServe, MediaAgent, and affected client systems</li>
-<li><strong>Gather first:</strong> the Job ID (from Job Controller or email alert), the error code (4–5 digit number), and the affected client and subclient name</li>
-<li><strong>Scope:</strong> confirm whether the failure affects a single client/subclient, all clients on one MediaAgent, or all jobs on the CommServe</li>
-<li><strong>Error codes:</strong> search the Commvault Knowledge Base (<code>kb.commvault.com</code>) and Community (<code>community.commvault.com</code>) with the error code before opening a case, as the <a href="https://support.commvault.com/AdditionalInfo/GlobalTechnicalSupportGuide">Global Customer Support Guide</a> recommends</li>
-<li><strong>Logging:</strong> when a log reaches 5 MB it is renamed <code>&lt;filename&gt;_&lt;timestamp&gt;.log</code> and a new log is started; some logs keep several old versions, so check both current and rolled-over logs for the failure window (<a href="https://documentation.commvault.com/11.46/commcell-console/default_maximum_number_for_log_file_versions.html">Default Maximum Number for Log File Versions</a>)</li>
+<li><strong>Access:</strong> a Commvault role that sees jobs. Root or administrator on the server, for its logs</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<h2 id="step-1-identify-the-failing-job">Step 1 — Identify the failing job<a class="headerlink" href="#step-1-identify-the-failing-job" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the CommServe host, after qlogin, from &lt;software_installation_directory&gt;/Base</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Typical Windows path: C:\Program Files\Commvault\ContentStore\Base</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show one job by Job ID (any status: Completed, Failed, Killed, ...)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>qlist<span class="w"> </span>job<span class="w"> </span>-j<span class="w"> </span>&lt;job-id&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show only the failure/pending reason column for that job</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>qlist<span class="w"> </span>job<span class="w"> </span>-j<span class="w"> </span>&lt;job-id&gt;<span class="w"> </span>-co<span class="w"> </span>r
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List active jobs that are running</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>qlist<span class="w"> </span>job<span class="w"> </span>-js<span class="w"> </span>Running
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Backup job history of one subclient, failed jobs only</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>qlist<span class="w"> </span>jobhistory<span class="w"> </span>-c<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-a<span class="w"> </span>&lt;agent_type&gt;<span class="w"> </span>-b<span class="w"> </span>&lt;backupset&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;subclient&gt;<span class="w"> </span>-js<span class="w"> </span>Failed
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output (vendor documentation example for qlist jobhistory)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>JOBID STATUS     Subclient   STORAGEPOLICY
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>----- ---------  ---------   -------------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>160   Completed  subclient1  SP_12
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>161   Completed  subclient1  SP_12
-</code></pre></div>
-<div class="admonition note">
-<p class="admonition-title">Verified syntax</p>
-<p><code>qlist job</code> lists only active jobs unless <code>-j</code> is given; column codes for <code>-co</code> are
-<code>i o s p r d c</code> (<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_job.html">qlist job</a>,
-<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_jobhistory.html">qlist jobhistory</a>).
-Errors print as <code>"job: Error errorcode : errordescription"</code>.</p>
-</div>
-<hr />
-<h2 id="step-2-test-connectivity-to-affected-clients">Step 2 — Test connectivity to affected clients<a class="headerlink" href="#step-2-test-connectivity-to-affected-clients" title="Permanent link">&para;</a></h2>
-<p>Commvault uses TCP 8400 (CVD) and the tunnel port 8403 (CVD port + 3) by default
-(<a href="https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html">TCP Ports Used for Services</a>).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># From the CommServe: check readiness of a client (detailed HTML report)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>qoperation<span class="w"> </span>checkready<span class="w"> </span>-c<span class="w"> </span>&lt;client-name&gt;<span class="w"> </span>-dt<span class="w"> </span>&gt;<span class="w"> </span>checkready_detail.html
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># On a UNIX client: test a connection through the firewall</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># (port defaults to 8400 if omitted)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>&lt;software_installation_path&gt;/Base
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>./cvfwc_ping<span class="w"> </span>&lt;remote_client_name&gt;<span class="w"> </span>&lt;remote_host&gt;<span class="w"> </span><span class="m">8400</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># List all registered clients (name, OS, active state)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>qlist<span class="w"> </span>client
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output (vendor documentation examples)</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cvfwc_ping, on success (return code 0):
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Successfully connected
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>qlist client:
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a> NAME          OS                   ACTIVE
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a> ----          --                   ------
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a> spock         Windows Server 2003  Yes
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> copper-Irina  Windows Server 2003  No
-</code></pre></div>
-<p>Sources: <a href="https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html">qoperation checkready</a>,
-<a href="https://documentation.commvault.com/11.46/commcell-console/testing_firewall_connectivity_on_unix_client.html">Testing Firewall Connectivity on a UNIX Client</a>,
-<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_client.html">qlist client</a>.</p>
-<p><strong>If the readiness check fails:</strong>
-1. Confirm TCP 8400 and the tunnel port 8403 are open between CommServe and client (use telnet or Test-NetConnection)
-2. On the client, verify the Commvault services, including the Commvault Network Daemon (GxFWD, <code>cvfwd</code>), are running
-   - Windows: <strong>Commvault &gt; Process Manager</strong> &gt; Services tab
-   - Linux/UNIX: <code>commvault -all list</code>
-3. Check the client firewall (Windows Firewall or iptables) for ports 8400 and 8403</p>
-<hr />
-<h2 id="step-3-check-mediaagent-and-ddb-health">Step 3 — Check MediaAgent and DDB health<a class="headerlink" href="#step-3-check-mediaagent-and-ddb-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all MediaAgents configured in the CommCell</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>qlist<span class="w"> </span>mediaagent
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check disk space on the MediaAgent (run on the MA host)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Windows:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Get-PSDrive<span class="w"> </span>-PSProvider<span class="w"> </span>FileSystem<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>@<span class="o">{</span><span class="nv">n</span><span class="o">=</span><span class="s1">'UsedGB'</span><span class="p">;</span><span class="nv">e</span><span class="o">={[</span>math<span class="o">]</span>::Round<span class="o">(</span><span class="nv">$_</span>.Used/1GB,1<span class="o">)}}</span>,
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>@<span class="o">{</span><span class="nv">n</span><span class="o">=</span><span class="s1">'FreeGB'</span><span class="p">;</span><span class="nv">e</span><span class="o">={[</span>math<span class="o">]</span>::Round<span class="o">(</span><span class="nv">$_</span>.Free/1GB,1<span class="o">)}}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Format-Table
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Linux MediaAgent (use your DDB and mount-path volumes):</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>df<span class="w"> </span>-h<span class="w"> </span>&lt;ddb_or_mount_path&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>qlist mediaagent prints one MediaAgent name per line (vendor example: client1).
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Disk-space output varies by host; see
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>https://documentation.commvault.com/11.46/commcell-console/qlist_mediaagent.html
-</code></pre></div>
-<p>There is no documented QCommand that reports DDB status. Check DDBs in the CommCell Browser under
-<strong>Storage Resources &gt; Deduplication Engines</strong>, or in Command Center.</p>
-<p><strong>If a DDB shows errors or "Resync Required":</strong>
-1. Do not delete or move DDB files — this can cause data loss for all dedup-enabled backups on that MA
-2. Run a data verification job: <strong>Storage Resources &gt; Deduplication Engines &gt; storage_policy_copy</strong>, right-click the DDB, then <strong>All Tasks &gt; Run Data Verification</strong> (<a href="https://documentation.commvault.com/11.46/commcell-console/performing_data_verification_operation_on_deduplicated_data.html">Performing a Data Verification Operation on Deduplicated Data</a>). It will not start while a DDB Move, DDB Reconstruction or DDB Space Reclamation job runs against the same storage policy
-3. If the DDB volume is full, free or add space before rerunning jobs
-4. Contact Commvault support before attempting DDB repair if uncertain</p>
-<hr />
-<h2 id="step-4-read-log-files">Step 4 — Read log files<a class="headerlink" href="#step-4-read-log-files" title="Permanent link">&para;</a></h2>
-<p>Log files are in <code>&lt;software installation directory&gt;\Log Files</code> (Windows; typically
-<code>C:\Program Files\Commvault\ContentStore\Log Files</code>) and under <code>/var/log/commvault</code> on new
-Linux installations (<a href="https://documentation.commvault.com/11.46/commcell-console/log_file_descriptions.html">Log File Descriptions</a>,
-<a href="https://documentation.commvault.com/11.46/commcell-console/files_and_folders_created_during_unix_installations.html">Files and Folders Created During UNIX Installations</a>).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Windows: newest logs first</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$logDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"C:\Program Files\Commvault\ContentStore\Log Files"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Get-ChildItem<span class="w"> </span><span class="nv">$logDir</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort-Object<span class="w"> </span>LastWriteTime<span class="w"> </span>-Descending<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-First<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># CommServe: Server Event Manager log (CommCell Console requests and events)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="s2">"</span><span class="nv">$logDir</span><span class="s2">\EvMgrS.log"</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail|exception"</span><span class="w"> </span>-CaseSensitive:<span class="nv">$false</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># CommServe: Job Manager log (job processing)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="s2">"</span><span class="nv">$logDir</span><span class="s2">\JobManager.log"</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail"</span><span class="w"> </span>-CaseSensitive:<span class="nv">$false</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># MediaAgent (run on the MA host): storage device access and usage</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="s2">"</span><span class="nv">$logDir</span><span class="s2">\CVMA.log"</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail"</span><span class="w"> </span>-CaseSensitive:<span class="nv">$false</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Windows file system client: backup log</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="s2">"</span><span class="nv">$logDir</span><span class="s2">\clBackup.log"</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail"</span><span class="w"> </span>-CaseSensitive:<span class="nv">$false</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">  </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># Linux: find logs that mention errors</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>grep<span class="w"> </span>-il<span class="w"> </span><span class="s2">"error"</span><span class="w"> </span>/var/log/commvault/Log_Files/*.log
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; log names and the processes that write them are listed at
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>https://documentation.commvault.com/11.46/commcell-console/log_file_descriptions.html
-</code></pre></div>
-<hr />
-<h2 id="step-5-collect-logs-with-send-log-files">Step 5 — Collect logs with Send Log Files<a class="headerlink" href="#step-5-collect-logs-with-send-log-files" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>CommCell Console (CommServe):
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  1. In the CommCell Browser, right-click the CommServe &gt; All Tasks &gt; Send Log Files
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  2. Computers tab: select the CommServe, MediaAgents and clients involved
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  3. CommCell Information tab: select the CommServe Database options if support needs them
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  4. Machine Information tab: select Logs (optionally Machine Configuration, Job Results)
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  5. Output tab: keep "Upload to HTTPS" (default target https://logs.commvault.com/webconsole),
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>     or choose Output To &gt; Local Path / Network Path
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>     (the location needs free space double the size of the CommServe database)
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  6. Click OK
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>Always include in the case:
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>  - Job ID(s) of the failing jobs
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  - Failure reason from qlist job -j &lt;job-id&gt; -co r
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  - Log files from the time window of the failure
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  - DDB state from the Deduplication Engines view
-</code></pre></div>
-<p>Source: <a href="https://documentation.commvault.com/11.46/commcell-console/sending_log_files.html">Sending Log Files</a>.</p>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<h2 id="go-from-big-to-small">Go From Big to Small<a class="headerlink" href="#go-from-big-to-small" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>What works, and what doesn't?</strong> One server, one plan, one MediaAgent, or all?</li>
+<li><strong>When did it last work?</strong> What changed since then? Look at <strong>Monitor &gt; Audit trail</strong></li>
+<li><strong>The job:</strong> <strong>Monitor &gt; Jobs</strong>, open it, read the reason. Write down the job number and the error code</li>
+<li><strong>Events:</strong> <strong>Monitor &gt; Events</strong>, around the same time</li>
+<li><strong>Readiness:</strong> menu of the server, <strong>Check readiness</strong></li>
+<li><strong>Logs:</strong> search for the job number</li>
+</ol>
+<h2 id="where-the-logs-are">Where the Logs Are<a class="headerlink" href="#where-the-logs-are" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Log file (process)</th>
-<th>Windows path</th>
-<th>Linux path</th>
+<th>System</th>
+<th>Folder</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CommServe events / console requests</td>
-<td><code>EvMgrS.log</code> (EvMgrS)</td>
-<td><code>&lt;install dir&gt;\Log Files\EvMgrS.log</code></td>
-<td><code>/var/log/commvault/Log_Files/EvMgrS.log</code></td>
+<td>Linux</td>
+<td><code>/var/log/commvault/Log_Files</code></td>
 </tr>
 <tr>
-<td>Job Manager</td>
-<td><code>JobManager.log</code> (JobMgr)</td>
-<td><code>&lt;install dir&gt;\Log Files\JobManager.log</code></td>
-<td><code>/var/log/commvault/Log_Files/JobManager.log</code></td>
-</tr>
-<tr>
-<td>Communications Service</td>
-<td><code>CVD.log</code> (cvd)</td>
-<td><code>&lt;install dir&gt;\Log Files\CVD.log</code></td>
-<td><code>/var/log/commvault/Log_Files/CVD.log</code></td>
-</tr>
-<tr>
-<td>Media &amp; library manager (CommServe)</td>
-<td><code>MediaManager.log</code> (MediaManager)</td>
-<td><code>&lt;install dir&gt;\Log Files\MediaManager.log</code></td>
-<td><code>/var/log/commvault/Log_Files/MediaManager.log</code></td>
-</tr>
-<tr>
-<td>MediaAgent storage access</td>
-<td><code>CVMA.log</code> (CVMountd)</td>
-<td><code>&lt;install dir&gt;\Log Files\CVMA.log</code></td>
-<td><code>/var/log/commvault/Log_Files/CVMA.log</code></td>
-</tr>
-<tr>
-<td>Client backup</td>
-<td><code>clBackup.log</code> (clBackup)</td>
-<td><code>&lt;install dir&gt;\Log Files\clBackup.log</code></td>
-<td><code>/var/log/commvault/Log_Files/clBackup.log</code></td>
-</tr>
-<tr>
-<td>Index Server</td>
-<td><code>IndexServer.log</code> (CVODS)</td>
-<td><code>&lt;install dir&gt;\Log Files\IndexServer.log</code></td>
-<td><code>/var/log/commvault/Log_Files/IndexServer.log</code></td>
+<td>Windows</td>
+<td><code>C:\Program Files\Commvault\ContentStore\Log Files</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>These are the usual places. On Linux, <code>commvault -all status</code> shows the real one.</p>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>On</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JobManager.log</code></td>
+<td>CommServe</td>
+<td>Why a job starts, waits or stops</td>
+</tr>
+<tr>
+<td><code>EvMgrS.log</code></td>
+<td>CommServe</td>
+<td>Messages between the console and the CommServe</td>
+</tr>
+<tr>
+<td><code>commserveDR.log</code></td>
+<td>CommServe</td>
+<td>The DR backup</td>
+</tr>
+<tr>
+<td><code>DataAging.log</code></td>
+<td>CommServe</td>
+<td>What is cleaned up</td>
+</tr>
+<tr>
+<td><code>MediaManager.log</code></td>
+<td>CommServe</td>
+<td>Storage and space</td>
+</tr>
+<tr>
+<td><code>CVD.log</code></td>
+<td>Every server</td>
+<td>The base service, and connections</td>
+</tr>
+<tr>
+<td><code>cvfwd.log</code></td>
+<td>Every server</td>
+<td>The tunnel on 8403</td>
+</tr>
+<tr>
+<td><code>CVMA.log</code></td>
+<td>MediaAgent</td>
+<td>Storage devices that this server uses</td>
+</tr>
+<tr>
+<td><code>CVPerfMgr.log</code></td>
+<td>MediaAgent</td>
+<td>Speed of backups and copies</td>
+</tr>
+<tr>
+<td><code>clBackup.log</code></td>
+<td>Protected server</td>
+<td>The backup of files</td>
+</tr>
+<tr>
+<td><code>cvsecurity.log</code></td>
+<td>Linux MediaAgent</td>
+<td>Ransomware protection</td>
+</tr>
+<tr>
+<td><code>Install.log</code></td>
+<td>Every server</td>
+<td>Installation and updates</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/log_file_descriptions.html">All log files</a>.</p>
+<p><strong>Search for a job:</strong></p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>/var/log/commvault/Log_Files
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>grep<span class="w"> </span>-l<span class="w"> </span><span class="s1">'&lt;job_id&gt;'</span><span class="w"> </span>*.log
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>grep<span class="w"> </span><span class="s1">'&lt;job_id&gt;'</span><span class="w"> </span>JobManager.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-Location</span> <span class="s1">'C:\Program Files\Commvault\ContentStore\Log Files'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="p">*.</span><span class="n">log</span> <span class="n">-Pattern</span> <span class="s1">'&lt;job_id&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Logs are overwritten when they are full. <strong>Save them soon after the error.</strong></p>
+<h2 id="test-the-connection">Test the Connection<a class="headerlink" href="#test-the-connection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>getent<span class="w"> </span>hosts<span class="w"> </span>&lt;other_server&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_server&gt;<span class="w"> </span><span class="m">8400</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_server&gt;<span class="w"> </span><span class="m">8403</span>
+</code></pre></div>
+<p>Test it <strong>in both directions</strong>. From the CommServe, for a full report:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>qoperation<span class="w"> </span>checkready<span class="w"> </span>-c<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-dt<span class="w"> </span>&gt;<span class="w"> </span>ready.html
+</code></pre></div>
+<p>Commvault also has its own <a href="https://documentation.commvault.com/11.44/commcell-console/checking_network_connectivity_using_network_test_tool.html">network test tool</a>. It measures the speed too.</p>
+<h2 id="test-the-storage">Test the Storage<a class="headerlink" href="#test-the-storage" title="Permanent link">&para;</a></h2>
+<p>On the MediaAgent:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-h
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>df<span class="w"> </span>-i
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;backup_folder&gt;
+</code></pre></div>
+<p>Then <strong>Validate</strong> the folder in Command Center: <a href="https://documentation.commvault.com/11.44/software/validating_mount_path.html">the steps</a>.</p>
+<h2 id="its-slow">It's Slow<a class="headerlink" href="#its-slow" title="Permanent link">&para;</a></h2>
+<p>Where is the brake? Look in the job: it shows how much time went into reading, the network, and writing.</p>
+<table>
+<thead>
+<tr>
+<th>Slow part</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading</td>
+<td>The disk of the server, antivirus, many small files</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>The way between server and MediaAgent, other traffic</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>The storage, or too many jobs at once</td>
+</tr>
+<tr>
+<td>Deduplication</td>
+<td>The SSD of its database. It must be fast, and only for this</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/basic_tuning_suggestions_to_maximize_backup_performance.html">Tuning</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Commvault — Common Issues</a></li>
-<li><a href="../escalation/">Commvault — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Commvault — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>qlist jobhistory -c &lt;client&gt; -a &lt;agent_type&gt; -b &lt;backupset&gt; -s &lt;subclient&gt; -js Failed</code> shows no new failures for the affected subclient</li>
-<li><code>qoperation checkready -c &lt;client&gt;</code> reports the client as accessible for all previously unreachable clients</li>
-<li>The Deduplication Engines view shows no DDB errors and a data verification job completes</li>
-<li>Run a manual backup of the affected subclient from Command Center → confirm it completes with <code>Completed</code> status</li>
-<li>Monitor Job Controller for 24 hours to confirm no re-occurrence</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/cli-reference/">Command Line</a></li>
 </ul>
 
 
@@ -7870,7 +7836,7 @@ Linux installations (<a href="https://documentation.commvault.com/11.46/commcell
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups).">
+        <meta name="description" content="Encrypt Commvault backups on disk, in the cloud and on the network, use a key server, and never lose the keys.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Encryption", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups).", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Encryption", "url": "https://chrisanastasiadis.com/backup/products/commvault/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt Commvault backups on disk, in the cloud and on the network, use a key server, and never lose the keys.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups)." />
+<meta property="og:description" content="Encrypt Commvault backups on disk, in the cloud and on the network, use a key server, and never lose the keys." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups)." />
+<meta property="twitter:description" content="Encrypt Commvault backups on disk, in the cloud and on the network, use a key server, and never lose the keys." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/security/encryption/index.png" />
 </head>
   
@@ -7655,25 +7655,87 @@
 
 <h1 id="commvault-encryption">Commvault — Encryption<a class="headerlink" href="#commvault-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups).</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>How to encrypt backups, and how not to lose the keys.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p>For immutable backups, enable <strong>Storage lock</strong> on cloud storage in Command Center (Manage &gt; Storage &gt; Cloud &gt; Configuration tab &gt; Immutability). This is irreversible and you cannot lower the retention afterwards (<a href="https://documentation.commvault.com/11.46/software/configuring_storage_lock.html">Configuring Storage Lock</a>).</p>
-<p><img alt="Commvault — Encryption diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
+<p><img alt="Commvault — Encryption diagram: Server, MediaAgent, Storage, Key server, Keys in a safe place, tunnel, encrypted, encrypted data, keys" src="kroki-generated-764a7e41-9343-3d71-ab3b-15cc9eeb0ffa.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator for the storage. For a key server: its administrator too</li>
+<li><strong>Changes:</strong> <strong>new backups are encrypted, old ones stay as they are.</strong> Without the keys, no restore is possible</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
 </ul>
-<hr />
-<hr />
+<h2 id="encrypt-the-storage">Encrypt the Storage<a class="headerlink" href="#encrypt-the-storage" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Manage &gt; Storage &gt; Disk</strong>, and open the storage. For cloud storage: <strong>Cloud</strong></li>
+<li><strong>Configuration</strong> tab, section <strong>Encryption</strong>, turn on <strong>Encrypt</strong></li>
+<li>Cipher <strong>AES</strong>, key length <strong>256</strong></li>
+<li><strong>Key management server:</strong> the built-in one, or your own. See below</li>
+<li><strong>Save</strong>, then run a backup <strong>and a restore</strong></li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/configuring_software_encryption_on_disk_storage.html">Encrypt disk storage</a>, <a href="https://documentation.commvault.com/11.44/software/software_encryption.html">software encryption</a>.</p>
+<p><strong>On the way,</strong> Commvault uses an encrypted tunnel on port 8403. New clients send everything through it by default. <strong>But clients that were once on 11.21 or older can send the backup data directly, on port 8400.</strong> To change that, delete their setting <code>nCLNT_FORCE_TUNNEL</code>. To make encryption a rule for all network routes, add the setting <code>mandateEncryption</code>. More: <a href="https://documentation.commvault.com/11.44/software/enabling_and_encrypting_automatic_tunneling.html">Automatic tunnel</a>, <a href="https://documentation.commvault.com/11.44/commcell-console/encrypting_network_traffic_at_commcell_level.html">encrypt all routes</a>.</p>
+<p><strong>Tape drives</strong> can encrypt in the hardware. See <a href="https://documentation.commvault.com/11.44/software/data_encryption_support.html">what is supported</a>.</p>
+<h2 id="which-key-server">Which Key Server?<a class="headerlink" href="#which-key-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Good</th>
+<th>Think about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in</td>
+<td>Nothing to run</td>
+<td>The keys are in the CommServe's database. <strong>Protect the DR backup</strong></td>
+</tr>
+<tr>
+<td><a href="https://documentation.commvault.com/11.44/software/adding_passphrase_key_management_server.html">Passphrase</a></td>
+<td>Simple</td>
+<td><strong>Lose the passphrase, lose the backups</strong></td>
+</tr>
+<tr>
+<td>Your own key server, or one in the cloud</td>
+<td>The keys are away from the backups</td>
+<td>If it's down, no restores. It needs a backup too</td>
+</tr>
+</tbody>
+</table>
+<p>You add one at <strong>Manage &gt; Settings &gt; Advanced &gt; Key management servers</strong>.</p>
+<h2 id="dont-lose-the-keys">Don't Lose the Keys<a class="headerlink" href="#dont-lose-the-keys" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">No key, no restore. Commvault can't help either</p>
+<p>Think of the day when the CommServe and the data centre are gone. Where are the keys then?</p>
+</div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The DR backup is in another place, <strong>and few people can read it.</strong> Commvault doesn't encrypt it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Passphrase:</strong> at least two export places, and written down in a safe</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Own key server:</strong> it has its own backup, outside Commvault</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>LiveSync:</strong> the passphrase is on <strong>all</strong> SQL clients, not only on the CommServe</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Once a year: restore with only the things from the safe</li>
+</ul>
+<h2 id="change-the-key-server">Change the Key Server<a class="headerlink" href="#change-the-key-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Back up the old key server.</strong> Keep it. After a DR restore, you may need the old keys</li>
+<li>Add the new one</li>
+<li>Change <strong>each</strong> storage to the new one</li>
+<li>Change the password protection too, if it used the old one</li>
+<li>Restore an <strong>old</strong> and a new backup</li>
+<li>Only then remove the old one from Commvault</li>
+</ol>
+<p>More: <a href="https://documentation.commvault.com/11.44/software/changing_key_management_server_in_commcell_environment.html">Change the key server</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Commvault — Hardening</a></li>
-<li><a href="../authentication/">Commvault — Authentication</a></li>
-<li><a href="../access-control/">Commvault — Access Control</a></li>
+<li><a href="../../operations/backup-restore/">Backup and Restore</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../authentication/">Authentication</a></li>
 </ul>
 
 
@@ -7697,7 +7759,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     

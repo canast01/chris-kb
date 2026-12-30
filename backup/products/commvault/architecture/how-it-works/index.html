@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections.">
+        <meta name="description" content="How Commvault works: CommServe, MediaAgents, plans, deduplication, access nodes for VMware, retention, copies, and high availability.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — How It Works", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections.", "dateModified": "2026-11-30", "datePublished": "2026-05-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — How It Works", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Commvault works: CommServe, MediaAgents, plans, deduplication, access nodes for VMware, retention, copies, and high availability.", "dateModified": "2026-12-30", "datePublished": "2026-05-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections." />
+<meta property="og:description" content="How Commvault works: CommServe, MediaAgents, plans, deduplication, access nodes for VMware, retention, copies, and high availability." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections." />
+<meta property="twitter:description" content="How Commvault works: CommServe, MediaAgents, plans, deduplication, access nodes for VMware, retention, copies, and high availability." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/architecture/how-it-works/index.png" />
 </head>
   
@@ -3035,7 +3035,7 @@
   <span class="md-ellipsis">
     
   
-    Commvault — Ports and Network Requirements
+    Commvault — Ports
   
 
     
@@ -7578,7 +7578,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Standards</span>
+      <span class="kb-topnav__title">Commvault — Design Standards</span>
     </a>
     
 
@@ -7623,104 +7623,147 @@
 
 <h1 id="commvault-how-it-works">Commvault — How It Works<a class="headerlink" href="#commvault-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>What each part does, and what happens to your data from the backup to the day it expires.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Commvault provides enterprise backup, recovery, replication, archive, and data protection management. The CommServe is the single command-and-control server — it holds the configuration database (SQL Server) mapping every backup job, client, and storage policy. MediaAgents perform data movement and host the Deduplication Database (DDB). Clients are the protected hosts (VMs, databases, filesystems).</p>
-<h2 id="component-topology">Component Topology<a class="headerlink" href="#component-topology" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
+<p><img alt="Commvault — How It Works diagram: CommServe (the boss), Server or access node, MediaAgent, Deduplication database, Primary copy, Second copy, locked" src="kroki-generated-f8a2c07d-7a84-336b-9c84-f91dcbc26e25.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p>MediaAgent best practices:
-- Deploy one MediaAgent per site for local backups
-- Place DDB on SSD-backed storage — IOPS are critical for large dedup pools
-- DDB free space: maintain ≥ 20% free at all times
-- Single DDB should not manage more than 60 TB of deduped data</p>
-<h2 id="storage-library-types">Storage Library Types<a class="headerlink" href="#storage-library-types" title="Permanent link">&para;</a></h2>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Use Case</th>
-<th>Notes</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Disk Library (Dedup)</td>
-<td>Primary backup target</td>
-<td>SSD recommended for DDB</td>
+<td><strong>CommServe</strong></td>
+<td>Starts all jobs. Its SQL database holds all settings and the list of backups</td>
 </tr>
 <tr>
-<td>Cloud Library (S3)</td>
-<td>Long-term retention</td>
-<td>AWS S3, Azure Blob, GCP</td>
+<td><strong>Command Center</strong></td>
+<td>The web interface. The old program for administrators is called CommCell Console</td>
 </tr>
 <tr>
-<td>Tape Library</td>
-<td>Offsite/archival</td>
-<td>Via SAN-attached or NDMP</td>
+<td><strong>MediaAgent</strong></td>
+<td>Moves data to the storage, and reads it back</td>
 </tr>
 <tr>
-<td>Hyperscale X</td>
-<td>Integrated scale-out</td>
-<td>CommVault managed hardware; minimum 3-node cluster</td>
+<td><strong>Client</strong>, or server</td>
+<td>A computer with Commvault software that is protected</td>
+</tr>
+<tr>
+<td><strong>Access node</strong></td>
+<td>Reads virtual machines from vCenter, so you need no software inside them</td>
+</tr>
+<tr>
+<td><strong>CommCell</strong></td>
+<td>All of these together</td>
 </tr>
 </tbody>
 </table>
-<h2 id="port-requirements">Port Requirements<a class="headerlink" href="#port-requirements" title="Permanent link">&para;</a></h2>
+<p><strong>If the CommServe is gone,</strong> the backups still exist, but no job starts. So its own <a href="../../operations/backup-restore/#recover-the-commserve">DR backup</a> is the most important one.</p>
+<h2 id="what-happens-in-a-backup">What Happens in a Backup<a class="headerlink" href="#what-happens-in-a-backup" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The CommServe starts the job, because the plan says so</li>
+<li>The client, or the access node, reads the data</li>
+<li>It splits the data into blocks, and makes a short fingerprint of each</li>
+<li>The MediaAgent looks in the deduplication database: is the block already there?</li>
+<li>Only new blocks go to the storage</li>
+<li>The CommServe writes down that the job is done</li>
+<li>Later, an auxiliary copy job copies the data to the second storage</li>
+</ol>
+<h2 id="plans">Plans<a class="headerlink" href="#plans" title="Permanent link">&para;</a></h2>
+<p>A <strong>plan</strong> is one set of rules for many servers:</p>
+<ul>
+<li><strong>How often</strong> to back up. Commvault calls this RPO</li>
+<li><strong>Where</strong> the first copy goes, and the other copies</li>
+<li><strong>How long</strong> to keep each copy</li>
+</ul>
+<p>Change the plan, and it changes for <strong>everything</strong> that uses it. More: <a href="https://documentation.commvault.com/11.44/software/understand_and_create_backup_plans.html">Backup plans</a>.</p>
+<p>Older setups use storage policies and schedule policies in the CommCell Console. Plans still use storage policies inside.</p>
+<h2 id="deduplication">Deduplication<a class="headerlink" href="#deduplication" title="Permanent link">&para;</a></h2>
+<p>The <strong>deduplication database (DDB)</strong> knows each block that is stored. It needs a very fast SSD on the MediaAgent.</p>
+<ul>
+<li>A DDB can be split into <strong>partitions</strong> on several MediaAgents. If one MediaAgent stops, the others go on</li>
+<li>Commvault backs it up by itself, with the <em>DDB Backup</em> subclient. <strong>Don't delete that subclient</strong></li>
+<li>If the DDB is lost, you can still restore. New backups need the DDB</li>
+<li><strong>Sealing</strong> starts a new DDB. After that, everything is stored again. It needs much free space</li>
+</ul>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/deduplication_database_backup.html">DDB backup</a>, <a href="https://documentation.commvault.com/11.44/software/recovering_from_ddb_failures.html">when a DDB fails</a>.</p>
+<h2 id="vmware">VMware<a class="headerlink" href="#vmware" title="Permanent link">&para;</a></h2>
+<p>The access node asks vCenter for a snapshot, reads the disks, and removes the snapshot. There are several ways to read:</p>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Purpose</th>
+<th>Way</th>
+<th>It needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Clients</td>
-<td>CommServe</td>
-<td>8400 (8403 tunnel through firewalls)</td>
-<td>Job requests</td>
+<td>SAN</td>
+<td>The access node can see the storage volumes</td>
 </tr>
 <tr>
-<td>Clients</td>
-<td>MediaAgent</td>
-<td>8400 (8403 tunnel through firewalls)</td>
-<td>Data movement</td>
+<td>HotAdd</td>
+<td>The access node is a virtual machine that can reach the datastore</td>
 </tr>
 <tr>
-<td>CommServe</td>
-<td>MediaAgent</td>
-<td>8400 (8403 tunnel through firewalls)</td>
-<td>Job orchestration</td>
+<td>NAS</td>
+<td>The access node can reach the NFS storage</td>
 </tr>
 <tr>
-<td>CommCell Console</td>
-<td>CommServe</td>
-<td>8401</td>
-<td>Java console</td>
-</tr>
-<tr>
-<td>Browser (admin)</td>
-<td>Command Center</td>
-<td>80, 443</td>
-<td>Web UI</td>
+<td>NBD</td>
+<td>Only the network. It always works, but it's slower</td>
 </tr>
 </tbody>
 </table>
-<h2 id="multi-site-topology">Multi-Site Topology<a class="headerlink" href="#multi-site-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Multi-Site Topology" src="../../../../../assets/backup-commvault-architecture-how-it-works-mermaid-svg.svg" /></p>
-<hr />
+<p>Start with <strong>automatic</strong>. Use at least one access node for each site. More: <a href="https://documentation.commvault.com/11.44/software/plan_for_vmware_vsphere_protection.html">Plan for vSphere</a>.</p>
+<h2 id="when-data-disappears">When Data Disappears<a class="headerlink" href="#when-data-disappears" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A backup expires when its <strong>days</strong> are over. By default, there must also be enough newer full backups, called <strong>cycles</strong></li>
+<li>The <em>Data Aging</em> job runs each day at 12:00. It marks old jobs</li>
+<li>The MediaAgent deletes the blocks later, when no other job needs them</li>
+</ul>
+<p>So <strong>free space doesn't come at once.</strong> And if new full backups stop, old ones stay. That's good: you don't lose the last one. More: <a href="https://documentation.commvault.com/11.44/software/data_aging.html">Data aging</a>, <a href="https://documentation.commvault.com/11.44/software/days_based_retention.html">retention by days only</a>.</p>
+<h2 id="when-a-server-fails">When a Server Fails<a class="headerlink" href="#when-a-server-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What fails</th>
+<th>What helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A MediaAgent</td>
+<td>Several MediaAgents for the same storage</td>
+</tr>
+<tr>
+<td>The Web Server</td>
+<td>A second one</td>
+</tr>
+<tr>
+<td>The CommServe</td>
+<td><a href="https://documentation.commvault.com/11.44/software/commserve_livesync_for_high_availability_disaster_recovery.html">LiveSync</a>: a second CommServe gets the databases all the time, and you switch over</td>
+</tr>
+<tr>
+<td>Everything</td>
+<td>The DR backup in another place</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LiveSync doesn't replace the DR backup.</strong> A mistake in the database is copied too.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Commvault — Design Standards</a></li>
-<li><a href="../integrations/">Commvault — Integrations</a></li>
-<li><a href="../../deploy/">Commvault — Deploy</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
 </ul>
 
 
@@ -7744,7 +7787,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     
@@ -7781,7 +7824,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Standards</span>
+      <span class="kb-topnav__title">Commvault — Design Standards</span>
     </a>
     
 
@@ -7801,7 +7844,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Commvault — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Commvault — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7839,7 +7882,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7849,7 +7892,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Commvault — Standards
+                Commvault — Design Standards
               </div>
             </div>
           </a>

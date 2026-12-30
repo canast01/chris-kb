@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures.">
+        <meta name="description" content="Fix common Commvault problems: servers that can't be reached, waiting jobs, MediaAgents offline, full storage, deduplication database, copies and VMware.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Commvault problems: servers that can't be reached, waiting jobs, MediaAgents offline, full storage, deduplication database, copies and VMware.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures." />
+<meta property="og:description" content="Fix common Commvault problems: servers that can't be reached, waiting jobs, MediaAgents offline, full storage, deduplication database, copies and VMware." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures." />
+<meta property="twitter:description" content="Fix common Commvault problems: servers that can't be reached, waiting jobs, MediaAgents offline, full storage, deduplication database, copies and VMware." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -3365,7 +3365,7 @@
   <span class="md-ellipsis">
     
   
-    Commvault — Known Issues and Error Codes
+    Commvault — Known Issues
   
 
     
@@ -7578,7 +7578,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Commvault — Known Issues</span>
     </a>
     
 
@@ -7623,85 +7623,194 @@
 
 <h1 id="commvault-common-issues">Commvault — Common Issues<a class="headerlink" href="#commvault-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures.</p>
-<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
+<p>The most common problems, what they mean, and what to do.</p>
+<p><em>Applies to: Commvault 11.44 LTS · 11.46 where a page says so</em></p>
 </div>
-<p>CommVault job failures are classified by error code and phase. The first diagnostic step is to open the job detail in the Job Controller and expand the phase-level log — this shows the specific module and error code.</p>
+<p><img alt="Commvault — Common Issues diagram: Job isn&#x27;t good, Read its reason, Can&#x27;t connect, Waiting, pending, Storage, VMware" src="kroki-generated-d10cf03e-53e5-34e3-96e5-262a54d06041.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. <strong>Nothing was run on a real CommCell.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a Commvault role that sees jobs and storage. Root or administrator on the server with the problem</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>commandcenter.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> paths such as <strong>Manage &gt; Plans</strong> are in the Command Center, the web interface. Your menus can differ a little, depending on your rights</li>
+</ul>
+<p><strong>First, always:</strong> <strong>Monitor &gt; Jobs</strong>, open the job, and read the reason. Is it one server or all? If all, look at the CommServe, the MediaAgent and the storage first.</p>
+<h2 id="a-server-cant-be-reached">A Server Can't Be Reached<a class="headerlink" href="#a-server-cant-be-reached" title="Permanent link">&para;</a></h2>
+<p><strong>Manage &gt; Infrastructure &gt; Servers</strong>, menu of the server, <strong>Check readiness</strong>. The answer tells you where to look:</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Remediation</th>
+<th>Message</th>
+<th>Cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Job fails: network error (phase: backup)</td>
-<td>MediaAgent cannot reach client on port 8400 / tunnel port 8403</td>
-<td>Check firewall rules; confirm client service is running (<code>cvd</code> daemon)</td>
+<td><code>CommServe could not resolve the client name</code></td>
+<td>DNS</td>
+<td>Correct the name in DNS. Test it from the CommServe</td>
 </tr>
 <tr>
-<td>Job fails: DDB is offline</td>
-<td>DDB disk full or corrupted</td>
-<td>Check DDB disk space; run DDB verification; restore DDB from backup if corrupted</td>
+<td><code>Source could not resolve the destination</code></td>
+<td>DNS between two servers</td>
+<td>Each must find the other by name</td>
 </tr>
 <tr>
-<td>CommServe SQL errors</td>
-<td>SQL Server disk full or SQL service issue</td>
-<td>Check SQL Server disk; review SQL Server error log; free space or expand volume</td>
+<td><code>Services on destination are down</code></td>
+<td>The Commvault service isn't running</td>
+<td>Start it, see below</td>
 </tr>
 <tr>
-<td>Client authentication failure</td>
-<td>Certificate mismatch or firewall blocking 8403</td>
-<td>Re-register client certificate; check <code>cvd</code> and <code>cvfwd</code> ports</td>
+<td><code>Connect failed</code>, <code>Connect timed out</code></td>
+<td>Network or firewall</td>
+<td>Test ports 8400 and 8403, see below</td>
 </tr>
 <tr>
-<td>MediaAgent offline</td>
-<td>Service stopped or network issue</td>
-<td>Restart CommVault services on MediaAgent; check the Media Mount Manager service (GXMMM) and <code>CVMA.log</code></td>
+<td><code>Firewall connect failed</code></td>
+<td>The network settings are old</td>
+<td>Send them again from the CommCell Console: <strong>All Tasks &gt; Push Network Configuration</strong></td>
 </tr>
 <tr>
-<td>Auxiliary copy stuck</td>
-<td>Source copy not pruned or tape library busy</td>
-<td>Check tape drive availability; verify source data is not in use</td>
-</tr>
-<tr>
-<td>DDB corruption</td>
-<td>Unexpected shutdown during write</td>
-<td>Run a DDB data verification job (Deduplication Engines &gt; All Tasks &gt; Run Data Verification, <a href="https://documentation.commvault.com/11.46/commcell-console/performing_data_verification_operation_on_deduplicated_data.html">docs</a>); escalate if it fails</td>
+<td><code>Authentication failed</code></td>
+<td>The passwords on both sides differ</td>
+<td>Commvault support can help. Don't guess</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Commvault — Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>commvault<span class="w"> </span>-all<span class="w"> </span>list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>commvault<span class="w"> </span>-all<span class="w"> </span>start
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;commserve&gt;<span class="w"> </span><span class="m">8403</span>
+</code></pre></div>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/commcell_readiness_report_error_codes_and_solutions.html">All messages</a>, <a href="https://documentation.commvault.com/11.44/commcell-console/troubleshooting_for_network_routes.html">network problems</a>.</p>
+<p><strong>A copied virtual machine:</strong> two servers with the same Commvault name can't work together. Give the copy a new name.</p>
+<h2 id="a-job-is-waiting-or-pending">A Job Is Waiting or Pending<a class="headerlink" href="#a-job-is-waiting-or-pending" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queued</td>
+<td>Another job for the same data runs</td>
+<td>Wait. If the other one hangs, look there</td>
+</tr>
+<tr>
+<td>Waiting</td>
+<td>No free resource</td>
+<td>Is a MediaAgent in maintenance mode? Is the storage offline?</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>A step failed. Commvault tries again</td>
+<td>Read the reason, and solve it. The job goes on by itself</td>
+</tr>
+<tr>
+<td>Suspended</td>
+<td><strong>A person stopped it</strong></td>
+<td>Ask why. Then <strong>Resume</strong></td>
+</tr>
+</tbody>
+</table>
+<p>If <strong>all</strong> jobs wait, look at the disk of the CommServe, at a <a href="https://documentation.commvault.com/11.44/software/creating_blackout_window.html">blackout window</a>, and at the state of the deduplication database.</p>
+<h2 id="a-mediaagent-is-offline">A MediaAgent Is Offline<a class="headerlink" href="#a-mediaagent-is-offline" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the server on?</li>
+<li>Is it in maintenance mode? Someone may have forgotten it</li>
+<li>
+<p>On the server: do the services run, and is the disk full?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>commvault<span class="w"> </span>-all<span class="w"> </span>list
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>df<span class="w"> </span>-h
+</code></pre></div>
+</li>
+<li>
+<p><strong>Check readiness</strong></p>
+</li>
+<li>Was it just updated? All MediaAgents of one deduplication database need the same release</li>
+</ol>
+<h2 id="the-storage-is-full-or-offline">The Storage Is Full or Offline<a class="headerlink" href="#the-storage-is-full-or-offline" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Offline:</strong> can the MediaAgent open the folder or share? Then <strong>Validate</strong> it. See <a href="../../operations/procedures/#storage">Storage</a></li>
+<li><strong>Full:</strong> see <a href="../../operations/procedures/#storage">Storage</a>. <strong>Never delete files by hand</strong></li>
+<li><code>Media capacity is low</code>: there's less space than the last job needed. Act today</li>
+</ul>
+<h2 id="the-deduplication-database-is-offline">The Deduplication Database Is Offline<a class="headerlink" href="#the-deduplication-database-is-offline" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Wait first.</strong> Commvault repairs it by itself, from its last backup. Look for that job</li>
+<li>
+<p>Look at the SSD: is it full, slow or broken?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>df<span class="w"> </span>-h
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+</code></pre></div>
+</li>
+<li>
+<p><strong>In maintenance mode?</strong> Then Commvault compares it with the CommServe. This is normal after a DR restore. Jobs wait in this time</p>
+</li>
+<li>If the repair fails, open a case</li>
+</ol>
 <div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p class="admonition-title">Don't seal it, and don't delete it, to get rid of the error</p>
+<p>After sealing, everything is stored again, and the storage can become full. Restores work without the database, so <strong>you have time to ask support.</strong></p>
 </div>
-<hr />
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>More: <a href="https://documentation.commvault.com/11.44/commcell-console/deduplication_database_recovery.html">How the repair works</a>, <a href="https://documentation.commvault.com/11.44/commcell-console/resynchronizing_deduplication_database.html">resync</a>.</p>
+<h2 id="the-second-copy-fails">The Second Copy Fails<a class="headerlink" href="#the-second-copy-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MM2000</td>
+<td>The two MediaAgents have different releases</td>
+<td>Bring both to the same release</td>
+</tr>
+<tr>
+<td>MM2001</td>
+<td>Waiting for a resource</td>
+<td>It goes on by itself</td>
+</tr>
+<tr>
+<td>MM2002</td>
+<td>More than 100 copy jobs at once use up the memory</td>
+<td>Install the newest maintenance release. Start fewer at a time</td>
+</tr>
+</tbody>
+</table>
+<p><strong>It's always behind?</strong> Then the network or the MediaAgent is too slow for the amount. More: <a href="https://documentation.commvault.com/11.44/commcell-console/auxiliary_copy_troubleshooting.html">Copy problems</a>, <a href="https://documentation.commvault.com/11.44/commcell-console/auxiliary_copy_best_practices.html">good settings</a>.</p>
+<h2 id="vmware">VMware<a class="headerlink" href="#vmware" title="Permanent link">&para;</a></h2>
+<p><strong>No machine in the backup.</strong> The rule finds nothing, or the vCenter account can't see the machines. Open the VM group, and look at the preview of its content. Rights must also count for the objects below. See <a href="https://documentation.commvault.com/11.44/commcell-console/permissions_for_vsphere_custom_user_accounts.html">the rights that are needed</a>.</p>
+<p><strong>One machine fails:</strong></p>
+<ol>
+<li>Does a snapshot by hand in vCenter work? Then remove it again</li>
+<li>Are there old snapshots on the machine, or is the datastore full?</li>
+<li>Is another backup program working on the same machine?</li>
+</ol>
+<p><strong>The certificate check fails only sometimes,</strong> on a Linux access node: it doesn't know the CA of your vCenter. Add the CA to the system. Don't turn off the check. See <a href="https://documentation.commvault.com/11.44/software/configure_and_validate_backups_for_vmware_vsphere_vms.html">the steps</a>.</p>
+<p><strong>It's slow.</strong> Look in the job which way it reads. <em>NBD</em> goes through the network. See <a href="../../architecture/how-it-works/#vmware">the ways to read</a>.</p>
+<h2 id="you-cant-sign-in">You Can't Sign In<a class="headerlink" href="#you-cant-sign-in" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Everybody:</strong> is the CommServe running? Is its disk full?</li>
+<li><strong>Only people with single sign-on:</strong> the identity provider, or its certificate. Use the local administrator</li>
+<li><strong>One person:</strong> locked after wrong passwords, or a new phone without the code. An administrator can help</li>
+<li><strong>A script:</strong> the token has expired. See <a href="../../operations/scripts/#if-it-doesnt-work">Scripts</a></li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Commvault — Diagnostics</a></li>
-<li><a href="../escalation/">Commvault — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Commvault — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7725,7 +7834,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:38:31 UTC"><span class="timeago" datetime="2026-12-30T04:38:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:38:31 UTC">2026-12-30</span>
   </span>
 
     
@@ -7762,7 +7871,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Commvault — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Commvault — Known Issues</span>
     </a>
     
 
@@ -7782,7 +7891,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Commvault — Known Issues and Error Codes">
+    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Commvault — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7820,7 +7929,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Known Issues and Error Codes">
+          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commvault — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7830,7 +7939,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Commvault — Known Issues and Error Codes
+                Commvault — Known Issues
               </div>
             </div>
           </a>
