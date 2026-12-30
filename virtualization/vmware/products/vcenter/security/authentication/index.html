@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Security — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering SSO Security, TLS Configuration, Certificates to Track, Certificate Replacement Process, Validation After Replacement...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Security — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering SSO Security, TLS Configuration, Certificates to Track, Certificate Replacement Process, Validation After Replacement...", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -2605,30 +2605,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#saml-federation-external-idp" class="md-nav__link">
+  <a href="#identity-provider-federation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAML Federation (External IdP)
+        Identity Provider Federation
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="SAML Federation (External IdP)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#adfs-configuration-high-level" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ADFS Configuration (High Level)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9392,18 +9375,42 @@
 - Check if the local administrator account (<code>administrator@vsphere.local</code>) still works
 - Engage VMware support if SSO or STS cannot be recovered in place</p>
 <hr />
-<h2 id="saml-federation-external-idp">SAML Federation (External IdP)<a class="headerlink" href="#saml-federation-external-idp" title="Permanent link">&para;</a></h2>
-<p>vCenter can act as a SAML service provider for an external IdP such as ADFS, Okta, or Azure AD. This enables MFA enforcement at the IdP level without requiring MFA on every VCSA individually.</p>
-<p>Configure at <strong>Administration → Single Sign On → Configuration → Identity Provider → Set up SAML Service Provider</strong>.</p>
-<h3 id="adfs-configuration-high-level">ADFS Configuration (High Level)<a class="headerlink" href="#adfs-configuration-high-level" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Export the vCenter SAML metadata from <strong>SSO → Configuration → SAML Service Provider → Download Service Provider Metadata</strong></li>
-<li>In ADFS: Add a new Relying Party Trust using the metadata file</li>
-<li>Add claim rules: <code>UPN → NameID</code>, <code>Token-Groups (unqualified names) → Group</code></li>
-<li>In vCenter: Set the IdP metadata URL (your ADFS federation metadata endpoint)</li>
-<li>Test login: users should be redirected to ADFS login page and returned to vSphere Client with their AD group memberships</li>
-</ol>
-<p>After federation is configured, grant permissions to AD groups (not individual users) in vCenter. The group SID comparison is done via the SAML assertion attributes.</p>
+<h2 id="identity-provider-federation">Identity Provider Federation<a class="headerlink" href="#identity-provider-federation" title="Permanent link">&para;</a></h2>
+<p>vCenter can send users to an outside identity provider to sign in. vCenter then never sees the password, and the provider can require MFA. It uses <strong>OpenID Connect</strong>, not SAML.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD FS</td>
+<td>vSphere 7.0 or later</td>
+</tr>
+<tr>
+<td>Okta</td>
+<td>vSphere 8.0 Update 1 or later</td>
+</tr>
+<tr>
+<td>Microsoft Entra ID</td>
+<td>vSphere 8.0 Update 2 or later</td>
+</tr>
+<tr>
+<td>PingFederate</td>
+<td>vSphere 8.0 Update 3 or later</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Only one</strong> outside provider at a time, plus the local <code>vsphere.local</code> domain</li>
+<li><strong>AD FS</strong> needs an Application Group with OpenID Connect, not a Relying Party Trust for SAML</li>
+<li><strong>Okta, Entra ID and PingFederate</strong> also need a SCIM application, which copies users and groups to vCenter</li>
+<li><strong>VMware Cloud Foundation 9.0</strong> single sign-on is a separate feature. It accepts SAML 2.0 as well</li>
+</ul>
+<p>Follow <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on-authentication/configuring-vcenter-server-identity-provider-federation-authentication.html">Broadcom's guide for your provider</a>. Before you switch, read <a href="../../../../../../security/mfa/operations/#mfa-for-vcenter">MFA for vCenter</a>.</p>
+<p>After that, give permissions to groups, not to single users.</p>
 <hr />
 <h2 id="vcenter-enhanced-linked-mode-elm">vCenter Enhanced Linked Mode (ELM)<a class="headerlink" href="#vcenter-enhanced-linked-mode-elm" title="Permanent link">&para;</a></h2>
 <p>Enhanced Linked Mode connects multiple vCenter instances to a shared SSO domain, providing single-pane-of-glass management across sites.</p>
@@ -9475,7 +9482,7 @@
 <h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<li><a href="../../../../../../security/mfa/operations/#mfa-for-vcenter">MFA for vCenter</a> — which providers work, and what to check before you switch</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9504,7 +9511,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     

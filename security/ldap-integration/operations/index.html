@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise...">
+        <meta name="description" content="Connect applications to Active Directory over LDAPS: test the connection, create the service account, set up vCenter and Aria Operations, and change the password safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Integration — Procedures", "url": "https://chrisanastasiadis.com/security/ldap-integration/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Integration — Procedures", "url": "https://chrisanastasiadis.com/security/ldap-integration/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect applications to Active Directory over LDAPS: test the connection, create the service account, set up vCenter and Aria Operations, and change the password safely.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP Integration — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise..." />
+<meta property="og:description" content="Connect applications to Active Directory over LDAPS: test the connection, create the service account, set up vCenter and Aria Operations, and change the password safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/ldap-integration/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/ldap-integration/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP Integration — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise..." />
+<meta property="twitter:description" content="Connect applications to Active Directory over LDAPS: test the connection, create the service account, set up vCenter and Aria Operations, and change the password safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/ldap-integration/operations/index.png" />
 </head>
   
@@ -3383,7 +3383,7 @@
   <span class="md-ellipsis">
     
   
-    LDAP Integration — Release Notes
+    LDAP Integration — Changes to Know About
   
 
     
@@ -3484,7 +3484,7 @@
   <span class="md-ellipsis">
     
   
-    LDAP Integration — Frequently Asked Questions
+    LDAP Integration — FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">LDAP Integration — Release Notes</span>
+      <span class="kb-topnav__title">LDAP Integration — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">LDAP Integration — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">LDAP Integration — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6816,148 +6816,186 @@
 
 <h1 id="ldap-integration-procedures">LDAP Integration — Procedures<a class="headerlink" href="#ldap-integration-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise platforms.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to connect applications to Active Directory over LDAPS, and how to change the service account password without an outage.</p>
+<p><em>Applies to: Active Directory on Windows Server 2016 and later, vCenter Server 8.0, and VMware Aria Operations 8.18</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> rights to create accounts in Active Directory, and an administrator account in the application</li>
+<li><strong>Keep a way in:</strong> have a working local administrator account in each application before you change its sign-in</li>
+<li><strong>Use LDAPS:</strong> plain LDAP on port 389 can show the password on the network</li>
+<li><strong>Never put a password in a command.</strong> It stays in the history. The commands here ask for it instead</li>
 </ul>
-<hr />
-<h2 id="test-ldap-connectivity">Test LDAP Connectivity<a class="headerlink" href="#test-ldap-connectivity" title="Permanent link">&para;</a></h2>
-<p>Verify network and TLS connectivity to the LDAP directory before configuring any application integration.</p>
+<h2 id="how-it-fits-together">How It Fits Together<a class="headerlink" href="#how-it-fits-together" title="Permanent link">&para;</a></h2>
+<p><img alt="How It Fits Together diagram: User signs in to the application, Application (vCenter, Aria Operations), Primary domain controller LDAPS, port 636" src="kroki-generated-ca7529ac-31e7-3268-8f81-edf592dfb1c7.svg" /></p>
+<h2 id="test-the-connection">Test the Connection<a class="headerlink" href="#test-the-connection" title="Permanent link">&para;</a></h2>
+<p>Do this from the application server, before you set up anything.</p>
+<p>On Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">636</span>
+</code></pre></div>
+<p>On Linux:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Which certificate does the domain controller show, and until when is it valid?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-servername<span class="w"> </span>dc01.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Sign in and look up one user. -W asks for the password</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-app-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>dn<span class="w"> </span>mail
+</code></pre></div>
+<p>The server name you use must be in the certificate's Subject Alternative Name. Test the second domain controller in the same way.</p>
+<h2 id="create-the-service-account">Create the Service Account<a class="headerlink" href="#create-the-service-account" title="Permanent link">&para;</a></h2>
+<p>Use one account for each application. If you share one, a wrong password in one application can lock out all of them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$pw</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-Prompt</span> <span class="s1">'Password from the vault'</span> <span class="n">-AsSecureString</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">New-ADUser</span> <span class="n">-Name</span> <span class="s1">'svc-app-ldap'</span> <span class="n">-SamAccountName</span> <span class="s1">'svc-app-ldap'</span> <span class="p">`</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-UserPrincipalName</span> <span class="s1">'svc-app-ldap@corp.example.com'</span> <span class="p">`</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="n">-Path</span> <span class="s1">'OU=Service Accounts,DC=corp,DC=example,DC=com'</span> <span class="p">`</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="n">-AccountPassword</span> <span class="nv">$pw</span> <span class="n">-Enabled</span> <span class="nv">$true</span>
+</code></pre></div>
+<p><strong>Rights:</strong> in a default Active Directory, every signed-in account can already read users and groups, so you normally add nothing. Test with <code>ldapsearch</code> first.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't add it to an admin or domain controller group</p>
+<p>Never use groups such as Domain Admins or Read-only Domain Controllers to give read access. The second one is for domain controllers, not for service accounts.</p>
+</div>
+<p>Only if your directory is locked down and the test finds nothing, give read rights on the one OU that is needed. This changes permissions, so get the AD team's approval:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># /I:T applies it to the OU and everything in it</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># LC = list what is inside, RP = read properties</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">dsacls</span> <span class="s2">"OU=Staff,DC=corp,DC=example,DC=com"</span> <span class="p">/</span><span class="n">I</span><span class="p">:</span><span class="n">T</span> <span class="p">/</span><span class="n">G</span> <span class="s2">"CORP\svc-app-ldap:LCRP"</span>
+</code></pre></div>
+<p>Then:</p>
 <ol>
-<li>From the application server, test TCP connectivity to the LDAP port:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>dc01.corp.local<span class="w"> </span>-Port<span class="w"> </span><span class="m">636</span><span class="w">   </span><span class="c1"># LDAPS</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>dc01.corp.local<span class="w"> </span>-Port<span class="w"> </span><span class="m">389</span><span class="w">   </span><span class="c1"># LDAP</span>
-</code></pre></div></li>
-<li>Confirm the LDAP server certificate is valid (for LDAPS):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.local:636<span class="w"> </span>-showcerts<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div></li>
-<li>Perform a bind test using <code>ldapsearch</code>:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.local:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-w<span class="w"> </span><span class="s1">'P@ssw0rd'</span><span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=local"</span><span class="w"> </span><span class="s2">"(sAMAccountName=testuser)"</span>
-</code></pre></div></li>
-<li>Confirm the search returns the expected user object; a result of <code>numEntries: 1</code> indicates success.</li>
-<li>Document the verified endpoint, port, and base DN for use in subsequent configuration steps.</li>
+<li>Use Group Policy to deny this account local and remote desktop sign-in.</li>
+<li>Store the password in the vault, and record the owner and the application.</li>
+<li>Follow your password policy. If the password expires, the application stops signing people in, so set a reminder well before that date.</li>
 </ol>
-<hr />
-<h2 id="configure-ldap-bind-account">Configure LDAP Bind Account<a class="headerlink" href="#configure-ldap-bind-account" title="Permanent link">&para;</a></h2>
-<p>Create and harden a dedicated service account used by applications to query the directory.</p>
+<h2 id="add-active-directory-to-vcenter">Add Active Directory to vCenter<a class="headerlink" href="#add-active-directory-to-vcenter" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Create the service account in the designated Service Accounts OU:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">New-ADUser</span> <span class="n">-Name</span> <span class="s2">"svc-ldap"</span> <span class="n">-SamAccountName</span> <span class="s2">"svc-ldap"</span> <span class="p">`</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="n">-Path</span> <span class="s2">"OU=Service Accounts,DC=corp,DC=local"</span> <span class="p">`</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="n">-AccountPassword</span> <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="s2">"InitialP@ss1!"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="n">-PasswordNeverExpires</span> <span class="nv">$true</span> <span class="n">-Enabled</span> <span class="nv">$true</span>
-</code></pre></div></li>
-<li>Grant only read access to the directory by adding the account to the built-in <code>Read-only Domain Controllers</code> group or delegating read permissions on the target OU:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Delegate read on Users OU</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">dsacls</span> <span class="s2">"OU=Users,DC=corp,DC=local"</span> <span class="p">/</span><span class="n">G</span> <span class="s2">"corp\svc-ldap:GR"</span>
-</code></pre></div></li>
-<li>Deny interactive logon rights via GPO: <code>Computer Configuration &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; User Rights Assignment &gt; Deny log on locally</code>.</li>
-<li>Record the account DN and store the password in the enterprise vault (CyberArk, HashiCorp Vault).</li>
-<li>Set a calendar reminder to review the account's access annually.</li>
+<li>Export the certificate of <strong>each</strong> domain controller you will use. vCenter wants the domain controller's own certificate here, not the root CA certificate.</li>
+<li>Sign in to the vSphere Client as <code>administrator@vsphere.local</code>.</li>
+<li>Go to <strong>Administration &gt; Single Sign On &gt; Configuration</strong>. Under <strong>Identity Provider</strong>, open <strong>Identity Sources</strong> and click <strong>Add</strong>.</li>
+<li>Choose <strong>Active Directory over LDAP</strong> and fill in:</li>
 </ol>
-<hr />
-<h2 id="add-ldap-identity-source-to-vcenter">Add LDAP Identity Source to vCenter<a class="headerlink" href="#add-ldap-identity-source-to-vcenter" title="Permanent link">&para;</a></h2>
-<p>Register Active Directory as an LDAP identity source in vCenter SSO so AD users can authenticate.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base DN for users</td>
+<td><code>OU=Staff,DC=corp,DC=example,DC=com</code></td>
+</tr>
+<tr>
+<td>Base DN for groups</td>
+<td><code>OU=Groups,DC=corp,DC=example,DC=com</code></td>
+</tr>
+<tr>
+<td>Domain name</td>
+<td><code>corp.example.com</code></td>
+</tr>
+<tr>
+<td>Domain alias</td>
+<td><code>CORP</code></td>
+</tr>
+<tr>
+<td>Username</td>
+<td><code>svc-vcenter-ldap@corp.example.com</code></td>
+</tr>
+<tr>
+<td>Primary server URL</td>
+<td><code>ldaps://dc01.corp.example.com:636</code></td>
+</tr>
+<tr>
+<td>Secondary server URL</td>
+<td><code>ldaps://dc02.corp.example.com:636</code></td>
+</tr>
+<tr>
+<td>Certificates (for LDAPS)</td>
+<td>The certificates from step 1</td>
+</tr>
+</tbody>
+</table>
 <ol>
-<li>Log in to vCenter as <code>administrator@vsphere.local</code> and navigate to <strong>Administration &gt; Single Sign On &gt; Configuration &gt; Identity Provider</strong>.</li>
-<li>Click <strong>Add</strong> and select <strong>Active Directory over LDAP</strong>.</li>
-<li>Enter the following parameters:</li>
-<li><strong>Domain name</strong>: <code>corp.local</code></li>
-<li><strong>Domain alias</strong>: <code>CORP</code></li>
-<li><strong>Base DN for users</strong>: <code>OU=Users,DC=corp,DC=local</code></li>
-<li><strong>Base DN for groups</strong>: <code>OU=Security Groups,DC=corp,DC=local</code></li>
-<li><strong>Primary server URL</strong>: <code>ldaps://dc01.corp.local:636</code></li>
-<li><strong>Secondary server URL</strong>: <code>ldaps://dc02.corp.local:636</code></li>
-<li><strong>Username</strong>: <code>CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local</code></li>
-<li><strong>Password</strong>: (from vault)</li>
-<li>Click <strong>Test Connection</strong> — confirm success before saving.</li>
-<li>Click <strong>OK</strong> to register the identity source.</li>
-<li>Navigate to <strong>Administration &gt; Access Control &gt; Global Permissions</strong> and assign the appropriate vCenter role (e.g., Read-Only) to an AD test group; verify the group can log in.</li>
+<li>Click <strong>Add</strong>.</li>
+<li>Give a role to an AD <strong>group</strong>, on the smallest part of the inventory that is enough. Avoid global permissions for a test.</li>
+<li>Sign in as a member of that group in a private browser window.</li>
 </ol>
-<hr />
-<h2 id="configure-ldap-in-aria-operations">Configure LDAP in Aria Operations<a class="headerlink" href="#configure-ldap-in-aria-operations" title="Permanent link">&para;</a></h2>
-<p>Connect VMware Aria Operations to Active Directory via LDAP so AD users can log in directly.</p>
+<p>If the primary domain controller is down, sign-in can be slow or fail. Broadcom says the second one might not take over automatically, so test it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Watch the certificate dates</p>
+<p>When a domain controller gets a new certificate, vCenter still trusts the old one and AD users can't sign in. Plan the change on both sides together. Broadcom's steps are in <a href="https://knowledge.broadcom.com/external/article/371578">KB 371578</a>.</p>
+</div>
+<p>Do you want MFA? LDAP can't do that. See <a href="../../mfa/operations/#mfa-for-vcenter">MFA for vCenter</a>.</p>
+<h2 id="add-active-directory-to-aria-operations">Add Active Directory to Aria Operations<a class="headerlink" href="#add-active-directory-to-aria-operations" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to Aria Operations as an administrator and go to <strong>Administration &gt; Access Control &gt; Authentication Sources</strong>.</li>
-<li>Click <strong>Add</strong> and select <strong>LDAP</strong>.</li>
-<li>Complete the form:</li>
-<li><strong>Host</strong>: <code>ldaps://dc01.corp.local</code></li>
-<li><strong>Port</strong>: <code>636</code></li>
-<li><strong>Use SSL</strong>: Enabled</li>
-<li><strong>Base DN</strong>: <code>DC=corp,DC=local</code></li>
-<li><strong>Bind DN</strong>: <code>CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local</code></li>
-<li><strong>Bind Password</strong>: (from vault)</li>
-<li><strong>User search filter</strong>: <code>(sAMAccountName={0})</code></li>
-<li><strong>Group search filter</strong>: <code>(objectClass=group)</code></li>
-<li>Click <strong>Test</strong> to validate the bind and user search; confirm a test AD username is found.</li>
-<li>Click <strong>Save</strong>.</li>
-<li>Assign an Aria Operations role to an AD group under <strong>Administration &gt; Access Control &gt; User Groups</strong>.</li>
-<li>Log out and log back in as an AD user to confirm end-to-end authentication.</li>
+<li>Go to <strong>Administration &gt; Control Panel &gt; Authentication Sources</strong> and click <strong>Add</strong>.</li>
+<li>Set <strong>Source Type</strong> to <strong>Active Directory</strong>.</li>
+<li>Choose the <strong>Integration Mode</strong>. <strong>Basic</strong> finds the server from the domain name. With <strong>Advanced</strong>, you enter the host, port and Base DN yourself.</li>
+<li>Turn on <strong>Use SSL/TLS</strong> (port 636), and enter the service account and its password.</li>
+<li>Click <strong>Test</strong>. Compare the certificate thumbprint with the real one <strong>before</strong> you accept it.</li>
+<li>Save. Then go to <strong>Administration &gt; Control Panel &gt; Access Control &gt; User Groups</strong>, choose <strong>Import from source</strong>, and give the group a role.</li>
+<li>Sign in as a member of that group.</li>
 </ol>
-<hr />
-<h2 id="troubleshoot-ldap-authentication-failures">Troubleshoot LDAP Authentication Failures<a class="headerlink" href="#troubleshoot-ldap-authentication-failures" title="Permanent link">&para;</a></h2>
-<p>Diagnose and resolve authentication errors reported by users or applications using LDAP.</p>
+<h2 id="change-the-service-account-password">Change the Service Account Password<a class="headerlink" href="#change-the-service-account-password" title="Permanent link">&para;</a></h2>
+<p>If you change the password in Active Directory first, every application still using the old one stops working. It also keeps trying, which can lock the account. The safe way is to use <strong>two accounts</strong> and switch between them:</p>
+<p><img alt="Change the Service Account Password diagram: 1. Set a new password on account B, which isn&#x27;t in use, 2. Test account B with ldapsearch" src="kroki-generated-71535443-6e0e-3dcc-aeca-a1272be32f09.svg" /></p>
+<p>To set the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$pw</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-Prompt</span> <span class="s1">'New password from the vault'</span> <span class="n">-AsSecureString</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-ADAccountPassword</span> <span class="n">-Identity</span> <span class="n">svc-app-ldap-b</span> <span class="n">-Reset</span> <span class="n">-NewPassword</span> <span class="nv">$pw</span>
+</code></pre></div>
+<p><strong>Only one account?</strong> Then plan a short outage. List every application that uses it, keep their administrators ready, change Active Directory, then update each application straight away.</p>
+<h2 id="fix-sign-in-problems">Fix Sign-in Problems<a class="headerlink" href="#fix-sign-in-problems" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Reproduce the failure and note the exact error message from the application log or event viewer.</li>
-<li>Check the application's LDAP configuration has not drifted (bind account DN, server URL, port):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.local:636<span class="w"> </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-w<span class="w"> </span><span class="s1">'CurrentPass'</span><span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=local"</span><span class="w"> </span><span class="s2">"(sAMAccountName=failinguser)"</span>
-</code></pre></div></li>
-<li>On the domain controller, check the Directory Services event log for error 49 (invalid credentials) or 52e (account disabled): <code>Get-WinEvent -LogName "Directory Service" | Where-Object {$_.Id -in 49,2889}</code>.</li>
-<li>Verify the bind account password has not expired or been locked: <code>Get-ADUser svc-ldap -Properties PasswordExpired,LockedOut</code>.</li>
-<li>Confirm the LDAP server certificate has not expired (for LDAPS):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.local:636<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div></li>
-<li>If the certificate has expired, re-enrol it via the CA and re-import it to the application's trust store, then retry the bind.</li>
+<li>Write down the exact error. For LDAP error 49, look up the <code>data</code> code in <a href="../../troubleshooting/authentication-failures/#ldap-errors">LDAP Errors</a>. For example, <code>52e</code> is a wrong name or password, and <code>533</code> is a disabled account.</li>
+<li>Check the service account:</li>
 </ol>
-<hr />
-<h2 id="rotate-ldap-bind-account-password">Rotate LDAP Bind Account Password<a class="headerlink" href="#rotate-ldap-bind-account-password" title="Permanent link">&para;</a></h2>
-<p>Update the LDAP bind account password in Active Directory and all consuming applications without causing an outage.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-ADUser</span> <span class="n">svc-app-ldap</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">PasswordLastSet</span> <span class="p">|</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  <span class="nb">Select-Object</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">PasswordLastSet</span>
+</code></pre></div>
 <ol>
-<li>Retrieve the new password from the enterprise vault or generate a new one meeting complexity requirements.</li>
-<li>Update the password in Active Directory:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Set-ADAccountPassword</span> <span class="n">-Identity</span> <span class="n">svc-ldap</span> <span class="p">`</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="n">-NewPassword</span> <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="s2">"NewSecureP@ss2!"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span> <span class="n">-Reset</span>
-</code></pre></div></li>
-<li>Update the password in each consuming application before the old password is invalidated:</li>
-<li><strong>vCenter SSO</strong>: Administration &gt; Single Sign On &gt; Configuration &gt; Identity Provider &gt; Edit &gt; update password field.</li>
-<li><strong>Aria Operations</strong>: Administration &gt; Access Control &gt; Authentication Sources &gt; Edit &gt; update bind password.</li>
-<li><strong>Any other app</strong>: follow the relevant configuration UI or API.</li>
-<li>Test authentication from each application immediately after the update to confirm no breakage.</li>
-<li>Store the new password in the vault and record the rotation date in the service account register.</li>
-<li>Set a reminder for the next rotation interval (typically 90 or 180 days per policy).</li>
+<li>Run the <a href="#test-the-connection">connection test</a> again, and look at the certificate dates.</li>
+<li>Read the application's log. On vCenter:</li>
 </ol>
-<hr />
-<h2 id="validate-ldap-group-sync">Validate LDAP Group Sync<a class="headerlink" href="#validate-ldap-group-sync" title="Permanent link">&para;</a></h2>
-<p>Confirm that AD group memberships are accurately reflected in application role assignments after a sync or configuration change.</p>
-<ol>
-<li>In Active Directory, add a test user to the target AD group:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Add-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"vCenter-ReadOnly"</span> <span class="n">-Members</span> <span class="n">testuser01</span>
-</code></pre></div></li>
-<li>In the application (vCenter, Aria Operations, etc.), trigger a manual group sync if available, or wait for the next scheduled sync interval.</li>
-<li>Log in as <code>testuser01</code> and confirm the correct role and permissions are present.</li>
-<li>Remove <code>testuser01</code> from the AD group and re-test to confirm access is revoked after the next sync.</li>
-<li>Review the application's LDAP sync log for any errors or warnings: in vCenter check <code>/var/log/vmware/sso/ldap-cache.log</code>.</li>
-<li>Document the validated sync interval and group mapping in the integration runbook.</li>
-</ol>
-<hr />
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/var/log/vmware/sso/websso.log</code></td>
+<td>Sign-ins from the browser</td>
+</tr>
+<tr>
+<td><code>/var/log/vmware/sso/vmware-identity-sts.log</code></td>
+<td>Sign-ins through the API</td>
+</tr>
+<tr>
+<td><code>/var/log/vmware/sso/ssoAdminServer.log</code></td>
+<td>Identity source and certificate problems</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which applications still use plain LDAP?</strong> Domain controllers write event 2887 to the Directory Service log once a day if there were any. To see each one (event 2889), Microsoft describes a logging setting called <em>16 LDAP Interface Events</em>, set to 2. Set it back to 0 afterwards. New Windows Server 2025 domains refuse such sign-ins by default.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An AD user in the right group can sign in and has the right role</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An AD user who isn't in the group can't get in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign-in works with each domain controller</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The local administrator account still works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate and password dates have a reminder and an owner</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">LDAP Integration</a></li>
+<li><a href="faq/">LDAP Integration FAQ</a></li>
+<li><a href="../../troubleshooting/authentication-failures/">Authentication Failures</a></li>
+<li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/active-directory-ldap-server-identity-source-settings.html">Broadcom: identity source settings</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-ds/ldap-signing">Microsoft: LDAP signing</a></li>
 </ul>
 
 
@@ -6981,7 +7019,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
@@ -7018,7 +7056,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">LDAP Integration — Release Notes</span>
+      <span class="kb-topnav__title">LDAP Integration — Changes to Know About</span>
     </a>
     
 
@@ -7029,7 +7067,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">LDAP Integration — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">LDAP Integration — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7038,7 +7076,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: LDAP Integration — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: LDAP Integration — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7048,7 +7086,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: LDAP Integration — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: LDAP Integration — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7076,7 +7114,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: LDAP Integration — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: LDAP Integration — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7086,20 +7124,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                LDAP Integration — Release Notes
+                LDAP Integration — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: LDAP Integration — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: LDAP Integration — FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                LDAP Integration — Frequently Asked Questions
+                LDAP Integration — FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for enrolling users in MFA, resetting credentials, configuring MFA across vCenter and Azure AD, and reviewing MFA adoption...">
+        <meta name="description" content="Register, reset and require MFA in Microsoft Entra ID, set up MFA for vCenter, and find users who have not registered.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Multi-Factor Authentication — Procedures", "url": "https://chrisanastasiadis.com/security/mfa/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for enrolling users in MFA, resetting credentials, configuring MFA across vCenter and Azure AD, and reviewing MFA adoption...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Multi-Factor Authentication — Procedures", "url": "https://chrisanastasiadis.com/security/mfa/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Register, reset and require MFA in Microsoft Entra ID, set up MFA for vCenter, and find users who have not registered.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Multi-Factor Authentication — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for enrolling users in MFA, resetting credentials, configuring MFA across vCenter and Azure AD, and reviewing MFA adoption..." />
+<meta property="og:description" content="Register, reset and require MFA in Microsoft Entra ID, set up MFA for vCenter, and find users who have not registered." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/mfa/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/mfa/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Multi-Factor Authentication — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for enrolling users in MFA, resetting credentials, configuring MFA across vCenter and Azure AD, and reviewing MFA adoption..." />
+<meta property="twitter:description" content="Register, reset and require MFA in Microsoft Entra ID, set up MFA for vCenter, and find users who have not registered." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/mfa/operations/index.png" />
 </head>
   
@@ -3447,7 +3447,7 @@
   <span class="md-ellipsis">
     
   
-    MFA — Release Notes
+    MFA — Changes to Know About
   
 
     
@@ -3548,7 +3548,7 @@
   <span class="md-ellipsis">
     
   
-    Multi-Factor Authentication — Frequently Asked Questions
+    Multi-Factor Authentication — FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MFA — Release Notes</span>
+      <span class="kb-topnav__title">MFA — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Multi-Factor Authentication — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Multi-Factor Authentication — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6816,113 +6816,115 @@
 
 <h1 id="multi-factor-authentication-procedures">Multi-Factor Authentication — Procedures<a class="headerlink" href="#multi-factor-authentication-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for enrolling users in MFA, resetting credentials, configuring MFA across vCenter and Azure AD, and reviewing MFA adoption.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to register, reset and require MFA in Microsoft Entra ID, and how to get MFA for vCenter.</p>
+<p><em>Applies to: Microsoft Entra ID (formerly Azure AD), and vCenter Server 7.0 and later</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Role:</strong> Authentication Administrator to help users. Conditional Access Administrator to change policies. Resetting an administrator's MFA needs a higher role</li>
+<li><strong>Emergency accounts:</strong> have at least two, keep them out of the policies you change, and test them first. They need strong MFA of their own, such as a passkey (FIDO2 security key), because Microsoft requires MFA for its admin portals</li>
+<li><strong>Risk:</strong> a wrong Conditional Access policy can lock out everyone, including you. Start with <strong>Report-only</strong></li>
 </ul>
-<hr />
-<h2 id="enrol-a-user-in-mfa">Enrol a User in MFA<a class="headerlink" href="#enrol-a-user-in-mfa" title="Permanent link">&para;</a></h2>
-<p>Register a new user's authenticator device so they can complete MFA challenges at login.</p>
+<h2 id="register-a-user">Register a User<a class="headerlink" href="#register-a-user" title="Permanent link">&para;</a></h2>
+<p>Users set up the Authenticator app themselves. An administrator can't scan the code for them.</p>
 <ol>
-<li>Instruct the user to download and open the Microsoft Authenticator (or Okta Verify) app on their mobile device.</li>
-<li>In Azure Entra ID admin centre, navigate to <strong>Users &gt; All Users</strong>, open the user's profile, and select <strong>Authentication methods</strong>.</li>
-<li>Click <strong>Add authentication method</strong>, choose <strong>Microsoft Authenticator</strong>, and select <strong>Send notification</strong>.</li>
-<li>The user scans the QR code displayed on screen with the Authenticator app and approves the test notification.</li>
-<li>Confirm the device appears as a registered method under the user's authentication methods with status <strong>Active</strong>.</li>
-<li>Advise the user to also register a backup method (e.g., phone number for SMS) in case they lose access to the primary device.</li>
+<li>Give the new user a <strong>Temporary Access Pass</strong>: open <strong>Entra ID &gt; Users</strong>, choose the user, then <strong>Authentication methods &gt; Add authentication method &gt; Temporary Access Pass</strong>. It must be turned on in the authentication methods policy.</li>
+<li>Give it to the user in person or on a verified call. It works like a password for a short time.</li>
+<li>The user opens <code>https://mysignins.microsoft.com/security-info</code>, signs in with the pass, and adds the Authenticator app or a passkey.</li>
+<li>The user adds a <strong>second</strong> method, in case the phone is lost. SMS is the weakest choice.</li>
 </ol>
-<hr />
-<h2 id="reset-mfa-for-a-user-helpdesk">Reset MFA for a User (Helpdesk)<a class="headerlink" href="#reset-mfa-for-a-user-helpdesk" title="Permanent link">&para;</a></h2>
-<p>Re-register MFA for a user who has lost their device or been locked out of their authenticator.</p>
+<h2 id="reset-mfa-for-a-user">Reset MFA for a User<a class="headerlink" href="#reset-mfa-for-a-user" title="Permanent link">&para;</a></h2>
+<p>Attackers often ask help desks for exactly this. Do step 1 every time.</p>
+<p><img alt="Reset MFA for a User diagram: User lost the phone, 1. Is this really the user?, Stop. Tell the security team" src="kroki-generated-a6f2a0aa-57fe-334c-bd95-54ff07f01261.svg" /></p>
 <ol>
-<li>Verify the user's identity through an approved out-of-band channel (video call, in-person with ID, or manager confirmation) before making any changes.</li>
-<li>In Azure Entra ID admin centre, go to <strong>Users &gt; All Users</strong>, open the user's profile, and select <strong>Authentication methods</strong>.</li>
-<li>Delete all existing authentication methods by selecting each entry and clicking <strong>Delete</strong>.</li>
-<li>Click <strong>Require re-register multifactor authentication</strong> — the user will be prompted to set up MFA at their next login.</li>
-<li>Notify the user via their primary email (or phone if email is inaccessible) that their MFA has been reset and they must re-enrol at next login.</li>
-<li>Log the reset action in the helpdesk ticketing system including the identity verification method used and the approving manager.</li>
+<li>Check who is asking, in the way your company has approved. See <a href="../../operations/runbooks/account-unlock/#step-1-check-who-is-asking">Account Unlock Runbook</a>.</li>
+<li>In <strong>Entra ID &gt; Users</strong>, open the user, then <strong>Authentication methods</strong>, and choose <strong>Require re-register MFA</strong>. This removes phone numbers, Authenticator apps and software codes. Check the list for passkeys the user no longer has, and delete those yourself.</li>
+<li>Choose <strong>Revoke sessions</strong>, so old sign-ins must be done again.</li>
+<li>Give a Temporary Access Pass, and let the user register the new phone.</li>
+<li>Write in the ticket how you checked the user.</li>
 </ol>
-<hr />
-<h2 id="configure-mfa-for-vcenter-sso-radius">Configure MFA for vCenter SSO (RADIUS)<a class="headerlink" href="#configure-mfa-for-vcenter-sso-radius" title="Permanent link">&para;</a></h2>
-<p>Integrate a RADIUS-based MFA solution (e.g., Cisco Duo, RSA) with vCenter Single Sign-On.</p>
+<h2 id="require-mfa-for-everyone">Require MFA for Everyone<a class="headerlink" href="#require-mfa-for-everyone" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Deploy and configure the RADIUS proxy on a dedicated server in the management network; obtain the RADIUS server IP and shared secret.</li>
-<li>Log in to vCenter as <code>administrator@vsphere.local</code> and navigate to <strong>Administration &gt; Single Sign On &gt; Configuration &gt; Smart Card Authentication</strong>.</li>
-<li>Select <strong>RADIUS</strong> as the authentication mechanism and enter:</li>
-<li><strong>RADIUS server IP/hostname</strong>: <code>radius.corp.local</code></li>
-<li><strong>Port</strong>: <code>1812</code></li>
-<li><strong>Shared secret</strong>: (from vault)</li>
-<li><strong>Timeout</strong>: <code>30</code> seconds</li>
-<li>Apply the configuration and log out; test login with an AD account — after entering the AD password you should receive a push notification or OTP prompt.</li>
-<li>Configure a bypass group in the RADIUS proxy for service accounts that must not receive MFA prompts.</li>
-<li>Document the RADIUS server details and shared secret rotation schedule in the integration runbook.</li>
+<li>In the Entra admin center, go to <strong>Entra ID &gt; Conditional Access &gt; Policies &gt; New policy</strong>.</li>
+<li><strong>Users:</strong> include <strong>All users</strong>. Exclude the emergency accounts and, if you use Entra Connect, the role <strong>Directory Synchronization Accounts</strong>.</li>
+<li><strong>Target resources:</strong> include <strong>All resources</strong>.</li>
+<li><strong>Grant:</strong> <strong>Grant access</strong>, then <strong>Require authentication strength &gt; Multifactor authentication strength</strong>. For administrators, use the phishing-resistant strength.</li>
+<li>Set <strong>Enable policy</strong> to <strong>Report-only</strong> and create it.</li>
+<li>Look at the sign-in logs for at least a week. Find accounts that would have failed.</li>
+<li>Switch it to <strong>On</strong> for a pilot group first, then for everyone.</li>
 </ol>
-<hr />
-<h2 id="configure-conditional-access-mfa-azure-ad">Configure Conditional Access MFA (Azure AD)<a class="headerlink" href="#configure-conditional-access-mfa-azure-ad" title="Permanent link">&para;</a></h2>
-<p>Create an Azure Entra ID Conditional Access policy to enforce MFA for specific user groups or applications.</p>
+<p>A user who hasn't registered is asked to do so the next time MFA is required. So you don't need a <strong>Block access</strong> policy to make people register, and one can lock them out.</p>
+<h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
+<p>A service can't answer an MFA prompt. From best to worst:</p>
 <ol>
-<li>In Azure Entra ID admin centre, navigate to <strong>Security &gt; Conditional Access &gt; Policies</strong> and click <strong>New policy</strong>.</li>
-<li>Name the policy clearly, e.g., <code>Require MFA for All Users - Exclude Break-Glass</code>.</li>
-<li>Under <strong>Assignments</strong>:</li>
-<li><strong>Users</strong>: select the target group (e.g., <code>All Users</code>) and exclude the break-glass account.</li>
-<li><strong>Target resources</strong>: select <code>All cloud apps</code> or specific apps (e.g., vSphere, Aria Suite).</li>
-<li><strong>Conditions</strong>: optionally restrict by location (exclude trusted corporate IP ranges) or device platform.</li>
-<li>Under <strong>Access controls &gt; Grant</strong>: select <code>Grant access</code> and check <code>Require multifactor authentication</code>.</li>
-<li>Set the policy to <strong>Report-only</strong> mode first; review the sign-in logs for 7 days to confirm no unexpected impact.</li>
-<li>Switch the policy to <strong>On</strong> mode and monitor the sign-in logs for MFA failures in the first 48 hours.</li>
-<li>Document the policy configuration, exclusions, and business justification in the access policy register.</li>
+<li><strong>Use a managed identity or a service principal</strong> instead of a user account. Conditional Access policies for users don't block service principals. Policies that target service principals need a Workload Identities Premium license.</li>
+<li><strong>If it must stay a user account,</strong> exclude only that account from the MFA policy. Then add a second policy that blocks it from every place except its known addresses. Record the owner, the reason and an end date.</li>
 </ol>
-<hr />
-<h2 id="exclude-a-service-account-from-mfa">Exclude a Service Account from MFA<a class="headerlink" href="#exclude-a-service-account-from-mfa" title="Permanent link">&para;</a></h2>
-<p>Apply a formal exemption for a service account that cannot support interactive MFA challenges.</p>
+<h2 id="mfa-for-vcenter">MFA for vCenter<a class="headerlink" href="#mfa-for-vcenter" title="Permanent link">&para;</a></h2>
+<p>vCenter has no MFA switch of its own for local users. It gets MFA from an outside identity provider:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD FS</td>
+<td>vSphere 7.0 or later</td>
+</tr>
+<tr>
+<td>Okta</td>
+<td>vSphere 8.0 Update 1 or later</td>
+</tr>
+<tr>
+<td>Microsoft Entra ID</td>
+<td>vSphere 8.0 Update 2 or later</td>
+</tr>
+<tr>
+<td>PingFederate</td>
+<td>vSphere 8.0 Update 3 or later</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">vCenter doesn't support RADIUS</p>
+<p>Broadcom says that vCenter Single Sign-On "does not support RADIUS authentication". There is no RADIUS setting in the vSphere Client.</p>
+</div>
+<p>vSphere 7 and 8 also support smart cards and native RSA SecurID. Broadcom has deprecated those built-in options in version 9.0, so choose an identity provider for anything new.</p>
 <ol>
-<li>Identify the service account and confirm it is non-interactive (used only by scripts or applications, never by humans).</li>
-<li>Create or update an exclusion group in Entra ID (e.g., <code>CA-Exclusions-ServiceAccounts</code>) and add the service account.</li>
-<li>Edit the relevant Conditional Access policy and add the exclusion group under <strong>Assignments &gt; Users &gt; Exclude</strong>.</li>
-<li>As a compensating control, restrict the service account to sign in only from specific trusted IP addresses or named locations under <strong>Conditions &gt; Locations</strong>.</li>
-<li>Raise a formal risk acceptance record documenting the exemption reason, compensating control, and approving risk owner.</li>
-<li>Review the exclusion at least annually to confirm the account is still non-interactive and the compensating control is still effective.</li>
+<li>Check the version of vCenter in the table.</li>
+<li>Follow Broadcom's guide for your provider. For Entra ID, vCenter uses OpenID Connect, not SAML.</li>
+<li>The provider <strong>replaces</strong> vCenter's own sign-in for domain users. Before you switch, check that <code>administrator@vsphere.local</code> works, and list the scripts and backup products that sign in with a domain account.</li>
+<li>Turn on MFA in the provider, for example with a Conditional Access policy.</li>
+<li><code>administrator@vsphere.local</code> doesn't get MFA. Keep its password in the vault, and send an alert each time it is used.</li>
 </ol>
-<hr />
-<h2 id="test-mfa-authentication-flow">Test MFA Authentication Flow<a class="headerlink" href="#test-mfa-authentication-flow" title="Permanent link">&para;</a></h2>
-<p>Validate the end-to-end MFA experience for a given application after configuration changes.</p>
-<ol>
-<li>Use a non-privileged test account enrolled in MFA for all testing.</li>
-<li>Open a private/incognito browser window and navigate to the application login page.</li>
-<li>Enter the test account credentials (username and password) and confirm the MFA challenge is presented (push notification, OTP, or RADIUS passcode prompt).</li>
-<li>Approve the MFA challenge and confirm successful login and correct role assignment within the application.</li>
-<li>Test the failure path: deny the MFA push and confirm the login is blocked with an appropriate error message.</li>
-<li>Test the bypass/exclusion path if applicable: log in with a service account from the excluded IP range and confirm MFA is not prompted.</li>
-<li>Record the test results (pass/fail for each scenario) in the change ticket or test log.</li>
-</ol>
-<hr />
-<h2 id="review-mfa-adoption-report">Review MFA Adoption Report<a class="headerlink" href="#review-mfa-adoption-report" title="Permanent link">&para;</a></h2>
-<p>Monitor the percentage of users enrolled in MFA and identify accounts still lacking a second factor.</p>
-<ol>
-<li>In Azure Entra ID admin centre, navigate to <strong>Identity &gt; Overview &gt; Authentication methods &gt; User registration details</strong>.</li>
-<li>Export the report: <strong>Download</strong> &gt; CSV — the file includes columns for MFA capable, MFA registered, and method types.</li>
-<li>Calculate the adoption rate: <code>(MFA Registered / Total Users) * 100</code>.</li>
-<li>Filter for users where <code>MFA Registered = No</code> and <code>Account Enabled = Yes</code> — these are the gap accounts.</li>
-<li>Group gap accounts by department and send targeted communications to the department heads with a 30-day enrolment deadline.</li>
-<li>For accounts still not enrolled after the deadline, enforce MFA registration at next login via a Conditional Access policy set to <code>Block access</code> until MFA is registered.</li>
-<li>Present the adoption trend (month-over-month) to the Security steering committee at the monthly review.</li>
-</ol>
-<hr />
+<h2 id="find-users-without-mfa">Find Users Without MFA<a class="headerlink" href="#find-users-without-mfa" title="Permanent link">&para;</a></h2>
+<p>In the Entra admin center, open <strong>Entra ID &gt; Authentication methods &gt; User registration details</strong>. Or use PowerShell with the Reports Reader role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-MgGraph</span> <span class="n">-Scopes</span> <span class="s1">'AuditLog.Read.All'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-MgReportAuthenticationMethodUserRegistrationDetail</span> <span class="n">-All</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="o">-not</span> <span class="nv">$_</span><span class="p">.</span><span class="n">IsMfaRegistered</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">UserPrincipalName</span><span class="p">,</span> <span class="n">IsAdmin</span><span class="p">,</span> <span class="n">UserType</span> <span class="p">|</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Sort-Object</span> <span class="n">IsAdmin</span> <span class="n">-Descending</span> <span class="p">|</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">Export-Csv</span> <span class="p">.\</span><span class="n">no-mfa</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>Start with the rows where <code>IsAdmin</code> is <code>True</code>. Disabled accounts aren't in this report.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test user gets the MFA prompt, and can sign in after approving it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The same user is refused after denying it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The emergency accounts can still sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The sign-in log shows the policy you expected</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Services and scripts still run</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">Multi-Factor Authentication</a></li>
+<li><a href="faq/">MFA FAQ</a></li>
+<li><a href="../../troubleshooting/authentication-failures/">Authentication Failures</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userdevicesettings">Microsoft: manage user authentication methods</a></li>
+<li><a href="https://knowledge.broadcom.com/external/article/436096">Broadcom: MFA for vCenter Server 8.0</a></li>
 </ul>
 
 
@@ -6946,7 +6948,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
@@ -6983,7 +6985,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MFA — Release Notes</span>
+      <span class="kb-topnav__title">MFA — Changes to Know About</span>
     </a>
     
 
@@ -6994,7 +6996,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Multi-Factor Authentication — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Multi-Factor Authentication — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7003,7 +7005,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: MFA — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: MFA — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7013,7 +7015,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Multi-Factor Authentication — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Multi-Factor Authentication — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7041,7 +7043,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MFA — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MFA — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7051,20 +7053,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MFA — Release Notes
+                MFA — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Multi-Factor Authentication — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Multi-Factor Authentication — FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Multi-Factor Authentication — Frequently Asked Questions
+                Multi-Factor Authentication — FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">

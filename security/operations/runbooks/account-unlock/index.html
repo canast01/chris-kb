@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to unlock a user account safely, starting with verifying who is asking.">
+        <meta name="description" content="Unlock an Active Directory or Linux account safely: check who is asking, find what locked it, then unlock.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account Unlock Runbook", "url": "https://chrisanastasiadis.com/security/operations/runbooks/account-unlock/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to unlock a user account safely, starting with verifying who is asking.", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account Unlock Runbook", "url": "https://chrisanastasiadis.com/security/operations/runbooks/account-unlock/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Unlock an Active Directory or Linux account safely: check who is asking, find what locked it, then unlock.", "dateModified": "2026-12-30", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Account Unlock Runbook - Chris KB" />
-<meta property="og:description" content="How to unlock a user account safely, starting with verifying who is asking." />
+<meta property="og:description" content="Unlock an Active Directory or Linux account safely: check who is asking, find what locked it, then unlock." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/runbooks/account-unlock/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/operations/runbooks/account-unlock/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Account Unlock Runbook - Chris KB" />
-<meta property="twitter:description" content="How to unlock a user account safely, starting with verifying who is asking." />
+<meta property="twitter:description" content="Unlock an Active Directory or Linux account safely: check who is asking, find what locked it, then unlock." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/runbooks/account-unlock/index.png" />
 </head>
   
@@ -7050,6 +7050,13 @@
       
       
       
+        <span class="md-tag">runbook</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7063,150 +7070,153 @@
 <h1 id="account-unlock-runbook">Account Unlock Runbook<a class="headerlink" href="#account-unlock-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
 <p>How to unlock a user account safely, starting with verifying who is asking.</p>
+<p><em>Applies to: Active Directory on Windows Server 2016 and later. The Linux part is for RHEL 8, 9 and 10</em></p>
 </div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> the right to unlock accounts, and to read the Security log on the domain controllers</li>
+<li><strong>Stop and call the security team</strong> if it is an admin or service account, if many accounts are locked, or if the user didn't cause it</li>
+<li><strong>Don't take passwords:</strong> never ask for the user's password, and never send a new one by email or chat</li>
+</ul>
 <table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Item</th>
 <th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Risk</td>
-<td>Low</td>
+<td>Low for a normal user. High if you unlock it for the wrong person</td>
 </tr>
 <tr>
-<td>Approval</td>
-<td>Verify requester identity — no change ticket required for standard user accounts</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>5–15 minutes</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>User regains access; no service disruption</td>
+<td>Effect</td>
+<td>The user can sign in again. Nothing restarts</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Account Unlock Runbook diagram: Process Flow, Step 3 — Fix Root Cause, Step 4 — Unlock the Account, Step 5 — Validate Authentication" src="kroki-generated-90ca4526-1ba5-36e9-a1ee-02af87b68c60.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="process-flow">Process Flow<a class="headerlink" href="#process-flow" title="Permanent link">&para;</a></h2>
-<p>Key fields in Event ID 4740:</p>
+<h2 id="the-steps">The Steps<a class="headerlink" href="#the-steps" title="Permanent link">&para;</a></h2>
+<p><img alt="The Steps diagram: 1. Is this really the user?, Stop. Tell the security team, 2. Is the account locked?, 3. What locked it?, Does it look like an attack?" src="kroki-generated-93d0202a-358f-3909-a017-9921e69005ef.svg" /></p>
+<h2 id="step-1-check-who-is-asking">Step 1: Check Who Is Asking<a class="headerlink" href="#step-1-check-who-is-asking" title="Permanent link">&para;</a></h2>
+<p>Attackers call help desks and pretend to be staff. A name, a job title or a caller ID proves nothing.</p>
+<ol>
+<li>Use the identity check your company has approved.</li>
+<li>If you call back, use the number in your <strong>own</strong> staff directory, not one the caller gives you.</li>
+<li>If the person is in a hurry, wants the check skipped, or also asks for a new phone or MFA reset, slow down and get the security team.</li>
+<li>Write in the ticket how you checked.</li>
+</ol>
+<h2 id="step-2-check-the-account">Step 2: Check the Account<a class="headerlink" href="#step-2-check-the-account" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">AccountExpirationDate</span><span class="p">,</span> <span class="n">AccountLockoutTime</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">AccountExpirationDate</span><span class="p">,</span> <span class="n">AccountLockoutTime</span>
+</code></pre></div>
+<p>If <code>LockedOut</code> is <code>False</code>, unlocking won't help. Look at the other columns, then at <a href="../../../troubleshooting/authentication-failures/">Authentication Failures</a>.</p>
+<h2 id="step-3-find-what-locked-it">Step 3: Find What Locked It<a class="headerlink" href="#step-3-find-what-locked-it" title="Permanent link">&para;</a></h2>
+<p>Look for the lockout event on the domain controller with the PDC emulator role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$user</span> <span class="p">=</span> <span class="s1">'&lt;username&gt;'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$pdc</span>  <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADDomain</span><span class="p">).</span><span class="n">PDCEmulator</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="nv">$pdc</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4740</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)}</span> <span class="p">|</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="nv">$d</span> <span class="p">=</span> <span class="p">@{};</span> <span class="p">(</span><span class="no">[xml]</span><span class="nv">$_</span><span class="p">.</span><span class="n">ToXml</span><span class="p">()).</span><span class="n">Event</span><span class="p">.</span><span class="n">EventData</span><span class="p">.</span><span class="n">Data</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">'#text'</span> <span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">Caller</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetDomainName</span> <span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">User</span> <span class="o">-eq</span> <span class="nv">$user</span>
+</code></pre></div>
+<p>In this event, the calling computer is stored in the field named <code>TargetDomainName</code>. If there are no events, <code>Get-WinEvent</code> gives a "no events" error.</p>
+<p><strong>Is the caller empty?</strong> That can happen. Find the domain controller that counted the bad passwords. The count isn't shared between them, so ask each one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$dc</span> <span class="k">in</span> <span class="p">(</span><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*).</span><span class="n">HostName</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Get-ADUser</span> <span class="nv">$user</span> <span class="n">-Server</span> <span class="nv">$dc</span> <span class="n">-Properties</span> <span class="n">badPwdCount</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span> <span class="p">|</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Server'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span><span class="nv">$dc</span><span class="p">}},</span> <span class="n">badPwdCount</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>Then look on that server for these events at the same time:</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Meaning</th>
+<th>Event</th>
+<th>What it tells you</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Caller Computer Name</td>
-<td>Machine generating bad password attempts</td>
+<td>4771</td>
+<td>Kerberos sign-in failed. Shows the <strong>IP address</strong> of the client. Code <code>0x18</code> means wrong password</td>
 </tr>
 <tr>
-<td>Account Name</td>
-<td>Locked account</td>
-</tr>
-<tr>
-<td>Failure Reason</td>
-<td>Usually "bad password"</td>
+<td>4776</td>
+<td>NTLM check. Shows the <strong>name</strong> of the workstation</td>
 </tr>
 </tbody>
 </table>
-<h2 id="step-3-fix-root-cause">Step 3 — Fix Root Cause<a class="headerlink" href="#step-3-fix-root-cause" title="Permanent link">&para;</a></h2>
+<p><strong>Signs of an attack:</strong> many accounts locked at once, a computer you don't know, an address from outside, or attempts at night when the user was asleep. Stop, keep the logs, and call the security team. Don't unlock.</p>
+<h2 id="step-4-fix-the-cause">Step 4: Fix the Cause<a class="headerlink" href="#step-4-fix-the-cause" title="Permanent link">&para;</a></h2>
+<p>If you skip this, the account locks again.</p>
 <table>
 <thead>
 <tr>
 <th>Cause</th>
 <th>Where to look</th>
-<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Stale cached credentials</td>
-<td>Mobile device, Remote Desktop saved creds</td>
-<td>Clear saved credentials on device</td>
+<td>Old password on a phone or tablet</td>
+<td>Mail and Wi-Fi settings</td>
 </tr>
 <tr>
-<td>Scheduled task</td>
-<td>Task Scheduler on caller machine</td>
-<td>Update task credentials</td>
-</tr>
-<tr>
-<td>Service with old password</td>
-<td>Services console / <code>sc qc &lt;svc&gt;</code></td>
-<td>Update service account password</td>
+<td>Saved password in Windows</td>
+<td>Credential Manager on the calling computer</td>
 </tr>
 <tr>
 <td>Mapped drive</td>
-<td><code>net use</code> output</td>
-<td>Remove and re-add drive mapping</td>
+<td><code>net use</code> on the calling computer</td>
 </tr>
 <tr>
-<td>Repeated MFA failure</td>
-<td>Azure AD Sign-In logs</td>
-<td>Investigate for unauthorised attempts</td>
+<td>Forgotten remote desktop session</td>
+<td><code>quser /server:&lt;name&gt;</code> on servers the user works on</td>
+</tr>
+<tr>
+<td>Scheduled task</td>
+<td>Task Scheduler on the calling computer</td>
+</tr>
+<tr>
+<td>Windows service</td>
+<td><code>Get-CimInstance Win32_Service | Where-Object StartName -like '*&lt;username&gt;*'</code> on the calling computer</td>
 </tr>
 </tbody>
 </table>
-<h2 id="step-4-unlock-the-account">Step 4 — Unlock the Account<a class="headerlink" href="#step-4-unlock-the-account" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Unlock single account</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Confirm unlocked</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LockedOut</span>
+<h2 id="step-5-unlock">Step 5: Unlock<a class="headerlink" href="#step-5-unlock" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span>
 </code></pre></div>
-<p><strong>Reset password and unlock (if password is also compromised):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-ADAccountPassword</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Reset</span> <span class="p">`</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">-NewPassword</span> <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="s2">"&lt;NewPass&gt;"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span>
-</code></pre></div></p>
-<h2 id="step-5-validate-authentication">Step 5 — Validate Authentication<a class="headerlink" href="#step-5-validate-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">BadLogonCount</span> <span class="p">|</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">BadLogonCount</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c"># LockedOut should be False; BadLogonCount should be 0</span>
+<p>Only if the user forgot the password, or someone else may know it, set a new one. It asks you to type it, so it doesn't end up in the command history:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$new</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-Prompt</span> <span class="s1">'Temporary password'</span> <span class="n">-AsSecureString</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-ADAccountPassword</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Reset</span> <span class="n">-NewPassword</span> <span class="nv">$new</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Set-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-ChangePasswordAtLogon</span> <span class="nv">$true</span>
 </code></pre></div>
-<h2 id="linux-sssd-if-applicable">Linux / SSSD (if applicable)<a class="headerlink" href="#linux-sssd-if-applicable" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check lock state (RHEL 7 / pam_tally2)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>pam_tally2<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>pam_tally2<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--reset
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># RHEL 8+ (faillock)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>faillock<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>faillock<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--reset
+<p>Give it to the user in person or on the call you verified. <code>ChangePasswordAtLogon</code> doesn't work for accounts set to "password never expires", and some VPN and Wi-Fi sign-ins can't change a password.</p>
+<h2 id="linux-accounts">Linux Accounts<a class="headerlink" href="#linux-accounts" title="Permanent link">&para;</a></h2>
+<p>First find out where the account lives. If it is an Active Directory user, use the steps above. A server can also hold its own lock, on top of that one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Failed attempts that this server counted (RHEL 8, 9 and 10)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>faillock<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Clear them for this one user</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>faillock<span class="w"> </span>--user<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--reset
 </code></pre></div>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Requester identity confirmed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Account ownership verified (not an unattended service account)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Lockout source identified and documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Root cause fixed or noted if deferred</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Account unlocked</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> User confirmed able to authenticate</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Ticket updated with lockout source and fix applied</li>
-</ul>
-<hr />
+<p>Always give <code>--user</code>. Without it, <code>--reset</code> clears the records of <strong>every</strong> user, and those may be evidence. The older <code>pam_tally2</code> command isn't available in RHEL 8 and later.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">LockedOut</span>
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>LockedOut</code> is <code>False</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The user signed in while you were still on the call</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It is still unlocked after 30 minutes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The ticket shows how you checked the user, what locked the account and what you fixed</li>
 </ul>
+<p>If it locks again, go back to step 3. Don't keep unlocking it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../certificate-renewal/">Certificate Renewal</a></li>
-<li><a href="../">Chris Kb — Overview</a></li>
+<li><a href="../../../troubleshooting/authentication-failures/">Authentication Failures</a></li>
+<li><a href="../../../../compute/windows-server/active-directory/troubleshooting/common-issues/">Active Directory Common Issues</a></li>
+<li><a href="../">Security Runbooks</a></li>
 </ul>
 
 
@@ -7230,7 +7240,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     

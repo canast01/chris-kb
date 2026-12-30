@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and...">
+        <meta name="description" content="Set up SAML single sign-on with Microsoft Entra ID or Okta, add claims, replace the signing certificate without an outage, and fix failed sign-ins.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAML Configuration — Procedures", "url": "https://chrisanastasiadis.com/security/saml-configuration/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAML Configuration — Procedures", "url": "https://chrisanastasiadis.com/security/saml-configuration/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up SAML single sign-on with Microsoft Entra ID or Okta, add claims, replace the signing certificate without an outage, and fix failed sign-ins.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SAML Configuration — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and..." />
+<meta property="og:description" content="Set up SAML single sign-on with Microsoft Entra ID or Okta, add claims, replace the signing certificate without an outage, and fix failed sign-ins." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/saml-configuration/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/saml-configuration/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SAML Configuration — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and..." />
+<meta property="twitter:description" content="Set up SAML single sign-on with Microsoft Entra ID or Okta, add claims, replace the signing certificate without an outage, and fix failed sign-ins." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/saml-configuration/operations/index.png" />
 </head>
   
@@ -3707,7 +3707,7 @@
   <span class="md-ellipsis">
     
   
-    SAML Configuration — Release Notes
+    SAML Configuration — Changes to Know About
   
 
     
@@ -3808,7 +3808,7 @@
   <span class="md-ellipsis">
     
   
-    SAML Configuration — Frequently Asked Questions
+    SAML Configuration — FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SAML Configuration — Release Notes</span>
+      <span class="kb-topnav__title">SAML Configuration — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SAML Configuration — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">SAML Configuration — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6816,128 +6816,222 @@
 
 <h1 id="saml-configuration-procedures">SAML Configuration — Procedures<a class="headerlink" href="#saml-configuration-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and troubleshooting assertion failures.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to set up SAML single sign-on, replace the signing certificate without an outage, and fix failed sign-ins.</p>
+<p><em>Applies to: SAML 2.0 with Microsoft Entra ID (formerly Azure AD) or Okta</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Role:</strong> Cloud Application Administrator or Application Administrator in Entra ID, or an application administrator in Okta. Also an administrator in the application</li>
+<li><strong>Way back:</strong> test the application's local administrator account now, and stay signed in with it in a second browser</li>
+<li><strong>Values:</strong> the Entity ID and ACS URL from the application's own documentation</li>
+<li><strong>Not for vCenter:</strong> vCenter's own identity provider setting uses OpenID Connect. See <a href="../../mfa/operations/#mfa-for-vcenter">MFA for vCenter</a></li>
 </ul>
-<hr />
-<h2 id="configure-saml-sso-with-azure-entra-id">Configure SAML SSO with Azure Entra ID<a class="headerlink" href="#configure-saml-sso-with-azure-entra-id" title="Permanent link">&para;</a></h2>
-<p>Register an application in Azure Entra ID and configure it as a SAML identity provider.</p>
+<h2 id="set-up-microsoft-entra-id">Set Up Microsoft Entra ID<a class="headerlink" href="#set-up-microsoft-entra-id" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In Azure Entra ID admin centre, navigate to <strong>Enterprise applications &gt; New application &gt; Create your own application</strong>. Name the app (e.g., <code>vSphere-SAML</code>) and select <strong>Integrate any other application you don't find in the gallery</strong>.</li>
-<li>Go to <strong>Single sign-on &gt; SAML</strong> and click <strong>Edit</strong> on <strong>Basic SAML Configuration</strong>:</li>
-<li><strong>Identifier (Entity ID)</strong>: <code>https://vcenter.corp.local/websso/SAML2/Metadata/vsphere.local</code></li>
-<li><strong>Reply URL (ACS URL)</strong>: <code>https://vcenter.corp.local/websso/SAML2/SSO/vsphere.local</code></li>
-<li><strong>Sign on URL</strong>: <code>https://vcenter.corp.local/ui</code></li>
-<li>Under <strong>Attributes &amp; Claims</strong>, configure the required claim mappings (see "Add a New SAML Attribute Mapping").</li>
-<li>Download the <strong>Federation Metadata XML</strong> from the <strong>SAML Signing Certificate</strong> section.</li>
-<li>Import the metadata XML into the service provider (vCenter, Aria, or other app) via its SAML IdP configuration screen.</li>
-<li>Assign the Entra ID application to the relevant user groups under <strong>Users and groups</strong>.</li>
-<li>Test SSO by clicking <strong>Test</strong> in the Azure portal — confirm the sign-in flow completes and the correct attributes are passed.</li>
+<li>In the Entra admin center, go to <strong>Entra ID &gt; Enterprise apps &gt; New application</strong>. Search the gallery first. If your product is there, its guide has the exact values.</li>
+<li>If it isn't, choose <strong>Create your own application</strong>, then <strong>Integrate any other application you don't find in the gallery (Non-gallery)</strong>.</li>
+<li>Open <strong>Single sign-on</strong> and choose <strong>SAML</strong>.</li>
+<li>Edit <strong>Basic SAML Configuration</strong>:</li>
 </ol>
-<hr />
-<h2 id="configure-saml-sso-with-okta">Configure SAML SSO with Okta<a class="headerlink" href="#configure-saml-sso-with-okta" title="Permanent link">&para;</a></h2>
-<p>Set up an Okta application integration to provide SAML 2.0 SSO for an enterprise platform.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identifier (Entity ID)</td>
+<td>From the application, for example <code>https://app.corp.example.com/saml/metadata</code></td>
+</tr>
+<tr>
+<td>Reply URL (ACS URL)</td>
+<td>From the application, for example <code>https://app.corp.example.com/saml/acs</code></td>
+</tr>
+<tr>
+<td>Sign on URL</td>
+<td>The application's sign-in page</td>
+</tr>
+</tbody>
+</table>
 <ol>
-<li>In Okta Admin, navigate to <strong>Applications &gt; Applications &gt; Create App Integration</strong> and select <strong>SAML 2.0</strong>.</li>
-<li>Name the app and click <strong>Next</strong>. On the <strong>Configure SAML</strong> tab, enter:</li>
-<li><strong>Single sign-on URL</strong>: <code>https://app.corp.local/saml/acs</code></li>
-<li><strong>Audience URI (SP Entity ID)</strong>: <code>https://app.corp.local/saml/metadata</code></li>
-<li><strong>Name ID format</strong>: <code>EmailAddress</code></li>
-<li><strong>Application username</strong>: <code>Email</code></li>
-<li>Add attribute statements as required (e.g., <code>firstName</code>, <code>lastName</code>, <code>groups</code>).</li>
-<li>Click <strong>Next &gt; Finish</strong>. On the <strong>Sign On</strong> tab, click <strong>View Setup Instructions</strong> and download the IdP metadata XML or note the SSO URL and certificate.</li>
-<li>Import the Okta IdP metadata into the service provider's SAML configuration.</li>
-<li>Under <strong>Assignments</strong>, assign the application to the relevant Okta groups.</li>
-<li>Open a private browser window, navigate to the app URL, and confirm the SAML redirect to Okta and back completes successfully.</li>
+<li>Under <strong>Attributes &amp; Claims</strong>, set the NameID and add the claims the application needs. For groups, choose <strong>Groups assigned to the application</strong>.</li>
+<li>Under <strong>SAML Certificates</strong>, copy the <strong>App Federation Metadata Url</strong> or download the certificate. Add a shared mailbox to the notification addresses.</li>
+<li>Enter the values in the application.</li>
+<li>Under <strong>Users and groups</strong>, assign a small test group. Users must be <strong>direct</strong> members, because nested groups don't get access.</li>
+<li>Check that <strong>Properties &gt; Assignment required?</strong> is <strong>Yes</strong>. With <strong>No</strong>, everyone in the tenant can sign in.</li>
+<li>Do the <a href="#test-a-sign-in">sign-in test</a>. Then assign the other groups.</li>
 </ol>
-<hr />
-<h2 id="add-a-new-saml-attribute-mapping">Add a New SAML Attribute Mapping<a class="headerlink" href="#add-a-new-saml-attribute-mapping" title="Permanent link">&para;</a></h2>
-<p>Add or update attribute statements passed in the SAML assertion to support application role assignment.</p>
+<h2 id="set-up-okta">Set Up Okta<a class="headerlink" href="#set-up-okta" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Identify the attribute name and format required by the service provider (check the SP's documentation or SAML trace).</li>
-<li>In Azure Entra ID, navigate to the enterprise application &gt; <strong>Single sign-on &gt; Attributes &amp; Claims &gt; Edit</strong>.</li>
-<li>Click <strong>Add new claim</strong> and enter:</li>
-<li><strong>Name</strong>: e.g., <code>role</code></li>
-<li><strong>Source</strong>: <code>Attribute</code></li>
-<li><strong>Source attribute</strong>: e.g., <code>user.assignedroles</code> or a directory extension attribute</li>
-<li>Click <strong>Save</strong>.</li>
-<li>In Okta, navigate to the app &gt; <strong>Sign On &gt; Edit &gt; Attribute Statements</strong> and add:</li>
-<li><strong>Name</strong>: <code>role</code></li>
-<li><strong>Value</strong>: <code>user.roles</code> (or appropriate Okta expression)</li>
-<li>Test the updated assertion using a browser SAML tracer extension (e.g., SAML-tracer for Chrome/Firefox) to confirm the attribute appears with the expected value.</li>
-<li>Verify the service provider recognises the new attribute and grants the expected role.</li>
+<li>In the Okta Admin Console, go to <strong>Applications &gt; Applications &gt; Create App Integration</strong> and choose <strong>SAML 2.0</strong>.</li>
+<li>Fill in:</li>
 </ol>
-<hr />
-<h2 id="rotate-saml-signing-certificate">Rotate SAML Signing Certificate<a class="headerlink" href="#rotate-saml-signing-certificate" title="Permanent link">&para;</a></h2>
-<p>Replace the SAML signing certificate before expiry to avoid SSO outages.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single sign-on URL</td>
+<td>The ACS URL</td>
+</tr>
+<tr>
+<td>Audience URI (SP Entity ID)</td>
+<td>The Entity ID of the application</td>
+</tr>
+<tr>
+<td>Name ID format</td>
+<td>What the application expects</td>
+</tr>
+<tr>
+<td>Application username</td>
+<td>The value that identifies the user</td>
+</tr>
+</tbody>
+</table>
 <ol>
-<li>Check the current certificate expiry date in Azure Entra ID: <strong>Enterprise application &gt; Single sign-on &gt; SAML Signing Certificate &gt; Expiration date</strong>.</li>
-<li>In the Azure portal, click <strong>New Certificate</strong> — this generates a new certificate without yet activating it.</li>
-<li>Download the new certificate (Base64 format) and import it into the service provider as a secondary/pending IdP certificate. (Most SPs support dual-certificate trust to allow a seamless cut-over.)</li>
-<li>In the Azure portal, click the three-dot menu on the new certificate and select <strong>Make active</strong> — from this point all assertions will be signed with the new certificate.</li>
-<li>Test SSO immediately after activation: log in via the SP and confirm the assertion validates without error.</li>
-<li>Remove the old certificate from the SP's trust store once SSO is confirmed working with the new certificate.</li>
-<li>Update the certificate expiry date in the asset register and set a reminder 60 days before the new certificate expires.</li>
+<li>Add the attribute statements, for example <code>email</code> with the value <code>user.email</code>.</li>
+<li>If you need groups, add a <strong>group attribute statement</strong> with a filter that matches only this application's groups. Don't send all groups.</li>
+<li>Finish. Take the metadata from the <strong>Sign On</strong> tab and enter it in the application.</li>
+<li>On the <strong>Assignments</strong> tab, assign a small test group.</li>
+<li>Do the <a href="#test-a-sign-in">sign-in test</a>.</li>
 </ol>
-<hr />
-<h2 id="test-saml-authentication-flow">Test SAML Authentication Flow<a class="headerlink" href="#test-saml-authentication-flow" title="Permanent link">&para;</a></h2>
-<p>Validate the full SAML authentication flow for an application after any configuration change.</p>
+<h2 id="add-a-claim">Add a Claim<a class="headerlink" href="#add-a-claim" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Install the SAML-tracer browser extension (Firefox or Chrome) and open it in the browser developer panel.</li>
-<li>Open a private browser window, navigate to the SP-initiated SSO URL (e.g., <code>https://app.corp.local/saml/login</code>), and log in with a test account.</li>
-<li>In SAML-tracer, capture the SAML request (SAMLRequest) sent to the IdP and the SAML response (SAMLResponse) returned to the ACS URL.</li>
-<li>Decode the SAMLResponse (Base64 → XML) and verify:</li>
-<li><code>&lt;Issuer&gt;</code> matches the IdP entity ID</li>
-<li><code>&lt;NameID&gt;</code> contains the expected user identifier</li>
-<li>All required attributes are present with correct values</li>
-<li><code>NotBefore</code> and <code>NotOnOrAfter</code> timestamps are within the valid window</li>
-<li>Confirm the SP accepts the assertion and the user lands on the correct page with the expected role.</li>
-<li>Test the IdP-initiated flow if supported: log in to the IdP portal and launch the app from the app tile.</li>
-<li>Record the test results in the change ticket.</li>
+<li>Find the exact name the application expects. Capital letters count.</li>
+<li>In Entra ID, open the application, then <strong>Single sign-on &gt; Attributes &amp; Claims &gt; Edit &gt; Add new claim</strong>. In Okta, edit the attribute statements in the SAML settings.</li>
+<li>Enter the name and choose the source, for example <code>user.department</code>.</li>
+<li>Sign in again and look for the claim in the answer. An open session keeps the old values.</li>
 </ol>
-<hr />
-<h2 id="troubleshoot-saml-assertion-failures">Troubleshoot SAML Assertion Failures<a class="headerlink" href="#troubleshoot-saml-assertion-failures" title="Permanent link">&para;</a></h2>
-<p>Diagnose and resolve errors in the SAML authentication flow reported by users or applications.</p>
+<p>For roles in Entra ID, create <strong>app roles</strong> and send <code>user.assignedroles</code>. That works better than groups if users are in many of them.</p>
+<h2 id="replace-the-signing-certificate">Replace the Signing Certificate<a class="headerlink" href="#replace-the-signing-certificate" title="Permanent link">&para;</a></h2>
+<p>Do it before the old one ends. The order depends on one question:</p>
+<p><img alt="Replace the Signing Certificate diagram: 1. Create the new certificate in the IdP. Leave it inactive, Can the application trust two certificates at once?" src="kroki-generated-37e62429-3321-3a7f-8909-fc6dac62807b.svg" /></p>
+<p>In Entra ID:</p>
 <ol>
-<li>Ask the affected user for the exact error message displayed by the application (e.g., "SAML assertion signature invalid", "Unknown user", "Attribute mapping failure").</li>
-<li>Capture a SAML trace from a failing session using the SAML-tracer extension and decode the SAMLResponse.</li>
-<li>Common failure causes and resolutions:</li>
-<li><strong>Signature invalid</strong>: The SP is using a cached copy of the old signing certificate — re-import the current IdP certificate into the SP.</li>
-<li><strong>Unknown NameID / user not found</strong>: The NameID format does not match what the SP expects — align the format (email vs. UPN vs. persistent identifier) between IdP and SP.</li>
-<li><strong>Clock skew</strong>: The SP's system clock differs from the IdP by more than the allowed tolerance — synchronise NTP on the SP server: <code>w32tm /resync /force</code>.</li>
-<li><strong>Attribute missing</strong>: A required attribute is not included in the assertion — add the attribute mapping in the IdP (see "Add a New SAML Attribute Mapping").</li>
-<li>After applying the fix, re-run the authentication test and confirm success.</li>
-<li>Document the root cause and resolution in the incident record.</li>
+<li>Open the application, then <strong>Single sign-on</strong>. Next to <strong>SAML Certificates</strong>, select <strong>Edit</strong>.</li>
+<li>Choose <strong>New Certificate</strong>, set the end date and save. Its status is <strong>Inactive</strong>.</li>
+<li>Download it from the <strong>...</strong> menu and add it to the application.</li>
+<li>Choose <strong>... &gt; Make certificate active</strong>.</li>
+<li>Test with a new private browser window.</li>
 </ol>
-<hr />
-<h2 id="disable-saml-for-a-specific-application">Disable SAML for a Specific Application<a class="headerlink" href="#disable-saml-for-a-specific-application" title="Permanent link">&para;</a></h2>
-<p>Revert an application from SAML SSO to local authentication as part of decommissioning or emergency access recovery.</p>
+<div class="admonition danger">
+<p class="admonition-title">Has the old certificate already ended?</p>
+<p>Then Entra ID starts to use a new certificate <strong>as soon as you create it</strong>, even while it's shown as inactive. Create it only when you are ready to change the application too.</p>
+</div>
+<p><strong>Does the sign-in fail?</strong> Make the old certificate active again if it hasn't ended, and check which certificate the application has.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># End date and fingerprint of a downloaded certificate</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256<span class="w"> </span>-in<span class="w"> </span>idp-signing.cer
+</code></pre></div>
+<p>This needs the Base64 version. For the raw version, add <code>-inform der</code>.</p>
+<h2 id="test-a-sign-in">Test a Sign-in<a class="headerlink" href="#test-a-sign-in" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to the application using a local administrator account (bypass SSO — typically a break-glass account or direct URL such as <code>https://app.corp.local/local-login</code>).</li>
-<li>In the application's authentication settings, disable or remove the SAML IdP configuration.</li>
-<li>Re-enable local authentication or an alternative identity source (LDAP) as the fallback.</li>
-<li>In Azure Entra ID or Okta, navigate to the application and disable SSO: set the SSO mode to <code>Disabled</code> or delete the application integration if the app is being decommissioned.</li>
-<li>Unassign users and groups from the IdP application to prevent orphaned assignments.</li>
-<li>Notify affected users of the authentication method change and provide new login instructions.</li>
-<li>Update the SSO application register and remove the entry from the SAML configuration documentation.</li>
+<li>Open a private browser window with the SAML-tracer extension allowed in it.</li>
+<li>Go to the application's address and sign in as a <strong>test user</strong>, not as an administrator. In Entra ID, a Global Administrator can get in without being assigned.</li>
+<li>In SAML-tracer, look at the answer sent to the ACS URL:</li>
 </ol>
-<hr />
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Should be</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Issuer</code></td>
+<td>The Entity ID of the IdP</td>
+</tr>
+<tr>
+<td><code>Audience</code></td>
+<td>The Entity ID of the application</td>
+</tr>
+<tr>
+<td><code>NameID</code></td>
+<td>The right user</td>
+</tr>
+<tr>
+<td><code>NotBefore</code>, <code>NotOnOrAfter</code></td>
+<td>Around the current time, in UTC</td>
+</tr>
+<tr>
+<td>Attributes</td>
+<td>All the claims and groups you need</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Check that the user has the right role, and no more than that.</li>
+<li>Try a user who <strong>isn't</strong> assigned. That sign-in must fail.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Protect the trace</p>
+<p>A SAML answer can let someone sign in as the user while it's still valid. It also holds personal data. Never put it in a ticket or on a website.</p>
+</div>
+<h2 id="fix-a-failed-sign-in">Fix a Failed Sign-in<a class="headerlink" href="#fix-a-failed-sign-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Where does it stop? If the error is on the Microsoft or Okta page, look in the IdP's sign-in log. If it's on the application's page, look in the application's log.</li>
+<li>Is it one user or everyone? One user points to assignment, NameID or groups. Everyone points to a certificate, a URL or the clock.</li>
+<li>Do the <a href="#test-a-sign-in">sign-in test</a> and compare the values.</li>
+<li>Fix the cause:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Certificate</td>
+<td>Compare the fingerprint in the application with the active one in the IdP</td>
+</tr>
+<tr>
+<td>URL or Entity ID</td>
+<td>Copy it again. <code>http</code> or <code>https</code>, capital letters and a <code>/</code> at the end all count</td>
+</tr>
+<tr>
+<td>NameID</td>
+<td>Send the value that the application has for this user</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>Linux: <code>chronyc tracking</code>. Windows: <code>w32tm /query /status</code></td>
+</tr>
+<tr>
+<td>Groups</td>
+<td>Is the user in more than 150 groups, or only in a nested one? See <a href="../#groups">Groups</a></td>
+</tr>
+</tbody>
+</table>
+<p>Never turn off the signature check to get people working again. Anyone could then sign in as anyone.</p>
+<h2 id="stop-using-saml-for-an-application">Stop Using SAML for an Application<a class="headerlink" href="#stop-using-saml-for-an-application" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Sign in with the local administrator account.</li>
+<li>Make sure users have another way to sign in, and tell them about it.</li>
+<li>Turn off SAML in the application, and test.</li>
+<li>In Entra ID, set <strong>Properties &gt; Enabled for users to sign-in?</strong> to <strong>No</strong>. In Okta, deactivate the application.</li>
+<li>Wait until you are sure. Then delete it in the IdP.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An assigned user can sign in and has the right role</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A user who isn't assigned can't sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The local administrator account still works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The certificate's end date is recorded, and the warning goes to a shared mailbox</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">SAML Configuration</a></li>
+<li><a href="faq/">SAML Configuration FAQ</a></li>
+<li><a href="../../troubleshooting/authentication-failures/">Authentication Failures</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on">Microsoft: manage SAML certificates</a></li>
 </ul>
 
 
@@ -6961,7 +7055,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
@@ -6998,7 +7092,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SAML Configuration — Release Notes</span>
+      <span class="kb-topnav__title">SAML Configuration — Changes to Know About</span>
     </a>
     
 
@@ -7009,7 +7103,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SAML Configuration — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">SAML Configuration — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7018,7 +7112,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: SAML Configuration — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: SAML Configuration — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7028,7 +7122,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: SAML Configuration — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: SAML Configuration — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7056,7 +7150,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SAML Configuration — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SAML Configuration — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7066,20 +7160,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                SAML Configuration — Release Notes
+                SAML Configuration — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: SAML Configuration — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: SAML Configuration — FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SAML Configuration — Frequently Asked Questions
+                SAML Configuration — FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">

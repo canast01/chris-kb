@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups...">
+        <meta name="description" content="Export Active Directory and Linux access, review admin groups, disable unused accounts safely, and keep proof.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Access Review — Procedures - Chris KB</title>
+        <title>Access Review: Procedures - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Access Review — Procedures", "url": "https://chrisanastasiadis.com/security/access-review/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Access Review: Procedures", "url": "https://chrisanastasiadis.com/security/access-review/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Export Active Directory and Linux access, review admin groups, disable unused accounts safely, and keep proof.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Access Review — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups..." />
+<meta property="og:title" content="Access Review: Procedures - Chris KB" />
+<meta property="og:description" content="Export Active Directory and Linux access, review admin groups, disable unused accounts safely, and keep proof." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/access-review/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/security/access-review/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Access Review — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups..." />
+<meta property="twitter:title" content="Access Review: Procedures - Chris KB" />
+<meta property="twitter:description" content="Export Active Directory and Linux access, review admin groups, disable unused accounts safely, and keep proof." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/access-review/operations/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Access Review — Procedures
+              Access Review: Procedures
             
           </span>
         </div>
@@ -3047,7 +3047,7 @@
   <span class="md-ellipsis">
     
   
-    Access Review — Release Notes
+    Access Review — Changes to Know About
   
 
     
@@ -3148,7 +3148,7 @@
   <span class="md-ellipsis">
     
   
-    Access Review — Frequently Asked Questions
+    Access Review: FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Access Review — Release Notes</span>
+      <span class="kb-topnav__title">Access Review — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Access Review — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Access Review: FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6792,6 +6792,13 @@
                   
 
   <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">access-review</span>
+      
     
       
       
@@ -6814,140 +6821,154 @@
   
 
 
-<h1 id="access-review-procedures">Access Review — Procedures<a class="headerlink" href="#access-review-procedures" title="Permanent link">&para;</a></h1>
+<h1 id="access-review-procedures">Access Review: Procedures<a class="headerlink" href="#access-review-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to run an access review: export the access, get decisions, remove what is not needed and prove it.</p>
+<p><em>Applies to: Active Directory on Windows Server 2016 and later, and Linux servers</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an account allowed to read Active Directory, on a computer with the Active Directory PowerShell module. Changes need more rights</li>
+<li><strong>Safe steps:</strong> exports only read. Disabling, moving or removing accounts needs an approved change</li>
+<li><strong>Way back:</strong> check that the Active Directory Recycle Bin is on <strong>before</strong> you delete anything. It is off by default, and it can't bring back objects deleted before it was turned on</li>
+<li><strong>Emergency account:</strong> make sure it works, and that nobody removes it by mistake</li>
 </ul>
-<hr />
-<h2 id="run-quarterly-access-review">Run Quarterly Access Review<a class="headerlink" href="#run-quarterly-access-review" title="Permanent link">&para;</a></h2>
-<p>Initiate a formal access review cycle to confirm that all user accounts hold only the access required for their current role.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Is the Recycle Bin on? An empty EnabledScopes means no.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADOptionalFeature</span> <span class="n">-Filter</span> <span class="s1">'Name -like "Recycle Bin*"'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">EnabledScopes</span>
+</code></pre></div>
+<p>Create one folder for the review, on a location that only the review team can read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$dir</span> <span class="p">=</span> <span class="s1">'D:\AccessReview\2026-Q4'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$dir</span>
+</code></pre></div>
+<h2 id="the-order-of-work">The Order of Work<a class="headerlink" href="#the-order-of-work" title="Permanent link">&para;</a></h2>
+<p><img alt="The Order of Work diagram: 1. Export users and groups. This only reads, Is there an approved change?, 3. Disable or remove the access, Wait. Change nothing" src="kroki-generated-0be85108-87cc-3803-b22e-62eaebca0f5d.svg" /></p>
+<h2 id="export-the-users">Export the Users<a class="headerlink" href="#export-the-users" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-Properties</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">whenCreated</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">MemberOf</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">whenCreated</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Groups'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemberOf</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="p">(</span><span class="nv">$_</span> <span class="n">-split</span> <span class="s1">'(?&lt;!\\),'</span><span class="p">)[</span><span class="n">0</span><span class="p">]</span> <span class="o">-replace</span> <span class="s1">'^CN='</span> <span class="p">})</span> <span class="n">-join</span> <span class="s1">'; '</span> <span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$dir\users.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+</code></pre></div>
+<p><code>MemberOf</code> shows direct groups only. It leaves out the primary group, which is normally Domain Users, and groups inside other groups.</p>
+<h2 id="export-the-groups">Export the Groups<a class="headerlink" href="#export-the-groups" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ADGroup</span> <span class="n">-Filter</span> <span class="s1">'GroupCategory -eq "Security"'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="nv">$g</span> <span class="p">=</span> <span class="nv">$_</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$g</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Group'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span><span class="nv">$g</span><span class="p">.</span><span class="n">SamAccountName</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="p">}</span> <span class="k">catch</span> <span class="p">{</span> <span class="nb">Write-Warning</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$g</span><span class="p">.</span><span class="n">SamAccountName</span><span class="p">)</span><span class="s2">: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span> <span class="p">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$dir\groups.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+</code></pre></div>
+<p>Read every warning. A group that failed is <strong>missing from the file</strong>, so review it by hand. This can happen when a group has members from another forest.</p>
+<p>Compare with the last review. Include the group, or you will miss someone who moved between groups:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$old</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s1">'D:\AccessReview\2026-Q3\groups.csv'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$new</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"$dir\groups.csv"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Compare-Object</span> <span class="nv">$old</span> <span class="nv">$new</span> <span class="n">-Property</span> <span class="n">Group</span><span class="p">,</span> <span class="n">SamAccountName</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="nb">Group</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># =&gt;  added since last time      &lt;=  removed since last time</span>
+</code></pre></div>
+<h2 id="review-the-admin-groups">Review the Admin Groups<a class="headerlink" href="#review-the-admin-groups" title="Permanent link">&para;</a></h2>
+<p>Look at each group twice. The first command shows groups inside the group. The second shows the people at the end.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$g</span> <span class="k">in</span> <span class="s1">'Domain Admins'</span><span class="p">,</span><span class="s1">'Enterprise Admins'</span><span class="p">,</span><span class="s1">'Schema Admins'</span><span class="p">,</span><span class="s1">'Administrators'</span><span class="p">,</span><span class="s1">'Account Operators'</span><span class="p">,</span><span class="s1">'Backup Operators'</span><span class="p">,</span><span class="s1">'Server Operators'</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  <span class="s2">"== $g : direct members"</span><span class="p">;</span>  <span class="nb">Get-ADGroupMember</span> <span class="nv">$g</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="s2">"== $g : everyone inside"</span><span class="p">;</span> <span class="nb">Get-ADGroupMember</span> <span class="nv">$g</span> <span class="n">-Recursive</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>Enterprise Admins and Schema Admins exist only in the first (root) domain of the forest. Run it there too.</p>
 <ol>
-<li>Open the Identity Governance tool (e.g., SailPoint, Saviynt, or AD-based script) and create a new campaign scoped to all Active Directory users.</li>
-<li>Set the review period to 90 days and assign managers as reviewers for their direct reports.</li>
-<li>Export the current access snapshot: <code>Get-ADUser -Filter * -Properties MemberOf | Select-Object Name,SamAccountName,MemberOf | Export-Csv C:\AccessReview\users-$(Get-Date -Format yyyyMMdd).csv</code>.</li>
-<li>Send the reviewer task list via email with a 10-business-day deadline.</li>
-<li>Track completion percentage daily in the governance dashboard; chase non-respondents at the 5-day mark.</li>
-<li>Close the campaign and capture the final approval log for audit evidence.</li>
+<li>Compare the names with your approved list.</li>
+<li>If someone isn't on the list, <strong>don't remove them yet</strong>. The list could be wrong, the account could be the emergency account, or this could be an attack. Tell the Active Directory and security teams <strong>straight away</strong>, and keep the logs. If it could be an attack, the security team leads.</li>
+<li>For any other change, get approval first. Make sure another administrator <strong>and</strong> the emergency account can sign in.</li>
+<li>Check that each person uses a separate admin account, not their everyday one.</li>
 </ol>
-<hr />
-<h2 id="export-ad-group-membership-report">Export AD Group Membership Report<a class="headerlink" href="#export-ad-group-membership-report" title="Permanent link">&para;</a></h2>
-<p>Generate a full report of AD group memberships to support certification and audit activities.</p>
+<p>Accounts that were once in a protected admin group keep a mark called <code>adminCount</code>. It doesn't prove they are an admin today, but it tells you where to look:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="s1">'adminCount -eq 1'</span> <span class="n">-Properties</span> <span class="n">adminCount</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Enabled</span>
+</code></pre></div>
+<h2 id="review-the-service-accounts">Review the Service Accounts<a class="headerlink" href="#review-the-service-accounts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-SearchBase</span> <span class="s1">'OU=Service Accounts,DC=corp,DC=example,DC=com'</span> <span class="n">-Properties</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">PasswordNeverExpires</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">ServicePrincipalNames</span> <span class="p">|</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">PasswordNeverExpires</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'SPNs'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ServicePrincipalNames</span> <span class="n">-join</span> <span class="s1">'; '</span> <span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$dir\service-accounts.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c"># Managed service accounts. Windows changes their passwords for you.</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">Get-ADServiceAccount</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span>
+</code></pre></div>
+<p>Ask the owner of each one: is it still used, where, and does it need every group it is in? Service accounts can also hide among normal users, so ask application owners what they use.</p>
+<p>An old password on a service account is a risk, but <strong>don't just change it</strong>. Every service that uses it will stop working until it has the new one. Plan it with the owner.</p>
+<h2 id="find-unused-accounts">Find Unused Accounts<a class="headerlink" href="#find-unused-accounts" title="Permanent link">&para;</a></h2>
+<p>This includes accounts that have <strong>never</strong> signed in, and leaves out accounts that are less than 90 days old:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">90</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="s1">'Enabled -eq $true'</span> <span class="n">-Properties</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">whenCreated</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">Description</span> <span class="p">|</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">whenCreated</span> <span class="o">-lt</span> <span class="nv">$cutoff</span> <span class="o">-and</span> <span class="p">(</span><span class="nv">$null</span> <span class="o">-eq</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LastLogonDate</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LastLogonDate</span> <span class="o">-lt</span> <span class="nv">$cutoff</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">whenCreated</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Decision'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span><span class="s1">''</span><span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$dir\unused.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">The list is a question, not an answer</p>
+<p><code>LastLogonDate</code> can be up to about 14 days behind. The list can also hold people on long leave, service accounts that run once a year, and the emergency account. Ask the manager or owner about every line.</p>
+</div>
+<p>Write <code>Disable</code> in the <strong>Decision</strong> column only for accounts that someone approved.</p>
+<h2 id="disable-the-approved-accounts">Disable the Approved Accounts<a class="headerlink" href="#disable-the-approved-accounts" title="Permanent link">&para;</a></h2>
+<p>Save what each account had, so you can put it back:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">$approved</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"$dir\unused.csv"</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Decision</span> <span class="o">-eq</span> <span class="s1">'Disable'</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$approved</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Get-ADUser</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SamAccountName</span> <span class="n">-Properties</span> <span class="n">MemberOf</span><span class="p">,</span> <span class="n">Description</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">DistinguishedName</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'MemberOf'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemberOf</span> <span class="n">-join</span> <span class="s1">'|'</span> <span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$dir\before-disable.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c"># Practice run. Nothing changes.</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nv">$approved</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Disable-ADAccount</span> <span class="n">-Identity</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SamAccountName</span> <span class="n">-WhatIf</span> <span class="p">}</span>
+</code></pre></div>
+<p>Read the practice run line by line. If every name is right, run the last line again without <code>-WhatIf</code>. To undo it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Enable-ADAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">SamAccountName</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Keep the account disabled for the time your policy sets, and only then delete it. Moving accounts to another OU can change the group policy they get and the syncs that include them, so check that first. Don't move every disabled account at once: some are disabled on purpose, such as <code>krbtgt</code> and Guest.</p>
+<h2 id="when-someone-has-left-and-still-has-access">When Someone Has Left and Still Has Access<a class="headerlink" href="#when-someone-has-left-and-still-has-access" title="Permanent link">&para;</a></h2>
+<p>Treat this as urgent. Tell the security team, then:</p>
 <ol>
-<li>Run the following PowerShell on a domain controller or a machine with RSAT installed:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ADGroup</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-SearchBase</span> <span class="s2">"OU=Security Groups,DC=corp,DC=local"</span> <span class="p">|</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nv">$g</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$_</span> <span class="n">-Recursive</span> <span class="p">|</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>      <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Group'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$g</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">AccessReview</span><span class="p">\</span><span class="nb">group-membership</span><span class="p">-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">).</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-</code></pre></div></li>
-<li>Open the CSV in Excel and apply a pivot table grouped by <code>Group</code> to count members per group.</li>
-<li>Flag any group with more than 50 members for targeted review.</li>
-<li>Compare against the previous quarter's export to identify new additions: <code>Compare-Object (Import-Csv .\prev.csv) (Import-Csv .\current.csv) -Property SamAccountName</code>.</li>
-<li>Save the report to the shared audit evidence folder under <code>\\fileserver\Audit\AccessReview\</code>.</li>
+<li>Disable the account: <code>Disable-ADAccount -Identity &lt;SamAccountName&gt;</code>.</li>
+<li><strong>Disabling doesn't sign them out.</strong> A signed-in user stays signed in. End their sessions on servers, VPN and remote desktop.</li>
+<li>If the account syncs to Microsoft Entra ID, block it there too and use <strong>Revoke sessions</strong>. Cloud apps can still work until their current token runs out.</li>
+<li>Change every shared password and key that the person knew.</li>
+<li>Ask the security team to check what the account did since the leaving date.</li>
 </ol>
-<hr />
-<h2 id="remove-stale-accounts">Remove Stale Accounts<a class="headerlink" href="#remove-stale-accounts" title="Permanent link">&para;</a></h2>
-<p>Disable or delete accounts identified as inactive during the access review to reduce the attack surface.</p>
+<h2 id="review-linux-accounts">Review Linux Accounts<a class="headerlink" href="#review-linux-accounts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Local accounts that can sign in</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'($3&gt;=1000 || $3==0) &amp;&amp; $7 !~ /(nologin|false)$/ {print $1, $3, $7}'</span><span class="w"> </span>/etc/passwd
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># More than one account with user ID 0 is a serious warning sign</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3==0 {print $1}'</span><span class="w"> </span>/etc/passwd
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Members of the usual admin groups</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>getent<span class="w"> </span>group<span class="w"> </span>wheel<span class="w"> </span>sudo
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># What one user can run as root</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># SSH keys also give access. List the files that hold them</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>sudo<span class="w"> </span>find<span class="w"> </span>/root<span class="w"> </span>/home<span class="w"> </span>-name<span class="w"> </span>authorized_keys<span class="w"> </span>-type<span class="w"> </span>f
+</code></pre></div>
+<p><code>/etc/passwd</code> shows local accounts only. Users from Active Directory or LDAP are controlled by the server's access rules, so check those too, for example <code>realm list</code> or the <code>access_provider</code> settings in <code>/etc/sssd/sssd.conf</code>.</p>
+<h2 id="store-the-proof">Store the Proof<a class="headerlink" href="#store-the-proof" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Identify accounts inactive for more than 90 days:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">90</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Search-ADAccount</span> <span class="n">-AccountInactive</span> <span class="n">-TimeSpan</span> <span class="n">90</span><span class="p">.</span><span class="n">00</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span> <span class="n">-UsersOnly</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span><span class="n">SamAccountName</span><span class="p">,</span><span class="n">LastLogonDate</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">AccessReview</span><span class="p">\</span><span class="n">stale-accounts</span><span class="p">.</span><span class="n">csv</span>
-</code></pre></div></li>
-<li>Cross-check the stale list against HR systems to confirm the employees are no longer active.</li>
-<li>Disable (do not immediately delete) each confirmed stale account:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Disable-ADAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">SamAccountName</span><span class="p">&gt;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Move-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">DN</span><span class="p">&gt;</span> <span class="n">-TargetPath</span> <span class="s2">"OU=Disabled Users,DC=corp,DC=local"</span>
-</code></pre></div></li>
-<li>Set an account expiry 30 days in the future to allow grace-period restoration: <code>Set-ADAccountExpiration -Identity &lt;SamAccountName&gt; -DateTime (Get-Date).AddDays(30)</code>.</li>
-<li>After the 30-day hold, remove the account if no reinstatement request has been raised: <code>Remove-ADUser -Identity &lt;SamAccountName&gt; -Confirm:$false</code>.</li>
-<li>Log each removal with the ticket reference in the access review evidence document.</li>
+<li>Run the exports again after the changes, and compare them with the first ones.</li>
+<li>Put these together: both exports, the decisions with names and dates, the change tickets, and any approved exceptions with an end date.</li>
+<li>Make a list of file fingerprints, so you can show later that nothing changed. Store it somewhere else:</li>
 </ol>
-<hr />
-<h2 id="review-service-account-access">Review Service Account Access<a class="headerlink" href="#review-service-account-access" title="Permanent link">&para;</a></h2>
-<p>Ensure service accounts hold only the minimum permissions needed for their function.</p>
-<ol>
-<li>List all service accounts in their dedicated OU:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-SearchBase</span> <span class="s2">"OU=Service Accounts,DC=corp,DC=local"</span> <span class="n">-Properties</span> <span class="n">Description</span><span class="p">,</span><span class="n">MemberOf</span> <span class="p">|</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span><span class="n">SamAccountName</span><span class="p">,</span><span class="n">Description</span><span class="p">,</span><span class="n">MemberOf</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">AccessReview</span><span class="p">\</span><span class="n">service-accounts</span><span class="p">.</span><span class="n">csv</span>
-</code></pre></div></li>
-<li>For each service account, confirm there is a documented owner in the CMDB or service account register.</li>
-<li>Review group memberships and remove any group that is not listed in the service account's approved access record.</li>
-<li>Verify no service account has interactive logon rights unless explicitly approved: <code>Get-GPO -All | Get-GPOReport -ReportType XML | Select-String "SeInteractiveLogonRight"</code>.</li>
-<li>Check that each service account password was rotated within the last 365 days; flag exceptions for immediate rotation.</li>
-<li>Update the service account register with the review date and any changes made.</li>
-</ol>
-<hr />
-<h2 id="review-privileged-group-membership">Review Privileged Group Membership<a class="headerlink" href="#review-privileged-group-membership" title="Permanent link">&para;</a></h2>
-<p>Validate that membership in high-privilege AD groups (Domain Admins, Schema Admins, Enterprise Admins) is limited to authorised personnel.</p>
-<ol>
-<li>Export membership of each tier-0 group:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$g</span> <span class="k">in</span> <span class="p">@(</span><span class="s2">"Domain Admins"</span><span class="p">,</span><span class="s2">"Schema Admins"</span><span class="p">,</span><span class="s2">"Enterprise Admins"</span><span class="p">,</span><span class="s2">"Administrators"</span><span class="p">))</span> <span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$g</span> <span class="n">-Recursive</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Group'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$g</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Export-Csv</span> <span class="s2">"C:\AccessReview\$g-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.csv"</span> <span class="n">-NoTypeInformation</span> <span class="n">-Append</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
-</code></pre></div></li>
-<li>Compare current membership against the approved privileged access register.</li>
-<li>If anyone isn't on the register, <strong>don't remove them yet</strong>. The register could be wrong, the account could be an emergency or service account, or this could be an attack. Tell the Active Directory and security teams <strong>straight away</strong>, and keep the logs. If it could be an attack, the security team leads the response. For any other change, get approval first. Make sure another administrator <strong>and</strong> the emergency account can sign in.</li>
-<li>Confirm that all remaining members have an active PAM justification ticket.</li>
-<li>Ensure each privileged account is a dedicated admin account (not the user's daily-use account).</li>
-<li>Document the final approved membership list and obtain sign-off from the Security Manager.</li>
-</ol>
-<hr />
-<h2 id="document-access-review-evidence">Document Access Review Evidence<a class="headerlink" href="#document-access-review-evidence" title="Permanent link">&para;</a></h2>
-<p>Compile and store evidence required to demonstrate a completed access review to auditors.</p>
-<ol>
-<li>Collect the following artefacts into a single evidence package folder named <code>AR-YYYYQQ</code>:</li>
-<li>Raw group membership export (CSV)</li>
-<li>Reviewer sign-off log (PDF or email thread)</li>
-<li>List of accounts removed or access changed (CSV)</li>
-<li>Exception log with approvals</li>
-<li>Create a summary spreadsheet with sheets: <code>Summary</code>, <code>Removals</code>, <code>Exceptions</code>, <code>Sign-off</code>.</li>
-<li>Hash each file for integrity: <code>Get-FileHash C:\AccessReview\AR-YYYYQQ\* | Export-Csv C:\AccessReview\AR-YYYYQQ\manifest.csv</code>.</li>
-<li>Upload the evidence package to the GRC platform (e.g., ServiceNow GRC, Archer) linked to the relevant control record.</li>
-<li>Retain the package for a minimum of 3 years in the <code>\\fileserver\Audit\AccessReview\</code> archive.</li>
-</ol>
-<hr />
-<h2 id="remediate-access-review-findings">Remediate Access Review Findings<a class="headerlink" href="#remediate-access-review-findings" title="Permanent link">&para;</a></h2>
-<p>Act on findings raised during the review cycle to bring access back into compliance.</p>
-<ol>
-<li>Export all findings from the governance campaign into a remediation tracker spreadsheet with columns: <code>Finding</code>, <code>Account</code>, <code>Excess Access</code>, <code>Owner</code>, <code>Due Date</code>, <code>Status</code>.</li>
-<li>Assign each finding to the account owner's manager with a 5-business-day remediation deadline.</li>
-<li>For access removals, execute the change via the provisioning tool or directly in AD and record the ticket number.</li>
-<li>Re-validate each remediation by re-running the membership report and confirming the excess access no longer appears.</li>
-<li>Update the tracker status to <code>Closed</code> with the remediation date and evidence reference.</li>
-<li>Report the overall remediation rate to the Security team at the end of the cycle.</li>
-</ol>
-<hr />
-<h2 id="escalate-unresolved-access-issues">Escalate Unresolved Access Issues<a class="headerlink" href="#escalate-unresolved-access-issues" title="Permanent link">&para;</a></h2>
-<p>Manage access review findings that are not remediated within the agreed SLA.</p>
-<ol>
-<li>At SLA expiry, flag overdue items in the remediation tracker and generate an escalation report.</li>
-<li>Send a formal escalation email to the account owner's department head with the finding details and deadline breach noted.</li>
-<li>If the account poses an active risk (e.g., a leaver still with Domain Admin access), disable the account immediately and notify HR: <code>Disable-ADAccount -Identity &lt;SamAccountName&gt;</code>.</li>
-<li>Raise a risk acceptance ticket in the GRC platform if business justification prevents immediate remediation; require CISO or VP sign-off.</li>
-<li>Track each escalation to closure and include it in the quarterly security risk report.</li>
-</ol>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-ChildItem</span> <span class="nv">$dir</span> <span class="o">-File</span> <span class="p">|</span> <span class="nb">Get-FileHash</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s1">'D:\AccessReview\2026-Q4-hashes.csv'</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>How long to keep it is set by your policy, contracts and local law. Ask your compliance team.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The new export no longer shows the removed access</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every line in the lists has a decision and a name</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every group that gave a warning was checked by hand</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Admins and the emergency account can still sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No application owner has reported a broken service</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">Access Review</a></li>
+<li><a href="faq/">Access Review FAQ</a></li>
+<li><a href="../../../compute/windows-server/active-directory/operations/procedures/">Active Directory Procedures</a></li>
+<li><a href="../../../compute/windows-server/active-directory/operations/backup-restore/">Active Directory Backup and Restore</a></li>
 </ul>
 
 
@@ -6971,7 +6992,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 09:53:32 UTC"><span class="timeago" datetime="2026-12-01T09:53:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 09:53:32 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
@@ -7008,7 +7029,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Access Review — Release Notes</span>
+      <span class="kb-topnav__title">Access Review — Changes to Know About</span>
     </a>
     
 
@@ -7019,7 +7040,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Access Review — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Access Review: FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7028,7 +7049,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Access Review — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Access Review — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7038,7 +7059,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Access Review — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Access Review: FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7066,7 +7087,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Access Review — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Access Review — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7076,20 +7097,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Access Review — Release Notes
+                Access Review — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Access Review — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Access Review: FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Access Review — Frequently Asked Questions
+                Access Review: FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security...">
+        <meta name="description" content="How SAML single sign-on works, the values each side needs, group limits in Microsoft Entra ID, security settings, and common errors.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Standard SAML Configuration - Chris KB</title>
+        <title>SAML Configuration - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Standard SAML Configuration", "url": "https://chrisanastasiadis.com/security/saml-configuration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security...", "dateModified": "2026-12-22", "datePublished": "2026-05-25"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAML Configuration", "url": "https://chrisanastasiadis.com/security/saml-configuration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SAML single sign-on works, the values each side needs, group limits in Microsoft Entra ID, security settings, and common errors.", "dateModified": "2026-12-30", "datePublished": "2026-05-25"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Standard SAML Configuration - Chris KB" />
-<meta property="og:description" content="Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security..." />
+<meta property="og:title" content="SAML Configuration - Chris KB" />
+<meta property="og:description" content="How SAML single sign-on works, the values each side needs, group limits in Microsoft Entra ID, security settings, and common errors." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/saml-configuration/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/security/saml-configuration/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Standard SAML Configuration - Chris KB" />
-<meta property="twitter:description" content="Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security..." />
+<meta property="twitter:title" content="SAML Configuration - Chris KB" />
+<meta property="twitter:description" content="How SAML single sign-on works, the values each side needs, group limits in Microsoft Entra ID, security settings, and common errors." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/saml-configuration/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#standard-saml-configuration" class="md-skip">
+        <a href="#saml-configuration" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Standard SAML Configuration
+              SAML Configuration
             
           </span>
         </div>
@@ -3707,7 +3707,7 @@
   <span class="md-ellipsis">
     
   
-    SAML Configuration — Release Notes
+    SAML Configuration — Changes to Know About
   
 
     
@@ -6717,7 +6717,7 @@
 
     
     <a href="release-notes/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SAML Configuration — Release Notes</span>
+      <span class="kb-topnav__title">SAML Configuration — Changes to Know About</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6727,6 +6727,13 @@
                   
 
   <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">saml-configuration</span>
+      
     
       
       
@@ -6742,404 +6749,198 @@
   
 
 
-<h1 id="standard-saml-configuration">Standard SAML Configuration<a class="headerlink" href="#standard-saml-configuration" title="Permanent link">&para;</a></h1>
+<h1 id="saml-configuration">SAML Configuration<a class="headerlink" href="#saml-configuration" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security requirements, and troubleshooting. Product authentication pages link here for the shared baseline and document only their product-specific ACS URLs and entity IDs.</p>
+<p>How SAML single sign-on works, and the values both sides need. The steps are in Procedures.</p>
+<p><em>Applies to: SAML 2.0 with Microsoft Entra ID (formerly Azure AD) or Okta</em></p>
 </div>
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Azure AD and Okta setup, attribute mapping, certificate lifecycle, SSO troubleshooting</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Set up Entra ID or Okta, change claims, replace the signing certificate, fix failed sign-ins.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Token lifetime, missing groups, InResponseTo errors, people who leave.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>Serious SAML security problems and the versions that fix them.</span></a>
 </div>
 
-<hr />
-<h2 id="standard-field-reference">Standard Field Reference<a class="headerlink" href="#standard-field-reference" title="Permanent link">&para;</a></h2>
-<p>These fields are configured on both sides — the IdP and the SP. Collect all values before starting configuration on either end.</p>
-<h3 id="sp-side-fields-configured-in-the-product">SP-Side Fields (configured in the product)<a class="headerlink" href="#sp-side-fields-configured-in-the-product" title="Permanent link">&para;</a></h3>
+<h2 id="check-your-application-first">Check Your Application First<a class="headerlink" href="#check-your-application-first" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Check that the application supports SAML.</strong> Some use OpenID Connect instead. <strong>vCenter's own identity provider setting is one of them.</strong> See <a href="../mfa/operations/#mfa-for-vcenter">MFA for vCenter</a>. VMware Cloud Foundation 9.0 single sign-on accepts both</li>
+<li><strong>Keep a local administrator account</strong> in the application, in case single sign-on breaks</li>
+</ul>
+<h2 id="how-a-sign-in-works">How a Sign-in Works<a class="headerlink" href="#how-a-sign-in-works" title="Permanent link">&para;</a></h2>
+<p>Two names appear everywhere. The <strong>service provider (SP)</strong> is the application. The <strong>identity provider (IdP)</strong> is Entra ID or Okta.</p>
+<p><img alt="How a Sign-in Works diagram: Application (SP), Entra ID or Okta (IdP), 1. Open the application, 2. Go to the IdP with this request, 3. Sign in, with MFA" src="kroki-generated-26b79f14-0ccd-3ad9-8796-830e38efc82f.svg" /></p>
+<p>The application and the IdP never talk to each other directly here. Everything goes through the browser.</p>
+<h2 id="values-both-sides-need">Values Both Sides Need<a class="headerlink" href="#values-both-sides-need" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Description</th>
-<th>Example</th>
+<th>Value</th>
+<th>Comes from</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Entity ID (SP)</td>
-<td>Unique URI identifying this SP to the IdP</td>
-<td><code>https://jira.corp.local</code></td>
+<td>Entity ID of the application</td>
+<td>Application</td>
+<td>Called <strong>Identifier</strong> in Entra ID, <strong>Audience URI</strong> in Okta</td>
 </tr>
 <tr>
 <td>ACS URL</td>
-<td>Where the IdP POSTs the SAML assertion after auth</td>
-<td><code>https://jira.corp.local/plugins/servlet/saml/auth</code></td>
+<td>Application</td>
+<td>Where the answer is sent. Called <strong>Reply URL</strong> in Entra ID, <strong>Single sign-on URL</strong> in Okta. Must match exactly</td>
 </tr>
 <tr>
-<td>Name ID Format</td>
-<td>Format for the user identifier in the assertion</td>
-<td><code>urn:oasis:names:tc:SAML:2.0:nameid-format:emailAddress</code></td>
+<td>Entity ID of the IdP</td>
+<td>IdP</td>
+<td>In Entra ID: <code>https://sts.windows.net/&lt;tenant-id&gt;/</code></td>
 </tr>
 <tr>
-<td>IdP Entity ID</td>
-<td>Unique URI of the IdP — from IdP metadata</td>
-<td><code>https://sts.windows.net/{tenant-id}/</code></td>
+<td>Sign-in URL of the IdP</td>
+<td>IdP</td>
+<td>In Entra ID: <code>https://login.microsoftonline.com/&lt;tenant-id&gt;/saml2</code></td>
 </tr>
 <tr>
-<td>IdP SSO URL</td>
-<td>IdP's login endpoint — from IdP metadata</td>
-<td><code>https://login.microsoftonline.com/{tenant-id}/saml2</code></td>
+<td>Signing certificate</td>
+<td>IdP</td>
+<td>The application uses it to check the signature</td>
 </tr>
 <tr>
-<td>IdP Certificate</td>
-<td>X.509 cert used to sign assertions — from IdP metadata</td>
-<td>Download from IdP metadata XML</td>
-</tr>
-<tr>
-<td>Sign requests</td>
-<td>Whether the SP signs AuthnRequests sent to IdP</td>
-<td>Enable (RSA-SHA256)</td>
-</tr>
-<tr>
-<td>Require signed assertions</td>
-<td>Whether the SP requires the IdP to sign assertions</td>
-<td>Enable</td>
+<td>NameID</td>
+<td>Agree on both sides</td>
+<td>Identifies the user. See below</td>
 </tr>
 </tbody>
 </table>
-<h3 id="standard-attribute-mapping">Standard Attribute Mapping<a class="headerlink" href="#standard-attribute-mapping" title="Permanent link">&para;</a></h3>
-<p>All products map the same core SAML attributes. The attribute names vary slightly by IdP — use the table below to locate the correct value.</p>
+<p>If both products can import <strong>metadata</strong>, a file with these values, use that. It avoids typing mistakes.</p>
+<h3 id="choose-the-nameid-carefully">Choose the NameID Carefully<a class="headerlink" href="#choose-the-nameid-carefully" title="Permanent link">&para;</a></h3>
+<p>An email address is easy to read, but it can change, and it can later be given to another person. That person would then get the old user's account. If the application allows it, use a value that never changes, such as the employee number or the Entra object ID. Don't change it later without a plan, because users can lose their existing accounts.</p>
+<h2 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>SP Field</th>
-<th>Azure AD (Entra ID)</th>
-<th>Okta</th>
-<th>ADFS</th>
+<th>Topic</th>
+<th>Entra ID</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Username / Name ID</td>
-<td><code>user.mail</code> or <code>user.userprincipalname</code></td>
-<td><code>user.login</code></td>
-<td><code>SAMAccountName</code></td>
+<td>What is sent</td>
+<td>Object IDs by default, not names. Map those in the application, or choose names for groups that are synced from Active Directory</td>
 </tr>
 <tr>
-<td>Display name</td>
-<td><code>user.displayname</code></td>
-<td><code>user.displayName</code></td>
-<td><code>displayName</code></td>
+<td>Limit</td>
+<td><strong>150 groups.</strong> A user in more than 150 gets no group list at all, and so has no role</td>
 </tr>
 <tr>
-<td>Email</td>
-<td><code>user.mail</code></td>
-<td><code>user.email</code></td>
-<td><code>mail</code></td>
+<td>Best way around it</td>
+<td>Choose <strong>Groups assigned to the application</strong></td>
 </tr>
 <tr>
-<td>Groups</td>
-<td><code>user.groups</code> (group object IDs)</td>
-<td><code>user.groups</code></td>
-<td><code>memberOf</code></td>
-</tr>
-<tr>
-<td>First name</td>
-<td><code>user.givenname</code></td>
-<td><code>user.firstName</code></td>
-<td><code>givenName</code></td>
-</tr>
-<tr>
-<td>Last name</td>
-<td><code>user.surname</code></td>
-<td><code>user.lastName</code></td>
-<td><code>sn</code></td>
+<td>Nested groups</td>
+<td>Not included with that choice. The user must be a direct member of the assigned group</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>Group sync note</strong>: Azure AD sends group Object IDs in the <code>groups</code> claim by default, not group names. Either configure group name claims in the Enterprise App, or map Object IDs to group names in the product.</p>
-</blockquote>
-<hr />
-<h2 id="azure-ad-entra-id-setup">Azure AD (Entra ID) Setup<a class="headerlink" href="#azure-ad-entra-id-setup" title="Permanent link">&para;</a></h2>
-<p>The most common IdP across the estate. Follow this sequence for any new product integration.</p>
-<h3 id="1-create-the-enterprise-application">1. Create the Enterprise Application<a class="headerlink" href="#1-create-the-enterprise-application" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Azure Portal → Entra ID → Enterprise Applications
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>→ New Application → Create your own application
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>→ Name: "&lt;Product&gt; SAML SSO"  (e.g. "Jira SAML SSO")
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>→ "Integrate any other application you don't find in the gallery"
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>→ Create
-</code></pre></div>
-<h3 id="2-configure-single-sign-on">2. Configure Single Sign-On<a class="headerlink" href="#2-configure-single-sign-on" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Enterprise App → Single sign-on → SAML
-</code></pre></div>
-<p><strong>Basic SAML Configuration:</strong></p>
+<h2 id="security-settings">Security Settings<a class="headerlink" href="#security-settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Value</th>
+<th>Setting</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Identifier (Entity ID)</td>
-<td>SP Entity ID from the product</td>
+<td>Signed answer</td>
+<td>Always. The application must refuse unsigned ones. If both sides support it, sign the response <strong>and</strong> the assertion</td>
 </tr>
 <tr>
-<td>Reply URL (ACS URL)</td>
-<td>ACS URL from the product</td>
+<td>Signing method</td>
+<td>SHA-256. SHA-1 is only for old applications</td>
 </tr>
 <tr>
-<td>Sign on URL</td>
-<td>Product's login URL (optional but recommended)</td>
+<td>Signed requests</td>
+<td>Optional. It proves that the request came from your application. It does <strong>not</strong> protect the answer. In Entra ID it also stops sign-ins that start from My Apps, and the <strong>Test</strong> button</td>
 </tr>
 <tr>
-<td>Relay State</td>
-<td>Leave blank unless product requires it</td>
+<td>Encrypted assertion</td>
+<td>Optional. The connection is already encrypted. Useful if the answer holds personal data</td>
 </tr>
 <tr>
-<td>Logout URL</td>
-<td>Product's SLO endpoint if supported</td>
+<td>Local sign-in</td>
+<td>Turn it off for normal users. Keep one emergency account, with its password in the vault and an alert when it's used</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>Keep the application's SAML code up to date. See <a href="release-notes/">Changes to Know About</a></td>
 </tr>
 </tbody>
 </table>
-<h3 id="3-configure-attributes-and-claims">3. Configure Attributes and Claims<a class="headerlink" href="#3-configure-attributes-and-claims" title="Permanent link">&para;</a></h3>
-<p>Default claims to configure:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Unique User Identifier (Name ID):  user.mail
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                                   (format: emailAddress)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Additional claims:
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  displayName  →  user.displayname
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  mail         →  user.mail
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  groups       →  user.groups  (select "Groups assigned to application")
-</code></pre></div>
-<blockquote>
-<p>Restrict group claims to <strong>"Groups assigned to the application"</strong> — sending all user groups inflates assertion size and may cause 413 errors on the ACS endpoint.</p>
-</blockquote>
-<h3 id="4-download-metadata-and-upload-to-product">4. Download Metadata and Upload to Product<a class="headerlink" href="#4-download-metadata-and-upload-to-product" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Certificate (Base64) → Download
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Federation Metadata XML → Download URL (copy, don't download)
-</code></pre></div>
-<p>Import either the certificate or the full metadata XML into the product's SAML configuration.</p>
-<h3 id="5-assign-users-and-groups">5. Assign Users and Groups<a class="headerlink" href="#5-assign-users-and-groups" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Enterprise App → Users and Groups → Add user/group
-</code></pre></div>
-<p>Assign the relevant AD groups (not individual users). Only assigned users/groups can authenticate through this app.</p>
-<hr />
-<h2 id="okta-setup">Okta Setup<a class="headerlink" href="#okta-setup" title="Permanent link">&para;</a></h2>
-<h3 id="1-create-application">1. Create Application<a class="headerlink" href="#1-create-application" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Okta Admin → Applications → Create App Integration
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>→ SAML 2.0 → Next
-</code></pre></div>
-<h3 id="2-configure-saml-settings">2. Configure SAML Settings<a class="headerlink" href="#2-configure-saml-settings" title="Permanent link">&para;</a></h3>
+<h2 id="signing-certificate">Signing Certificate<a class="headerlink" href="#signing-certificate" title="Permanent link">&para;</a></h2>
+<p>An Entra ID signing certificate lasts three years by default. Entra ID sends an email 60, 30 and 7 days before the end, but only to the addresses on its list. Add a shared mailbox there. Follow <a href="operations/#replace-the-signing-certificate">Replace the Signing Certificate</a>.</p>
+<h2 id="common-problems">Common Problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Value</th>
+<th>What you see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Single sign-on URL (ACS)</td>
-<td>ACS URL from the product</td>
+<td>Invalid signature</td>
+<td>The IdP has a new certificate and the application still has the old one</td>
 </tr>
 <tr>
-<td>Audience URI (Entity ID)</td>
-<td>SP Entity ID from the product</td>
+<td><code>AADSTS50011</code></td>
+<td>The ACS URL isn't in the Reply URL list</td>
 </tr>
 <tr>
-<td>Name ID format</td>
-<td>EmailAddress</td>
+<td><code>AADSTS50105</code></td>
+<td>The user isn't assigned to the application</td>
 </tr>
 <tr>
-<td>Application username</td>
-<td>Email</td>
+<td><code>AADSTS700016</code></td>
+<td>The Entity ID doesn't match, or it's the wrong tenant</td>
+</tr>
+<tr>
+<td>Wrong audience</td>
+<td>The application's Entity ID is different on the two sides</td>
+</tr>
+<tr>
+<td>User not found</td>
+<td>The NameID isn't what the application expects</td>
+</tr>
+<tr>
+<td>No role after sign-in</td>
+<td>No groups were sent. See <a href="#groups">Groups</a></td>
+</tr>
+<tr>
+<td>"Not yet valid" or "expired"</td>
+<td>The clock on the application server is wrong</td>
+</tr>
+<tr>
+<td>Sign-in goes round in a loop</td>
+<td>The application doesn't keep its session. Check its cookies, public URL and load balancer</td>
 </tr>
 </tbody>
 </table>
-<h3 id="3-attribute-statements">3. Attribute Statements<a class="headerlink" href="#3-attribute-statements" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>displayName</code></td>
-<td><code>user.displayName</code></td>
-</tr>
-<tr>
-<td><code>mail</code></td>
-<td><code>user.email</code></td>
-</tr>
-<tr>
-<td><code>firstName</code></td>
-<td><code>user.firstName</code></td>
-</tr>
-<tr>
-<td><code>lastName</code></td>
-<td><code>user.lastName</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Group Attribute Statement:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Filter</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>groups</code></td>
-<td>Matches regex: <code>.*</code> (or restrict to specific groups)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="4-finish-and-assign">4. Finish and Assign<a class="headerlink" href="#4-finish-and-assign" title="Permanent link">&para;</a></h3>
-<p>Download the IdP metadata or certificate from the <strong>Sign On</strong> tab, import into the product. Assign Okta groups in the <strong>Assignments</strong> tab.</p>
-<hr />
-<h2 id="security-requirements">Security Requirements<a class="headerlink" href="#security-requirements" title="Permanent link">&para;</a></h2>
-<p>All SAML integrations must meet these minimum standards before production use.</p>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Standard</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sign AuthnRequests</td>
-<td>Required</td>
-<td>Prevents assertion injection from other SPs</td>
-</tr>
-<tr>
-<td>Sign Assertions</td>
-<td>Required</td>
-<td>Integrity — confirms assertion is from trusted IdP</td>
-</tr>
-<tr>
-<td>Encrypt Assertions</td>
-<td>Recommended</td>
-<td>Confidentiality — prevents assertion interception</td>
-</tr>
-<tr>
-<td>Signature algorithm</td>
-<td>RSA-SHA256 minimum</td>
-<td>SHA-1 is deprecated and broken</td>
-</tr>
-<tr>
-<td>Certificate expiry monitoring</td>
-<td>Alert at 60 days</td>
-<td>SAML breaks instantly when signing cert expires</td>
-</tr>
-<tr>
-<td>Enforce SSO (disable local login)</td>
-<td>Required for admin accounts</td>
-<td>Prevents SSO bypass via local credentials</td>
-</tr>
-<tr>
-<td>Session timeout alignment</td>
-<td>Match IdP session (typically 8h)</td>
-<td>Prevents session mismatch issues</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="certificate-lifecycle">Certificate Lifecycle<a class="headerlink" href="#certificate-lifecycle" title="Permanent link">&para;</a></h2>
-<p>SAML signing certificates expire — this is the most common cause of sudden SAML outages.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check the IdP certificate expiry (from the downloaded cert file)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates<span class="w"> </span>-in<span class="w"> </span>idp-signing.crt
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check an SP signing certificate (if the SP uses one)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates<span class="w"> </span>-in<span class="w"> </span>sp-signing.crt
-</code></pre></div>
-<p><strong>Rotation procedure:</strong>
-1. Get new certificate from IdP (for IdP cert rotation) or generate new SP cert
-2. Add the new certificate alongside the existing one in both SP and IdP config
-3. Test with a non-admin user account
-4. Remove the old certificate after confirming all sessions use the new cert
-5. Update the monitoring alert with the new expiry date</p>
-<hr />
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Resolution</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Signature validation failed</code></td>
-<td>IdP cert in product is stale / expired</td>
-<td>Re-download and update the IdP certificate</td>
-</tr>
-<tr>
-<td><code>Invalid ACS URL</code></td>
-<td>ACS URL in IdP doesn't match SP exactly</td>
-<td>Confirm URL including trailing slash; must be exact match</td>
-</tr>
-<tr>
-<td><code>Audience restriction failed</code></td>
-<td>Entity ID mismatch between SP and IdP</td>
-<td>Ensure SP Entity ID configured in IdP matches exactly</td>
-</tr>
-<tr>
-<td><code>Name ID not found</code></td>
-<td>Attribute claim not mapping to a valid user</td>
-<td>Confirm Name ID format and attribute value; check user exists in SP</td>
-</tr>
-<tr>
-<td><code>Groups not syncing</code></td>
-<td>Group claim missing or sending Object IDs</td>
-<td>Configure group name claim in Azure AD; or map Object IDs in product</td>
-</tr>
-<tr>
-<td><code>413 Request Entity Too Large</code></td>
-<td>Too many group claims in assertion</td>
-<td>Restrict group claim to groups assigned to the application</td>
-</tr>
-<tr>
-<td>Login loop (redirect bouncing)</td>
-<td>SP doesn't recognise valid session after assertion</td>
-<td>Clear browser cookies; check SP session configuration</td>
-</tr>
-<tr>
-<td><code>Clock skew</code> error</td>
-<td>Server time drift &gt; 5 minutes</td>
-<td>Sync NTP on SP server; SAML assertions have short validity windows</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="product-specific-saml-pages">Product-Specific SAML Pages<a class="headerlink" href="#product-specific-saml-pages" title="Permanent link">&para;</a></h2>
-<p>Each product documents its exact ACS URL, Entity ID format, and any quirks:</p>
+<p>The steps are in <a href="operations/#fix-a-failed-sign-in">Fix a Failed Sign-in</a>.</p>
+<h2 id="set-up-your-product">Set Up Your Product<a class="headerlink" href="#set-up-your-product" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../itsm/jira/security/authentication/">Jira — Authentication</a></li>
-<li><a href="../../itsm/confluence/security/authentication/">Confluence — Authentication</a></li>
-<li><a href="../../itsm/servicenow/security/authentication/">ServiceNow — Authentication</a></li>
-<li><a href="../../virtualization/vmware/products/vcenter/security/authentication/">vCenter — Authentication</a></li>
-<li><a href="../../virtualization/vmware/products/vmware-cloud-foundation/security/authentication//">VCF — Authentication</a></li>
-<li><a href="../../storage/products/netapp/ontap/security/authentication/">ONTAP System Manager — Authentication</a></li>
-<li><a href="../products/cyberark/security/authentication/">CyberArk — Authentication</a></li>
+<li><a href="../../itsm/jira/security/authentication/">Jira</a></li>
+<li><a href="../../itsm/confluence/security/authentication/">Confluence</a></li>
+<li><a href="../../itsm/servicenow/security/authentication/">ServiceNow</a></li>
+<li><a href="../../storage/products/netapp/ontap/security/authentication/">ONTAP System Manager</a></li>
+<li><a href="../products/cyberark/security/authentication/">CyberArk</a></li>
+<li><a href="../../virtualization/vmware/products/vmware-cloud-foundation/security/authentication/">VMware Cloud Foundation</a></li>
 </ul>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../ldap-integration/">Standard LDAP Integration</a></li>
-<li><a href="../mfa/">MFA</a></li>
-<li><a href="../../compute/windows-server/active-directory/">Active Directory</a></li>
+<li><a href="operations/">SAML Configuration Procedures</a></li>
+<li><a href="../mfa/">Multi-Factor Authentication</a></li>
+<li><a href="../ldap-integration/">LDAP Integration</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Microsoft: group claims</a></li>
 </ul>
 
 
@@ -7163,7 +6964,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
@@ -7211,7 +7012,7 @@
 
     
     <a href="release-notes/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SAML Configuration — Release Notes</span>
+      <span class="kb-topnav__title">SAML Configuration — Changes to Know About</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7230,7 +7031,7 @@
     </a>
 
     
-    <a href="release-notes/" class="kb-mobile-nav__btn" title="Next: SAML Configuration — Release Notes">
+    <a href="release-notes/" class="kb-mobile-nav__btn" title="Next: SAML Configuration — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7275,13 +7076,13 @@
         
         
           
-          <a href="release-notes/" class="md-footer__link md-footer__link--next" aria-label="Next: SAML Configuration — Release Notes">
+          <a href="release-notes/" class="md-footer__link md-footer__link--next" aria-label="Next: SAML Configuration — Changes to Know About">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SAML Configuration — Release Notes
+                SAML Configuration — Changes to Know About
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP...">
+        <meta name="description" content="Find out why a sign-in fails: account state, lockouts, Kerberos and LDAP error codes, clocks, certificates and MFA.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Authentication Failures Troubleshooting - Chris KB</title>
+        <title>Authentication Failures - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Authentication Failures Troubleshooting", "url": "https://chrisanastasiadis.com/security/troubleshooting/authentication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Authentication Failures", "url": "https://chrisanastasiadis.com/security/troubleshooting/authentication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out why a sign-in fails: account state, lockouts, Kerberos and LDAP error codes, clocks, certificates and MFA.", "dateModified": "2026-12-30", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Authentication Failures Troubleshooting - Chris KB" />
-<meta property="og:description" content="Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP..." />
+<meta property="og:title" content="Authentication Failures - Chris KB" />
+<meta property="og:description" content="Find out why a sign-in fails: account state, lockouts, Kerberos and LDAP error codes, clocks, certificates and MFA." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/troubleshooting/authentication-failures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/security/troubleshooting/authentication-failures/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Authentication Failures Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP..." />
+<meta property="twitter:title" content="Authentication Failures - Chris KB" />
+<meta property="twitter:description" content="Find out why a sign-in fails: account state, lockouts, Kerberos and LDAP error codes, clocks, certificates and MFA." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/troubleshooting/authentication-failures/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#authentication-failures-troubleshooting" class="md-skip">
+        <a href="#authentication-failures" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Authentication Failures Troubleshooting
+              Authentication Failures
             
           </span>
         </div>
@@ -6779,369 +6779,380 @@
   
 
 
-<h1 id="authentication-failures-troubleshooting">Authentication Failures Troubleshooting<a class="headerlink" href="#authentication-failures-troubleshooting" title="Permanent link">&para;</a></h1>
+<h1 id="authentication-failures">Authentication Failures<a class="headerlink" href="#authentication-failures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP Bind Failure Diagnosis and 4 more sections.</p>
+<p>How to find out why a sign-in fails, and what the Kerberos and LDAP error codes mean.</p>
+<p><em>Applies to: Active Directory on Windows Server 2016 and later, and applications that sign in with Kerberos, LDAP, certificates or MFA</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Write down:</strong> the exact error, the time, the user, the computer and the application</li>
+<li><strong>Ask who is affected:</strong> one user, one computer, one application, one site or everyone</li>
+<li><strong>Safe steps:</strong> almost everything here only reads. Steps that change something say so</li>
+<li><strong>Many accounts failing or locked at once?</strong> Call the security team first. It may be an attack</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Authentication failures span multiple subsystems: Active Directory (Kerberos and NTLM), LDAP bind operations, certificate-based authentication, and MFA. This guide provides structured diagnosis from symptom to root cause with enterprise-grade tooling.</p>
-<hr />
-<h2 id="symptom-classification">Symptom Classification<a class="headerlink" href="#symptom-classification" title="Permanent link">&para;</a></h2>
+<h2 id="where-to-start">Where to Start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
+<p><img alt="Where to Start diagram: Who can&#x27;t sign in?, One user, One application or server, Everyone at one site, Everyone, Check the account: locked, disabled, expired" src="kroki-generated-10fd0d13-3970-3322-b922-1374a92b3297.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Subsystem</th>
-<th>First Check</th>
+<th>What you see</th>
+<th>Likely area</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>"Logon failure: unknown username or bad password"</td>
-<td>AD / NTLM</td>
-<td>Event 4625 on DC; account lockout status</td>
+<td>Unknown user name or wrong password</td>
+<td>Account</td>
+<td><a href="#check-the-account">Check the account</a></td>
 </tr>
 <tr>
-<td>"The referenced account is currently locked out"</td>
-<td>AD lockout</td>
-<td>Event 4740; lockout source IP</td>
+<td>Account is locked out</td>
+<td>Account</td>
+<td><a href="../../operations/runbooks/account-unlock/">Account Unlock Runbook</a></td>
 </tr>
 <tr>
-<td>KRB5KDC_ERR_PREAUTH_FAILED</td>
-<td>Kerberos pre-auth</td>
-<td>Wrong password or disabled pre-auth</td>
+<td>No logon servers available</td>
+<td>DNS or network</td>
+<td><a href="#check-the-domain-controller">Check the domain controller</a></td>
 </tr>
 <tr>
-<td>KRB5KRB_AP_ERR_SKEW</td>
-<td>Kerberos clock skew</td>
-<td>Time difference &gt;5 min between client and KDC</td>
+<td><code>KRB_AP_ERR_SKEW</code></td>
+<td>Clock</td>
+<td><a href="#check-the-clock">Check the clock</a></td>
 </tr>
 <tr>
-<td>KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN</td>
-<td>Kerberos</td>
-<td>Account does not exist in target realm</td>
+<td><code>KDC_ERR_S_PRINCIPAL_UNKNOWN</code> or <code>KRB_AP_ERR_MODIFIED</code></td>
+<td>Service name (SPN)</td>
+<td><a href="#check-the-service-name">Check the service name</a></td>
 </tr>
 <tr>
-<td>LDAP error 49 (Invalid Credentials)</td>
-<td>LDAP bind</td>
-<td>Wrong bind DN or password</td>
+<td><code>KDC_ERR_ETYPE_NOSUPP</code></td>
+<td>Encryption type</td>
+<td><a href="#rc4-is-blocked">RC4 is blocked</a></td>
 </tr>
 <tr>
-<td>LDAP error 32 (No Such Object)</td>
-<td>LDAP</td>
-<td>Bind DN path incorrect</td>
+<td>LDAP error 49</td>
+<td>LDAP account</td>
+<td><a href="#ldap-errors">LDAP errors</a></td>
 </tr>
 <tr>
-<td>LDAP error 81 (Server Down)</td>
-<td>LDAP network</td>
-<td>Port 389/636 blocked or service down</td>
+<td>Certificate expired or can't be checked</td>
+<td>Certificate</td>
+<td><a href="#certificates">Certificates</a></td>
 </tr>
 <tr>
-<td>SEC_E_CERT_EXPIRED</td>
-<td>Certificate auth</td>
-<td>Client or server cert expired</td>
-</tr>
-<tr>
-<td>CRL check failed / OCSP unreachable</td>
-<td>Certificate auth</td>
-<td>CRL distribution point not reachable</td>
-</tr>
-<tr>
-<td>MFA push not received</td>
-<td>MFA</td>
-<td>RADIUS proxy or MFA agent issue</td>
-</tr>
-<tr>
-<td>"No logon servers available"</td>
-<td>AD network</td>
-<td>DC unreachable — DNS or firewall</td>
+<td>MFA prompt doesn't arrive</td>
+<td>MFA service or phone</td>
+<td><a href="../../mfa/">MFA</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: Identify lockout source Event 4740 on PDC emulator, Find rogue process / stale credential Reset password" src="kroki-generated-66a22e68-723e-39d8-b277-1083234be81a.svg" /></p>
-<h3 id="3-clock-skew-detection">3. Clock Skew Detection<a class="headerlink" href="#3-clock-skew-detection" title="Permanent link">&para;</a></h3>
-<p>Kerberos requires clocks within 5 minutes. Skew &gt;5 min causes KRB5KRB_AP_ERR_SKEW.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check domain time sync status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Example output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Leap Indicator: 0(no warning)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Stratum: 3 (secondary reference - syncd by (S)NTP)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Precision: -23 (119.209ns per tick)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Root Delay: 0.0151367s</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Root Dispersion: 0.0397949s</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Reference Id: 0xC0A8010A (source  dc01.corp.example.com)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Last Successful Sync Time: 5/8/2026 8:10:22 AM</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Force resync</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">resync</span> <span class="p">/</span><span class="n">force</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Compare time between client and KDC</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">stripchart</span> <span class="p">/</span><span class="n">computer</span><span class="p">:</span><span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">/</span><span class="n">samples</span><span class="p">:</span><span class="n">5</span>
+<h2 id="check-the-account">Check the Account<a class="headerlink" href="#check-the-account" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">username</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">AccountExpirationDate</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">AccountExpirationDate</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span>
 </code></pre></div>
-<h3 id="4-spn-diagnosis">4. SPN Diagnosis<a class="headerlink" href="#4-spn-diagnosis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># List SPNs registered for a service account</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">setspn</span> <span class="n">-L</span> <span class="n">svc-sql</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Check for duplicate SPNs (common cause of auth failures)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">setspn</span> <span class="n">-X</span> <span class="o">-F</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Example duplicate SPN output:</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Checking domain DC=corp,DC=example,DC=com</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Duplicate SPNs found!</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># MSSQLSvc/sql01.corp.example.com:1433 is registered on:</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c">#   CN=svc-sql,OU=ServiceAccounts,...</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c">#   CN=sql01$,OU=Servers,...</span>
+<p>These events in the Security log tell you more:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Where</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4625</td>
+<td>The computer the user tried to sign in to</td>
+<td>A sign-in failed. The Status and Sub Status codes say why</td>
+</tr>
+<tr>
+<td>4771</td>
+<td>Domain controller</td>
+<td>Kerberos sign-in failed. Shows the client's IP address</td>
+</tr>
+<tr>
+<td>4776</td>
+<td>Domain controller</td>
+<td>An NTLM password check. Shows the workstation name</td>
+</tr>
+<tr>
+<td>4740</td>
+<td>Domain controller</td>
+<td>An account was locked. The <a href="../../operations/runbooks/account-unlock/">unlock runbook</a> has a script that lists the caller</td>
+</tr>
+</tbody>
+</table>
+<h2 id="check-the-domain-controller">Check the Domain Controller<a class="headerlink" href="#check-the-domain-controller" title="Permanent link">&para;</a></h2>
+<p>Run these on the computer that can't sign in:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Resolve-DnsName</span> <span class="n">-Type</span> <span class="n">SRV</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Test-NetConnection</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">88</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Test-NetConnection</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">389</span>
 </code></pre></div>
-<hr />
-<h2 id="ad-account-lockout-investigation">AD Account Lockout Investigation<a class="headerlink" href="#ad-account-lockout-investigation" title="Permanent link">&para;</a></h2>
-<h3 id="locate-lockout-source">Locate Lockout Source<a class="headerlink" href="#locate-lockout-source" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Check lockout status (run on PDC emulator or target DC)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="n">jsmith</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">BadLogonCount</span><span class="p">,</span> <span class="n">BadPasswordTime</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">BadLogonCount</span><span class="p">,</span> <span class="n">BadPasswordTime</span><span class="p">,</span> <span class="n">LastBadPasswordAttempt</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Unlock account</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="n">jsmith</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Find the PDC emulator (lockouts are forwarded here)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">(</span><span class="nb">Get-ADDomain</span><span class="p">).</span><span class="n">PDCEmulator</span>
+<p>The computer must use the company DNS servers, not a public one. The full list of ports is in <a href="../../../compute/windows-server/active-directory/architecture/ports/">Active Directory Ports</a>.</p>
+<h2 id="check-the-clock">Check the Clock<a class="headerlink" href="#check-the-clock" title="Permanent link">&para;</a></h2>
+<p>By default, Kerberos fails when two clocks differ by more than 5 minutes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">source</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">stripchart</span> <span class="p">/</span><span class="n">computer</span><span class="p">:</span><span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">/</span><span class="n">samples</span><span class="p">:</span><span class="n">5</span> <span class="p">/</span><span class="n">dataonly</span>
 </code></pre></div>
-<h3 id="search-security-event-logs">Search Security Event Logs<a class="headerlink" href="#search-security-event-logs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Event 4625 = Failed logon</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Event 4740 = Account locked out</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Event 4776 = NTLM credential validation attempt</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Search for lockout events on PDC emulator</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="n">pdc01</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">LogName</span>   <span class="p">=</span> <span class="s1">'Security'</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">Id</span>        <span class="p">=</span> <span class="n">4740</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Extract caller workstation from event 4740</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="n">pdc01</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4740</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">10</span> <span class="p">|</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="nv">$xml</span> <span class="p">=</span> <span class="no">[xml]</span><span class="nv">$_</span><span class="p">.</span><span class="n">ToXml</span><span class="p">()</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>            <span class="n">Time</span>      <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>            <span class="n">User</span>      <span class="p">=</span> <span class="nv">$xml</span><span class="p">.</span><span class="n">Event</span><span class="p">.</span><span class="n">EventData</span><span class="p">.</span><span class="n">Data</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Name</span> <span class="o">-eq</span> <span class="s1">'TargetUserName'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Expand</span> <span class="s1">'#text'</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>            <span class="n">Caller</span>    <span class="p">=</span> <span class="nv">$xml</span><span class="p">.</span><span class="n">Event</span><span class="p">.</span><span class="n">EventData</span><span class="p">.</span><span class="n">Data</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Name</span> <span class="o">-eq</span> <span class="s1">'CallerComputerName'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Expand</span> <span class="s1">'#text'</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>        <span class="p">}</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="p">}</span>
+<p>If the clock is wrong, find out <strong>why</strong> first. <code>w32tm /resync</code> then corrects it, and that is a change: a clock jump can upset databases and clusters, so ask the application owner first.</p>
+<p>By default, time flows like this:</p>
+<p><img alt="Check the Clock diagram: Outside time source, Other domain controllers, Servers and PCs in the domain" src="kroki-generated-f44e0a2d-656f-3f7d-bbb0-ddda46b7878f.svg" /></p>
+<p>Give each virtual machine one time source. For domain controllers, Microsoft advises against also taking time from the virtualization host.</p>
+<h2 id="check-the-service-name">Check the Service Name<a class="headerlink" href="#check-the-service-name" title="Permanent link">&para;</a></h2>
+<p>Kerberos finds a service by its name, called an SPN. It must belong to exactly one account.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">setspn</span> <span class="n">-L</span> <span class="p">&lt;</span><span class="n">service-account</span><span class="p">&gt;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">setspn</span> <span class="n">-Q</span> <span class="n">HTTP</span><span class="p">/</span><span class="n">app01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">setspn</span> <span class="n">-X</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">klist</span>
 </code></pre></div>
-<hr />
-<h2 id="ldap-bind-failure-diagnosis">LDAP Bind Failure Diagnosis<a class="headerlink" href="#ldap-bind-failure-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Linux: test anonymous and authenticated bind</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Test authenticated bind</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-W<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Test LDAPS (port 636)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>-W<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span>
-</code></pre></div>
-<h3 id="ldap-result-codes">LDAP Result Codes<a class="headerlink" href="#ldap-result-codes" title="Permanent link">&para;</a></h3>
+<p><code>setspn -X</code> looks for duplicates. If it finds one, ask the owners of <strong>both</strong> accounts before you remove anything: removing the wrong one stops that service.</p>
+<h2 id="kerberos-error-codes">Kerberos Error Codes<a class="headerlink" href="#kerberos-error-codes" title="Permanent link">&para;</a></h2>
+<p>These are the codes in events 4768, 4769 and 4771.</p>
 <table>
 <thead>
 <tr>
 <th>Code</th>
+<th>Name</th>
 <th>Meaning</th>
-<th>Fix</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x6</code></td>
+<td><code>KDC_ERR_C_PRINCIPAL_UNKNOWN</code></td>
+<td>The user doesn't exist here</td>
+<td>Spelling, or the wrong domain</td>
+</tr>
+<tr>
+<td><code>0x7</code></td>
+<td><code>KDC_ERR_S_PRINCIPAL_UNKNOWN</code></td>
+<td>The service name isn't known</td>
+<td>Missing SPN</td>
+</tr>
+<tr>
+<td><code>0xD</code></td>
+<td><code>KDC_ERR_BADOPTION</code></td>
+<td>The request asked for something not allowed</td>
+<td>Often harmless. Matters when delegation fails</td>
+</tr>
+<tr>
+<td><code>0xE</code></td>
+<td><code>KDC_ERR_ETYPE_NOSUPP</code></td>
+<td>No encryption type in common</td>
+<td>RC4 and AES settings</td>
+</tr>
+<tr>
+<td><code>0x12</code></td>
+<td><code>KDC_ERR_CLIENT_REVOKED</code></td>
+<td>The account can't be used</td>
+<td>Locked, disabled or expired</td>
+</tr>
+<tr>
+<td><code>0x17</code></td>
+<td><code>KDC_ERR_KEY_EXPIRED</code></td>
+<td>The password has expired</td>
+<td>Change the password</td>
+</tr>
+<tr>
+<td><code>0x18</code></td>
+<td><code>KDC_ERR_PREAUTH_FAILED</code></td>
+<td>Wrong password</td>
+<td>Typing, or an old saved password</td>
+</tr>
+<tr>
+<td><code>0x19</code></td>
+<td><code>KDC_ERR_PREAUTH_REQUIRED</code></td>
+<td>Normal first step</td>
+<td>Nothing. Ignore it</td>
+</tr>
+<tr>
+<td><code>0x20</code></td>
+<td><code>KRB_AP_ERR_TKT_EXPIRED</code></td>
+<td>The ticket is too old</td>
+<td>Normal at times. A new ticket is requested</td>
+</tr>
+<tr>
+<td><code>0x25</code></td>
+<td><code>KRB_AP_ERR_SKEW</code></td>
+<td>The clocks differ too much</td>
+<td>Time on both computers</td>
+</tr>
+<tr>
+<td><code>0x29</code></td>
+<td><code>KRB_AP_ERR_MODIFIED</code></td>
+<td>The service couldn't read the ticket</td>
+<td>SPN on the wrong account, or DNS pointing to the wrong server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rc4-is-blocked">RC4 Is Blocked<a class="headerlink" href="#rc4-is-blocked" title="Permanent link">&para;</a></h2>
+<p>Did an older system stop signing in during 2026? Microsoft changed Kerberos in Windows updates for CVE-2026-20833:</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>What changed on domain controllers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>January 2026</td>
+<td>New warnings in the log</td>
+</tr>
+<tr>
+<td>April 2026</td>
+<td>AES became the default. You could still go back</td>
+</tr>
+<tr>
+<td>July 2026</td>
+<td>The way back was removed</td>
+</tr>
+</tbody>
+</table>
+<p>Accounts without an encryption setting now need AES. Old appliances, old Linux systems and service accounts with very old passwords can fail.</p>
+<ol>
+<li>Look for <code>0xE</code> in event 4769 on the domain controllers.</li>
+<li>Check the account and when its password was set:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-ADUser</span> <span class="p">&lt;</span><span class="n">service-account</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">msDS-SupportedEncryptionTypes</span><span class="p">,</span> <span class="n">PasswordLastSet</span> <span class="p">|</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">msDS-SupportedEncryptionTypes</span><span class="p">,</span> <span class="n">PasswordLastSet</span>
+</code></pre></div>
+<ol>
+<li>The right fix is to make the application use AES. That can mean a software update, a new keytab file or a password change, so plan it with the owner.</li>
+<li>Allowing RC4 again on one account is a last resort that weakens security. Get the security team's approval, and set an end date.</li>
+</ol>
+<h2 id="ldap-errors">LDAP Errors<a class="headerlink" href="#ldap-errors" title="Permanent link">&para;</a></h2>
+<p>Test with the application's own LDAP account. <code>-W</code> asks for the password, so it doesn't show in the history or the process list:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-app-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>dn
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>0</td>
-<td>Success</td>
-<td>—</td>
+<td>It worked. If no user is listed, the search base or filter is wrong</td>
+</tr>
+<tr>
+<td>1, "a successful bind must be completed"</td>
+<td>You searched without signing in. Active Directory doesn't allow that by default</td>
+</tr>
+<tr>
+<td>8, strong authentication required</td>
+<td>The domain controller wants signing or LDAPS</td>
 </tr>
 <tr>
 <td>32</td>
-<td>No Such Object</td>
-<td>Verify base DN and bind DN path</td>
+<td>The search base doesn't exist</td>
 </tr>
 <tr>
 <td>49</td>
-<td>Invalid Credentials</td>
-<td>Wrong password or account locked</td>
+<td>Sign-in refused. The <code>data</code> code in the message says why</td>
 </tr>
 <tr>
-<td>52e</td>
-<td>Invalid credentials (Windows extended)</td>
-<td>Wrong password</td>
-</tr>
-<tr>
-<td>530</td>
-<td>Not permitted to logon at this time</td>
-<td>Logon hours restriction</td>
-</tr>
-<tr>
-<td>531</td>
-<td>Not permitted to logon from this workstation</td>
-<td>Workstation restriction</td>
-</tr>
-<tr>
-<td>533</td>
-<td>Account disabled</td>
-<td>Enable the account</td>
-</tr>
-<tr>
-<td>701</td>
-<td>Account expired</td>
-<td>Extend account expiry</td>
-</tr>
-<tr>
-<td>773</td>
-<td>Password must change</td>
-<td>Force password reset</td>
+<td>Can't contact LDAP server</td>
+<td>Network, port or certificate. Check the certificate too, not only the port</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="certificate-based-authentication-failures">Certificate-Based Authentication Failures<a class="headerlink" href="#certificate-based-authentication-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check certificate expiry dates</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>/etc/ssl/certs/client.crt<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Output:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># notBefore=May  8 00:00:00 2025 GMT</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># notAfter=May  8 23:59:59 2026 GMT</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Verify the full certificate chain</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-bundle.crt<span class="w"> </span>/etc/ssl/certs/client.crt
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Check CRL distribution point from certificate</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>/etc/ssl/certs/client.crt<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s2">"CRL Distribution"</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Test OCSP manually</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>openssl<span class="w"> </span>ocsp<span class="w"> </span>-issuer<span class="w"> </span>issuer.crt<span class="w"> </span>-cert<span class="w"> </span>client.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span>-url<span class="w"> </span>http://ocsp.corp.example.com<span class="w"> </span>-text
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Check Extended Key Usage (must include Client Authentication)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>client.crt<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">"Extended Key Usage"</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># Expected: TLS Web Client Authentication</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Windows: check certificate store</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">30</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c"># Check NTAuth store (required for smart card / certificate logon to AD)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">certutil</span> <span class="n">-viewstore</span> <span class="n">-enterprise</span> <span class="n">NTAuth</span>
-</code></pre></div>
-<hr />
-<h2 id="kerberos-error-code-reference">Kerberos Error Code Reference<a class="headerlink" href="#kerberos-error-code-reference" title="Permanent link">&para;</a></h2>
+<p>The <code>data</code> code after error 49 is a Windows error number:</p>
 <table>
 <thead>
 <tr>
-<th>Error Code</th>
-<th>Hex</th>
+<th>Code</th>
 <th>Meaning</th>
-<th>Common Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>KDC_ERR_NONE</td>
-<td>0x0</td>
-<td>No error</td>
-<td>—</td>
+<td><code>525</code></td>
+<td>The user doesn't exist</td>
 </tr>
 <tr>
-<td>KDC_ERR_C_PRINCIPAL_UNKNOWN</td>
-<td>0x6</td>
-<td>Client not found in Kerberos DB</td>
-<td>Account doesn't exist or wrong realm</td>
+<td><code>52e</code></td>
+<td>Wrong user name or password</td>
 </tr>
 <tr>
-<td>KDC_ERR_PREAUTH_FAILED</td>
-<td>0x18</td>
-<td>Pre-auth failed</td>
-<td>Wrong password</td>
+<td><code>530</code></td>
+<td>Not allowed to sign in at this time</td>
 </tr>
 <tr>
-<td>KRB_AP_ERR_SKEW</td>
-<td>0x25</td>
-<td>Clock skew too large</td>
-<td>&gt;5 min time difference</td>
+<td><code>531</code></td>
+<td>Not allowed to sign in from this computer</td>
 </tr>
 <tr>
-<td>KRB_AP_ERR_TKT_EXPIRED</td>
-<td>0x20</td>
-<td>Ticket expired</td>
-<td>Clock issue or ticket TTL exceeded</td>
+<td><code>532</code></td>
+<td>The password has expired</td>
 </tr>
 <tr>
-<td>KDC_ERR_BADOPTION</td>
-<td>0x11</td>
-<td>KDC cannot accommodate requested option</td>
-<td>Constrained delegation misconfiguration</td>
+<td><code>533</code></td>
+<td>The account is disabled</td>
 </tr>
 <tr>
-<td>KDC_ERR_ETYPE_NOTSUPP</td>
-<td>0x1B</td>
-<td>Encryption type not supported</td>
-<td>RC4 disabled; client doesn't support AES</td>
+<td><code>701</code></td>
+<td>The account has expired</td>
 </tr>
 <tr>
-<td>KDC_ERR_WRONG_REALM</td>
-<td>0x44</td>
-<td>Wrong realm</td>
-<td>Cross-forest trust misconfiguration</td>
+<td><code>773</code></td>
+<td>The user must change the password first</td>
+</tr>
+<tr>
+<td><code>775</code></td>
+<td>The account is locked</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="escalation-criteria">Escalation Criteria<a class="headerlink" href="#escalation-criteria" title="Permanent link">&para;</a></h2>
-<p>Escalate to Active Directory / Identity team when:</p>
+<h2 id="certificates">Certificates<a class="headerlink" href="#certificates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Who is it for, who issued it, and when does it end?</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>client.crt<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Is it allowed for signing in? Look for "TLS Web Client Authentication"</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>client.crt<span class="w"> </span>-noout<span class="w"> </span>-ext<span class="w"> </span>extendedKeyUsage
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Does the chain check out?</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>root-ca.pem<span class="w"> </span>-untrusted<span class="w"> </span>intermediate.pem<span class="w"> </span>client.crt
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># What does a domain controller show on the LDAPS port?</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-servername<span class="w"> </span>dc01.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
+</code></pre></div>
+<p>On Windows, this checks the chain <strong>and</strong> whether the revocation lists can be reached:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="n">client</span><span class="p">.</span><span class="n">cer</span>
+</code></pre></div>
+<p>If the revocation list can't be reached, fix the path to it. Don't turn the check off: that would also accept certificates that were cancelled.</p>
+<h2 id="when-to-ask-for-help">When to Ask for Help<a class="headerlink" href="#when-to-ask-for-help" title="Permanent link">&para;</a></h2>
+<p>Call the Active Directory or identity team when:</p>
 <ul>
-<li>Domain Controller is unreachable from multiple sites simultaneously</li>
-<li>Mass lockouts affecting &gt;10 accounts within 15 minutes (potential credential stuffing)</li>
-<li>Kerberos encryption type changes (RC4 disabled) causing widespread failures</li>
-<li>Certificate Authority is offline or CRL is expired</li>
-<li>SPN conflicts cannot be resolved without schema-level investigation</li>
-<li>Federated identity (ADFS / Azure AD) trust failures affecting external access</li>
-<li>Smart card / PIV authentication failure affecting regulated users (compliance impact)</li>
+<li>domain controllers can't be reached from more than one site</li>
+<li>many accounts are locked, or many failures come from one address. Call the security team as well</li>
+<li>sign-ins broke for many people after a Windows update or a certificate change</li>
+<li>the certificate authority is down, or its revocation list has expired</li>
 </ul>
-<hr />
-<h2 id="quick-reference-time-sync-verification-chain">Quick Reference: Time Sync Verification Chain<a class="headerlink" href="#quick-reference-time-sync-verification-chain" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Authoritative NTP (Stratum 1)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>        ↓
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>PDC Emulator DC (Stratum 2) ← All DCs sync here
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>        ↓
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Domain Members / Servers (Stratum 3)
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>        ↓
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>VMs (sync from ESXi host OR domain — not both)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Verify which NTP server a machine is using</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">peers</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Identify PDC emulator in domain</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span> <span class="p">|</span> <span class="n">findstr</span> <span class="s2">"PDC"</span>
-</code></pre></div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<p>Give them the exact error, the times, the event numbers with their codes, and what changed recently.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The same user can sign in to the same application, more than once</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No new failure events for that user on the domain controllers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Anything you changed for testing is back to normal</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The ticket shows the cause, not only the fix</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../known-issues/">Security — Known Issues</a></li>
-<li><a href="../">Security — Troubleshooting Overview</a></li>
+<li><a href="../../operations/runbooks/account-unlock/">Account Unlock Runbook</a></li>
+<li><a href="../../../compute/windows-server/active-directory/troubleshooting/diagnostics/">Active Directory Diagnostics</a></li>
+<li><a href="../known-issues/">Security Known Issues</a></li>
+<li><a href="../">Security Troubleshooting</a></li>
 </ul>
 
 
@@ -7165,7 +7176,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 10:22:24 UTC"><span class="timeago" datetime="2026-12-30T10:22:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 10:22:24 UTC">2026-12-30</span>
   </span>
 
     
