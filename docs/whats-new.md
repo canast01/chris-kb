@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — New Veeam pages, and an exam map
+
+- **Check your malware settings.** The inline scan is off until you turn it on, and file checks need the index in each job. [Malware detection](backup/products/veeam/security/malware-detection/index.md#turn-it-on).
+- **Backup methods and job settings:** which kind of backup to use, and why you see more restore points than you set. [Read it](backup/products/veeam/operations/backup-methods/index.md).
+- **NAS, agents and plug-ins:** file shares, physical servers, cloud machines and databases. [Read it](backup/products/veeam/operations/other-workloads/index.md).
+- **Veeam ONE:** alarms, automatic fixes, reports and dashboards. [Read it](backup/products/veeam/operations/veeam-one/index.md).
+- **Recovery Orchestrator and DataLabs:** plan, test and run disaster recovery. [Read it](backup/products/veeam/operations/recovery-orchestrator/index.md).
+- **VMCE+ v13:** each exam objective, and the page to read for it. [Exam map](backup/products/veeam/learning-path/exam-map.md).
+- The facts come from Veeam's guides. Nothing was run on a real system.
+
 ### 2026-12-30 — Dell Data Domain pages corrected
 
 - **Check your firewall rules.** The old pages listed only TCP 2052 for DD Boost, or 2052 and 2053. Veeam lists TCP 111, 2049 and 2052. [Ports](storage/products/dell/data-domain/architecture/ports.md).

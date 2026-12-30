@@ -79,7 +79,7 @@ For Windows, Veeam has a script that applies the settings: see [the guide](https
 
 | Check | What it finds |
 |---|---|
-| During the backup (*inline scan*) | Data that suddenly looks encrypted, and ransom notes |
+| During the backup (*inline scan*) | Data that suddenly looks encrypted, and ransom notes. **This is off until you [turn it on](../malware-detection/index.md#turn-it-on)** |
 | File list (*indexing*) | Known bad files, and many deleted or renamed files |
 | Scan of the backup | Viruses, with Veeam Threat Hunter or your own scanner |
 | Before a restore (*secure restore*) | The same, before the machine goes back into use |
@@ -108,6 +108,7 @@ Veeam marks a machine as **Suspicious** or **Infected**. A mark is a hint, not a
 
 ## See also
 
+- [Malware Detection](../malware-detection/index.md)
 - [Authentication](../authentication/index.md)
 - [Encryption](../encryption/index.md)
 - [Ports](../../architecture/ports.md)

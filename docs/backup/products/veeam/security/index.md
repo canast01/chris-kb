@@ -34,5 +34,10 @@ How to protect the backups, so that they are still there after an attack.
   <span>What protects you best, and what to do after a break-in.</span>
 </a>
 
+<a class="kb-card" href="malware-detection/">
+  <strong>Malware Detection</strong>
+  <span>Find malware in backups, and restore a clean machine.</span>
+</a>
+
 </div>
 

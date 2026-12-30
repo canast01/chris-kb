@@ -60,5 +60,6 @@ You need a test server. The free Community Edition is enough for most steps.
 
 ## See also
 
+- [VMCE+ v13 Exam Map](exam-map.md)
 - [Veeam's own guide](https://helpcenter.veeam.com/docs/vbr/userguide/overview.html)
 - [FAQ](../operations/faq.md)

@@ -49,6 +49,26 @@ Daily work with Veeam, restores, and care of the server.
   <span>Five minutes each morning.</span>
 </a>
 
+<a class="kb-card" href="backup-methods/">
+  <strong>Backup Methods</strong>
+  <span>Which kind of backup, how long it stays, and job settings.</span>
+</a>
+
+<a class="kb-card" href="other-workloads/">
+  <strong>NAS, Agents &amp; Plug-ins</strong>
+  <span>File shares, physical servers, cloud machines and databases.</span>
+</a>
+
+<a class="kb-card" href="veeam-one/">
+  <strong>Veeam ONE</strong>
+  <span>Alarms, automatic fixes, reports and dashboards.</span>
+</a>
+
+<a class="kb-card" href="recovery-orchestrator/">
+  <strong>Recovery Orchestrator</strong>
+  <span>Plan, test and run disaster recovery.</span>
+</a>
+
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>
 

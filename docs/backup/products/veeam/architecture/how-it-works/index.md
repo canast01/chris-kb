@@ -94,6 +94,7 @@ Version 13 makes separate files for each machine. The older format with one file
 
 ## See also
 
+- [Backup Methods and Job Settings](../../operations/backup-methods/index.md)
 - [Design Standards](../design-standards/index.md)
 - [Ports](../ports.md)
 - [Integrations](../integrations/index.md)
