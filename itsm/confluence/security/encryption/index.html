@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Protect Confluence data on the way and on disk: HTTPS proxy, certificates for LDAP and mail, database TLS, secrets, attachments and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Encryption", "url": "https://chrisanastasiadis.com/itsm/confluence/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Encryption", "url": "https://chrisanastasiadis.com/itsm/confluence/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect Confluence data on the way and on disk: HTTPS proxy, certificates for LDAP and mail, database TLS, secrets, attachments and backups.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Protect Confluence data on the way and on disk: HTTPS proxy, certificates for LDAP and mail, database TLS, secrets, attachments and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Protect Confluence data on the way and on disk: HTTPS proxy, certificates for LDAP and mail, database TLS, secrets, attachments and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/encryption/index.png" />
 </head>
   
@@ -7384,7 +7384,21 @@
       
       
       
+        <span class="md-tag">encryption</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">tls</span>
       
     
   </nav>
@@ -7395,158 +7409,147 @@
 
 
 <h1 id="confluence-encryption">Confluence — Encryption<a class="headerlink" href="#confluence-encryption" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/nginx/conf.d/confluence.conf</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">confluence.example.local</span><span class="p">;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="kn">return</span><span class="w"> </span><span class="mi">301</span><span class="w"> </span><span class="s">https://</span><span class="nv">$host$request_uri</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">443</span><span class="w"> </span><span class="s">ssl</span><span class="p">;</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">confluence.example.local</span><span class="p">;</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="kn">ssl_certificate</span><span class="w">     </span><span class="s">/etc/pki/tls/certs/confluence.crt</span><span class="p">;</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="kn">ssl_certificate_key</span><span class="w"> </span><span class="s">/etc/pki/tls/private/confluence.key</span><span class="p">;</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="kn">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="kn">ssl_ciphers</span><span class="w"> </span><span class="s">'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305'</span><span class="p">;</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="kn">ssl_prefer_server_ciphers</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="kn">ssl_session_cache</span><span class="w"> </span><span class="s">shared:SSL:10m</span><span class="p">;</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="kn">ssl_session_timeout</span><span class="w"> </span><span class="s">1d</span><span class="p">;</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="kn">ssl_session_tickets</span><span class="w"> </span><span class="no">off</span><span class="p">;</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">Strict-Transport-Security</span><span class="w"> </span><span class="s">"max-age=63072000</span><span class="p">;</span><span class="w"> </span><span class="kn">includeSubDomains"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">X-Frame-Options</span><span class="w"> </span><span class="s">DENY</span><span class="p">;</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">X-Content-Type-Options</span><span class="w"> </span><span class="s">nosniff</span><span class="p">;</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://127.0.0.1:8090</span><span class="p">;</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Real-IP</span><span class="w"> </span><span class="nv">$remote_addr</span><span class="p">;</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$proxy_add_x_forwarded_for</span><span class="p">;</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Proto</span><span class="w"> </span><span class="s">https</span><span class="p">;</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="p">}</span>
-</code></pre></div>
-<p><img alt="Confluence — Encryption diagram: Database Encryption, Ensure the JDBC URL includes SSL parameters, For MySQL" src="kroki-generated-0c3db4ad-8006-31eb-b2f5-a53c4fffcef5.svg" /></p>
+<div class="kb-summary">
+<p>Protect Confluence data on the network, in the database, in files and in backups.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
+</div>
+<p><img alt="Confluence — Encryption diagram: People, Proxy, Confluence, Database, Directory, mail, Encrypted disks and backups, HTTPS, TLS" src="kroki-generated-185bbd6b-ba5b-3058-82b4-f3ff2920d70b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> root on the proxy and the nodes, admin on the database</li>
+<li><strong>Changes:</strong> some steps need a restart. Wrong certificates stop the connection</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="database-encryption">Database Encryption<a class="headerlink" href="#database-encryption" title="Permanent link">&para;</a></h2>
-<p>Confluence stores all content (pages, comments, attachments metadata) in its database. Protect the database connection and data at rest.</p>
-<h3 id="encrypted-database-connection">Encrypted Database Connection<a class="headerlink" href="#encrypted-database-connection" title="Permanent link">&para;</a></h3>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cm">&lt;!-- /opt/atlassian/confluence/confluence/WEB-INF/classes/confluence-init.properties --&gt;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="cm">&lt;!-- Ensure JDBC URL uses SSL --&gt;</span>
+<h2 id="https-for-people">HTTPS for People<a class="headerlink" href="#https-for-people" title="Permanent link">&para;</a></h2>
+<p>Put a proxy or load balancer in front. Example for nginx:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">confluence.example.com</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="kn">return</span><span class="w"> </span><span class="mi">301</span><span class="w"> </span><span class="s">https://confluence.example.com</span><span class="nv">$request_uri</span><span class="p">;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">443</span><span class="w"> </span><span class="s">ssl</span><span class="p">;</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">confluence.example.com</span><span class="p">;</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="kn">ssl_certificate</span><span class="w">     </span><span class="s">/etc/ssl/certs/confluence.example.com.crt</span><span class="p">;</span><span class="w">    </span><span class="c1"># with the chain</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="kn">ssl_certificate_key</span><span class="w"> </span><span class="s">/etc/ssl/private/confluence.example.com.key</span><span class="p">;</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="kn">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">Strict-Transport-Security</span><span class="w"> </span><span class="s">"max-age=86400"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://127.0.0.1:8090</span><span class="p">;</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">        </span><span class="kn">proxy_http_version</span><span class="w"> </span><span class="mi">1</span><span class="s">.1</span><span class="p">;</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$proxy_add_x_forwarded_for</span><span class="p">;</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Proto</span><span class="w"> </span><span class="s">https</span><span class="p">;</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Upgrade</span><span class="w"> </span><span class="nv">$http_upgrade</span><span class="p">;</span><span class="w">          </span><span class="c1"># WebSockets for the editor</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Connection</span><span class="w"> </span><span class="nv">$connection_upgrade</span><span class="p">;</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">        </span><span class="kn">proxy_read_timeout</span><span class="w"> </span><span class="s">300s</span><span class="p">;</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">        </span><span class="kn">client_max_body_size</span><span class="w"> </span><span class="mi">100m</span><span class="p">;</span><span class="w">                       </span><span class="c1"># not smaller than Confluence's attachment limit</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">## /var/atlassian/application-data/confluence/confluence.cfg.xml</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">## Ensure the JDBC URL includes SSL parameters:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>jdbc:postgresql://dbserver.example.local:5432/confluence?ssl<span class="o">=</span>true<span class="p">&amp;</span><span class="nv">sslmode</span><span class="o">=</span>require
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">## For MySQL:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>jdbc:mysql://dbserver.example.local:3306/confluence?useSSL<span class="o">=</span>true<span class="p">&amp;</span><span class="nv">requireSSL</span><span class="o">=</span><span class="nb">true</span>
-</code></pre></div></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">## Store the database password encrypted in confluence.cfg.xml</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">## Use Confluence's built-in password encoding tool</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>/opt/atlassian/confluence/bin/atlas-util.sh<span class="w"> </span>encrypt-password
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1">## The encoded password is stored in confluence.cfg.xml as:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1">## &lt;property name="hibernate.connection.password"&gt;{AES}EncryptedValue=&lt;/property&gt;</span>
+<p>This goes in the <code>http</code> part:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">map</span><span class="w"> </span><span class="nv">$http_upgrade</span><span class="w"> </span><span class="nv">$connection_upgrade</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kn">default</span><span class="w"> </span><span class="s">upgrade</span><span class="p">;</span><span class="w"> </span><span class="kn">''</span><span class="w"> </span><span class="s">close</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- PostgreSQL with pgcrypto (column-level encryption example)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">-- Prefer Transparent Data Encryption (TDE) at the storage layer</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">-- MySQL InnoDB TDE (MySQL Enterprise)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1">-- ALTER TABLE tablespace ENCRYPTION='Y';</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1">-- PostgreSQL — use filesystem-level encryption (LUKS on the data partition)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1">-- or pgcrypto for sensitive column encryption</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">## The attachment directory should be on an encrypted volume (LUKS)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1">## Verify the attachment directory location</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>grep<span class="w"> </span><span class="s2">"attachments"</span><span class="w"> </span>/var/atlassian/application-data/confluence/confluence.cfg.xml
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">## Check if the directory is on an encrypted mount</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>df<span class="w"> </span>/var/atlassian/application-data/confluence/attachments/
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>df<span class="w"> </span>/var/atlassian/application-data/confluence/attachments/<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">## If not on encrypted storage, move attachments to an encrypted mount:</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">## 1. Stop Confluence</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>confluence
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1">## 2. Move attachments to encrypted mount</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>rsync<span class="w"> </span>-avz<span class="w"> </span>/var/atlassian/application-data/confluence/attachments/<span class="w"> </span>/secure/confluence-attachments/
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1">## 3. Update attachment path in confluence.cfg.xml</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1">## &lt;property name="attachments.dir"&gt;/secure/confluence-attachments&lt;/property&gt;</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1">## 4. Start Confluence</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>systemctl<span class="w"> </span>start<span class="w"> </span>confluence
+<p>Then set <code>proxyName</code>, <code>proxyPort</code>, <code>scheme</code> and <code>secure</code> in Confluence. See <a href="../../deploy/#5-https">Deployment</a>. If the proxy runs on <strong>another</strong> server, the part to Confluence has no protection. Use TLS there too.</p>
+<div class="admonition warning">
+<p class="admonition-title">Strict-Transport-Security is hard to undo</p>
+<p>Browsers then refuse HTTP for the time you set. Start with one day. Don't cover all sub-domains before <strong>all</strong> your sites use HTTPS.</p>
+</div>
+<p>Synchrony can't use HTTPS itself. Let Confluence pass on this traffic, which is the normal way, and keep port 8091 closed.</p>
+<h2 id="certificates-that-confluence-must-trust">Certificates That Confluence Must Trust<a class="headerlink" href="#certificates-that-confluence-must-trust" title="Permanent link">&para;</a></h2>
+<p>If the directory, mail server or database uses a certificate from your own authority, the log says <code>PKIX path building failed</code>.</p>
+<ol>
+<li>Get the certificate of the <strong>authority</strong> from the team that runs it. Don't just take it from the connection: that could be the attacker's</li>
+<li>Compare the fingerprint with them</li>
+<li>Find the Java that Confluence uses: <strong>General Configuration &gt; System Information</strong></li>
+<li>Add it on <strong>every</strong> node. <code>keytool</code> asks for the store's password:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>&lt;java_home&gt;/lib/security/cacerts<span class="w"> </span>&lt;java_home&gt;/lib/security/cacerts.before
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>&lt;java_home&gt;/bin/keytool<span class="w"> </span>-importcert<span class="w"> </span>-alias<span class="w"> </span>&lt;company_ca&gt;<span class="w"> </span>-file<span class="w"> </span>&lt;ca.crt&gt;<span class="w"> </span>-keystore<span class="w"> </span>&lt;java_home&gt;/lib/security/cacerts
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c">## If Confluence is running on Windows, ensure the attachment volume is BitLocker-encrypted</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-BitLockerVolume</span> <span class="n">-MountPoint</span> <span class="s2">"D:"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VolumeStatus</span><span class="p">,</span> <span class="n">ProtectionStatus</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c">## Verify attachment directory location</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-Content</span> <span class="s2">"C:\ProgramData\Atlassian\Application Data\Confluence\confluence.cfg.xml"</span> <span class="p">|</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  <span class="nb">Select-String</span> <span class="s2">"attachments.dir"</span>
+<ol>
+<li>Restart the nodes, one after the other</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">An upgrade removes it</p>
+<p>Each new Confluence brings its own Java. Add this step to your <a href="../../operations/install-upgrade/">upgrade plan</a>.</p>
+</div>
+<p>Never turn off the certificate check to make an error go away.</p>
+<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>PostgreSQL:</strong> the address in <code>confluence.cfg.xml</code> ends with <code>?sslmode=verify-full</code>, and Confluence gets the authority's certificate. <code>require</code> encrypts, but doesn't check who answers</li>
+<li><strong>On disk:</strong> encrypt the disk of the database server</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Before you change <code>confluence.cfg.xml</code></p>
+<p>Stop Confluence, and make a copy of the file. In a cluster, change it in the shared home <strong>and</strong> in every local home. A mistake stops the start.</p>
+</div>
+<h2 id="passwords-in-files">Passwords in Files<a class="headerlink" href="#passwords-in-files" title="Permanent link">&para;</a></h2>
+<p>From <strong>9.1</strong>, Confluence encrypts the passwords in its settings by itself: database, cluster, AWS and OpenSearch. You don't need a tool for that. The one on the old page doesn't exist.</p>
+<ul>
+<li>The keys are in the shared home: <code>secrets-config.yaml</code>, <code>keys/</code> and <code>secured/</code></li>
+<li><strong>Back them up together with the settings.</strong> Without them, Confluence can't start from a restored copy</li>
+<li>They're on the same server, so they help only if someone gets the file <strong>without</strong> the keys. Only the user of Confluence may read these folders</li>
+<li>For more safety, use <strong>HashiCorp Vault</strong> or <strong>AWS Secrets Manager</strong></li>
+</ul>
+<p>Source: <a href="https://confluence.atlassian.com/doc/secured-secrets-by-default-1502349188.html">secured secrets</a>.</p>
+<h2 id="attachments-and-backups">Attachments and Backups<a class="headerlink" href="#attachments-and-backups" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared home</td>
+<td>Encrypt the disk or the file server</td>
+</tr>
+<tr>
+<td>NFS</td>
+<td>The network must be closed, or use Kerberos (<code>krb5p</code>)</td>
+</tr>
+<tr>
+<td>Amazon S3</td>
+<td>S3 encrypts new files by itself. Block public access</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>Encrypt them, and keep the key in <strong>another</strong> place</td>
+</tr>
+</tbody>
+</table>
+<p>An example for one backup folder. <code>age</code> is a small program that you install first. The private key isn't on this server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>tar<span class="w"> </span>-cf<span class="w"> </span>-<span class="w"> </span>-C<span class="w"> </span>/backup/confluence<span class="w"> </span>&lt;date&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>age<span class="w"> </span>-r<span class="w"> </span>&lt;public_key&gt;<span class="w"> </span>-o<span class="w"> </span>/offsite/confluence-&lt;date&gt;.tar.age
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">## Encrypt a Confluence backup archive with GPG</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gpg<span class="w"> </span>--symmetric<span class="w"> </span>--cipher-algo<span class="w"> </span>AES256<span class="w"> </span>/backups/confluence-backup-2026-05-07.zip
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1">## Or use openssl for encryption</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>openssl<span class="w"> </span>enc<span class="w"> </span>-aes-256-cbc<span class="w"> </span>-salt<span class="w"> </span>-in<span class="w"> </span>/backups/confluence-backup.zip<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-out<span class="w"> </span>/backups/confluence-backup.zip.enc<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>-pass<span class="w"> </span>file:/secure/backup-passphrase.txt
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1">## Verify the encrypted backup can be decrypted</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>openssl<span class="w"> </span>enc<span class="w"> </span>-d<span class="w"> </span>-aes-256-cbc<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>-in<span class="w"> </span>/backups/confluence-backup.zip.enc<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>-out<span class="w"> </span>/tmp/test-decrypt.zip<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span>-pass<span class="w"> </span>file:/secure/backup-passphrase.txt
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>ls<span class="w"> </span>-la<span class="w"> </span>/tmp/test-decrypt.zip
+<p>To test it, unpack it on the restore server, into a folder that only you can read. Don't write an open copy to <code>/tmp</code>.</p>
+<h2 id="mail">Mail<a class="headerlink" href="#mail" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Mail Servers:</strong> use TLS, on port 465 or 587.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-sI<span class="w"> </span>http://confluence.example.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>location<span class="w">                       </span><span class="c1"># goes to https</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>confluence.example.com:443<span class="w"> </span>-servername<span class="w"> </span>confluence.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>curl<span class="w"> </span>-sv<span class="w"> </span>--tlsv1.1<span class="w"> </span>--tls-max<span class="w"> </span><span class="m">1</span>.1<span class="w"> </span>https://confluence.example.com/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'alert\|error'</span><span class="w">   </span><span class="c1"># must fail</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">Confluence security properties (General Configuration &gt; Security Configuration)</span><span class="p">:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Secure flag on cookies</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enabled (cookies sent only over HTTPS)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">HttpOnly flag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enabled (JavaScript cannot read session cookies)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Content Security Policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Configure via reverse proxy headers</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">## Nginx — security headers for Confluence</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">add_header</span><span class="w"> </span><span class="s">Content-Security-Policy</span><span class="w"> </span><span class="s">"default-src</span><span class="w"> </span><span class="s">'self'</span><span class="p">;</span><span class="w"> </span><span class="k">script-src</span><span class="w"> </span><span class="s">'self'</span><span class="w"> </span><span class="s">'unsafe-inline'</span><span class="w"> </span><span class="s">'unsafe-eval'</span><span class="p">;</span><span class="w"> </span><span class="k">style-src</span><span class="w"> </span><span class="s">'self'</span><span class="w"> </span><span class="s">'unsafe-inline'</span><span class="p">;</span><span class="k">"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">add_header</span><span class="w"> </span><span class="s">X-Content-Type-Options</span><span class="w"> </span><span class="s">"nosniff"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="k">add_header</span><span class="w"> </span><span class="s">Referrer-Policy</span><span class="w"> </span><span class="s">"strict-origin-when-cross-origin"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">## Verify HTTPS enforced (HTTP redirects to HTTPS)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-I<span class="w"> </span>http://confluence.example.local/<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Location:"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">## Should redirect to https://</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1">## Verify TLS version</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>confluence.example.local<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"TLS|SSLv"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1">## Verify certificate is valid and not self-signed</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>confluence.example.local:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-subject<span class="w"> </span>-dates
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1">## Verify database connection uses SSL</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"ssl\|encrypt"</span><span class="w"> </span>/var/atlassian/application-data/confluence/confluence.cfg.xml
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1">## Verify attachment directory is on encrypted storage</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,TYPE,MOUNTPOINT<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>crypt
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"/secure\|/encrypted"</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1">## Check backup files are encrypted (should not be plain zip)</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>file<span class="w"> </span>/backups/confluence-backup-*.zip*<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Zip archive"</span>
-</code></pre></div></p>
-<hr />
+<ul>
+<li><strong>PostgreSQL:</strong> <code>SELECT ssl, count(*) FROM pg_stat_ssl JOIN pg_stat_activity USING (pid) WHERE datname = 'confluence' GROUP BY ssl;</code> shows only <code>t</code></li>
+<li>Send a test mail, and sync the directory</li>
+<li>Two people can edit one page: WebSockets work through the proxy</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Confluence — Hardening</a></li>
-<li><a href="../authentication/">Confluence — Authentication</a></li>
-<li><a href="../access-control/">Confluence — Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Backup and Restore</a></li>
+<li><a href="../../architecture/ports/">Ports</a></li>
 </ul>
 
 
@@ -7570,7 +7573,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active...">
+        <meta name="description" content="Connect Confluence to Jira, webhooks, directories, sign-in services and scripts, with the right API for Data Center and for Cloud.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Integrations", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Integrations", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect Confluence to Jira, webhooks, directories, sign-in services and scripts, with the right API for Data Center and for Cloud.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Integrations - Chris KB" />
-<meta property="og:description" content="Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active..." />
+<meta property="og:description" content="Connect Confluence to Jira, webhooks, directories, sign-in services and scripts, with the right API for Data Center and for Cloud." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Integrations - Chris KB" />
-<meta property="twitter:description" content="Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active..." />
+<meta property="twitter:description" content="Connect Confluence to Jira, webhooks, directories, sign-in services and scripts, with the right API for Data Center and for Cloud." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/integrations/index.png" />
 </head>
   
@@ -7364,364 +7364,152 @@
 
 <h1 id="confluence-integrations">Confluence — Integrations<a class="headerlink" href="#confluence-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Confluence integrates with a wide range of external systems. This page covers the most common enterprise integrations: Jira, SCM platforms, LDAP/Active Directory, SMTP, webhooks, and the REST API.</p>
-<p><em>Applies to: Confluence Cloud / Data Center</em></p>
+<p>How to connect Confluence to other systems, and what to check first.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<hr />
-<h2 id="jira-integration">Jira Integration<a class="headerlink" href="#jira-integration" title="Permanent link">&para;</a></h2>
-<p>The Confluence–Jira integration is Atlassian's flagship integration and runs bidirectionally over the <strong>Confluence–Jira Application Links</strong> framework.</p>
-<h3 id="application-link-setup">Application Link Setup<a class="headerlink" href="#application-link-setup" title="Permanent link">&para;</a></h3>
+<p><img alt="Confluence — Integrations diagram: Jira, Directory and sign-in service, Confluence, Webhooks, Scripts, application link, people, groups, events" src="kroki-generated-8d2af053-25f7-3dd2-accd-ab30c382f1d0.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> Confluence administrator. For directories and webhooks: system administrator</li>
+<li><strong>Changes:</strong> each connection can send your data out, or let another system change pages</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
+</ul>
+<h2 id="the-allowlist-comes-first">The Allowlist Comes First<a class="headerlink" href="#the-allowlist-comes-first" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Allowlist</strong> controls which addresses Confluence may call. It's on by default. Leave it on. See <a href="https://confluence.atlassian.com/doc/configuring-the-allowlist-381255821.html">Atlassian's guide</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Confluence 11.0 checks more</p>
+<p>From 11.0, <strong>webhooks, OAuth, gadgets and app updates</strong> also follow this list. Confluence also refuses private networks and cloud metadata addresses by default. Before you upgrade, write down which internal addresses it calls, and test them.</p>
+</div>
+<h2 id="jira">Jira<a class="headerlink" href="#jira" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Application links.</strong> Choose OAuth, and do it on both sides. Then a page can show live tickets with the <strong>Jira</strong> macro.</p>
+<ul>
+<li>People see only the tickets that they may see in Jira</li>
+<li>Never use <em>Trusted Applications</em> from old guides. A link should not act for everybody</li>
+</ul>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Data Center</th>
+<th>Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pages and spaces</td>
+<td><code>/rest/api/content</code>, <code>/rest/api/space</code></td>
+<td><strong><code>/wiki/api/v2/pages</code>, <code>/wiki/api/v2/spaces</code></strong></td>
+</tr>
+<tr>
+<td>Search</td>
+<td><code>/rest/api/content/search?cql=…</code></td>
+<td><code>/wiki/rest/api/content/search?cql=…</code></td>
+</tr>
+<tr>
+<td>Sign-in</td>
+<td><a href="../../security/authentication/#personal-access-tokens">Personal access token</a> as <code>Bearer</code></td>
+<td>E-mail address and API token, or OAuth 2.0</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Old page addresses are gone in Cloud</p>
+<p>Atlassian's list for Cloud no longer has <code>/wiki/rest/api/content</code> for reading, creating, changing or deleting pages. Use <code>/wiki/api/v2/pages</code>. And <code>/api/v2</code> doesn't exist in Data Center.</p>
+</div>
+<p>More dates for Cloud:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>End</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit log, <code>GET /wiki/rest/api/audit</code></td>
+<td>From May 31, 2027. The new way is the <em>Workspace Events API</em></td>
+</tr>
+<tr>
+<td>Page restrictions in v1</td>
+<td>June 15, 2027. Use v2</td>
+</tr>
+</tbody>
+</table>
+<p>Examples: <a href="../../operations/cli-reference/">CLI Reference</a>. Sources: <a href="https://developer.atlassian.com/server/confluence/rest/">Data Center API</a>, <a href="https://developer.atlassian.com/cloud/confluence/changelog/">Cloud changes</a>.</p>
+<h2 id="webhooks">Webhooks<a class="headerlink" href="#webhooks" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Webhooks &gt; Create webhook.</strong> Confluence sends a message to your address when something happens, such as <code>page_created</code> or <code>page_trashed</code>.</p>
 <ol>
-<li>Go to <strong>Admin &gt; Application Links</strong></li>
-<li>Enter the Jira base URL and click <strong>Create new link</strong></li>
-<li>On the Jira side, accept the incoming link and grant <strong>Trusted Application</strong> or <strong>OAuth</strong> authentication</li>
-<li>Choose <strong>2-legged OAuth (2LO)</strong> for service-account-style access without per-user consent</li>
+<li>Enter a name, an <strong>HTTPS</strong> address and a long random <strong>secret</strong></li>
+<li>Choose only the events that you need</li>
+<li>
+<p>Select <strong>Test connection</strong>, then save</p>
+</li>
+<li>
+<p>The message has mostly ID numbers, not names or text. Your system asks the API for the rest</p>
+</li>
+<li><strong>Check the signature.</strong> Confluence signs the message with your secret, and puts the result in <code>X-Hub-Signature</code></li>
+<li><strong>Don't count on every message.</strong> After five failures, Confluence skips the webhook for a while. Once a day, let your system ask for pages changed since yesterday</li>
 </ol>
-<p>For live repository content, install the <strong>Bitbucket for Confluence</strong> app (Marketplace) which renders repository files inline with diffs and blame views.</p>
-<h3 id="webhook-from-github-to-confluence-custom-integration">Webhook from GitHub to Confluence (Custom Integration)<a class="headerlink" href="#webhook-from-github-to-confluence-custom-integration" title="Permanent link">&para;</a></h3>
-<p>If using the REST API to auto-update pages on push:</p>
-<p><img alt="Webhook from GitHub to Confluence (Custom Integration) diagram" src="kroki-generated-dd4f390c-123f-3ec3-a82b-516d983dc868.svg" /></p>
-<hr />
-<h2 id="ldap-active-directory-authentication">LDAP / Active Directory Authentication<a class="headerlink" href="#ldap-active-directory-authentication" title="Permanent link">&para;</a></h2>
-<p>Confluence supports external user directories via <strong>LDAP</strong> or <strong>Microsoft Active Directory</strong>. Configuration is per-directory and supports multiple directories with priority ordering.</p>
-<h3 id="adding-a-directory">Adding a Directory<a class="headerlink" href="#adding-a-directory" title="Permanent link">&para;</a></h3>
-<p><strong>Admin &gt; User management &gt; User Directories &gt; Add Directory &gt; Microsoft Active Directory</strong> (or Generic LDAP)</p>
-<p>Key settings:</p>
+<p>Source: <a href="https://confluence.atlassian.com/doc/managing-webhooks-1021225606.html">webhooks</a>.</p>
+<h2 id="directory-ldap">Directory (LDAP)<a class="headerlink" href="#directory-ldap" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; User Directories &gt; Add Directory.</strong></p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Example Value</th>
-<th>Notes</th>
+<th>Value for Active Directory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>URL</td>
-<td><code>ldaps://dc01.example.com:636</code></td>
-<td>Use <code>ldaps://</code> for TLS</td>
-</tr>
-<tr>
-<td>Base DN</td>
-<td><code>DC=example,DC=com</code></td>
-<td>Root search context</td>
-</tr>
-<tr>
-<td>User DN</td>
-<td><code>CN=svc-confluence,OU=Services,DC=example,DC=com</code></td>
-<td>Bind account</td>
-</tr>
-<tr>
-<td>User Object Filter</td>
-<td><code>(&amp;(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))</code></td>
-<td>Exclude disabled accounts</td>
-</tr>
-<tr>
-<td>User Name Attr</td>
-<td><code>sAMAccountName</code></td>
-<td>AD; use <code>uid</code> for OpenLDAP</td>
-</tr>
-<tr>
-<td>Group Object Filter</td>
-<td><code>(objectClass=group)</code></td>
-<td></td>
-</tr>
-<tr>
-<td>Group Member Attr</td>
-<td><code>member</code></td>
-<td>AD; use <code>memberUid</code> for POSIX</td>
-</tr>
-<tr>
-<td>Sync Interval (min)</td>
-<td><code>60</code></td>
-<td>Background sync frequency</td>
-</tr>
-</tbody>
-</table>
-<h3 id="sync-control">Sync Control<a class="headerlink" href="#sync-control" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Trigger an immediate sync via the admin UI:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Admin &gt; User management &gt; User Directories &gt; [Directory] &gt; Synchronise</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Or via REST (requires admin credentials):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/user-directory/{directoryId}/sync"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="nested-groups">Nested Groups<a class="headerlink" href="#nested-groups" title="Permanent link">&para;</a></h3>
-<p>Enable <strong>Nested Groups</strong> if AD groups contain other groups as members. This has a performance cost on large directories — set a sync interval accordingly and consider flattening the group tree where possible.</p>
-<hr />
-<h2 id="smtp-email-configuration">SMTP Email Configuration<a class="headerlink" href="#smtp-email-configuration" title="Permanent link">&para;</a></h2>
-<p>Confluence sends notifications, password resets, and alerts via SMTP.</p>
-<p><strong>Admin &gt; General Configuration &gt; Mail Servers &gt; Add SMTP Mail Server</strong></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>From Address</td>
-<td><code>confluence@example.com</code></td>
-</tr>
-<tr>
-<td>SMTP Host</td>
-<td><code>smtp.example.com</code></td>
-</tr>
-<tr>
-<td>SMTP Port</td>
-<td><code>587</code></td>
-</tr>
-<tr>
-<td>TLS</td>
-<td>Enabled (STARTTLS)</td>
+<td>Port and SSL</td>
+<td>636, with <strong>Use SSL</strong> on</td>
 </tr>
 <tr>
 <td>Username</td>
-<td><code>svc-confluence-mail@example.com</code></td>
+<td>A service account that can only <strong>read</strong></td>
 </tr>
 <tr>
-<td>Password</td>
-<td>(service account password / app password)</td>
+<td>Permissions</td>
+<td>Read only, with local groups</td>
+</tr>
+<tr>
+<td>User filter</td>
+<td>Only members of one group, not the whole company</td>
 </tr>
 </tbody>
 </table>
-<h3 id="test-smtp-from-cli">Test SMTP from CLI<a class="headerlink" href="#test-smtp-from-cli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Quick connectivity test</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>telnet<span class="w"> </span>smtp.example.com<span class="w"> </span><span class="m">587</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Send a test email via Python (run on the Confluence server)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s2">import smtplib</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s2">from email.message import EmailMessage</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s2">msg = EmailMessage()</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s2">msg['Subject'] = 'Confluence SMTP Test'</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s2">msg['From'] = 'confluence@example.com'</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s2">msg['To'] = 'admin@example.com'</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s2">msg.set_content('SMTP test from Confluence server.')</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s2">with smtplib.SMTP('smtp.example.com', 587) as s:</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s2">    s.starttls()</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s2">    s.login('svc-confluence-mail@example.com', 'PASSWORD')</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="s2">    s.send_message(msg)</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="s2">    print('Sent OK')</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="s2">"</span>
-</code></pre></div>
-<h3 id="notification-troubleshooting">Notification Troubleshooting<a class="headerlink" href="#notification-troubleshooting" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Check <strong>Admin &gt; Mail &gt; Mail Queue</strong> for stuck messages</li>
-<li>Check <strong>Admin &gt; Mail &gt; Mail Error Queue</strong> for failed deliveries</li>
-<li>Enable debug logging: <code>com.atlassian.confluence.mail</code> → DEBUG</li>
+<li>Keep one <strong>local administrator</strong> in the internal directory. If the LDAP server is down, you can still sign in</li>
+<li>You can't change the directory that you're signed in through. Use that local administrator</li>
+<li>To sync now: <strong>User Directories &gt; Synchronise</strong>. We found no REST call for this in Atlassian's list. The one on the old page isn't there</li>
 </ul>
-<hr />
-<h2 id="webhooks">Webhooks<a class="headerlink" href="#webhooks" title="Permanent link">&para;</a></h2>
-<p>Confluence Data Center supports outbound webhooks for real-time event notification to external systems.</p>
-<p><strong>Admin &gt; General Configuration &gt; Webhooks &gt; Create Webhook</strong></p>
-<h3 id="supported-events">Supported Events<a class="headerlink" href="#supported-events" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Event Category</th>
-<th>Example Events</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Page</td>
-<td>page_created, page_updated, page_removed, page_restored</td>
-</tr>
-<tr>
-<td>Blog</td>
-<td>blog_created, blog_updated, blog_removed</td>
-</tr>
-<tr>
-<td>Space</td>
-<td>space_created, space_updated, space_removed</td>
-</tr>
-<tr>
-<td>Comment</td>
-<td>comment_created, comment_updated, comment_removed</td>
-</tr>
-<tr>
-<td>Attachment</td>
-<td>attachment_created, attachment_updated</td>
-</tr>
-<tr>
-<td>User</td>
-<td>user_created, user_deactivated</td>
-</tr>
-</tbody>
-</table>
-<h3 id="webhook-payload-structure">Webhook Payload Structure<a class="headerlink" href="#webhook-payload-structure" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mi">1715170800000</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"page_updated"</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"userKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user:abc123"</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"98304"</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deployment Runbook"</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">"spaceKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OPS"</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://confluence.example.com/display/OPS/Deployment+Runbook"</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">"number"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="nt">"by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chris.a"</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-08T09:00:00.000Z"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="webhook-secret-verification-hmac">Webhook Secret Verification (HMAC)<a class="headerlink" href="#webhook-secret-verification-hmac" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">hmac</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">verify_confluence_webhook</span><span class="p">(</span><span class="n">secret</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">signature_header</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">expected</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">secret</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span> <span class="n">payload</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="k">return</span> <span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">signature_header</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="rest-api-overview">REST API Overview<a class="headerlink" href="#rest-api-overview" title="Permanent link">&para;</a></h2>
-<p>Confluence exposes two REST API generations.</p>
-<table>
-<thead>
-<tr>
-<th>API Version</th>
-<th>Base Path</th>
-<th>Authentication</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>REST API v1</td>
-<td><code>/rest/api/</code></td>
-<td>Basic auth, PAT, OAuth 1.0a</td>
-<td>Full feature coverage for DC</td>
-</tr>
-<tr>
-<td>REST API v2</td>
-<td><code>/api/v2/</code></td>
-<td>PAT, OAuth 2.0</td>
-<td>Available DC 8.x+; cleaner design</td>
-</tr>
-</tbody>
-</table>
-<h3 id="common-endpoints">Common Endpoints<a class="headerlink" href="#common-endpoints" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Endpoint</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/space</code></td>
-<td>List all spaces</td>
-</tr>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/space/{spaceKey}</code></td>
-<td>Get space details</td>
-</tr>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/content?spaceKey=OPS&amp;type=page</code></td>
-<td>List pages in a space</td>
-</tr>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/content/{id}?expand=body.storage,version</code></td>
-<td>Get page with body</td>
-</tr>
-<tr>
-<td>POST</td>
-<td><code>/rest/api/content</code></td>
-<td>Create a new page</td>
-</tr>
-<tr>
-<td>PUT</td>
-<td><code>/rest/api/content/{id}</code></td>
-<td>Update page (must increment <code>version.number</code>)</td>
-</tr>
-<tr>
-<td>DELETE</td>
-<td><code>/rest/api/content/{id}</code></td>
-<td>Trash a page</td>
-</tr>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/user/current</code></td>
-<td>Authenticated user info</td>
-</tr>
-<tr>
-<td>GET</td>
-<td><code>/rest/api/search?cql=space=OPS</code></td>
-<td>CQL search</td>
-</tr>
-</tbody>
-</table>
-<h3 id="authentication-personal-access-tokens-pat">Authentication — Personal Access Tokens (PAT)<a class="headerlink" href="#authentication-personal-access-tokens-pat" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Generate a PAT: Profile &gt; Settings &gt; Personal Access Tokens</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Use in API calls</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;PAT&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/space"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="cql-confluence-query-language">CQL (Confluence Query Language)<a class="headerlink" href="#cql-confluence-query-language" title="Permanent link">&para;</a></h3>
-<p>CQL is analogous to Jira's JQL for searching content:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Pages modified in the last 7 days in the OPS space</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">space</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"OPS"</span><span class="w"> </span>AND<span class="w"> </span><span class="nb">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>page<span class="w"> </span>AND<span class="w"> </span>lastModified<span class="w"> </span>&gt;<span class="o">=</span><span class="w"> </span><span class="s2">"-7d"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Pages containing specific text created by a user</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>text<span class="w"> </span>~<span class="w"> </span><span class="s2">"runbook"</span><span class="w"> </span>AND<span class="w"> </span><span class="nv">creator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"chris.a"</span><span class="w"> </span>AND<span class="w"> </span><span class="nb">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>page
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># All blog posts in any space</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>blogpost<span class="w"> </span>ORDER<span class="w"> </span>BY<span class="w"> </span>created<span class="w"> </span>DESC
-</code></pre></div>
-<hr />
+<h2 id="sign-in-service-saml-or-openid-connect">Sign-In Service (SAML or OpenID Connect)<a class="headerlink" href="#sign-in-service-saml-or-openid-connect" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../security/authentication/#single-sign-on">Authentication</a>.</p>
+<h2 id="mail">Mail<a class="headerlink" href="#mail" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Mail Servers.</strong> Use TLS, and a sender address that people can recognize. Send a test message before you save.</p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>https://confluence.example.com/status</code> answers <code>{"state":"RUNNING"}</code> without sign-in. Use it for the load balancer</li>
+<li>Turn off the load balancer's check while you <strong>set up</strong> a new server. It can disturb the setup wizard</li>
+<li><a href="../../operations/scripts/#check-confluence">check-confluence.sh</a> checks more, and gives an exit code</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Change a test page, and look for the message in the other system</li>
+<li>Turn the other system off, and check that Confluence still works</li>
+<li>Look for errors in <code>&lt;local_home&gt;/logs/atlassian-confluence.log</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Confluence — Design Standards</a></li>
+<li><a href="../../security/authentication/">Authentication</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7745,7 +7533,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     

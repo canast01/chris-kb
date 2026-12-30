@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Upgrade Confluence Data Center safely: choose the path, check apps and database, back up, upgrade with or without downtime, and go back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Install and Upgrade", "url": "https://chrisanastasiadis.com/itsm/confluence/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Install and Upgrade", "url": "https://chrisanastasiadis.com/itsm/confluence/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade Confluence Data Center safely: choose the path, check apps and database, back up, upgrade with or without downtime, and go back.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Upgrade Confluence Data Center safely: choose the path, check apps and database, back up, upgrade with or without downtime, and go back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Upgrade Confluence Data Center safely: choose the path, check apps and database, back up, upgrade with or without downtime, and go back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/operations/install-upgrade/index.png" />
 </head>
   
@@ -5458,7 +5458,7 @@
   <span class="md-ellipsis">
     
   
-    Confluence — Frequently Asked Questions
+    Confluence — FAQ
   
 
     
@@ -7510,7 +7510,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Confluence — Operations Procedures</span>
+      <span class="kb-topnav__title">Confluence — Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7543,159 +7543,162 @@
 
 
 <h1 id="confluence-install-and-upgrade">Confluence — Install and Upgrade<a class="headerlink" href="#confluence-install-and-upgrade" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Record current version</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/settings/systemInfo"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{version, buildNumber}'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># List installed apps and versions</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/plugins/1.0/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.plugins[] | {key: .key, version: .version, enabled: .enabled}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Back up the install directory</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">TIMESTAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cp<span class="w"> </span>-rp<span class="w"> </span>/opt/atlassian/confluence<span class="w"> </span>/opt/atlassian/confluence_backup_<span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Back up the local home</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>cp<span class="w"> </span>-rp<span class="w"> </span>/var/atlassian/application-data/confluence<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>/var/atlassian/application-data/confluence_backup_<span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup created: confluence_backup_</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">"</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Make the installer executable</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>chmod<span class="w"> </span>+x<span class="w"> </span>atlassian-confluence-9.x.x-x64.bin
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Run the installer (interactive)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>./atlassian-confluence-9.x.x-x64.bin
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># The installer will:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># 1. Detect existing installation</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># 2. Offer "Upgrade existing installation"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># 3. Confirm install directory and home directory</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 4. Upgrade application files</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># For unattended/automated upgrades, use a response file:</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>./atlassian-confluence-9.x.x-x64.bin<span class="w"> </span>-q<span class="w"> </span>-varfile<span class="w"> </span>response.varfile
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="na">app.install.service$Boolean</span><span class="o">=</span><span class="s">true</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">existingInstallationDir</span><span class="o">=</span><span class="s">/opt/atlassian/confluence</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="na">sys.confirmedUpdateInstallationString</span><span class="o">=</span><span class="s">true</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="na">launch.application$Boolean</span><span class="o">=</span><span class="s">false</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"/opt/atlassian/confluence"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">BACKUP_DIR</span><span class="o">=</span><span class="s2">"/opt/atlassian/confluence_backup_</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Compare and restore JVM settings</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>diff<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/bin/setenv.sh"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">INSTALL_DIR</span><span class="si">}</span><span class="s2">/bin/setenv.sh"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Manually apply custom -Xmx, -Xms, -D flags to the new setenv.sh</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Compare and restore server.xml</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>diff<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/conf/server.xml"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">INSTALL_DIR</span><span class="si">}</span><span class="s2">/conf/server.xml"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Re-apply: port overrides, TLS config, AJP settings, proxyName/proxyPort</span>
-</code></pre></div></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Start the application</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/opt/atlassian/confluence/bin/start-confluence.sh
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Tail the startup log</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># For Data Center: Confluence will run database schema migrations on first start</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># This can take 10–60 minutes for large databases — do NOT interrupt</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>INFO  [main] [DatabaseUpgradeTask] Running upgrade task: UpgradeTask_Build_XXXXX
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>INFO  [main] [DatabaseUpgradeTask] Upgrade task completed in 12345ms
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>INFO  [main] [ConfluenceBootstrapManager] Bootstrap complete
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On each remaining node:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># 1. Run installer (same procedure as above)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># 2. Start Confluence</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># 3. Verify it joins the cluster: Admin &gt; Clustering</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Verify cluster membership via REST</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/cluster/nodes"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.nodes[] | {address, state}'</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># View upgrade task history in the database</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>db.internal.example.com<span class="w"> </span>-U<span class="w"> </span>confluence<span class="w"> </span>-d<span class="w"> </span>confluencedb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT classname, ranon FROM JIRAACTION ORDER BY ranon DESC LIMIT 20;"</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Check for failed upgrade tasks</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(UpgradeTask.*FAILED|upgrade.*failed)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Export current plugin list with versions</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/plugins/1.0/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.plugins[] | select(.userInstalled == true) | "\(.key)\t\(.version)\t\(.enabled)"'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>&gt;<span class="w"> </span>plugins_before_upgrade.tsv
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>cat<span class="w"> </span>plugins_before_upgrade.tsv
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check for plugins that failed to start post-upgrade</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(Plugin.*FAILED|PluginException|osgi.*error)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>plugin<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Admin UI: Admin &gt; Manage Apps — filter by "Needs update" or "Incompatible"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Disable a plugin</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/vnd.atl.plugins+json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/plugins/1.0/plugins/com.example.plugin/enabled"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"enabled": false}'</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Re-enable</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/vnd.atl.plugins+json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/plugins/1.0/plugins/com.example.plugin/enabled"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"enabled": true}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 1. Stop Confluence on ALL nodes (run this on each one)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/opt/atlassian/confluence/bin/stop-confluence.sh
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># 2. Check the backup, then move the upgraded version aside (don't delete it)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nv">INSTALL_BACKUP</span><span class="o">=</span><span class="s2">"/opt/atlassian/confluence_backup_&lt;timestamp&gt;"</span><span class="w">   </span><span class="c1"># the exact folder name</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="o">[</span><span class="w"> </span>-x<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_BACKUP</span><span class="s2">/bin/start-confluence.sh"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>mv<span class="w"> </span>/opt/atlassian/confluence<span class="w"> </span><span class="s2">"/opt/atlassian/confluence_failed_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>cp<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_BACKUP</span><span class="s2">"</span><span class="w"> </span>/opt/atlassian/confluence
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="o">)</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># 3. Restore the pre-upgrade database with the steps on the Backup &amp; Restore page.</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1">#    They keep the current database. Confirm the backup is from BEFORE the upgrade:</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1">#    changes made after it will be lost.</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># 4. Restore the shared home (and local home folders) from the same time as the database</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># rsync /backup/confluence/shared-home/pre_upgrade/ /mnt/confluence-shared/</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="c1"># 5. Start Confluence on the primary node</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>/opt/atlassian/confluence/bin/start-confluence.sh
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="c1"># 6. Verify service returns to RUNNING state</span>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://confluence.example.com/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.state'</span>
-</code></pre></div>
-<p><img alt="Confluence — Install and Upgrade diagram: Plan, Verify, Validate" src="kroki-generated-75d6777c-73c4-3f42-9964-0b77eba977db.svg" /></p>
+<div class="kb-summary">
+<p>How to upgrade Confluence, with or without downtime, and how to go back.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
+</div>
+<p><img alt="Confluence — Install and Upgrade diagram: Choose the version, Test on a copy, Back up, Upgrade, Check, Go back, if it fails" src="kroki-generated-c77a2a3c-7218-392b-82b2-61bc8c65c1e0.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root on every node, and a Confluence system administrator</li>
+<li><strong>Changes:</strong> the program, the database and the index. <strong>The only way back is your backup</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
+<p>For a new server, see <a href="../../deploy/">Initial Deployment</a>.</p>
+<h2 id="1-choose-the-path">1. Choose the Path<a class="headerlink" href="#1-choose-the-path" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.0 to 7.11</td>
+<td>7.19.x first, then the next line</td>
+</tr>
+<tr>
+<td>7.12 to 10.2.12</td>
+<td>The newest <strong>10.2.x</strong> first, then 11</td>
+</tr>
+<tr>
+<td>10.2.13 or later</td>
+<td>11 directly</td>
+</tr>
+</tbody>
+</table>
+<p>Take the newest bug fix version of your target. See <a href="../../release-notes/#which-version-to-run">Release Notes</a>.</p>
+<h3 id="with-or-without-downtime">With or Without Downtime?<a class="headerlink" href="#with-or-without-downtime" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Upgrade</th>
+<th>Without downtime (<em>rolling</em>)?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bug fix, such as 10.2.20 to 10.2.23</td>
+<td>Yes, on a cluster</td>
+</tr>
+<tr>
+<td>The next feature version, such as 10.1 to 10.2</td>
+<td>Yes, on a cluster</td>
+</tr>
+<tr>
+<td>A new main version, such as 10.2 to 11</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Any version to 11.1</strong></td>
+<td><strong>No.</strong> Atlassian says so in the release notes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-check-before-you-start">2. Check Before You Start<a class="headerlink" href="#2-check-before-you-start" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Plan your upgrade</strong> and <strong>Troubleshooting and support tools</strong>, both in General Configuration. Repair what they report</li>
+<li><strong>Manage apps &gt; Confluence Update Check.</strong> Every app that you need must work with the new version</li>
+<li>License: software maintenance must still be valid</li>
+<li>Database and Java: see <a href="https://confluence.atlassian.com/doc/supported-platforms-207488198.html">Supported Platforms</a>. <strong>Upgrade the database first</strong> if the new Confluence doesn't support it</li>
+<li>Read the upgrade notes of the new version and of all versions between</li>
+<li>For version 11: the attachments must already be in the <code>v4</code> layout, and custom HTML and layouts will be locked</li>
+</ul>
+<h2 id="3-test-on-a-copy">3. Test on a Copy<a class="headerlink" href="#3-test-on-a-copy" title="Permanent link">&para;</a></h2>
+<p>Restore your backup on a separate server, and upgrade that one first. Before you start the copy:</p>
+<ul>
+<li>It must use <strong>its own database and its own folders</strong>. Check <code>confluence.cfg.xml</code> in the local <strong>and</strong> the shared home</li>
+<li>It must not send mail. Add this to <code>CATALINA_OPTS</code> in <code>&lt;install&gt;/bin/setenv.sh</code>:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>-Datlassian.mail.senddisabled=true -Datlassian.notifications.disabled=true
+</code></pre></div>
+<ul>
+<li>It should not reach real systems: turn off webhooks and application links, or block them in the firewall</li>
+</ul>
+<p>Atlassian's page still has SQL commands for the table <code>BANDANA</code>. In version 11 that table doesn't exist any more.</p>
+<h2 id="4-back-up">4. Back Up<a class="headerlink" href="#4-back-up" title="Permanent link">&para;</a></h2>
+<p>Make a <a href="../backup-restore/">full backup</a>, and check it. Also copy the program folder. Keep all of it until the new version has run well for some days.</p>
+<h2 id="upgrade-with-downtime">Upgrade with Downtime<a class="headerlink" href="#upgrade-with-downtime" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tell people when it starts. <strong>Read-only mode</strong> (General Configuration &gt; Maintenance) shows a message and stops changes by people. Scheduled jobs can still write</li>
+<li>Stop Confluence on <strong>all</strong> nodes. Also stop a separate Synchrony cluster</li>
+<li>Make the last backup now</li>
+<li>
+<p>On node 1, run the installer, and choose <strong>Upgrade an existing installation</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sha256sum<span class="w"> </span>atlassian-confluence-&lt;version&gt;-x64.bin
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chmod<span class="w"> </span>u+x<span class="w"> </span>atlassian-confluence-&lt;version&gt;-x64.bin
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>./atlassian-confluence-&lt;version&gt;-x64.bin
+</code></pre></div>
+</li>
+<li>
+<p>Put your own settings into the <strong>new</strong> files: <code>conf/server.xml</code> and <code>bin/setenv.sh</code>. <strong>Don't copy the old files over the new ones</strong>, and never copy an old <code>context.xml</code> to 11.1</p>
+</li>
+<li>
+<p>Start node 1, and follow the log until it's finished:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+</code></pre></div>
+</li>
+<li>
+<p><a href="#verify">Check</a> node 1. Only then upgrade and start the other nodes, <strong>one after the other</strong></p>
+</li>
+</ol>
+<p>If you use the <code>.tar.gz</code> file: unpack it into a <strong>new</strong> folder, and set <code>confluence.home</code> in <code>confluence/WEB-INF/classes/confluence-init.properties</code>. For MySQL or Oracle, also copy the database driver to <code>confluence/WEB-INF/lib</code>.</p>
+<h2 id="upgrade-without-downtime">Upgrade Without Downtime<a class="headerlink" href="#upgrade-without-downtime" title="Permanent link">&para;</a></h2>
+<p>Only for a cluster, and only for the versions in the table above.</p>
+<ol>
+<li><strong>General Configuration &gt; Rolling upgrades</strong>: turn on <strong>Upgrade mode</strong></li>
+<li>Choose the node with the fewest tasks and people. Stop it the normal way: <code>sudo /etc/init.d/confluence stop</code>. Wait until the page shows it as offline</li>
+<li>Upgrade this node, as in steps 4 and 5 above. Start it, and wait for <strong>Active</strong></li>
+<li>Sign in on this node, and look at its log. <strong>Until you finalize, you can still go back</strong></li>
+<li>Do the same with each other node</li>
+<li>The status becomes <em>Ready to finalize</em> or <em>Ready to run upgrade tasks</em>. Select the button. Wait for <strong>Stable</strong></li>
+</ol>
+<p>Finish this on the same day. Some tasks wait while upgrade mode is on. A separate Synchrony cluster needs its own upgrade.</p>
+<p>Sources: <a href="https://confluence.atlassian.com/doc/upgrade-confluence-without-downtime-1027127923.html">which versions</a>, <a href="https://confluence.atlassian.com/doc/upgrade-a-confluence-cluster-manually-without-downtime-1027127924.html">steps</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>System Information</strong> shows the new version, and <strong>Clustering</strong> shows all nodes</li>
+<li><code>https://confluence.example.com/status</code> says <code>RUNNING</code></li>
+<li>Open, change and search for a page. Open an attachment</li>
+<li>Edit a page with two people. <strong>Collaborative editing</strong> shows Synchrony as running</li>
+<li>Your most important apps and macros work</li>
+<li>The log has no new errors</li>
+<li><a href="../scripts/#check-confluence">check-confluence.sh</a> ends with exit code 0</li>
 </ul>
-<hr />
+<h2 id="if-it-fails">If It Fails<a class="headerlink" href="#if-it-fails" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't start again, and don't start the old version</p>
+<p>After a failed upgrade, Atlassian says: <strong>restore the backup first</strong>. The database may be half changed. The old page told you to change tables by hand. It even used a table of Jira. Never do that.</p>
+</div>
+<ol>
+<li>Save the logs</li>
+<li>Stop all nodes</li>
+<li>Restore the database, the home folders and the old program folder. See <a href="../backup-restore/#restore-everything">Backup and Restore</a></li>
+<li>Start one node, and check it</li>
+<li>Find the cause on the test system before you try again</li>
+</ol>
+<p>During a rolling upgrade, before you finalize: put the old version back on the upgraded nodes, one after the other, and turn off upgrade mode.</p>
+<p>Sources: <a href="https://confluence.atlassian.com/doc/upgrading-confluence-manually-255363437.html">upgrade guide</a>, <a href="https://confluence.atlassian.com/doc/confluence-upgrade-matrix-960695895.html">upgrade matrix</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Confluence — Deploy</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7719,7 +7722,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     
@@ -7767,7 +7770,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Confluence — Operations Procedures</span>
+      <span class="kb-topnav__title">Confluence — Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7786,7 +7789,7 @@
     </a>
 
     
-    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: Confluence — Operations Procedures">
+    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: Confluence — Procedures">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7831,13 +7834,13 @@
         
         
           
-          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: Confluence — Operations Procedures">
+          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: Confluence — Procedures">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Confluence — Operations Procedures
+                Confluence — Procedures
               </div>
             </div>
             <div class="md-footer__button md-icon">

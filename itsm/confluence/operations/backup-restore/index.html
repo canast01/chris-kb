@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="This page covers all backup and restore methods for Confluence Data Center: built-in XML export, database-level backups, and filesystem snapshots. Use a...">
+        <meta name="description" content="Back up the Confluence database and home folders, check the files, restore everything or one space, and test the backup on another server.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Confluence — Backup & Restore - Chris KB</title>
+        <title>Confluence — Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/itsm/confluence/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This page covers all backup and restore methods for Confluence Data Center: built-in XML export, database-level backups, and filesystem snapshots. Use a...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Backup and Restore", "url": "https://chrisanastasiadis.com/itsm/confluence/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up the Confluence database and home folders, check the files, restore everything or one space, and test the backup on another server.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Confluence — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="This page covers all backup and restore methods for Confluence Data Center: built-in XML export, database-level backups, and filesystem snapshots. Use a..." />
+<meta property="og:title" content="Confluence — Backup and Restore - Chris KB" />
+<meta property="og:description" content="Back up the Confluence database and home folders, check the files, restore everything or one space, and test the backup on another server." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Confluence — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="This page covers all backup and restore methods for Confluence Data Center: built-in XML export, database-level backups, and filesystem snapshots. Use a..." />
+<meta property="twitter:title" content="Confluence — Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="Back up the Confluence database and home folders, check the files, restore everything or one space, and test the backup on another server." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/operations/backup-restore/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#confluence-backup-restore" class="md-skip">
+        <a href="#confluence-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Confluence — Backup &amp; Restore
+              Confluence — Backup and Restore
             
           </span>
         </div>
@@ -5458,7 +5458,7 @@
   <span class="md-ellipsis">
     
   
-    Confluence — Frequently Asked Questions
+    Confluence — FAQ
   
 
     
@@ -7499,7 +7499,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Confluence — FAQ</span>
     </a>
     
 
@@ -7542,349 +7542,210 @@
   
 
 
-<h1 id="confluence-backup-restore">Confluence — Backup &amp; Restore<a class="headerlink" href="#confluence-backup-restore" title="Permanent link">&para;</a></h1>
+<h1 id="confluence-backup-and-restore">Confluence — Backup and Restore<a class="headerlink" href="#confluence-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>This page covers all backup and restore methods for Confluence Data Center: built-in XML export, database-level backups, and filesystem snapshots. Use a layered backup strategy — database + shared home filesystem — rather than relying on XML export alone for production recovery.</p>
-<p><em>Applies to: Confluence Cloud / Data Center</em></p>
+<p>How to back up Confluence, restore it, and prove that the backup works.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<hr />
-<p><img alt="Confluence — Backup &amp; Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-fead238d-666c-31fd-8a50-344b5f071bee.svg" /></p>
+<p><img alt="Confluence — Backup and Restore diagram: Database, Home folders, Backup, Test restore, 1. first, 2. then, 3. every three months" src="kroki-generated-0526f9b6-2807-3746-b7bd-96a4203b5a31.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a user that can read both home folders, and the database account</li>
+<li><strong>Changes:</strong> the backup only reads. <strong>A restore replaces data</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="backup-strategy-overview">Backup Strategy Overview<a class="headerlink" href="#backup-strategy-overview" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup Strategy Overview diagram: Backup Approach, XML Export Admin UI / API, Database Backup pgdump / snapshot, Filesystem Backup Shared Home + Local Home" src="kroki-generated-b91969d2-eb9a-334a-aee6-c24bdf50d880.svg" /></p>
-<p>Naming convention: <code>backup-&lt;YYYY-MM-DD-HH-MM-SS&gt;.zip</code></p>
-<hr />
-<h2 id="database-backup-postgresql">Database Backup — PostgreSQL<a class="headerlink" href="#database-backup-postgresql" title="Permanent link">&para;</a></h2>
-<h3 id="pg_dump-logical-backup"><code>pg_dump</code> Logical Backup<a class="headerlink" href="#pg_dump-logical-backup" title="Permanent link">&para;</a></h3>
-<p>Run from the database server or any host with <code>pg_dump</code> installed and network access to the DB.</p>
+<h2 id="what-to-save">What to Save<a class="headerlink" href="#what-to-save" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database</td>
+<td>Pages, comments, people, rights, settings, apps</td>
+</tr>
+<tr>
+<td>Shared home, and the local home of one node</td>
+<td>Attachments, <code>confluence.cfg.xml</code></td>
+</tr>
+<tr>
+<td><strong><code>secrets-config.yaml</code>, <code>keys/</code>, <code>secured/</code></strong> in the shared home</td>
+<td>Without these, a restored Confluence can't read its own passwords</td>
+</tr>
+<tr>
+<td>Program folder: <code>conf/server.xml</code>, <code>bin/setenv.sh</code></td>
+<td>Your own settings</td>
+</tr>
+<tr>
+<td>OpenSearch, if you use it</td>
+<td>It needs its own snapshot</td>
+</tr>
+<tr>
+<td>S3, if attachments are there</td>
+<td>Turn on versions for the bucket</td>
+</tr>
+</tbody>
+</table>
+<p>You don't need <code>index/</code>, <code>journal/</code>, <code>thumbnails/</code> and <code>viewfile/</code>. Confluence makes them again.</p>
+<div class="admonition warning">
+<p class="admonition-title">The daily XML file is not enough</p>
+<p>Confluence can write a ZIP file into <code>&lt;home&gt;/backups</code> each night. Atlassian doesn't recommend it as your main backup. It leaves out the apps that you installed, and it's slow for big sites. A cluster or a mirrored disk isn't a backup either: a deleted page is gone everywhere.</p>
+</div>
+<p>Source: <a href="https://confluence.atlassian.com/doc/production-backup-strategy-38797389.html">backup strategy</a>.</p>
+<h2 id="back-up">Back Up<a class="headerlink" href="#back-up" title="Permanent link">&para;</a></h2>
+<p><strong>Tested</strong> with stand-ins for PostgreSQL. Put the database password into <code>~/.pgpass</code> with <code>chmod 600</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># confluence-db-backup.sh</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Stop on any error, so a failed backup never reaches the cleanup step.</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Never put a comment after a "\" line continuation: it ends the command early.</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="s2">"db.internal.example.com"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">DB_PORT</span><span class="o">=</span><span class="s2">"5432"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">DB_NAME</span><span class="o">=</span><span class="s2">"confluencedb"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nv">DB_USER</span><span class="o">=</span><span class="s2">"confluence"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">BACKUP_DIR</span><span class="o">=</span><span class="s2">"/backup/confluence/db"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">TIMESTAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nv">BACKUP_FILE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="si">}</span><span class="s2">/confluence_</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">.dump"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># backup-confluence.sh: back up the Confluence database (PostgreSQL) and the files</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Run it on one node, as a user that can read both home folders. Confluence can stay on.</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># In a cluster, set SHARED_HOME. Without a cluster, leave it empty.</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># The database password comes from ~/.pgpass (chmod 600), so it's not in this file.</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># The script never deletes anything. A file that ends in .partial is not finished: don't use it.</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Exit codes: 0 = all files are complete and readable, anything else = this backup failed</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">                                   </span><span class="c1"># the files contain secrets</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="si">${</span><span class="nv">DB_HOST</span><span class="k">:-</span><span class="nv">db</span><span class="p">.example.com</span><span class="si">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">LOCAL_HOME</span><span class="o">=</span><span class="si">${</span><span class="nv">LOCAL_HOME</span><span class="k">:-</span><span class="p">/var/atlassian/application-data/confluence</span><span class="si">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">SHARED_HOME</span><span class="o">=</span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="k">:-</span><span class="si">}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nv">TARGET</span><span class="o">=</span><span class="si">${</span><span class="nv">TARGET</span><span class="k">:-</span><span class="p">/backup/confluence</span><span class="si">}</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s2">"</span><span class="nv">$DB_PASSWORD</span><span class="s2">"</span><span class="w"> </span>pg_dump<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--host<span class="o">=</span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--port<span class="o">=</span><span class="s2">"</span><span class="nv">$DB_PORT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--username<span class="o">=</span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--format<span class="o">=</span>custom<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--blobs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--no-password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--verbose<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--file<span class="o">=</span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$LOCAL_HOME</span><span class="s2">/confluence.cfg.xml"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: </span><span class="nv">$LOCAL_HOME</span><span class="s2">/confluence.cfg.xml is missing"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">/confluence.cfg.xml"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: </span><span class="nv">$SHARED_HOME</span><span class="s2">/confluence.cfg.xml is missing. Is it mounted?"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: </span><span class="nv">$TARGET</span><span class="s2"> is missing. Is it mounted?"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># An empty folder can mean that the shared home is not mounted. With S3, set ATTACHMENTS=s3</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">ATTACHMENTS</span><span class="k">:-</span><span class="nv">files</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>s3<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="k">:-</span><span class="nv">$LOCAL_HOME</span><span class="si">}</span><span class="s2">/attachments"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: no attachments folder in </span><span class="si">${</span><span class="nv">SHARED_HOME</span><span class="k">:-</span><span class="nv">$LOCAL_HOME</span><span class="si">}</span><span class="s2">. Is it mounted?"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nv">DIR</span><span class="o">=</span><span class="nv">$TARGET</span>/<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>mkdir<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">.partial"</span><span class="w">                        </span><span class="c1"># the whole folder gets its real name at the end</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># 1. Database first. Files that people add later are then extra, not missing</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>pg_dump<span class="w"> </span>-w<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>confluence<span class="w"> </span>-Fc<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">.partial/db.pgdump"</span><span class="w"> </span>confluence
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">.partial/db.pgdump"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># Make sure the file exists and pg_restore can read its contents list before deleting anything.</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># This is not a full test: do regular test restores too.</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: backup is missing or empty"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup completed: </span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># Retain 30 days</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>find<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"confluence_*.dump"</span><span class="w"> </span>-mtime<span class="w"> </span>+30<span class="w"> </span>-delete
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># 2. Files. Left out: things that Confluence can make again, and old XML backups</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>save<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="c1"># NAME FOLDER</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">f</span><span class="o">=</span><span class="nv">$DIR</span>.partial/<span class="nv">$1</span>.tar.gz<span class="w"> </span><span class="nv">rc</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span>--exclude<span class="o">=</span>./index<span class="w"> </span>--exclude<span class="o">=</span>./journal<span class="w"> </span>--exclude<span class="o">=</span>./temp<span class="w"> </span>--exclude<span class="o">=</span>./logs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span>--exclude<span class="o">=</span>./plugin-cache<span class="w"> </span>--exclude<span class="o">=</span>./bundled-plugins<span class="w"> </span>--exclude<span class="o">=</span>./thumbnails<span class="w"> </span>--exclude<span class="o">=</span>./viewfile<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">    </span>--exclude<span class="o">=</span>./backups<span class="w"> </span>--exclude<span class="o">=</span>./restore<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span><span class="w"> </span>.<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">rc</span><span class="o">=</span><span class="nv">$?</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span><span class="c1"># Linux (GNU) tar gives 1 if a file changed while it was read, and 2 for real errors</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$rc</span><span class="s2">"</span><span class="w"> </span>-le<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOP: tar failed (</span><span class="nv">$rc</span><span class="s2">)"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$rc</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Note: some files changed during the backup. See the messages above."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>tar<span class="w"> </span>-tzf<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="o">}</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>save<span class="w"> </span><span class="nb">local</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOCAL_HOME</span><span class="s2">"</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>save<span class="w"> </span>shared<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">"</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">.partial"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">"</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup complete: </span><span class="nv">$DIR</span><span class="s2">"</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>ls<span class="w"> </span>-lh<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">"</span>
 </code></pre></div>
-<h4 id="pg_dump-format-options"><code>pg_dump</code> Format Options<a class="headerlink" href="#pg_dump-format-options" title="Permanent link">&para;</a></h4>
-<table>
-<thead>
-<tr>
-<th>Format flag</th>
-<th>Description</th>
-<th>Restore tool</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--format=plain</code></td>
-<td>SQL text file</td>
-<td><code>psql</code></td>
-</tr>
-<tr>
-<td><code>--format=custom</code></td>
-<td>Compressed binary</td>
-<td><code>pg_restore</code></td>
-</tr>
-<tr>
-<td><code>--format=directory</code></td>
-<td>Directory of files</td>
-<td><code>pg_restore</code></td>
-</tr>
-<tr>
-<td><code>--format=tar</code></td>
-<td>Tar archive</td>
-<td><code>pg_restore</code></td>
-</tr>
-</tbody>
-</table>
-<p>Prefer <code>custom</code> format — it supports parallel restore with <code>-j</code> and selective table restore.</p>
-<h3 id="verify-backup-integrity">Verify Backup Integrity<a class="headerlink" href="#verify-backup-integrity" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check a custom-format dump without restoring</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Full verification via test restore to a scratch DB</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>createdb<span class="w"> </span>confluence_verify
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>pg_restore<span class="w"> </span>--host<span class="o">=</span>localhost<span class="w"> </span>--username<span class="o">=</span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--dbname<span class="o">=</span>confluence_verify<span class="w"> </span>--verbose<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span>
+<p>Every night, for example from <code>cron</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>30 1 * * * SHARED_HOME=/data/confluence/shared TARGET=/backup/confluence /opt/scripts/backup-confluence.sh &gt;&gt; /var/log/confluence-backup.log 2&gt;&amp;1
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: database "confluence_verify" already exists</code></td>
-<td><strong>Don't drop a database to clear this error.</strong> It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="filesystem-backup-shared-home">Filesystem Backup — Shared Home<a class="headerlink" href="#filesystem-backup-shared-home" title="Permanent link">&para;</a></h2>
-<p>The shared home contains attachments, the search index, and plugin caches. Back it up <strong>in sync</strong> with the database snapshot (quiesce Confluence or take a crash-consistent snapshot).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># confluence-shared-home-backup.sh</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">SHARED_HOME</span><span class="o">=</span><span class="s2">"/mnt/confluence-shared"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">BACKUP_DEST</span><span class="o">=</span><span class="s2">"/backup/confluence/shared-home"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">TIMESTAMP</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_DEST</span><span class="s2">"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">/attachments"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ERROR: shared home is not mounted"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Skip temporary cache files</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>rsync<span class="w"> </span>-av<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--exclude<span class="o">=</span><span class="s2">"index/disk-store/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$SHARED_HOME</span><span class="s2">/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DEST</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">/"</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Shared home backup: </span><span class="si">${</span><span class="nv">BACKUP_DEST</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">/"</span>
-</code></pre></div>
-<h3 id="what-to-include-exclude">What to Include / Exclude<a class="headerlink" href="#what-to-include-exclude" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Path</th>
-<th>Include</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>attachments/</code></td>
-<td>Yes</td>
-<td>Critical — all uploaded files</td>
-</tr>
-<tr>
-<td><code>index/</code></td>
-<td>Optional</td>
-<td>Can be rebuilt; slow to rebuild on large instances</td>
-</tr>
-<tr>
-<td><code>avatars/</code></td>
-<td>Yes</td>
-<td>User/space avatar images</td>
-</tr>
-<tr>
-<td><code>plugins-osgi-cache/</code></td>
-<td>No</td>
-<td>Rebuilt on startup</td>
-</tr>
-<tr>
-<td><code>backups/</code></td>
-<td>Yes</td>
-<td>XML backups if generated here</td>
-</tr>
-<tr>
-<td><code>thumbnail/</code></td>
-<td>No</td>
-<td>Auto-generated thumbnails</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="restore-procedure">Restore Procedure<a class="headerlink" href="#restore-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="pre-restore-checklist">Pre-Restore Checklist<a class="headerlink" href="#pre-restore-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confluence application is fully stopped on all nodes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify users of the maintenance window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm the backup set: DB dump + shared home snapshot are from the same point in time</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify the target Confluence version matches the backup version (or plan for upgrade)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check available disk space on target (allow 3x the backup size)</li>
-</ul>
-<h3 id="1-restore-the-database">1. Restore the Database<a class="headerlink" href="#1-restore-the-database" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Stop Confluence on ALL nodes first. The old database is renamed, not dropped,</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># so you can go back to it. Check that there is enough free space for both.</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="s2">"db.internal.example.com"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">BACKUP_FILE</span><span class="o">=</span><span class="s2">"/backup/confluence/db/confluence_20260508_020000.dump"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">OLD_DB</span><span class="o">=</span><span class="s2">"confluencedb_old_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Restore into a new database first. If this fails, the current one is unchanged.</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>psql<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE confluencedb_new OWNER confluence ENCODING 'UTF8' TEMPLATE template0;"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>pg_restore<span class="w"> </span>--exit-on-error<span class="w"> </span>--host<span class="o">=</span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>--username<span class="o">=</span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--dbname<span class="o">=</span>confluencedb_new<span class="w"> </span>--jobs<span class="o">=</span><span class="m">4</span><span class="w"> </span>--verbose<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Check the restored data, then switch the names</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Restored data checked? Type yes to switch: "</span><span class="w"> </span>OK
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OK</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"yes"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>psql<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-1<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE confluencedb RENAME TO </span><span class="nv">$OLD_DB</span><span class="s2">;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE confluencedb_new RENAME TO confluencedb;"</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Old database kept as </span><span class="nv">$OLD_DB</span><span class="s2">. Remove it only after Confluence has been checked."</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. The last line gives the name of the old database.
-</code></pre></div>
-<h3 id="2-restore-the-shared-home">2. Restore the Shared Home<a class="headerlink" href="#2-restore-the-shared-home" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Stop all Confluence nodes first!</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>rsync<span class="w"> </span>-av<span class="w"> </span>/backup/confluence/shared-home/20260508_020000/<span class="w"> </span>/mnt/confluence-shared/
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Fix ownership</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>chown<span class="w"> </span>-R<span class="w"> </span>confluence:confluence<span class="w"> </span>/mnt/confluence-shared/
-</code></pre></div>
-<h3 id="3-restore-from-xml-backup-ui">3. Restore from XML Backup (UI)<a class="headerlink" href="#3-restore-from-xml-backup-ui" title="Permanent link">&para;</a></h3>
-<p>If restoring from an XML site backup (small instances or content-only restore):</p>
-<ol>
-<li>Place the <code>.zip</code> file in <code>&lt;CONFLUENCE_HOME&gt;/restore/</code></li>
-<li><strong>Admin &gt; General Configuration &gt; Backup &amp; Restore &gt; Restore Confluence Data</strong></li>
-<li>Select the file and click <strong>Restore</strong></li>
-</ol>
-<blockquote>
-<p>This method does <strong>not</strong> restore users if the user directory is external (LDAP/AD). User accounts managed in LDAP are re-synced on directory sync after restore.</p>
-</blockquote>
-<h3 id="4-post-restore-validation">4. Post-Restore Validation<a class="headerlink" href="#4-post-restore-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># 1. Start a single Confluence node first</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>/opt/atlassian/confluence/bin/start-confluence.sh
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 2. Tail the log for startup errors</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 3. Check cluster status (if DC)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Admin &gt; General Configuration &gt; Clustering</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># 4. Trigger a search index rebuild if index was not restored</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Admin &gt; General Configuration &gt; Content Indexing &gt; Rebuild</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># 5. Verify attachment access — browse to a page with known attachments</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># 6. Confirm email delivery — test via Admin &gt; Mail &gt; Send Test Email</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># 7. Review DB connectivity</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/space?limit=5"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>ERROR [main] [com.atlassian.confluence.search.v2.ContentIndexer] Search index corruption detected</code></td>
-<td>Delete the corrupted index directory at <code>/var/atlassian/application-data/confluence/index</code> and restart Confluence to rebuild the search index from scratch.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="data-center-backup-best-practices">Data Center Backup Best Practices<a class="headerlink" href="#data-center-backup-best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Practice</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Schedule during off-peak</td>
-<td>Run <code>pg_dump</code> at 02:00–04:00 local time</td>
-</tr>
-<tr>
-<td>Quiesce before snapshot</td>
-<td>Put Confluence in <strong>maintenance mode</strong> or stop the app before filesystem snapshot to ensure consistency</td>
-</tr>
-<tr>
-<td>Test restores regularly</td>
-<td>Run a restore into a staging environment quarterly</td>
-</tr>
-<tr>
-<td>Store backups off-host</td>
-<td>Push to S3 / Azure Blob / remote NFS — never only on the source host</td>
-</tr>
-<tr>
-<td>Encrypt backups at rest</td>
-<td>Use GPG or storage-layer encryption for compliance</td>
-</tr>
-<tr>
-<td>Retain multiple generations</td>
-<td>Keep 7 daily + 4 weekly + 12 monthly</td>
-</tr>
-<tr>
-<td>Monitor backup job outcomes</td>
-<td>Alert on non-zero exit codes from backup scripts</td>
-</tr>
-<tr>
-<td>Version-match during restore</td>
-<td>DB dump and XML export are tied to Confluence version; confirm before restoring</td>
-</tr>
-</tbody>
-</table>
-<h3 id="backup-to-s3-example">Backup to S3 Example<a class="headerlink" href="#backup-to-s3-example" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># After pg_dump completes</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_FILE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="s2">"s3://company-confluence-backups/db/</span><span class="si">${</span><span class="nv">TIMESTAMP</span><span class="si">}</span><span class="s2">/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--sse<span class="w"> </span>aws:kms<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--kms-key-id<span class="w"> </span>alias/confluence-backup-key
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Lifecycle rule: transition to Glacier after 30 days, expire after 365 days</span>
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Copy the folder to <strong>another place</strong>. Someone who breaks into Confluence must not be able to delete it</li>
+<li>The files contain secrets and all pages. Encrypt them</li>
+<li>Send an alert if the script doesn't end with 0, or if there's no new folder</li>
 </ul>
-<hr />
+<h2 id="restore-everything">Restore Everything<a class="headerlink" href="#restore-everything" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Everything newer than the backup is lost</p>
+<p>Ask the owner first. If only a few pages are missing, look in the <strong>trash</strong> of the space, or restore one space.</p>
+</div>
+<ol>
+<li>Stop Confluence on <strong>all</strong> nodes, and a separate Synchrony cluster</li>
+<li>Rename the current shared home and local homes. Don't delete them</li>
+<li>
+<p>Unpack the files into new, empty folders:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>/data/confluence/shared
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>tar<span class="w"> </span>-xpzf<span class="w"> </span>/backup/confluence/&lt;date&gt;/shared.tar.gz<span class="w"> </span>-C<span class="w"> </span>/data/confluence/shared
+</code></pre></div>
+</li>
+<li>
+<p>Restore the database with the script below</p>
+</li>
+<li>Check that <code>secrets-config.yaml</code>, <code>keys/</code> and <code>secured/</code> are there, and that the user of Confluence owns all files. <strong>Do this before the first start</strong></li>
+<li>Start <strong>one</strong> node. It builds the search index, and this can take hours</li>
+<li><a href="#verify">Check</a> it. Then start the other nodes, one after the other</li>
+</ol>
+<p><strong>Tested</strong> with stand-ins:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># restore-db.sh: restore a Confluence database next to the current one, then switch the names</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Usage: ./restore-db.sh /backup/confluence/&lt;date&gt;/db.pgdump   (Confluence must be stopped on ALL nodes)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># The current database is renamed, not deleted, so you can go back to it.</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">FILE</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="p">:?Usage: </span><span class="nv">$0</span><span class="p"> &lt;backup-file&gt;</span><span class="si">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">DB_HOST</span><span class="o">=</span><span class="si">${</span><span class="nv">DB_HOST</span><span class="k">:-</span><span class="nv">db</span><span class="p">.example.com</span><span class="si">}</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">DB_LOCALE</span><span class="o">=</span><span class="si">${</span><span class="nv">DB_LOCALE</span><span class="k">:-</span><span class="nv">en_US</span><span class="p">.utf8</span><span class="si">}</span><span class="w">          </span><span class="c1"># must be a UTF-8 locale, not C</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">OLD</span><span class="o">=</span>confluence_old_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>admin<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>psql<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>pg_restore<span class="w"> </span>--list<span class="w"> </span><span class="s2">"</span><span class="nv">$FILE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w">       </span><span class="c1"># stops here if the file is damaged</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># If confluence_new already exists, this stops. Find out what it is before you do anything</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>admin<span class="w"> </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE confluence_new OWNER confluence ENCODING 'UTF8' LC_COLLATE '</span><span class="nv">$DB_LOCALE</span><span class="s2">' LC_CTYPE '</span><span class="nv">$DB_LOCALE</span><span class="s2">' TEMPLATE template0;"</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>pg_restore<span class="w"> </span>-w<span class="w"> </span>--exit-on-error<span class="w"> </span>--no-owner<span class="w"> </span>--no-acl<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>confluence<span class="w"> </span>-d<span class="w"> </span>confluence_new<span class="w"> </span><span class="s2">"</span><span class="nv">$FILE</span><span class="s2">"</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Current pages in the restored database:"</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>psql<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span><span class="nv">ON_ERROR_STOP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>confluence<span class="w"> </span>-d<span class="w"> </span>confluence_new<span class="w"> </span>-Atc<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span><span class="s2">"SELECT count(*) FROM content WHERE contenttype = 'PAGE' AND prevver IS NULL AND content_status = 'current';"</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Is this number right, and is Confluence stopped on all nodes? Type SWITCH: "</span><span class="w"> </span>OK<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">OK</span><span class="o">=</span><span class="s2">""</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OK</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"SWITCH"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Not switched. confluence is unchanged, confluence_new is still there."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c1"># Both renames work, or none. They fail if something is still connected</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>admin<span class="w"> </span>-1<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE confluence RENAME TO </span><span class="nv">$OLD</span><span class="s2">;"</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER DATABASE confluence_new RENAME TO confluence;"</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Done. The database from before is </span><span class="nv">$OLD</span><span class="s2">. Keep it until Confluence is checked."</span>
+</code></pre></div>
+<p>It asks you to compare the number of pages before it changes anything. Later, delete the old database only after you're sure.</p>
+<h2 id="restore-one-space">Restore One Space<a class="headerlink" href="#restore-one-space" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Restore your backup on a <strong>separate</strong> server. It must not send mail. See <a href="../install-upgrade/#3-test-on-a-copy">how to make a copy</a></li>
+<li>There, open <strong>General Configuration &gt; Backup and restore</strong>, and create a backup of this space</li>
+<li>
+<p>On the real server, choose <strong>Restore site or spaces &gt; Space</strong></p>
+</li>
+<li>
+<p>Both servers should run the same version. You can't restore into an <strong>older</strong> one</p>
+</li>
+<li>If the space still exists on the real server, you must first delete it there. <strong>Back up the database and this space before that</strong></li>
+<li>Groups don't come with the space. Create missing ones first, or nobody can open the locked pages</li>
+<li>From 11.0, uploading the file from your computer is off. Copy it to <code>&lt;shared_home&gt;/restore/space/</code> and choose <strong>Restore directory</strong></li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Look twice: space or site?</p>
+<p>A <strong>site</strong> restore replaces <strong>all</strong> pages and people. And if you cancel a site restore while it runs, Confluence can be broken.</p>
+</div>
+<p>Sources: <a href="https://confluence.atlassian.com/doc/restore-a-site-152034.html">restore a site</a>, <a href="https://confluence.atlassian.com/doc/back-up-a-space-or-multiple-spaces-1236929929.html">back up spaces</a>.</p>
+<h2 id="a-second-data-center">A Second Data Center<a class="headerlink" href="#a-second-data-center" title="Permanent link">&para;</a></h2>
+<p>Atlassian describes a <em>cold standby</em>: a second Confluence that is installed, but <strong>not running</strong>.</p>
+<ul>
+<li>It has the same version</li>
+<li>The database and the shared home are copied to it all the time</li>
+<li><strong>Never start it for a test with the copied database.</strong> Give it another database and another folder first</li>
+<li>In a real emergency, start one node, let it build the index, then start the others</li>
+</ul>
+<p>Source: <a href="https://confluence.atlassian.com/doc/confluence-data-center-disaster-recovery-790795855.html">disaster recovery</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>After each backup: exit code 0, and a new folder without <code>.partial</code> in its name.</p>
+<p>Every three months, restore everything on a test server, and write down how long it took. Check:</p>
+<ul>
+<li>You can sign in</li>
+<li>The number of pages is right</li>
+<li>An attachment opens</li>
+<li>A page with restrictions is still restricted</li>
+</ul>
+<p><strong>A backup that nobody has restored is only a hope.</strong></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Confluence — Procedures</a></li>
-<li><a href="../health-checks/">Confluence — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Confluence — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../../security/encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7908,7 +7769,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     
@@ -7945,7 +7806,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Confluence — FAQ</span>
     </a>
     
 
@@ -7965,7 +7826,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Confluence — Frequently Asked Questions">
+    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Confluence — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8003,7 +7864,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — Frequently Asked Questions">
+          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — FAQ">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8013,7 +7874,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Confluence — Frequently Asked Questions
+                Confluence — FAQ
               </div>
             </div>
           </a>

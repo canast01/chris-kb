@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Confluence diagnostic commands: check instance health via the /status endpoint, inspect JVM heap with jstat and jmap to identify memory leaks, capture...">
+        <meta name="description" content="Collect Confluence logs, thread dumps, heap dumps, database facts and a support zip, without stopping Confluence or sharing secrets.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/confluence/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Confluence diagnostic commands: check instance health via the /status endpoint, inspect JVM heap with jstat and jmap to identify memory leaks, capture...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/confluence/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Collect Confluence logs, thread dumps, heap dumps, database facts and a support zip, without stopping Confluence or sharing secrets.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Diagnostics - Chris KB" />
-<meta property="og:description" content="Confluence diagnostic commands: check instance health via the /status endpoint, inspect JVM heap with jstat and jmap to identify memory leaks, capture..." />
+<meta property="og:description" content="Collect Confluence logs, thread dumps, heap dumps, database facts and a support zip, without stopping Confluence or sharing secrets." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Confluence diagnostic commands: check instance health via the /status endpoint, inspect JVM heap with jstat and jmap to identify memory leaks, capture..." />
+<meta property="twitter:description" content="Collect Confluence logs, thread dumps, heap dumps, database facts and a support zip, without stopping Confluence or sharing secrets." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -5594,7 +5594,7 @@
   <span class="md-ellipsis">
     
   
-    Confluence — Known Issues and Error Codes
+    Confluence — Known Issues
   
 
     
@@ -7352,6 +7352,13 @@
       
       
       
+        <span class="md-tag">diagnostics</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">troubleshooting</span>
       
     
@@ -7364,352 +7371,135 @@
 
 <h1 id="confluence-diagnostics">Confluence — Diagnostics<a class="headerlink" href="#confluence-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Confluence diagnostic commands: check instance health via the /status endpoint, inspect JVM heap with jstat and jmap to identify memory leaks, capture three thread dumps 10 seconds apart to diagnose deadlocks, run PostgreSQL pg_stat_activity and EXPLAIN ANALYZE to identify slow macro and page-render queries, and generate support.zip from Admin for Atlassian escalation.</p>
-<p><em>Applies to: Confluence Data Center / Cloud</em></p>
+<p>Collect the facts that explain a Confluence problem.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Confluence — Diagnostics diagram: Time and symptom, Logs, Thread dumps, Database, Support zip" src="kroki-generated-d39b05ed-b370-3240-9506-09b16f73a5a5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><img alt="Confluence — Diagnostics diagram: Step 1 — Check instance health, Step 2 — JVM heap analysis, Step 3 — Thread dump capture and analysis" src="kroki-generated-285ddde1-657d-3adc-9280-473dd2c54cd6.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to Confluence server(s) as root or confluence OS user; PostgreSQL admin access; Confluence Admin account for the web UI and support tools</li>
-<li><strong>Gather first:</strong> the exact error message or slow operation, the Confluence version from Admin &gt; General Configuration &gt; System Information, the number of affected users, and whether the issue started after a specific change (plugin install, upgrade, index rebuild, NFS change)</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one space, one user, or all users — a single slow space often points to a macro or attachment index issue, while all-user slowness points to JVM or DB saturation</li>
+<li><strong>Access:</strong> root or the user of Confluence on the node, and system administrator</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="step-1-check-instance-health">Step 1 — Check instance health<a class="headerlink" href="#step-1-check-instance-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm the Confluence application is running</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8090/status
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: {"state":"RUNNING"}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Recent application errors</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">LOG</span><span class="o">=</span><span class="s2">"/var/atlassian/application-data/confluence/logs/atlassian-confluence.log"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>grep<span class="w"> </span><span class="s2">"Exception\|Error"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"DEBUG"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Slow page render warnings</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Slow|took [0-9]{4,}ms"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># OOM events</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>grep<span class="w"> </span><span class="s2">"OutOfMemoryError"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Plugin failures</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(BundleException|PluginException|Failed to start bundle)"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Database errors</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(JDBCException|SQL.*Exception|cannot acquire.*connection)"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Disk usage</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/atlassian/application-data/confluence/
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/atlassian/application-data/confluence/attachments/<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># System memory</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>free<span class="w"> </span>-h
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>top<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>java<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
-</code></pre></div>
-<hr />
-<h2 id="step-2-jvm-heap-analysis">Step 2 — JVM heap analysis<a class="headerlink" href="#step-2-jvm-heap-analysis" title="Permanent link">&para;</a></h2>
-<h3 id="check-current-heap-usage">Check current heap usage<a class="headerlink" href="#check-current-heap-usage" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CONF_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s2">"atlassian-confluence\|confluence\.home"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Summary heap stats (every 5 seconds, 5 samples)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>jstat<span class="w"> </span>-gcutil<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span><span class="m">5000</span><span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Columns: S0, S1, E (Eden), O (Old), M (Metaspace), YGC, YGCT, FGC, FGCT, GCT</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Alert if O &gt; 90% between GC cycles</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Full GC info</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>jstat<span class="w"> </span>-gc<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span><span class="m">5000</span><span class="w"> </span><span class="m">3</span>
-</code></pre></div>
-<h3 id="capture-an-on-demand-heap-dump">Capture an on-demand heap dump<a class="headerlink" href="#capture-an-on-demand-heap-dump" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CONF_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s2">"atlassian-confluence\|confluence\.home"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">DUMP_FILE</span><span class="o">=</span><span class="s2">"/tmp/confluence-heap-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span><span class="s2">.hprof"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>jmap<span class="w"> </span>-dump:format<span class="o">=</span>b,file<span class="o">=</span><span class="s2">"</span><span class="nv">$DUMP_FILE</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Heap dump: </span><span class="nv">$DUMP_FILE</span><span class="s2"> (</span><span class="k">$(</span>du<span class="w"> </span>-sh<span class="w"> </span><span class="nv">$DUMP_FILE</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="k">)</span><span class="s2">)"</span>
-</code></pre></div>
-<h3 id="analyse-heap-dump-with-eclipse-mat">Analyse heap dump with Eclipse MAT<a class="headerlink" href="#analyse-heap-dump-with-eclipse-mat" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Download <a href="https://www.eclipse.org/mat/">Eclipse Memory Analyzer (MAT)</a></li>
-<li>Open the <code>.hprof</code> file in MAT</li>
-<li>Run <strong>Leak Suspects Report</strong> (automatic analysis)</li>
-<li>Key views:</li>
-<li><strong>Dominator tree</strong>: largest retained object graphs</li>
-<li><strong>Histogram</strong>: object counts by class</li>
-<li><strong>OQL</strong>: query object heap (e.g., <code>SELECT * FROM com.atlassian.plugin.* WHERE @retainedHeapSize &gt; 1000000</code>)</li>
-</ol>
-<p>Common findings:</p>
-<table>
-<thead>
-<tr>
-<th>Retained Object</th>
-<th>Likely Cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Large <code>CacheManager</code> or <code>EhCache</code> objects</td>
-<td>Cache size misconfigured or unbounded</td>
-</tr>
-<tr>
-<td>Many <code>PageImpl</code> or <code>ContentEntityObject</code></td>
-<td>Bulk page render or large export in progress</td>
-</tr>
-<tr>
-<td>Plugin class instances</td>
-<td>Plugin memory leak — disable and retest</td>
-</tr>
-<tr>
-<td>String arrays &gt; 100 MB</td>
-<td>Attachment content loaded into heap</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-3-thread-dump-capture-and-analysis">Step 3 — Thread dump capture and analysis<a class="headerlink" href="#step-3-thread-dump-capture-and-analysis" title="Permanent link">&para;</a></h2>
-<p>Thread dumps reveal what all JVM threads are doing at a point in time. Capture 3 dumps 10 seconds apart to identify patterns — stuck threads repeat across dumps; busy threads appear in different states.</p>
-<h3 id="capture-thread-dumps">Capture thread dumps<a class="headerlink" href="#capture-thread-dumps" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CONF_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s2">"atlassian-confluence\|confluence\.home"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nv">DUMP_FILE</span><span class="o">=</span><span class="s2">"/tmp/threaddump_</span><span class="si">${</span><span class="nv">i</span><span class="si">}</span><span class="s2">_</span><span class="k">$(</span>date<span class="w"> </span>+%H%M%S<span class="k">)</span><span class="s2">.txt"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>jstack<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP_FILE</span><span class="s2">"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Captured: </span><span class="nv">$DUMP_FILE</span><span class="s2">"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="o">[</span><span class="w"> </span><span class="nv">$i</span><span class="w"> </span>-lt<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">done</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Merge for analysis</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>cat<span class="w"> </span>/tmp/threaddump_*.txt<span class="w"> </span>&gt;<span class="w"> </span>/tmp/threaddump_merged.txt
-</code></pre></div>
-<h3 id="thread-dump-quick-analysis">Thread dump quick analysis<a class="headerlink" href="#thread-dump-quick-analysis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Count threads by state</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>grep<span class="w"> </span><span class="s2">"java.lang.Thread.State:"</span><span class="w"> </span>/tmp/threaddump_1_*.txt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Find all BLOCKED threads</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s2">"java.lang.Thread.State: BLOCKED"</span><span class="w"> </span>/tmp/threaddump_1_*.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-60
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Find all threads waiting on a lock</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>grep<span class="w"> </span>-B<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="s2">"waiting to lock"</span><span class="w"> </span>/tmp/threaddump_1_*.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"\""</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Find deadlocks (jstack outputs these at the end)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="s2">"DEADLOCK"</span><span class="w"> </span>/tmp/threaddump_1_*.txt
-</code></pre></div>
-<h3 id="thread-states-reference">Thread states reference<a class="headerlink" href="#thread-states-reference" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Meaning</th>
-<th>Normal?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RUNNABLE</code></td>
-<td>Actively executing</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>WAITING</code></td>
-<td>Waiting for notify/join</td>
-<td>Yes (idle threads)</td>
-</tr>
-<tr>
-<td><code>TIMED_WAITING</code></td>
-<td>Sleeping / scheduled wait</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>BLOCKED</code></td>
-<td>Waiting to acquire a monitor lock</td>
-<td>Occasional OK; many = problem</td>
-</tr>
-<tr>
-<td><code>DEADLOCK</code></td>
-<td>Circular lock dependency</td>
-<td>Never — immediate action required</td>
-</tr>
-</tbody>
-</table>
-<p>High counts of blocked <code>http-nio-8090-exec-N</code> threads indicate HTTP request queue build-up. Root cause is usually DB or lock contention.</p>
-<hr />
-<h2 id="step-4-database-query-performance">Step 4 — Database query performance<a class="headerlink" href="#step-4-database-query-performance" title="Permanent link">&para;</a></h2>
-<h3 id="identify-slow-queries">Identify slow queries<a class="headerlink" href="#identify-slow-queries" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Enable slow query logging in PostgreSQL (threshold: 500ms)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER SYSTEM SET log_min_duration_statement = '500';"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT pg_reload_conf();"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># View slow queries from pg log</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/postgresql/postgresql-*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"duration:"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Real-time active query monitoring</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT pid,</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="s2">             round(extract(epoch from now() - query_start)::numeric, 2) AS elapsed_s,</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="s2">             state,</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="s2">             left(query, 100) AS query_snippet</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="s2">      FROM pg_stat_activity</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="s2">      WHERE state != 'idle'</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="s2">        AND query_start &lt; now() - interval '5 seconds'</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="s2">      ORDER BY elapsed_s DESC;"</span>
-</code></pre></div>
-<h3 id="table-bloat-check">Table bloat check<a class="headerlink" href="#table-bloat-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT tablename,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s2">             pg_size_pretty(pg_relation_size(tablename::regclass)) AS table_size,</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="s2">             pg_size_pretty(pg_total_relation_size(tablename::regclass)) AS total_size,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="s2">             n_dead_tup AS dead_tuples</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="s2">      FROM pg_stat_user_tables</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="s2">      ORDER BY n_dead_tup DESC</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="s2">      LIMIT 15;"</span>
-</code></pre></div>
-<p>High <code>dead_tuples</code> → run <code>VACUUM ANALYZE &lt;tablename&gt;;</code></p>
-<h3 id="explain-analyze-a-suspicious-query">EXPLAIN ANALYZE a suspicious query<a class="headerlink" href="#explain-analyze-a-suspicious-query" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">-- Prefix the slow query from pg_stat_activity with EXPLAIN (ANALYZE, BUFFERS)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">EXPLAIN</span><span class="w"> </span><span class="p">(</span><span class="k">ANALYZE</span><span class="p">,</span><span class="w"> </span><span class="n">BUFFERS</span><span class="p">,</span><span class="w"> </span><span class="n">FORMAT</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="k">version</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">content</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">spacekey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OPS'</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">contenttype</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PAGE'</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">prevver</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
-</code></pre></div>
-<p>Look for: <strong>Seq Scan</strong> on large tables (missing index), high <strong>actual rows</strong> vs <strong>estimated rows</strong> (stale statistics — run <code>ANALYZE</code>).</p>
-<hr />
-<h2 id="step-5-support-zip-collection">Step 5 — Support ZIP collection<a class="headerlink" href="#step-5-support-zip-collection" title="Permanent link">&para;</a></h2>
-<p>Atlassian Support requires a <strong>support.zip</strong> when raising a ticket for complex issues.</p>
-<h3 id="generate-via-admin-ui">Generate via Admin UI<a class="headerlink" href="#generate-via-admin-ui" title="Permanent link">&para;</a></h3>
-<p><strong>Admin &gt; General Configuration &gt; Troubleshooting and Support Tools &gt; Create Support Zip</strong></p>
-<p>Select: Application Logs, Thread Dumps, System Information, Configuration Files.</p>
-<h3 id="generate-via-command-line">Generate via command line<a class="headerlink" href="#generate-via-command-line" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># The support zip script (ships with Confluence)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/opt/atlassian/confluence/bin/confluence-support-zip.sh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--output<span class="w"> </span>/tmp/confluence-support-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.zip
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># If the script is unavailable, manually collect:</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nv">SUPPORT_DIR</span><span class="o">=</span><span class="s2">"/tmp/confluence-support-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$SUPPORT_DIR</span><span class="s2">"</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Logs</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>cp<span class="w"> </span>-r<span class="w"> </span>/var/atlassian/application-data/confluence/logs/<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SUPPORT_DIR</span><span class="si">}</span><span class="s2">/logs/"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Thread dumps</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="nv">CONF_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span>confluence<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span>jstack<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SUPPORT_DIR</span><span class="si">}</span><span class="s2">/threaddump_</span><span class="si">${</span><span class="nv">i</span><span class="si">}</span><span class="s2">.txt"</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span>sleep<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="k">done</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Heap histogram (non-invasive)</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>jmap<span class="w"> </span>-histo:live<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SUPPORT_DIR</span><span class="si">}</span><span class="s2">/heap_histo.txt"</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>zip<span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SUPPORT_DIR</span><span class="si">}</span><span class="s2">.zip"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SUPPORT_DIR</span><span class="s2">/"</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Support zip: </span><span class="si">${</span><span class="nv">SUPPORT_DIR</span><span class="si">}</span><span class="s2">.zip"</span>
-</code></pre></div>
-<h3 id="what-support-will-ask-for">What support will ask for<a class="headerlink" href="#what-support-will-ask-for" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Artifact</th>
-<th>Collected By</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>atlassian-confluence.log (full, not truncated)</td>
-<td>Support zip</td>
-</tr>
-<tr>
-<td>catalina.out</td>
-<td>Support zip</td>
-</tr>
-<tr>
-<td>Thread dumps × 3 (10s apart)</td>
-<td>Support zip / jstack</td>
-</tr>
-<tr>
-<td>Heap dump or histogram</td>
-<td>jmap</td>
-</tr>
-<tr>
-<td>Confluence version and build number</td>
-<td>Admin &gt; System Information</td>
-</tr>
-<tr>
-<td>DB version and table sizes</td>
-<td>psql</td>
-</tr>
-<tr>
-<td>Steps to reproduce</td>
-<td>Your ticket description</td>
-</tr>
-<tr>
-<td>Time of issue occurrence (with timezone)</td>
-<td>Your ticket description</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>These are in <code>&lt;local_home&gt;/logs/</code>:</p>
 <table>
 <thead>
 <tr>
 <th>Log</th>
-<th>Path</th>
-<th>What to look for</th>
+<th>Shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Application log</td>
-<td><code>CONFLUENCE_HOME/logs/atlassian-confluence.log</code></td>
-<td>Plugin errors, macro failures, auth exceptions</td>
+<td><code>atlassian-confluence.log</code></td>
+<td>Most errors</td>
 </tr>
 <tr>
-<td>Tomcat stdout</td>
-<td><code>CONFLUENCE_INSTALL/logs/catalina.out</code></td>
-<td>JVM startup, OOM, thread dump output</td>
+<td><code>atlassian-confluence-security.log</code></td>
+<td>Sign-in, rights</td>
 </tr>
 <tr>
-<td>PostgreSQL slow queries</td>
-<td><code>/var/log/postgresql/postgresql-*.log</code></td>
-<td>Queries exceeding <code>log_min_duration_statement</code></td>
+<td><code>atlassian-confluence-index.log</code></td>
+<td>Search index</td>
 </tr>
 <tr>
-<td>Hazelcast log</td>
-<td><code>catalina.out</code> (Data Center)</td>
-<td>Cluster membership changes, split-brain events</td>
+<td><code>atlassian-synchrony.log</code></td>
+<td>The editor</td>
 </tr>
 <tr>
-<td>Access log</td>
-<td><code>CONFLUENCE_INSTALL/logs/confluence-access.log</code></td>
-<td>HTTP request timing per URL</td>
+<td><code>atlassian-confluence-outgoing-mail.log</code></td>
+<td>Mail</td>
 </tr>
 <tr>
-<td>Support ZIP</td>
-<td><code>/tmp/confluence-support-*.zip</code></td>
-<td>All-in-one — required for Atlassian SR</td>
+<td><code>atlassian-confluence-health-checks.log</code></td>
+<td>Results of the health checks</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>And in <code>&lt;install&gt;/logs/</code>: <code>catalina.out</code> (start, thread dumps), the access log (who asked for what, kept for 30 days) and the memory log.</p>
+<p>Every node has its <strong>own</strong> logs. Look at all of them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">L</span><span class="o">=</span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">' (ERROR|FATAL) '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$L</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'OutOfMemoryError'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$L</span><span class="s2">"</span><span class="w"> </span>/opt/atlassian/confluence/logs/catalina.out
+</code></pre></div>
+<p>Read the <strong>first</strong> error at the time when it began. Later ones are often only results. In a long Java error, look for the last <code>Caused by:</code>.</p>
+<p><strong>More detail:</strong> <strong>General Configuration &gt; Logging and Profiling</strong>. It counts until the next restart. Set it back afterwards, because <code>DEBUG</code> writes a lot, and can write private data.</p>
+<p><strong>Log analyzer</strong> in <em>Troubleshooting and support tools</em> compares the log with problems that Atlassian knows.</p>
+<p>Source: <a href="https://confluence.atlassian.com/doc/working-with-confluence-logs-108364721.html">logs</a>.</p>
+<h2 id="thread-dumps">Thread Dumps<a class="headerlink" href="#thread-dumps" title="Permanent link">&para;</a></h2>
+<p>They show what Confluence is doing. Atlassian wants <strong>six, ten seconds apart, while the problem happens</strong>. Confluence goes on running.</p>
+<p><strong>On the web page:</strong> <em>Troubleshooting and support tools &gt; Create support zip</em>, with <strong>runtime diagnostics data</strong>.</p>
+<p><strong>If the web page doesn't answer:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ps<span class="w"> </span>-eo<span class="w"> </span>pid,user,args<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'[c]atalina'</span><span class="w">        </span><span class="c1"># exactly one Confluence? Take its number and user</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PID</span><span class="o">=</span>&lt;number&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">CUSER</span><span class="o">=</span>&lt;user&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">D</span><span class="o">=</span>/var/tmp/confluence-dumps<span class="p">;</span><span class="w"> </span>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$CUSER</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>sudo<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$CUSER</span><span class="s2">"</span><span class="w"> </span>top<span class="w"> </span>-b<span class="w"> </span>-H<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">/cpu-</span><span class="nv">$i</span><span class="s2">.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>sudo<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$CUSER</span><span class="s2">"</span><span class="w"> </span>&lt;java_home&gt;/bin/jstack<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">/threads-</span><span class="nv">$i</span><span class="s2">.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>sleep<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">done</span>
+</code></pre></div>
+<p>No <code>jstack</code>? The Java that comes with Confluence may not have it. Then use <code>sudo kill -3 "$PID"</code>: it doesn't stop Confluence, and writes the dump into <code>catalina.out</code>.</p>
+<ul>
+<li>The same thread is in the same place in all six: it hangs there</li>
+<li>Many threads say <code>BLOCKED</code>: look who holds the lock</li>
+<li>Many wait for the database: look there next</li>
+</ul>
+<p>Source: <a href="https://confluence.atlassian.com/doc/generating-a-thread-dump-188095.html">thread dumps</a>.</p>
+<h2 id="heap-dump">Heap Dump<a class="headerlink" href="#heap-dump" title="Permanent link">&para;</a></h2>
+<p>Only for memory problems, and if support asks.</p>
+<div class="admonition danger">
+<p class="admonition-title">It stops Confluence, and it contains secrets</p>
+<p>Confluence stands still while it's written, for some minutes with a big memory. The file is as big as the used memory, and holds passwords, tokens and page text. Take the node out of the load balancer first.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/tmp<span class="w">                                   </span><span class="c1"># more free space than Confluence's memory?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$CUSER</span><span class="s2">"</span><span class="w"> </span>&lt;java_home&gt;/bin/jmap<span class="w"> </span>-dump:format<span class="o">=</span>b,file<span class="o">=</span>/var/tmp/confluence-dumps/heap.bin<span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>
+</code></pre></div>
+<p>Atlassian prefers that Confluence writes it by itself when memory runs out. Add to <code>setenv.sh</code>: <code>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=&lt;folder&gt;</code>. The folder needs enough space.</p>
+<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- PostgreSQL, only reads: what has been running for longer than a minute?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">runs_for</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="n">wait_event_type</span><span class="p">,</span><span class="w"> </span><span class="k">left</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'confluence'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'idle'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">query_start</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'1 minute'</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">runs_for</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">-- Who waits for whom?</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">pg_blocking_pids</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocked_by</span><span class="p">,</span><span class="w"> </span><span class="k">left</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_activity</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">cardinality</span><span class="p">(</span><span class="n">pg_blocking_pids</span><span class="p">(</span><span class="n">pid</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>
+<p>Send the result to the database admin <strong>before</strong> anyone ends a session.</p>
+<h2 id="editor-and-proxy">Editor and Proxy<a class="headerlink" href="#editor-and-proxy" title="Permanent link">&para;</a></h2>
+<p>In Chrome: open the developer tools, <strong>Network &gt; WS</strong>, and edit a page. You must see a WebSocket connection with status 101. If there's none, the proxy doesn't let it through. The editor then uses a slower way.</p>
+<h2 id="cluster">Cluster<a class="headerlink" href="#cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">5801</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>timedatectl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>sync
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;shared_home&gt;
+</code></pre></div>
+<p><strong>General Configuration &gt; Clustering</strong> shows each node with its load and memory.</p>
+<h2 id="support-zip">Support Zip<a class="headerlink" href="#support-zip" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Troubleshooting and support tools &gt; Create support zip.</strong> In a cluster, choose the node that has the problem.</p>
+<div class="admonition warning">
+<p class="admonition-title">Look inside before you send it</p>
+<p>It can contain names, addresses and more. See <a href="../escalation/#check-for-secrets">Escalation</a>.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>You have enough when you can say:</p>
+<ul>
+<li>When did it start, and what changed before?</li>
+<li>Who is affected: one person, one node, everyone?</li>
+<li>What is the <strong>first</strong> error?</li>
+</ul>
+<p>Afterwards, set the logs back to normal, and delete dumps that nobody needs any more. They contain secrets.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Confluence — Common Issues</a></li>
-<li><a href="../escalation/">Confluence — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Confluence — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>curl -s http://localhost:8090/status</code> returns <code>{"state":"RUNNING"}</code></li>
-<li><code>jstat -gcutil $CONF_PID 5000 3</code> shows Old generation (O) below 80% between GC cycles</li>
-<li><code>grep -c "BLOCKED" /tmp/threaddump_1_*.txt</code> returns a low count (&lt; 5)</li>
-<li>A Confluence page in the affected space renders in under 3 seconds</li>
-<li><code>grep -i "OOM\|OutOfMemoryError" /opt/atlassian/confluence/logs/catalina.out</code> returns no new entries after the fix</li>
-<li>PostgreSQL active query count is normal: <code>SELECT count(*) FROM pg_stat_activity WHERE state != 'idle'</code></li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7733,7 +7523,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     

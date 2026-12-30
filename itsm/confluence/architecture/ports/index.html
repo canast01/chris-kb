@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP.">
+        <meta name="description" content="Network ports for Confluence Data Center: web, Synchrony, Hazelcast cluster ports, database, mail and directory, and which must stay closed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network ports for Confluence Data Center: web, Synchrony, Hazelcast cluster ports, database, mail and directory, and which must stay closed.", "dateModified": "2026-12-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP." />
+<meta property="og:description" content="Network ports for Confluence Data Center: web, Synchrony, Hazelcast cluster ports, database, mail and directory, and which must stay closed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP." />
+<meta property="twitter:description" content="Network ports for Confluence Data Center: web, Synchrony, Hazelcast cluster ports, database, mail and directory, and which must stay closed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/ports.png" />
 </head>
   
@@ -5317,10 +5317,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-access" class="md-nav__link">
+  <a href="#in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client Access
+        In
       
     </span>
   </a>
@@ -5328,10 +5328,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#confluence-data-center-cluster" class="md-nav__link">
+  <a href="#between-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Confluence Data Center Cluster
+        Between the Nodes
       
     </span>
   </a>
@@ -5339,32 +5339,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#confluence-to-database" class="md-nav__link">
+  <a href="#out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Confluence to Database
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#confluence-outbound-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Confluence Outbound Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Out
       
     </span>
   </a>
@@ -7422,7 +7400,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Confluence — Design Standards</span>
+      <span class="kb-topnav__title">Confluence — Architecture Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7437,7 +7415,7 @@
       
       
       
-        <span class="md-tag">atlassian</span>
+        <span class="md-tag">architecture</span>
       
     
       
@@ -7445,27 +7423,6 @@
       
       
         <span class="md-tag">confluence</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">firewall</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">itsm</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">networking</span>
       
     
       
@@ -7484,206 +7441,138 @@
 
 <h1 id="confluence-ports-and-network-requirements">Confluence — Ports and Network Requirements<a class="headerlink" href="#confluence-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI, Synchrony (collaborative editing), cluster, database, and SMTP.</p>
-<p><em>Applies to: Confluence Data Center 8.x</em></p>
+<p>Which ports Confluence Data Center needs, and which ones must stay closed.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<p><img alt="Confluence — Ports and Network Requirements" src="../../../../assets/itsm-confluence-architecture-ports.svg" /></p>
-<h2 id="inbound-client-access">Inbound — Client Access<a class="headerlink" href="#inbound-client-access" title="Permanent link">&para;</a></h2>
+<p><img alt="Confluence — Ports and Network Requirements diagram: People, Load balancer, Confluence nodes, Database, Mail, directory, Marketplace" src="kroki-generated-8beef60c-6be8-37fe-919a-120cb2f49ee4.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="in">In<a class="headerlink" href="#in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>From</th>
+<th>To</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>443</td>
-<td>TCP</td>
-<td>All users</td>
-<td>HTTPS — Confluence web UI and REST API (via reverse proxy)</td>
+<td>People, scripts</td>
+<td>Load balancer</td>
+<td>Confluence with HTTPS</td>
 </tr>
 <tr>
 <td>8090</td>
-<td>TCP</td>
-<td>Internal clients</td>
-<td>Confluence direct port (Tomcat)</td>
+<td>Load balancer only</td>
+<td>Confluence nodes</td>
+<td>Confluence itself</td>
 </tr>
 <tr>
 <td>8091</td>
-<td>TCP</td>
-<td>Users</td>
-<td>Synchrony — collaborative editing websocket</td>
+<td>Load balancer only, or nobody</td>
+<td>Confluence nodes</td>
+<td>Synchrony. Normally Confluence passes this traffic on, and 8091 can stay closed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="confluence-data-center-cluster">Confluence Data Center Cluster<a class="headerlink" href="#confluence-data-center-cluster" title="Permanent link">&para;</a></h2>
+<h2 id="between-the-nodes">Between the Nodes<a class="headerlink" href="#between-the-nodes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>For</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>5701</td>
-<td>TCP</td>
-<td>Confluence nodes</td>
-<td>Hazelcast cluster (node membership and cache)</td>
+<td><strong>5801</strong> TCP</td>
+<td>Hazelcast of Confluence</td>
+<td><code>confluence.cluster.hazelcast.listenPort</code></td>
 </tr>
 <tr>
-<td>25500</td>
-<td>TCP</td>
-<td>Confluence nodes</td>
-<td>Synchrony cluster communication</td>
+<td>5701 TCP</td>
+<td>Hazelcast of Synchrony</td>
+<td><code>cluster.listen.port</code></td>
 </tr>
 <tr>
-<td>5701</td>
-<td>UDP</td>
-<td>Confluence nodes</td>
-<td>Hazelcast multicast discovery</td>
+<td>25500 TCP</td>
+<td>A Synchrony cluster</td>
+<td></td>
+</tr>
+<tr>
+<td>54327 UDP</td>
+<td>Finding other nodes by multicast</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<h2 id="confluence-to-database">Confluence to Database<a class="headerlink" href="#confluence-to-database" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Only the nodes may reach these ports</p>
+<p>Atlassian says that only cluster nodes may connect to them. Use a firewall or a separate network.</p>
+</div>
+<p>The old page named 5701 for the Confluence cluster. That port belongs to Synchrony. Confluence uses <strong>5801</strong>.</p>
+<h2 id="out">Out<a class="headerlink" href="#out" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL</td>
-<td>Confluence database (recommended)</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>SQL Server</td>
-<td>Confluence database (MSSQL)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="confluence-outbound-services">Confluence Outbound Services<a class="headerlink" href="#confluence-outbound-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Email notifications</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Marketplace, license server</td>
-<td>Plugin/add-on downloads and licensing</td>
-</tr>
-<tr>
-<td>636/389</td>
-<td>TCP</td>
-<td>Active Directory / LDAP</td>
-<td>User directory</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Active Directory</td>
-<td>Kerberos SSO</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Users</td>
-<td>Load balancer / Confluence</td>
-<td>443</td>
-<td>Web UI — Synchrony websocket also via 443 with proxy</td>
-</tr>
-<tr>
-<td>Confluence nodes</td>
-<td>Confluence nodes</td>
-<td>5701, 25500</td>
-<td>Cluster and Synchrony</td>
-</tr>
-<tr>
-<td>Confluence</td>
-<td>PostgreSQL / SQL</td>
-<td>5432 or 1433</td>
+<td>5432, 3306, 1433 or 1521</td>
 <td>Database</td>
+<td>PostgreSQL, MySQL, SQL Server or Oracle</td>
 </tr>
 <tr>
-<td>Confluence</td>
-<td>SMTP relay</td>
-<td>25</td>
-<td>Email</td>
+<td>2049</td>
+<td>File server</td>
+<td>Shared home on NFS 4</td>
+</tr>
+<tr>
+<td>25, 465 or 587</td>
+<td>Mail server</td>
+<td>Notifications</td>
+</tr>
+<tr>
+<td>636</td>
+<td>Directory</td>
+<td>LDAP with TLS. Port 389 sends passwords without protection, unless you use StartTLS</td>
+</tr>
+<tr>
+<td>443</td>
+<td>Marketplace, webhooks, sign-in service, Jira</td>
+<td>Apps and connections</td>
+</tr>
+<tr>
+<td>9200</td>
+<td>OpenSearch</td>
+<td>Only if you use it</td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From user — test Confluence web</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;confluence-host&gt;/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From Confluence node — test DB</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;postgres-host&gt;<span class="w"> </span><span class="m">5432</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From second node — test Hazelcast</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;peer-confluence-node&gt;<span class="w"> </span><span class="m">5701</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From second node — test Synchrony</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;peer-confluence-node&gt;<span class="w"> </span><span class="m">25500</span>
+<p>From a Confluence node:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;database&gt;<span class="w"> </span><span class="m">5432</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other_node&gt;<span class="w"> </span><span class="m">5801</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mail_server&gt;<span class="w"> </span><span class="m">587</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>From a computer that is <strong>not</strong> a Confluence node, this must fail:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;confluence_node&gt;<span class="w"> </span><span class="m">5801</span>
+</code></pre></div>
+<p>Sources: <a href="https://confluence.atlassian.com/kb/ports-used-by-atlassian-data-center-applications-960136309.html">ports</a>, <a href="https://confluence.atlassian.com/doc/set-up-a-confluence-data-center-cluster-982322030.html">cluster setup</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Confluence — Architecture</a></li>
-<li><a href="../../../jira/architecture/ports/">Jira — Ports</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7707,7 +7596,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     
@@ -7755,7 +7644,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Confluence — Design Standards</span>
+      <span class="kb-topnav__title">Confluence — Architecture Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7774,7 +7663,7 @@
     </a>
 
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: Confluence — Design Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: Confluence — Architecture Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7819,13 +7708,13 @@
         
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Confluence — Design Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Confluence — Architecture Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Confluence — Design Standards
+                Confluence — Architecture Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

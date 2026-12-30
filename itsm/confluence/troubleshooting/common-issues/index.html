@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Fix common Confluence problems: not starting, slow, editor and Synchrony, missing search results, cluster panic, sign-in, mail and full disk.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Common Issues", "url": "https://chrisanastasiadis.com/itsm/confluence/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Common Issues", "url": "https://chrisanastasiadis.com/itsm/confluence/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Confluence problems: not starting, slow, editor and Synchrony, missing search results, cluster panic, sign-in, mail and full disk.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Fix common Confluence problems: not starting, slow, editor and Synchrony, missing search results, cluster panic, sign-in, mail and full disk." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Fix common Confluence problems: not starting, slow, editor and Synchrony, missing search results, cluster panic, sign-in, mail and full disk." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -5594,7 +5594,7 @@
   <span class="md-ellipsis">
     
   
-    Confluence — Known Issues and Error Codes
+    Confluence — Known Issues
   
 
     
@@ -7319,7 +7319,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Confluence — Known Issues</span>
     </a>
     
 
@@ -7345,6 +7345,13 @@
       
       
       
+        <span class="md-tag">common-issues</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">confluence</span>
       
     
@@ -7363,351 +7370,225 @@
 
 
 <h1 id="confluence-common-issues">Confluence — Common Issues<a class="headerlink" href="#confluence-common-issues" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check heap size in setenv.sh</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(Xmx|Xms)"</span><span class="w"> </span>/opt/atlassian/confluence/bin/setenv.sh
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Look for OOM events in logs</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>grep<span class="w"> </span><span class="s2">"OutOfMemoryError"</span><span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Identify heap dump files</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/atlassian/application-data/confluence/dumps/*.hprof<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Live heap usage via JMX (requires jconsole or jstat)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">CONF_PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>-f<span class="w"> </span>confluence<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>jstat<span class="w"> </span>-gcutil<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_PID</span><span class="s2">"</span><span class="w"> </span><span class="m">5000</span><span class="w"> </span><span class="m">5</span><span class="w">   </span><span class="c1"># 5 samples, 5-second interval</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># "O" column = Old generation %. Alert if &gt; 90% consistently</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jstat: command not found</code></td>
-<td>Ensure the JDK (not just the JRE) is installed, since <code>jstat</code> ships only with the JDK; Confluence's bundled JRE does not include it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Common Confluence problems, and the safest first steps.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. Run VACUUM ANALYZE on the Confluence database</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"VACUUM ANALYZE;"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># 2. Rebuild the search index (reduces DB fallback queries)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Admin &gt; General Configuration &gt; Content Indexing &gt; Rebuild</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 3. Disable profiling macro or limit results in Jira Issues macros</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Edit affected pages: reduce JQL result counts, add caching</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># 4. Enable macro performance warnings</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Admin &gt; General Configuration &gt; Logging &gt; </span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1">#   com.atlassian.confluence.macro = WARN</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check index errors</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(IndexException|LuceneIndex|index corrupt|Lucene)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check index directory size and modification time</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/mnt/confluence-shared/index/
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check available disk space</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>df<span class="w"> </span>-h<span class="w"> </span>/mnt/confluence-shared
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Option A: Partial re-index (faster; recovers without full rebuild)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Admin &gt; General Configuration &gt; Content Indexing &gt; Re-index</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Option B: Full index rebuild (use when corruption suspected)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># 1. Stop Confluence (or put in maintenance mode)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># 2. Rename or delete the corrupt index:</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>mv<span class="w"> </span>/mnt/confluence-shared/index<span class="w"> </span>/mnt/confluence-shared/index_corrupt_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># 3. Start Confluence — it will auto-detect missing index and start rebuild</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 4. Monitor: Admin &gt; Content Indexing</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Note: Confluence is usable but search is degraded during rebuild</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check rebuild progress via REST</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/search/index"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{status, progress}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable LDAP debug logging</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Admin &gt; Logging and Profiling:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1">#   com.atlassian.confluence.user.crowd = DEBUG</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">#   com.atlassian.crowd = DEBUG</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Test LDAP connectivity from the Confluence server</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-confluence,OU=Services,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>-w<span class="w"> </span><span class="s2">"&lt;password&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="s2">"(sAMAccountName=testuser)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>cn<span class="w"> </span>mail<span class="w"> </span>sAMAccountName
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Check the directory sync log</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>grep<span class="w"> </span><span class="s2">"CrowdException\|LDAPException\|directory.*error"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ldapsearch: error code 49 "80090308: LdapErr: DSID-0C090446, comment: AcceptSecurityContext error, data 52e, v3839"</code></td>
-<td>Verify the service account password is correct and the account is not locked in Active Directory.</td>
-</tr>
-<tr>
-<td><code>ldapsearch: error code 1 "Operations error"</code></td>
-<td>Confirm the LDAP server hostname resolves correctly and port 636 is open from the Confluence server (test with <code>nc -zv dc01.example.com 636</code>).</td>
-</tr>
-<tr>
-<td><code>LDAPException: Referral limit exceeded</code></td>
-<td>Increase the referral limit in Confluence LDAP configuration or simplify the search base to avoid excessive referral chasing across domain controllers.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Confluence — Common Issues diagram: What do people see?, No page at all, Slow, The editor fails, Search is wrong, Confluence doesn&#x27;t start, Confluence is slow" src="kroki-generated-dca39d37-1667-31b3-9e5c-22535515ad26.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 1. Update bind account password in Confluence:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Admin &gt; User Management &gt; User Directories &gt; [Directory] &gt; Edit</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Update the "Password" field with the new service account password</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># 2. Test connection using the "Test Connection" button in the directory config</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># 3. Trigger manual sync:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Admin &gt; User Directories &gt; [Directory] &gt; Synchronise</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># 4. If nested groups cause issues — flatten or enable nested group support:</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Admin &gt; User Directories &gt; [Directory] &gt; Enable nested groups</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># 5. Verify LDAP TLS cert if using ldaps://</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.example.com:636<span class="w"> </span>-showcerts<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Find plugin errors in the log</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(PluginException|BundleException|OSGi)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Identify which macros are on a broken page:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># - View page source → search for "ac:name" attributes</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Check plugin state via REST</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/plugins/1.0/plugins/com.example.problematic-plugin"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{key, version, enabled, state}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Disable the conflicting plugin via REST</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/vnd.atl.plugins+json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/plugins/1.0/plugins/com.example.problematic-plugin/enabled"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"enabled": false}'</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Stop Confluence on ALL nodes before touching the plugin cache (run this on each one)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>/opt/atlassian/confluence/bin/stop-confluence.sh
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Move the cache aside instead of deleting it. Check the path for your version first.</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>mv<span class="w"> </span>/mnt/confluence-shared/plugins-osgi-cache<span class="w"> </span><span class="s2">"/mnt/confluence-shared/plugins-osgi-cache.old.</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>/opt/atlassian/confluence/bin/start-confluence.sh
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Update plugin to latest compatible version via Admin &gt; Manage Apps</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check security log for failed auth events</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence-security.log
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify the admin account is in the internal directory (failsafe)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Admin &gt; User Management &gt; Users &gt; search for "admin" → check directory source</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check for cookie/session issues in Tomcat config</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(sessionCookieName|sessionCookiePath|secure)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span>/opt/atlassian/confluence/conf/server.xml
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Recover admin access with Atlassian's recovery mode. Don't edit password hashes in the database.</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># https://confluence.atlassian.com/doc/restore-passwords-to-recover-admin-user-rights-158390.html</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># 1. Stop Confluence, then add this to the JVM options (use a strong temporary password):</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1">#      -Datlassian.recovery.password=&lt;temporary-password&gt;</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. Start Confluence and find the generated username in atlassian-confluence-security.log</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1">#    (look for "Recovery admin username"). Sign in with it and the temporary password,</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1">#    then fix the admin account by following the steps at the link above.</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># 3. Stop Confluence, REMOVE the option, and start it again</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># For reverse proxy login loops — ensure these headers are set:</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># X-Forwarded-Proto: https</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># X-Forwarded-Host: confluence.example.com</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># And server.xml has: proxyName="confluence.example.com" proxyPort="443" scheme="https"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>(no output: these are manual steps)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Check NFS mount status</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>confluence
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>df<span class="w"> </span>-h<span class="w"> </span>/mnt/confluence-shared
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Test write access to attachments directory</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>touch<span class="w"> </span>/mnt/confluence-shared/attachments/test_write_<span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Write OK"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Write FAILED"</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Check attachment size limit</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/settings/attachmentSettings"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mount | grep confluence: command not found</code></td>
-<td>Ensure you're running this on the Confluence server itself, not a client machine; if using a container, verify the NFS mount exists in the pod spec.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 1. Increase attachment size limit</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Admin &gt; General Configuration &gt; Further Configuration &gt; Attachment Size</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Or via REST:</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/settings/attachmentSettings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"attachmentSize": 209715200}'</span><span class="w">  </span><span class="c1"># 200 MB in bytes</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># 2. Fix nginx body size limit (nginx.conf or site config)</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># client_max_body_size 250m;</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># Then: nginx -s reload</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># 3. Re-mount NFS if disconnected</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>umount<span class="w"> </span>/mnt/confluence-shared
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>nfs-server:/confluence-shared<span class="w"> </span>/mnt/confluence-shared
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Current connection count vs maximum</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT count(*) AS used,</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="s2">             (SELECT setting::int FROM pg_settings WHERE name='max_connections') AS max_conn</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="s2">      FROM pg_stat_activity;"</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Identify long-running queries</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT pid, now() - query_start AS duration, state, query</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="s2">      FROM pg_stat_activity</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="s2">      WHERE state != 'idle'</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="s2">      AND query_start &lt; now() - interval '30 seconds'</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="s2">      ORDER BY duration DESC;"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># 1. Kill long-running/stuck queries</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_NAME</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT pg_terminate_backend(pid)</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="s2">      FROM pg_stat_activity</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="s2">      WHERE state != 'idle'</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="s2">      AND query_start &lt; now() - interval '5 minutes';"</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># 2. Increase connection pool in confluence.cfg.xml</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># &lt;property name="hibernate.c3p0.max_size"&gt;60&lt;/property&gt;</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># &lt;property name="hibernate.c3p0.min_size"&gt;20&lt;/property&gt;</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># (requires restart)</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># 3. Increase PostgreSQL max_connections (requires DB restart)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"ALTER SYSTEM SET max_connections = 300;"</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Then restart PostgreSQL</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Check cluster membership on each node</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="s2">"https://confluence.example.com/rest/api/cluster/nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.nodes[].address'</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Test Hazelcast port reachability between nodes</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span><span class="m">10</span>.0.1.12<span class="w"> </span><span class="m">5801</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"BLOCKED"</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># Check Hazelcast-specific logs</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(Hazelcast|ClusterService|MemberLeft|MemberJoined)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># 1. Confirm firewall rules allow TCP 5801 between all cluster node IPs</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">5801</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># 2. Recheck NFS mount on isolated node</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>/mnt/confluence-shared
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># Remount if stale:</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>umount<span class="w"> </span>-l<span class="w"> </span>/mnt/confluence-shared<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mount<span class="w"> </span>/mnt/confluence-shared
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># 3. Restart the isolated node after fixing connectivity</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>/opt/atlassian/confluence/bin/stop-confluence.sh
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>/opt/atlassian/confluence/bin/start-confluence.sh
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># 4. After node rejoin, verify cluster in Admin &gt; Clustering</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="c1"># 5. Flush caches: Admin &gt; Cache Management &gt; Flush All Caches</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Check mail queue and error queue</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/admin/mail/queue"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Check logs for mail errors</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(MailException|SMTPException|JavaMailSender)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="c1"># Test SMTP from the server</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="s2">import smtplib</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="s2">s = smtplib.SMTP('smtp.example.com', 587)</span>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="s2">s.starttls()</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="s2">s.login('user@example.com', 'password')</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="s2">print('SMTP login OK')</span>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="s2">s.quit()</span>
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># 1. Flush the error queue</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Admin &gt; Mail &gt; Mail Error Queue &gt; Resend All</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># 2. Restart mail queue if paused</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CF_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">CF_URL</span><span class="si">}</span><span class="s2">/rest/api/admin/mail/queue"</span><span class="w">  </span><span class="c1"># Flushes queue</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># 3. Update SMTP credentials</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Admin &gt; General Configuration &gt; Mail Servers &gt; Edit</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="c1"># 4. Send test email from admin UI</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Admin &gt; General Configuration &gt; Mail Servers &gt; Send Test Email</span>
-</code></pre></div>
-<p><img alt="Confluence — Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> system administrator, and a login on the nodes</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p><strong>First, always:</strong> What changed? Is it one person, one node or everyone? Save the log before you restart, because a restart can hide the cause.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-200<span class="w"> </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-200<span class="w"> </span>/opt/atlassian/confluence/logs/catalina.out
+</code></pre></div>
+<h2 id="confluence-doesnt-start">Confluence Doesn't Start<a class="headerlink" href="#confluence-doesnt-start" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>In the log or on the page</th>
+<th>Meaning</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Connection refused</code> to the database</td>
+<td>The database is off or blocked</td>
+<td><code>nc -zv &lt;database&gt; 5432</code>. Repair the database, then start Confluence</td>
+</tr>
+<tr>
+<td><code>password authentication failed</code></td>
+<td>The password changed</td>
+<td>Correct it in <code>confluence.cfg.xml</code> in every local home and in the shared home</td>
+</tr>
+<tr>
+<td>It can't read its secrets</td>
+<td><code>keys/</code>, <code>secured/</code> or <code>secrets-config.yaml</code> is missing</td>
+<td>Get them from the backup</td>
+</tr>
+<tr>
+<td><code>Address already in use</code></td>
+<td>Something uses 8090 or 8091</td>
+<td><code>sudo ss -ltnp</code></td>
+</tr>
+<tr>
+<td><code>UnsupportedClassVersionError</code></td>
+<td>Wrong Java</td>
+<td>Confluence 11 needs Java 25</td>
+</tr>
+<tr>
+<td><code>No space left on device</code></td>
+<td>The disk is full</td>
+<td>See <a href="#the-disk-is-full">below</a></td>
+</tr>
+<tr>
+<td><code>Permission denied</code></td>
+<td>Files belong to root</td>
+<td>Someone started Confluence as root. Give the home folder back to its user</td>
+</tr>
+<tr>
+<td>The setup wizard appears</td>
+<td>Confluence doesn't find its settings</td>
+<td><strong>Stop. Don't go through the wizard.</strong> Is the home folder mounted, and is <code>confluence.home</code> right?</td>
+</tr>
+</tbody>
+</table>
+<h3 id="an-app-stops-the-start">An App Stops the Start<a class="headerlink" href="#an-app-stops-the-start" title="Permanent link">&para;</a></h3>
+<p>On a single server, start once without the apps that you installed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>su<span class="w"> </span>&lt;confluence_user&gt;<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'&lt;install&gt;/bin/start-confluence.sh --disable-all-addons'</span>
+</code></pre></div>
+<p>This counts only for this start. If it works, look for the app in the log, and update or disable it in <strong>Manage apps</strong>. Atlassian describes this for a single node only.</p>
+<h2 id="cluster-panic">Cluster Panic<a class="headerlink" href="#cluster-panic" title="Permanent link">&para;</a></h2>
+<p>Confluence stops, and the log says that <em>the database is being updated by an instance which is not part of the current cluster</em>.</p>
+<p><strong>It means:</strong> two Confluences use one database, but don't see each other. Confluence stops to protect your data.</p>
+<ol>
+<li><strong>Is there a second Confluence that shouldn't be there?</strong> Often it's a test copy that still uses the real database. Stop it <strong>now</strong></li>
+<li>Can the nodes reach each other? <code>nc -zv &lt;other_node&gt; 5801</code>, <strong>both ways</strong></li>
+<li>Do all nodes have the same list in <code>confluence.cluster.peers</code>, in <code>confluence.cfg.xml</code>?</li>
+<li>With multicast: does the network allow it? A fixed list of addresses is easier</li>
+<li>Stop all nodes. Repair the cause. Start <strong>one</strong> node, wait, then the next</li>
+</ol>
+<p>Source: <a href="https://confluence.atlassian.com/doc/data-center-troubleshooting-203618.html">cluster problems</a>.</p>
+<h2 id="a-node-is-missing">A Node Is Missing<a class="headerlink" href="#a-node-is-missing" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does it run? <code>curl -s http://localhost:8090/status</code></li>
+<li>Is the shared home mounted? Is the disk full?</li>
+<li>Is the clock right? <code>timedatectl</code></li>
+<li>Can the other nodes reach port 5801?</li>
+<li>Restart only this node, outside the load balancer</li>
+</ol>
+<h2 id="confluence-is-slow">Confluence Is Slow<a class="headerlink" href="#confluence-is-slow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>One node or all? One page or all?</li>
+<li>Did it start after an app, an upgrade or a new script? Look at that first</li>
+<li>Look at the server: <code>top</code>, <code>df -h</code>, <code>free -h</code></li>
+<li>Look at the database: <a href="../diagnostics/#database">long queries</a></li>
+<li>Take <a href="../diagnostics/#thread-dumps">thread dumps</a> <strong>while it's slow</strong></li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One page with many macros</td>
+<td>Split the page. Limit lists of Jira tickets</td>
+</tr>
+<tr>
+<td>One script sends too many requests</td>
+<td>Find it in the access log. Set a <a href="../../security/hardening/#rate-limits">rate limit</a></td>
+</tr>
+<tr>
+<td><code>OutOfMemoryError</code></td>
+<td>See the next part</td>
+</tr>
+<tr>
+<td>The database is slow</td>
+<td>Ask the database admin. Don't change its settings by guessing</td>
+</tr>
+</tbody>
+</table>
+<h3 id="outofmemoryerror"><code>OutOfMemoryError</code><a class="headerlink" href="#outofmemoryerror" title="Permanent link">&para;</a></h3>
+<p>Restart the node. Then raise <code>-Xmx</code> in <code>&lt;install&gt;/bin/setenv.sh</code>, <strong>1 to 2 GB at a time</strong>, with whole numbers only. Leave memory for the system, Synchrony and the helper processes. If it comes back, take a <a href="../diagnostics/#heap-dump">heap dump</a> and find the cause.</p>
+<h2 id="the-editor-doesnt-work">The Editor Doesn't Work<a class="headerlink" href="#the-editor-doesnt-work" title="Permanent link">&para;</a></h2>
+<p><em>Something went wrong</em>, or changes aren't saved together.</p>
+<ol>
+<li><strong>Collaborative editing:</strong> is Synchrony running? If not, look at <code>logs/atlassian-synchrony.log</code>, and select <strong>Restart Synchrony</strong></li>
+<li>Synchrony runs, but the editor fails: the <strong>proxy</strong> often is the cause. Does it let WebSockets through? Are <code>proxyName</code>, <code>proxyPort</code> and <code>scheme</code> in <code>server.xml</code> right?</li>
+<li>Do people open Confluence by its real address, the <em>Server Base URL</em>? By IP address or node name, the editor doesn't work</li>
+<li>Port 8091 already in use? <code>sudo ss -ltnp | grep 8091</code></li>
+<li>More than 12 people on one page? Ask some to leave</li>
+</ol>
+<p>Turning collaborative editing off isn't a repair. People can lose text that they haven't published. Ask them to publish first.</p>
+<p>Source: <a href="https://confluence.atlassian.com/doc/troubleshooting-collaborative-editing-858772087.html">editing problems</a>.</p>
+<h2 id="search-doesnt-find-a-page">Search Doesn't Find a Page<a class="headerlink" href="#search-doesnt-find-a-page" title="Permanent link">&para;</a></h2>
+<p>The page opens by its address, but search doesn't find it.</p>
+<ol>
+<li>May the person see it? See <a href="../../security/access-control/#why-can-or-cant-someone-see-it">Access Control</a></li>
+<li>Was it changed just now? Wait some minutes. <strong>Content Indexing</strong> shows how many pages wait</li>
+<li>Is the space archived?</li>
+<li>One space only: rebuild the index of this <strong>space</strong></li>
+<li>Everything, or people can't be found: rebuild the whole <a href="../../operations/procedures/#rebuild-the-search-index">index</a></li>
+<li>If it comes back, look for a full disk, or a local home on NFS</li>
+</ol>
+<h2 id="people-cant-sign-in">People Can't Sign In<a class="headerlink" href="#people-cant-sign-in" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One person</td>
+<td>Is the account active, and in the right group? CAPTCHA?</td>
+</tr>
+<tr>
+<td>All, with single sign-on</td>
+<td>Certificate ended? Clock wrong? Service down? Use the <a href="../../security/authentication/#emergency-access">emergency way</a></td>
+</tr>
+<tr>
+<td>All, from the directory</td>
+<td><strong>User Directories &gt; Test</strong>. Password of the service account ended?</td>
+</tr>
+<tr>
+<td><em>License limit</em></td>
+<td><strong>License Details</strong>: how many people use it? Take <em>Can use</em> away from people who don't need it</td>
+</tr>
+</tbody>
+</table>
+<p>Test the directory from a node. <code>-W</code> asks for the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://&lt;directory&gt;:636<span class="w"> </span>-D<span class="w"> </span><span class="s1">'&lt;service_account_dn&gt;'</span><span class="w"> </span>-W<span class="w"> </span>-b<span class="w"> </span><span class="s1">'&lt;base_dn&gt;'</span><span class="w"> </span><span class="s1">'(sAMAccountName=&lt;user&gt;)'</span><span class="w"> </span>cn<span class="w"> </span>memberOf
+</code></pre></div>
+<h2 id="someone-cant-open-a-page">Someone Can't Open a Page<a class="headerlink" href="#someone-cant-open-a-page" title="Permanent link">&para;</a></h2>
+<p>Use <strong>Inspect permissions</strong>. Often a page <strong>above</strong> it has a view restriction. See <a href="../../security/access-control/#how-the-rights-work-together">Access Control</a>.</p>
+<h2 id="no-mail">No Mail<a class="headerlink" href="#no-mail" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Mail Servers:</strong> send a test mail</li>
+<li><strong>Mail Queue:</strong> do mails wait, or have an error?</li>
+<li><code>nc -zv &lt;mail_server&gt; 587</code> from each node</li>
+<li><code>logs/atlassian-confluence-outgoing-mail.log</code></li>
+</ol>
+<p>If thousands of old mails wait, think before you send them all.</p>
+<h2 id="attachments-dont-open">Attachments Don't Open<a class="headerlink" href="#attachments-dont-open" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the shared home mounted on <strong>this</strong> node? <code>mount | grep &lt;shared_home&gt;</code></li>
+<li>Does the user of Confluence own the files?</li>
+<li>File missing? Get it from the backup. Don't change the database</li>
+</ol>
+<h2 id="the-disk-is-full">The Disk Is Full<a class="headerlink" href="#the-disk-is-full" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>du<span class="w"> </span>-xhd2<span class="w"> </span>/var/atlassian/application-data/confluence<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-15
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>du<span class="w"> </span>-xhd1<span class="w"> </span>/opt/atlassian/confluence<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
+</code></pre></div>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Safe to move away: old logs, old heap dumps, and old ZIP files in <code>backups/</code>. <strong>First check that your real backup works</strong></li>
+<li><strong>Never delete</strong> <code>attachments</code>, <code>index</code>, <code>journal</code>, <code>keys</code> or <code>secured</code></li>
+<li>Many old versions of files? Set <a href="../../operations/procedures/#old-versions-and-trash">retention rules</a></li>
+<li>Afterwards, restart the node and check the index. A full disk can damage it</li>
 </ul>
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The person who reported it says that it works</li>
+<li>No new errors in the log for 15 minutes</li>
+<li><a href="../../operations/scripts/#check-confluence">check-confluence.sh</a> shows no problem</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Confluence — Diagnostics</a></li>
-<li><a href="../escalation/">Confluence — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Confluence — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7731,7 +7612,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     
@@ -7768,7 +7649,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Confluence — Known Issues</span>
     </a>
     
 
@@ -7788,7 +7669,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Confluence — Known Issues and Error Codes">
+    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Confluence — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7826,7 +7707,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — Known Issues and Error Codes">
+          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7836,7 +7717,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Confluence — Known Issues and Error Codes
+                Confluence — Known Issues
               </div>
             </div>
           </a>

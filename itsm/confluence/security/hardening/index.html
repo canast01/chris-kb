@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Make Confluence Data Center safer: patches, closed ports, few administrators, the allowlist, apps, rate limits, audit log and break-in steps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Hardening", "url": "https://chrisanastasiadis.com/itsm/confluence/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Hardening", "url": "https://chrisanastasiadis.com/itsm/confluence/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make Confluence Data Center safer: patches, closed ports, few administrators, the allowlist, apps, rate limits, audit log and break-in steps.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Make Confluence Data Center safer: patches, closed ports, few administrators, the allowlist, apps, rate limits, audit log and break-in steps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Make Confluence Data Center safer: patches, closed ports, few administrators, the allowlist, apps, rate limits, audit log and break-in steps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/hardening/index.png" />
 </head>
   
@@ -7384,6 +7384,13 @@
       
       
       
+        <span class="md-tag">hardening</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7395,183 +7402,162 @@
 
 
 <h1 id="confluence-hardening">Confluence — Hardening<a class="headerlink" href="#confluence-hardening" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">Administrator account policy</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Maximum 3–4 accounts in confluence-administrators</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">All admin accounts use LDAP/SSO — no local admin accounts (except break-glass)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One break-glass local admin account stored in PAM vault; reviewed monthly</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Admin accounts must not be shared — one account per person</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Admin accounts reviewed and recertified quarterly</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Admin sessions expire after 60–120 minutes (configure via session timeout)</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Verify user registration is disabled via REST</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/settings/lookandfeel"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"registrationEnabled"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">Plugin policy</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Only install plugins from the Atlassian Marketplace (verified by Atlassian)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">All new plugins require a security review before installation in production</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Review publisher trust level, data handling claims, and permissions required</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Disable or remove unused plugins — fewer plugins = smaller attack surface</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Keep all installed plugins updated (security patches)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Plugins that require Confluence REST API tokens should use service accounts, not admin accounts</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Some built-in plugins can be disabled if not needed:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Administration &gt; Manage Apps &gt; filter by "System"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Plugins that can be disabled if not used:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># - Confluence Mobile Plugin (if mobile access not required)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># - Office Connector (if Office doc editing not used)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># - Team Calendars (if not licensed)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Check installed and enabled plugins via REST</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/plugins/1.0/?os_authType=basic"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"\"key\"|\"enabled\"|\"version\""</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>The settings that protect Confluence best, in order.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Disable automatic plugin updates in production (require manual review)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Administration &gt; Manage Apps &gt; Settings &gt; Disable automatic updates</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Restrict UPM to administrators only (default — verify not changed)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Administration &gt; Manage Apps &gt; no "Allow any logged-in user to install plugins" option</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Scan for outdated plugins</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/plugins/1.0/?os_authType=basic"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"\"key\"|\"latestVersion\"|\"version\""</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">Audit log settings</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Coverage level</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Advanced (captures more detail than Base)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">12 months minimum</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Export</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Regularly export to SIEM for long-term retention (audit logs in Confluence are not immutable)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Export audit log via REST API (paginated)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/audit?limit=1000&amp;startDate=</span><span class="k">$(</span>date<span class="w"> </span>-d<span class="w"> </span><span class="s1">'-1 day'</span><span class="w"> </span>+%Y-%m-%dT00:00:00.000+0000<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/confluence-audit-export.json
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Forward to SIEM via rsyslog</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># /etc/rsyslog.d/confluence-audit.conf</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>module<span class="o">(</span><span class="nv">load</span><span class="o">=</span><span class="s2">"imfile"</span><span class="o">)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>input<span class="o">(</span><span class="nv">type</span><span class="o">=</span><span class="s2">"imfile"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span><span class="nv">File</span><span class="o">=</span><span class="s2">"/var/log/confluence-audit-export.json"</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span><span class="nv">Tag</span><span class="o">=</span><span class="s2">"confluence-audit"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span><span class="nv">Severity</span><span class="o">=</span><span class="s2">"info"</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span><span class="nv">Facility</span><span class="o">=</span><span class="s2">"local6"</span><span class="o">)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>local6.*<span class="w">  </span>@@siem.example.local:514
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid numeric literal at line 1 column 10</code></td>
-<td>Verify the API response is valid JSON by testing <code>curl -u admin "https://confluence.example.local/rest/api/audit?limit=10"</code> directly first.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Confluence — Hardening diagram: 1 Patch, 2 Close the network, 3 Few admins, 4 Few apps, 5 Watch" src="kroki-generated-35eeff06-9aeb-3711-b948-90282d1c0560.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># /opt/atlassian/confluence/confluence/WEB-INF/urlrewrite.xml</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Restrict access to admin URLs from management IPs only</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># (Implement at reverse proxy level for better control)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Nginx — restrict Confluence admin paths to management IPs</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">location</span><span class="w"> </span><span class="s">/admin</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="kn">allow</span><span class="w"> </span><span class="mi">10</span><span class="s">.10.10.0/24</span><span class="p">;</span><span class="w">   </span><span class="c1"># Management VLAN</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="kn">allow</span><span class="w"> </span><span class="mi">10</span><span class="s">.10.20.5</span><span class="p">;</span><span class="w">      </span><span class="c1"># Jump host</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="kn">deny</span><span class="w"> </span><span class="s">all</span><span class="p">;</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://127.0.0.1:8090</span><span class="p">;</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="c1"># ... proxy headers ...</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">}</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="k">location</span><span class="w"> </span><span class="s">/rest/admin</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="kn">allow</span><span class="w"> </span><span class="mi">10</span><span class="s">.10.10.0/24</span><span class="p">;</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="kn">deny</span><span class="w"> </span><span class="s">all</span><span class="p">;</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">    </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://127.0.0.1:8090</span><span class="p">;</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># /opt/atlassian/confluence/bin/setenv.sh — JVM hardening options</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">JVM_SUPPORT_RECOMMENDED_ARGS</span><span class="o">=</span><span class="s2">"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="s2">  -Dfile.encoding=UTF-8</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="s2">  -Djava.security.egd=file:/dev/./urandom</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="s2">  -XX:+DisableExplicitGC</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="s2">  -Djdk.tls.rejectClientInitiatedRenegotiation=true</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="s2">"</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># /opt/atlassian/confluence/conf/server.xml — disable Tomcat server info header</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Add to &lt;Connector&gt; element:</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># server="Apache"   (obfuscate Tomcat version)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Disable Tomcat default pages (host-manager, manager)</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># Remove or restrict in /opt/atlassian/confluence/conf/server.xml:</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="c1"># &lt;Host name="localhost" ... &gt;</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1">#   Remove manager and host-manager Context entries</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Run Confluence as a dedicated non-root service account</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Create service account</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>useradd<span class="w"> </span>-r<span class="w"> </span>-s<span class="w"> </span>/sbin/nologin<span class="w"> </span>-m<span class="w"> </span>-d<span class="w"> </span>/opt/atlassian<span class="w"> </span>confluence
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Restrict Confluence home directory</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>chmod<span class="w"> </span><span class="m">750</span><span class="w"> </span>/var/atlassian/application-data/confluence
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>chown<span class="w"> </span>-R<span class="w"> </span>confluence:confluence<span class="w"> </span>/var/atlassian/application-data/confluence
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>chown<span class="w"> </span>-R<span class="w"> </span>confluence:confluence<span class="w"> </span>/opt/atlassian/confluence
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Restrict log directory</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/atlassian/application-data/confluence/logs
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>chown<span class="w"> </span>confluence:root<span class="w"> </span>/var/atlassian/application-data/confluence/logs
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Firewall — Confluence should not be directly internet-facing; reverse proxy handles 443</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Allow only the reverse proxy to reach Tomcat port 8090</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">8090</span><span class="w"> </span>-s<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">8090</span><span class="w"> </span>-j<span class="w"> </span>DROP
-</code></pre></div>
-<p><img alt="Confluence — Hardening diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> system administrator, and root on the nodes</li>
+<li><strong>Changes:</strong> firewall and <code>setenv.sh</code> changes can stop Confluence. Do one at a time</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
+<h2 id="1-patch">1. Patch<a class="headerlink" href="#1-patch" title="Permanent link">&para;</a></h2>
+<p>This matters more than everything below. Attackers have often broken into old Confluence servers.</p>
+<ul>
+<li>Use <a href="../../release-notes/#security-fixes">a version with the December 2026 fixes</a>, and plan one update each month</li>
+<li>Subscribe to <a href="https://www.atlassian.com/trust/security/advisories">Atlassian's alerts</a></li>
+<li>Update the system, the proxy and the apps too</li>
+</ul>
+<h2 id="2-close-the-network">2. Close the Network<a class="headerlink" href="#2-close-the-network" title="Permanent link">&para;</a></h2>
+<ul>
+<li>If only your own people use Confluence, put it <strong>behind a VPN or an access proxy</strong>, not on the open internet</li>
+<li>Only the proxy may reach port 8090</li>
+<li>Only the nodes may reach <strong>5801, 5701, 25500 and 54327</strong>. See <a href="../../architecture/ports/">Ports</a></li>
+<li>From outside, block <code>/admin</code> and <code>/plugins/servlet/upm</code> at the proxy</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Firewall rules can lock you out</p>
+<p>First allow SSH from your admin network, answers to open connections, and everything Confluence needs. Keep a console open. Test a new SSH connection before you add the rule that blocks the rest.</p>
+</div>
+<h2 id="3-few-administrators-and-safe-ones">3. Few Administrators, and Safe Ones<a class="headerlink" href="#3-few-administrators-and-safe-ones" title="Permanent link">&para;</a></h2>
+<ul>
+<li>As few as possible in <code>confluence-administrators</code>. See <a href="../access-control/#administrators">Access Control</a></li>
+<li>Confluence asks for the password again before admin work, and forgets it after 10 minutes without work. <strong>Leave this on</strong></li>
+<li>Use a second factor. See <a href="../authentication/">Authentication</a></li>
+<li>Confluence runs as its own user, <strong>never as root</strong>. Only this user can read the home folders</li>
+</ul>
+<h2 id="4-close-open-doors">4. Close Open Doors<a class="headerlink" href="#4-close-open-doors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remote API (XML-RPC and SOAP), 9.x and older</td>
+<td><strong>Off</strong></td>
+<td>Further Configuration</td>
+</tr>
+<tr>
+<td>Anonymous access</td>
+<td>Off, if nobody needs it</td>
+<td>Global permissions</td>
+</tr>
+<tr>
+<td>People can create their own account</td>
+<td>Off</td>
+<td>User management &gt; User signup options</td>
+</tr>
+<tr>
+<td>Allowlist</td>
+<td>On, with few entries</td>
+<td>Allowlist</td>
+</tr>
+<tr>
+<td>HTML macros and custom HTML</td>
+<td>Off</td>
+<td>Manage apps. Locked by default from 11.0</td>
+</tr>
+<tr>
+<td>Remote debugging, JMX over the network</td>
+<td>Off</td>
+<td><code>setenv.sh</code></td>
+</tr>
+<tr>
+<td>Attachments</td>
+<td>Limit the size</td>
+<td>Further Configuration</td>
+</tr>
+</tbody>
+</table>
+<p>An HTML macro lets anyone who can write a page run scripts in the browsers of all readers.</p>
+<h2 id="5-few-apps">5. Few Apps<a class="headerlink" href="#5-few-apps" title="Permanent link">&para;</a></h2>
+<p>An app can read everything in Confluence. For each app, ask: who uses it, is it still updated, and does it send data out? Remove what nobody needs. Try it on a test system first, because its macros go too.</p>
+<h2 id="rate-limits">Rate Limits<a class="headerlink" href="#rate-limits" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Rate limiting</strong> protects Confluence from scripts that ask too often. They get the answer <code>429</code>. From 11.0, it's on by default.</p>
+<ul>
+<li>It counts <strong>per person</strong>, and only for the API, not for work in the browser</li>
+<li>First look at the access log to see what's normal. Then set a limit above it</li>
+<li>Add an exception for important systems</li>
+</ul>
+<p>Source: <a href="https://confluence.atlassian.com/doc/improving-instance-stability-with-rate-limiting-992679004.html">rate limiting</a>.</p>
+<h2 id="audit-log">Audit Log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
+<p><strong>General Configuration &gt; Audit log &gt; Settings.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coverage</td>
+<td>At least <em>Base</em>. For security and permissions: <strong>Full</strong>, if you have the space</td>
+</tr>
+<tr>
+<td>How long</td>
+<td>A new site keeps events for 3 years. The database holds at most 10 million</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>At most the newest 100,000 events</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each node also writes files to <code>&lt;local_home&gt;/log/audit</code></li>
+<li>Send them to your central log system <strong>with TLS</strong>. Someone who takes over the server can delete the local ones</li>
+</ul>
+<p>Source: <a href="https://confluence.atlassian.com/doc/auditing-in-confluence-829076528.html">auditing</a>.</p>
+<h2 id="watch">Watch<a class="headerlink" href="#watch" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Security alerts:</strong> <code>https://confluence.example.com/plugins/servlet/lighthouse</code>. The people in the group <code>security-monitoring-alerts</code> get a mail. If this group has members, <strong>only</strong> they get it, so keep it up to date</li>
+<li>Tell someone when you see: a new administrator, a change to sign-in or directories, a new app, an export of a whole space, or many failed sign-ins</li>
+</ul>
+<h2 id="after-a-possible-break-in">After a Possible Break-In<a class="headerlink" href="#after-a-possible-break-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Take Confluence off the network. <strong>Don't turn it off or build it again yet</strong>: the traces would be lost</li>
+<li>Call your security team. Save disks, memory and logs</li>
+<li>Look for unknown administrators, apps, tokens and webhooks</li>
+<li>Build it on <strong>new</strong> servers from a clean backup, with a fixed version</li>
+<li>Replace all secrets: database, directory, mail, application links, tokens and certificates. Also passwords that people wrote on <strong>pages</strong></li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From <strong>outside</strong> your network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://confluence.example.com/admin/console.action<span class="w">   </span><span class="c1"># 403 or no answer</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;confluence_node&gt;<span class="w"> </span><span class="m">5801</span><span class="w">        </span><span class="c1"># must fail</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;confluence_node&gt;<span class="w"> </span><span class="m">8090</span><span class="w">        </span><span class="c1"># must fail</span>
+</code></pre></div>
+<p>On a node:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ps<span class="w"> </span>-eo<span class="w"> </span>user,args<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'[c]atalina'</span><span class="w">                             </span><span class="c1"># not root</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span>-nE<span class="w"> </span><span class="s1">'jmxremote|jdwp'</span><span class="w"> </span>&lt;install&gt;/bin/setenv.sh<span class="w">                </span><span class="c1"># nothing</span>
+</code></pre></div>
+<p>Source for this page: <a href="https://confluence.atlassian.com/doc/best-practices-for-configuring-confluence-security-216433533.html">Atlassian's best practices</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Confluence — Authentication</a></li>
-<li><a href="../access-control/">Confluence — Access Control</a></li>
-<li><a href="../encryption/">Confluence — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7595,7 +7581,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up Confluence permissions: global rights, space rights and page restrictions, administrators, anonymous access and a regular check.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Access Control", "url": "https://chrisanastasiadis.com/itsm/confluence/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — Access Control", "url": "https://chrisanastasiadis.com/itsm/confluence/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up Confluence permissions: global rights, space rights and page restrictions, administrators, anonymous access and a regular check.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — Access Control - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up Confluence permissions: global rights, space rights and page restrictions, administrators, anonymous access and a regular check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — Access Control - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up Confluence permissions: global rights, space rights and page restrictions, administrators, anonymous access and a regular check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/security/access-control/index.png" />
 </head>
   
@@ -7384,6 +7384,13 @@
       
       
       
+        <span class="md-tag">permissions</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7395,152 +7402,176 @@
 
 
 <h1 id="confluence-access-control">Confluence — Access Control<a class="headerlink" href="#confluence-access-control" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>### Removing Default "All Logged-In Users" Access
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Many spaces default to allowing all logged-in users to view and edit. Restrict this for sensitive spaces:
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>1. Go to **Space Settings** &gt; **Permissions**.
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>2. Under **Individual Users / Groups**, find the entry for **confluence-users** or **All logged-in users**.
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>3. Remove or reduce their permissions to View only.
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>4. Add explicit group entries for editors.
-</code></pre></div>
-<p><img alt="Confluence — Access Control diagram: Access Control Authentication, Audit space permissions via REST API" src="kroki-generated-4d0e9e41-a1e3-3724-81ab-43757ecf5974.svg" /></p>
+<div class="kb-summary">
+<p>Who may see and change what in Confluence, and how to check it.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
+</div>
+<p><img alt="Confluence — Access Control diagram: 1. May use Confluence, 2. May see the space, 3. Not locked out of the page, Can read" src="kroki-generated-d11147d7-8220-3477-afbe-e0f5c057a152.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> space administrator for a space, Confluence administrator for the rest</li>
+<li><strong>Changes:</strong> rights. A mistake can open secret pages or lock people out</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>confluence.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">## Audit space permissions via REST API</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/space/INFRA/permission"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">When to use page restrictions</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HR or salary information within a general IT space</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Security incident pages (restricted to Security team)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Confidential customer data within a project space</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Draft pages not ready for general viewing</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Avoid over-restricting individual pages — it creates maintenance overhead.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Prefer separate restricted spaces for consistently sensitive content.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">## Check if any spaces allow anonymous access via REST API</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/space?limit=50"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"key"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1">## Then for each space key, check for anonymous permissions:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/space/SPACKEY/permission"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"anonymous"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">AD Group Design for Confluence</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">GG-Confluence-Users          → Maps to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">confluence-users (can log in)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">GG-Confluence-Admins         → Maps to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">confluence-administrators</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">GG-Confluence-INFRA-Editors  → Maps to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">confluence-infra-editors</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">GG-Confluence-HR-Viewers     → Maps to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">confluence-hr-viewers</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="l l-Scalar l-Scalar-Plain">These AD groups are managed in Active Directory; membership synced to Confluence via LDAP.</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">## Trigger manual LDAP sync (Confluence admin)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">## Administration &gt; User Directories &gt; Synchronise</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">## Or via API</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/user-directory/1/sync"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="how-the-rights-work-together">How the Rights Work Together<a class="headerlink" href="#how-the-rights-work-together" title="Permanent link">&para;</a></h2>
+<p>A person can read a page only if <strong>all three</strong> are true:</p>
+<ol>
+<li><strong>Global permission:</strong> they have <em>Can use</em></li>
+<li><strong>Space permission:</strong> they, or one of their groups, have <em>View</em></li>
+<li><strong>Page restriction:</strong> if the page, or <strong>any page above it</strong>, has a view restriction, they're on that list</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Rule</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Space permissions <strong>add up</strong></td>
+<td>In two groups? You have the rights of both. There's no "deny"</td>
 </tr>
 <tr>
-<td><code>{"errorMessages":["User is not authenticated"],"statusCode":401}</code></td>
-<td>Verify admin credentials are correct; use <code>curl -u admin</code> with actual credentials or <code>-u admin</code>.</td>
+<td>A restriction never <strong>gives</strong> a right</td>
+<td>Someone on the list of a page still needs <em>View</em> for the space</td>
+</tr>
+<tr>
+<td><em>View</em> restrictions go <strong>down</strong> the tree</td>
+<td>A locked page also locks the pages below</td>
+</tr>
+<tr>
+<td><em>Edit</em> restrictions <strong>don't</strong></td>
+<td>Pages below can still be changed</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://confluence.atlassian.com/doc/permissions-and-restrictions-139557.html">permissions</a>, <a href="https://confluence.atlassian.com/doc/page-restrictions-139414.html">restrictions</a>.</p>
+<h2 id="administrators">Administrators<a class="headerlink" href="#administrators" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title"><code>confluence-administrators</code> can read everything</p>
+<p>This group is special. Its members see <strong>all pages, also restricted ones</strong>, and have all admin rights. Keep it as small as you can.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">## List System Administrators</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/group/confluence-administrators/member?limit=200"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"username"</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1">## List users with Create Space permission</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/group/confluence-space-creators/member?limit=200"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"username"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<ul>
+<li>Give daily admin work to <strong>another</strong> group that has the global permission <em>Confluence Administrator</em></li>
+<li>Each admin has two accounts: one for normal work, and one for admin work. No shared accounts</li>
+<li>Space administrators can <strong>remove</strong> restrictions in their space. So a restriction doesn't hide a page from them for good</li>
+<li>Keep one local account in this group for emergencies. See <a href="../authentication/#emergency-access">Authentication</a></li>
+</ul>
+<h2 id="set-up-a-space">Set Up a Space<a class="headerlink" href="#set-up-a-space" title="Permanent link">&para;</a></h2>
+<p><strong>Space tools &gt; Permissions</strong></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Group</th>
+<th>View</th>
+<th>Add pages, comments</th>
+<th>Delete</th>
+<th>Restrictions</th>
+<th>Space admin</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Everyone in the company</td>
+<td>Yes</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>The team</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Own</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td>Two owners</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">## Confluence audit log records permission changes, space creation, and admin actions</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1">## Administration &gt; Audit Log &gt; Filter by category: Permissions</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1">## Via REST API — filter for permission-related audit events</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="s2">"https://confluence.example.local/rest/api/audit?limit=100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B2<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"permission"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1">## Application log — space access errors (403 events)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"403\|permission denied\|access denied"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>/var/atlassian/application-data/confluence/logs/atlassian-confluence.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
+<ul>
+<li>Give rights to groups, not to single people</li>
+<li><strong>Two</strong> owners: one may be on holiday</li>
+<li>Confluence gives every new space some rights at the start. Set them in <strong>General Configuration &gt; Space permissions</strong>, so nobody has to remember</li>
+</ul>
+<h2 id="restrict-a-page">Restrict a Page<a class="headerlink" href="#restrict-a-page" title="Permanent link">&para;</a></h2>
+<p>Select the lock at the top of the page.</p>
+<ul>
+<li>Always add <strong>yourself and a second person</strong> or group</li>
+<li>Use it rarely. If many pages in a space are locked, make a new space for them</li>
+<li>A <strong>copy</strong> of the page has no lock</li>
+</ul>
+<h2 id="anonymous-access">Anonymous Access<a class="headerlink" href="#anonymous-access" title="Permanent link">&para;</a></h2>
+<p>Anonymous means: no sign-in. Two things must both be on: <em>Can use</em> for anonymous people in <strong>Global permissions</strong>, and <em>View</em> in the space.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Is Confluence open to the internet? Then so is that space</p>
+<p>If nobody needs it, turn it off in <strong>Global permissions</strong>. That closes all spaces at once.</p>
+</div>
+<p><a href="../../operations/scripts/#open-spaces">open-spaces.sh</a> lists all open spaces.</p>
+<h2 id="why-can-or-cant-someone-see-it">Why Can or Can't Someone See It?<a class="headerlink" href="#why-can-or-cant-someone-see-it" title="Permanent link">&para;</a></h2>
+<p><strong>Space tools &gt; Permissions &gt; Inspect permissions.</strong> Enter the name, and the page if needed. Select a symbol to see the reason.</p>
+<h2 id="check-every-three-months">Check Every Three Months<a class="headerlink" href="#check-every-three-months" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Question</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Who is in <code>confluence-administrators</code>?</td>
+<td>Command below</td>
+</tr>
+<tr>
+<td>Which spaces are open?</td>
+<td><code>open-spaces.sh</code></td>
+</tr>
+<tr>
+<td>Do rights go to single people?</td>
+<td><strong>Space tools &gt; Permissions &gt; Users</strong></td>
+</tr>
+<tr>
+<td>Do people who left still have an account?</td>
+<td>Your directory, and <strong>User management</strong></td>
+</tr>
+<tr>
+<td>Which pages are locked?</td>
+<td><strong>Space tools &gt; Permissions &gt; Restricted pages</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$CONF_URL</span><span class="s2">/rest/api/group/confluence-administrators/member?limit=200"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s1">import json, sys</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s1">for p in json.load(sys.stdin)["results"]: print(p.get("username"), "-", p.get("displayName"))'</span>
+</code></pre></div>
+<p>First define <code>api</code> as in <a href="../../operations/cli-reference/#sign-in-without-showing-the-token">CLI Reference</a>. This list doesn't show groups inside the group. Look there too.</p>
+<h2 id="cloud">Cloud<a class="headerlink" href="#cloud" title="Permanent link">&para;</a></h2>
+<p>The three steps are the same. But organization admins manage people and groups in <a href="https://admin.atlassian.com/">admin.atlassian.com</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Sign in as a normal person: do you see only the right spaces?</li>
+<li>Open a locked page by its address, as someone who isn't on the list. It must not open</li>
+<li>Search for a word from that page. It must not appear</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Confluence — Authentication</a></li>
-<li><a href="../hardening/">Confluence — Hardening</a></li>
-<li><a href="../encryption/">Confluence — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/procedures/#people-and-rights">Procedures</a></li>
 </ul>
 
 
@@ -7564,7 +7595,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     

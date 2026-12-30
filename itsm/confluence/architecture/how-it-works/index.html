@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: Server (EOL), Data Center (self-managed...">
+        <meta name="description" content="How Confluence Data Center works: nodes, load balancer, database, shared home, search index and Synchrony, and what happens when one fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — How It Works", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: Server (EOL), Data Center (self-managed...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confluence — How It Works", "url": "https://chrisanastasiadis.com/itsm/confluence/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Confluence Data Center works: nodes, load balancer, database, shared home, search index and Synchrony, and what happens when one fails.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Confluence — How It Works - Chris KB" />
-<meta property="og:description" content="Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: Server (EOL), Data Center (self-managed..." />
+<meta property="og:description" content="How Confluence Data Center works: nodes, load balancer, database, shared home, search index and Synchrony, and what happens when one fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/confluence/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Confluence — How It Works - Chris KB" />
-<meta property="twitter:description" content="Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: Server (EOL), Data Center (self-managed..." />
+<meta property="twitter:description" content="How Confluence Data Center works: nodes, load balancer, database, shared home, search index and Synchrony, and what happens when one fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/confluence/architecture/how-it-works/index.png" />
 </head>
   
@@ -7319,7 +7319,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Design Standards</span>
+      <span class="kb-topnav__title">Confluence — Architecture Standards</span>
     </a>
     
 
@@ -7364,251 +7364,148 @@
 
 <h1 id="confluence-how-it-works">Confluence — How It Works<a class="headerlink" href="#confluence-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Confluence is Atlassian's enterprise wiki and collaboration platform, available in three deployment models: <strong>Server</strong> (EOL), <strong>Data Center</strong> (self-managed, HA-capable), and <strong>Cloud</strong> (SaaS).</p>
-<p><em>Applies to: Confluence Cloud / Data Center</em></p>
+<p>The parts of Confluence Data Center, and what happens when one of them fails.</p>
+<p><em>Applies to: Confluence Data Center 9.2 LTS, 10.2 LTS, 11.0 and 11.1 · Confluence Cloud where a section says so</em></p>
 </div>
-<p>This page covers the internal component architecture and deployment topology for on-premises Data Center deployments.</p>
-<hr />
-<h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
+<p><img alt="Confluence — How It Works diagram: People, Load balancer, Node 1 own search index and Synchrony, Node 2 own search index and Synchrony" src="kroki-generated-d90dcd80-c737-39b8-82b7-f3f9cadcad94.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Atlassian's documentation and published API lists, read in December 2026. <strong>Nothing was run on a real Confluence server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="three-kinds-of-confluence">Three Kinds of Confluence<a class="headerlink" href="#three-kinds-of-confluence" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Hosting</th>
-<th>HA</th>
-<th>Clustering</th>
-<th>Atlassian Managed</th>
+<th>Kind</th>
+<th>Who runs it</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Server</td>
-<td>Self-hosted</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
+<td><strong>Cloud</strong></td>
+<td>Atlassian</td>
+<td>Atlassian updates it. You can't reach its database or files</td>
 </tr>
 <tr>
-<td>Data Center</td>
-<td>Self-hosted</td>
-<td>Yes</td>
-<td>Yes (active/active)</td>
-<td>No</td>
+<td><strong>Data Center</strong></td>
+<td>You</td>
+<td><strong>Ends on March 28, 2029.</strong> After that it's read-only. See <a href="../../release-notes/">Release Notes</a></td>
 </tr>
 <tr>
-<td>Cloud</td>
-<td>Atlassian infrastructure</td>
-<td>Yes</td>
-<td>Managed</td>
-<td>Yes</td>
+<td><strong>Server</strong></td>
+<td>You</td>
+<td>Support ended on February 15, 2024. Don't use it</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>Confluence Server reached End of Life on <strong>February 15, 2024</strong>. All self-managed deployments should be on Data Center.</p>
-</blockquote>
-<hr />
-<h2 id="core-components">Core Components<a class="headerlink" href="#core-components" title="Permanent link">&para;</a></h2>
-<h3 id="application-server">Application Server<a class="headerlink" href="#application-server" title="Permanent link">&para;</a></h3>
-<p>Confluence runs as a Java web application inside an embedded <strong>Apache Tomcat</strong> servlet container.</p>
+<p>These pages are mostly about Data Center. It runs on one server or as a cluster.</p>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>File</th>
-<th>Purpose</th>
+<th>Part</th>
+<th>What it holds</th>
+<th>If it fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;CONFLUENCE_HOME&gt;/confluence.cfg.xml</code></td>
-<td>Database connection, home directory, cluster settings</td>
+<td>Load balancer</td>
+<td>Keeps each person on one node (<em>session affinity</em>). WebSockets help the editor</td>
+<td>Nobody can reach Confluence</td>
 </tr>
 <tr>
-<td><code>&lt;CONFLUENCE_INSTALL&gt;/conf/server.xml</code></td>
-<td>Tomcat connector ports, TLS offload, AJP</td>
+<td>Node</td>
+<td>Runs Confluence. Its <strong>local home</strong> has the search index, logs and settings</td>
+<td>People on that node move to another one</td>
 </tr>
 <tr>
-<td><code>&lt;CONFLUENCE_INSTALL&gt;/bin/setenv.sh</code></td>
-<td>JVM heap, GC flags, system properties</td>
+<td>Database</td>
+<td>Pages, comments, users, rights, settings</td>
+<td>All of Confluence stops</td>
 </tr>
 <tr>
-<td><code>&lt;CONFLUENCE_HOME&gt;/confluence-init.properties</code></td>
-<td>Override home directory path</td>
+<td>Shared home</td>
+<td>Attachments, keys, exports</td>
+<td>Attachments don't open</td>
+</tr>
+<tr>
+<td>Synchrony</td>
+<td>Lets several people edit one page at the same time</td>
+<td>People can't edit together</td>
 </tr>
 </tbody>
 </table>
-<h3 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h3>
+<p><strong>The database and the shared home exist only once.</strong> A cluster doesn't protect you if one of them is lost. You need <a href="../../operations/backup-restore/">backups</a>.</p>
+<h2 id="local-home-and-shared-home">Local Home and Shared Home<a class="headerlink" href="#local-home-and-shared-home" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Database</th>
-<th>Minimum Version</th>
-<th>Notes</th>
+<th>Folder</th>
+<th>Where</th>
+<th>What is in it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PostgreSQL</td>
-<td>14</td>
-<td>Recommended; best tested</td>
+<td>Local home</td>
+<td>Each node, on a <strong>local disk</strong>. The Linux installer uses <code>/var/atlassian/application-data/confluence</code></td>
+<td><code>confluence.cfg.xml</code>, <code>index/</code>, <code>journal/</code>, <code>logs/</code></td>
 </tr>
 <tr>
-<td>Microsoft SQL Server</td>
-<td>2017</td>
-<td>Requires JDBC driver drop-in</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>8.0</td>
-<td>Requires explicit collation config</td>
-</tr>
-<tr>
-<td>Oracle</td>
-<td>19c</td>
-<td>Supported; least common</td>
+<td>Shared home</td>
+<td>One folder that all nodes reach by the same path. NFS is fine here</td>
+<td><code>attachments/</code>, <code>secrets-config.yaml</code>, <code>keys/</code>, <code>secured/</code>, <code>restore/</code>, and its own <code>confluence.cfg.xml</code></td>
 </tr>
 </tbody>
 </table>
-<h3 id="search-lucene">Search (Lucene)<a class="headerlink" href="#search-lucene" title="Permanent link">&para;</a></h3>
-<p>Confluence uses an embedded <strong>Apache Lucene</strong> index for full-text search. In Data Center mode, the index lives in the <strong>shared home</strong> directory so all nodes share a single index.</p>
 <ul>
-<li>Index location: <code>&lt;SHARED_HOME&gt;/index/</code></li>
-<li>Rebuilding: <strong>Admin &gt; General Configuration &gt; Content Indexing</strong></li>
+<li><strong>The search index is in the local home,</strong> on every node. The old page said it was in the shared home</li>
+<li>Atlassian doesn't support NFS for the local home, because the search index needs a local disk</li>
+<li>Without a cluster, attachments are in <code>&lt;home&gt;/attachments</code>, and the shared files are in <code>&lt;home&gt;/shared-home</code></li>
+<li>In AWS, attachments can be in S3. See <a href="https://confluence.atlassian.com/doc/configuring-s3-object-storage-1206794554.html">Atlassian's guide</a></li>
 </ul>
-<h3 id="file-attachment-storage">File / Attachment Storage<a class="headerlink" href="#file-attachment-storage" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Location</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single node (Server)</td>
-<td><code>&lt;LOCAL_HOME&gt;/attachments/</code></td>
-</tr>
-<tr>
-<td>Data Center</td>
-<td><code>&lt;SHARED_HOME&gt;/attachments/</code> (must be accessible by all nodes)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="shared-home-vs-local-home-data-center">Shared Home vs Local Home (Data Center)<a class="headerlink" href="#shared-home-vs-local-home-data-center" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Directory</th>
-<th>Scope</th>
-<th>Contents</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Local home (<code>confluence.home</code>)</td>
-<td>Per node</td>
-<td>Temp files, caches, local logs</td>
-</tr>
-<tr>
-<td>Shared home (<code>confluence.shared-home</code>)</td>
-<td>Cluster-wide</td>
-<td>Attachments, index, avatars, backups, plugins</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="deployment-topology">Deployment Topology<a class="headerlink" href="#deployment-topology" title="Permanent link">&para;</a></h2>
-<h3 id="data-center-activeactive-cluster">Data Center — Active/Active Cluster<a class="headerlink" href="#data-center-activeactive-cluster" title="Permanent link">&para;</a></h3>
-<p><img alt="Data Center — Active/Active Cluster" src="../../../../assets/itsm-confluence-architecture-how-it-works-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="network-port-reference">Network Port Reference<a class="headerlink" href="#network-port-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Component</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8090</td>
-<td>TCP</td>
-<td>Confluence HTTP</td>
-<td>Default; front with nginx/443</td>
-</tr>
-<tr>
-<td>5801</td>
-<td>TCP</td>
-<td>Hazelcast</td>
-<td>Inter-node cluster comms</td>
-</tr>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL</td>
-<td>From app nodes to DB</td>
-</tr>
-<tr>
-<td>25 / 587</td>
-<td>TCP</td>
-<td>SMTP</td>
-<td>Outbound email</td>
-</tr>
-<tr>
-<td>636 / 389</td>
-<td>TCP</td>
-<td>LDAP/AD</td>
-<td>User directory sync</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="plugin-architecture">Plugin Architecture<a class="headerlink" href="#plugin-architecture" title="Permanent link">&para;</a></h2>
-<p>Confluence plugins use the <strong>Atlassian Plugin Framework (APF2)</strong>. Plugin states and compatibility flags are stored in the database table <code>PLUGINVERSION</code>.</p>
+<p>Source: <a href="https://confluence.atlassian.com/doc/confluence-home-and-other-important-directories-590259707.html">important directories</a>.</p>
+<h2 id="pages-and-spaces">Pages and Spaces<a class="headerlink" href="#pages-and-spaces" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>&lt;SHARED_HOME&gt;/plugins-osgi-cache/</code> — compiled plugin artifacts</li>
-<li><code>&lt;SHARED_HOME&gt;/bundled-plugins/</code> — plugins shipped with Confluence</li>
+<li>A <strong>space</strong> holds pages in a tree. Each space has its own permissions</li>
+<li>A page can have <strong>restrictions</strong>. A <em>view</em> restriction also covers the pages below it. An <em>edit</em> restriction doesn't</li>
+<li>Confluence keeps every version of a page, until a <a href="../../operations/procedures/#old-versions-and-trash">retention rule</a> removes them</li>
 </ul>
-<hr />
-<h2 id="key-admin-urls">Key Admin URLs<a class="headerlink" href="#key-admin-urls" title="Permanent link">&para;</a></h2>
+<h2 id="how-nodes-work-together">How Nodes Work Together<a class="headerlink" href="#how-nodes-work-together" title="Permanent link">&para;</a></h2>
+<p>Each node keeps data in memory. Confluence uses <strong>Hazelcast</strong> to keep it the same on all nodes, on port <strong>5801</strong>. The nodes find each other by multicast, by a list of addresses, or through AWS.</p>
+<p>If two nodes use one database but can't see each other, Confluence <strong>stops itself</strong>. Atlassian calls this a <em>cluster panic</em>. It protects your data. See <a href="../../troubleshooting/common-issues/#cluster-panic">Common Issues</a>.</p>
+<h2 id="editing-together">Editing Together<a class="headerlink" href="#editing-together" title="Permanent link">&para;</a></h2>
+<p><strong>Synchrony</strong> sends each change to the other people on the page.</p>
 <table>
 <thead>
 <tr>
-<th>URL</th>
-<th>Purpose</th>
+<th>Who runs Synchrony</th>
+<th>When</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>/admin/systeminfo.action</code></td>
-<td>JVM info, memory, uptime</td>
+<td>Confluence itself</td>
+<td>The normal way. Atlassian recommends it. Nothing to install</td>
 </tr>
 <tr>
-<td><code>/admin/clustering.action</code></td>
-<td>Cluster node status</td>
-</tr>
-<tr>
-<td><code>/admin/indexqueue.action</code></td>
-<td>Search index queue</td>
-</tr>
-<tr>
-<td><code>/admin/scheduledjobs.action</code></td>
-<td>Scheduled task status</td>
-</tr>
-<tr>
-<td><code>/admin/logging.action</code></td>
-<td>Log level control</td>
+<td>You, as a separate cluster</td>
+<td>Only if you need full control. You must also update it yourself</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>At most <strong>12 people</strong> can edit one page at the same time.</p>
+<h2 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h2>
+<p>Each node has its own index. A changed page goes into the database first, and into the index a little later. If the index is wrong, pages are <strong>missing in search but not lost</strong>.</p>
+<p>Confluence can use OpenSearch in place of its own index.</p>
+<p>Source: <a href="https://confluence.atlassian.com/doc/clustering-with-confluence-data-center-790795847.html">clustering</a>, <a href="https://confluence.atlassian.com/doc/possible-confluence-and-synchrony-configurations-958779064.html">Synchrony setups</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Confluence — Design Standards</a></li>
-<li><a href="../integrations/">Confluence — Integrations</a></li>
-<li><a href="../../deploy/">Confluence — Deploy</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../operations/install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -7632,7 +7529,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:21:53 UTC"><span class="timeago" datetime="2026-12-30T03:21:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:21:53 UTC">2026-12-30</span>
   </span>
 
     
@@ -7669,7 +7566,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Confluence — Design Standards</span>
+      <span class="kb-topnav__title">Confluence — Architecture Standards</span>
     </a>
     
 
@@ -7689,7 +7586,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Confluence — Design Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Confluence — Architecture Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7727,7 +7624,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — Design Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Confluence — Architecture Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7737,7 +7634,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Confluence — Design Standards
+                Confluence — Architecture Standards
               </div>
             </div>
           </a>
