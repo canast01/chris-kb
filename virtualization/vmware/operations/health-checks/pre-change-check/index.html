@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change.">
+        <meta name="description" content="Checks to do before you change vSphere: health, backups, versions, and a way back. Stop if one fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Change Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/pre-change-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Change Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/pre-change-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks to do before you change vSphere: health, backups, versions, and a way back. Stop if one fails.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pre-Change Checks - Chris KB" />
-<meta property="og:description" content="Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change." />
+<meta property="og:description" content="Checks to do before you change vSphere: health, backups, versions, and a way back. Stop if one fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/pre-change-check.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/pre-change-check/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pre-Change Checks - Chris KB" />
-<meta property="twitter:description" content="Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change." />
+<meta property="twitter:description" content="Checks to do before you change vSphere: health, backups, versions, and a way back. Stop if one fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/pre-change-check.png" />
 </head>
   
@@ -1159,7 +1159,7 @@
   <span class="md-ellipsis">
     
   
-    Alert Health Check
+    Alert Review
   
 
     
@@ -1271,7 +1271,7 @@
   <span class="md-ellipsis">
     
   
-    Post-Change Validation (Virtualization)
+    Post-Change Validation
   
 
     
@@ -1363,10 +1363,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-active-alarms" class="md-nav__link">
+  <a href="#1-hosts-clusters-and-alarms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Active Alarms
+        1. Hosts, Clusters and Alarms
       
     </span>
   </a>
@@ -1374,10 +1374,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-datastore-free-space" class="md-nav__link">
+  <a href="#2-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Datastore Free Space
+        2. Storage
       
     </span>
   </a>
@@ -1385,10 +1385,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-snapshot-audit" class="md-nav__link">
+  <a href="#3-vsan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Snapshot Audit
+        3. vSAN
       
     </span>
   </a>
@@ -1396,10 +1396,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-vsan-health" class="md-nav__link">
+  <a href="#4-snapshots" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. vSAN Health
+        4. Snapshots
       
     </span>
   </a>
@@ -1407,10 +1407,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-storage-paths" class="md-nav__link">
+  <a href="#5-time-and-names" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Storage Paths
+        5. Time and Names
       
     </span>
   </a>
@@ -1418,10 +1418,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-ntp-and-dns" class="md-nav__link">
+  <a href="#6-backup-and-way-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. NTP and DNS
+        6. Backup and Way Back
       
     </span>
   </a>
@@ -1429,54 +1429,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-cluster-ha-and-drs" class="md-nav__link">
+  <a href="#7-save-the-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Cluster HA and DRS
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#10-backup-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        10. Backup Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#11-version-capture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        11. Version Capture
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#12-rollback-plan-confirmed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        12. Rollback Plan Confirmed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pre-change-summary-table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pre-Change Summary Table
+        7. Save the State
       
     </span>
   </a>
@@ -7845,7 +7801,7 @@
     
     <a href="../post-change-validation/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Post-Change Validation (Virtualization)</span>
+      <span class="kb-topnav__title">Post-Change Validation</span>
     </a>
     
 
@@ -7856,7 +7812,7 @@
 
     
     <a href="../../morning-health-check/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VMware — Morning Health Check</span>
+      <span class="kb-topnav__title">Morning Health Check</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7874,6 +7830,20 @@
         <span class="md-tag">operations</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vsphere-8</span>
+      
+    
   </nav>
 
 
@@ -7883,160 +7853,101 @@
 
 <h1 id="pre-change-checks">Pre-Change Checks<a class="headerlink" href="#pre-change-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Check that vSphere is healthy <strong>before</strong> you change it. If something is already broken, fix that first.</p>
+<p><em>Applies to: vSphere 8.0</em></p>
 </div>
-<p><img alt="Pre-Change Checks diagram: Begin Checks, 3. Active Alarms, 4. Datastore Free Space, 5. Snapshot Audit, 6. vSAN Health, 7. Storage Paths, 8. NTP and DNS" src="kroki-generated-ae934052-bd0f-3275-a386-69099f305fc7.svg" /></p>
+<p><img alt="Pre-Change Checks diagram: Healthy?, Backup works?, Way back written down?, Save the state now, Start, Stop" src="kroki-generated-b9b404dd-6ba0-3ed8-8189-f1bc82e83365.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> read access to vCenter, and SSH to the hosts you'll change</li>
+<li><strong>When:</strong> run it the day before, and again just before you start</li>
+<li><strong>Connect:</strong> <code>Connect-VIServer &lt;vcenter&gt;</code></li>
 </ul>
-<hr />
-<h2 id="3-active-alarms">3. Active Alarms<a class="headerlink" href="#3-active-alarms" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Triggered alarms on any host or VM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Alarms"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span><span class="p">}}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Alarms"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span><span class="p">}}</span>
+<h2 id="1-hosts-clusters-and-alarms">1. Hosts, Clusters and Alarms<a class="headerlink" href="#1-hosts-clusters-and-alarms" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span>
 </code></pre></div>
-<p>Resolve or acknowledge all critical alarms before proceeding. Warning alarms: document and assess risk.</p>
-<h2 id="4-datastore-free-space">4. Datastore Free Space<a class="headerlink" href="#4-datastore-free-space" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Datastores below 20% free</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">2</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="n">1</span><span class="p">-</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
+<p>Then list the alarms:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$root</span> <span class="p">=</span> <span class="nb">Get-View</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="n">ServiceInstance</span><span class="p">).</span><span class="n">Content</span><span class="p">.</span><span class="n">RootFolder</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$root</span><span class="p">.</span><span class="n">TriggeredAlarmState</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="n">Object</span>       <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">).</span><span class="n">Name</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="n">Alarm</span>        <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Alarm</span><span class="p">).</span><span class="n">Info</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="n">Status</span>       <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">Since</span>        <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Time</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">Acknowledged</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Acknowledged</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">Since</span>
 </code></pre></div>
-<h2 id="5-snapshot-audit">5. Snapshot Audit<a class="headerlink" href="#5-snapshot-audit" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Any snapshots older than 24h or larger than 10 GB</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span> <span class="o">-gt</span> <span class="n">10</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">VM</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">,</span><span class="n">2</span><span class="p">)}}</span>
+<p><strong>Is there room?</strong> If you'll empty a host, the other hosts must be able to run its VMs: <a href="../../runbooks/host-evacuation/">Host Evacuation</a>.</p>
+<h2 id="2-storage">2. Storage<a class="headerlink" href="#2-storage" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span> <span class="o">-gt</span> <span class="n">0</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">20</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span>  <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">1</span><span class="p">)}},</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreePct"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)}}</span>
 </code></pre></div>
-<h2 id="6-vsan-health">6. vSAN Health<a class="headerlink" href="#6-vsan-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Run on each ESXi host in vSAN cluster</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w">   </span><span class="c1"># should be empty before maintenance</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>healthy<span class="w">   </span><span class="c1"># should return nothing</span>
+<p>On each host you'll change, look for dead paths. The answer should be <strong>0</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: dead"</span>
 </code></pre></div>
-<h2 id="7-storage-paths">7. Storage Paths<a class="headerlink" href="#7-storage-paths" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Any dead paths?</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"State: dead"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Count of active paths (should match expected multipath config)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: active"</span>
+<p>More: <a href="../../runbooks/storage-path-validation/">Storage Path Validation</a>.</p>
+<h2 id="3-vsan">3. vSAN<a class="headerlink" href="#3-vsan" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<h2 id="8-ntp-and-dns">8. NTP and DNS<a class="headerlink" href="#8-ntp-and-dns" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># ESXi host time is synchronised</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Forward and reverse DNS resolves correctly</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>nslookup<span class="w"> </span><span class="k">$(</span>hostname<span class="k">)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>nslookup<span class="w"> </span>vcenter.example.local
-</code></pre></div>
-<h2 id="9-cluster-ha-and-drs">9. Cluster HA and DRS<a class="headerlink" href="#9-cluster-ha-and-drs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># HA and DRS state</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># Any DRS faults or admission control warnings</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"HAStatus"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">OverallStatus</span><span class="p">}}</span>
-</code></pre></div>
-<h2 id="10-backup-status">10. Backup Status<a class="headerlink" href="#10-backup-status" title="Permanent link">&para;</a></h2>
-<p>Confirm that the most recent backup completed successfully before making changes. A failed backup combined with a botched change = data at risk.</p>
-<h2 id="11-version-capture">11. Version Capture<a class="headerlink" href="#11-version-capture" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Capture current versions before upgrade</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="n">pre_change_versions</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$global:DefaultVIServer</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span>
-</code></pre></div>
-<h2 id="12-rollback-plan-confirmed">12. Rollback Plan Confirmed<a class="headerlink" href="#12-rollback-plan-confirmed" title="Permanent link">&para;</a></h2>
-<p>Before proceeding, document and confirm:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback procedure is documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Maintenance window approval received</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change record number noted</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Escalation contact available during window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Time-boxed: if task not complete by X, abort and revert</li>
-</ul>
-<h2 id="pre-change-summary-table">Pre-Change Summary Table<a class="headerlink" href="#pre-change-summary-table" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter accessible</td>
-<td>Connected</td>
-<td></td>
-</tr>
-<tr>
-<td>All hosts Connected</td>
-<td>No Maintenance</td>
-<td></td>
-</tr>
-<tr>
-<td>Active critical alarms</td>
-<td>Zero</td>
-<td></td>
-</tr>
-<tr>
-<td>Datastore free space</td>
-<td>&gt; 20%</td>
-<td></td>
-</tr>
-<tr>
-<td>Snapshots &gt; 24h</td>
-<td>Zero</td>
-<td></td>
-</tr>
-<tr>
-<td>vSAN health</td>
-<td>All GREEN</td>
-<td></td>
-</tr>
-<tr>
-<td>vSAN resync</td>
-<td>Not running</td>
-<td></td>
-</tr>
-<tr>
-<td>Dead storage paths</td>
-<td>Zero</td>
-<td></td>
-</tr>
-<tr>
-<td>NTP synchronised</td>
-<td>Yes</td>
-<td></td>
-</tr>
-<tr>
-<td>Backup complete</td>
-<td>Yes</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The first command shows <strong>green</strong> for each test. For details of one test: <code>esxcli vsan health cluster get -t "&lt;test name&gt;"</code></li>
+<li>In the second, all objects are in the <code>healthy</code> row, and <code>inaccessible</code> is <strong>0</strong> (<a href="https://knowledge.broadcom.com/external/article/326551">KB 326551</a>)</li>
+<li>In the third, <code>Total Number Of Resyncing Objects</code> is <strong>0</strong>, or falls each time you look</li>
+</ul>
+<p><strong>Wait until no resync is running</strong> before you put a host in maintenance mode.</p>
+<h2 id="4-snapshots">4. Snapshots<a class="headerlink" href="#4-snapshots" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">3</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">,</span> <span class="n">1</span><span class="p">)}}</span>
+</code></pre></div>
+<h2 id="5-time-and-names">5. Time and Names<a class="headerlink" href="#5-time-and-names" title="Permanent link">&para;</a></h2>
+<p>On each host you'll change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ntpq<span class="w"> </span>-pn
+</code></pre></div>
+<ul>
+<li>The first command must say <code>Time Synchronized: true</code></li>
+<li>In the second, <code>reach</code> is <strong>377</strong> when the last eight checks worked, and <code>offset</code> is the time difference in <strong>milliseconds</strong> (<a href="https://knowledge.broadcom.com/external/article/312204">KB 312204</a>)</li>
+<li>After a restart, wait 10 to 15 minutes before you judge it (<a href="https://knowledge.broadcom.com/external/article/452978">KB 452978</a>)</li>
+</ul>
+<p>Then test that names work in both directions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>nslookup<span class="w"> </span>&lt;vcenter-name&gt;
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>nslookup<span class="w"> </span>&lt;vcenter-ip&gt;
+</code></pre></div>
+<h2 id="6-backup-and-way-back">6. Backup and Way Back<a class="headerlink" href="#6-backup-and-way-back" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last vCenter backup worked: <a href="../../runbooks/vcenter-backup/">vCenter Backup</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The VMs you'll touch have a good backup</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The way back is written down, and you know <strong>how long it takes</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know the time at which you stop and go back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The change is approved, and you know who to call</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Not every change can be undone</p>
+<p>Read the release notes and the upgrade guide first. If there's no way back, a tested backup is the only one.</p>
+</div>
+<h2 id="7-save-the-state">7. Save the State<a class="headerlink" href="#7-save-the-state" title="Permanent link">&para;</a></h2>
+<p>You'll compare with these files afterwards:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$d</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s2">"yyyyMMdd-HHmm"</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"before-hosts-$d.csv"</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">VMHost</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"before-vms-$d.csv"</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">$global:DefaultVIServer</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All seven checks are good, or each exception is accepted <strong>in writing</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The files are saved with the change</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../alert-review/">Alert Health Check</a></li>
-<li><a href="../capacity-review/">Capacity Review</a></li>
-<li><a href="../daily-health-check/">Daily Health Check</a></li>
-<li><a href="../">Virtualization Health Checks</a></li>
+<li><a href="../post-change-validation/">Post-Change Validation</a></li>
+<li><a href="../../runbooks/maintenance-window/">Maintenance Window</a></li>
+<li><a href="../../runbooks/esxi-host-maintenance/">ESXi Host Maintenance</a></li>
 </ul>
 
 
@@ -8060,7 +7971,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:51:19 UTC"><span class="timeago" datetime="2026-12-30T05:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:51:19 UTC">2026-12-30</span>
   </span>
 
     
@@ -8097,7 +8008,7 @@
     
     <a href="../post-change-validation/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Post-Change Validation (Virtualization)</span>
+      <span class="kb-topnav__title">Post-Change Validation</span>
     </a>
     
 
@@ -8108,7 +8019,7 @@
 
     
     <a href="../../morning-health-check/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VMware — Morning Health Check</span>
+      <span class="kb-topnav__title">Morning Health Check</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8117,7 +8028,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../post-change-validation/" class="kb-mobile-nav__btn" title="Previous: Post-Change Validation (Virtualization)">
+    <a href="../post-change-validation/" class="kb-mobile-nav__btn" title="Previous: Post-Change Validation">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8127,7 +8038,7 @@
     </a>
 
     
-    <a href="../../morning-health-check/" class="kb-mobile-nav__btn" title="Next: VMware — Morning Health Check">
+    <a href="../../morning-health-check/" class="kb-mobile-nav__btn" title="Next: Morning Health Check">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8155,7 +8066,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../post-change-validation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Post-Change Validation (Virtualization)">
+          <a href="../post-change-validation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Post-Change Validation">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8165,20 +8076,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Post-Change Validation (Virtualization)
+                Post-Change Validation
               </div>
             </div>
           </a>
         
         
           
-          <a href="../../morning-health-check/" class="md-footer__link md-footer__link--next" aria-label="Next: VMware — Morning Health Check">
+          <a href="../../morning-health-check/" class="md-footer__link md-footer__link--next" aria-label="Next: Morning Health Check">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VMware — Morning Health Check
+                Morning Health Check
               </div>
             </div>
             <div class="md-footer__button md-icon">

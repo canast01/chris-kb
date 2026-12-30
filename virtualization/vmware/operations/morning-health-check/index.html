@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations...">
+        <meta name="description" content="A morning routine for vCenter, ESXi, vSAN, NSX and monitoring, mostly with clicks. Every step only reads.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VMware — Morning Health Check - Chris KB</title>
+        <title>Morning Health Check - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware — Morning Health Check", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/morning-health-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations...", "dateModified": "2026-12-28", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Morning Health Check", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/morning-health-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A morning routine for vCenter, ESXi, vSAN, NSX and monitoring, mostly with clicks. Every step only reads.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VMware — Morning Health Check - Chris KB" />
-<meta property="og:description" content="Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations..." />
+<meta property="og:title" content="Morning Health Check - Chris KB" />
+<meta property="og:description" content="A morning routine for vCenter, ESXi, vSAN, NSX and monitoring, mostly with clicks. Every step only reads." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/morning-health-check/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/morning-health-check/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VMware — Morning Health Check - Chris KB" />
-<meta property="twitter:description" content="Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations..." />
+<meta property="twitter:title" content="Morning Health Check - Chris KB" />
+<meta property="twitter:description" content="A morning routine for vCenter, ESXi, vSAN, NSX and monitoring, mostly with clicks. Every step only reads." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/morning-health-check/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vmware-morning-health-check" class="md-skip">
+        <a href="#morning-health-check" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VMware — Morning Health Check
+              Morning Health Check
             
           </span>
         </div>
@@ -7549,167 +7549,102 @@
   
 
 
-<h1 id="vmware-morning-health-check">VMware — Morning Health Check<a class="headerlink" href="#vmware-morning-health-check" title="Permanent link">&para;</a></h1>
+<h1 id="morning-health-check">Morning Health Check<a class="headerlink" href="#morning-health-check" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations. Each section takes 2–5 minutes. The full routine should complete in under 20 minutes.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Look at vCenter, the hosts, vSAN, NSX and monitoring at the start of your shift.</p>
+<p><em>Applies to: vSphere 8.0</em></p>
 </div>
-<hr />
-<p><img alt="VMware — Morning Health Check diagram: 1. vCenter, 2. ESXi Cluster, 3. vSAN, 4. NSX, 5. Aria Operations, Sign-off Checklist" src="kroki-generated-b1c73642-3068-36fa-bd6f-c06b0c2015a5.svg" /></p>
+<p>Prefer commands? Use the <a href="../health-checks/daily-health-check/">Daily Health Check</a> instead. You don't need both.</p>
+<p><img alt="Morning Health Check diagram: 1. vCenter, 2. ESXi, 3. vSAN, 4. NSX, 5. Monitoring, Shift log" src="kroki-generated-ac608350-e160-3689-85c8-3e78972bc5e3.svg" /></p>
+<p>If vCenter is down, stop and go to <a href="../runbooks/vcenter-outage/">vCenter Outage</a>. You can't trust the other checks without it.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a read-only role in vCenter and NSX, and SSH to vCenter</li>
+<li><strong>Know what's planned:</strong> changes last night, and hosts in maintenance</li>
 </ul>
-<hr />
 <h2 id="1-vcenter">1. vCenter<a class="headerlink" href="#1-vcenter" title="Permanent link">&para;</a></h2>
-<p><strong>Goal:</strong> services healthy, no critical alarms, backup current.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to VCSA or use vCenter Shell</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
+<p>Sign in to the vSphere Client, and look at the red alarms. Then, with SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
 </code></pre></div>
-<p><strong>Expected output:</strong> Two lists, <code>Running</code> and <code>Stopped</code>. These are normally stopped if you don't use them: <code>vmcam</code>, <code>vmware-imagebuilder</code>, <code>vmware-netdumper</code>, <code>vmware-rbd-watchdog</code>, <code>vmware-vcha</code> (<a href="https://knowledge.broadcom.com/external/article/328009">KB 328009</a>). If another service has stopped, read its log, then start it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--start<span class="w"> </span>&lt;service-name&gt;
+<p>You get two lists, <code>Running</code> and <code>Stopped</code>. These are normally stopped if you don't use them: <code>vmcam</code>, <code>vmware-imagebuilder</code>, <code>vmware-netdumper</code>, <code>vmware-rbd-watchdog</code> and <code>vmware-vcha</code> (<a href="https://knowledge.broadcom.com/external/article/328009">KB 328009</a>).</p>
+<p><strong>Backup:</strong> open <code>https://&lt;vcenter&gt;:5480</code>, then <strong>Backup</strong>. The newest one should be from the last 24 hours, without an error. If it failed, read the log (<a href="https://knowledge.broadcom.com/external/article/415665">KB 415665</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/applmgmt/backup.log
 </code></pre></div>
-<p>Check alarms in vSphere Client: <strong>Home → Alarms → All Alarms</strong> — filter to <code>Critical</code>. Any critical alarm here blocks the rest of the routine until acknowledged or resolved.</p>
-<p>Verify backup:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Best: open https://&lt;vcenter-fqdn&gt;:5480, then Backup. Look at the list of backups</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Did it fail? Read the end of the log</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/applmgmt/backup.log
-</code></pre></div>
-<p><strong>Expected output:</strong> the newest backup in the list is less than 24 hours old, and it succeeded. Broadcom uses this log to find out why a backup failed (<a href="https://knowledge.broadcom.com/external/article/415665">KB 415665</a>).</p>
-<p><strong>Escalate if:</strong> A needed service doesn't start · Last backup &gt; 24 h ago · Critical alarms present.</p>
-<hr />
-<h2 id="2-esxi-cluster">2. ESXi Cluster<a class="headerlink" href="#2-esxi-cluster" title="Permanent link">&para;</a></h2>
-<p><strong>Goal:</strong> all hosts connected, cluster features active, NTP in sync.</p>
-<p>Open <strong>vSphere Client → Hosts and Clusters → \&lt;cluster&gt;</strong>. Confirm:</p>
-<ul>
-<li>All hosts show status <strong>Connected</strong> (green)</li>
-<li>No hosts in <strong>Maintenance Mode</strong> unexpectedly</li>
-<li><strong>HA Status</strong> — green, admission control satisfied</li>
-<li><strong>DRS Status</strong> — Fully Automated, no migration recommendations pending &gt; 1 hour</li>
+<p><strong>Get help if</strong> a service you need is stopped, or there's no good backup.</p>
+<h2 id="2-esxi">2. ESXi<a class="headerlink" href="#2-esxi" title="Permanent link">&para;</a></h2>
+<p>Open <strong>Hosts and Clusters</strong>, and select each cluster:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are connected, and none is in maintenance mode by surprise</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA is on, and shows no warning</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DRS is on, as you set it up</li>
 </ul>
-<p>Check NTP across hosts (PowerCLI):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'NTP'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-VMHostNtpServer</span><span class="p">)</span> <span class="n">-join</span> <span class="s1">', '</span><span class="p">}},</span> <span class="p">`</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'TimeDrift'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">Config</span><span class="p">.</span><span class="n">DateTimeInfo</span><span class="p">.</span><span class="n">SystemClockResolution</span><span class="p">}}</span>
+<p>If a host has a time problem, sign-in and logs go wrong. On that host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ntpq<span class="w"> </span>-pn
 </code></pre></div>
-<p><strong>Expected output:</strong> All hosts show NTP servers configured, no host drift &gt; 5 seconds.</p>
-<p>Check for host hardware warnings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'HWStatus'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Where-Object</span> <span class="n">HWStatus</span> <span class="o">-ne</span> <span class="s1">'green'</span>
-</code></pre></div>
-<p><strong>Expected output:</strong> No output (all green).</p>
-<p><strong>Escalate if:</strong> Any host disconnected · HA admission control breached · NTP drift &gt; 30 s on any host · Hardware status yellow/red.</p>
-<hr />
+<ul>
+<li>The first command must say <code>Time Synchronized: true</code></li>
+<li>In the second, <code>reach</code> is <strong>377</strong> when the last eight checks worked, and <code>offset</code> is the time difference in <strong>milliseconds</strong> (<a href="https://knowledge.broadcom.com/external/article/312204">KB 312204</a>)</li>
+<li>After a restart, wait 10 to 15 minutes before you judge it (<a href="https://knowledge.broadcom.com/external/article/452978">KB 452978</a>)</li>
+</ul>
+<p><strong>Get help if</strong> a host is disconnected: <a href="../troubleshooting/host-disconnected/">Host Disconnected</a>.</p>
 <h2 id="3-vsan">3. vSAN<a class="headerlink" href="#3-vsan" title="Permanent link">&para;</a></h2>
-<p><strong>Goal:</strong> health green, no degraded objects, capacity safe, no stuck resync.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># SSH to any ESXi host in the vSAN cluster</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Green\|green"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^</span>$<span class="s2">"</span>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Monitor → vSAN → Skyline Health:</strong> nothing red</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Monitor → vSAN → Resyncing Objects:</strong> empty, or getting smaller</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Monitor → vSAN → Capacity:</strong> the chart isn't yellow or red</li>
+</ul>
+<p>Or on any host in the cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<p><strong>Expected output:</strong> No output (all checks green). Any non-green line needs investigation.</p>
-<p>Check object health:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"state:healthy"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-</code></pre></div>
-<p><strong>Expected output:</strong> No output, or only objects in <code>state:resyncing</code> (acceptable if resync is making progress).</p>
-<p>Check capacity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Used Capacity|Total Capacity"</span>
-</code></pre></div>
-<p><strong>Expected output:</strong> Used capacity &lt; 70% of total. At 70% set a ticket; at 80% escalate immediately.</p>
-<p>Check resync throughput (if objects are resyncing):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># vSphere Client: Cluster → Monitor → vSAN → Resyncing Objects</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c"># Must show progress (bytes remaining decreasing over 5 min intervals)</span>
-</code></pre></div>
-<p><strong>Escalate if:</strong> Any object in ABSENT or DEGRADED state · Capacity ≥ 80% · Resync stuck (no progress &gt; 30 min) · Health check not green after 2 attempts.</p>
-<hr />
+<ul>
+<li>The first command shows <strong>green</strong> for each test. For details of one test: <code>esxcli vsan health cluster get -t "&lt;test name&gt;"</code></li>
+<li>In the second, all objects are in the <code>healthy</code> row, and <code>inaccessible</code> is <strong>0</strong> (<a href="https://knowledge.broadcom.com/external/article/326551">KB 326551</a>)</li>
+<li>In the third, <code>Total Number Of Resyncing Objects</code> is <strong>0</strong>, or falls each time you look</li>
+</ul>
+<p><strong>Get help now if</strong> objects are <code>inaccessible</code>. Don't restart hosts: <a href="../runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a>.</p>
 <h2 id="4-nsx">4. NSX<a class="headerlink" href="#4-nsx" title="Permanent link">&para;</a></h2>
-<p><strong>Goal:</strong> managers reachable, edges up, BGP established, DFW baseline unchanged.</p>
-<p>Check Manager cluster health (NSX UI: <strong>System → Overview</strong>):</p>
-<ul>
-<li>All three NSX Manager nodes: <strong>Active</strong> (green)</li>
-<li>Management cluster status: <strong>Stable</strong></li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>System → Appliances:</strong> the cluster is <code>STABLE</code>, and all managers are there</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The Edge nodes are up</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The Tier-0 gateway's BGP neighbours are established</li>
 </ul>
-<p>Check Edge nodes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># NSX Manager → Fabric → Nodes → Edge Transport Nodes</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Each Edge: Status = Up, BFD = Up, Tunnel = Up</span>
+<p>Do you want to notice firewall changes? Count the policies, and compare with yesterday:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># never skip the check with -k</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password, so it stays out of your history</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>&lt;read-only-user&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/security-policies"</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import sys, json; print("Policies:", json.load(sys.stdin)["result_count"])'</span>
 </code></pre></div>
-<p>Check BGP sessions (NSX UI or API):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># NSX Manager → Networking → Tier-0 Gateways → &lt;T0&gt; → BGP → Neighbors</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># All BGP neighbors: State = Established</span>
-</code></pre></div>
-<p>Spot-check DFW rule count (should not have changed overnight):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/firewall/sections<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(f'DFW sections: {d[\"result_count\"]}')"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Expected output:</strong> DFW section count matches previous day. An unexpected increase may indicate a runaway automation job.</p>
-<p><strong>Escalate if:</strong> Any NSX Manager node not active · Any Edge node down · BGP session not Established · DFW count changed unexpectedly by &gt; 5.</p>
-<hr />
-<h2 id="5-aria-operations">5. Aria Operations<a class="headerlink" href="#5-aria-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal:</strong> alert count normal, no new capacity breaches, log ingestion healthy.</p>
-<p>Open <strong>Aria Operations → Alerts → Active Alerts</strong>. Confirm:</p>
-<ul>
-<li>Active alert count is within normal range (establish a baseline for your environment; flag if &gt; 20% above 7-day average)</li>
-<li>No <strong>Capacity Remaining</strong> alerts on vSAN, hosts, or datastores</li>
-<li>No <strong>Certificate Expiry</strong> alerts within 30 days</li>
+<p>The count doesn't show changed rules. The NSX audit log does.</p>
+<h2 id="5-monitoring">5. Monitoring<a class="headerlink" href="#5-monitoring" title="Permanent link">&para;</a></h2>
+<p>In Aria Operations, called <strong>VCF Operations</strong> from version 9:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No new critical alerts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It still collects data from vCenter, vSAN and NSX</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logs still arrive</li>
 </ul>
-<p>Check Aria Operations for Logs:</p>
-<ul>
-<li><strong>Aria Logs → Overview</strong> — ingestion rate normal (within ±30% of 7-day average)</li>
-<li>No agents showing as disconnected</li>
+<h2 id="shift-log">Shift Log<a class="headerlink" href="#shift-log" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Date and time:            Name:
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>1. vCenter      OK / problem:
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>2. ESXi         OK / problem:
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>3. vSAN         OK / problem:
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>4. NSX          OK / problem:
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>5. Monitoring   OK / problem:
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Ticket:
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All five parts are in the log</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every problem has a ticket, and the next shift knows about it</li>
 </ul>
-<p>Check Aria Operations adapters:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Aria Ops → Administration → Solutions → Collection State
-</code></pre></div>
-<p><strong>Expected output:</strong> All adapters show <strong>Data Receiving</strong> in last 5 minutes.</p>
-<p><strong>Escalate if:</strong> Alert storm (sudden spike &gt; 50 alerts in 1 hour) · Capacity alert on any cluster · Log ingestion dropped to zero · Any adapter not collecting for &gt; 15 min.</p>
-<hr />
-<h2 id="sign-off-checklist">Sign-off Checklist<a class="headerlink" href="#sign-off-checklist" title="Permanent link">&para;</a></h2>
-<p>Copy this block into your shift log after completing the check:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Date/Time : _______________
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Completed by : _______________
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>1. vCenter    ☐ Clean  ☐ Issues: _______________________
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>2. ESXi       ☐ Clean  ☐ Issues: _______________________
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>3. vSAN       ☐ Clean  ☐ Issues: _______________________
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>4. NSX        ☐ Clean  ☐ Issues: _______________________
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>5. Aria Ops   ☐ Clean  ☐ Issues: _______________________
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Overall status : ☐ All clear  ☐ Monitoring  ☐ Incident open (ticket: ______)
-</code></pre></div>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../products/vcenter/operations/">vCenter — Operations</a> — detailed vCenter CLI and service reference</li>
-<li><a href="../../internals/vsan-cluster-health/">vSAN Cluster Health Internals</a> — object state machine and resync mechanics</li>
-<li><a href="../../internals/nsx-data-plane/">NSX Data Plane Internals</a> — TEP, BFD, DFW fast path</li>
-<li><a href="../runbooks/">Runbooks</a> — step-by-step procedures for specific operational tasks</li>
-<li><a href="../../topics/scenarios/">Scenarios — Issues</a> — cross-product troubleshooting playbooks</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li><a href="../health-checks/alert-review/">Alert Review</a></li>
+<li><a href="../runbooks/">Runbooks</a></li>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
 
@@ -7733,7 +7668,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 23:58:26 UTC"><span class="timeago" datetime="2026-12-28T23:58:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 23:58:26 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:51:19 UTC"><span class="timeago" datetime="2026-12-30T05:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:51:19 UTC">2026-12-30</span>
   </span>
 
     

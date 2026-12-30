@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Run these checks after any infrastructure change — maintenance, upgrade, patch, or configuration modification. Document evidence in the change record...">
+        <meta name="description" content="Checks to do after you change vSphere: compare with the state before, test hosts, storage, network, backups and applications.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Post-Change Validation (Virtualization) - Chris KB</title>
+        <title>Post-Change Validation - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Change Validation (Virtualization)", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/post-change-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Run these checks after any infrastructure change — maintenance, upgrade, patch, or configuration modification. Document evidence in the change record...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Change Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/post-change-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks to do after you change vSphere: compare with the state before, test hosts, storage, network, backups and applications.", "dateModified": "2026-12-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Post-Change Validation (Virtualization) - Chris KB" />
-<meta property="og:description" content="Run these checks after any infrastructure change — maintenance, upgrade, patch, or configuration modification. Document evidence in the change record..." />
+<meta property="og:title" content="Post-Change Validation - Chris KB" />
+<meta property="og:description" content="Checks to do after you change vSphere: compare with the state before, test hosts, storage, network, backups and applications." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/post-change-validation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/post-change-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Post-Change Validation (Virtualization) - Chris KB" />
-<meta property="twitter:description" content="Run these checks after any infrastructure change — maintenance, upgrade, patch, or configuration modification. Document evidence in the change record..." />
+<meta property="twitter:title" content="Post-Change Validation - Chris KB" />
+<meta property="twitter:description" content="Checks to do after you change vSphere: compare with the state before, test hosts, storage, network, backups and applications." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/post-change-validation.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#post-change-validation-virtualization" class="md-skip">
+        <a href="#post-change-validation" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Post-Change Validation (Virtualization)
+              Post-Change Validation
             
           </span>
         </div>
@@ -1159,7 +1159,7 @@
   <span class="md-ellipsis">
     
   
-    Alert Health Check
+    Alert Review
   
 
     
@@ -1280,7 +1280,7 @@
   <span class="md-ellipsis">
     
   
-    Post-Change Validation (Virtualization)
+    Post-Change Validation
   
 
     
@@ -1298,7 +1298,7 @@
   <span class="md-ellipsis">
     
   
-    Post-Change Validation (Virtualization)
+    Post-Change Validation
   
 
     
@@ -1335,10 +1335,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-if-change-was-nsx-related" class="md-nav__link">
+  <a href="#1-compare" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX (if change was NSX-related)
+        1. Compare
       
     </span>
   </a>
@@ -1346,10 +1346,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-validation" class="md-nav__link">
+  <a href="#2-clusters-and-alarms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Validation
+        2. Clusters and Alarms
       
     </span>
   </a>
@@ -1357,10 +1357,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring-validation" class="md-nav__link">
+  <a href="#3-storage-and-vsan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring Validation
+        3. Storage and vSAN
       
     </span>
   </a>
@@ -1368,10 +1368,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#application-validation" class="md-nav__link">
+  <a href="#4-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Validation
+        4. Network
       
     </span>
   </a>
@@ -1379,10 +1379,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-record-closure" class="md-nav__link">
+  <a href="#5-backup-and-monitoring" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Change Record Closure
+        5. Backup and Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-applications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Applications
       
     </span>
   </a>
@@ -7808,6 +7819,20 @@
         <span class="md-tag">operations</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vsphere-8</span>
+      
+    
   </nav>
 
 
@@ -7815,77 +7840,87 @@
   
 
 
-<h1 id="post-change-validation-virtualization">Post-Change Validation (Virtualization)<a class="headerlink" href="#post-change-validation-virtualization" title="Permanent link">&para;</a></h1>
+<h1 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Run these checks after any infrastructure change — maintenance, upgrade, patch, or configuration modification. Document evidence in the change record before closing.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>After a change, prove that everything works again. Do this <strong>before</strong> you close the change.</p>
+<p><em>Applies to: vSphere 8.0</em></p>
 </div>
-<p><img alt="Post-Change Validation (Virtualization)" src="../../../../../assets/virtualization-vmware-operations-health-checks-post-change-v.svg" /></p>
-<p><img alt="Post-Change Validation (Virtualization) diagram: Begin Checks, NSX (if change was NSX-related), Backup Validation, Monitoring Validation, Application Validation" src="kroki-generated-bf7cea2a-422f-3ef7-9cb5-968c62ebdd5f.svg" /></p>
+<p><img alt="Post-Change Validation diagram: Compare with the state before, Hosts, storage, vSAN, network, Backup and monitoring, Application owner tests, Close" src="kroki-generated-5effde4c-36cb-35fd-982d-eca71f493fca.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Have the files</strong> from the <a href="../pre-change-check/">Pre-Change Checks</a></li>
+<li><strong>Access:</strong> read access to vCenter, and SSH to the changed hosts</li>
+<li><strong>Know your stop time.</strong> If a check fails and you can't fix it by then, go back</li>
 </ul>
-<hr />
-<h2 id="nsx-if-change-was-nsx-related">NSX (if change was NSX-related)<a class="headerlink" href="#nsx-if-change-was-nsx-related" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify NSX Manager cluster stability</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get<span class="w"> </span>cluster<span class="w"> </span>status<span class="w">   </span><span class="c1"># All nodes: STABLE</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify edge nodes are healthy</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>get<span class="w"> </span>service<span class="w"> </span>router
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>get<span class="w"> </span>logical-routers
+<h2 id="1-compare">1. Compare<a class="headerlink" href="#1-compare" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$before</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"&lt;before-vms-file&gt;.csv"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$after</span>  <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"PowerState"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="s2">"</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span><span class="p">)</span><span class="s2">"</span><span class="p">}}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Compare-Object</span> <span class="nv">$before</span> <span class="nv">$after</span> <span class="n">-Property</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
 </code></pre></div>
-<h2 id="backup-validation">Backup Validation<a class="headerlink" href="#backup-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Confirm backup jobs are not in failed state after change</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># (Veeam)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-VBRJob</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetLastState</span><span class="p">()</span> <span class="o">-eq</span> <span class="s2">"Failed"</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LastRun</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># (CommVault — check via Command Center UI for jobs since change window start)</span>
+<p>No output means that no VM is missing, new, or in another power state. Then check the hosts:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span>
 </code></pre></div>
-<h2 id="monitoring-validation">Monitoring Validation<a class="headerlink" href="#monitoring-validation" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Log in to Aria Operations → confirm no new critical or immediate alerts generated by the change</li>
-<li>Verify collection is still running: Environment → <code>&lt;cluster name&gt;</code> → Collection State: OK</li>
-<li>Check that baseline alerts that existed before the change are not masked by new false positives</li>
-</ol>
-<h2 id="application-validation">Application Validation<a class="headerlink" href="#application-validation" title="Permanent link">&para;</a></h2>
-<p>If the change affected production workloads:
-- Contact the application owner to confirm the application is functioning correctly
-- Run a basic functional test (login to the app, execute a representative transaction)
-- Record the application owner's confirmation in the change record</p>
-<h2 id="change-record-closure">Change Record Closure<a class="headerlink" href="#change-record-closure" title="Permanent link">&para;</a></h2>
-<p>Before closing the change:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts connected: confirmed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA/DRS status: verified green</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN health: no new alarms</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No unexpected VM state changes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Datastores accessible</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup jobs not broken</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring collecting data</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application owner sign-off (for production changes)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Final component versions captured:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">(</span><span class="nb">Get-View</span> <span class="n">ServiceInstance</span><span class="p">).</span><span class="n">Content</span><span class="p">.</span><span class="n">About</span><span class="p">.</span><span class="n">Version</span>   <span class="c"># vCenter version</span>
-</code></pre></div></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change record updated with evidence screenshots or command output</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every host is <code>Connected</code>, and none is still in maintenance mode by mistake</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hosts in one cluster have the same build, unless the upgrade isn't finished</li>
 </ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<h2 id="2-clusters-and-alarms">2. Clusters and Alarms<a class="headerlink" href="#2-clusters-and-alarms" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span>
+</code></pre></div>
+<p>Did you switch off HA, DRS or alarms for the change? <strong>Switch them on again.</strong> Then look for new alarms:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">$root</span> <span class="p">=</span> <span class="nb">Get-View</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="n">ServiceInstance</span><span class="p">).</span><span class="n">Content</span><span class="p">.</span><span class="n">RootFolder</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$root</span><span class="p">.</span><span class="n">TriggeredAlarmState</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="n">Object</span>       <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">).</span><span class="n">Name</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">Alarm</span>        <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Alarm</span><span class="p">).</span><span class="n">Info</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">Status</span>       <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">Since</span>        <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Time</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">Acknowledged</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Acknowledged</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="p">}</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">Since</span>
+</code></pre></div>
+<h2 id="3-storage-and-vsan">3. Storage and vSAN<a class="headerlink" href="#3-storage-and-vsan" title="Permanent link">&para;</a></h2>
+<p>On each changed host, this should be <strong>0</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: dead"</span>
+</code></pre></div>
+<p>If you use vSAN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</code></pre></div>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The first command shows <strong>green</strong> for each test. For details of one test: <code>esxcli vsan health cluster get -t "&lt;test name&gt;"</code></li>
+<li>In the second, all objects are in the <code>healthy</code> row, and <code>inaccessible</code> is <strong>0</strong> (<a href="https://knowledge.broadcom.com/external/article/326551">KB 326551</a>)</li>
+<li>In the third, <code>Total Number Of Resyncing Objects</code> is <strong>0</strong>, or falls each time you look</li>
+</ul>
+<h2 id="4-network">4. Network<a class="headerlink" href="#4-network" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../runbooks/network-validation/">Network Validation</a>. If the change touched NSX, sign in to an <strong>NSX Manager</strong> with SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>get cluster status
+</code></pre></div>
+<p>It must say <code>Overall Status: STABLE</code>, with every member <code>UP</code>. Then, on an <strong>Edge</strong> node, find the Tier-0 service router and check its BGP neighbours:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>get gateways
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>get gateway &lt;uuid&gt; bgp neighbor summary
+</code></pre></div>
+<p>Each neighbour should be <code>Estab</code>.</p>
+<h2 id="5-backup-and-monitoring">5. Backup and Monitoring<a class="headerlink" href="#5-backup-and-monitoring" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run one backup of a VM on a changed host. Don't wait for the night</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring still receives data from vCenter</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alerts that you silenced are on again</li>
+</ul>
+<h2 id="6-applications">6. Applications<a class="headerlink" href="#6-applications" title="Permanent link">&para;</a></h2>
+<p>A green vCenter doesn't prove that the application works. Ask its owner to sign in and do one normal task, and write down who confirmed it.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All six checks are good</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Versions, results and the owner's answer are in the change</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look again the next morning: <a href="../daily-health-check/">Daily Health Check</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../alert-review/">Alert Health Check</a></li>
-<li><a href="../capacity-review/">Capacity Review</a></li>
-<li><a href="../daily-health-check/">Daily Health Check</a></li>
-<li><a href="../">Virtualization Health Checks</a></li>
+<li><a href="../pre-change-check/">Pre-Change Checks</a></li>
+<li><a href="../../runbooks/evidence-collection/">Evidence Collection</a></li>
+<li><a href="../../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
 
@@ -7909,7 +7944,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:51:19 UTC"><span class="timeago" datetime="2026-12-30T05:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:51:19 UTC">2026-12-30</span>
   </span>
 
     
