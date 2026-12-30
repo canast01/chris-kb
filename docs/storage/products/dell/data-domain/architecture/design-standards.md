@@ -2,29 +2,22 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Sizing Considerations, MTree Naming Convention, DD Boost Storage Unit Naming, Replication Context Naming, MTree Quota..."
+description: "Our naming, space limit and retention lock rules for Dell PowerProtect Data Domain, with a build checklist."
 ---
 # Data Domain — Standards
 
 <div class="kb-summary">
-Standards reference covering Sizing Considerations, MTree Naming Convention, DD Boost Storage Unit Naming, Replication Context Naming, MTree Quota Standards and 4 more sections.
+Our own rules for naming, space limits and retention lock, plus a checklist for new systems. These are local rules, not Dell requirements.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 ![Data Domain — Standards](../../../../../assets/storage-dell-data-domain-architecture-design-standards.svg)
 
-## Sizing Considerations
+## Sizing
 
-| Parameter | Guidance |
-|---|---|
-| Usable capacity | Size for 2–3 weeks of full backups pre-dedup; dedup ratio determines actual footprint |
-| Dedup ratio assumption | Conservative estimate: 10:1 for databases, 20:1 for mixed workloads, 50:1 for long-term retention |
-| Ingest throughput | Match DD model throughput to peak backup window requirement (e.g., DD9900: up to 68 TB/hr) |
-| Head count for HA | HA pair if RTO < 30 minutes; single node with fast replication recovery for RTO > 2 hours |
-| Cloud Tier ratio | Keep 10–15% active tier headroom; age data older than 90 days to cloud tier |
-| NVRAM | Built-in; not user-configurable — relevant for understanding write latency characteristics |
+Use Dell's sizing tool with your own data: how much you back up, how often it changes and how long you keep it. **Don't use a fixed savings ratio.** The ratios and speeds that were here had no source.
 
-## MTree Naming Convention
+## Names
 
 ```d2
 direction: right
@@ -41,93 +34,41 @@ r -> c: "DD Boost storage unit"
 r -> m: "MTree shared over NFS"
 ```
 
-Each storage unit maps to exactly one MTree. Create the MTree first, then create the storage unit pointing at it.
-
-## Replication Context Naming
-
-Pattern: `<src-dd-hostname>-to-<dst-dd-hostname>-<mtree-name>`
-
-Example:
-
-```text
-dd9900-prod-to-dd6400-dr-mtree-veeam-prod
-```
-
-This makes it immediately clear which source and destination are involved and which MTree is being replicated in each context.
-
-## MTree Quota Standards
-
-Every MTree must have both a soft quota and a hard quota configured at creation.
-
-| Quota Type | Purpose | Recommended Value |
+| Item | Pattern | Example |
 |---|---|---|
-| Soft quota | Warning threshold — alerts when this usage is exceeded | 80% of expected max data |
-| Hard quota | Hard cap — writes refused above this limit | 100–110% of expected max data |
+| Storage unit | `su-<backup tool>-<use>` | `su-veeam-prod` |
+| DD Boost user | `ddboost-<backup tool>` | `ddboost-veeam` |
+| Replication | `<source>-to-<target>-<MTree>` | `dd-prod-to-dd-dr-su-veeam-prod` |
 
-Never leave MTrees with unlimited quotas. An unconstrained MTree can fill the global filesystem and impact all backup jobs on the array.
+Give each backup application its own DD Boost user. If they share one, changing its password can stop several backup systems at once.
 
-## Retention Lock Settings
+## Space limits
 
-Configure retention lock per MTree based on compliance requirements:
+Give every MTree a soft limit that warns you and a hard limit that stops writes. We use 80% of the expected size for the soft limit and 100 to 110% for the hard limit.
 
-| Mode | Use Case | Key Behaviour |
-|---|---|---|
-| Governance | Internal data retention policies | Files locked; can be deleted by authorised admin with correct role |
-| Compliance | Regulatory (SEC 17a-4, HIPAA, GDPR, etc.) | Files locked; cannot be deleted by any admin during the retention period |
+**Reaching a hard limit makes backups fail.** Make sure someone gets the soft limit warning.
 
-Retention lock minimum and maximum periods must be set at MTree creation:
+## Retention lock
 
-```bash
-# Enable governance retention lock on an MTree
-mtree retention-lock enable mode governance mtree /data/col1/mtree-veeam-prod
+| Mode | What it's for |
+|---|---|
+| Governance | Internal rules. An authorized administrator may still be able to remove the lock |
+| Compliance | Legal rules. Plan as if **nobody can delete the data early**, including administrators |
 
-# Set retention period limits
-mtree retention-lock set min-retention-period 30days mtree /data/col1/mtree-veeam-prod
-mtree retention-lock set max-retention-period 7years mtree /data/col1/mtree-veeam-prod
-```
+!!! danger "Decide on retention lock with the data owners first"
+    A wrong setting can keep data for years and fill the system. The commands that were here weren't checked, and our pages didn't agree on them. Use Dell's guide, and test on an MTree with no real backups. Get approval from the backup, legal and security teams first.
 
-## DD Boost User Naming
+## Checklist for a new system
 
-Pattern: `ddboost-<backup-tool>`
-
-Examples:
-
-```text
-ddboost-veeam
-ddboost-netbackup
-ddboost-commvault
-```
-
-Create a separate DD Boost user per backup application. Do not share a single DD Boost user across multiple backup tools — this prevents credential rotation from impacting unrelated backup systems.
-
-## Build Baseline Checklist
-
-Complete this checklist when commissioning a new Data Domain or adding a new MTree/integration:
-
-- [ ] DDOS version confirmed and within supported version range for all connected backup applications
-- [ ] Management IP, hostname, and DNS record registered
-- [ ] NTP configured and synchronized (`ntp status`)
-- [ ] Syslog forwarding configured to the central log collector (`log host add <syslog-host>`)
-- [ ] SNMP configured for monitoring platform integration
-- [ ] DD Encryption at Rest (D@RE) enabled (verify with `encryption status`)
-- [ ] LDAP or local user accounts created; default `sysadmin` password changed
-- [ ] MTrees created with soft and hard quotas defined
-- [ ] DD Boost storage units created, mapped to MTrees, and DD Boost users configured
-- [ ] Replication contexts created and confirmed in `Normal` state (`replication show`)
-- [ ] CloudIQ telemetry active via SCG registration (confirm in CloudIQ portal)
-- [ ] SupportAssist / AutoSupport configured (`autosupport enable`)
-- [ ] Filesystem cleaning scheduled (`filesys clean set-frequency weeks 1`)
-- [ ] Monitoring alert thresholds set in CloudIQ or SNMP manager
-- [ ] Backup software registered to DD Boost storage units and test backup completed
-
-## Configuration Checklist — Ongoing
-
-- [ ] Replication contexts all in `Normal` state — verify weekly
-- [ ] Global dedup ratio above 10:1 — investigate if below
-- [ ] Active capacity below 80% — plan expansion if approaching
-- [ ] No active hardware alerts (`alerts show current`)
-- [ ] DD Boost user credentials rotated per password policy cycle
-- [ ] Retention lock periods reviewed against current compliance requirements annually
+- [ ] The backup software supports this DD OS version. See [Install & Upgrade](../operations/install-upgrade.md#backup-software)
+- [ ] The name is in DNS, and the time is synced
+- [ ] The first administrator password has been changed and stored safely
+- [ ] Alerts, logs and Dell support connections work
+- [ ] Encryption has been decided **before** the first backup. See [Encryption](../security/encryption.md)
+- [ ] Every MTree has a soft and a hard limit
+- [ ] Each backup application has its own DD Boost user
+- [ ] Replication works, and the second copy is up to date
+- [ ] A test backup **and** a test restore worked
 
 ---
 

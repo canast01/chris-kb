@@ -7349,7 +7349,12 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [x] storage/products/dell/cloudiq
   - B1 (2026-12-02, ciq1 + ciq4, 29 page edits): checked against Dell white paper "Dell AIOps: A Detailed Review" (H15691, text in .cache/cert-phase-a/ciq). Removed 16 API blocks (unverified endpoints, write calls to a read-only API), invented notification rules / test buttons / capacity thresholds, alert acknowledge in CloudIQ (alerts are acknowledged on the system only), Dismiss / Schedule with Dell buttons, wrong menu paths and roles. OPEN: `scg` commands and Secure Connect Gateway UI paths on deploy (no SCG guide locally); merge into dell-aiops is a structural decision, not done. Verified API base/token URL are on apex-storage-as-a-service cli-reference (AIOps API guide 1.1.0).
 - [x] storage/products/dell/cod
-- [ ] storage/products/dell/data-domain
+- [x] storage/products/dell/data-domain
+  - B1 (2026-12-30, dd1, PARTIAL): all 27 pages edited or rewritten from Dell KB 000081247 and 000502480, white paper H15691,
+    Veeam 13.2, Commvault 11.44 and NetBackup 11.2/11.3 docs. Removed setup and change commands (pages disagreed on syntax),
+    wrong DD Boost ports, invented versions, speeds, ratios, log names and support response times. Kept a few view-only
+    commands, marked as not checked. OPEN: check all DD OS commands, ports and UI paths against the DD OS 8.6 Command
+    Reference, Administration and Security guides (not on the Mac yet). Nothing run on a real system.
 - [x] storage/products/dell/dell-aiops
   - B1 (2026-12-02, ai1 + ai2, all 24 pages rewritten): almost all content was invented (wrong API hosts api.cloudiq.dell.com / cloudiq.apis.dell.com, write calls on a read-only API, made-up settings pages, version table 1.0-2.4, roles, recommendation priorities, confidence scores, model feedback). Rebuilt from Dell white paper H15691, the Dell AIOps Collector Security Configuration Guide, AIOps REST API guide 1.1.0 values and SCG 5.x ports already checked on apex-storage-as-a-service. Nothing run against a live tenant. OPEN: Collector ports to vCenter/switches not in the docs; data retention/location not in the docs.
 - [x] storage/products/dell/ecs

@@ -3,58 +3,56 @@ tags:
   - dell-data-domain
   - faq
   - operations
-description: "Common questions about Dell Data Domain operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Dell PowerProtect Data Domain versions, upgrades, space, speed and restores."
 ---
 # Dell Data Domain — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
-
 <div class="kb-summary">
-Common questions about Dell Data Domain operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common Data Domain questions.
+
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 ![Dell Data Domain — Frequently Asked Questions](../../../../../assets/storage-dell-data-domain-operations-faq.svg)
 
-## General
+## Versions
 
-**Q: What DD OS version is recommended for new Data Domain deployments?**
-A: DD OS 7.13.x is the current recommendation. Check with `system show version` on the CLI. Always review the Dell Data Domain Compatibility Guide before upgrading.
+**Q: Which DD OS version should I use?**
+A: Dell recommends 8.6.1, the LTS2026 release. The latest feature release is 8.9. See the [release notes](../release-notes.md) for dates and sources.
 
-**Q: How do I check the current Dell Data Domain version?**
-A: `system show version`
+**Q: How do I check the version?**
+A: Look in DD System Manager, or run `system show version`. We haven't checked that command against Dell's guide.
 
-## Configuration
+**Q: Can I upgrade without stopping backups?**
+A: Don't count on it. Plan a window, pause the jobs, and follow Dell's guide. See [Install & Upgrade](install-upgrade.md).
 
-**Q: What is the default deduplication scope and when should it change?**
-A: Global deduplication across all MTrees is the default and recommended setting. Do not disable deduplication — it is the core value of Data Domain and cannot be meaningfully turned off for individual MTrees in production.
+## Setup
 
-**Q: How do I enable DD Replicator for off-site disaster recovery?**
-A: Configure replication context: `replication add source mtree://<local-mtree> destination ddboost://<remote-dd>/mtree`. Verify connectivity and credentials. Monitor with `replication show all`. Ensure bandwidth throttle is configured for WAN links.
+**Q: Do I need a plug-in for DD Boost?**
+A: It depends on the software. Commvault has it built in. NetBackup uses Dell's OpenStorage plug-in. See [Integrations](../architecture/integrations.md).
 
-## Operations
+**Q: Which ports does DD Boost need?**
+A: Veeam lists TCP 111, 2049 and 2052. See [Ports](../architecture/ports.md).
 
-**Q: How do I upgrade DD OS without disrupting backup jobs?**
-A: Download the upgrade package from Dell Support. Use `system upgrade` command. Non-disruptive upgrade (NDU) is supported on DD6xxx and above — backup jobs continue during most of the upgrade. Schedule during low-activity window for the reboot phase.
+**Q: How do I add space for a new backup application?**
+A: Agree on the name, size and retention with the backup team, then use Dell's guide. See [Procedures](procedures.md#add-storage-for-a-backup-application).
 
-**Q: What is the correct procedure to add a new MTree for a new backup application?**
-A: Create MTree: `mtree create /data/col1/newapp`. Set quota if needed: `mtree modify /data/col1/newapp quota-hard 10 TiB`. Configure DDBoost user or NFS/CIFS access for the backup application.
+## Problems
 
-## Troubleshooting
+**Q: The system is more than 80% full. What do I do?**
+A: Find out what changed with the backup team. Don't delete backups or shorten how long they're kept just to free space. Use [the cleaning checks](procedures.md#running-cleaning) before you start cleaning.
 
-**Q: Data Domain shows 'ALERT: file system usage > 80%'. What does it mean?**
-A: Usable space after deduplication is above 80%. Dedup ratio may be declining (more unique data arriving). Find out what changed with the backup team. Don't delete backups or shorten how long they're kept just to free space. Use [the cleaning checks](procedures.md#running-cleaning) before you start cleaning. Consider capacity expansion or tiering to DD Cloud Tier.
+**Q: Backups are slower than usual. Where do I start?**
+A: Check whether cleaning, replication or a disk rebuild is running, then look for network errors. See [Common Issues](common-issues.md#slow-backups).
 
-**Q: Backup throughput to Data Domain is lower than expected — where do I start?**
-A: Check `performance show` for per-interface throughput. Verify DDBoost is enabled (provides 50%+ throughput improvement over NFS). Check network bandwidth. Review `disk show performance` for backend disk I/O.
+## Restores
 
-## Backup and Recovery
+**Q: Can I get single files back from Data Domain?**
+A: Restore them with the backup software that wrote them. It knows how the backup is stored.
 
-**Q: How often should I back up the Data Domain configuration?**
-A: Weekly: `config backup <remote-path>`. Includes system configuration, network settings, and MTree configuration. Store off-appliance. Data Domain does not back up its own deduplicated data — that is your backup application's responsibility.
-
-**Q: Can I recover individual files from a Data Domain MTree?**
-A: Data Domain is a backup target, not a source for file-level restore. Restore files through the backup application (Veeam, NetBackup, Commvault) that wrote to the MTree. Data Domain does not provide file-level access to backup data directly.
+**Q: Does replication replace a backup?**
+A: No. A mistake or an attack on the source can be copied too. Keep a protected copy, and test restores.
 
 ## See Also
 
 - [Dell Data Domain Operations](index.md)
-- [Dell Data Domain Troubleshooting](../../../../troubleshooting/index.md)
+- [Dell Data Domain Troubleshooting](../troubleshooting/index.md)

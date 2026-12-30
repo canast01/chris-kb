@@ -2,295 +2,50 @@
 tags:
   - dell
   - security
-description: "Hardening reference covering Overview, Audit Logging and Syslog, SNMP Security, Certificate Management, Encryption Hardening and 4 more sections."
+description: "A security checklist for Dell PowerProtect Data Domain."
 ---
 # Data Domain — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Overview, Audit Logging and Syslog, SNMP Security, Certificate Management, Encryption Hardening and 4 more sections.
+A checklist to make Data Domain harder to attack. These are general rules. Use Dell's security guide for the exact settings.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 ![Data Domain — Hardening](../../../../../assets/storage-dell-data-domain-security-hardening.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** make sure a second administrator can sign in before you change any sign-in or security setting
+- **Approval:** follow your change process, and include the backup and security teams
+- **Way back:** write down the current settings first
+- **Test:** try it on a system that isn't in production if you can
 
 ---
 
-## Overview
+!!! danger "Setup and change commands removed: don't use saved copies"
+    Nobody had checked them against a Dell guide, and our own pages gave different versions of the same command, so some had to be wrong. On a backup system, a wrong command can stop backups, lock data or lose it. Use Dell's guide for your exact DD OS version, or DD System Manager, and make **one approved change at a time**.
 
-![Overview](../../../../../assets/storage-dell-data-domain-security-hardening-mermaid-svg.svg)
+## Checklist
 
-### Login Banner
-
-A legal notice banner must be displayed before login to satisfy compliance requirements (PCI-DSS 8.6, CIS benchmarks).
-
-```bash
-# Set a login banner
-adminaccess set login-banner "AUTHORISED ACCESS ONLY. This system is monitored. Unauthorised access is prohibited and will be prosecuted."
-
-# Verify banner
-adminaccess show | grep -A3 login-banner
-```
-
-### Protocol Restrictions
-
-Disable protocols that are not in use on the specific appliance. An unused protocol is an unnecessary attack surface.
-
-```bash
-# Check which protocols are currently enabled
-ddboost status
-nfs status
-cifs show
-vtl status
-
-# Disable CIFS if not used
-cifs disable
-
-# Disable VTL if not used
-vtl disable
-
-# Disable NFS if DDBoost is the only access method
-nfs disable
-```
-
-Only disable protocols after confirming with backup application teams that no backup jobs depend on them.
-
-### Network Access Restrictions
-
-```bash
-# Restrict management access to specific subnets
-adminaccess add allowed-hosts <mgmt-subnet>/<prefix>
-
-# Show current access list
-adminaccess show
-
-# Verify management interface is on a dedicated management VLAN
-net show config | grep -i vlan
-```
-
-**Network architecture recommendations:**
-
-| Traffic Type | Recommended Configuration |
+| Area | What to do |
 |---|---|
-| Management (SSH, HTTPS, REST) | Dedicated management VLAN; access only from admin jump hosts |
-| Backup (DD Boost, NFS, CIFS) | Dedicated backup network; no production LAN overlap |
-| Replication | Dedicated replication VLAN or WAN circuit; throttled via `replication throttle` |
-| VTL (FC) | SAN fabric; zoned to backup media servers only |
-| Cloud Tier | Outbound HTTPS only; restrict egress by FQDN if possible |
+| Version | Run a supported DD OS version. See the [release notes](../release-notes.md) |
+| Network | Allow management access only from your admin network |
+| Accounts | Change the first password. Use named accounts with the lowest role that works |
+| Protocols | Turn off what you don't use, **after** the backup team confirms that no job needs it |
+| Certificates | Use a certificate from your own CA |
+| Monitoring | Use SNMPv3 if you use SNMP, and never put its password in a command |
+| Logs | Send them to a central log system |
+| Deletion | Use [retention lock](../architecture/design-standards.md#retention-lock) where the data owners agree |
+| Encryption | Decide before the first backup. See [Encryption](encryption.md) |
 
----
+!!! danger "Don't turn off several protocols at once"
+    The old page turned off SMB, the tape library and NFS in one block. Pasting it could have **stopped backups**. If someone used it, check with the backup team that every job still works.
 
-## Audit Logging and Syslog
+## Security scans
 
-All administrative actions must be logged and forwarded to a centralised SIEM. The audit log alone is insufficient — DD local logs can be modified if the system is compromised.
-
-```bash
-# Configure syslog forwarding to centralised log collector
-log host add <syslog-server-ip>
-log host add <syslog-server-ip> port 514 protocol udp  # or TCP for reliability
-
-# Verify syslog is configured
-log host show
-
-# Test syslog delivery
-log test <syslog-server-ip>
-
-# View the local audit log
-log view audit
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Log host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-### Audit Log Content
-
-The DDOS audit log captures:
-- User logins and logouts (including failed login attempts)
-- All CLI commands executed and their outcome
-- Configuration changes (MTree creation, quota changes, replication changes)
-- Retention lock events (enable, period changes)
-- Certificate operations
-- DDOS upgrade events
-
-**Retention requirement:** Forward audit logs to a SIEM that retains them for at least 12 months (minimum for PCI-DSS; adjust per your compliance framework).
-
----
-
-## SNMP Security
-
-If SNMP is used for monitoring, restrict it to SNMPv3 where possible. SNMPv2c uses community strings transmitted in plaintext.
-
-```bash
-# Configure SNMPv3 user (preferred)
-snmp add user <username> auth-protocol sha auth-password <auth-pass> \
-    priv-protocol aes priv-password <priv-pass>
-
-# Add trap destination with SNMPv3
-snmp add trapdest <monitor-host> v3 user <username>
-
-# If SNMPv2c is required, use a non-default community string
-snmp add trapdest <monitor-host> community <non-default-community>
-
-# Verify SNMP configuration
-snmp show config
-
-# Restrict SNMP access to the monitoring server IP only
-snmp set allowed-hosts <monitor-server-ip>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'monitoring_user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Trap destination already exists for host <monitor-host>` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-Disable SNMP entirely if the monitoring platform supports REST API polling instead:
-
-```bash
-snmp disable
-```
-
----
-
-## Certificate Management
-
-Replace self-signed certificates with CA-signed certificates for all management interfaces.
-
-```bash
-# Check current certificate
-adminaccess certificate show
-
-# Generate a CSR
-adminaccess certificate generate-csr common-name <dd-fqdn> \
-    org "<Organisation Name>" country <CC>
-
-# Submit the CSR to your internal CA and receive the signed certificate
-
-# Install the signed certificate
-adminaccess certificate install pem <path-to-signed-cert.pem>
-
-# Restart the management service to apply the new certificate
-# (Note: briefly interrupts System Manager GUI access)
-adminaccess restart https
-
-# Verify the new certificate is in place
-adminaccess certificate show
-```
-
----
-
-## Encryption Hardening
-
-See the [Encryption](encryption.md) page for full D@RE configuration. Key hardening requirements:
-
-```bash
-# Confirm D@RE is enabled
-encryption status
-
-# Confirm FIPS mode is active
-encryption status | grep -i fips
-
-# Confirm key manager is not using the default internal key without a backup
-encryption show config
-```
-
-**Internal key manager warning:** If using the internal key manager, the encryption keys are stored on the DD appliance itself. If the appliance is destroyed in a disaster without a key backup, encrypted data cannot be recovered. Export and securely vault the internal key backup as part of the commissioning process:
-
-```bash
-# Export the internal key backup (store in a secure offline vault)
-encryption embedded-key-manager export-key-backup
-```
-
----
-
-## Firmware and Software Currency
-
-- Keep DDOS within two minor versions of the current release
-- Apply security patches within 30 days of release (or per your change management policy)
-- Subscribe to Dell Security Advisories for Data Domain (available via Dell Support)
-
-```bash
-# Check current DDOS version
-system show version
-
-# Check for available updates in System Manager
-# System Manager → Maintenance → Upgrade
-```
-
----
-
-## Vulnerability Scanning and Penetration Testing
-
-Data Domain management interfaces should be included in regular vulnerability scans. Key considerations:
-
-- Scan the management interface (HTTPS port 3009 and SSH port 22) from the admin network segment
-- Do not scan DD Boost or NFS ports during active backup windows — this can cause false-positive disconnects
-- Exclude RAID/filesystem service ports from aggressive SYN flood-style scan techniques
-- Remediate DDOS vulnerabilities through software upgrades, not through iptables or application-layer workarounds
-
----
-
-## Hardening Validation — Commands Summary
-
-Run these commands after hardening to document the baseline state. Save the output as evidence for security audits.
-
-```bash
-# Access controls and authentication
-adminaccess show
-user list
-user password-policy show
-auth show
-
-# Protocol status
-nfs status
-cifs show
-ddboost status
-vtl status
-snmp show config
-
-# Encryption
-encryption status
-encryption show config
-adminaccess certificate show
-
-# Logging
-log host show
-
-# Network access
-adminaccess show | grep -i allowed
-net show all
-```
-
----
-
-## Hardening Reference Table
-
-| Control | Setting | Command to Verify |
-|---|---|---|
-| Default sysadmin password changed | Yes | Procedural — verify at commissioning |
-| SSH root login disabled | Disabled | `adminaccess show \| grep ssh` |
-| SSH restricted to jump host IPs | Restricted | `adminaccess show \| grep allowed` |
-| HTTPS only (HTTP disabled) | HTTP disabled | `adminaccess show \| grep http` |
-| Idle session timeout | 15 minutes | `adminaccess show \| grep timeout` |
-| Login banner configured | Yes | `adminaccess show \| grep banner` |
-| LDAP / AD authentication configured | Yes | `auth show` |
-| Password minimum length | 12+ | `user password-policy show` |
-| Password maximum age | 90 days | `user password-policy show` |
-| Unused protocols disabled | Per environment | `nfs status`, `cifs show`, `vtl status` |
-| Syslog forwarding configured | Yes | `log host show` |
-| D@RE encryption enabled | Enabled | `encryption status` |
-| FIPS mode active | Enabled (if required) | `encryption status \| grep fips` |
-| CA-signed management certificate | CA-signed | `adminaccess certificate show` |
-| SNMPv3 (or SNMP disabled) | v3 or disabled | `snmp show config` |
-| DDOS within supported version range | Yes | `system show version` |
+- Agree on the time with the backup team, and avoid backup hours
+- Fix problems by upgrading DD OS, not with your own changes to the system
 
 ---
 

@@ -8,7 +8,7 @@ description: "Purpose-built backup appliance — inline global deduplication, DD
 <div class="kb-summary">
 Purpose-built backup appliance — inline global deduplication, DDBoost, MTree replication, and cloud tier integration for long-term backup retention and data protection target workloads.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 
 <div class="kb-grid kb-grid-3">

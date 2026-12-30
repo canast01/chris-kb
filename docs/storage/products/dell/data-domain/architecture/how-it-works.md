@@ -2,106 +2,54 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections."
+description: "How Dell PowerProtect Data Domain removes duplicate data, stores backups and copies them to another system."
 ---
 # Data Domain — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Architecture, Data Path, Components, HA Options and 2 more sections.
+How Data Domain removes duplicate data, stores backups and copies them elsewhere.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 ![Data Domain — How It Works](../../../../../assets/storage-dell-data-domain-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Backup Client\n(Veeam / NetBackup)" as CLT
-participant "DD Boost\nLibrary (client-side)" as DDB
-participant "Data Domain\nOS (DDOS)" as DD
-participant "SISL Dedup Engine" as SISL
-participant "Local Disks\n(RAID-6)" as DISK
-participant "Remote DD\n(replication target)" as REMO
-
-== 1. Backup ingest + inline dedup ==
-CLT -> DDB: Backup stream
-DDB -> DD: Segmented + fingerprinted chunks
-DD -> SISL: Deduplicate against index
-SISL --> DD: Unique chunks only
-DD -> DISK: Write unique segments
-DD --> CLT: Backup complete (dedup ratio reported)
-
-== 2. DD Replication (independent, post-ingest) ==
-DD -> REMO: DD Replication (unique chunks delta)
-REMO --> DD: Replication confirmed
-@enduml
-```
-
 ## Overview
 
-Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance built around **inline global deduplication**. All data is deduplicated as it is written using the SISL (Stream-Informed Segment Layout) engine — not in post-processing. Typical deduplication ratios: 20:1 or greater across mixed workloads.
-
-## Architecture
+Data Domain is a storage system made for backups. It removes duplicate data **while the backup is being written**, so the same data is stored only once.
 
 ```d2
 direction: down
 
 b: "Backup servers" {shape: rectangle}
-dd: "Data Domain\ndeduplicates and compresses" {shape: cylinder}
-r: "Second Data Domain\nDR copy" {shape: cylinder}
+dd: "Data Domain\nremoves duplicates and compresses" {shape: cylinder}
+r: "Second Data Domain\ncopy at another site" {shape: cylinder}
 c: "Cloud Tier\nobject storage" {shape: cylinder}
 
-b -> dd: "DD Boost, NFS, CIFS or VTL"
+b -> dd: "DD Boost, NFS, SMB or tape library"
 dd -> r: "replication"
 dd -> c: "older data"
 ```
 
-DDBoost reduces network traffic by ~50% via source-side deduplication — only unique segments are sent to the DD appliance.
+## Main parts
 
-## Components
-
-| Component | Description |
+| Part | What it does |
 |---|---|
-| DDBoost | Protocol allowing backup software to perform source-side dedup filtering; integrates with NetBackup, Commvault, Veeam |
-| SISL Engine | Stream-Informed Segment Layout; fingerprints segments and matches against global index; new unique segments go to NVRAM |
-| NVRAM | Power-safe write buffer; writes acknowledged to backup software after NVRAM landing |
-| MTree | Logical namespace partition (`/data/col1/<name>`); quotas, retention locks, and replication policies set per MTree |
-| DD Replicator | Asynchronous delta replication between DD systems; replicates only new unique segments (TCP 2051) |
-| Cloud Tier | Lifecycle policy to offload aged segments to S3-compatible or Azure Blob object storage |
-| VTL | Virtual Tape Library interface via FC for tape-based backup software integration |
+| DD OS | The operating system |
+| DD Boost | Lets the backup server find duplicates first, so it sends only new data |
+| MTree | A separate area for backups, under `/data/col1/`. Limits, retention lock and replication can be set for each one |
+| Storage unit | What backup software uses with DD Boost. Each one is stored in an MTree |
+| Replication | Copies backups to another Data Domain |
+| Active Tier and Cloud Tier | Local disks for recent backups, and object storage for older ones |
+| Virtual tape library (VTL) | Looks like a tape library to older backup software |
+| Cleaning | Frees the space used by deleted or expired backups. **It can make a mistaken delete permanent** |
 
-## HA Options
+## What to expect
 
-| Model | HA Type | Description |
-|---|---|---|
-| DD2200–DD9400 | Single node | No controller failover; HA via MTree replication to remote DD |
-| DD9900 | Active-Standby pair | Two DD heads sharing SAS disk shelves; standby monitors active; automatic failover |
+- **Space savings depend on your data.** Repeated full backups save the most. Encrypted or already compressed data saves very little. Use Dell's sizing tool, not a fixed ratio
+- **Deleting a backup doesn't free space straight away.** Cleaning does that later
+- **Not every setup has a standby controller.** Ask Dell whether your model supports high availability. Replication to a second system isn't the same thing
 
-## Protocol Access
-
-| Protocol | Port | Use Case |
-|---|---|---|
-| DDBoost over IP | TCP 2052 (HTTP) / 2053 (HTTPS) | Primary — backup software integration |
-| NFS v3 | TCP/UDP 2049 | Unix/Linux backup clients |
-| CIFS/SMB | TCP 445 | Windows backup clients |
-| VTL | FC | Tape-emulation for legacy backup software |
-| DD Replicator | TCP 2051 | DD-to-DD replication |
-| Management (CLI/UI) | TCP 22 (SSH) / 443 (HTTPS) | Administration |
-
-## Key CLI Commands
-
-```bash
-filesys status                    # filesystem enabled/disabled state
-filesys show space                # pre/post-compression capacity
-filesys show compression          # global dedup ratio (healthy = 20:1+)
-replication show                  # replication context states
-ddboost show clients              # connected backup servers
-alerts show current               # active hardware/software alerts
-system show                       # hardware health (fans, PSUs, disks)
-mtree list                        # all MTrees and their quota status
-```
+The speeds, savings and list of high-availability models that were here had no source, so they were removed.
 
 ---
 
@@ -109,3 +57,4 @@ mtree list                        # all MTrees and their quota status
 
 - [Data Domain — Design Standards](../design-standards/)
 - [Data Domain — Integrations](../integrations/)
+- [Data Domain — Ports](../ports/)

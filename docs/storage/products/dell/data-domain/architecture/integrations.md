@@ -2,14 +2,14 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering DD Boost Backup Flow, NetBackup (OST with DD Boost), CommVault (SISL + DD Boost), Avamar (RAIN Dedup with DD), NFS —..."
+description: "How Veeam, Commvault, NetBackup, PowerStore and Dell AIOps connect to Dell PowerProtect Data Domain."
 ---
 # Data Domain — Integrations
 
 <div class="kb-summary">
-Integrations reference covering DD Boost Backup Flow, NetBackup (OST with DD Boost), CommVault (SISL + DD Boost), Avamar (RAIN Dedup with DD), NFS — Generic Backup Targets and 5 more sections.
+How backup software and Dell tools connect to Data Domain, and what each vendor says to check.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 ![Data Domain — Integrations](../../../../../assets/storage-dell-data-domain-architecture-integrations.svg)
 
@@ -30,129 +30,47 @@ f -> s
 s -> dd: "network"
 ```
 
-## CommVault (SISL + DD Boost)
+## Veeam
 
-CommVault integrates with DD via DD Boost using the MediaAgent. SISL ensures that deduplicated segments are efficiently identified before transfer.
+- Veeam 13.2 supports DD OS **7.9 to 8.9**. On other versions, jobs to that repository fail to start. Source: [Veeam 13.2 release notes](https://helpcenter.veeam.com/rn/veeam_backup_13_2_release_notes.html)
+- Open TCP 111, 2049 and 2052 from the backup server or gateway server. Source: [Veeam: ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)
+- The Security & Compliance Analyzer expects **Compliance** retention lock mode on Data Domain. Source: [Veeam Security & Compliance Analyzer](https://helpcenter.veeam.com/docs/vbr/userguide/best_practices_analyzer.html). Compliance mode is very hard to undo, so read [Design Standards](design-standards.md#retention-lock) first
 
-1. Install the DD Boost plug-in on the CommVault MediaAgent
-2. Create a DD Boost storage unit and user on the DD
-3. In CommVault, add a Cloud Library with type `Dell EMC Data Domain Boost`
-4. Configure the MediaAgent to use the DD Boost storage unit
+## Commvault
 
-## Avamar (RAIN Dedup with DD)
+- DD Boost is **built in**. You don't install a plug-in. The old steps here said you did, and named a library type that isn't in its guide. Source: [Commvault: DD Boost library](https://documentation.commvault.com/11.44/software/data_domain_boost_storage_library.html)
+- There are two library types: **Boost Access Library** and **Boost Client Library**
+- For retention lock, turn it on for the MTree **before** you turn on Storage lock in Commvault. With Commvault deduplication, set these limits on Data Domain. Source: [Commvault: enabling WORM](https://documentation.commvault.com/11.44/software/enabling_worm.html)
 
-Avamar uses its RAIN (Redundant Array of Independent Nodes) deduplication engine in combination with DD for long-term retention. The integration uses DD Boost.
+| Limit on Data Domain | How to work it out | Example for 14 days |
+|---|---|---|
+| Minimum | Commvault retention minus 1 day | 13 days |
+| Maximum | Twice the Commvault retention, plus 1 day | 29 days |
 
-1. Configure the Avamar Data Store to replicate to the DD via DD Boost (DDVDP plugin or OST-compatible path)
-2. Create a replication schedule in Avamar pointing at the DD storage unit
-3. Verify dedup efficiency — Avamar + DD achieves compounded deduplication
+## NetBackup
 
-## NFS — Generic Backup Targets
+NetBackup uses Dell's OpenStorage plug-in.
 
-For backup software that does not support DD Boost, mount the DD MTree over NFS.
+- NetBackup 11.2 added plug-in 8.6 for Oracle Linux 10 and Rocky Linux 10. Source: [NetBackup 11.2 support changes](https://docs.cohesity.com/docs/netbackup/11.2/103228346-171368441-0/v172451039-171368441)
+- NetBackup 11.3 added the DDVE 8.7 plug-in for SUSE 16. Source: [NetBackup 11.3 support changes](https://docs.cohesity.com/docs/netbackup/11.3/103228346-174078045-0/v174104436-174078045)
 
-```bash
-# On the DD — create an NFS export for an MTree
-nfs add /data/col1/mtree-generic-prod clients <client-ip-or-subnet> options ro=<client>,rw=<client>
+## PowerStore
 
-# Verify export
-nfs show exports
-```
+PowerStore can send backups to Data Domain as a **remote system**. It needs a storage unit and a DD Boost address, which can be an IPv4 address or a full DNS name. Source: Dell *PowerStore CLI Reference Guide*.
 
-Client mount:
+## Dell AIOps (formerly CloudIQ)
 
-```bash
-mount -t nfs <dd-hostname>:/data/col1/mtree-generic-prod /mnt/dd-backup
-```
+Needs DD OS 7.4.0.5 or later, or 7.6 or later for performance data.
 
-## CIFS/SMB — Windows Backup Targets
+1. In DD System Manager, go to **Maintenance > Support > Configuration** and select **Configure**.
+2. Under **Share data with APEX AIOps Observability**, select **Enable**.
+3. Check that the system appears in Dell AIOps.
 
-```bash
-# On the DD — create a CIFS share for an MTree
-cifs shares add /data/col1/mtree-generic-win share-name dd-win-backup
+Performance data is collected every 5 minutes. Capacity and settings are collected every hour. Source: Dell white paper *Dell AIOps: A Detailed Review* (H15691). See also [Dell's setup article](https://www.dell.com/support/kbdoc/000183656).
 
-# Verify share
-cifs show shares
-```
+## Removed from this page
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Share name 'dd-win-backup' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-## REST API
-
-The DD REST API enables programmatic management of MTrees, replication, and system status. Useful for automation and monitoring integration.
-
-Base URL: `https://<dd-hostname>:3009/rest/v3.0`
-
-```bash
-CA=/path/to/dd-hostname-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Authenticate and get session token
-read -rsp 'sysadmin password: ' PW; echo   # typed, not saved in shell history or the command line
-curl -s --cacert "$CA" -u sysadmin -X POST \
-  https://<dd-hostname>:3009/rest/v3.0/auth \
-  -H "Content-Type: application/json" \
-  --data @<(printf '{"auth-info":{"user":"sysadmin","password":"%s"}}' "$PW") | jq .
-unset PW
-
-# Get filesystem status
-curl -s --cacert "$CA" -H "x-dd-auth-token: <token>" \
-  https://<dd-hostname>:3009/rest/v3.0/dd-systems/0/filesystems | jq .
-
-# List MTrees
-curl -s --cacert "$CA" -H "x-dd-auth-token: <token>" \
-  https://<dd-hostname>:3009/rest/v3.0/dd-systems/0/mtrees | jq .
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-## CloudIQ Monitoring via SCG
-
-Data Domain telemetry is forwarded to Dell CloudIQ via the Secure Connect Gateway (SCG). CloudIQ provides capacity trending, performance analytics, and proactive health recommendations.
-
-- Register the DD to SCG from the DD System Manager: **Administration → Autosupport → ESRS/SCG**
-- Confirm telemetry in CloudIQ portal: the DD should appear under **Infrastructure → Storage**
-- CloudIQ capacity forecasting will project time-to-full based on historical consumption
-
-```bash
-# Verify autosupport/SCG status on the DD
-autosupport status
-autosupport test  # sends a test bundle; confirm receipt in CloudIQ within 30 minutes
-```
-
-## SNMP Monitoring
-
-Data Domain can send SNMP traps to a monitoring platform (Nagios, Zabbix, PRTG, SolarWinds).
-
-```bash
-# Configure SNMP community and trap destination
-snmp add trapdest <monitor-host> community <community-string>
-snmp show config
-
-# Download the DD MIB from Dell Support for custom monitoring
-# MIB file: DATA_DOMAIN-MIB.txt
-```
-
-## Authentication — LDAP Integration
-
-Data Domain supports LDAP/Active Directory for management authentication, avoiding local user sprawl.
-
-```bash
-# Configure LDAP
-authentication ldap enable
-authentication ldap set bind-dn "CN=svc-dd-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com"
-authentication ldap set server <ldap-server-ip>
-authentication ldap set base-dn "DC=corp,DC=example,DC=com"
-
-# Verify LDAP connectivity
-authentication ldap status
-authentication ldap test user <username>
-```
+The Avamar, NFS, SMB, REST API, SNMP and LDAP steps had no source, and some disagreed with our other pages. Use Dell's guides for your DD OS version.
 
 ---
 
@@ -160,3 +78,4 @@ authentication ldap test user <username>
 
 - [Data Domain — How It Works](../how-it-works/)
 - [Data Domain — Design Standards](../design-standards/)
+- [Data Domain — Ports](../ports/)

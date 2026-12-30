@@ -9,7 +9,7 @@ description: "Data Domain — Security reference: Authentication, Access Control
 <div class="kb-summary">
 Data Domain — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 
 <div class="kb-grid kb-grid-3">

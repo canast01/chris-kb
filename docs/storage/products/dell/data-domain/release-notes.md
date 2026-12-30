@@ -1,47 +1,43 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell Data Domain."
+description: "DD OS releases for Dell PowerProtect Data Domain: latest, recommended and minimum versions, with support end dates."
 ---
 # Dell Data Domain — Release Notes
 
-*Applies to: Dell EMC Storage*
-
 <div class="kb-summary">
-Version history and release notes for Dell Data Domain.
-</div>
+Which DD OS version to run, and when support ends.
 
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
+</div>
 ![Release Notes](../../../../assets/data-domain-release-notes.svg)
 
-## Version History
+## Current versions
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked in Dell's articles in November 2026. Check them again before you plan an upgrade.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.1 | 2024-Q2 | Data Domain OS 8.1 — DD VE scale improvements | Not yet verified |
-| 7.13 | 2023-Q3 | DDOS 7.13 — cloud tier Azure Gov support | Not yet verified |
-| 7.12 | 2023-Q1 | DDOS 7.12 — DD3300 platform GA | Not yet verified |
-| 7.11 | 2022-Q3 | DDOS 7.11 — DD9900 capacity expansion | Not yet verified |
-| 7.10 | 2022-Q1 | DDOS 7.10 — Boost performance improvements | Not yet verified |
+| Version | Type | Status | Dates | Source |
+|---|---|---|---|---|
+| 8.9.0.0 | Feature release | Latest | Released August 19, 2026 | [KB 000502480](https://www.dell.com/support/kbdoc/en-us/000502480) |
+| 8.6.1 (8.6.1.30) | LTS2026 | **Recommended** | Released April 13, 2026. Support ends April 30, 2028 | [KB 000081247](https://www.dell.com/support/kbdoc/en-us/000081247), [KB 000502480](https://www.dell.com/support/kbdoc/en-us/000502480) |
+| 8.3.1 (8.3.1.50) | LTS2025 | Legacy | Support ends June 30, 2027 | [KB 000081247](https://www.dell.com/support/kbdoc/en-us/000081247) |
+| 7.13.1 (7.13.1.90) | LTS2024 | Legacy, and the minimum supported version | Released June 7, 2024. Support ends June 30, 2027 | [KB 000081247](https://www.dell.com/support/kbdoc/en-us/000081247), [KB 000502480](https://www.dell.com/support/kbdoc/en-us/000502480) |
 
-## Key Terminology
+LTS means long-term support. Pick an LTS version unless you need something that's only in a feature release.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+## Versions that are out of support
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+| Version | Support ended |
+|---|---|
+| 7.12 | July 31, 2026 |
+| 7.10.1 | April 30, 2026 |
+| 7.11 | March 31, 2026 |
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+Source: [Dell KB 000081247](https://www.dell.com/support/kbdoc/en-us/000081247).
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+## Before you choose a version
 
-## Upgrade Path
+- **DD9910, DD9410, DD6410 and newer models can't run 7.13.1.** Source: [Dell KB 000081247](https://www.dell.com/support/kbdoc/en-us/000081247)
+- Check that your backup software supports the version. See [Install & Upgrade](operations/install-upgrade.md#backup-software)
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+The old table on this page listed releases, dates and features that nobody had checked. It has been removed.

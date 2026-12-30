@@ -11,7 +11,7 @@ description: "Data Domain — Troubleshooting navigation for Common Issues, Diag
 <div class="kb-summary">
 Data Domain — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
 
-*Applies to: Data Domain DD OS 7.x*
+*Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
 
 <div class="kb-grid kb-grid-3">

@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — Dell Data Domain pages corrected
+
+- **Check your firewall rules.** The old pages listed only TCP 2052 for DD Boost, or 2052 and 2053. Veeam lists TCP 111, 2049 and 2052. [Ports](storage/products/dell/data-domain/architecture/ports.md).
+- **Don't turn on a file system that has stopped.** One page said to do it by hand. Contact Dell support instead. [Common issues](storage/products/dell/data-domain/operations/common-issues.md#file-system-isnt-running).
+- **Dell recommends DD OS 8.6.1.** The old pages said 7.13. [Versions and dates](storage/products/dell/data-domain/release-notes.md).
+- **Commvault doesn't need a DD Boost plug-in.** It's built in. [Integrations](storage/products/dell/data-domain/architecture/integrations.md#commvault).
+- **Commands that change settings are gone.** Nobody had checked them, and our pages disagreed with each other. The view-only commands that are left are marked as unchecked. [Commands](storage/products/dell/data-domain/operations/cli-reference.md).
+- We don't have Dell's Data Domain guides yet. Nothing was run on a real system.
+
 ### 2026-12-30 — Sign-in and access pages corrected
 
 - **vCenter doesn't use SAML or RADIUS for MFA.** It uses OpenID Connect with AD FS, Okta, Microsoft Entra ID or PingFederate. The old steps couldn't work. [MFA for vCenter](security/mfa/operations/index.md#mfa-for-vcenter).
