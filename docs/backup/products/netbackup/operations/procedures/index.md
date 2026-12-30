@@ -2,267 +2,183 @@
 tags:
   - netbackup
   - operations
-description: "NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance."
+description: "Common NetBackup tasks: policies, clients, jobs, storage, copies, holds, media servers, services, passwords and planned maintenance."
 ---
 # NetBackup — Procedures
 
 <div class="kb-summary">
-NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance.
+How to do the common tasks, one by one.
 
-*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 ```d2
 direction: right
-
-backup_policies: "Backup Policies" {shape: rectangle}
-run_an_adhoc_backup: "Run an Ad-Hoc Backup" {shape: rectangle}
-restore_files_bprestore: "Restore Files (bprestore)" {shape: rectangle}
-check_job_status: "Check Job Status" {shape: rectangle}
-expire_a_backup_image: "Expire a Backup Image" {shape: rectangle}
-import_a_backup_from_tape_catalog_re: "Import a Backup from Tape (Catalog Recovery)" {shape: rectangle}
-
-backup_policies -> run_an_adhoc_backup
-run_an_adhoc_backup -> restore_files_bprestore
-restore_files_bprestore -> check_job_status
-check_job_status -> expire_a_backup_image
-expire_a_backup_image -> import_a_backup_from_tape_catalog_re
+a: "Look at\nthe state"
+b: "Change\none thing"
+c: "Test it"
+d: "Write it down"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a NetBackup role with the right to change the thing. Root for the services
+- **Changes:** **most tasks here change something.** A task that can lose data has its own warning
+- **Names:** replace anything in `<angle_brackets>`, and `primary.example.com`, with your own values
+- **Paths:** commands are for Linux. On Windows, `/usr/openv/netbackup/bin/` is `install_path\NetBackup\bin\`
 
----
+## Policies
 
-## Backup Policies
+**Make one:** **Protection > Policies > Add**. The steps are in [Deploy](../../deploy/index.md#5-first-backup-and-restore).
 
-Use this section for practical NetBackup Policies notes, checks, troubleshooting, commands, change notes, and field references.
+**Pause one:** select it, then **Deactivate**. Now neither the schedule nor a manual backup works. **Activate** turns it on again. Write down why you paused it, or it stays off for months.
 
-### Common checks
-
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
-
-### Incident notes
-
-Capture:
-
-- Symptom
-- Start time
-- Impact
-- System or service name
-- Error message
-- What changed
-- What was checked
-- Next action
-
-### Change notes
-
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
-
-### Useful commands
-
-Add tested commands here.
-
-### Known issues
-
-Add known issues here as they come up.
-
-## Run an Ad-Hoc Backup
-
-`bpbackup -i -p <policy> -h <client> -s <schedule>` starts an immediate manual backup of a client in a policy (or use **Backup now** for the policy in the web UI).
+**Look at one from the command line:**
 
 ```bash
-bpbackup -i -p <policy> -h <client> -s <schedule>
+/usr/openv/netbackup/bin/admincmd/bppllist -allpolicies -U
+/usr/openv/netbackup/bin/admincmd/bpplinfo <policy> -U
+/usr/openv/netbackup/bin/admincmd/bpplclients <policy> -U
+/usr/openv/netbackup/bin/admincmd/bpplsched <policy> -U
 ```
 
+## Clients
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659534-172138819
-```
+**Add a client:** install the software, check the connection, then add the name to a policy. Start one manual backup.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bpbackup: cannot connect to master server` | Ensure the NetBackup primary server is running and reachable; check network connectivity and verify the `SERVER` entries in `/usr/openv/netbackup/bp.conf`. |
+**Remove a client:**
 
-## Restore Files (bprestore)
+1. Take it out of all policies
+2. Decide with its owner how long the old backups must stay
+3. Remove the software
+4. Keep the entry until the last backup has expired. You need it for a restore
 
-`bprestore -C <client> -p <policy> -s <start-date> -e <end-date> <file-list>` — restores to the original path (`-s`/`-e` bound the backup date range).
+**Give a client a new name:** its old backups stay under the old name. Plan it with [Cohesity's guide](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0).
+
+## Jobs
+
+In the **Activity monitor**, select the job:
+
+| Button | What it does |
+|---|---|
+| Cancel | Stops the job. Its child jobs stop too |
+| Suspend, Resume | Only for jobs with checkpoints |
+| Restart | Starts it again, as a new job |
+| Collect logs | Gathers logs for Cohesity support |
+
+From the command line:
 
 ```bash
-bprestore -C <client> -p <policy> -s <start-date> -e <end-date> <file-list>
+/usr/openv/netbackup/bin/admincmd/bpdbjobs -summary -U
+/usr/openv/netbackup/bin/admincmd/bpdbjobs -cancel <job_id> -reason "<why>"
 ```
 
+The first line reads. **The second stops a job.**
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819
-```
+## Storage
 
-## Check Job Status
+**Add storage:** see [Deploy](../../deploy/index.md#3-media-server-and-storage).
 
-`bpdbjobs -summary` for counts; `bpdbjobs -report -jobid <id> -all_columns` for detail; `bperror -backstat -hoursago 24` for errors.
+**A disk pool is down:** find out why **before** you set it up again. See [Common Issues](../../troubleshooting/common-issues/index.md#status-2074-disk-volume-is-down).
+
+**A pool is filling up:**
+
+1. Look at the real use on the MSDP server. `df` shows wrong numbers for deduplication
+
+    ```bash
+    /usr/openv/pdde/pdcr/bin/crcontrol --dsstat
+    ```
+
+2. Look for copies that hang. Backups wait for their copy, and don't expire:
+
+    ```bash
+    /usr/openv/netbackup/bin/admincmd/nbstlutil report
+    ```
+
+3. Look for old holds: `nbholdutil -list -U`
+4. Shorten the keep time for **new** backups, or add storage
+5. Expire old backups only when their owner agrees
+
+Space comes back **later**, after the queue runs. See [Storage full conditions](https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v35829123-173135000).
+
+## Expire a Backup
+
+!!! danger "The backup is gone after this"
+    Get a written yes from the owner of the data. Check that no law or court needs it.
+
+**Catalog**, search for the backup, select it, then **Expire**. With [multiperson authorization](../../security/access-control/index.md#two-people-for-dangerous-steps), a second person must agree.
+
+**Never delete the files on the storage by hand.** A backup on WORM storage can't be deleted before its time.
+
+## Keep a Backup Longer
+
+A **hold** stops a backup from expiring, for example for a court case or after an attack:
 
 ```bash
-bpdbjobs -summary
-bpdbjobs -report -jobid <id> -all_columns
-bperror -backstat -hoursago 24
+/usr/openv/netbackup/bin/admincmd/nbholdutil -create -holdname <case> -backupid <backup_id> -allcopy
+/usr/openv/netbackup/bin/admincmd/nbholdutil -list -U
 ```
 
+**Watch the space.** Held backups fill the storage. When the case is over, remove the hold with `-delete -holdname <case>`.
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819
-```
+## Copies
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | Status 12 (`file open failed`) | Verify file permissions on the backup source and ensure the NetBackup client process has read access to all backup paths. |
+| Task | How |
+|---|---|
+| See what waits | `nbstlutil report` |
+| Pause the copies of one plan | `nbstlutil inactive -lifecycle <name>` |
+| Go on | `nbstlutil active -lifecycle <name>` |
+| Copy one backup by hand | **Catalog > Duplicate** |
+| Check that a backup can be read | **Catalog > Verify** |
 
-## Expire a Backup Image
+!!! warning "Don't use `nbstlutil cancel` to save time"
+    NetBackup then counts the backup as done, and **never makes the missing copy**. See [the command](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v42387195-173916263).
 
-!!! danger "Expiring a backup could mean you lose it"
-    **Don't expire backups just to free up space.** With the backup team, data owner **and a second person**, check the exact backup ID and every copy. Check legal holds, how long it must be kept and whether other backups depend on it. Test a restore from another copy in a safe, separate place. Get approval, and follow the NetBackup guide for your version. **If the wrong backup was expired, contact the backup team and NetBackup support immediately.** Ask whether to pause clean-up jobs. Don't expire, import, overwrite or clean up anything else unless support tells you to. This is general safety guidance. It wasn't checked against a NetBackup guide.
+## Media Servers
 
-`bpexpdate -backupid <id> -d 0` — marks image expired; storage reclaimed at next image cleanup.
+**Before maintenance:**
 
-```bash
-bpexpdate -backupid <id> -d 0
-```
+1. **Storage > Media servers**, menu of the server, **Deactivate**
+2. Choose **Allow jobs to complete**. New jobs go to other servers
+3. Wait until its status shows that it's off
+4. Do the work, then **Activate**
 
+More: [Deactivate a media server](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v174160435-173916263).
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819
-```
+## Services
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bpexpdate: invalid backup ID format` | Verify the backup ID exists and is in the correct format by running `bpimagelist -backupid <id>` first. |
+!!! warning "This stops all jobs on the server"
+    On the primary server, it stops all backups and restores. Look for running jobs first.
 
-## Import a Backup from Tape (Catalog Recovery)
+| | Linux | Windows |
+|---|---|---|
+| Stop | `/usr/openv/netbackup/bin/bp.kill_all` | `install_path\NetBackup\bin\bpdown` |
+| Start | `/usr/openv/netbackup/bin/bp.start_all` | `install_path\NetBackup\bin\bpup` |
+| Look | `/usr/openv/netbackup/bin/bpps -x` | `install_path\NetBackup\bin\bpps` |
 
-Phase 1: `bpimport -create_db_info -id <media_id>` reads the media and creates catalog information; Phase 2: `bpimport -Bidfile <bidfile>` imports the selected images.
+## Planned Work on the Primary Server
 
-```bash
-# Phase 1 - read the media and build catalog information
-bpimport -create_db_info -id <media_id>
+- [ ] The last catalog backup worked, and its files are on the share
+- [ ] No restore is running
+- [ ] Tell the owners that no backups run in this time
+- [ ] Deactivate the policies, or work outside the start windows
+- [ ] Stop the services, do the work, start them
+- [ ] Sign in to the web UI, start one manual backup, activate the policies
 
-# Phase 2 - import the images listed in a backup ID file
-bpimport -Bidfile <bidfile>
-```
+## Passwords and Keys
 
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662768-172138819
-```
-
-## Manage Tape Media
-
-`vmupdate -rt tld -rn <robot_number>` — inventory a robot and update the volume configuration; `vmchange -p <pool_number> -m <media_id>` — move media to another volume pool.
-
-```bash
-# Inventory a TLD robot and update the volume configuration
-vmupdate -rt tld -rn <robot_number>
-
-# Move media to another volume pool (pool index from vmpool -listall)
-vmchange -p <pool_number> -m <media_id>
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674674-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14673657-172138819
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vmupdate` cannot reach the robot | Confirm the robot number and type with `tpconfig -d` and that the robot is up. |
-
-## Configure a New Policy
-
-`bppolicynew <policy-name>` → `bpplclients <policy-name> -add <client> <hardware> <os>` → `bpplsched <policy-name> -add <sched_label> -st <FULL|INCR|CINC>`.
-
-```bash
-bppolicynew <policy-name>
-bpplclients <policy-name> -add <client> <hardware> <os>
-bpplsched <policy-name> -add <sched_label> -st FULL
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665633-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14664482-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665154-172138819
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bppolicynew: policy <policy-name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `bpplsched: invalid schedule type <sched-type>` | Use a valid `-st` value: `FULL`, `INCR` (differential incremental), `CINC` (cumulative incremental), `TLOG`, `UBAK` or `UARC`. |
-
-## Check MSDP Dedup Pool Health
-
-`nbdevquery -listdp -U` — check disk pool capacity and usage; `/usr/openv/pdde/pdcr/bin/crcontrol --dsstat` — MSDP storage usage detail (run on the MSDP storage server).
-
-```bash
-nbdevquery -listdp -U
-/usr/openv/pdde/pdcr/bin/crcontrol --dsstat
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `crcontrol` cannot connect to the deduplication engine | Run it on the MSDP storage server and confirm the deduplication services (`spoold`, `spad`) are running with `bpps -x`. |
-
-## Collect Debug Logs for Support
-
-`vxlogcfg -a --prodid 51216 --orgid Default -s DebugLevel=1 DiagnosticLevel=6` — raise unified logging levels; `tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/` — collect legacy logs (prefer `nbsu` for support cases).
-
-```bash
-vxlogcfg -a --prodid 51216 --orgid Default -s DebugLevel=1 DiagnosticLevel=6
-tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601087-173772185
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vxlogcfg: command not found` | Use the full path `/usr/openv/netbackup/bin/vxlogcfg`. |
-
----
-
-## Verify
-
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
-
----
+| What | How |
+|---|---|
+| vCenter | **Workloads > VMware > VMware servers**, edit the server. Do it right after the change in vCenter |
+| Your API key | Profile icon, **View my API key details > Reissue**. Update your scripts at once |
+| Passphrase for disaster recovery | **Settings > Global security > Disaster recovery**. Then run a catalog backup. **Keep the old passphrase** as long as you keep old packages |
 
 ## See also
 
-- [Netbackup — Health Checks](../health-checks/)
-- [Netbackup — CLI Reference](../cli-reference/)
-- [Netbackup — Common Issues](../../troubleshooting/common-issues/)
+- [Backup and Restore](../backup-restore/index.md)
+- [Health Checks](../health-checks/index.md)
+- [CLI Reference](../cli-reference/index.md)

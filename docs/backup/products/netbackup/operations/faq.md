@@ -1,60 +1,107 @@
 ---
 tags:
   - netbackup
-  - faq
   - operations
-description: "Common questions about Cohesity NetBackup operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - faq
+description: "Short answers about NetBackup: versions, the lost Java console, status codes, full storage, catalog, encryption, clients and VMware."
 ---
-# Cohesity NetBackup — Frequently Asked Questions
-
-*Applies to: NetBackup 11.x*
+# NetBackup — FAQ
 
 <div class="kb-summary">
-Common questions about Cohesity NetBackup operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions.
+
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
-![Cohesity NetBackup — Frequently Asked Questions](../../../../assets/backup-netbackup-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Question"
+a: "Short answer"
+p: "Page with the steps"
+q -> a -> p
+```
 
-**Q: What NetBackup version is recommended for new deployments?**
-A: The current release is NetBackup 11.2.0.1 (GA 2026-09-08); see the [release notes](../release-notes.md) for GA and end-of-support dates. Check the installed version with `bpgetconfig -g <primary-server> -L`.
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Q: How do I check the current NetBackup version?**
-A: `bpgetconfig -g <hostname> -L` (shows the version name and number for that host)
+## Basics
 
-## Configuration
+**Q: Is it Veritas or Cohesity?**
 
-**Q: What is the default policy schedule type and when should it change?**
-A: Full + Differential Incremental is the default. Switch to Cumulative Incremental when recovery time matters more than storage (fewer tapes/disks to restore). Use `Accelerator` for VMware/NDMP.
+A: Cohesity. The company took over NetBackup from Veritas. Some addresses, such as SORT, still have the old name.
 
-**Q: How do I enable NetBackup Instant Recovery for fast VM restores?**
-A: Configure a AdvancedDisk or snapshot-capable storage unit. Enable `Instant Recovery` in the policy. The VM is made available directly from the backup image while data is migrated in the background.
+**Q: Which version should I run?**
 
-## Operations
+A: 11.3 for new systems. See [Release Notes](../release-notes.md).
 
-**Q: How do I upgrade NetBackup master and media servers without disrupting jobs?**
-A: Upgrade the master server first. Then upgrade media servers one at a time — drain running jobs first. Clients can be upgraded last; check the compatibility list for supported back-level client versions.
+**Q: Master server or primary server?**
 
-**Q: What is the correct procedure to add a new media server?**
-A: Install NetBackup on the new server, then run `bpsetconfig` on the master to add it as a media server. Verify with `bpclntcmd -self` from the new host. Add storage units pointing to the new server.
+A: The same thing. *Primary* is the new word. Some commands still say *master*.
 
-## Troubleshooting
+**Q: Where is the Java Administration Console?**
 
-**Q: Job fails with 'Status 96: unable to allocate new media for backup'. What does it mean?**
-A: The scratch pool is empty. Add new tapes or disk to scratch pool, or check for expired media that hasn't been recycled. Run `vmquery -a -b` to list media and their status.
+A: Gone since 11.2. Use `https://primary.example.com/webui/login`. The small Backup, Archive, and Restore program still exists.
 
-**Q: Backup window is being exceeded — where do I start?**
-A: Check Media Server utilisation. Increase multiplexing (MPX) on storage units. Add media servers. Review policy schedules — consolidate small clients into fewer larger jobs. Use Accelerator for VMware.
+**Q: Policy or protection plan?**
 
-## Backup and Recovery
+A: With policies, the backup team controls everything. With protection plans, owners of machines and databases pick a ready plan. Policies can do more. Don't protect the same machine with both, or you back it up twice.
 
-**Q: How often should I back up the NetBackup catalog?**
-A: Catalog backups run from a catalog backup policy (policy type NBU-Catalog); schedule it at least daily, write it to storage separate from the primary server, and verify the last successful catalog backup daily (`bpbackupdb -p <catalog-policy> -s <schedule>` starts one on demand).
+## Jobs
 
-**Q: Can I restore a single file without restoring the full backup image?**
-A: Yes — use `bprestore` with the file names (or `-f <listfile>`) for specific files, or use the BAR (Backup, Archive, Restore) GUI. For VMware, use Instant Recovery and mount the backup as a datastore.
+**Q: What does status 1 mean?**
 
-## See Also
+A: The backup is there, but some files are missing from it. Often a file was open. Look at the job details. Don't ignore it for months.
 
-- [NetBackup Operations](index.md)
-- [NetBackup Troubleshooting](../../troubleshooting/)
+**Q: Where can I look up a status code?**
+
+A: `bperror -S <code> -r`, or the [Status Codes guide](https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0). The common ones are in [Common Issues](../troubleshooting/common-issues/index.md).
+
+**Q: Why does a job wait for hours?**
+
+A: It waits for storage, a drive, or a free place in a job limit. The job details name the reason. See [Diagnostics](../troubleshooting/diagnostics/index.md#a-job-waits).
+
+**Q: Why did nothing run last night?**
+
+A: Look for a deactivated policy, a closed start window, and stopped services on the primary server.
+
+## Storage
+
+**Q: I expired backups. Why is there no free space?**
+
+A: MSDP frees it later, and only blocks that no other backup uses. See [Storage](procedures/index.md#storage).
+
+**Q: May I delete files on the backup storage?**
+
+A: Never. You would break other backups too.
+
+**Q: Can somebody delete all our backups?**
+
+A: Yes, if they get the right role, and nothing is locked. Use WORM storage and [two-person approval](../security/access-control/index.md#two-people-for-dangerous-steps).
+
+## Catalog and Encryption
+
+**Q: What if the primary server is lost?**
+
+A: You install it again and recover the catalog. For that you need the recovery package and its passphrase. See [Recover the catalog](backup-restore/index.md#recover-the-catalog).
+
+**Q: Are my keys in the catalog backup?**
+
+A: Not by default. See [Don't lose the keys](../security/encryption/index.md#dont-lose-the-keys).
+
+**Q: We lost the passphrase. What now?**
+
+A: Set a new one at once, and run a catalog backup, while the server still works. If the server is already lost, see [article 100033743](https://support.cohesity.com/s/article/article-100033743).
+
+## Clients and VMware
+
+**Q: Does each virtual machine need the client?**
+
+A: No. NetBackup reads it through vCenter. Databases inside the machine may still need a client for their logs.
+
+**Q: Why is one disk missing from my VMware backup?**
+
+A: Independent disks can't be in a snapshot, so NetBackup can't back them up. The same goes for iSCSI drives that the machine connects itself.
+
+**Q: Do I have to upgrade all clients with the primary server?**
+
+A: No. Clients can be older, never newer. See [the order](install-upgrade/index.md#the-order).

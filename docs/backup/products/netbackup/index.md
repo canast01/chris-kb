@@ -1,41 +1,51 @@
 ---
 tags:
   - netbackup
-description: "Cohesity NetBackup enterprise backup — three-tier architecture with Primary Server catalog, Media Servers for data movement, and MSDP deduplication with..."
+description: "Set up, run, protect and repair Cohesity NetBackup 11.3: first backup, daily checks, restores, upgrades, security and status codes."
 ---
 # NetBackup
 
 <div class="kb-summary">
-Cohesity NetBackup enterprise backup — three-tier architecture with Primary Server catalog, Media Servers for data movement, and MSDP deduplication with AIR image replication.
+How to run NetBackup, and how to get your data back when you need it.
 
-*Applies to: NetBackup 11.x*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>Three-tier topology, Primary Server catalog, Media Servers, MSDP dedup, and key processes.</span>
+  <span>The parts, network ports, and rules for a safe design.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>From an empty server to the first tested restore.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, and scripts.</span>
+  <span>Restores, daily tasks, checks, upgrades and scripts.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
+  <span>Sign-in, roles, encryption, and what stops an attacker.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
+  <span>Status codes, logs, and how to get help.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>Learn NetBackup step by step.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>Current versions, changes, and end dates.</span>
 </a>
 
 </div>

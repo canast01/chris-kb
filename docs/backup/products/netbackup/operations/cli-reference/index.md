@@ -2,161 +2,146 @@
 tags:
   - netbackup
   - operations
-description: "NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log..."
+description: "NetBackup 11.3 commands for jobs, errors, policies, backups, restores, storage, tape, copies, certificates, logs and services."
 ---
-# NetBackup CLI Reference
+# NetBackup — CLI Reference
 
 <div class="kb-summary">
-NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log Analysis.
+The commands that you need most, with links to the official pages.
 
-*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
+
+```d2
+direction: right
+b: "bin/\nbackup, restore,\nlogs"
+a: "bin/admincmd/\npolicies, jobs,\nstorage"
+v: "volmgr/bin/\ntape"
+p: "pdde/pdcr/bin/\ndeduplication"
+b -> a -> v -> p
+```
+
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root or a Windows administrator on the host. Some commands also need a web sign-in
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `primary.example.com`, with your own values
+- **Paths:** commands are for Linux. On Windows, `/usr/openv/netbackup/bin/` is `install_path\NetBackup\bin\`
 
----
+## Where the Commands Are
 
-## Master → Media → Client Topology
+| Folder (Linux) | What's in it |
+|---|---|
+| `/usr/openv/netbackup/bin/` | Backup, restore, logs, services, certificates |
+| `/usr/openv/netbackup/bin/admincmd/` | Policies, jobs, images, storage |
+| `/usr/openv/netbackup/bin/support/` | Tools for support cases |
+| `/usr/openv/volmgr/bin/` | Tape drives and media |
+| `/usr/openv/pdde/pdcr/bin/` | Deduplication, on the MSDP server |
 
-Understanding the three-tier topology is essential before using the CLI — commands execute at the correct tier.
-
-![Master → Media → Client Topology](../../../../../assets/backup-netbackup-operations-cli-reference-mermaid-svg.svg)
-
-Run restores from the CLI. Always verify client name, backup time, and policy before executing.
-
-```bash
-# Restore files for a client
-bprestore -C <client> -t <policy_type> -L /tmp/restore.log <file_path>
-
-# List backup images (restore points) for a client
-bpimagelist -U -client <client>
-
-# Browse backups for a client
-bplist -C <client> -t <type> -R /
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14663383-172138819
-```
-
----
-
-## Catalog & Media
-
-Manage media, catalog verification, and storage unit health.
+To save typing:
 
 ```bash
-# List all storage units
-bpstulist
-
-# List storage unit detail
-bpstulist -label <stu_name> -U
-
-# List media volumes
-vmquery -b -m <media_id>
-
-# List all tape drives
-tpconfig -d
-
-# Run a hot catalog backup (catalog policy and schedule)
-bpbackupdb -p <catalog_policy> -s <schedule>
-
-# Check catalog consistency (level 0 is the default)
-bpdbm -consistency 0
+export PATH=$PATH:/usr/openv/netbackup/bin:/usr/openv/netbackup/bin/admincmd:/usr/openv/netbackup/bin/support:/usr/openv/volmgr/bin:/usr/openv/pdde/pdcr/bin
 ```
 
+**Sign in first** for commands about certificates and security: `bpnbat -login -logintype WEB`.
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674451-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14672070-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
-```
+## Jobs and Errors
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vmquery: Media ID not found` | Verify the media ID exists and is not expired by listing all media with `vmquery -a -b` first. |
+| Command | What it shows |
+|---|---|
+| `bpdbjobs -summary -U` | How many jobs run, wait and failed |
+| `bpdbjobs -report -jobid <id> -all_columns` | Everything about one job |
+| `bperror -backstat -hoursago 24 -U` | Results of the last day |
+| `bperror -problems -hoursago 24 -U` | Warnings and errors |
+| `bperror -disk -hoursago 24 -U` | Storage messages |
+| `bperror -S 58 -r` | What a code means, and what to do |
 
----
+More: [bpdbjobs](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14660746-173888470), [bperror](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14661397-173888470).
 
-## Client & Policy Management
+## Policies and Clients
 
-Inspect and manage client records and policy assignments.
+| Command | What it does |
+|---|---|
+| `bppllist -allpolicies -U` | All policies |
+| `bpplinfo <policy> -U` | Settings of one policy |
+| `bpplsched <policy> -U` | Its schedules |
+| `bpplclients -allunique -U` | All clients in policies |
+| `bpplinclude <policy> -L` | What it backs up |
+| `bpplinfo <policy> -modify -inactive` | **Changes:** turns the policy off |
 
-```bash
-# List all clients in the client database
-bpclient -All -L
+More: [bpplinfo](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14664839-173888470), [bpplclients](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14664482-173888470), [bpplsched](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14665154-173888470).
 
-# Show detail for a specific client
-bpclient -client <name> -L
+## Backups and Restores
 
-# Test bpcd connectivity to a client
-bptestbpcd -client <host>
+| Command | What it does |
+|---|---|
+| `bpimagelist -U -client <client> -hoursago 48` | Backups of one client |
+| `bplist -C <client> -t <type> -l -R <path>` | Files in the backups |
+| `bpbackup -i -p <policy> -s <schedule> -h <client>` | **Starts** a backup |
+| `bprestore …` | **Writes files.** See [Backup and Restore](../backup-restore/index.md#restore-files) |
+| `bpverify -pt Standard -hoursago 24 -p` | With `-p`: lists what it would check |
+| `bpexpdate …` | **Deletes backups.** Use the web UI, it's safer |
 
-# Report connection times from this host to <host>
-bptestnetconn -v -c -H <host>
+More: [bpimagelist](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14662243-173888470), [bplist](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14663383-173888470), [bprestore](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14666184-173888470), [bpverify](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14668047-173888470).
 
-# List NetBackup servers known to EMM
-nbemmcmd -listhosts -nbservers
-```
+## Storage
 
+| Command | What it does |
+|---|---|
+| `bpstulist -U` | Storage units |
+| `nbdevquery -listdp -U` | Disk pools |
+| `nbdevquery -listdv -stype PureDisk -U` | MSDP volumes, up or down |
+| `nbdevconfig -changestate -stype PureDisk -dp <pool> -dv PureDiskVolume -state UP` | **Changes:** sets the volume up |
+| `crcontrol --dsstat` | Space on the MSDP server |
+| `crcontrol --processqueueinfo` | Is the clean-up running? |
+| `nbstlutil report` | Copies that wait |
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v18589574-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v32448751-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819
-```
+More: [nbdevquery](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14669537-173888470), [nbdevconfig](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14669270-173888470), [nbstlutil](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14671124-173888470).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bptestbpcd` cannot connect | Confirm the client's NetBackup services are running (`bpps -x` on the client) and that the firewall allows PBX 1556 (and vnetd 13724 where Resilient Network is used) from the primary and media servers. |
+## Tape
 
----
+| Command | What it does |
+|---|---|
+| `tpconfig -d` | Drives and robots |
+| `vmquery -a -b` | All tapes, short |
+| `vmquery -m <media_id>` | One tape |
+| `/usr/openv/netbackup/bin/goodies/available_media` | Free, full and frozen tapes |
 
-## Error & Log Analysis
+More: [tpconfig](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14672070-173888470), [vmquery](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14674451-173888470).
 
-Decode errors and review logs.
+## Hosts, Network and Certificates
 
-```bash
-# Backup status report for the last 24 hours
-bperror -backstat -hoursago 24 -U
+| Command | What it does |
+|---|---|
+| `nbemmcmd -listhosts` | All servers that the database knows |
+| `bptestbpcd -client <client> -verbose` | Test the connection to a client |
+| `bpclntcmd -hn <host>` | How this host resolves a name |
+| `bpclntcmd -pn` | On a client: which name does the primary see? |
+| `nbcertcmd -listCertDetails` | Certificate of this host |
+| `nbcertcmd -hostSelfCheck` | Is my certificate revoked? |
+| `nbcertcmd -checkClockSkew` | Is the time right? |
 
-# Look up an error code (message and recommended action)
-bperror -S <exit_status> -r
+More: [bptestbpcd](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14667804-173888470), [bpclntcmd](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14660333-173888470), [nbcertcmd](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v119989639-173888470).
 
-# View unified logs for nbpem (originator 116) from the last 24 hours
-vxlogview -o 116 -t 24:00:00
+## Services, Database and Logs
 
-# Tail a legacy debug log (file name format: <user>.<mmddyy>_<nnnnn>.log)
-tail -f /usr/openv/netbackup/logs/bprd/root.<mmddyy>_<nnnnn>.log
-```
+| Command | What it does |
+|---|---|
+| `bpps -x` | Running NetBackup programs |
+| `/usr/openv/db/bin/nbdb_ping` | Is the database alive? |
+| `bpdbm -consistency 0` | Quick check of the catalog. 2 is the deepest, and slow |
+| `vxlogview -o nbpem -t 00:20:00` | Log of one program, last 20 minutes |
+| `nbsu` | Collects facts for support |
+| `nbauditreport -sdate "<MM/DD/YY>"` | Who changed what |
 
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14675155-172138819
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vxlogview` returns no entries | Check the originator ID in the Logging Reference Guide (for example 116 = nbpem, 117 = nbjm, 118 = nbrb, 111 = nbemm); `-i` only works for services. |
-    | `tail: cannot open ... No such file or directory` | Legacy log directories exist only if created (`mklogdir`, or `mkdir /usr/openv/netbackup/logs/bprd`); list the directory to find the current `<user>.<mmddyy>_<nnnnn>.log` file. |
-
----
-
-## Verify
-
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
-
----
+More: [vxlogview](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14675155-173888470), [nbsu](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v48052827-173888470), [nbauditreport](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v38711607-173888470). All commands: [Commands Reference Guide](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0).
 
 ## See also
 
-- [Netbackup — Procedures](../procedures/)
-- [Netbackup — Scripts](../scripts/)
-- [Netbackup — Health Checks](../health-checks/)
+- [Scripts](../scripts/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
+- [Procedures](../procedures/index.md)

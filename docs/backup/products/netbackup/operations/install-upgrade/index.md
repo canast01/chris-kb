@@ -2,88 +2,117 @@
 tags:
   - netbackup
   - operations
-description: "Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle."
+description: "Upgrade to NetBackup 11.3 in the right order: Snapshot Manager, primary, media servers, clients. With checks before and after."
 ---
-# NetBackup — Install & Upgrade
+# NetBackup — Install and Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle.
+How to upgrade without losing backups.
 
-*Applies to: NetBackup 11.x*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-release_cadence: "Release Cadence" {shape: rectangle}
-upgrade_order: "Upgrade Order" {shape: rectangle}
-migration_physical_master_to_applian: "Migration: Physical Master to Appliance" {shape: rectangle}
-license_lifecycle: "License Lifecycle" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> release_cadence
-release_cadence -> upgrade_order
-upgrade_order -> migration_physical_master_to_applian
-migration_physical_master_to_applian -> license_lifecycle
-license_lifecycle -> verify
-verify -> validate
+s: "Snapshot\nManager"
+p: "Primary\nserver"
+m: "Media\nservers"
+c: "Clients"
+s -> p -> m -> c
 ```
+
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root or a Windows administrator on each server, and a Cohesity account
+- **Changes:** **an upgrade stops all backups and restores.** Agree on a change window
+- **Names:** replace anything in `<angle_brackets>`, and `primary.example.com`, with your own values
+- **Paths:** commands are for Linux. On Windows, `/usr/openv/netbackup/bin/` is `install_path\NetBackup\bin\`
 
----
+For a new installation, see [Deploy](../../deploy/index.md).
 
-## Release Cadence
+## The Order
 
-Cohesity (formerly Veritas) publishes GA and end-of-support-life (EOSL) dates for each NetBackup release in the SORT EOSL matrix. In the matrix, feature releases (for example 11.1, 11.2) have EOSL three years after GA, while maintenance releases such as 11.1.0.2 and 11.0.0.1 have later EOSL dates.
+**Snapshot Manager, then the primary server, then media servers, then clients.** Never a client or media server before the primary.
 
-| Version | GA | EOSL |
-|---|---|---|
-| 11.2.0.1 | 2026-09-08 | To be determined |
-| 11.2 | 2026-05-28 | 2029-05-28 |
-| 11.1.0.2 | 2026-02-23 | 2031-11-24 |
-| 11.0.0.1 | 2025-08-12 | 2031-03-18 |
-| 10.5.0.1 | 2025-01-22 | 2030-09-30 |
+You don't have to do all in one night. Older media servers and clients work with a newer primary. Check your versions in [the compatibility table](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v13831909-173933763).
 
-Source: [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) (product "NetBackup - Enterprise Server"). Full list: [Release Notes](../../release-notes.md).
+## Two Things That Stop the Upgrade
 
-## Upgrade Order
+| Check | Why |
+|---|---|
+| Is **NBAC** set up? | 11.3 doesn't support it. **The upgrade fails.** Move to [roles](../../security/access-control/index.md) first |
+| Do you still use the **Java Administration Console**? | It's gone. Learn the web UI before the upgrade, and remove the old console after it |
 
-### Upgrade Dependency Chain
+## Weeks Before
 
-## Migration: Physical Master to Appliance
+- [ ] Read the [release notes](https://docs.cohesity.com/docs/netbackup/11.3/103228346-174078045-0) and the [upgrade guide](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0). If you come from an old version, read the notes of each release between
+- [ ] Make a checklist for your platform on [SORT](https://sort.veritas.com/netbackup)
+- [ ] Check operating systems, databases and vSphere in the [compatibility lists](https://support.cohesity.com/s/article/article-100040093)
+- [ ] List your hotfixes. Is each one part of 11.3?
+- [ ] Get the license file and the software. Compare the checksum
+- [ ] Run the [database check](https://support.cohesity.com/s/article/article-100055151)
+- [ ] On Linux: the database must not be on `btrfs`
+- [ ] Free disk space: **twice the size** of the folder `/usr/openv/db/data`
+- [ ] A [service user](https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v149824635-174078201) that isn't root. The change to it can take long
+- [ ] Do the whole upgrade once on a test system
 
-Migrating from physical NetBackup installation to a NetBackup appliance requires catalog migration — do NOT upgrade and migrate in the same maintenance window:
+## On the Day
 
-1. Deploy appliance with matching NetBackup version
-2. Migrate the catalog: take a catalog backup (`bpbackupdb -p <catalog-policy> -s <schedule>`) and recover it on the new primary with `bprecover`, following the vendor's catalog recovery procedure
-3. Redirect media servers to new master
-4. Decommission old master only after 24-48 hours validation
+**Primary server:**
 
-## License Lifecycle
+1. Run a catalog backup. **It must end with status 0.** Copy its recovery files to a safe place, and check the passphrase
+2. Stop new jobs: deactivate the policies. Wait for running jobs
+3. Pause antivirus, or exclude the NetBackup folders
+4. Close all NetBackup windows
+5. Stop NetBackup:
 
-Track license types:
-- **APTARE/IT Analytics licenses**: annual subscription
-- **Capacity-based licensing**: TB under management; audit monthly
-- **Cohesity support contract**: align renewal with SORT lifecycle dates
+    ```bash
+    /usr/openv/netbackup/bin/bp.kill_all
+    /usr/openv/netbackup/bin/bpps -x
+    ```
 
----
+6. In the folder with the new software, run `./install`. On Windows, start the installer. It first checks the server. **Stop if it reports a problem**
+7. Look for a [maintenance release](https://sort.veritas.com/netbackup) of 11.3, and install it too
+8. Start NetBackup if it isn't running: `bp.start_all`
+9. Do the [checks](#check-it) below
+10. Run a new catalog backup
+11. Activate the policies
 
-## Verify
+More: [before](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v125240272-173933763), [Linux](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v85637145-173933763), [after](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v125240219-173933763).
 
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
+!!! warning "Catalog backup during a mixed time"
+    While media servers have different versions, send the catalog backup to a media server **with the version of the primary**. Don't choose *Any Available*.
 
----
+**Each media server:** deactivate it, wait for its jobs, stop NetBackup, run `./install`, start, activate. One after the other. See [Upgrade media servers](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v87445559-173933763).
+
+**Clients:** use [VxUpdate](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v132503706-173916263), your software distribution, or `./install`. Start with ten that aren't important. Talk to the owners of databases first. See [About client upgrades](https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v137339349-173933763).
+
+## Check It
+
+```bash
+cat /usr/openv/netbackup/bin/version
+/usr/openv/netbackup/bin/bpps -x
+/usr/openv/db/bin/nbdb_ping
+/usr/openv/netbackup/bin/admincmd/nbdevquery -listdv -stype PureDisk -U
+```
+
+- [ ] The web UI opens, and people can sign in
+- [ ] One backup of each kind works
+- [ ] One restore works
+- [ ] One copy to the second site works
+- [ ] Scripts with the REST API still work
+
+## Going Back
+
+**There's no button to go back.** You install the old version again, and recover the catalog from the backup of step 1. Backups that were made after the upgrade are then missing from the catalog. So decide early: if the checks fail and support can't help within your time window, go back **before** new backups run.
+
+A snapshot of a virtual primary server helps only if it was made while NetBackup was **stopped**. Delete it soon.
 
 ## See also
 
-- [Netbackup — Deploy](../../deploy/)
+- [Release Notes](../../release-notes.md)
+- [Recover the catalog](../backup-restore/index.md#recover-the-catalog)
+- [Known Issues](../../troubleshooting/known-issues.md)

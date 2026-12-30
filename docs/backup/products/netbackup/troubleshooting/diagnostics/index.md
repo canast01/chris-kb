@@ -2,318 +2,145 @@
 tags:
   - netbackup
   - troubleshooting
-search:
-  boost: 1.5
-description: "NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client..."
+description: "Find the cause of a NetBackup problem: job details, connection tests, waiting jobs, logs, log levels, nbsu and vxlogview."
 ---
 # NetBackup — Diagnostics
 
 <div class="kb-summary">
-NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client config, increase verbose logging with bpsetconfig, check catalog consistency, and generate the nbsu bundle for Cohesity support cases.
+How to find the cause when the status code isn't enough.
 
-*Applies to: NetBackup 11.x on Linux primary/media servers (commands checked against the 11.2 Commands Reference Guide)*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_failed_jobs: "Step 1 — Check failed jobs" {shape: rectangle}
-step_2_check_storage_unit_and_pool_c: "Step 2 — Check storage unit and pool capacity" {shape: rectangle}
-step_3_check_policy_and_client_confi: "Step 3 — Check policy and client configuration" {shape: rectangle}
-step_4_check_media_server_status_and: "Step 4 — Check media server status and catalog" {shape: rectangle}
-step_5_read_vxul_logs: "Step 5 — Read VxUL logs" {shape: rectangle}
-step_6_increase_verbose_logging_temp: "Step 6 — Increase verbose logging temporarily" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_failed_jobs: investigate
-symptom -> step_2_check_storage_unit_and_pool_c: investigate
-symptom -> step_3_check_policy_and_client_confi: investigate
-symptom -> step_4_check_media_server_status_and: investigate
-symptom -> step_5_read_vxul_logs: investigate
-symptom -> step_6_increase_verbose_logging_temp: investigate
-step_1_check_failed_jobs -> resolution
-step_2_check_storage_unit_and_pool_c -> resolution
-step_3_check_policy_and_client_confi -> resolution
-step_4_check_media_server_status_and -> resolution
-step_5_read_vxul_logs -> resolution
-step_6_increase_verbose_logging_temp -> resolution
+a: "1. Job details"
+b: "2. Connection test"
+c: "3. Services, disk,\ndatabase"
+d: "4. Logs"
+e: "5. Support"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** NetBackup admin role on the master server; root or sudo on Linux master/media servers
-- **Gather first:** the failed job ID (from Admin Console or `bpdbjobs`), the exit code, the policy name, and the affected client hostname
-- **Scope:** confirm whether the failure affects one client, one policy, one media server, or all backups
-- **Exit codes:** NetBackup exit codes are specific — always look up the exact code with `bperror -S <code> -r` or the NetBackup Status Codes Reference Guide before drawing conclusions
+- **Access:** root on the hosts
+- **Changes:** tests only read. **Higher log levels fill the disk.** Set them back afterwards
+- **Names:** replace anything in `<angle_brackets>`, and `primary.example.com`, with your own values
+- **Paths:** commands are for Linux. On Windows, `/usr/openv/netbackup/bin/` is `install_path\NetBackup\bin\`
 
----
-
-## Step 1 — Check failed jobs
+## 1. The Job
 
 ```bash
-# Backup status report for the last 24 hours (non-zero status = failure or partial)
-/usr/openv/netbackup/bin/admincmd/bperror -backstat -hoursago 24 -U
-
-# Get the full record for a specific job
-/usr/openv/netbackup/bin/admincmd/bpdbjobs -report -jobid <job-id> -all_columns
-
-# Look up a status code: message, explanation and recommended action
-/usr/openv/netbackup/bin/admincmd/bperror -S <status-code> -r
-
-# Common status codes (NetBackup Status Codes Reference Guide):
-# 0    = the requested operation was successfully completed
-# 1    = the requested operation was partially successful
-# 13   = file read failed
-# 58   = can't connect to client
-# 96   = unable to allocate new media for backup, storage unit has none available
-# 196  = client backup was not attempted because backup window closed
-# 213  = no storage units available for use
-
-# Jobs database report (includes state of active and queued jobs)
-/usr/openv/netbackup/bin/admincmd/bpdbjobs -report
+/usr/openv/netbackup/bin/admincmd/bpdbjobs -report -jobid <job_id> -all_columns
+/usr/openv/netbackup/bin/admincmd/bperror -U -jobid <job_id> -hoursago 24
 ```
 
+Or read the details in the web UI. **Read from the first error down**, not only the last line.
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/44037985-173488551-0/v15099768-173488551
-```
+## 2. The Connection
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot connect to database` | Check that bpdbm is up with `/usr/openv/netbackup/bin/bpdbm -alive` and check connectivity to the primary server. |
-
----
-
-## Step 2 — Check storage unit and pool capacity
+From the primary **and** from the media server:
 
 ```bash
-# List all storage units in full format
-/usr/openv/netbackup/bin/admincmd/bpstulist -U
-
-# Check MSDP disk pool capacity and usage
-/usr/openv/netbackup/bin/admincmd/nbdevquery -listdp -stype PureDisk -U
-
-# MSDP storage usage (run on the MSDP storage server)
-/usr/openv/pdde/pdcr/bin/crcontrol --dsstat
-
-# List tape media in a volume pool
-/usr/openv/volmgr/bin/vmquery -b -pn <volume-pool-name>
-
-# Check tape drive and robot configuration
-/usr/openv/volmgr/bin/tpconfig -d
+/usr/openv/netbackup/bin/admincmd/bptestbpcd -client <client> -verbose
+/usr/openv/netbackup/bin/bptestnetconn -a -H <client>
+/usr/openv/netbackup/bin/bpclntcmd -hn <client>
 ```
 
+On the client: `bpclntcmd -pn`. It shows which name the primary server sees. If it differs from the name in the policy, there's your problem.
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674451-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14672070-172138819
-```
+More: [bptestbpcd](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14667804-173888470), [bptestnetconn](https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v32448751-173888470).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `crcontrol` cannot reach the deduplication engine | Run it on the MSDP storage server and confirm the MSDP storage path is mounted. |
-    | `vmquery`: pool not found | Replace `<volume-pool-name>` with an actual volume pool name (list pools with `vmpool -listall`). |
-
----
-
-## Step 3 — Check policy and client configuration
+## 3. The Primary Server
 
 ```bash
-# List all policies with schedule and client detail
-/usr/openv/netbackup/bin/admincmd/bppllist -allpolicies -L
-
-# List the schedules of a policy (backup windows, frequency, type)
-/usr/openv/netbackup/bin/admincmd/bpplsched <policy-name> -L
-
-# List backed-up files for a client
-/usr/openv/netbackup/bin/bplist -C <client-hostname> -t 0 -l -R /
-# -t 0 = Standard policy type (13 = MS-Windows); -l = long listing
-
-# List the clients in a policy
-/usr/openv/netbackup/bin/admincmd/bpplclients <policy-name> -L
-
-# Show one policy in long format (attributes, clients, schedules)
-/usr/openv/netbackup/bin/admincmd/bppllist <policy-name> -L
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665087-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665154-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14663383-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14664482-172138819
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bplist` returns no files for the client | Confirm the client name matches the policy client name and that the `-t` policy type is correct; add the client to a policy with `bpplclients <policy> -add`. |
-    | `Error: NetBackup master server is not running` | Start the NetBackup services on the primary server and confirm them with `bpps -x`. |
-
----
-
-## Step 4 — Check media server status and catalog
-
-```bash
-# List all hosts registered in EMM
-/usr/openv/netbackup/bin/admincmd/nbemmcmd -listhosts -verbose
-
-# List the NetBackup servers (primary and media) known to EMM
-/usr/openv/netbackup/bin/admincmd/nbemmcmd -listhosts -nbservers
-
-# Update a media server's EMM record (machine type media)
-/usr/openv/netbackup/bin/admincmd/nbemmcmd -updatehost -machinename <media-server> -machinetype media
-
-# Check catalog consistency
+/usr/openv/netbackup/bin/bpps -x
+/usr/openv/db/bin/nbdb_ping
+df -h /usr/openv
+/usr/openv/netbackup/bin/admincmd/nbemmcmd -listhosts
 /usr/openv/netbackup/bin/bpdbm -consistency 0
-
-# Check catalog disk usage
-du -sh /usr/openv/netbackup/db/
-
-# Test network connectivity to media server
-ping -c 10 <media-server>
-traceroute <media-server>
-
-# Verify PBX port 1556 is listening on primary and media servers
-ss -tlnp | grep 1556
 ```
 
+The last one checks the catalog. Level 0 is quick. **Level 2 can take hours**, so run it when no backups run.
 
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
-```
+## A Job Waits
 
-!!! warning "Common errors"
-    | Error | Fix |
+Open the job details. The reason is in the text. Common ones:
+
+| Reason | What to look at |
+|---|---|
+| Limit of jobs for the storage unit | *Maximum concurrent jobs* |
+| Limit of jobs for the policy or client | Settings of the policy, and of the client |
+| No drive is free | Tape drives that are down, and long jobs |
+| The media server isn't active | Somebody deactivated it |
+| The disk pool is down | [Status 2074](../common-issues/index.md#status-2074-disk-volume-is-down) |
+
+**Nothing starts at all?** Check that the policies are active, and that `nbpem` and `nbjm` run.
+
+## A Job Is Slow
+
+1. Compare it with an old, fast job of the same policy
+2. Look in the job details, in the `bptm` line about **waiting for buffers**. As a rule of thumb:
+
+    | It waited for | The slow part is |
     |---|---|
-    | `Host <media-server> is not registered in EMM` | Add it with `nbemmcmd -addhost -machinename <media-server> -machinetype media -masterserver <primary-server>`. |
+    | *full buffer* | The **source**: client, its disk, or the network |
+    | *empty buffer* | The **storage** |
 
----
+3. Is it a full backup, while you expected an incremental one? For VMware, a crash of the ESXi host resets the change list. The next backup reads everything
+4. Is the deduplication clean-up running? `crcontrol --processqueueinfo` shows *Busy*
 
-## Step 5 — Read VxUL logs
+## 4. Logs
 
-```bash
-# Unified logging (VxUL) log location
-ls /usr/openv/logs/
-
-# Query unified logs by originator ID (OID) for the last 24 hours
-# OID 116 = nbpem (policy execution manager)
-vxlogview -o 116 -t 24:00:00 | less
-
-# OID 117 = nbjm (job manager)
-vxlogview -o 117 -t 24:00:00 | less
-
-# OID 118 = nbrb (resource broker)
-vxlogview -o 118 -t 24:00:00 | less
-
-# OID 226 = nbstserv (storage lifecycle services)
-vxlogview -o 226 -t 24:00:00 | less
-
-# Legacy log directories (create them to enable legacy debug logging)
-mkdir -p /usr/openv/netbackup/logs/bpcd     # client daemon
-mkdir -p /usr/openv/netbackup/logs/bpbrm    # backup/restore manager
-mkdir -p /usr/openv/netbackup/logs/bprd     # request daemon
-mkdir -p /usr/openv/netbackup/logs/bpdm     # disk manager
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14675155-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40600850-173772185 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601235-173772185
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vxlogview: command not found` | Use the full path `/usr/openv/netbackup/bin/vxlogview`. |
-    | `No such file or directory: /usr/openv/logs/` | Confirm NetBackup is installed in the default location (`/usr/openv`). |
-
----
-
-## Step 6 — Increase verbose logging temporarily
-
-```bash
-# Set verbose level to 3 (moderate) on master server
-/usr/openv/netbackup/bin/admincmd/bpsetconfig -h <master-server> <<'EOF'
-VERBOSE = 3
-EOF
-# Higher values write more detail and large logs; use briefly
-
-# After reproducing the issue, revert to default
-/usr/openv/netbackup/bin/admincmd/bpsetconfig -h <master-server> <<'EOF'
-VERBOSE = 0
-EOF
-
-# Set on a specific media server
-/usr/openv/netbackup/bin/admincmd/bpsetconfig -h <media-server> <<'EOF'
-VERBOSE = 3
-EOF
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666895-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601415-173772185
-```
-
----
-
-## Step 7 — Generate nbsu bundle for a Cohesity support case
-
-```bash
-# Generate the NetBackup Support Utility bundle on the primary server
-/usr/openv/netbackup/bin/support/nbsu
-# Output: NBSU_<hostname>_<role>_<mmddyyyy>_<timestamp>.tgz in the nbsu directory
-# (use -altdir <path> to write it elsewhere)
-
-# Include job detail for the failing job in the case
-/usr/openv/netbackup/bin/admincmd/bpdbjobs -report -jobid <job-id> -all_columns \
-  > /tmp/job_<job-id>_report.txt
-
-# Include storage unit status
-/usr/openv/netbackup/bin/admincmd/bpstulist -U > /tmp/stu_status.txt
-/usr/openv/netbackup/bin/admincmd/nbdevquery -listdp -stype PureDisk -U >> /tmp/stu_status.txt
-
-# Upload to the Cohesity support case with:
-# - the NBSU .tgz file
-# - Job ID, exit code, and time window of the issue
-# - Policy name, client name, and storage unit name
-```
-
-
-```text title="Expected output"
-Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v48052827-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `nbsu: Permission denied` | Run nbsu as root (or Administrator on Windows). |
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
+| Kind | Where | How to read |
 |---|---|---|
-| VxUL (nbpem / nbjm) | `vxlogview -o 116 -t 24:00:00` / `vxlogview -o 117 -t 24:00:00` | Policy scheduling and job manager errors |
-| Legacy logs | `/usr/openv/netbackup/logs/<daemon>/` | Pre-VxUL daemon logs |
-| Catalog | `/usr/openv/netbackup/db/` (PostgreSQL) | Catalog inconsistency and size issues |
-| bpdbjobs job report | `bpdbjobs -report -jobid <id> -all_columns` | Full job record with exit code |
-| MSDP usage | `/usr/openv/pdde/pdcr/bin/crcontrol --dsstat` | MSDP storage usage |
-| Windows Event Log | Get-EventLog Application source NetBackup | Windows NBU errors |
+| Unified (`nbpem`, `nbjm`, `nbemm` and others) | `/usr/openv/logs` | Only with `vxlogview` |
+| Legacy (`bpcd`, `bpbkar`, `bptm`, `bpbrm` and others) | `/usr/openv/netbackup/logs/<name>` | Any editor. **The folder must exist first** |
 
----
+**Unified:**
+
+```bash
+/usr/openv/netbackup/bin/vxlogview -p 51216 -o nbpem -t 00:20:00
+/usr/openv/netbackup/bin/vxlogview -p 51216 -o nbjm -b "<MM/DD/YY HH:MM:SS>" -e "<MM/DD/YY HH:MM:SS>"
+```
+
+**Legacy.** Which folder on which host?
+
+| Host | Folders |
+|---|---|
+| Client | `bpcd`, `bpbkar` |
+| Media server | `bpcd`, `bpbrm`, `bptm` |
+| Primary server | `bprd`, `bpdbm`, `bpjobd` |
+
+Make the folders:
+
+```bash
+/usr/openv/netbackup/logs/mklogdir -create
+```
+
+This makes a folder for each program. **From now on, they all write logs.** For one problem, make only the folders you need, by hand.
+
+**Higher level:** **Hosts > Host properties**, the host, **Edit > Logging**. Go up, repeat the problem **once**, then go back at once. More: [Log levels](https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v40600920-174078192), [Logging properties](https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v40147442-174078192).
+
+!!! warning "Watch the disk"
+    Level 5 can write many gigabytes per hour. If `/usr/openv` is full, NetBackup stops. See [Log size](https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v105294016-174078192).
+
+## 5. Collect Facts
+
+```bash
+/usr/openv/netbackup/bin/support/nbsu
+```
+
+`nbsu` only reads. It writes one `.tgz` file. Or use **Help > Log collection** in the web UI: it collects from several hosts. See [nbsu](https://docs.cohesity.com/docs/netbackup/11.3/15179611-174078183-0/v35823955-174078183) and [Log collection](https://docs.cohesity.com/docs/netbackup/11.3/15179611-174078183-0/v109287746-174078183).
+
+**The files hold host names, addresses and user names.** Send them only to Cohesity.
 
 ## See also
 
-- [NetBackup — Common Issues](../common-issues/)
-- [NetBackup — Escalation](../escalation/)
-- [NetBackup — Health Checks](../../operations/health-checks/)
-
-## Verify resolution
-
-- `bperror -backstat -hoursago 24 -U` shows no new failures for the affected policy/client
-- `nbdevquery -listdp -U` shows the affected disk pools below their high water mark
-- Trigger a manual backup of the affected policy: confirm it completes with exit code 0
-- `vxlogview -o 117 -t 01:00:00` shows no new job manager errors in the last hour
+- [Common Issues](../common-issues/index.md)
+- [Escalation](../escalation/index.md)
+- [CLI Reference](../../operations/cli-reference/index.md)

@@ -2,32 +2,55 @@
 tags:
   - architecture
   - netbackup
-description: "Cohesity NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents."
+description: "How NetBackup fits together: primary server, catalog, media servers, clients, deduplicated storage and a locked second copy."
 ---
 # NetBackup — Architecture
 
 <div class="kb-summary">
-Cohesity NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents.
+The parts of NetBackup, and how they work together.
 
-*Applies to: NetBackup 11.x*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
-![NetBackup — Architecture — Diagram](../../../../assets/backup-netbackup-architecture-diagram.svg)
 
 
-![NetBackup Architecture](../../../../assets/netbackup-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Three-tier topology, key processes, storage units, catalog backup, and sizing.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware VADP, Oracle RMAN, NDMP, and cloud storage integrations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Policy naming, retention schedules, MSDP standards, and media server placement.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>What happens during a backup, and what each part does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, databases, file servers and cloud storage.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Copies, sizes, locked backups, policies and names.</span></a>
 </div>
 
-| Component | Role |
-|---|---|
-| Primary Server | Central scheduler, catalog DB (PostgreSQL), EMM device database |
-| Media Server | Data mover; writes to storage units; runs deduplication (MSDP) |
-| Client | Backup agent on protected host; sends data to Media Server via PBX (TCP 1556) |
-| MSDP | Media Server Deduplication Pool; inline dedup; supports AIR image replication |
-| Catalog | Most critical component — tracks all backup images; must be protected separately |
+## How the Parts Fit Together
 
+```d2
+direction: right
+p: "Primary server
+and catalog"
+c: "Client"
+m: "Media server"
+s: "Storage
+(MSDP)"
+o: "Second copy,
+locked"
+p -> c: "starts"
+c -> m: "data"
+m -> s: "backup"
+s -> o: "copy"
+```
+
+| Part | What it does |
+|---|---|
+| Primary server | Starts jobs, and keeps settings and the catalog |
+| Catalog | Knows which backup is where. **Without it, you can't easily restore** |
+| Media server | Moves the data to the storage |
+| Client | The software on a protected server |
+| MSDP | Storage that saves each block only once |
+
+More: [How it works](how-it-works/index.md).
+
+## See also
+
+- [Ports](ports.md)
+- [Deploy](../deploy/index.md)
+- [Hardening](../security/hardening/index.md)

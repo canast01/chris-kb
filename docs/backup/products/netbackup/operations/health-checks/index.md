@@ -2,206 +2,111 @@
 tags:
   - netbackup
   - operations
-description: "Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation."
+description: "Daily, weekly and monthly checks for NetBackup: failed jobs, catalog backup, disk pools, copies, certificates and restore tests."
 ---
 # NetBackup — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.
+What to check each day, each week and each month.
 
-*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-daily_check_flow: "Daily Check Flow" {shape: rectangle}
-daily_checklist: "Daily Checklist" {shape: rectangle}
-job_monitoring: "Job Monitoring" {shape: rectangle}
-validation: "Validation" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> daily_check_flow
-daily_check_flow -> daily_checklist
-daily_checklist -> job_monitoring
-job_monitoring -> validation
-validation -> verify
-verify -> generate_report
+d: "Each day\n5 minutes"
+w: "Each week"
+m: "Each month"
+h: "Twice a year:\nreal restore"
+d -> w -> m -> h
 ```
+
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a role that may read jobs and storage. Root on the primary and MSDP server for the commands
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `primary.example.com`, with your own values
+- **Paths:** commands are for Linux. On Windows, `/usr/openv/netbackup/bin/` is `install_path\NetBackup\bin\`
 
 ## Run This Routine
 
-Run these commands on the NetBackup Primary Server each morning for a complete health snapshot.
+On the primary server, each morning:
 
-1. **NBU services status** — confirm all NetBackup daemons/services are running:
-   ```bash
-   bpps -x
-   ```
-2. **Job activity summary** — review active and queued job counts:
-   ```bash
-   bpdbjobs -summary
-   ```
-3. **Backup status (last 24 h)** — review the backup status report for non-zero status codes:
-   ```bash
-   bperror -backstat -hoursago 24 -U
-   ```
-4. **Media server connectivity** — test connectivity to each media server (repeat per host):
-   ```bash
-   bptestbpcd -host <media-server>
-   ```
-5. **Storage unit configuration** — list all storage units:
-   ```bash
-   bpstulist -U
-   ```
-6. **MSDP pool status** — check dedup pool free space:
-   ```bash
-   nbdevquery -listdp -U
-   ```
-7. **Client connectivity sample** — spot-check critical clients (repeat per host):
-   ```bash
-   bptestbpcd -client <client>
-   ```
-8. **Catalog backup recency** — confirm the catalog policy wrote an image in the last 24 h:
-   ```bash
-   bpimagelist -hoursago 24 -policy <catalog-policy> -U
-   ```
-9. **Policy compliance** — verify a critical policy wrote backup images in the last 24 h:
-   ```bash
-   bpimagelist -hoursago 24 -policy <critical-policy> -U
-   ```
-10. **License check** — confirm licensing status in the NetBackup web UI.
+```bash
+B=/usr/openv/netbackup/bin
+$B/bpps -x                                             # services
+/usr/openv/db/bin/nbdb_ping                            # database
+$B/admincmd/bpdbjobs -summary -U                       # jobs
+$B/admincmd/bperror -backstat -by_statcode -hoursago 24 -U
+$B/admincmd/bperror -problems -hoursago 24 -U
+$B/admincmd/nbdevquery -listdv -stype PureDisk -U      # MSDP volumes
+$B/admincmd/bpimagelist -U -pt NBU-Catalog -hoursago 24
+```
 
-## Daily Check Flow
+| Line | Good | Bad |
+|---|---|---|
+| `bpps` | A long list with `nbpem`, `nbjm`, `bpdbm` and `pbx_exchange` | One of them is missing |
+| `nbdb_ping` | The database is alive | Anything else |
+| `bperror -backstat` | Only status 0, and a few 1 | Other codes. See [Common Issues](../../troubleshooting/common-issues/index.md) |
+| `nbdevquery` | Status `UP` | `DOWN` |
+| `bpimagelist` | One catalog backup | An empty list |
 
-## Daily Checklist
+You don't want to type this? The [script](../scripts/index.md#check-everything) checks most of it with the REST API.
 
-Run these checks each morning to confirm a healthy NetBackup environment.
+## Each Day, in the Web UI
 
-- [ ] `bpdbjobs -summary` — review totals; zero failed is the target
-- [ ] `bperror -backstat -hoursago 24 -U` — investigate each non-zero status
-- [ ] Confirm catalog backup job completed successfully
-- [ ] `nbdevquery -listdp -U` — check used vs available capacity on all disk pools
-- [ ] `nbemmcmd -listhosts` — verify all media servers are registered and reachable
-- [ ] OpsCenter / Admin Console — review any active alerts
+1. **Dashboard:** failed jobs, anomalies, malware, security risk
+2. **Activity monitor > Jobs:** filter for failed jobs. Look for jobs that run much longer than usual
+3. **Catalog backup:** did it work, and did the email arrive?
+4. **Storage > Disk storage:** all pools are up, and less than 80% full. The 80% is a rule of thumb
 
-**Weekly**
+**Anomalies show 0?** That's good, or the detection isn't running. Check once that it's on. See [View backup anomalies](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v149894961-173916263).
 
-- Verify tape media inventory if tape library in use (`tpconfig -d`, `vmquery -a -b`)
-- Review policy schedule calendar for upcoming full backup windows
-- Confirm deduplication ratio on OST storage units (Data Domain DDOS UI)
+## Each Week
 
-## Job Monitoring
+- [ ] List clients [without a new backup](../scripts/index.md#find-old-backups)
+- [ ] Look at policies that are deactivated. Is there still a reason?
+- [ ] Look at copies that wait: `nbstlutil report`
+- [ ] On each MSDP server, look at the space and the queue:
 
-Use this section for practical NetBackup job monitoring notes, checks, troubleshooting, commands, change notes, and field references.
+```bash
+/usr/openv/pdde/pdcr/bin/crcontrol --dsstat
+/usr/openv/pdde/pdcr/bin/crcontrol --processqueueinfo
+```
 
-### Common checks
+- [ ] Compare the client list with your list of servers. **A server that nobody added has no failed job**
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+## Each Month
 
-### Incident notes
+- [ ] Restore a file from each kind of policy
+- [ ] Verify some backups: **Catalog > Verify**
+- [ ] Look for hotfixes and [security advisories](https://github.com/cohesity/SecAdvisory)
+- [ ] Look at certificates: `nbcertcmd -listAllDomainCertificates`
+- [ ] Look at who has the Administrator role
+- [ ] Look at API keys that will expire soon
+- [ ] Open the recovery package with [the passphrase test](../../deploy/index.md#6-protect-the-catalog)
+- [ ] Look at how fast the storage grows. When will it be full?
 
-Capture:
+## Twice a Year
 
-- Symptom
-- Start time
-- Impact
-- System or service name
-- Error message
-- What changed
-- What was checked
-- Next action
+- [ ] Restore a whole important system in a closed network, and measure the time
+- [ ] Recover the catalog on a test server that can't reach the real one
+- [ ] Check that an administrator really can't delete a locked backup
 
-### Change notes
+## When Something Is Wrong
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
-
-### Useful commands
-
-Add tested commands here.
-
-### Known issues
-
-Add known issues here as they come up.
-
-## Validation
-
-Use this section for practical NetBackup Validation notes, checks, troubleshooting, commands, change notes, and field references.
-
-### Common checks
-
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
-
-### Incident notes
-
-Capture:
-
-- Symptom
-- Start time
-- Impact
-- System or service name
-- Error message
-- What changed
-- What was checked
-- Next action
-
-### Change notes
-
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
-
-### Useful commands
-
-Add tested commands here.
-
-### Known issues
-
-Add known issues here as they come up.
-
----
-
-## Verify
-
-- No jobs in `Failed` or `Incomplete` state in Activity Monitor
-- Catalog backup completed within the last 24 hours
-- Media server disk pool utilisation is below 85%
-- Client connectivity test passes for all protected servers
-
----
+| You see | Go to |
+|---|---|
+| A status code | [Common Issues](../../troubleshooting/common-issues/index.md) |
+| A service that doesn't start | [Diagnostics](../../troubleshooting/diagnostics/index.md) |
+| A full pool | [Storage](../procedures/index.md#storage) |
+| Many deleted or strange backups | [After an attack](../backup-restore/index.md#restore-after-an-attack) |
 
 ## See also
 
-- [Netbackup — Procedures](../procedures/)
-- [Netbackup — CLI Reference](../cli-reference/)
-- [Netbackup — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Procedures](../procedures/index.md)
+- [Escalation](../../troubleshooting/escalation/index.md)

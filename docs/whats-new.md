@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — NetBackup pages rewritten
+
+- **27 pages rewritten** in plain English for Cohesity NetBackup 11.3, checked against Cohesity's guides, command list and API files.
+- **Before you upgrade to 11.3:** the upgrade fails if the old access control (NBAC) is set up, and the Java console is gone. [How to upgrade](backup/products/netbackup/operations/install-upgrade/index.md).
+- **Your encryption keys may be missing from the catalog backup.** That's the default. [How to fix it](backup/products/netbackup/security/encryption/index.md#dont-lose-the-keys).
+- **MongoDB Ops Manager:** incremental backups can miss data without any error. [Known issues](backup/products/netbackup/troubleshooting/known-issues.md).
+- **Removed:** buttons that don't exist, a list of scripts that never existed, and empty pages.
+- **New:** what to do for the most common [status codes](backup/products/netbackup/troubleshooting/common-issues/index.md), and how to [recover the catalog](backup/products/netbackup/operations/backup-restore/index.md#recover-the-catalog).
+- **Three scripts,** tested with a stand-in server: [check jobs, find old backups, export jobs](backup/products/netbackup/operations/scripts/index.md).
+- Nothing was run on a real NetBackup server.
+
 ### 2026-12-29 — Veeam pages rewritten
 
 - **26 pages rewritten** in plain English for Veeam Backup & Replication 13.2 and 12.3.2, checked against Veeam's guides, release notes and API list.

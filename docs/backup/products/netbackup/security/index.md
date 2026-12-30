@@ -2,36 +2,36 @@
 tags:
   - netbackup
   - security
-description: "NetBackup hardening — access control, certificate management, encryption at rest and in transit, and audit logging."
+description: "Protect NetBackup: sign-in with multifactor, roles, two-person approval, encryption, keys and backups that nobody can delete."
 ---
 # NetBackup — Security
 
 <div class="kb-summary">
-NetBackup hardening — access control, certificate management, encryption at rest and in transit, and audit logging.
+How to protect the backups, so that they are still there after an attack.
 
-*Applies to: NetBackup 11.x*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>Certificate authority, client authentication, and identity management.</span>
+  <span>Sign-in, API keys, and certificates between hosts.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>NBAC roles, AD group mappings, and least-privilege configuration.</span>
+  <span>Roles, two-person approval, and who did what.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Backup data encryption, key management, and encryption standards.</span>
+  <span>Encrypt backups, and never lose the keys.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Hardening checklist, audit logging, and firewall configuration.</span>
+  <span>A list of what protects you best.</span>
 </a>
 
 </div>

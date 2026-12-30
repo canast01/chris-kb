@@ -1,100 +1,82 @@
 ---
 tags:
-  - learning-path
   - netbackup
-description: "Recommended reading order for Cohesity NetBackup. Follow these stages in order to build a complete mental model before working with it in production."
+  - learning-path
+description: "Learn NetBackup in six steps: parts, first backup, restores, catalog protection, daily checks and security."
 ---
-# Cohesity NetBackup — Learning Path
+# NetBackup — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Cohesity NetBackup. Follow these stages in order to build a complete mental model before working with it in production.
+Learn NetBackup in six steps. Do each step on a test system.
 
-*Applies to: NetBackup 11.x*
+*Applies to: NetBackup 11.3 · 11.x where a page says so*
 </div>
 
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+direction: down
+a: "1. The parts"
+b: "2. First backup"
+c: "3. Restore"
+d: "4. Catalog"
+e: "5. Daily checks"
+f: "6. Protect it"
+a -> b -> c -> d -> e -> f
 ```
 
-## Stage 1 — Architecture
+!!! note "What was checked"
+    The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. **Nothing was run on a real NetBackup server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Goal**: Understand the NetBackup domain model — master server, media servers, clients, policies, volumes, and the data path from client to storage unit.
+## Before You Start
 
-**Read in this order**:
+You need two or three Linux or Windows test machines. An evaluation license works for 60 days. After that, the services stop. See [the installation guide](https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/v13834345-174078332).
 
-- [How It Works](../architecture/how-it-works/) — NetBackup domain architecture: primary server (formerly master server) as control plane and catalog host, media servers as data movers, clients as backup sources; storage units pointing to disk or tape libraries; backup policies defining schedule, client list, and backup selections; MSDP dedup pool for inline deduplication
-- [Design Standards](../architecture/design-standards/) — Media server sizing (streams, LAN bandwidth, SAN attachment), storage unit group design for load balancing, MSDP pool sizing (capacity and performance), volume pool organisation, Auto Image Replication (AIR) topology for DR site replication, policy type selection (Standard, MS-Windows, VMware, Oracle, NDMP)
-- [Integrations](../architecture/integrations/) — VMware vCenter integration for snapshot-based VM backup, Oracle RMAN via NetBackup for Oracle agent, SAP HANA and MSSQL agents, OpenStorage (OST) for third-party dedup appliances (ExaGrid, DataDomain), NetApp NDMP for NAS backup, Veritas Alta for cloud-managed primary server
+## 1. The Parts
 
-**Why first**: NetBackup's policy-volume-storage unit model has more moving parts than most backup products — understanding the terminology and data path before deployment prevents the most common configuration errors (wrong storage unit, policy not matching client, volume pool conflict).
+Read [How It Works](../architecture/how-it-works/index.md).
 
----
+**You're done when** you can explain these five words: primary server, media server, client, catalog, policy.
 
-## Stage 2 — Deployment
+## 2. First Backup
 
-**Goal**: Install the primary server, configure media servers and storage units, create volume pools, and run the first policy backup.
+Follow [Deploy](../deploy/index.md) up to the first policy.
 
-**Read**:
+**You're done when** a job in the Activity monitor ends with status 0.
 
-- [Deploy](../deploy/) — Primary server installation, media server deployment and registration, disk storage unit creation (BasicDisk, AdvancedDisk, MSDP), volume pool and tape library configuration, VMware or NDMP policy creation and test run
-- [Install & Upgrade](../operations/install-upgrade/) — NetBackup upgrade sequence (primary server first, then media servers, then clients), EEB (emergency engineering binary) application, catalog backup before upgrade, version compatibility matrix
+## 3. Restore
 
----
+Follow [Backup and Restore](../operations/backup-restore/index.md). Restore one file to a different folder, and compare it with the original.
 
-## Stage 3 — Operations
+**You're done when** you restored a file, and a whole virtual machine if you have VMware.
 
-**Goal**: Manage backup policies, monitor job activity, run catalog backups, manage AIR replication, and execute restores.
+## 4. The Catalog
 
-**Read in this order**:
+The catalog knows which backup is where. Without it, your backups are very hard to use.
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check Activity Monitor for failed and queued jobs, verify catalog backup completed, review MSDP pool usage, check AIR replication queue lag
-- [CLI Reference](../operations/cli-reference/) — Essential NetBackup CLI: `bpbackup`, `bprestore`, `bplist`, `bpdbjobs`, `nbpemreq`, `bpmedialist`, `nbstl` (storage lifecycle policy), `nbdevquery`; REST API for job monitoring
-- [Procedures](../operations/procedures/) — Policy create/modify/delete, manual backup initiation, catalog backup and recovery, image expiration and cleanup, MSDP garbage collection, AIR import at DR site, volume freeze and unfreeze
-- [Backup & Restore](../operations/backup-restore/) — File-level restore (GUI and CLI), full VM restore from VMware snapshot policy, Oracle database restore via RMAN, bare-metal recovery (BMR), AIR-replicated image restore at DR site
-- [Scripts](../operations/scripts/) — Automated job failure alerting, MSDP usage trending, policy compliance reports, AIR replication lag monitoring
+1. Make a catalog policy
+2. Set the passphrase
+3. Read [how to recover the catalog](../operations/backup-restore/index.md#recover-the-catalog)
 
----
+**You're done when** you know where the recovery file is, and who has the passphrase.
 
-## Stage 4 — Security
+## 5. Daily Checks
 
-**Goal**: Secure the NetBackup domain, enforce certificate-based host authentication, and protect the catalog.
+Do the [Health Checks](../operations/health-checks/index.md) for a week. Try the [scripts](../operations/scripts/index.md).
 
-**Read**:
+**You're done when** you can find the reason for a failed job on your own. Start with [Common Issues](../troubleshooting/common-issues/index.md).
 
-- [Access Control](../security/access-control/) — NetBackup RBAC (introduced in 9.x): Security Administrator, Backup Administrator, Restore Operator, Operator; host access control list (bp.conf allowlist); audit log for policy and restore changes
-- [Authentication](../security/authentication/) — NetBackup certificate-based host identity (NBU CA), external CA integration, web UI and API authentication via JWT, LDAP/AD for web console login, MFA for administrative access
-- [Encryption](../security/encryption/) — Client-side encryption for data in flight, MSDP encryption at rest, storage unit key-based encryption for tape, catalog encryption, KMS (Key Management Service) integration
-- [Hardening](../security/hardening/): — NetBackup Security and Encryption Guide controls: restrict `bpcd` access, enforce certificate revocation checks, isolate primary server network, enable Malware Scanning on MSDP
+## 6. Protect It
 
----
+Attackers delete backups first. Read [Hardening](../security/hardening/index.md) and [Encryption](../security/encryption/index.md).
 
-## Stage 5 — Troubleshooting
+**You're done when** at least one copy of your test backups can't be deleted before its time.
 
-**Goal**: Diagnose failed backup jobs, media server connectivity issues, dedup errors, and restore failures.
+## Training and Guides
 
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Job failing with status code 196 (backup window closed), status 83 (media open error), MSDP space reclamation stuck, AIR replication not completing, catalog recovery after primary server loss
-- [Diagnostics](../troubleshooting/diagnostics/) — `bpdbjobs -report`, Activity Monitor detail log, `nbemmcmd` for EMM database, unified logging (`vxlogview`), media server connectivity test (`bptestnetconn`), MSDP usage check (`crcontrol --dsstat`)
-- [Escalation](../troubleshooting/escalation/) — Cohesity support case process, `nbsu` (NetBackup Support Utility) data collection, OS-level log collection from primary and media servers, catalog consistency check before escalation
-
-**Why last**: NetBackup error status codes only make sense in the context of the policy-volume-storage unit data path — understanding that flow in earlier stages makes troubleshooting systematic rather than random.
-
----
+- [NetBackup 11.3 documentation](https://docs.cohesity.com/docs/netbackup/11.3/)
+- [Administrator's Guide, Volume I](https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0)
+- [API guide](https://sort.veritas.com/public/documents/nbu/11.3/windowsandunix/productguides/html/getting-started/)
 
 ## See also
 
-- [Netbackup — Deploy](../deploy/)
-- [Netbackup — Procedures](../operations/procedures/)
-- [Netbackup — Common Issues](../troubleshooting/common-issues/)
+- [Deploy](../deploy/index.md)
+- [FAQ](../operations/faq.md)
