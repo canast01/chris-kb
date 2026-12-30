@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install a three-node Nexus Dashboard 4.3.1 cluster on VMware for MDS storage networks, from planning to the first tested backup.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Cisco Nexus Dashboard — Deploy - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Deploy", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install a three-node Nexus Dashboard 4.3.1 cluster on VMware for MDS storage networks, from planning to the first tested backup.", "dateModified": "2026-12-30", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco Nexus Dashboard — Deploy - Chris KB" />
+<meta property="og:description" content="Install a three-node Nexus Dashboard 4.3.1 cluster on VMware for MDS storage networks, from planning to the first tested backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/nexus-dashboard/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/nexus-dashboard/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco Nexus Dashboard — Deploy - Chris KB" />
+<meta property="twitter:description" content="Install a three-node Nexus Dashboard 4.3.1 cluster on VMware for MDS storage networks, from planning to the first tested backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/nexus-dashboard/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#cisco-nexus-dashboard-deploy" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Cisco Nexus Dashboard — Deploy
             
           </span>
         </div>
@@ -7341,7 +7341,7 @@
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Ports</span>
     </a>
     
 
@@ -7367,7 +7367,7 @@
       
       
       
-        <span class="md-tag">deployment</span>
+        <span class="md-tag">deploy</span>
       
     
       
@@ -7384,244 +7384,119 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Deploy ND OVA (3-Node Cluster), Cluster Formation, Install NDFC/NDI Services, Add First Site, Validate" src="kroki-generated-9b324d52-e048-338e-91ff-f85079f967f2.svg" /></p>
+<h1 id="cisco-nexus-dashboard-deploy">Cisco Nexus Dashboard — Deploy<a class="headerlink" href="#cisco-nexus-dashboard-deploy" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>From an empty ESXi host to a cluster that manages your first SAN fabric.</p>
+<p><em>Applies to: Cisco Nexus Dashboard 4.3.1</em></p>
+</div>
+<p><img alt="Cisco Nexus Dashboard — Deploy diagram: Plan: size, addresses, ports, Deploy the nodes, Build the cluster, acs health clean?, Secure it, Add the first fabric" src="kroki-generated-a63414fd-2c54-3b9d-b0ff-282ac307ad56.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. <strong>Nothing was run on a real cluster.</strong> Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> an administrator in vCenter, and a Cisco account to download the software</li>
+<li><strong>Changes:</strong> <strong>some choices can't be changed later.</strong> They're marked below</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>nd.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> they are for 4.3.1. Version 3.x has different ones</li>
 </ul>
-<hr />
-<h1 id="nexus-dashboard-initial-deployment">Nexus Dashboard — Initial Deployment<a class="headerlink" href="#nexus-dashboard-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Cisco Nexus Dashboard (ND) from OVA to a validated 3-node cluster with NDFC and/or NDI services installed and a first site connected. Nexus Dashboard is the unified platform that hosts Cisco's NDFC (formerly DCNM), NDI (Network Insights), and other data center management services.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Cluster requirements:</strong></p>
-<ul>
-<li>Nexus Dashboard requires a minimum 3-node cluster for production deployments (single-node is supported for lab use only)</li>
-<li>Each node VM:</li>
-<li>16 vCPU, 64 GB RAM, 500 GB SSD-backed disk</li>
-<li>Two network interfaces:<ul>
-<li><code>eth0</code> (Management Network): reaches switch MGMT0 interfaces, DNS, NTP, LDAP</li>
-<li><code>eth1</code> (Data Network): reaches in-band fabric interfaces, required for NDFC fabric programming</li>
-</ul>
-</li>
-<li>VMware ESXi 7.0 U2 or later, or bare-metal RHEL for physical node deployment</li>
-</ul>
-<p><strong>IP address plan (3-node cluster example):</strong></p>
+<h2 id="1-plan">1. Plan<a class="headerlink" href="#1-plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>IP</th>
+<th>Decide</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ND Node 1 management</td>
-<td>10.0.0.40</td>
+<td>Number and type of nodes</td>
+<td>See <a href="../architecture/design-standards/#how-big">Design Standards</a>. <strong>You can't add secondary nodes later</strong></td>
 </tr>
 <tr>
-<td>ND Node 2 management</td>
-<td>10.0.0.41</td>
+<td>Management and data address for each node</td>
+<td>Fixed addresses. For LAN fabrics, the two networks must be in different subnets</td>
 </tr>
 <tr>
-<td>ND Node 3 management</td>
-<td>10.0.0.42</td>
+<td>Internal networks</td>
+<td><code>172.17.0.0/16</code> and <code>100.80.0.0/16</code> by default. Choose others if your company uses these</td>
 </tr>
 <tr>
-<td>Cluster management VIP</td>
-<td>10.0.0.45</td>
+<td>DNS and time servers</td>
+<td>The cluster needs both</td>
 </tr>
 <tr>
-<td>ND Node 1 data</td>
-<td>10.0.10.40</td>
+<td>Extra addresses</td>
+<td>For <a href="../architecture/ports/#extra-addresses">SAN Insights</a></td>
 </tr>
 <tr>
-<td>ND Node 2 data</td>
-<td>10.0.10.41</td>
-</tr>
-<tr>
-<td>ND Node 3 data</td>
-<td>10.0.10.42</td>
-</tr>
-<tr>
-<td>Cluster data VIP</td>
-<td>10.0.10.45</td>
+<td>Firewall</td>
+<td>See <a href="../architecture/ports/">Ports</a></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Network connectivity:</strong></p>
-<ul>
-<li>All three management IPs and the management VIP must be on the same subnet</li>
-<li>All three data IPs and the data VIP must be on the same subnet</li>
-<li>Latency between nodes: less than 10ms round-trip (required for cluster consensus)</li>
-<li>TCP 443 open between ND management VIP and all managed switches' management interfaces</li>
+<p><strong>Download 4.3.1.175 or later.</strong> Older versions have <a href="../release-notes/">critical security holes</a>. Check the checksum of the file against Cisco's page.</p>
+<p>Cisco has a <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-pre-installation-checklist.html">checklist</a> that you can fill in.</p>
+<h2 id="2-deploy-the-nodes">2. Deploy the Nodes<a class="headerlink" href="#2-deploy-the-nodes" title="Permanent link">&para;</a></h2>
+<p>For VMware ESX, in vCenter:</p>
+<ol>
+<li>Deploy the Nexus Dashboard file as a new virtual machine</li>
+<li>Choose the size: <strong>App</strong> or <strong>Data</strong></li>
+<li>Choose the storage. Data nodes need fast SSDs</li>
+<li>Connect the <strong>management</strong> network and the <strong>data</strong> network. <strong>Don't mix them up</strong></li>
+<li>Enter the password and the management address for the node</li>
+<li>Repeat it for the other nodes. <strong>Put each one on a different ESXi host</strong></li>
+<li>Start all of them</li>
+</ol>
+<p>Exact screens: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deploying-in-vmware-esx.html">VMware ESX</a>. Other types: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deploying-in-linux-kvm.html">Linux KVM</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deploying-as-a-physical-appliance.html">Physical</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deploying-vnds-in-amazon-web-services.html">AWS</a>.</p>
+<h2 id="3-build-the-cluster">3. Build the Cluster<a class="headerlink" href="#3-build-the-cluster" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In a browser, open <code>https://&lt;management address of the first node&gt;</code></li>
+<li>Enter the cluster name, DNS and time servers, and the internal networks</li>
+<li>Add the details of the first node, then of the other nodes</li>
+<li>Check everything again. <strong>The internal networks are hard to change later</strong></li>
+<li>Start it, and wait. Don't restart nodes while it works</li>
+</ol>
+<h2 id="4-check-it">4. Check It<a class="headerlink" href="#4-check-it" title="Permanent link">&para;</a></h2>
+<p>Log in to each node with SSH as <code>rescue-user</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>acs<span class="w"> </span>version
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>acs<span class="w"> </span>ntp<span class="w"> </span>show
+</code></pre></div>
+<p>Continue only when every node says <code>All components are healthy</code>, and the versions are the same.</p>
+<h2 id="5-secure-it">5. Secure It<a class="headerlink" href="#5-secure-it" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> you connect switches:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The certificate comes from your own CA. See <a href="../security/encryption/#certificates">Encryption</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> People sign in with their own accounts. See <a href="../security/authentication/">Authentication</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Accounts are locked after wrong passwords. <strong>It's off by default.</strong> See <a href="../security/hardening/#lock-accounts-after-wrong-passwords">Hardening</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <code>admin</code> password is in a vault</li>
 </ul>
-<p><strong>Cisco switch requirements:</strong></p>
-<ul>
-<li>Nexus 9000 series running NX-OS 9.3(3) or later for NDFC-managed fabrics</li>
-<li>MDS 9000 running NX-OS 8.4(1) or later for SAN fabric management</li>
-<li>All switches must have mgmt0 reachable from the ND management VIP</li>
-</ul>
-<hr />
-<h2 id="deploy-nd-ova-3-node-cluster">Deploy ND OVA (3-Node Cluster)<a class="headerlink" href="#deploy-nd-ova-3-node-cluster" title="Permanent link">&para;</a></h2>
-<p>Deploy the OVA three times — once per node.</p>
+<h2 id="6-add-the-first-san-fabric">6. Add the First SAN Fabric<a class="headerlink" href="#6-add-the-first-san-fabric" title="Permanent link">&para;</a></h2>
+<p>See <a href="../operations/procedures/#add-a-san-fabric">Add a SAN fabric</a>. Start with a <strong>test fabric</strong>, or with one that isn't critical.</p>
+<h2 id="7-back-up-and-test-it">7. Back Up, and Test It<a class="headerlink" href="#7-back-up-and-test-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Download the Nexus Dashboard OVA from Cisco Software Download (search "Nexus Dashboard").</li>
-<li>In vSphere Client, deploy the OVA via <strong>Actions &gt; Deploy OVF Template</strong>:</li>
-<li>Select the OVA file.</li>
-<li>On the network mapping page:<ul>
-<li>Map <code>Management Network</code> to your OOB management port group.</li>
-<li>Map <code>Data Network</code> to your in-band fabric port group.</li>
-</ul>
-</li>
-<li>On the <strong>Customize template</strong> page:<ul>
-<li>Set the node's management IP, subnet, and gateway.</li>
-<li>Set the data network IP, subnet, and gateway.</li>
-<li>Set the admin password.</li>
-</ul>
-</li>
-<li>Set disk provisioning to <strong>Thick Provision Lazy Zeroed</strong> (required — thin provisioning is not supported).</li>
-<li>Repeat the OVA deployment for nodes 2 and 3, adjusting the IP addresses per node.</li>
-<li>Power on all three VMs. Allow 15–20 minutes for each node to complete initial boot.</li>
+<li><a href="../operations/backup-restore/#make-a-backup">Make a backup</a> to another system</li>
+<li>Put its encryption key in your vault. <strong>Without the key, the backup is useless</strong></li>
+<li>Set a schedule</li>
 </ol>
-<hr />
-<h2 id="cluster-formation">Cluster Formation<a class="headerlink" href="#cluster-formation" title="Permanent link">&para;</a></h2>
-<p>Cluster formation is initiated from the first node's UI.</p>
-<p><strong>Step 1 — Access Node 1 initial setup:</strong></p>
-<ol>
-<li>Browse to <code>https://&lt;node1_management_ip&gt;</code>.</li>
-<li>Log in with <code>admin</code> and the password set during OVA deployment.</li>
-<li>The <strong>Initial Setup</strong> wizard opens.</li>
-</ol>
-<p><strong>Step 2 — Configure the first node:</strong></p>
-<ol>
-<li><strong>Cluster name:</strong> Enter a name (e.g., <code>nd-prod-cluster</code>).</li>
-<li><strong>Management network:</strong> Confirm the management IP, subnet, gateway, DNS servers, and NTP server.</li>
-<li><strong>Data network:</strong> Confirm the data IP and subnet.</li>
-<li><strong>Cluster VIPs:</strong> Enter the management VIP (<code>10.0.0.45</code>) and data VIP (<code>10.0.10.45</code>). These are the addresses all users and switches will connect to after cluster formation.</li>
-<li>Click <strong>Next</strong>.</li>
-</ol>
-<p><strong>Step 3 — Add nodes 2 and 3:</strong></p>
-<ol>
-<li>On the "Add Nodes" screen, click <strong>Add Node</strong>.</li>
-<li>Enter Node 2's management IP and credentials.</li>
-<li>Nexus Dashboard contacts Node 2, retrieves its configuration, and adds it to the cluster.</li>
-<li>Repeat for Node 3.</li>
-<li>Click <strong>Finish</strong>. Cluster formation begins.</li>
-</ol>
-<p><strong>Monitor cluster formation:</strong></p>
-<p>Cluster formation takes 10–20 minutes. The UI redirects to <code>https://&lt;cluster_management_vip&gt;</code>. Wait until the cluster overview page shows all three nodes as <strong>Healthy</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to any node and check cluster status:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>acs<span class="w"> </span>health
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># All three nodes should show health: "healthy"</span>
-</code></pre></div>
-<hr />
-<h2 id="install-ndfcndi-services">Install NDFC/NDI Services<a class="headerlink" href="#install-ndfcndi-services" title="Permanent link">&para;</a></h2>
-<p>Nexus Dashboard hosts management services as containerized applications called "services." Install NDFC for fabric management and NDI for analytics.</p>
-<ol>
-<li>Log in to Nexus Dashboard at <code>https://&lt;cluster_vip&gt;</code>.</li>
-<li>Navigate to <strong>Admin &gt; Services &gt; Service Catalog</strong>.</li>
-<li>Find <strong>Nexus Dashboard Fabric Controller (NDFC)</strong>:</li>
-<li>Click <strong>Install</strong>.</li>
-<li>Select the version compatible with your NX-OS version (check Cisco's Compatibility Matrix).</li>
-<li>Click <strong>Install</strong> and confirm. The installation downloads and deploys NDFC containers to the cluster. This takes 15–25 minutes.</li>
-<li>Find <strong>Nexus Dashboard Insights (NDI)</strong> (optional — for telemetry and flow analytics):</li>
-<li>Click <strong>Install</strong> and follow the same process.</li>
-<li>After installation, services appear in the <strong>Services</strong> dropdown in the top navigation bar.</li>
-</ol>
-<p><strong>Verify services are running:</strong></p>
-<p>Log in to a node as <code>rescue-user</code>, then run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>acs<span class="w"> </span>health
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>acs<span class="w"> </span>show<span class="w"> </span>cluster
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>acs<span class="w"> </span>version
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Don't reset a cluster that isn't healthy</p>
-<p><code>acs reboot clean</code> <strong>erases all Nexus Dashboard data on the node</strong>, and
-<code>acs reboot factory-reset</code> resets the node. Don't use either to fix an unhealthy
-cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-single-node cluster, <code>acs reboot clean</code> can also break the cluster (CSCwt42224).</p>
-</div>
-<p><strong>Access NDFC:</strong></p>
-<p>Navigate to <strong>Services &gt; Nexus Dashboard Fabric Controller</strong>. The NDFC interface opens within Nexus Dashboard. First launch may take 2–3 minutes while NDFC initializes its internal database.</p>
-<hr />
-<h2 id="add-first-site">Add First Site<a class="headerlink" href="#add-first-site" title="Permanent link">&para;</a></h2>
-<p>A "site" in Nexus Dashboard is a managed fabric (a group of Cisco switches). Sites can be Nexus 9000 LAN fabrics, MDS SAN fabrics, or ACI fabrics.</p>
-<p><strong>Add a Nexus LAN fabric as a site:</strong></p>
-<ol>
-<li>Navigate to <strong>Admin &gt; Sites &gt; Add Site</strong>.</li>
-<li>Select <strong>NDFC</strong> as the site type (the site will be managed by the NDFC service).</li>
-<li>Enter:</li>
-<li><strong>Site name:</strong> (e.g., <code>dc1_leaf_spine</code>)</li>
-<li><strong>Controller URL:</strong> This is the NDFC internal endpoint — use <code>https://localhost</code> if NDFC is co-hosted on the same ND cluster</li>
-<li><strong>Username/Password:</strong> NDFC admin credentials</li>
-<li>Click <strong>Add</strong>. Nexus Dashboard registers the NDFC-managed fabric as a site.</li>
-</ol>
-<p><strong>Alternatively, onboard a fabric directly in NDFC:</strong></p>
-<ol>
-<li>Open the NDFC service from <strong>Services &gt; NDFC</strong>.</li>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; Create Fabric</strong> and follow the fabric creation wizard (see the Cisco DCNM deployment guide for fabric creation details).</li>
-<li>After fabric creation in NDFC, the fabric appears automatically as a site in Nexus Dashboard.</li>
-</ol>
-<p><strong>For ACI fabrics (APIC-managed):</strong></p>
-<ol>
-<li>Navigate to <strong>Admin &gt; Sites &gt; Add Site</strong>.</li>
-<li>Select <strong>ACI</strong> as site type.</li>
-<li>Enter the APIC management IP and credentials.</li>
-<li>Nexus Dashboard connects to the APIC and imports the fabric.</li>
-</ol>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<p><strong>Cluster health:</strong></p>
-<ol>
-<li>Navigate to <strong>Admin &gt; System Status</strong>. All three nodes should show CPU and memory usage well within limits and no critical alerts.</li>
-<li>Navigate to <strong>Admin &gt; Sites</strong>. The site added above should show <strong>Connectivity: Reachable</strong>.</li>
-</ol>
-<p><strong>Service health:</strong></p>
-<p>Log in to a node as <code>rescue-user</code>, then run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>acs<span class="w"> </span>health
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-</code></pre></div>
-<p><strong>NDFC fabric connectivity:</strong></p>
-<ol>
-<li>Open <strong>Services &gt; NDFC</strong>.</li>
-<li>Navigate to <strong>LAN &gt; Switches</strong> (for LAN fabrics) or <strong>SAN &gt; Switches</strong> (for SAN fabrics).</li>
-<li>All managed switches should show <strong>Reachability: Reachable</strong> and <strong>Config Status: In Sync</strong>.</li>
-</ol>
-<p><strong>NDI telemetry validation (if installed):</strong></p>
-<ol>
-<li>Open <strong>Services &gt; Nexus Dashboard Insights</strong>.</li>
-<li>Navigate to <strong>Browse &gt; Flows</strong>. If telemetry is configured on the switches, flow data should begin appearing within 5 minutes.</li>
-<li>Navigate to <strong>Analyze &gt; Advisories</strong>. Any misconfigurations or anomalies detected by NDI are listed here with remediation suggestions.</li>
-</ol>
-<p><strong>Certificate validation:</strong></p>
-<p>The default self-signed certificate should be replaced for production use:</p>
-<ol>
-<li>Navigate to <strong>Admin &gt; Security &gt; Certificates &gt; Replace Certificate</strong>.</li>
-<li>Upload a PEM-encoded certificate and private key signed by your internal CA.</li>
-<li>Apply and confirm that browsing to the cluster VIP no longer shows a certificate warning.</li>
-</ol>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><code>acs health</code> is clean on every node</li>
+<li>All switches of the fabric appear, with the right names</li>
+<li>A person <strong>without</strong> administrator rights can sign in, and can't change anything</li>
+<li>The backup file is on the other system</li>
+<li>An alert that you cause on purpose arrives</li>
 </ul>
-<hr />
+<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
+<p>Before you add a fabric, you can delete the virtual machines and start again. Nexus Dashboard changes nothing on your switches until you add them.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Nexus Dashboard — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Nexus Dashboard — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Nexus Dashboard — How It Works</a></li>
+<li><a href="../architecture/design-standards/">Design Standards</a></li>
+<li><a href="../operations/health-checks/">Health Checks</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7645,7 +7520,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:03:46 UTC"><span class="timeago" datetime="2026-12-30T05:03:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:03:46 UTC">2026-12-30</span>
   </span>
 
     
@@ -7682,7 +7557,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Ports</span>
     </a>
     
 
@@ -7702,7 +7577,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Cisco Nexus Dashboard — Ports and Network Requirements">
+    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Cisco Nexus Dashboard — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7740,7 +7615,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco Nexus Dashboard — Ports and Network Requirements">
+          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco Nexus Dashboard — Ports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7750,7 +7625,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
                 Previous
               </span>
               <div class="md-ellipsis">
-                Cisco Nexus Dashboard — Ports and Network Requirements
+                Cisco Nexus Dashboard — Ports
               </div>
             </div>
           </a>

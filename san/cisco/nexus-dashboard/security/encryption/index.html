@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install a CA-signed certificate in Nexus Dashboard 4.3.1, require TLS 1.3, protect backup keys, and check when a certificate ends.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Cisco Nexus Dashboard — Security Encryption - Chris KB</title>
+        <title>Cisco Nexus Dashboard — Encryption - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Security Encryption", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Encryption", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install a CA-signed certificate in Nexus Dashboard 4.3.1, require TLS 1.3, protect backup keys, and check when a certificate ends.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Cisco Nexus Dashboard — Security Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco Nexus Dashboard — Encryption - Chris KB" />
+<meta property="og:description" content="Install a CA-signed certificate in Nexus Dashboard 4.3.1, require TLS 1.3, protect backup keys, and check when a certificate ends." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/nexus-dashboard/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/nexus-dashboard/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Cisco Nexus Dashboard — Security Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco Nexus Dashboard — Encryption - Chris KB" />
+<meta property="twitter:description" content="Install a CA-signed certificate in Nexus Dashboard 4.3.1, require TLS 1.3, protect backup keys, and check when a certificate ends." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/nexus-dashboard/security/encryption.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cisco-nexus-dashboard-security-encryption" class="md-skip">
+        <a href="#cisco-nexus-dashboard-encryption" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cisco Nexus Dashboard — Security Encryption
+              Cisco Nexus Dashboard — Encryption
             
           </span>
         </div>
@@ -2365,7 +2365,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco Nexus Dashboard — Security Access Control
+    Cisco Nexus Dashboard — Access Control
   
 
     
@@ -2393,7 +2393,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco Nexus Dashboard — Security Authentication
+    Cisco Nexus Dashboard — Authentication
   
 
     
@@ -2430,7 +2430,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco Nexus Dashboard — Security Encryption
+    Cisco Nexus Dashboard — Encryption
   
 
     
@@ -2448,7 +2448,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco Nexus Dashboard — Security Encryption
+    Cisco Nexus Dashboard — Encryption
   
 
     
@@ -2478,6 +2478,72 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-does-it-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When Does It End?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#allow-only-new-tls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allow Only New TLS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connections-to-other-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connections to Other Systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2518,7 +2584,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco Nexus Dashboard — Security Hardening
+    Cisco Nexus Dashboard — Hardening
   
 
     
@@ -7527,7 +7593,7 @@
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Security Authentication</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Authentication</span>
     </a>
     
 
@@ -7538,7 +7604,7 @@
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Security Hardening</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7570,54 +7636,96 @@
   
 
 
-<h1 id="cisco-nexus-dashboard-security-encryption">Cisco Nexus Dashboard — Security Encryption<a class="headerlink" href="#cisco-nexus-dashboard-security-encryption" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco Nexus Dashboard — Security Encryption" src="../../../../../assets/san-cisco-nexus-dashboard-security-encryption.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check TLS version accepted</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-tls1<span class="w"> </span>-connect<span class="w"> </span>nd-dc1.corp.example.com:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"alert\|Cipher"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: alert handshake failure (TLS 1.0 rejected)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-tls1_3<span class="w"> </span>-connect<span class="w"> </span>nd-dc1.corp.example.com:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Protocol"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Expected: Protocol: TLSv1.3</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Enumerate ciphers (requires nmap)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>nd-dc1.corp.example.com
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Acceptable: ECDHE+AESGCM, ECDHE+CHACHA20; No RC4, DES, 3DES, NULL</span>
-</code></pre></div>
-<p>Enter the encryption key when you create a backup. <strong>Keep it in a password vault, not on the cluster.</strong> Without it, the backup can't be restored, and Cisco can't recover it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check certificate expiry</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>nd-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-servername<span class="w"> </span>nd-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Days until expiry</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s2">from datetime import datetime</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s2">import subprocess, re</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s2">r = subprocess.run(['openssl','s_client','-connect','nd-dc1.corp.example.com:443',</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s2">  '-servername','nd-dc1.corp.example.com'], capture_output=True, input=b'')</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s2">c = subprocess.run(['openssl','x509','-noout','-enddate'],</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s2">  input=r.stdout, capture_output=True).stdout.decode()</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s2">d = re.search(r'notAfter=(.*)', c).group(1).strip()</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s2">print(f'Certificate expires in {(exp - datetime.utcnow()).days} days ({exp.date()})')</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s2">"</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Alert when &lt; 60 days remaining; renew by &lt; 30 days</span>
-</code></pre></div>
+<h1 id="cisco-nexus-dashboard-encryption">Cisco Nexus Dashboard — Encryption<a class="headerlink" href="#cisco-nexus-dashboard-encryption" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Certificates, encrypted connections and backup keys.</p>
+<p><em>Applies to: Cisco Nexus Dashboard 4.3.1</em></p>
+</div>
+<p><img alt="Cisco Nexus Dashboard — Encryption diagram: Add the CA certificate, Generate a CSR, Your CA signs it, Upload it, Attach to webServer" src="kroki-generated-98c57945-db7a-3b86-9168-b42969464348.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. <strong>Nothing was run on a real cluster.</strong> Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a Super Administrator</li>
+<li><strong>Changes:</strong> the web page is gone for a few seconds when you change its certificate</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>nd.example.com</code>, with your own values</li>
+<li><strong>Menus:</strong> they are for 4.3.1. Version 3.x has different ones</li>
 </ul>
-<hr />
-<hr />
+<h2 id="certificates">Certificates<a class="headerlink" href="#certificates" title="Permanent link">&para;</a></h2>
+<p>A new cluster uses a certificate that no browser trusts. <strong>If people get used to clicking the warning away, they won't notice an attacker.</strong> So replace it first.</p>
+<ol>
+<li><strong>Admin &gt; Certificate Management &gt; CA Certificates</strong>. Add the certificate of your CA, and all certificates in between. <strong>This must be first</strong></li>
+<li><strong>Certificate signing request (CSR) &gt; Generate CSR</strong>. Choose the role <strong>System</strong>, and enter the DNS name as common name</li>
+<li>Let your CA sign it. The certificate needs all DNS names that people use, as <em>subject alternative names</em></li>
+<li>Upload it in <strong>System Certificates</strong></li>
+<li>In its row, choose <strong>… &gt; Manage Feature Attachments</strong>, then <strong>webServer</strong>, and save</li>
+<li>Load the page again</li>
+</ol>
+<p>More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/managing-certificates.html">Managing certificates</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Certificates from 3.2 can be refused</p>
+<p>From 4.1.1, Nexus Dashboard checks every rule in a certificate, such as what it may be used for. If it's refused, ask your CA for a new one for <strong>server</strong> use. <strong>Don't turn off a check.</strong></p>
+</div>
+<h2 id="when-does-it-end">When Does It End?<a class="headerlink" href="#when-does-it-end" title="Permanent link">&para;</a></h2>
+<p>From any computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>nd.example.com:443<span class="w"> </span>-servername<span class="w"> </span>nd.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate<span class="w"> </span>-checkend<span class="w"> </span><span class="m">2592000</span>
+</code></pre></div>
+<p>The last line says <code>Certificate will not expire</code> if it's good for 30 more days. From 4.2.1, Nexus Dashboard also warns you each day in the last 90 days.</p>
+<p><strong>No output at all?</strong> Then the connection failed. That isn't a good result.</p>
+<h2 id="allow-only-new-tls">Allow Only New TLS<a class="headerlink" href="#allow-only-new-tls" title="Permanent link">&para;</a></h2>
+<p>In <strong>Admin &gt; Users and Security</strong>, in the security configuration, you can set the lowest version to <strong>TLS 1.3</strong>. Test your scripts first, because old ones can stop.</p>
+<p>Check that old versions are refused:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>nd.example.com
+</code></pre></div>
+<p>TLSv1.0 and TLSv1.1 mustn't be in the list. Ask your security team before you scan.</p>
+<h2 id="connections-to-other-systems">Connections to Other Systems<a class="headerlink" href="#connections-to-other-systems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Switches</td>
+<td>SNMPv3 with privacy, and SSH. <strong>Never SNMPv1 or v2c</strong></td>
+</tr>
+<tr>
+<td>LDAP</td>
+<td>Port 636</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>SFTP or SCP</td>
+</tr>
+<tr>
+<td>Syslog</td>
+<td>TLS, if your server supports it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="backup-keys">Backup Keys<a class="headerlink" href="#backup-keys" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Each backup needs an encryption key. <strong>Without it, the backup is useless</strong></li>
+<li>Keep it in a vault, not on the cluster</li>
+<li>Telemetry data in full backups <strong>isn't encrypted</strong>. Encrypt that storage</li>
+</ul>
+<p>See <a href="../../operations/backup-restore/">Backup and Restore</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The browser shows no warning</li>
+<li>The certificate has more than 30 days left</li>
+<li>A second person can find the backup key</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Nexus Dashboard — Hardening</a></li>
-<li><a href="../authentication/">Nexus Dashboard — Authentication</a></li>
-<li><a href="../access-control/">Nexus Dashboard — Access Control</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../architecture/ports/">Ports</a></li>
 </ul>
 
 
@@ -7641,7 +7749,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:03:46 UTC"><span class="timeago" datetime="2026-12-30T05:03:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:03:46 UTC">2026-12-30</span>
   </span>
 
     
@@ -7678,7 +7786,7 @@
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Security Authentication</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Authentication</span>
     </a>
     
 
@@ -7689,7 +7797,7 @@
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Cisco Nexus Dashboard — Security Hardening</span>
+      <span class="kb-topnav__title">Cisco Nexus Dashboard — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7698,7 +7806,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../authentication/" class="kb-mobile-nav__btn" title="Previous: Cisco Nexus Dashboard — Security Authentication">
+    <a href="../authentication/" class="kb-mobile-nav__btn" title="Previous: Cisco Nexus Dashboard — Authentication">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7708,7 +7816,7 @@
     </a>
 
     
-    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: Cisco Nexus Dashboard — Security Hardening">
+    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: Cisco Nexus Dashboard — Hardening">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7736,7 +7844,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../authentication/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco Nexus Dashboard — Security Authentication">
+          <a href="../authentication/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco Nexus Dashboard — Authentication">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7746,20 +7854,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Cisco Nexus Dashboard — Security Authentication
+                Cisco Nexus Dashboard — Authentication
               </div>
             </div>
           </a>
         
         
           
-          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco Nexus Dashboard — Security Hardening">
+          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco Nexus Dashboard — Hardening">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Cisco Nexus Dashboard — Security Hardening
+                Cisco Nexus Dashboard — Hardening
               </div>
             </div>
             <div class="md-footer__button md-icon">
