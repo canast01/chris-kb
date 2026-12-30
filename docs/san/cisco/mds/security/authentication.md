@@ -2,244 +2,156 @@
 tags:
   - san
   - security
-description: "Cisco MDS authentication: TACACS+ and RADIUS integration via aaa group server tacacs+, SSH key enforcement, and local account fallback policy."
+description: "Set up sign-in on Cisco MDS with TACACS+, a local emergency account and SSH keys, and authenticate switches with FC-SP."
 ---
-# MDS — Authentication
+# Cisco MDS — Authentication
 
 <div class="kb-summary">
-Cisco MDS authentication: TACACS+ and RADIUS integration via `aaa group server tacacs+`, SSH key enforcement, and local account fallback policy.
+Who may log in, and how switches prove who they are.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
-![MDS — Authentication](../../../../assets/san-cisco-mds-security-authentication.svg)
 
----
+```d2
+direction: down
+u: "Person logs in with SSH"
+q: "Does the server answer?" {shape: diamond}
+t: "Server decides,\nand sends the role"
+l: "Local account on the switch"
+u -> q
+q -> t: "Yes"
+q -> l: "No"
+```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `network-admin`, and a **console session that stays open**
+- **Changes:** **a mistake can lock everyone out.** Don't save before a test login works
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
 
----
+## Accounts
 
-## Overview
-
-Authentication on Cisco MDS covers two distinct planes:
-
-- **Management plane authentication**: who can log into the switch CLI or GUI (SSH, HTTPS, NDFC). This is handled by AAA (Authentication, Authorization, and Accounting) via TACACS+ or RADIUS.
-- **Fabric authentication**: which FC devices (hosts, storage arrays) are permitted to log into the SAN fabric. This is handled by FC-SP (Fibre Channel Security Protocol), also known as DHCHAP.
-
-Both layers should be configured in enterprise environments. Management plane AAA is mandatory; FC-SP is strongly recommended for high-security fabrics.
-
----
-
-## Authentication Architecture
-
-![Authentication Architecture](../../../../assets/san-cisco-mds-security-authentication-mermaid-svg.svg)
-
-### TACACS+ Key Encryption
-
-Shared keys must be stored encrypted in the configuration. NX-OS uses type-7 encryption by default — use `key 7` to store pre-encrypted keys, or use `key 0` when entering plaintext (NX-OS will encrypt automatically):
-
-```bash
-# NX-OS encrypts the key automatically if entered as plaintext
-tacacs-server host 10.10.1.10 key 0 <plaintext-key>
-
-# To verify the stored (encrypted) form
-show tacacs-server | include key
-```
-
----
-
-## Management Plane: RADIUS (Fallback)
-
-RADIUS can be used as a fallback if TACACS+ is unavailable. RADIUS is also used by some NDFC deployments.
-
-```bash
-# Define RADIUS servers
-radius-server host 10.10.1.20 key 7 <encrypted-key>
-radius-server host 10.10.1.21 key 7 <encrypted-key>
-
-# Group RADIUS servers
-aaa group server radius RADIUS-SERVERS
-  server 10.10.1.20
-  server 10.10.1.21
-
-# Authentication chain: TACACS+ first, RADIUS second, local fallback
-aaa authentication login default group TACACS-SERVERS RADIUS-SERVERS local
-
-# Check RADIUS server status
-show radius-server
-show radius-server statistics
-```
-
----
-
-## Local Accounts
-
-Local accounts must exist for break-glass access — when both TACACS+ and RADIUS are unreachable. Local accounts must not be used for routine operational access.
-
-### Break-Glass Account Standards
-
-| Requirement | Configuration |
+| Account | Use it for |
 |---|---|
-| One local `admin` account per fabric | `username admin password <strong-pass> role network-admin` |
-| Password stored in vault | HashiCorp Vault / CyberArk — not in config files |
-| Password rotation | Quarterly, under change control |
-| Account usage logged | Vault access log + syslog `%LOGIN-5-LOGIN_SUCCESS` event |
+| Personal, on the sign-in server | Daily work |
+| One local account | When the server doesn't answer. Password in a safe |
+| One for each tool | Nexus Dashboard, backup, monitoring |
 
-```bash
-# Create break-glass local admin
-username admin password 0 <strong-plaintext-password> role network-admin
-# NX-OS encrypts the password in the config
+**The local account is normally only used when no server answers.** Cisco calls this the fallback, and it's on by default. `no aaa authentication login default fallback error local` turns it off. Cisco warns that this **can lock your switch**.
 
-# Verify account
-show user-account admin
+## Local Account
 
-# Check currently active sessions
-show users
-```
-
-### Hardening Local Accounts
-
-```bash
-# Enforce minimum password length and complexity
+```text
+configure terminal
 password strength-check
-username admin password-prompt
-
-# Set maximum login retries before lockout
-aaa authentication login error-enable
-
-# View login failures in accounting log
-show accounting log | grep FAIL
+username <name> password <password> role network-admin
+end
+show user-account
 ```
 
----
+You type the password in plain text, so nobody should see your screen or your session log. Use at least 8 characters, and better 15 or more.
 
-## SSH Key-Based Authentication
+## TACACS+
 
-SSH key authentication is more secure than password authentication for automated access (scripts, Ansible).
+1. Turn it on, and add the servers:
 
-```bash
-# Generate RSA keys on the switch (required for SSH server)
-crypto key generate rsa
-# Select key size: 2048 bits minimum
+    ```text
+    configure terminal
+    feature tacacs+
+    tacacs-server host <server-1> key <shared-key>
+    tacacs-server host <server-2> key <shared-key>
+    aaa group server tacacs+ SAN-AAA
+      server <server-1>
+      server <server-2>
+    end
+    ```
 
-# Display the switch's public key
-show crypto key mypubkey rsa
+2. Test it **before** you use it:
 
-# Verify SSH server is enabled and using the generated key
-show ssh server
-show feature | include ssh
-# Expected: ssh enabled
+    ```text
+    test aaa group SAN-AAA <user> <password>
+    ```
+
+3. Use it for logins, and for the record of commands:
+
+    ```text
+    configure terminal
+    aaa authentication login default group SAN-AAA
+    aaa authentication login error-enable
+    aaa accounting default group SAN-AAA
+    end
+    show aaa authentication
+    ```
+
+    `error-enable` tells you at login if the servers don't answer.
+
+4. **Keep this session open.** Log in from a second window with your company account
+5. If it works, save. If not, use the open session to undo it
+
+**Later:** `no feature tacacs+` deletes all of these settings.
+
+## The Role Comes from the Server
+
+The server sends the role in an attribute called `cisco-av-pair`:
+
+```text
+shell:roles="network-admin"
 ```
 
-### Importing a User's SSH Public Key
+To also set SNMPv3 for this user:
 
-To allow a user to authenticate via SSH public key:
-
-```bash
-# In username config mode, specify the user's public key
-username netauto sshkey ssh-rsa AAAA...
-# The key string is the full RSA public key from the user's ~/.ssh/id_rsa.pub
-
-# Verify
-show user-account netauto
+```text
+shell:roles="network-admin" snmpv3:auth=SHA priv=AES-128
 ```
 
----
+**No role sent?** `show aaa user default-role` shows if such users get a default role. If it's `enabled`, they can log in and read. To refuse them, turn it off with `no aaa user default-role`.
 
-## FC-SP: Fabric-Layer Device Authentication
+## RADIUS and LDAP
 
-FC-SP (DHCHAP — Diffie-Hellman Challenge Handshake Authentication Protocol) authenticates FC devices before they are permitted to log into the fabric. Without FC-SP, any device with a fibre connection to an F_Port can log in.
+Both work. With RADIUS, only the password is hidden on the network, not the rest. For LDAP, use TLS. More: [External AAA servers](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_security_features_on_external_aaa_server.html).
 
-FC-SP is particularly relevant for high-security fabrics where rogue device insertion is a concern.
+## SSH Keys for People and Tools
 
-### Enabling FC-SP
-
-```bash
-# Enable FC-SP on the switch
-feature fcsp
-
-# Configure authentication mode per interface
-interface fc1/1
-  fcsp dhchap mode on   # enforce authentication
-  # or
-  fcsp dhchap mode auto  # negotiate, accept unauthenticated if peer doesn't support
-
-# Configure a shared DHCHAP secret for a specific peer WWPN
-fcsp dhchap devicename-password pwwn 21:00:00:24:ff:a1:b2:c3 password 0 <secret>
+```text
+configure terminal
+username <name> sshkey ssh-rsa <public-key>
+end
 ```
 
-### Verification
+Protect the private key with a passphrase, and remove the key when someone leaves.
 
-```bash
-# Check FC-SP status on all interfaces
-show fcsp interface
+## Between Switches
 
-# Check DHCHAP authentication state for a VSAN
-show fcsp dhchap vsan 10
+**FC-SP** makes two switches prove who they are, before they join. It uses DHCHAP and a shared password.
 
-# Check authentication success / failure in log
-show logging | grep -i fcsp
-```
+1. Turn it on, on **both** switches: `feature fcsp`
+2. Set the DHCHAP passwords, as Cisco's [FC-SP guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_fcsp_dhchap.html) describes
+3. Choose the mode of each link:
 
----
+| Mode of the port | What it does |
+|---|---|
+| `fcsp auto-passive` | The default. Takes part if the other side starts |
+| `fcsp auto-active` | Tries, but also accepts a switch that can't |
+| `fcsp on` | Always demands it. The link stays down without it |
+| `fcsp off` | Never |
 
-## NTP (Required for AAA and Certificate Validity)
+**Start with `auto-active`.** Use `on` after both sides work, one link at a time. You set this **on the port**, not for a VSAN.
 
-Authentication mechanisms — TACACS+ accounting, certificate-based auth, Kerberos — rely on synchronized time. NTP is a prerequisite.
+From 9.4(2), MD5 isn't supported here, and SHA-1 is the default. If an older switch uses MD5, change it before the upgrade.
 
-```bash
-# Configure NTP servers
-ntp server 10.10.0.10 prefer
-ntp server 10.10.0.11
+## Verify
 
-# Verify NTP sync status
-show ntp status
-show ntp peer-status
-
-# Expected output: Clock is synchronized, stratum 3 (or lower)
-```
-
-All switches in the fabric must be synchronized to the same NTP source. Time drift between switches causes TACACS+ accounting log correlation to fail and may break certificate authentication.
-
----
-
-## Banner and Login Warning
-
-Configure a login banner to satisfy legal and compliance requirements:
-
-```bash
-# Set a warning banner displayed before login
-banner motd #
-AUTHORIZED ACCESS ONLY. All activity is monitored and logged.
-Unauthorized access is prohibited and will be prosecuted.
-#
-```
-
----
-
-## Authentication Checklist
-
-- [ ] TACACS+ configured with encrypted shared key; at least two server addresses for redundancy
-- [ ] RADIUS configured as fallback (or local-only as secondary fallback)
-- [ ] AAA authentication, authorization, and accounting all enabled
-- [ ] Local `admin` break-glass account password stored in vault
-- [ ] No personal named local accounts — all access via TACACS+
-- [ ] SSH key generated: `show crypto key mypubkey rsa` returns a valid key
-- [ ] Telnet disabled: `show feature | include telnet` returns disabled
-- [ ] NTP synchronized: `show ntp status` shows synchronized
-- [ ] Login banner configured
-- [ ] TACACS+ test: `test aaa group TACACS-SERVERS <user> <pass>` passes
-- [ ] AAA accounting events appearing in SIEM / syslog receiver
-
----
+- A company account can log in, and has the right role in `show user-account`
+- The emergency account works on the console
+- With the servers blocked in a **test**, the local account works
+- `show accounting log` shows your name, and not a shared one
+- `show fcsp interface fc1/1` shows that the link authenticated
 
 ## See also
 
-- [Mds — Access Control](../access-control/)
-- [Mds — Hardening](../hardening/)
-- [Mds — Encryption](../encryption/)
+- [Access Control](access-control.md)
+- [Hardening](hardening.md)
+- [Common Issues in Daily Work](../operations/common-issues.md)

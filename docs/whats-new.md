@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Cisco MDS pages rewritten
+
+- **Update MDS switches to NX-OS 9.4(5a).** Cisco published security holes rated up to 9.8 in October 2026, and 9.3 and older get no fix. [What to run](san/cisco/mds/release-notes.md).
+- **25 pages rewritten or corrected** in plain English for NX-OS 9.4. The old ones had commands from other Cisco products, which don't work on MDS.
+- **Corrected sizes:** the 9706 has up to 192 ports, and the 9710 up to 384. [Models and limits](san/cisco/mds/architecture/design-standards.md).
+- **Don't mix up `feature npiv` and `feature npv`.** The second one erases the switch. [Blade switches and virtual machines](san/cisco/mds/architecture/integrations.md#blade-switches-and-virtual-machines).
+- **New backup script,** which keeps only complete backups. All scripts passed 32 tests with a stand-in for the switch. [Scripts](san/cisco/mds/operations/scripts.md).
+- **Two switches lose support soon:** the 9396S in June 2027 and the 9148S in August 2028.
+- The facts come from published excerpts of Cisco's guides. Nothing was run on a real switch.
+
 ### 2026-12-29 — Nexus Dashboard pages rewritten
 
 - **Update Nexus Dashboard to 4.3.1.175 or later.** Cisco published critical flaws in September 2026, and 4.2 and older get no fix. [How to upgrade](san/cisco/nexus-dashboard/operations/install-upgrade.md).

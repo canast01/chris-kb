@@ -2,231 +2,132 @@
 tags:
   - san
   - security
-description: "Cisco MDS access control: RBAC role assignment with role name, network-admin vs. vsan-admin scoping, TACACS+ server configuration, and AAA fallback."
+description: "Roles on Cisco MDS switches: what network-admin, network-operator and server-admin may do, and how to limit a person to some VSANs."
 ---
-# MDS — Access Control
+# Cisco MDS — Access Control
 
 <div class="kb-summary">
-Cisco MDS access control: RBAC role assignment with `role name`, network-admin vs. vsan-admin scoping, TACACS+ server configuration, and AAA fallback.
+What people may do after they log in.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
-![MDS — Access Control](../../../../assets/san-cisco-mds-security-access-control.svg)
 
----
+```d2
+direction: right
+p: "Person"
+r: "Role"
+u: "Rules:\nwhich commands"
+v: "VSAN policy:\nwhich VSANs"
+p -> r
+r -> u
+r -> v
+```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `network-admin`
+- **Changes:** a wrong role stops people from working, but storage traffic goes on
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
 
----
+## Built-In Roles
 
-## Overview
+| Role | What it may do | Give it to |
+|---|---|---|
+| `network-admin` | Everything | Few people |
+| `network-operator` | Read, **except** the running and startup configuration. **The default** for new accounts | Monitoring, service desk |
+| `server-admin` | Read everything, and **install software** | Rarely. It isn't a read-only role |
 
-Access control on Cisco MDS operates at two levels: **management plane** (who can log into the switch and run commands) and **data plane** (which initiators can communicate with which targets via zoning). Both layers must be configured correctly for a secure SAN environment.
+You can't change these. You can make up to **64** of your own.
 
----
-
-## Access Control Architecture
-
-![Access Control Architecture](../../../../assets/san-cisco-mds-security-access-control-mermaid-svg.svg)
-
-### VSAN-Scoped Roles
-
-For environments where different teams own different VSANs, VSAN-scoped roles restrict a user's configuration rights to specific VSANs:
-
-```bash
-# Create a VSAN-scoped role for VSAN 20 (replication team)
-role name repl-admin
-  vsan policy permit
-    permit vsan 20
-  rule 1 permit read-write feature zone
-  rule 2 permit read-write feature vsan
-  rule 10 permit read
-
-username repladmin role repl-admin
+```text
+show role
+show user-account
 ```
 
----
+## A Role for Zones
 
-## AAA Integration (TACACS+ / RADIUS)
+This role may read, and change zones and aliases in VSAN 10 to 19:
 
-Local user accounts should be limited to break-glass scenarios. All operational access should authenticate via TACACS+ (preferred) or RADIUS.
-
-### TACACS+ Configuration
-
-```bash
-# Define TACACS+ servers
-tacacs-server host 10.10.1.10 key 7 <encrypted-key>
-tacacs-server host 10.10.1.11 key 7 <encrypted-key>
-
-# Create AAA server group
-aaa group server tacacs+ TACACS-SERVERS
-  server 10.10.1.10
-  server 10.10.1.11
-
-# Configure authentication: TACACS+ first, local as fallback
-aaa authentication login default group TACACS-SERVERS local
-
-# Configure authorization: TACACS+ for commands
-aaa authorization commands default group TACACS-SERVERS local
-
-# Configure accounting: log all exec and config commands
-aaa accounting default group TACACS-SERVERS
+```text
+configure terminal
+role name san-zoning
+  description Zones in fabric A
+  rule 1 permit show
+  rule 2 permit config feature zone
+  rule 3 permit config feature zoneset
+  rule 4 permit config feature device-alias
+  rule 5 permit exec feature copy
+  vsan policy deny
+    permit vsan 10-19
+end
+show role name san-zoning
 ```
 
-### Role Mapping via TACACS+
+- A rule allows or denies one type: `show`, `config`, `clear`, `exec` or `debug`, for one feature or for all
+- `vsan policy deny` blocks all VSANs. `permit vsan` opens some again. Cisco's older guides say that this needs the Enterprise license
+- Rule 5 lets the person save. It also allows other `copy` commands
+- **Names of features can differ.** Type `?` after `feature`, and test the role with a test account
 
-TACACS+ can return the NX-OS role as an AV-pair in the authorization response, eliminating the need for local role configuration:
+**Aliases aren't limited by VSAN.** Someone with this role can change an alias that other VSANs use.
 
-```bash
-# Cisco AV-pair in TACACS+ user profile (ISE / TACACS+ server config):
-cisco-av-pair = shell:roles*"network-admin"
+## A Role for Backups
+
+```text
+configure terminal
+role name backup-read
+  rule 1 permit show
+end
 ```
 
-When the AV-pair is returned, NX-OS assigns the role dynamically at login. No local role assignment is required beyond the user account existing (or not — TACACS+ can create dynamic accounts).
+`network-operator` can't read the settings, and `network-admin` is far too much. **This role can read password hashes**, so protect the account.
 
-### Testing AAA
+## Give a Role to a Person
 
-```bash
-# Test TACACS+ authentication for a specific user
-test aaa group TACACS-SERVERS <username> <password>
-
-# Verify TACACS+ server reachability
-show tacacs-server
-show tacacs-server statistics
-
-# Verify AAA configuration
-show aaa
+```text
+configure terminal
+username <name> role san-zoning
+no username <name> role network-operator
+end
+show user-account <name>
 ```
 
----
+**With several roles, a person can do what any of them allows.** So take away the old one. For accounts on a sign-in server, set the role [there](authentication.md#the-role-comes-from-the-server).
 
-## Management Plane ACLs
+## The Same Roles on Every Switch
 
-Restrict SSH and SNMP access to the switch management interface to authorised source IP ranges only.
+Roles belong to one switch. Cisco can share them through the fabric, or you can send the same commands to every switch. More: [Users and roles](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_users_and_common_roles.html).
 
-### SSH / Management Access ACL
+## Who Did What
 
-```bash
-# Define the management source subnet
-ip access-list MGMT-ACL
-  10 permit tcp 10.10.0.0/24 any eq 22    # SSH from management subnet
-  20 permit tcp 10.10.0.0/24 any eq 443   # HTTPS from management subnet
-  30 deny ip any any log
-
-# Apply to mgmt0 interface (inbound)
-interface mgmt0
-  ip access-group MGMT-ACL in
-
-# Verify
-show ip access-lists MGMT-ACL
-show running-config interface mgmt0
-```
-
-### SNMP Source Restriction
-
-```bash
-# Restrict SNMP polling to NMS subnet
-ip access-list SNMP-ACL
-  10 permit udp 10.10.2.0/24 any eq 161
-  20 deny udp any any eq 161 log
-
-# Restrict SNMP trap delivery (optional — traps are outbound)
-# Apply inbound on mgmt0 for polling:
-interface mgmt0
-  ip access-group SNMP-ACL in   # if separate from MGMT-ACL
-```
-
----
-
-## VSAN Isolation as an Access Control Boundary
-
-VSANs are the primary data-plane isolation mechanism. Hosts in different VSANs cannot communicate without explicit Inter-VSAN Routing (IVR) policy.
-
-```bash
-# Confirm no production host or storage ports remain in VSAN 1 (default — insecure)
-show vsan 1 membership
-# Any F_Ports listed are a configuration error — move them to a named production VSAN
-
-# Verify VSAN separation
-show vsan membership
-# Each port should be in exactly one named VSAN
-
-# Verify ISL trunk carries only the intended VSANs
-show trunk
-# Restrict to required VSANs only
-interface fc2/1
-  switchport trunk allowed vsan 10,20,99   # explicit allowlist — remove vsan 1
-```
-
----
-
-## Zoning as Data-Plane Access Control
-
-Zoning enforces which initiator-target pairs can communicate within a VSAN. Set the default zone policy to deny on **every switch**. Enhanced zoning is a separate setting and doesn't do this.
-
-```bash
-# Enable enhanced zoning on all production VSANs
-zone mode enhanced vsan 10
-zone mode enhanced vsan 20
-
-# Confirm mode
-show zone status vsan 10
-# Mode: Enhanced
-# Default-deny: enabled
-```
-
-In enhanced mode, any device not explicitly included in an active zone cannot communicate with any other device in the VSAN, regardless of FLOGI state. This is the required production standard.
-
----
-
-## Audit Logging
-
-All configuration changes should be logged with user identity and command content.
-
-```bash
-# Enable accounting for all commands
-aaa accounting default group TACACS-SERVERS
-
-# Forward syslog including accounting events to SIEM
-logging server 10.10.3.50 5 facility local7
-logging server 10.10.3.51 5 facility local7
-
-# Set local syslog level
-logging level aaa 6
-logging level zone 6
-logging level flogi 6
-
-# Verify accounting log
+```text
 show accounting log
-
-# Confirm syslog forwarding
-show logging server
+show users
 ```
 
----
+Send this record to another system. Someone with `network-admin` can delete it on the switch.
 
-## Access Control Checklist
+## Zones Are Access Control Too
 
-- [ ] All user access via TACACS+ with role assignment via AV-pair
-- [ ] Local `admin` account password stored in vault; used for break-glass only; accessed less than once per quarter under change control
-- [ ] `network-operator` role assigned to monitoring/NOC accounts
-- [ ] Management interface (mgmt0) restricted by ACL to management subnet only
-- [ ] VSAN 1 (default) has no production host or storage ports — all ports in named VSANs
-- [ ] Enhanced zoning enabled on all production VSANs (`zone mode enhanced vsan <id>`)
-- [ ] Single-initiator zoning enforced — no multi-initiator zones in production
-- [ ] AAA accounting enabled — all commands forwarded to SIEM
-- [ ] SNMP access restricted to NMS subnet; SNMPv3 only
-- [ ] Telnet disabled: `show feature | include telnet` returns `disabled`
+Zones decide which server reaches which storage. The array then decides which disks it gets. **You need both.** Someone who can change zones and the array can reach any disk, so give these rights to different people if you can.
 
----
+## Check Every Three Months
+
+- [ ] Does each account belong to someone who still needs it?
+- [ ] Who has `network-admin`, and why?
+- [ ] Do the tools have only the rights that they need?
+- [ ] Are the roles the same on all switches?
+
+## Verify
+
+- Log in with a test account. What it needs works, and `reload` is refused
+- A zone in VSAN 10 works, and one in VSAN 20 is refused
+- The backup account can run `show running-config`, but it can't change anything
 
 ## See also
 
-- [Mds — Authentication](../authentication/)
-- [Mds — Hardening](../hardening/)
-- [Mds — Encryption](../encryption/)
+- [Authentication](authentication.md)
+- [Hardening](hardening.md)
+- [Procedures](../operations/procedures.md)

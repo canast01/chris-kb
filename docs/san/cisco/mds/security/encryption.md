@@ -2,189 +2,138 @@
 tags:
   - san
   - security
+description: "Encryption on Cisco MDS: SSH keys and ciphers, SNMPv3, TLS for logs and NX-API, and encrypted links between switches and sites."
 ---
-# Cisco MDS — Security Encryption
+# Cisco MDS — Encryption
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco MDS — Security Encryption](../../../../assets/san-cisco-mds-security-encryption.svg)
+<div class="kb-summary">
+What a Cisco MDS switch can encrypt, and what it doesn't.
 
-```bash
-# Verify SSH is enabled
-show feature | include ssh
-# Expected: ssh   enabled
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
+</div>
 
-# Disable Telnet explicitly
-no feature telnet
-
-# Verify Telnet is disabled
-show feature | include telnet
-# Expected: telnet   disabled
-
-# Generate or verify RSA key pair (required for SSH server)
-crypto key generate rsa
-show crypto key mypubkey rsa
-
-# Set minimum SSH version to 2 (v1 is insecure)
-ssh version 2
-
-# View active SSH sessions
-show ssh server
-show users
+```d2
+direction: down
+q: "What do you want\nto protect?" {shape: diamond}
+a: "Management:\nSSH, SNMPv3, TLS"
+b: "Links between switches:\nTrustSec FC link encryption"
+c: "Links over IP (FCIP):\nIPsec"
+d: "Data on disk:\non the array or host"
+q -> a
+q -> b
+q -> c
+q -> d
 ```
 
-```bash
-# Generate a new self-signed certificate
-crypto ca trustpoint LOCAL-CA
-  enrollment self-signed
-  subject-name CN=mds-sw01.corp.example.com
-
-# Generate the keypair and certificate
-crypto key generate rsa label mds-ssl-key modulus 2048
-crypto ca enroll LOCAL-CA
-
-# Display the current certificate
-show crypto ca certificates
-
-# Import a CA-signed certificate (PEM format via TFTP/SCP)
-copy tftp://<server>/mds-sw01.pem bootflash:mds-sw01.pem
-crypto ca import LOCAL-CA certificate
-```
-
-```bash
-# Remove default community strings
-no snmp-server community public
-no snmp-server community private
-
-# If v2c is required for a legacy NMS: restrict to a named ACL
-# ip access-list SNMP-LEGACY-NMS
-#   permit udp 10.10.2.5/32 any eq 161
-# snmp-server community <string> group network-operator use-acl SNMP-LEGACY-NMS
-```
-
-```bash
-# Create an SNMPv3 user with authPriv (SHA auth, AES-128 privacy)
-snmp-server user nms_monitor network-operator v3 auth sha <auth-password> priv aes-128 <priv-password>
-
-# Create a trap receiver using SNMPv3
-snmp-server host 10.10.2.50 traps version 3 priv nms_monitor
-
-# Verify SNMPv3 user configuration
-show snmp user
-
-# Verify trap host configuration
-show snmp host
-
-# Test SNMP from the monitoring server (Linux)
-# snmpwalk -v3 -u nms_monitor -l authPriv -a SHA -A <auth-pass> -x AES -X <priv-pass> <switch-ip> sysDescr
-```
-
-```bash
-# Enable specific trap categories
-snmp-server enable traps link
-snmp-server enable traps entity
-snmp-server enable traps vsan
-snmp-server enable traps zone
-
-# Verify trap configuration
-show snmp trap
-
-# Check that traps are being sent (look for SNMP events in log)
-show logging | grep -i snmp
-```
-
-```bash
-# Enter key as plaintext (NX-OS encrypts automatically in running-config)
-tacacs-server host 10.10.1.10 key 0 <plaintext-key>
-
-# The stored config shows an encrypted form
-show running-config | grep tacacs
-# tacacs-server host 10.10.1.10 key 7 <encrypted-string>
-
-# Rotating TACACS+ key
-no tacacs-server host 10.10.1.10 key
-tacacs-server host 10.10.1.10 key 0 <new-plaintext-key>
-copy running-config startup-config
-```
-
-```bash
-# Enable FC-SP
-feature fcsp
-
-# Configure per-interface (F_Port connections to hosts/storage)
-interface fc1/1
-  fcsp dhchap mode on      # Require authentication — reject unauthenticated devices
-  # or
-  fcsp dhchap mode auto    # Negotiate — accept unauthenticated if peer doesn't support
-
-# Set a DHCHAP password for a specific device (by PWWN)
-fcsp dhchap devicename-password pwwn 21:00:00:24:ff:a1:b2:c3 password 0 <secret>
-
-# Verify
-show fcsp interface fc1/1
-show fcsp dhchap vsan 10
-```
-
-```bash
-# Enable FCIP feature
-feature fcip
-
-# Create FCIP interface
-interface fcip 1
-  peer-info ipaddr 10.20.0.2    # remote MDS management IP for FCIP
-  use-profile 1
-  vsan 20                        # associate with replication VSAN
-
-# Define FCIP profile (TCP parameters)
-fcip profile 1
-  ip address 10.20.0.1
-
-# Enable IPSec on the FCIP interface
-# (Requires IKE and IPSec policy configuration — see below)
-```
-
-```bash
-# Define IKE proposal
-crypto ike proposal FCIP-IKE-PROP
-  encryption aes-256-cbc
-  hash sha256
-  lifetime 86400
-
-# Define IKE policy
-crypto ike policy 10
-  proposal FCIP-IKE-PROP
-  peer 10.20.0.2
-  pre-shared-key 0 <pre-shared-key>
-
-# Define IPSec transform set
-crypto ipsec transform-set FCIP-XFORM esp-aes-256 esp-sha256-hmac
-
-# Define IPSec profile
-crypto ipsec profile FCIP-PROFILE
-  set transform-set FCIP-XFORM
-
-# Apply to FCIP interface
-interface fcip 1
-  ipsec crypto-map FCIP-PROFILE
-
-# Verify IPSec SA establishment
-show crypto ike sa
-show crypto ipsec sa
-show interface fcip 1
-```
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `network-admin`, and a console session
+- **Changes:** **new SSH keys end the SSH service for a moment.** Encryption on a link needs an outage of that link
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
 
----
+## What's Encrypted?
 
----
+| Traffic | By default |
+|---|---|
+| SSH, SCP, SFTP | Yes |
+| SNMPv3 | Yes, if you use `priv` |
+| Logs | **No**, unless you use `secure` |
+| Data from a host to its storage | **No** |
+| Data between switches | **No**. You can turn it on for some ports |
+
+**Zones don't encrypt anything.** They only decide who may talk to whom.
+
+## SSH Keys
+
+The default key can be only **1024** bits long. Look at yours:
+
+```text
+show ssh key
+```
+
+To make a new one, use the **console**, because SSH stops:
+
+```text
+configure terminal
+no feature ssh
+ssh key rsa 2048 force
+feature ssh
+end
+show ssh key
+copy running-config startup-config
+```
+
+From 8.4(1) you can go up to 4096. Afterwards, every computer warns that the key changed. **Compare it with the one on the console**, and then update the backup server and Nexus Dashboard.
+
+## SSH Ciphers
+
+New versions use strong ones by default. **`ssh ciphers all` and similar commands turn the weak ones on again.** To see if someone did that:
+
+```text
+show running-config all | include ssh
+```
+
+If you find them, remove them with `no`, such as `no ssh ciphers all`. Test your tools afterwards. More: [SSH](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/ssh_services.html).
+
+**9.5(1)** adds a key exchange for SSH that quantum computers shouldn't be able to break.
+
+## SNMPv3
+
+```text
+configure terminal
+snmp-server user <name> network-operator auth sha <password> priv aes-128 <password>
+end
+```
+
+`aes-128` matters. Before 8.5(1), the default was DES, which is weak. Check old accounts with `show snmp user`.
+
+## TLS
+
+- **Logs:** `logging server <name> 5 secure`, from 9.2(1). The switch must trust the certificate of the server
+- **NX-API:** use only HTTPS, on port 8443. Replace the built-in certificate with one from your company
+
+Write down when each certificate ends.
+
+## Links Between Switches
+
+**TrustSec FC link encryption** encrypts everything on a link between two MDS switches. It uses AES-GCM keys that you set on both sides.
+
+- Not every port and speed can do it. Look in the [guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_cts_fc_link_encryption.html) and in the release notes for your model
+- Both ends need the same keys and the same mode
+- Do one link of a port channel at a time, and check it before the next one
+- Keep the keys in your password safe. Without them you can't set up the link again
+
+Use it when a link leaves your building.
+
+## Links Between Sites over IP
+
+FCIP doesn't encrypt anything by itself. Use IPsec on switches that support it, or a VPN on your routers.
+
+```text
+configure terminal
+feature crypto ike
+feature crypto ipsec
+end
+```
+
+Then follow Cisco's [IPsec guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_ipsec_network_security.html). **Its examples use 3DES and MD5. Don't copy those.** Choose AES and SHA.
+
+## Data on Disk
+
+The switch doesn't do this. Use the encryption of the array, or of the host.
+
+## Verify
+
+- `show ssh key` shows 2048 bits or more
+- `show snmp user` shows AES for every account
+- On the log server, messages arrive on TCP 6514
+- For an encrypted link, `show interface` shows it, and no errors grow
 
 ## See also
 
-- [Mds — Hardening](../hardening/)
-- [Mds — Authentication](../authentication/)
-- [Mds — Access Control](../access-control/)
+- [Hardening](hardening.md)
+- [Authentication](authentication.md)
+- [Integrations](../architecture/integrations.md)

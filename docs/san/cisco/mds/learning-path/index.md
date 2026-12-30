@@ -1,100 +1,88 @@
 ---
 tags:
-  - learning-path
   - san
-description: "Recommended reading order for Cisco MDS 9000. Follow these stages in order to build a complete mental model before working with it in production."
+  - learning-path
+description: "Learn Cisco MDS in five steps: Fibre Channel basics, VSANs and zones, reading a switch, making safe changes, and fixing problems."
 ---
-# Cisco MDS 9000 — Learning Path
+# Cisco MDS — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Cisco MDS 9000. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Cisco MDS in five steps, without touching a production switch.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1\nBasics"
+b: "2\nRead a\nswitch"
+c: "3\nZones"
+d: "4\nChanges"
+e: "5\nProblems"
+a -> b -> c -> d -> e
 ```
 
-## Stage 1 — Architecture
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
-**Goal**: Understand the MDS VSAN model, FC routing, NPIV, and how NX-OS fabric services map to physical connectivity.
 
-**Read in this order**:
+## Step 1: Learn the Basics
 
-- [How It Works](../architecture/how-it-works/) — MDS fabric architecture: VSANs as logical fabric partitions, device alias zoning, NPIV for virtualised HBA ports, FCNS (name service), FSPF routing, port channels for ISL aggregation
-- [Design Standards](../architecture/design-standards/) — VSAN design for multi-tenancy, device alias naming conventions, single-initiator single-target zone enforcement, port channel member selection, FCoE design on MDS 9700
-- [Integrations](../architecture/integrations/) — DCNM/NDFC integration for fabric management, Cisco UCS with NPIV, storage array zoning coordination, TACACS+ for management authentication
+Read [How It Works](../architecture/how-it-works.md). You're ready when you can explain:
 
-**Why first**: VSANs and device aliases are the foundational isolation and naming layer on MDS — understanding these before deployment prevents zone sprawl and cross-VSAN connectivity errors.
+- Why there are two separate fabrics
+- What a VSAN is, and how it differs from a zone
+- What a WWPN is
 
----
+## Step 2: Read a Switch
 
-## Stage 2 — Deployment
+Ask for a login that can only read. Then run these on a test switch:
 
-**Goal**: Configure initial MDS switch parameters, build VSANs, and establish fabric peering.
+```text
+show version
+show module
+show interface brief
+show vsan
+show flogi database
+show zoneset active
+```
 
-**Read**:
+**Try it:** choose one host. Find its port, its VSAN, its zone, and the storage that it can reach.
 
-- [Deploy](../deploy/) — Initial NX-OS setup (hostname, mgmt, VSAN creation, domain ID), ISL/port channel configuration, device alias database population, zone policy and zone set activation
-- [Install & Upgrade](../operations/install-upgrade/) — NX-OS upgrade (ISSU for non-disruptive), module firmware upgrade, EPLD upgrade, compatibility matrix validation before upgrade
+## Step 3: Learn Zones
 
----
+Read [Add a Zone](../operations/procedures.md#add-a-zone). You're ready when you can explain:
 
-## Stage 3 — Operations
+- The difference between the full zoneset and the **active** one
+- What `zone commit` does, and whose changes it applies
+- Why a wrong zoneset name can cut off every host
 
-**Goal**: Manage VSANs, zones, and device aliases; monitor fabric health; and execute day-to-day administrative procedures.
+## Step 4: Make Changes on a Test Switch
 
-**Read in this order**:
+1. Create a VSAN, and put an unused port in it
+2. Add two device aliases
+3. Make a zone and activate it
+4. Take a backup. Then remove the zone, and put it back
+5. Restart the switch. What was lost, and why?
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check `show interface`, `show zoneset active`, `show fcns database`, `show fspf internal`, port error counters
-- [CLI Reference](../operations/cli-reference/) — Essential MDS NX-OS commands: `show vsan`, `zone`, `zoneset`, `device-alias`, `show flogi database`, `show port-channel summary`, `show interface fc` counters
-- [Procedures](../operations/procedures/) — Zone add/remove, VSAN membership changes, device alias create/rename, port channel member add, FCSP authentication setup, NPIV enable on edge ports
-- [Backup & Restore](../operations/backup-restore/) — `copy running-config startup-config`, config file export to TFTP/SCP, zone database backup, recovering from zone set activation failure
-- [Scripts](../operations/scripts/) — Automated interface error polling, zone change audit logging via syslog, flogi database inventory export
+## Step 5: Fix Problems
 
----
+Work through [Common Issues](../troubleshooting/common-issues.md). On the test switch, cause each of these and find it with commands only:
 
-## Stage 4 — Security
+- A host that's in the wrong VSAN
+- A zone with a mistyped WWPN
+- A link between switches that doesn't carry one VSAN
 
-**Goal**: Enforce FC-SP fabric authentication, lock down NX-OS management access, and control zone change permissions.
+## You Can Work Alone When
 
-**Read**:
-
-- [Access Control](../security/access-control/) — NX-OS RBAC roles (network-admin, vsan-admin, zone-admin, read-only), VSAN-scoped role assignment, TACACS+ role mapping
-- [Authentication](../security/authentication/) — TACACS+/RADIUS for management plane auth, FC-SP-2 DH-CHAP for inter-switch link authentication, SSH key-based access
-- [Encryption](../security/encryption/) — FC-SP-2 switch-to-switch link encryption, MACsec on management interfaces, SCP/SFTP for config transfers, TLS for DCNM API connections
-- [Hardening](../security/hardening/) — Disable Telnet and HTTP, restrict management VLANs, enable CFS (Cisco Fabric Services) distribution only over required VSANs, audit log to SIEM
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose VSAN segmentation, login failures, ISL issues, and performance degradation.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — VSAN segmented due to domain ID conflict, host FLOGI rejected (zone not found), ISL not forming, device alias database out of sync, FCoE VFC not coming up
-- [Diagnostics](../troubleshooting/diagnostics/) — `show interface fc` error counters, `show flogi database`, `debug fc`, `show fcns database detail`, `show zoneset active vsan`, EthAnalyzer for FCoE
-- [Escalation](../troubleshooting/escalation/) — Cisco TAC case creation, `show tech-support` collection, `show logging`, Cisco support for NX-OS bug escalation
-
-**Why last**: MDS troubleshooting maps failure modes back to the VSAN isolation model and fabric login sequence — context established in the Architecture and Operations stages.
-
----
+- [ ] You check **both** fabrics before you change one
+- [ ] You save the active zoning before each change
+- [ ] You can put back an old zone
+- [ ] You know which commands stop traffic
+- [ ] You know when to call Cisco
 
 ## See also
 
-- [Mds — Deploy](../deploy/)
-- [Mds — Procedures](../operations/procedures/)
-- [Mds — Common Issues](../troubleshooting/common-issues/)
+- [How It Works](../architecture/how-it-works.md)
+- [Command Reference](../operations/cli-reference.md)
+- [FAQ](../operations/faq.md)

@@ -2,34 +2,51 @@
 tags:
   - architecture
   - san
-description: "Cisco MDS 9000 series FC switches running NX-OS. Core isolation mechanism is the VSAN — multiple logical fabrics share physical hardware with separate..."
+description: "The parts of a Cisco MDS storage network: two fabrics, VSANs, zones, links between switches, fabric switches and directors."
 ---
 # Cisco MDS — Architecture
 
 <div class="kb-summary">
-Cisco MDS 9000 series FC switches running NX-OS. Core isolation mechanism is the VSAN — multiple logical fabrics share physical hardware with separate name servers, zone databases, and domain IDs per VSAN. Directors support ISSU for zero-downtime maintenance.
+The parts of a Cisco MDS storage network, and how they work together.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
 
-![Cisco MDS — Architecture — Diagram](../../../../assets/san-cisco-mds-architecture-diagram.svg)
-![Cisco MDS Architecture](../../../../assets/cisco-mds-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with DCNM/NDFC, storage arrays, and host connectivity.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Dual-fabric design, VSAN allocation, zoning model, and ISL standards.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>From the cable to the disk: logins, VSANs and zones.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Nexus Dashboard, time, logs, monitoring and NPIV.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Rules, names, models, limits and long distances.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>What to open in the firewall.</span></a>
 </div>
 
-## Platform Reference
+## How the Parts Fit Together
 
-| Model | Type | Max FC Ports | Notes |
-|---|---|---|---|
-| MDS 9132T | Fixed | 32× 32G FC | Entry/mid-range |
-| MDS 9148T | Fixed | 48× 32G FC | Mid-range |
-| MDS 9396T | Fixed | 96× 32G FC | High-density fixed |
-| MDS 9706 | Director | Up to 384 FC | Modular director — ISSU |
-| MDS 9710 | Director | Up to 576 FC | Large-scale director — ISSU |
+```d2
+direction: right
+h: "Host"
+p1: "Switch A1"
+p2: "Switch A2"
+s: "Storage"
+h <-> p1: "login,\nVSAN 10"
+p1 <-> p2: "port channel"
+p2 <-> s: "login,\nVSAN 10"
+```
 
-## Dual-Fabric Topology
+This is **fabric A**. Fabric B looks the same, and shares nothing with it.
 
+| Part | What it does |
+|---|---|
+| Fabric | A group of connected switches. You need two |
+| VSAN | Splits a switch into separate virtual fabrics |
+| Zone | Says which devices may talk to each other |
+| Port channel | Several cables that work as one link |
+| Domain ID | The number of a switch in a VSAN |
+
+Fabric switches have a fixed number of ports. **Directors** have modules, and two supervisors, so that one can fail. See [Models](design-standards.md#models).
+
+## See also
+
+- [How It Works](how-it-works.md)
+- [Deploy](../deploy/index.md)
+- [Procedures](../operations/procedures.md)

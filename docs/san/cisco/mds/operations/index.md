@@ -2,52 +2,52 @@
 tags:
   - operations
   - san
-description: "Cisco MDS day-to-day operations — VSAN management, zoning, port administration, and fabric health monitoring."
+description: "Run Cisco MDS switches each day: zones, health checks, upgrades, backups, commands and tested scripts."
 ---
 # MDS — Operations
 
 <div class="kb-summary">
-Cisco MDS day-to-day operations — VSAN management, zoning, port administration, and fabric health monitoring.
+Daily work with Cisco MDS switches.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Step-by-step operational procedures and runbooks.</span>
+  <span>Aliases, zones, VSANs, links, modules, and removing a switch.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Proactive MDS health monitoring and validation routines.</span>
+  <span>What to check each day, week and month.</span>
 </a>
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Known problems, symptoms, and resolution steps.</span>
+  <span>Locks, commits, lost settings and refused logins.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>MDS NX-OS installation, upgrade procedures, and version management.</span>
+  <span>Upgrade to 9.4(5a), and know what stops traffic.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup & Restore</strong>
-  <span>Configuration backup, restore operations, and recovery validation.</span>
+  <span>Make a backup that works, and use it.</span>
 </a>
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>MDS NX-OS command reference for day-to-day operations.</span>
+  <span>Commands by task, and the ones that do damage.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for common operational tasks.</span>
+  <span>Tested scripts that only read.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>

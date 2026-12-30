@@ -61,6 +61,17 @@ These appear in the log after `ZONE-2-ZS_MERGE_FAILED`:
 
 Agree on the right setting before you change either one. **Changing the default zone from permit to deny cuts off any device that isn't in a zone.** See [An isolated link](common-issues.md#a-link-between-switches-is-isolated).
 
+## Serious Bugs to Know
+
+| Bug | What happens | What to do |
+|---|---|---|
+| [October 2026 advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-nxosw1-cWzSbtR) | Security holes rated up to 9.8, on every MDS switch | [Update to 9.4(5a)](../operations/install-upgrade.md). There's no workaround |
+| CSCwo03706 | An upgrade with SAN Analytics turned on can damage forwarding tables, on 9132T, 9148T, 9396T and 32G modules | Turn it off **before** the upgrade |
+| CSCwv47654 | An MDS 9250i can run out of memory and restart. Still open in 9.4(5a) | Watch its memory with `show system resources`, and ask Cisco |
+| CSCws83802 | Making a certificate request can fail, up to 9.4(5) | Update |
+
+These were in Cisco's documents in December 2026. The list isn't complete.
+
 ## Find Known Bugs
 
 1. Find your version with `show version`

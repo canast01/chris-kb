@@ -1,12 +1,50 @@
 ---
 tags:
-  - operations
   - san
+  - operations
+description: "Tested scripts that only read from a Cisco MDS switch: health check, growing errors, backup, and a comparison before and after a change."
 ---
-# Cisco MDS 9000 — Operations Scripts
+# Cisco MDS — Scripts
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco MDS 9000 — Operations Scripts](../../../../assets/san-cisco-mds-operations-scripts.svg)
+<div class="kb-summary">
+Scripts that check and back up your switches. They change nothing.
+
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
+</div>
+
+```d2
+direction: right
+c: "Your server\nSSH key"
+s: "MDS switch\nshow commands"
+f: "Files on\nyour server"
+c -> s: "asks"
+s -> c: "answers"
+c -> f: "saves"
+```
+
+!!! note "What was checked"
+    All scripts were run against a **stand-in for the switch**, in 32 tests: good output, bad output, no connection and missing permission. **They weren't run on a real switch.** Try them on a test switch first, because the output can differ between versions.
+## Before you begin
+
+- **Access:** an account with an SSH key. `network-operator` is enough, except for the backup
+- **Changes:** nothing here changes a setting on the switch
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
+- **Host key:** connect once by hand, compare the key with the one on the console, and accept it. The scripts refuse unknown switches
+- **Folder:** keep all files in one folder
+
+To add your SSH key to an account on the switch:
+
+```text
+configure terminal
+username <name> sshkey ssh-rsa <public-key>
+end
+```
+
+**What the scripts return:** `0` is good, `3` means "couldn't check". **Treat 3 as a problem**, because it isn't the same as good.
+
+## The Shared Part
+
+Save this as `mds_common.sh`. The shell scripts below need it.
 
 ```bash
 #!/bin/bash
@@ -40,9 +78,9 @@ snapshot() {
 }
 ```
 
-```text title="Example output (test data)"
-(no output: the scripts below use this file)
-```
+## Check the Switch
+
+It checks the ports that you name, the zoneset and the CPU.
 
 ```bash
 #!/bin/bash
@@ -86,6 +124,10 @@ echo "Also review 'show logging last 50' and 'show environment' yourself."
 switch=sw1 cpu_pct=9 logins=2 problems=0
 Also review 'show logging last 50' and 'show environment' yourself.
 ```
+
+## Find Growing Errors
+
+It saves the counters, and compares them with the last run.
 
 ```python
 #!/usr/bin/env python3
@@ -202,310 +244,56 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-Run it once to save a baseline, then schedule it with cron. Alert on exit codes **1** and **3**:
-
-```text
-crontab -e
+```text title="Example output (test data)"
+ERRORS fc1/1 invalid CRC/FCS: up by 500
 ```
+
+The first run only saves the numbers. Then run it every 15 minutes with cron, and send an alert for `1` and `3`:
+
 ```text
 */15 * * * * MDS_HOST=<ip> MDS_USER=<user> STATE_DIR=<private-folder> python3 /opt/scripts/mds_interface_errors.py
 ```
-```yaml
----
-# mds_backup.yml
-# Usage: ansible-playbook -i inventory mds_backup.yml
-# Inventory group: cisco_mds
-# Required vars: mds_user, backup_path
 
-- name: Cisco MDS — Configuration Backup
-  hosts: cisco_mds
-  gather_facts: false
-  vars:
-    mds_user: admin
-    backup_path: /backups/mds
-    date_stamp: "{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}"
-    local_tmp: "/tmp/mds_backup_{{ inventory_hostname }}_{{ date_stamp }}"
+## Back Up the Settings
 
-  tasks:
-
-    - name: Create local temp directory
-      ansible.builtin.file:
-        path: "{{ local_tmp }}"
-        state: directory
-        mode: "0750"
-      delegate_to: localhost
-
-    - name: Capture running configuration
-      ansible.builtin.raw: show running-config
-      register: running_config
-      # Stop if the output isn't a complete-looking MDS configuration
-      failed_when: >-
-        running_config.rc != 0 or
-        'version ' not in running_config.stdout or
-        'vsan database' not in running_config.stdout
-
-    - name: Save running-config to local file
-      ansible.builtin.copy:
-        content: "{{ running_config.stdout }}"
-        dest: "{{ local_tmp }}/running-config.txt"
-      delegate_to: localhost
-
-    - name: Capture NX-OS version
-      ansible.builtin.raw: show version
-      register: show_version
-
-    - name: Save version output
-      ansible.builtin.copy:
-        content: "{{ show_version.stdout }}"
-        dest: "{{ local_tmp }}/version.txt"
-      delegate_to: localhost
-
-    - name: Capture active zoneset (all VSANs)
-      ansible.builtin.raw: show zoneset active
-      register: zoneset_active
-      failed_when: >-
-        zoneset_active.rc != 0 or 'zoneset name' not in zoneset_active.stdout
-
-    - name: Save zoneset output
-      ansible.builtin.copy:
-        content: "{{ zoneset_active.stdout }}"
-        dest: "{{ local_tmp }}/zoneset-active.txt"
-      delegate_to: localhost
-
-    - name: Archive outputs to backup server
-      ansible.builtin.archive:
-        path: "{{ local_tmp }}"
-        dest: "{{ backup_path }}/{{ inventory_hostname }}_backup_{{ date_stamp }}.tar.gz"
-        format: gz
-      delegate_to: localhost
-
-    - name: Report completion
-      ansible.builtin.debug:
-        msg: "Backup complete: {{ backup_path }}/{{ inventory_hostname }}_backup_{{ date_stamp }}.tar.gz"
-```
-```text
-[cisco_mds]
-mds1 ansible_host=192.168.1.20
-mds2 ansible_host=192.168.1.21
-```
-```text
-ansible-playbook -i inventory mds_backup.yml
-```
-```batch
-@echo off
-REM mds-health.bat — Cisco MDS health check via SSH (plink)
-REM Uses plink.exe (from PuTTY) for SSH. Download: https://www.putty.org
-REM
-REM FIRST-TIME SETUP — Accept SSH fingerprint (run once):
-REM   plink.exe -ssh admin@YOUR_MDS_IP
-REM   Type 'y' to accept the fingerprint, then Ctrl+C.
-
-set MDS_HOST=192.168.1.20
-set SSH_USER=admin
-set PLINK=plink.exe
-
-echo.
-echo === Cisco MDS Health Check ===
-echo Switch: %MDS_HOST%
-echo.
-
-echo ----------------------------------------
-echo SOFTWARE VERSION AND UPTIME (show version)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show version"
-if %ERRORLEVEL% neq 0 (
-    echo ERROR: Could not connect to %MDS_HOST%.
-    echo Check: 1) hostname is correct, 2) SSH is enabled on the switch,
-    echo        3) you have accepted the SSH fingerprint (run plink manually once).
-    exit /b 1
-)
-
-echo.
-echo ----------------------------------------
-echo INTERFACE STATUS (show interface brief)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show interface brief"
-
-echo.
-echo ----------------------------------------
-echo LOGGED-IN DEVICES (show flogi database)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show flogi database"
-
-echo.
-echo ----------------------------------------
-echo ACTIVE ZONE CONFIGURATION (show zoneset active)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show zoneset active"
-
-echo.
-echo ----------------------------------------
-echo LAST 20 LOG ENTRIES (show logging last 20)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show logging last 20"
-
-echo.
-echo ----------------------------------------
-echo CPU AND MEMORY (show system resources)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %MDS_HOST% "show system resources"
-
-echo.
-echo Done.
-```
-```text
-plink.exe -ssh admin@192.168.1.20
-```
-```bash
-cd C:\Users\YourName\Desktop
-mds-health.bat
-```
-```powershell
-# mds-port-report.ps1
-# Usage: .\mds-port-report.ps1 -MdsHost <IP> -SshUser <user> -PlinkPath <path>
-# Requires: plink.exe from PuTTY (https://www.putty.org)
-# FIRST-TIME: run  plink.exe -ssh admin@<IP>  and accept the fingerprint.
-
-param(
-    [Parameter(Mandatory)][string]$MdsHost,
-    [string]$SshUser   = "admin",
-    [string]$PlinkPath = "plink.exe"
-)
-
-function Invoke-Plink {
-    param([string]$Command)
-    $output = & $PlinkPath -ssh -l $SshUser -batch $MdsHost $Command 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "ERROR: plink failed for command: $Command" -ForegroundColor Red
-        Write-Host "Make sure you have accepted the SSH fingerprint by running plink manually once." -ForegroundColor Yellow
-        exit 1
-    }
-    return $output
-}
-
-Write-Host ""
-Write-Host "=== Cisco MDS Port Report ===" -ForegroundColor Cyan
-Write-Host "Switch : $MdsHost"
-Write-Host "Date   : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-Write-Host ""
-
-# --- Collect interface brief ---
-Write-Host "Collecting interface status..." -ForegroundColor DarkYellow
-$intfLines = Invoke-Plink "show interface brief"
-
-# --- Collect FLOGI database ---
-Write-Host "Collecting FLOGI database..." -ForegroundColor DarkYellow
-$flogiLines = Invoke-Plink "show flogi database"
-
-# --- Parse interface brief ---
-# Example line: fc1/1    1    up      F      8000  auto  on    0x010200
-$interfaces = @()
-foreach ($line in $intfLines) {
-    if ($line -match '^(fc\d+/\d+)\s+(\d+)\s+(up|down|trunking|isolated)\s+(\S+)\s+(\S+)') {
-        $interfaces += [PSCustomObject]@{
-            Interface = $Matches[1]
-            VSAN      = $Matches[2]
-            State     = $Matches[3]
-            Mode      = $Matches[4]
-            Speed     = $Matches[5]
-            WWPN      = ""
-        }
-    }
-}
-
-# --- Parse FLOGI database to get connected WWPNs per interface ---
-# Example: fc1/1     10    0x010200  20:00:00:25:b5:00:00:01  20:00:00:25:b5:00:00:01
-$flogiMap = @{}
-foreach ($line in $flogiLines) {
-    if ($line -match '^(fc\d+/\d+)\s+\d+\s+0x[0-9a-fA-F]+\s+([0-9a-fA-F:]{23})') {
-        $flogiMap[$Matches[1]] = $Matches[2]
-    }
-}
-
-# --- Enrich interface data with WWPN ---
-foreach ($intf in $interfaces) {
-    if ($flogiMap.ContainsKey($intf.Interface)) {
-        $intf.WWPN = $flogiMap[$intf.Interface]
-    }
-}
-
-# --- Print report ---
-Write-Host ""
-Write-Host ("{0,-10} {1,-6} {2,-10} {3,-8} {4,-8} {5}" -f `
-    "Interface", "VSAN", "State", "Mode", "Speed", "Connected WWPN")
-Write-Host ("-" * 72)
-
-$downCount = 0
-foreach ($intf in $interfaces | Sort-Object Interface) {
-    $isDown = ($intf.State -eq "down") -or ($intf.State -eq "isolated")
-    $color  = if ($isDown) { "Red" } else { "Green" }
-    if ($isDown) { $downCount++ }
-
-    $wwpnDisplay = if ($intf.WWPN) { $intf.WWPN } else { "(no device)" }
-    Write-Host ("{0,-10} {1,-6} {2,-10} {3,-8} {4,-8} {5}" -f `
-        $intf.Interface, $intf.VSAN, $intf.State, $intf.Mode, $intf.Speed, $wwpnDisplay) -ForegroundColor $color
-}
-
-Write-Host ""
-if ($downCount -gt 0) {
-    Write-Host "RESULT: $downCount interface(s) are DOWN or ISOLATED (shown in red)." -ForegroundColor Red
-} else {
-    Write-Host "RESULT: All FC interfaces are up." -ForegroundColor Green
-}
-```
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-```bash
-cd C:\Users\YourName\Desktop
-.\mds-port-report.ps1 -MdsHost 192.168.1.20 -SshUser admin -PlinkPath "C:\Program Files\PuTTY\plink.exe"
-```
+It keeps a backup **only if every part is complete**.
 
 ```bash
 #!/bin/bash
-# mds_daily_check.sh — run the health check and save the result
-# Usage: the same settings as mds_fabric_health.sh, plus REPORT_DIR=<folder>
+# mds_backup.sh — copy the switch's settings to this server (read-only on the switch)
+# Usage: MDS_HOST=<ip> MDS_USER=<user> BACKUP_DIR=<private-folder> ./mds_backup.sh
+# The account must be allowed to run "show running-config". The network-operator role is not.
+# Exit codes: 0 = complete backup saved, 3 = no backup (nothing incomplete is kept)
 set -u
-: "${MDS_HOST:?set MDS_HOST}" "${REPORT_DIR:?set REPORT_DIR}"
-REPORT="$REPORT_DIR/${MDS_HOST}_$(date +%Y%m%d_%H%M%S).txt"
-mkdir -p "$REPORT_DIR" && : > "$REPORT" || { echo "UNKNOWN: cannot write $REPORT" >&2; exit 3; }
-bash "$(dirname "$0")/mds_fabric_health.sh" > "$REPORT" 2>&1
-RC=$?
-cat "$REPORT"
-echo "Saved: $REPORT"
-case $RC in 0|2) exit "$RC" ;; *) exit 3 ;; esac
-```
-
-```text title="Example output (test data)"
-switch=sw1 cpu_pct=9 logins=2 problems=0
-Also review 'show logging last 50' and 'show environment' yourself.
-Saved: <report-folder>/sw1_20261129_041633.txt
-```
-
-```bash
-#!/bin/bash
-# mds_triage.sh — collect information for troubleshooting (read-only)
-# Usage: MDS_HOST=<ip> MDS_USER=<user> ./mds_triage.sh
-# Exit codes: 0 = everything collected, 3 = something is missing
-set -u
-umask 077   # the file can contain sensitive information
+umask 077   # the files contain password hashes
+: "${BACKUP_DIR:?set BACKUP_DIR}"
 . "$(dirname "$0")/mds_common.sh" || exit 3
-OUT=$(mktemp "${TMPDIR:-/tmp}/mds_triage.XXXXXX") || exit 3
-MISSING=0
 
-for CMD in "show version" "show interface brief" "show flogi database" "show zoneset active" \
-    "show system resources" "show logging last 100" "show environment"; do
-  echo "--- $CMD" >> "$OUT"
-  fetch "$CMD" '[^[:space:]]' >> "$OUT" || { echo "MISSING" >> "$OUT"; MISSING=1; }
-done
+FINAL="$BACKUP_DIR/${MDS_HOST}_$(date +%Y%m%d_%H%M%S)"
+[ ! -e "$FINAL" ] || { echo "UNKNOWN: $FINAL already exists" >&2; exit 3; }
+TMP=$(mktemp -d "$BACKUP_DIR/.partial.XXXXXX") || exit 3
+trap 'rm -rf "$TMP"' EXIT
 
-echo "Saved: $OUT"
-[ "$MISSING" -eq 0 ] || { echo "UNKNOWN: some information is missing" >&2; exit 3; }
+fetch "show running-config" '^version ' > "$TMP/running-config.txt" || exit 3
+grep -q '^vsan database' "$TMP/running-config.txt" || { echo "UNKNOWN: the configuration is incomplete" >&2; exit 3; }
+fetch "show version" 'NX-OS|system:' > "$TMP/version.txt" || exit 3
+fetch "show zoneset active" 'zoneset' > "$TMP/zoneset-active.txt" || exit 3
+fetch "show device-alias database" 'device-alias|entries' > "$TMP/device-alias.txt" || exit 3
+fetch "show flogi database" 'flogi|INTERFACE' > "$TMP/flogi.txt" || exit 3
+
+mv "$TMP" "$FINAL" || exit 3
+echo "Saved: $FINAL ($(grep -c '' "$FINAL/running-config.txt") lines of settings)"
 ```
 
 ```text title="Example output (test data)"
-Saved: /tmp/mds_triage.eE4g6f
+Saved: /backup/mds/sw1_20261229_020000 (412 lines of settings)
 ```
+
+Delete old backups yourself, and copy them to a second place.
+
+## Before and After a Change
+
+Save the state before you start:
 
 ```bash
 #!/bin/bash
@@ -526,12 +314,7 @@ echo "Saved: $BASELINE"
 grep -v '^host ' "$BASELINE" | cut -d' ' -f1 | sort | uniq -c
 ```
 
-```text title="Example output (test data)"
-Saved: <baseline-file>
-   2 login
-   2 port
-   1 zoneset
-```
+Compare it afterwards:
 
 ```bash
 #!/bin/bash
@@ -565,38 +348,45 @@ login vsan 10 21:00:00:00:00:00:00:99
 login vsan 10 21:00:00:00:00:00:00:02
 ```
 
+It doesn't compare the members of the zones, or the paths on the hosts. Check those yourself.
+
+## Collect Files for a Problem
+
 ```bash
 #!/bin/bash
-# mds_health_check.sh — for a monitoring tool. Uses the same settings and exit codes
-# as mds_fabric_health.sh. Alert on 2 (problem) AND 3 (UNKNOWN).
-exec bash "$(dirname "$0")/mds_fabric_health.sh"
+# mds_triage.sh — collect information for troubleshooting (read-only)
+# Usage: MDS_HOST=<ip> MDS_USER=<user> ./mds_triage.sh
+# Exit codes: 0 = everything collected, 3 = something is missing
+set -u
+umask 077   # the file can contain sensitive information
+. "$(dirname "$0")/mds_common.sh" || exit 3
+OUT=$(mktemp "${TMPDIR:-/tmp}/mds_triage.XXXXXX") || exit 3
+MISSING=0
+
+for CMD in "show version" "show interface brief" "show flogi database" "show zoneset active" \
+    "show system resources" "show logging last 100" "show environment"; do
+  echo "--- $CMD" >> "$OUT"
+  fetch "$CMD" '[^[:space:]]' >> "$OUT" || { echo "MISSING" >> "$OUT"; MISSING=1; }
+done
+
+echo "Saved: $OUT"
+[ "$MISSING" -eq 0 ] || { echo "UNKNOWN: some information is missing" >&2; exit 3; }
 ```
 
 ```text title="Example output (test data)"
-UNKNOWN: no valid output from 'show interface brief' on sw1
+Saved: /tmp/mds_triage.eE4g6f
 ```
 
-## Before you begin
-
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
+For a Cisco case you need more. See [What to Collect](../troubleshooting/escalation.md#what-to-collect).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Run the health check for a port that you know is down. It must return `2`
+- Run it with a wrong switch name. It must return `3`
+- Open a backup, and find a zone that you know
 
 ## See also
 
-- [Mds — Procedures](../procedures/)
-- [Mds — CLI Reference](../cli-reference/)
-- [Mds — Health Checks](../health-checks/)
+- [Health Checks](health-checks.md)
+- [Backup and Restore](backup-restore.md)
+- [Access Control](../security/access-control.md)

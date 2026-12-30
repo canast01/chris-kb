@@ -1,381 +1,281 @@
 ---
 tags:
-  - operations
   - san
-description: "Cisco MDS procedures: show flogi database, zone member management with zone name, port activation, copy running-config startup-config, and SUP switchover."
+  - operations
+description: "Add an alias or zone, remove a host, create a VSAN, connect two switches, replace a module and remove a switch on Cisco MDS."
 ---
-# MDS — Procedures
+# Cisco MDS — Procedures
 
 <div class="kb-summary">
-Cisco MDS procedures: `show flogi database`, zone member management with `zone name`, port activation, `copy running-config startup-config`, and SUP switchover.
+Step-by-step tasks for hosts, zones, VSANs, links and hardware.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
 
----
+```d2
+direction: down
+a: "Save the settings and\nthe active zoning"
+b: "Change fabric A"
+q: "Does every host have\nboth paths?" {shape: diamond}
+c: "Change fabric B"
+s: "Stop, and put A back"
+a -> b -> q
+q -> c: "Yes"
+q -> s: "No"
+```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Change Readiness
-
-- [ ] Configuration backup taken: `show running-config` output saved to jump host
-- [ ] Both fabrics (Fabric A and Fabric B) are healthy before touching either
-- [ ] VSAN configuration documented: all VSANs, membership, and active zonesets recorded
-- [ ] Zoning change reviewed and approved — peer review of zone diff completed
-- [ ] `show flogi database` baselined: full list of logins captured before change
-- [ ] Maintenance window approved and communicated to affected storage and compute teams
-- [ ] Rollback plan confirmed: procedure to restore zone config or revert VSAN change documented
-
-| Item | Status | Notes |
-|---|---|---|
-| Running config backup | | `show running-config` to jump host |
-| Both fabrics healthy | | `show interface brief` on all switches |
-| VSAN config documented | | VSAN-to-port mapping recorded |
-| Zone diff peer-reviewed | | Ticket reference |
-| Change window approved | | Ticket reference |
-
----
-
-## Maintenance Window
-
-1. Confirm both fabrics are healthy: `show interface brief` and `show flogi database` on all switches
-2. Take configuration backup: `copy running-config startup-config` and save `show running-config` to jump host
-3. Notify storage and compute teams that Fabric A (or B) will be affected
-4. Perform the change on one fabric only — leave the other fabric carrying full host I/O
-5. After change, run `show interface brief`, `show flogi database`, and `show zoneset active vsan all` to confirm state
-6. Validate host multipath paths are still active via host-side tools
-7. Review `show logging last 50` for any errors introduced by the change
-8. Repeat procedure on second fabric only after first fabric is fully validated and hosts confirmed healthy
-
----
-
-## Post-Change Validation
-
-- [ ] All FC interfaces back in connected/up state: `show interface brief`
-- [ ] FLOGI database complete — all hosts and storage logged in: `show flogi database`
-- [ ] Active zoneset matches expected post-change config: `show zoneset active vsan all`
-- [ ] No new error or critical syslog entries since change: `show logging last 50`
-- [ ] Environment still healthy — no new hardware alerts: `show environment`
-- [ ] Running config saved to startup config: `copy running-config startup-config`
-- [ ] Host multipath paths active and balanced (confirmed via host-side tool)
-- [ ] Close change ticket with validation evidence attached
-
----
-
-## Zoning
-
-### Zone Provisioning Workflow
-
-![Zone Provisioning Workflow](../../../../assets/cisco-mds-proc-zone-provisioning-workflow.svg)
-
-![Zone Provisioning Workflow](../../../../assets/cisco-mds-proc-zone-provisioning-workflow.svg)
-
-```d2
-direction: right
-
-A: "New host or storage port\nneeds fabric access" {shape: rectangle}
-B: "Get pWWN from host HBA\nor storage port" {shape: rectangle}
-C: "Create Device Alias\n(device-alias database" {shape: rectangle}
-D: "device-alias commit" {shape: rectangle}
-E: "Create Zone\n(single-initiator / single-target" {shape: rectangle}
-F: "Add Zone to Zone Set\n(zoneset name ... member ..." {shape: rectangle}
-G: "Activate Zone Set\n(zoneset activate name ... vsan N" {shape: rectangle}
-H: "Commit to fabric\n(zone commit vsan N" {shape: rectangle}
-I: "Save config\n(copy running-config startup-config" {shape: rectangle}
-J: "Verify: show zoneset active vsan N\nshow flogi database vsan N" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-F -> G
-G -> H
-H -> I
-I -> J
-```
-
-### Device Aliases
-
-![Device Aliases](../../../../assets/cisco-mds-proc-device-aliases.svg)
-### Create and Manage Zones
-
-![Create and Manage Zones](../../../../assets/cisco-mds-proc-create-and-manage-zones.svg)
-
-![Create and Manage Zones](../../../../assets/cisco-mds-proc-create-and-manage-zones.svg)
-
-```bash
-# Create zone and add members
-switch# zone name esxi01_hba0__fa01_ct0_p0 vsan 10
-switch(config-zone)# member device-alias esxi01_hba0
-switch(config-zone)# member device-alias fa01_ct0_p0
-switch(config-zone)# member device-alias fa01_ct0_p1
-switch(config-zone)# exit
-
-# Remove a member
-switch# zone name esxi01_hba0__fa01_ct0_p0 vsan 10
-switch(config-zone)# no member device-alias fa01_ct0_p1
-switch(config-zone)# exit
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-### Zone Set Management
-
-![Zone Set Management](../../../../assets/cisco-mds-proc-zone-set-management.svg)
-
-![Zone Set Management](../../../../assets/cisco-mds-proc-zone-set-management.svg)
-
-```bash
-# Create zone set and add zones
-switch# zoneset name dc1-fabA-prod vsan 10
-switch(config-zoneset)# member esxi01_hba0__fa01_ct0_p0
-switch(config-zoneset)# member esxi01_hba1__fa01_ct1_p0
-switch(config-zoneset)# exit
-
-# First check the active zoneset name: a wrong name can cut off storage.
-# "zoneset overwrite-control vsan 10" helps prevent this.
-switch# show zoneset active vsan 10
-switch# zoneset activate name dc1-fabA-prod vsan 10
-
-# Enhanced mode: check the changes, then commit. Basic mode: skip these two commands.
-switch# show zone pending-diff vsan 10
-switch# zone commit vsan 10
-switch# copy running-config startup-config
-```
-
-### Enhanced Zoning (recommended)
-
-![Enhanced Zoning (recommended)](../../../../assets/cisco-mds-proc-enhanced-zoning-recommended.svg)
-
-![Enhanced Zoning (recommended)](../../../../assets/cisco-mds-proc-enhanced-zoning-recommended.svg)
-
-!!! danger "Enhanced mode and default zone access are separate"
-    - **Enhanced zoning doesn't set default zone access to deny.** Check the default zone
-      on **every switch**, because that setting isn't shared across the fabric.
-    - Changing it to deny can cut off devices that rely on it. Make sure they're zoned first.
-    - Turning on enhanced mode takes a **fabric-wide lock** and distributes the active and
-      full zoning databases. Every switch must support it. Back up zoning first, and do one
-      fabric at a time in a maintenance window. See Cisco's [zoning guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html).
+- **Access:** `network-admin`, or your own role for zones
+- **Changes:** **these steps can cut hosts off from their storage.** Use an approved change window
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
+- **One fabric at a time:** change A, check every host, and only then change B
+- **Save first.** Run this, and keep the output:
 
 ```text
-show zone status vsan 10
+copy running-config startup-config
 show zoneset active vsan 10
-configure terminal
-zone mode enhanced vsan 10
-end
 show zone status vsan 10
+show flogi database vsan 10
 ```
 
-### Example: Zone a New Host to FlashArray
+## Add a Device Alias
 
-![Example: Zone a New Host to FlashArray](../../../../assets/cisco-mds-proc-example-zone-a-new-host-to-flasharray.svg)
+1. Find the WWPN of the host port, and **compare it with the host itself**:
 
-![Example: Zone a New Host to FlashArray](../../../../assets/cisco-mds-proc-example-zone-a-new-host-to-flasharray.svg)
+    ```text
+    show flogi database vsan 10
+    ```
 
-```bash
-# 1. Add device aliases
-switch# device-alias database
-switch(config-device-alias-db)# device-alias name web01_hba0 pwwn 10:00:00:90:fa:ab:cd:ef
-switch(config-device-alias-db)# device-alias name web01_hba1 pwwn 10:00:00:90:fa:ab:cd:f0
-switch(config-device-alias-db)# exit
-switch# device-alias commit
+2. Add the alias, look at the change, and commit it:
 
-# 2. Create zone (Fabric A — VSAN 10)
-switch# zone name web01_hba0__fa01_ct0_p0 vsan 10
-switch(config-zone)# member device-alias web01_hba0
-switch(config-zone)# member device-alias fa01_ct0_p0
-switch(config-zone)# exit
+    ```text
+    configure terminal
+    device-alias database
+    device-alias name esxi01_hba0 pwwn 21:00:00:e0:8b:05:05:04
+    exit
+    show device-alias database pending-diff
+    device-alias commit
+    end
+    ```
 
-# 3. Add to active zone set
-switch# zoneset name dc1-fabA-prod vsan 10
-switch(config-zoneset)# member web01_hba0__fa01_ct0_p0
-switch(config-zoneset)# exit
+**If it says that the name or WWPN exists,** don't delete anything. Find out which device uses it.
 
-# 4. Check the active zoneset name, then activate and save
-switch# show zoneset active vsan 10
-switch# zoneset activate name dc1-fabA-prod vsan 10
-# Enhanced mode: check the changes, then commit. Basic mode: skip these two commands.
-switch# show zone pending-diff vsan 10
-switch# zone commit vsan 10
-switch# copy running-config startup-config
+!!! danger "Commit can overwrite other switches"
+    If the switches don't have the same alias list, `device-alias commit` replaces the others' lists with this one. First check that `show cfs merge status name device-alias` shows **one** group, without errors.
 
-# Repeat on Fabric B switch / VSAN for HBA1
+## Add a Zone
+
+1. Look at the active zoneset, and **note its exact name**:
+
+    ```text
+    show zoneset active vsan 10
+    show zone status vsan 10
+    ```
+
+    If `show zone status` shows a lock, someone else is changing zones. Stop, and ask them.
+
+2. Create the zone, with one host port and its storage ports. Add it to the zoneset:
+
+    ```text
+    configure terminal
+    zone name esxi01_hba0__array01 vsan 10
+      member device-alias esxi01_hba0
+      member device-alias array01_ct0
+      member device-alias array01_ct1
+    zoneset name <active-zoneset> vsan 10
+      member esxi01_hba0__array01
+    end
+    ```
+
+    With smart zoning, add `init` after the host and `target` after each storage port.
+
+3. Compare the zoneset that you're going to activate with the active one:
+
+    ```text
+    show zoneset name <active-zoneset> vsan 10
+    show zoneset active vsan 10
+    ```
+
+    **Only your new zone should be different.** If zones are missing, stop.
+
+4. Activate it:
+
+    ```text
+    configure terminal
+    zoneset activate name <active-zoneset> vsan 10
+    ```
+
+5. **Enhanced mode only:** read the waiting changes, then commit:
+
+    ```text
+    show zone pending-diff vsan 10
+    zone commit vsan 10
+    end
+    ```
+
+    `zone commit` applies **every** waiting change, including other people's. With `zone confirm-commit enable vsan 10`, the switch shows the differences and asks you each time.
+
+6. Check that it works, then save:
+
+    ```text
+    show zoneset active vsan 10
+    copy running-config startup-config
+    ```
+
+    A `*` beside a member means that it's logged in.
+
+!!! danger "The wrong zoneset name cuts off every other host"
+    Only one zoneset is active. If you activate another one, it **replaces** all the zones that work now. Copy the name from step 1.
+
+**Roll back:** take your zone out of the zoneset with `no member <zone>`, then repeat steps 3 to 6.
+
+## Remove a Host
+
+1. Ask the owner, and check that the host is **off** or no longer uses this storage
+2. Take its zone out of the zoneset, activate, and commit as above
+3. Wait a few days. It's easy to put back
+4. Delete the zone and the alias
+5. Shut down the port, and change its description
+
+## Create a VSAN
+
+```text
+configure terminal
+vsan database
+vsan 10
+vsan 10 name FAB_A_PROD
+end
+show vsan
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Device-alias name web01_hba0 pwwn 10:00:00:90:fa:ab:cd:ef is in use.` | Don't delete an alias that may be in use. Find out which device and zones use it, then choose another name or plan the change. |
-    | `Zoneset activation failed: conflicting zone configuration.` | Don't deactivate the active zoneset: it can stop storage traffic, including IVR traffic in other VSANs. Check `show zoneset active` and `show zone pending-diff`, then edit the full zoneset and activate it again. |
+Create it on **every** switch that needs it, and allow it on the links between them.
 
-### VSAN Membership
+## Move a Port to Another VSAN
 
-![VSAN Membership](../../../../assets/cisco-mds-proc-vsan-membership.svg)
+!!! danger "The device is cut off at once"
+    It leaves its VSAN and all its zones. Only do this with a port that nobody uses, or in a planned outage.
 
-![VSAN Membership](../../../../assets/cisco-mds-proc-vsan-membership.svg)
-
-```bash
-# Show which ports are in a VSAN
-switch# show vsan 10 membership
-
-# Assign a port to a VSAN
-switch# vsan database
-switch(config-vsan-db)# vsan 10 interface fc1/5
-switch(config-vsan-db)# exit
-switch# copy running-config startup-config
+```text
+show interface fc1/5
+show flogi database interface fc1/5
+configure terminal
+vsan database
+vsan 10 interface fc1/5
+end
+show vsan membership interface fc1/5
 ```
 
-### Zone Troubleshooting
+**Don't delete a VSAN** while ports are in it. They go to VSAN 4094 and stop working. If you create the VSAN again, the ports **don't** come back by themselves.
 
-![Zone Troubleshooting](../../../../assets/cisco-mds-proc-zone-troubleshooting.svg)
+## Connect Two Switches
 
-![Zone Troubleshooting](../../../../assets/cisco-mds-proc-zone-troubleshooting.svg)
+First, compare both switches: [Compare, Then Connect](../deploy/index.md#8-compare-then-connect). Then, on **each** switch:
 
-| Symptom | Command | Action |
-|---|---|---|
-| Host HBA not logged in | `show flogi database vsan 10` | Check cable, SFP, port state; check VSAN assignment |
-| Host can't see storage | `show zone name <zone> vsan 10` | Confirm alias pWWNs are correct; zone set active |
-| Zone set not active | `show zoneset active vsan 10` | Run `zoneset activate name <zset> vsan <n>` |
-| Device alias commit fails | `show device-alias status` | Resolve conflicts; check for duplicate aliases |
-| Changes not persisted | `show startup-config \| include zone` | Run `copy running-config startup-config` |
-| Two hosts in same zone | `show zone vsan 10` | Split into single-initiator zones |
-
-### Zone Audit
-
-![Zone Audit](../../../../assets/cisco-mds-proc-zone-audit.svg)
-
-![Zone Audit](../../../../assets/cisco-mds-proc-zone-audit.svg)
-
-```bash
-# List all zones in VSAN — review for multi-initiator zones
-switch# show zone vsan 10
-
-# Check what a specific device can reach
-switch# show zone member pwwn 10:00:00:90:fa:12:34:56 vsan 10
-
-# Show fabric name server — all visible devices
-switch# show fcns database vsan 10
-
-# Diff running vs active zone set (catch uncommitted changes)
-switch# show zone vsan 10
-switch# show zoneset active vsan 10
+```text
+configure terminal
+interface port-channel 1
+  switchport description <other-switch>
+  switchport trunk allowed vsan 10
+interface fc1/47-48
+  channel-group 1 force
+  no shutdown
+end
+show port-channel summary
+show interface trunk vsan 10
 ```
 
-## Add a New Switch to an Existing VSAN
+- `force` gives the ports the settings of the port channel. **Only use ports that nobody uses**
+- From 8.4(1), the mode is **active**, so a wrong cable is noticed
+- Use at least two cables. On a director, put them in different modules
 
-**Before you connect the new switch**, check that its domain IDs are unused, its zoning won't conflict, and its VSANs and default zone settings match. Save the zoning on both switches. Then turn on one ISL in a maintenance window, and check `show topology`, `show fcdomain domain-list` and `show zoneset active` before adding more.
+**To add another VSAN later:** use `switchport trunk allowed vsan add 20`. **Without `add`, you replace the list**, and the other VSANs stop. More: [Trunking](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/configuring_trunking.html).
 
-```bash
-# On existing switch: add ISL port to VSAN
-switch# vsan database
-switch(config-vsan-db)# vsan <id> interface fc1/1
-switch(config-vsan-db)# exit
+## Allow Several WWPNs on a Port
 
-# On new switch: bring up ISL port
-switch# interface fc1/1
-switch(config-if)# no shutdown
+Blade switches and virtual machines need NPIV:
 
-# Verify new switch appears in fabric topology
-switch# show topology
+```text
+configure terminal
+feature npiv
+end
 ```
 
-## Create a Device Alias
+It applies to the whole switch. Don't confuse it with `feature npv`, which **erases the switch**.
 
-`device-alias database; device-alias name host01_hba0 pwwn 10:00:00:00:00:00:00:01; device-alias commit` — simplifies zone membership management.
+## Connect Devices in Two VSANs
 
-```bash
-switch# device-alias database
-switch(config-device-alias-db)# device-alias name host01_hba0 pwwn 10:00:00:00:00:00:00:01
-switch(config-device-alias-db)# exit
-switch# device-alias commit
+**Inter-VSAN routing (IVR)** lets a device in one VSAN use a device in another. It needs a license. It's harder to run and to fix, so use one VSAN if you can.
+
+1. `feature ivr` and `ivr nat` on every switch that joins the VSANs
+2. `ivr distribute`, so that the switches share the settings
+3. Create the topology and activate it
+4. Create an IVR zone and an IVR zoneset, and activate it
+5. `ivr commit`
+
+Follow [Cisco's example](https://www.cisco.com/c/en/us/support/docs/storage-networking/ivr/200087-IVR-Scenarios-and-vsan-topologies.html) and [guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/ivr/cisco-mds-9000-nx-os-ivr-configuration-guide-9x/basic_ivr.html) exactly. A mistake can affect both VSANs.
+
+## Replace a Module in a Director
+
+1. Move or shut down its ports. **Check that each host has another path**
+2. Save the settings, and note which ports were on
+3. Turn the module off:
+
+    ```text
+    configure terminal
+    poweroff module <slot>
+    end
+    show module
+    ```
+
+4. Replace it, following the [hardware guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/hw/9700/cisco-mds-9700-switching-module-installation-guide/installing-removing-and-verifying-field-replaceable-units.html)
+5. Turn it on with `no poweroff module <slot>`, and wait until `show module` says `ok`
+6. Turn on the ports that were on before
+
+If the new module is a **different model**, remove the old settings with `purge module <slot> running-config`. This deletes the settings of all its ports.
+
+For a **supervisor**, make sure that it's the standby one, and use `out-of-service module <slot>`. Wait for `powered-dn` before you pull it out. Otherwise traffic can stop.
+
+## Switch to the Other Supervisor
+
+```text
+show system redundancy status
+show module
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Device alias 'host01_hba0' already exists` | Don't delete an alias that may be in use. Find out which device and zones use it, then choose another name or plan the change. |
+Only continue if the other one says `ha-standby`. Then:
 
-## Create an IVR Zone (Inter-VSAN Routing)
-
-Configure IVR topology → `ivr zoneset name ivr_prod` → `ivr zone name zone_ivr_host01_array01` → add members from different VSANs → `ivr zoneset activate name ivr_prod`.
-
-```bash
-# Configure IVR topology
-switch# ivr topology distribute
-
-# Create IVR zone with members from different VSANs
-switch# ivr zone name zone_ivr_host01_array01
-switch(config-ivr-zone)# member pwwn 10:00:00:00:00:00:00:01 vsan 10
-switch(config-ivr-zone)# member pwwn 50:00:00:00:00:00:00:02 vsan 20
-switch(config-ivr-zone)# exit
-
-# Add to IVR zone set and activate
-switch# ivr zoneset name ivr_prod
-switch(config-ivr-zoneset)# member zone_ivr_host01_array01
-switch(config-ivr-zoneset)# exit
-switch# ivr zoneset activate name ivr_prod
+```text
+system switchover
 ```
 
-## Check Fabric Login Table
+Your session ends. Connect again, and wait until the old one is `ha-standby`. More: [High availability](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/high-availability/cisco-mds-9000-nx-os-high-availability-configuration-guide-9x/configuring_high_availability.html).
 
-`show flogi database vsan <id>` — lists all logged-in devices with FCID and WWPN; confirm expected hosts and arrays present.
+## Remove a Switch
 
-```bash
-switch# show flogi database vsan <id>
-```
-
-## Collect NX-OS Tech-Support for TAC
-
-`show tech-support` → save output to file; `copy running-config bootflash:switch-config-backup.cfg` for configuration backup.
-
-```bash
-# Collect tech-support (redirect to file)
-switch# show tech-support > bootflash:tech-support-$(date +%Y%m%d).txt
-
-# Save configuration backup
-switch# copy running-config bootflash:switch-config-backup.cfg
-```
-
-## Replace a Failed Module (Line Card)
-
-`out-of-service module <slot>` → physically swap module → `no out-of-service module <slot>` → verify `show module` shows Online.
-
-```bash
-# Take module out of service
-switch# out-of-service module <slot>
-
-# -- Physical swap of line card --
-
-# Bring module back into service
-switch# no out-of-service module <slot>
-
-# Verify module is Online
-switch# show module
-```
-
----
+1. Move all hosts and storage to other switches
+2. `show flogi database` must be **empty**
+3. Check with `show topology` that no other switch needs this one to reach the rest
+4. Shut down the links to it, on **both** ends
+5. Wait a few days
+6. Take a last backup, and erase the switch before it leaves the building
+7. Update your records and the list of domain IDs
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+After every change:
 
----
+- Every host has all its paths, in fabric A **and** fabric B
+- `show zoneset active vsan 10` shows what you planned, and nothing is missing
+- `show logging last 50` has no new errors
+- You saved it with `copy running-config startup-config`
+- The change is in your change record
 
 ## See also
 
-- [Mds — Health Checks](../health-checks/)
-- [Mds — CLI Reference](../cli-reference/)
-- [Mds — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](scripts.md)
+- [Backup and Restore](backup-restore.md)
+- [Common Issues](../troubleshooting/common-issues.md)

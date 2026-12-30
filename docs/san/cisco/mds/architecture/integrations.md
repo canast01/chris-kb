@@ -2,125 +2,124 @@
 tags:
   - architecture
   - san
-description: "Cisco MDS integrations: DCNM fabric management, vCenter SAN adapter plugin, UCS service profile SAN boot, and SNMP/syslog target configuration."
+description: "Connect Cisco MDS switches to Nexus Dashboard, sign-in servers, syslog, SNMP, time servers, blade switches and automation."
 ---
-# MDS — Integrations
+# Cisco MDS — Integrations
 
 <div class="kb-summary">
-Cisco MDS integrations: DCNM fabric management, vCenter SAN adapter plugin, UCS service profile SAN boot, and SNMP/syslog target configuration.
+What an MDS switch connects to, and how to set it up.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
-![MDS — Integrations](../../../../assets/san-cisco-mds-architecture-integrations.svg)
 
----
-
-## Nexus Dashboard Fabric Controller (NDFC)
-
-NDFC (formerly DCNM) provides centralised zone management, fabric topology visibility, performance monitoring, and firmware orchestration across all MDS switches.
-
-**Key capabilities:**
-
-- Zone provisioning from a single GUI without SSHing to individual switches
-- Fabric topology view with ISL health and utilisation
-- Per-port performance graphs (IOPS, MB/s, errors)
-- Firmware upgrade orchestration
-
-**Setup:**
-
-1. Deploy the NDFC virtual appliance.
-2. Discover MDS switches: NDFC → Manage → Inventory → Discover → enter switch IP and credentials.
-3. Configure SNMP v3 on each switch for telemetry collection (NDFC requires SNMP and SSH access).
-
----
-
-## VMware FC Connectivity
-
-ESXi hosts connect to storage via FC HBAs, which log into the MDS fabric and are zoned to storage target ports.
-
-```mermaid
-sequenceDiagram
-  participant ESXi as ESXi Host
-  participant MDSA as MDS Fabric A
-  participant MDSB as MDS Fabric B
-  participant FA as FlashArray
-
-  ESXi->>MDSA: HBA0 FLOGI (Fabric A, VSAN 10)
-  MDSA-->>ESXi: FCID assigned
-  ESXi->>MDSB: HBA1 FLOGI (Fabric B, VSAN 11)
-  MDSB-->>ESXi: FCID assigned
-
-  Note over MDSA,FA: Admin creates device aliases and zones
-
-  MDSA->>MDSA: device-alias commit<br/>zone create + zoneset activate (VSAN 10)
-  MDSB->>MDSB: device-alias commit<br/>zone create + zoneset activate (VSAN 11)
-
-  ESXi->>FA: PLOGI + PRLI to CT0 via Fabric A
-  ESXi->>FA: PLOGI + PRLI to CT1 via Fabric B
-  FA-->>ESXi: Volumes visible via both paths (ALUA)
+```d2
+direction: down
+m: "MDS switch"
+nd: "Nexus Dashboard"
+aaa: "Sign-in server"
+log: "Log server"
+ntp: "Time server"
+snmp: "Monitoring"
+api: "Scripts (NX-API)"
+nd -> m: "manages"
+api -> m: "asks"
+m -> aaa: "checks logins"
+m -> log: "sends logs"
+m -> ntp: "asks the time"
+m -> snmp: "sends traps"
 ```
 
----
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
-## Dell PowerMax Integration
 
-PowerMax FA (Front-End Adapter) ports log into the MDS fabric. Each FA port is registered as a device alias.
+## Before you begin
 
-```bash
-# Show PowerMax FA port registrations
-show flogi database vsan 10 | grep <powermax-wwpns>
+- **Access:** an account with the `network-admin` role
+- **Changes:** these settings don't touch storage traffic, except NPV mode, which **erases the switch**
+- **Save** at the end with `copy running-config startup-config`
 
-# Create device aliases for PowerMax FA ports
-device-alias database
-  device-alias name powermax01_fa0e pwwn 5x:xx:xx:xx:xx:xx:xx:xx
-device-alias commit
+## Nexus Dashboard
+
+Nexus Dashboard manages all your switches in one place. It needs SNMPv3 and SSH, with the same account on every switch of the fabric. It receives traps on UDP **2162**, not 162. See [Nexus Dashboard](../../nexus-dashboard/index.md).
+
+## Time
+
+```text
+configure terminal
+ntp server <time-server-1> prefer
+ntp server <time-server-2>
+end
+show ntp peer-status
 ```
 
-For SRDF/A replication, the SRDF director ports on both arrays are zoned together in the replication VSAN (e.g., VSAN 20/21) — not in the production VSAN.
+Without the right time, you can't compare logs, and certificates can fail. More: [NTP](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fundamentals/cisco-mds-9000-nx-os-fundamentals-configuration-guide-9x/configuring_ntp.html).
 
----
+## Logs
 
-## Pure Storage FlashArray Integration
-
-Pure FlashArray target ports are registered as device aliases and zoned per host.
-
-```bash
-# Pure array target ports (get WWPNs from Pure UI: Settings → SAN)
-device-alias database
-  device-alias name pure-fa01_ct0.eth4 pwwn 52:4a:xx:xx:xx:xx:xx:xx
-device-alias commit
-
-# Zone: one zone per host HBA to one Pure target port
-zone name esxi-host01_hba0-pure-fa01_ct0 vsan 10
-  member device-alias esxi-host01_hba0
-  member device-alias pure-fa01_ct0.eth4
+```text
+configure terminal
+logging server <log-server> 5 secure
+syslog priority 1 msg "test message"
+end
 ```
 
-Pure recommends at least 2 target ports per host path for redundancy. Zone each host HBA to 2 Pure target ports (one zone per pair).
+`5` sends notices and everything more serious. `secure` uses TLS, on TCP **6514**. It needs certificates on the switch first, and 9.2(1) or later. Without `secure`, logs go to UDP 514 in **plain text**. The second command sends a test. Check that it arrives. More: [Message logging](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_system_message_logging.html).
 
----
+## Alerts by SNMP
 
-## SNMP and Syslog
+Use SNMPv3. Versions 1 and 2c send their password in plain text.
 
-```bash
-# Configure SNMP v3 (preferred over v2c)
-snmp-server user <username> network-operator auth sha <auth-password> priv aes-128 <priv-password>
-snmp-server host <monitoring-server-ip> traps version 3 priv <username>
-
-# Configure syslog forwarding
-logging server <siem-ip> 5 facility local7
-# Level 5 = notifications (includes port state changes and zone changes)
+```text
+configure terminal
+snmp-server user <name> network-operator auth sha <password> priv aes-128 <password>
+end
+show snmp user
 ```
 
-Verify SNMP is reachable from the monitoring server:
+Then add the receiver. `priv` encrypts the traps. The default port is 162:
 
-```bash
-snmpwalk -v3 -u <username> -l authPriv -a SHA -A <auth-pass> -x AES -X <priv-pass> <switch-ip> sysDescr
+```text
+configure terminal
+snmp-server host <receiver> traps version 3 priv <name> udp-port 162
+end
 ```
 
----
+More: [SNMP](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_snmp.html).
+
+## Sign-In Servers
+
+TACACS+, RADIUS and LDAP work. See [Authentication](../security/authentication.md).
+
+## Blade Switches and Virtual Machines
+
+| You have | Turn on | Where |
+|---|---|---|
+| Several WWPNs on one port, such as virtual machines or a blade switch | `feature npiv` | On the MDS switch that they connect to |
+| An MDS switch that should act like a host | `feature npv` | On the edge switch |
+
+!!! danger "`feature npv` erases the switch"
+    It deletes the configuration and restarts the switch. Copy the configuration to another system first.
+
+NPIV is off by default, and applies to the whole switch. `switchport mode NP` belongs to the **uplink of an NPV switch**, not to ports that need NPIV. More: [NPV](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/configuring_npv.html).
+
+## Automation
+
+- **NX-API** answers over HTTPS on port **8443**. Turn it on with `feature nxapi`, and only if you use it. Turn off the HTTP port with `no nxapi http`. More: [NX-API](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/programmability/cisco-mds-9000-nx-os-programmability-guide-9x/nx_api.html)
+- **SSH** is enough for the [scripts](../operations/scripts.md) on this site
+
+## Hosts and Arrays
+
+Check the support list of the **array vendor** for the switch version, the adapter and its driver. Cisco's [compatibility matrix](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/compatibility-matrix/cisco-mds-9000-nx-os-compatibility-matrix-9x.html) covers the switch, its modules and its SFPs.
+
+## Verify
+
+- `show ntp peer-status` lists your servers
+- The test message is on the log server
+- A person can log in with their company account, **and** the local account still works on the console
 
 ## See also
 
-- [Mds — How It Works](../how-it-works/)
-- [Mds — Design Standards](../design-standards/)
+- [Ports](ports.md)
+- [Authentication](../security/authentication.md)
+- [Hardening](../security/hardening.md)

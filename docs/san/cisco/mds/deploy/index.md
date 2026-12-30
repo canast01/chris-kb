@@ -1,354 +1,164 @@
 ---
 tags:
-  - deployment
   - san
-search:
-  boost: 1.5
+  - deploy
+description: "Set up a new Cisco MDS switch: first start, version, time, sign-in, VSANs, domain ID, links, zoning, backup and a final check."
 ---
+# Cisco MDS — Deploy
+
+<div class="kb-summary">
+From an unopened switch to a working part of the fabric.
+
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
+</div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-rack_and_cable: "Rack and Cable" {shape: rectangle}
-initial_nxos_setup: "Initial NX-OS Setup" {shape: rectangle}
-configure_vsan_and_port_channels: "Configure VSAN and Port Channels" {shape: rectangle}
-zone_configuration: "Zone Configuration" {shape: rectangle}
-ndfc_integration: "NDFC Integration" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> rack_and_cable
-rack_and_cable -> initial_nxos_setup
-initial_nxos_setup -> configure_vsan_and_port_channels
-configure_vsan_and_port_channels -> zone_configuration
-zone_configuration -> ndfc_integration
-ndfc_integration -> validate
+direction: down
+a: "First start on the console"
+b: "Update NX-OS"
+c: "Time, logs, sign-in"
+d: "VSANs and domain ID"
+e: "Zoning settings"
+f: "Compare with the fabric"
+q: "All the same?" {shape: diamond}
+g: "Connect the link"
+s: "Fix it first"
+a -> b -> c -> d -> e -> f -> q
+q -> g: "Yes"
+q -> s: "No"
+s -> f
 ```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Access:** the console cable, and the `admin` account
+- **Changes:** **a wrong setting can isolate or disturb the fabric that you connect to.** Finish every step before you plug in a link between switches
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
+- **Decide first:** name, address, VSAN numbers, and a domain ID that nobody else uses. See [Design Standards](../architecture/design-standards.md)
 
----
+## 1. First Start
 
-# Cisco MDS — Initial Deployment
+Connect to the console, and turn on the switch. The setup starts by itself. The answers that matter:
 
-This guide covers deploying a Cisco MDS 9000 series SAN switch from physical installation through validated host connectivity. Applies to Cisco MDS 9132T, 9148T, 9396T fixed-port switches and MDS 9706/9710/9718 directors running NX-OS 8.x or 9.x.
+| Question | Answer |
+|---|---|
+| Admin password | A long one. Store it in your password safe |
+| SNMP community | **No**. Use SNMPv3 later |
+| Telnet | **No** |
+| SSH, key type and length | **Yes**, `rsa`, **2048** or more. The default of 1024 is too short |
+| NTP server | Your time server |
+| Default switchport state | **shut**. Ports stay off until you need them |
+| Default zone policy | **deny** |
+| Full zoneset distribution | **yes** |
+| Default zone mode | **enhanced**, if the fabric uses it |
 
----
+More: [Setup utility](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fundamentals/cisco-mds-9000-nx-os-fundamentals-configuration-guide-9x/m_using_the_cisco_nx-os_setup_utility.html).
 
-## Prerequisites
+## 2. Update NX-OS
 
-**Hardware:**
+Do this **now**, while nothing is connected. Go to [9.4(5a)](../release-notes.md), and for a 64G switch also install the EPLD update. See [Install and Upgrade](../operations/install-upgrade.md).
 
-- Cisco MDS 9000 series switch or director chassis with line card modules installed
-- 16Gb, 32Gb, or 64Gb FC SFP transceivers (Cisco requires Cisco-branded optics unless `service unsupported-transceiver` is enabled)
-- FC cables matching transceiver type (OM3/OM4 multi-mode for short runs)
-- OOB management switch for MGMT0 Ethernet port
-
-**Fabric design decisions (make before installing):**
-
-- VSAN IDs: unique per logical fabric — typically VSAN 10 for Fabric A, VSAN 20 for Fabric B
-- Domain ID: unique per switch within a VSAN — reserve one domain ID per switch
-- Port channel grouping for ISLs if multiple links connect two switches
-- Zone naming convention (e.g., `z_<hostname>_<hba_port>_<storage_wwn_short>`)
-
-**Credentials and access:**
-
-- Console cable (USB mini or RJ-45 depending on model) for initial setup
-- NX-OS license: MDS switches require a SAN\_ENTERPRISE\_PKG license for advanced features (IVR, SME encryption). Base features (VSANs, zones) are included in the base license.
-- Cisco NDFC (formerly DCNM) or Cisco Fabric Manager details if adding to centralized management
-
----
-
-## Rack and Cable
-
-1. Mount the switch in the rack using the provided rack ears. Directors go into a Cisco-supplied cabinet or a standard 42U rack with reinforced rails.
-2. For director chassis: install Supervisor modules first (slots 1 and 2), then line cards. Do not mix 16G and 32G line cards in the same VSAN without verifying compatibility.
-3. Connect redundant PDU cables from each power supply to separate circuit feeds.
-4. Connect the MGMT0 port to the OOB management switch.
-5. Install SFPs in ISL ports and connect ISL cables between switches.
-6. Install SFPs in host-facing and storage-facing ports and connect cables.
-7. Power on the switch. First boot takes 5–10 minutes. The supervisor STATUS LED turns solid green when NX-OS is ready.
-
----
-
-## Initial NX-OS Setup
-
-Connect via serial console (9600 baud, 8N1) for initial setup.
-
-Walk through the setup dialog:
+## 3. Licenses
 
 ```text
-Enter the switch name: mds-fab-a-01
-Continue with Out-of-band (mgmt0) management configuration? (yes/no) [y]: y
-Mgmt0 IPv4 address: 10.0.0.20
-Mgmt0 IPv4 netmask: 255.255.255.0
-IPv4 address of default gateway: 10.0.0.1
-Configure advanced IP options? (yes/no) [n]: n
-Enable the ssh service? (yes/no) [n]: y
-Configure the ntp server? (yes/no) [n]: y
-NTP server IPv4 address: 10.0.0.5
-Configure CFS distribution? (yes/no) [y]: y
-# Accept remaining defaults
-```
-
-Verify basic connectivity:
-
-```bash
-ping 10.0.0.1 vrf management
-```
-
-**Apply NX-OS license:**
-
-```bash
-copy tftp://10.0.0.100/mds-license.lic bootflash:
-license install bootflash:mds-license.lic
 show license
 ```
 
----
+Check that the ports and features that you bought are licensed. Newer releases use Smart Licensing.
 
-## Configure VSAN and Port Channels
+## 4. Time, Logs and Sign-In
 
-**Create VSANs:**
+1. Set [time and logs](../architecture/integrations.md)
+2. Set up [sign-in](../security/authentication.md). **Keep a working local account**
+3. Work through [Hardening](../security/hardening.md)
 
-VSANs logically segment the fabric. Create a VSAN for each fabric (A and B).
+## 5. VSAN
 
-```bash
+```text
+configure terminal
 vsan database
-  vsan 10 name "Fabric-A"
-  vsan 20 name "Fabric-B"
-
-# Verify:
-show vsan
+vsan 10
+vsan 10 name FAB_A_PROD
+vsan 10 interface fc1/1
+end
+show vsan membership
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% VSAN 10 already exists` | Don't delete it: it may carry live traffic. Check `show vsan 10` and `show vsan 10 membership`, then use another ID if it's in use. |
+## 6. Domain ID
 
-**Assign ports to VSANs:**
-
-```bash
-vsan database
-  vsan 10 interface fc1/1-16    # Host-facing ports for Fabric A
-  vsan 20 interface fc1/17-32   # (Not used on a single-fabric switch — adjust for your topology)
+```text
+configure terminal
+fcdomain domain 11 static vsan 10
+fcdomain restart vsan 10
+end
+show fcdomain domain-list vsan 10
 ```
 
-**Set the domain ID per VSAN:**
+The switch only uses the number after the restart in the second line. **Do this while nothing is connected.** Later, changing the number stops traffic on this switch, or on the whole VSAN. More: [Domain parameters](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html).
 
-```bash
-# New, isolated switch only. Check that each ID is unused. A change after the switch is
-# live needs a restart that stops traffic across the VSAN.
-fcdomain domain 1 preferred vsan 10
-fcdomain domain 2 preferred vsan 20
+## 7. Zoning Settings
+
+```text
+show zone status vsan 10
+show device-alias status
 ```
 
-**Configure ISL Port Channels (if multiple ISL links exist):**
+The new switch must have the same **zone mode**, **default zone** and **alias mode** as the fabric. To use enhanced mode with one session at a time:
 
-```bash
-interface port-channel 1
-  channel mode active
-  switchport mode E
-  switchport trunk allowed vsan 10
-
-interface fc1/33
-  channel-group 1 force
-interface fc1/34
-  channel-group 1 force
-
-# Verify trunk:
-show interface port-channel 1
-show topology vsan 10
+```text
+configure terminal
+zone mode enhanced vsan 10
+zone mode enhanced vsan 10 single-session
+no zone default-zone permit vsan 10
+end
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Port fc1/33 is already bound to a channel group` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+The second line only works after the first, and it applies to **this switch only**.
 
----
+!!! warning "Only on a new switch"
+    On a fabric that's in use, these commands need a plan. Changing the default zone to deny cuts off every device that isn't in a zone.
 
-## Zone Configuration
+## 8. Compare, Then Connect
 
-Cisco MDS uses Enhanced Zoning or Smart Zoning. Enhanced Zoning (default from NX-OS 8.x) allows per-VSAN zone databases and is recommended.
+Run this on the new switch **and** on the one that you'll connect it to:
 
-**Create zones using WWN-based membership:**
-
-```bash
-zone name z_esx01_hba0_pmax_fa1_p0 vsan 10
-  member pwwn 10:00:00:90:fa:11:22:33   ! Host HBA WWN
-  member pwwn 50:00:09:73:00:1a:2b:3c   ! Storage target WWN
-
-zone name z_esx01_hba1_pmax_fa2_p0 vsan 10
-  member pwwn 10:00:00:90:fa:11:22:34
-  member pwwn 50:00:09:73:00:1a:2b:3d
-```
-
-**Create a zoneset and add zones:**
-
-```bash
-zoneset name zs_fabric_a vsan 10
-  member z_esx01_hba0_pmax_fa1_p0
-  member z_esx01_hba1_pmax_fa2_p0
-```
-
-**Activate the zoneset:**
-
-```bash
-zoneset activate name zs_fabric_a vsan 10
-
-# Save the zone configuration:
-copy running-config startup-config
-```
-
-**Verify zones:**
-
-```bash
+```text
+show vsan 10
+show fcdomain domain-list vsan 10
+show zone status vsan 10
 show zoneset active vsan 10
-show zone member vsan 10
-show fcns database vsan 10
-# Host and storage WWNs should appear in the name server database
+show device-alias status
 ```
 
----
+- [ ] The domain IDs are all different
+- [ ] The mode, default zone and alias mode are the same
+- [ ] The new switch has no old zones or aliases
+- [ ] You saved the output of the running fabric
 
-## NDFC Integration
+Then make the [port channel](../operations/procedures.md#connect-two-switches), on **one fabric only**. Do fabric B after everything in A works.
 
-Cisco Nexus Dashboard Fabric Controller (NDFC) provides centralized management for Cisco SAN fabrics.
+## 9. Save and Back Up
 
-**Enable SNMP on the MDS switch for NDFC discovery:**
-
-```bash
-snmp-server community public ro
-snmp-server host 10.0.0.30 traps version 2c public
-snmp-server enable traps all
-```
-
-**Enable CFS (Cisco Fabric Services) for zone distribution:**
-
-CFS automatically distributes zone changes across all switches in the VSAN when activated.
-
-```bash
-cfs enable
-cfs distribute
-show cfs status
-```
-
-**Add the MDS switch to NDFC:**
-
-1. Log in to the NDFC web interface at `https://<ndfc_server>`.
-2. Navigate to **SAN > Fabrics > Add Fabric**.
-3. Enter the MDS switch management IP, credentials, and SNMP community.
-4. NDFC discovers the switch and the VSAN topology.
-5. Verify the switch appears in **SAN > Switches** with all VSANs correctly identified.
-
-For initial NDFC deployment, see the Cisco DCNM deployment guide.
-
----
-
-## Host Connectivity
-
-After zoning is configured, verify hosts can see storage.
-
-**Check name server entries:**
-
-```bash
-show fcns database detail vsan 10
-# Verify host HBA WWNs and storage target WWNs both appear
-# FC4 type should show SCSI FCP for storage targets
-```
-
-**Verify zone enforcement:**
-
-```bash
-show zone member pwwn 10:00:00:90:fa:11:22:33 vsan 10
-# Should list the zones containing this HBA WWN
-```
-
-**From the host (Linux):**
-
-```bash
-rescan-scsi-bus.sh
-lsscsi
-multipath -ll
-# Storage paths should be visible through the MDS switch
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rescan-scsi-bus.sh: command not found` | Install sg3_utils (`yum install sg3_utils` or `apt-get install sg3-utils`), which provides `rescan-scsi-bus.sh`. |
-
----
-
-## Validate
-
-**Fabric health check:**
-
-```bash
-show interface fc1/1-16 brief
-# All connected ports should show State: up, Speed: 16G (or 32G)
-# No ports should show State: down unexpectedly
-
-show fcdomain vsan 10
-# Principal switch and domain assignments should be consistent
-
-show topology vsan 10
-# ISL topology should match the cabling plan
-```
-
-**Error counter check:**
-
-```bash
-show interface fc1/1 counters
-# Check: signal_loss, sync_loss, link_failure, invalid_crc
-# All should be zero on a clean deployment
-
-# Clear counters after initial verification:
-clear counters interface fc1/1
-```
-
-**End-to-end path verification:**
-
-```bash
-# Test FC ping from switch to a storage target port:
-fcping pwwn 50:00:09:73:00:1a:2b:3c vsan 10 count 5
-# Should show 5/5 successful responses
-```
-
-**Traceroute within the fabric:**
-
-```bash
-fctrace pwwn 50:00:09:73:00:1a:2b:3c vsan 10
-# Shows each hop through the fabric to the target port
-```
-
-Save configuration:
-
-```bash
+```text
 copy running-config startup-config
 ```
 
----
+Then copy the settings [to another system](../operations/backup-restore.md).
 
 ## Verify
 
-- **Cluster health:** all nodes show online in the management UI
-- **Volume access:** mount a test LUN/NFS export from a host and confirm read/write
-- **Replication:** confirm replication partner shows last-sync within RPO window
-
----
+- `show topology` shows the new switch
+- `show fcdomain domain-list vsan 10` lists all switches, with one principal
+- `show interface trunk vsan 10` shows that the link carries your VSAN
+- `show module` and `show environment` have no errors
+- A test host sees its storage through this switch
+- After a planned restart, all settings are still there
 
 ## See also
 
-- [Mds — Procedures](../operations/procedures/)
-- [Mds — Common Issues](../troubleshooting/common-issues/)
-- [Mds — How It Works](../architecture/how-it-works/)
+- [Design Standards](../architecture/design-standards.md)
+- [Procedures](../operations/procedures.md)
+- [Hardening](../security/hardening.md)

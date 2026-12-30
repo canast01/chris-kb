@@ -2,138 +2,104 @@
 tags:
   - architecture
   - san
-description: "How It Works reference covering Overview, SAN Fabric Topology."
+description: "How Cisco MDS switches connect hosts to storage: two fabrics, VSANs, logins, zones, domain IDs, links between switches and congestion."
 ---
 # Cisco MDS — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, SAN Fabric Topology.
+How a Cisco MDS switch connects servers to their storage.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
-![Cisco MDS — How It Works](../../../../assets/san-cisco-mds-architecture-how-it-works.svg)
 
 ```d2
 direction: right
-
-hosts: Servers {
-  h1: Host 1 (HBA) {shape: rectangle}
-  h2: Host 2 (HBA) {shape: rectangle}
-}
-
-director_a: MDS Director A\n(Fabric A) {
-  linecard1: Line Card 1 (32×32G) {shape: rectangle}
-  linecard2: Line Card 2 (32×32G) {shape: rectangle}
-  sup: Supervisor Module {shape: rectangle}
-  linecard1 -> sup: backplane
-  linecard2 -> sup: backplane
-}
-
-director_b: MDS Director B\n(Fabric B) {
-  linecard3: Line Card 3 (32×32G) {shape: rectangle}
-  linecard4: Line Card 4 (32×32G) {shape: rectangle}
-  sup2: Supervisor Module {shape: rectangle}
-  linecard3 -> sup2: backplane
-  linecard4 -> sup2: backplane
-}
-
-storage: Storage Arrays {
-  arr: Target Ports {shape: cylinder}
-}
-
-dcnm: Cisco DCNM\n(management) {shape: rectangle}
-
-hosts.h1 -> director_a.linecard1: F_Port (32G FC)
-hosts.h1 -> director_b.linecard3: F_Port (dual fabric)
-hosts.h2 -> director_a.linecard1: F_Port
-hosts.h2 -> director_b.linecard3: F_Port
-
-director_a.linecard2 -> storage.arr: F_Port
-director_b.linecard4 -> storage.arr: F_Port
-
-dcnm -> director_a.sup: SNMP / SSH
-dcnm -> director_b.sup2: SNMP / SSH
+h: "Host\ntwo ports"
+a: "Fabric A\nVSAN 10"
+b: "Fabric B\nVSAN 20"
+s: "Storage\ntwo controllers"
+h <-> a
+h <-> b
+a <-> s
+b <-> s
 ```
 
-## Overview
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
-Cisco MDS 9000 series switches run NX-OS and provide scalable SAN fabric services supporting Fibre Channel (FC). The core isolation mechanism is the **VSAN (Virtual SAN)** — multiple logical fabrics share physical infrastructure while maintaining separate name servers, zoning databases, and fabric login tables. Each VSAN operates as an independent fabric.
 
-## SAN Fabric Topology
+## Two Fabrics
 
-## FC Fabric Login Sequence
+A **fabric** is a group of connected storage switches. You need two that share **nothing**: no cable, no switch and no power supply between them. Each host and each array connects to both.
 
-When a host HBA initialises, it executes a three-stage login sequence before any SCSI I/O can occur. MDS handles and enforces each stage.
+If fabric A stops, the host uses fabric B. So you always change **one fabric at a time**.
 
-| Stage | Name | What Happens | MDS Role |
-|---|---|---|---|
-| 1 | FLOGI — Fabric Login | HBA sends FLOGI to the well-known address 0xFFFFFE | MDS assigns a 24-bit FCID; registers WWN in Name Server |
-| 2 | PLOGI — Port Login | Initiator sends PLOGI directly to target FCID | MDS enforces zoning: PLOGI denied if initiator and target are not in the same zone |
-| 3 | PRLI — Process Login | Upper-layer protocol (SCSI) negotiation between initiator and target | MDS passes transparently; FCP (FC Protocol) layer established |
-| 4 | SCSI Commands | Read/Write I/O begins over the FC connection | MDS forwards frames; SAN Analytics captures per-ITL metrics |
+## From Cable to Disk
 
-FLOGI is the entry point — without a valid FCID, the device cannot communicate with any other fabric member. Zone enforcement at PLOGI is the primary security boundary.
-
-## VSAN Architecture
-
-VSANs (Virtual SANs) allow multiple independent FC fabrics to share the same physical MDS infrastructure. Each VSAN maintains its own:
-
-- **Name Server** — devices logged into VSAN 10 cannot see devices in VSAN 20.
-- **Zoning database** — zone sets and active zones are per-VSAN.
-- **Fabric login table** — FCID assignments are VSAN-scoped; the same FCID can exist in two VSANs without conflict.
-- **Domain ID** — each VSAN runs its own principal switch election and domain ID assignment process.
-
-**Inter-VSAN Routing (IVR)** allows controlled communication between devices in different VSANs without merging the fabrics. IVR creates virtual ports (IVR proxy) in the target VSAN so the initiator can reach it. Commonly used to share a tape library across production and backup VSANs.
-
-**VSAN trunking** on ISLs (E_Ports → TE_Ports) carries multiple VSANs across a single physical link, reducing cabling while maintaining full VSAN isolation.
-
-## Zoning and Device Aliases
-
-Zoning is the primary access-control mechanism in FC fabrics. MDS supports two enforcement models:
-
-| Model | How Enforced | Bypass Risk |
+| Step | What happens | See it with |
 |---|---|---|
-| Hard zoning | Hardware ASIC — frames rejected at the port ASIC before forwarding | Cannot be bypassed; enforced even if the Name Server is queried directly |
-| Soft zoning | Name Server filtering — targets not in the zone are hidden from PLOGI queries | Theoretically bypassable if an HBA sends PLOGI to a known FCID directly |
+| 1. Link | The port comes up | `show interface brief` |
+| 2. Login (FLOGI) | The device tells the switch its WWPN, and gets an address (FCID) | `show flogi database` |
+| 3. Name server (FCNS) | The switches share the list of devices | `show fcns database` |
+| 4. Zoning | The switch decides who may talk to whom | `show zoneset active` |
+| 5. The array | The array decides which disks the host gets | On the array |
 
-Cisco MDS uses **hard zoning by default**. Soft zoning is available but not recommended for security-sensitive environments.
+A **WWPN** is the fixed name of one port, such as `21:00:00:e0:8b:05:05:04`. If a host can't see its storage, check the steps in this order.
 
-**Device aliases** replace WWNs in zone definitions with human-readable names (e.g., `esxi-01-hba0` instead of `21:00:00:24:ff:ab:cd:ef`). Device aliases are stored in the fabric-wide CFS database and automatically resolve to WWNs during zone enforcement. Best practice: one initiator + one target per zone (single-initiator single-target zoning) to minimise blast radius if a host misbehaves.
+## VSANs
 
-## NPV and NPIV Mode
+A **VSAN** splits a switch into separate virtual fabrics. Each one has its own logins, zones and addresses.
 
-**NPV (N-Port Virtualiser)** mode converts an MDS switch from a full fabric participant into a proxy that forwards logins to an upstream core switch. In NPV mode:
+- A normal port is in **one** VSAN. The link between switches can carry many
+- All ports start in **VSAN 1**. Cisco advises you not to use it for production
+- You can use the numbers **2 to 4093**, and up to 256 VSANs on a switch
+- **VSAN 4094** is a dead end. Ports go there when you delete their VSAN, and they stop working
 
-- The NPV switch does not have its own domain ID (no F_Port services).
-- All HBA FLOGIs are proxied through NPV uplinks (NP_Ports) to the core fabric.
-- Reduces total domain ID consumption — useful in large environments approaching the 239-domain limit.
-- Commonly deployed on edge MDS switches connecting to a director-class core.
+More: [VSANs](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_vsans.html).
 
-**NPIV (N-Port ID Virtualisation)** allows a single physical FC port to present multiple virtual WWNs (vHBAs). Each virtual port gets its own FCID and appears as a separate device in the fabric. NPIV is used by:
+## Zones
 
-- **ESXi hosts** — each VM can have a dedicated vHBA for per-VM zoning and QoS.
-- **Virtual HBA cards** — blade servers with a single mezzanine HBA presenting multiple virtual ports.
-- **UCS vHBAs** — Cisco UCS uses NPIV extensively to map service profiles to virtual FC identities.
+A **zone** is a list of devices that may talk to each other. A **zoneset** is a list of zones. Only one zoneset is active in a VSAN.
 
-MDS enables NPIV per-port with `feature npiv`. The physical HBA must also support NPIV.
-
-## High Availability Features
-
-Director-class MDS switches (9710, 9718) and high-end fixed switches provide multiple HA mechanisms to eliminate single points of failure.
-
-| Feature | Mechanism | Benefit |
+| | Basic mode (default) | Enhanced mode |
 |---|---|---|
-| Dual supervisor modules | Active + standby supervisor in the director chassis; stateful switchover (SSO) | Control-plane failover in &lt;30 seconds without traffic disruption |
-| Port channelling (ISL) | Multiple physical FC links bundled into one logical ISL; LACP-like frame hashing | Link failure transparent to fabric; no FSPF re-convergence required |
-| FSPF path selection | Link-state routing; each switch floods Link State Records (LSRs) across the fabric | Automatic traffic re-route around a failed ISL within seconds |
-| Graceful link failover | Before a link goes down (planned), traffic is drained to alternate paths | Zero traffic loss during planned maintenance |
-| In-Service Software Upgrade (ISSU) | An NX-OS upgrade method meant to limit disruption | Not every upgrade is non-disruptive. Check Cisco's guide for your exact switch and versions, and use an approved change window |
-| BB credit recovery | Detects and recovers from BB credit stall (credit loss due to link event) without link reset | Prevents fabric-wide credit-starvation from a single link event |
+| Who can change zones | Several people at once, on different switches | One at a time. The fabric is locked |
+| When a change works | At activation | After `zone commit` |
+| Default-zone policy | Set on **each** switch. It must be the same on all | Cisco says the fabric enforces and shares it |
 
----
+- **Full zoneset:** what you're editing. **Active zoneset:** what the switch uses now
+- **Default zone:** devices that are in no zone. The normal setting is **deny**
+- **Smart zoning:** you mark each member as host (`init`) or storage (`target`). Hosts in the same zone then can't reach each other
+
+More: [Zoning](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html).
+
+## Device Aliases
+
+A **device alias** is a readable name for a WWPN. The switches share the list.
+
+From 8.5(1), the default is **enhanced** mode: zones store the name. If you change the WWPN behind an alias, the zones follow. In **basic** mode, zones store the WWPN itself, so they don't follow. More: [Device aliases](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/distributing_device_alias_services.html).
+
+## Several Switches in One Fabric
+
+- **ISL:** a link between two switches. A **port channel** joins up to 16 of them
+- **Trunking:** one link carries several VSANs
+- **Domain ID:** the number of a switch in a VSAN. Two switches with the same number can't join
+- **FSPF:** finds the shortest path. It's on by default, and you rarely change it
+
+By default, traffic is spread by source, destination **and** exchange.
+
+## Congestion
+
+Fibre Channel doesn't throw data away when a device is slow. The sender **waits**. One slow host can therefore slow down others that use the same link.
+
+- `show interface fc1/4 counters` shows the waiting time (**TxWait**)
+- The **port monitor** warns you. Its default policy only sends alerts
+- **DIRL** (from 8.5(1)) slows down the device that causes the problem
+
+More: [Congestion](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/congestion_avoidance_isolation.html).
 
 ## See also
 
-- [Mds — Design Standards](../design-standards/)
-- [Mds — Integrations](../integrations/)
-- [Mds — Deploy](../../deploy/)
+- [Design Standards](design-standards.md)
+- [Ports](ports.md)
+- [Procedures](../operations/procedures.md)

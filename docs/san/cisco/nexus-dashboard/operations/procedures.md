@@ -101,7 +101,7 @@ Keep the output of the first command. It shows how things were.
 
 ## Update MDS Switches
 
-1. Choose the version. On 6 August 2026, Cisco [recommended](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/mds9000/sw/b_MDS_NX-OS_Recommended_Releases.html) NX-OS **9.4(5)**. Check that your storage vendor supports it
+1. Choose the version. Use NX-OS **9.4(5a)** or later, because it fixes [security holes from October 2026](../../mds/release-notes.md). Check that your storage vendor supports it
 2. Read the release notes for the path from your version. You may need a step in between
 3. Save the settings of each switch to another system
 4. **Manage > Fabric Software > NX-OS/IOS-XE > Images > Actions > Upload**

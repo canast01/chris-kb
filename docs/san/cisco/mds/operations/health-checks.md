@@ -1,125 +1,119 @@
 ---
 tags:
-  - operations
   - san
+  - operations
+description: "A daily, weekly and monthly routine for Cisco MDS switches, with commands that only read and the results you want to see."
 ---
-# Cisco MDS 9000 — Health Checks
+# Cisco MDS — Health Checks
 
-*Applies to: Cisco MDS / NX-OS*
+<div class="kb-summary">
+What to check each day, week and month.
 
-```bash
-# Full daily health sweep — run on each MDS switch
-show interface brief
-show flogi database
-show topology
-show zoneset active vsan all
-show logging last 50
-show environment
-show version
-```
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
+</div>
 
 ```d2
 direction: right
-
-run_this_routine: "Run This Routine" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-run_this_routine -> verify
+d: "Daily:\nports, logins,\nlog, hardware"
+w: "Weekly:\nerrors, waiting,\nbackup"
+m: "Monthly:\nversion, zones,\naccounts"
+d -> w -> m
 ```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a login with the `network-operator` role is enough
+- **Changes:** nothing here changes a setting
+- **Names:** replace anything in `<angle_brackets>`, and the example VSANs, ports and names, with your own
 
 ## Run This Routine
 
-1. `show system health` — verify **pass** for all subsystem checks; any fail requires investigation before proceeding
-2. `show module` — confirm all supervisor and line card modules show **Ok**; degraded or powered-down modules need immediate attention
-3. `show vsan` — verify all expected VSANs are **active** and contain member ports; suspended VSANs indicate fabric issue
-4. `show interface fc brief` — all in-use ports should be **connected** in F-port or trunk mode; down ports need investigation
-5. `show zoneset active vsan <id>` — confirm the correct zone set name is activated per VSAN; verify member count matches expected
-6. `show interface fc brief` — check Rx and Tx counters column for non-zero CRC or link-reset values; replace cable or SFP if non-zero
-7. `show flogi database vsan <id>` — verify all expected host HBAs and storage array ports are present; missing entries indicate login failure
-8. `show interface fc <isl-port> counters` — review ISL error counters for CRC, loss-of-sync, or credit starvation; repeat for each ISL port
+On every switch, in **both** fabrics:
 
 ```text
-show environment
-
-Fan:
-   Fan Model          Fan State    Airflow
-   ----------------   ----------   -------
-   Fan Module 1       Ok           front-to-back
-
-Temperature:
-   Module   Sensor        MajorThresh   MinorThresh   CurTemp   Status
-   ------   --------      -----------   -----------   -------   ------
-   1        Inlet         75            70             28        Ok
-
-Power Supply:
-   PS  Model                 Input Current  Output Current  Status
-   --  --------------------  -------------  --------------  ------
-   1   DS-CAC-3000W          OK             OK              Ok
-   2   DS-CAC-3000W          OK             OK              Ok
-```
-```bash
-# Weekly additions to daily sweep
-show interface fc1/1 counters errors   # repeat per port
-show vsan membership
-show device-alias database
-show zone vsan 10
-show trunk
-show port-channel summary
-```
-
-```bash
-show version
+show clock
 show module
 show environment
+show system resources
 show interface brief
 show flogi database
-show vsan
-show vsan membership
-show trunk
-show port-channel summary
-show zoneset active vsan all
-show zone status vsan 10
-show logging last 50
-show system resources
-show fcdomain domain-list vsan 10
+show fcdomain domain-list
+show zoneset active
+show logging last 100
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify you are in the correct CLI mode (EXEC vs `configure terminal`) and check the syntax for your NX-OS release with `?`. |
+| Check | Good |
+|---|---|
+| Modules | `ok`, `active` or `ha-standby` |
+| Power, fans, temperature | All `ok` |
+| CPU | Not high for a long time |
+| Ports | The ones that should be up are `up` or `trunking` |
+| Logins | The same number as yesterday, unless something changed |
+| Domains | Every switch is there, with one principal in each VSAN |
+| Zoneset | The right name is active in each VSAN |
+| Log | No new errors |
+
+The [health check script](scripts.md#check-the-switch) does part of this for you. Run it on your server, not on the switch:
 
 ```bash
-show version
-show running-config
-show interface brief
-show flogi database
-show zoneset active vsan all
-show environment
-show logging last 50
+MDS_HOST=<ip> MDS_USER=<user> EXPECTED_UP="fc1/1 fc1/2" bash mds_fabric_health.sh
 ```
 
----
+`EXPECTED_UP` lists the ports that should be up. `0` is good, `2` is a problem, and `3` means that it couldn't check.
+
+## Each Week
+
+```text
+show interface counters brief
+show interface fc1/1 counters
+show logging onboard error-stats
+show logging onboard txwait
+show port-channel summary
+show running-config diff
+```
+
+- **CRC errors or invalid words that grow:** a bad cable, SFP or patch panel
+- **TxWait that grows:** a slow device. See [Storage Is Slow](../troubleshooting/common-issues.md#storage-is-slow)
+- **Port channels:** no member is down
+- **`show running-config diff`:** should be empty. If not, someone didn't save their change
+- **Backup:** open the newest one, and check its date
+
+Counters show totals since they were last cleared. **Compare two readings.** The [error script](scripts.md#find-growing-errors) does that.
+
+## Each Month
+
+- [ ] **Version:** read [Release Notes](../release-notes.md) and [Cisco's advisories](https://sec.cloudapps.cisco.com/security/center/publicationListing.x)
+- [ ] **Zones:** `show zone analysis active vsan 10` counts members that aren't logged in (unresolved). In `show zoneset active`, they have no `*`
+- [ ] **Accounts:** `show user-account`. Remove people who left
+- [ ] **Changes:** `show accounting log`. Do you know every change?
+- [ ] **Time:** `show ntp peer-status`
+- [ ] **SFPs:** `show interface transceiver details`. Look for low power
+- [ ] **Licenses:** `show license`
+- [ ] **Support:** is any switch near its [end of support](../release-notes.md#end-of-support)?
+
+Cisco describes an [automatic check](https://www.cisco.com/c/en/us/support/docs/instructions-guides/220564-perform-mds-health-and-configuration-che.html) that reads a support file. It covers versions, SFPs, load and more.
+
+## Let the Switch Warn You
+
+The **port monitor** watches the counters all the time. See which policy is active:
+
+```text
+show port-monitor active
+```
+
+The default policy only sends alerts. It doesn't shut down ports. Test a policy that does on a switch without production traffic. More: [Interfaces](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/configuring_interfaces.html) and [Monitoring and alerting](https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/monitoring-and-alerting-in-san-fabric-with-mds9000-and-ndfc.html).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- You have results from every switch in both fabrics
+- Each problem has a ticket and an owner
+- A test message still arrives on the log server
 
 ## See also
 
-- [Mds — Procedures](../procedures/)
-- [Mds — CLI Reference](../cli-reference/)
-- [Mds — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](scripts.md)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Common Issues](../troubleshooting/common-issues.md)

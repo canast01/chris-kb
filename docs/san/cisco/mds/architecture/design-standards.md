@@ -2,70 +2,110 @@
 tags:
   - architecture
   - san
-description: "Cisco MDS design standards: VSANs for fabric segmentation, port-channel ISL configuration, N-port virtualisation (NPV) mode, and buffer credit sizing."
+description: "Design rules for Cisco MDS fabrics: two fabrics, VSAN and domain numbers, zones, links between switches, models, limits and distance."
 ---
-# MDS — Standards
+# Cisco MDS — Design Standards
 
 <div class="kb-summary">
-Cisco MDS design standards: VSANs for fabric segmentation, port-channel ISL configuration, N-port virtualisation (NPV) mode, and buffer credit sizing.
+The rules to agree on before you build a fabric.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
-![MDS — Standards](../../../../assets/san-cisco-mds-architecture-design-standards.svg)
 
----
-
-## Switch Naming
-
-## ISL Standards
-
-| Parameter | Standard |
-|---|---|
-| Port-channel ISLs | Minimum 2 physical links per channel group |
-| ISL speed | 32G Fibre Channel minimum for new deployments |
-| Load balancing | Source-ID/Destination-ID exchange-based (`port-channel load-balance src-dst-oxid`) |
-| Trunk mode | Enabled on ISL ports: `switchport trunk mode on` |
-
-Verify port-channel ISL:
-```bash
-show port-channel summary
-show interface san-port-channel 1
+```d2
+direction: down
+h: "Hosts: one port to each fabric"
+ea: "Edge switches A"
+eb: "Edge switches B"
+ca: "Core switches A"
+cb: "Core switches B"
+s: "Storage: ports on both fabrics"
+h -> ea
+h -> eb
+ea -> ca: "port channel"
+eb -> cb: "port channel"
+ca -> s
+cb -> s
 ```
 
-## AAA / Authentication Standards
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. **Nothing was run on a real switch.** Try everything on a test switch first. In the examples, VSAN `10` is fabric A.
 
-| Control | Standard |
+
+## The Rules
+
+| Topic | Rule |
 |---|---|
-| AAA | TACACS+ primary, RADIUS fallback |
-| Local accounts | Break-glass only; one local admin per fabric |
-| Role | `network-admin` for infrastructure team; `network-operator` for read-only |
-| TACACS+ encryption | Enable key encryption: `tacacs-server key 7 <encrypted>` |
+| **Fabrics** | Two, with nothing between them. Never link A to B |
+| **VSANs** | Don't use VSAN 1. Use different numbers for A and B, such as 10 and 20, so that a wrong cable is easy to see |
+| **Domain IDs** | Set them yourself, as **static**, and use each number once. In a VSAN, make all switches static or all preferred, never a mix |
+| **Zones** | One host port with its storage ports. Or smart zoning, with every member marked |
+| **Default zone** | Deny, on every switch |
+| **Zone mode** | Enhanced, with one session at a time (`single-session`, from 8.4(2)) |
+| **Links between switches** | A port channel with at least two cables. On a director, use different modules |
+| **VSANs on a link** | Allow only the ones that you need |
+| **Unused ports** | Shut down |
+| **Time, logs, sign-in** | The same servers for every switch |
 
-## NX-OS Version Standards
+**Why static domain IDs?** A switch with a *preferred* ID can take another one. A switch with a *static* ID that's already taken isolates itself, and doesn't join. That's safer, but you need a list of the numbers. More: [Domain parameters](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html).
 
-- All MDS switches in a fabric must run the same NX-OS major release (e.g., 9.2.x)
-- Apply maintenance releases to Fabric B first, validate, then Fabric A
-- Minimum: stay within N-2 of Cisco's current MDS NX-OS release
-- Check EOL/EOS: [cisco.com/go/eos](https://www.cisco.com/c/en/us/products/eos-eol-policy.html)
+## Names
 
-## SNMP Standards
+| Item | Pattern | Example |
+|---|---|---|
+| Switch | site, fabric, number | `dc1-mds-a-01` |
+| VSAN | fabric, use | `FAB_A_PROD` |
+| Alias | device, port | `esxi01_hba0` |
+| Zone | host port, storage | `esxi01_hba0__array01` |
 
-- SNMPv3 only; SNMPv1/v2 disabled
-- Auth protocol: SHA; Privacy protocol: AES-128 minimum
-- Community strings (if SNMPv2 legacy required): in vault, quarterly rotation
-- SNMP trap receiver: Nexus Dashboard or Aria Operations collector
+## Models
 
-## Cisco NDFC Integration
+| Model | Ports | Type |
+|---|---|---|
+| 9124V, 9148V, 9396V | 24, 48 or 96, at 64G | Fabric switch |
+| 9132T, 9148T, 9396T | 32, 48 or 96, at 32G | Fabric switch |
+| 9220i | 12 at 32G, and IP ports for FCIP | Links between sites |
+| 9706 | Up to **192** (4 modules) | Director |
+| 9710 | Up to **384** (8 modules) | Director |
+| 9718 | Up to **768** (16 modules) | Director |
 
-All MDS switches should be managed through Cisco NDFC (Nexus Dashboard Fabric Controller):
-- Fabric discovery: NDFC discovers switches via SSH/SNMP
-- SAN fabric view: topology, VSAN health, ISL utilisation
-- Zone management: preferred over per-switch CLI for large fabrics
+Directors have two supervisors, so one can fail or be updated. Some fabric switches need licenses for their extra ports. The 9148S, 9396S and 9250i are no longer sold, and their support [ends soon](../release-notes.md#end-of-support).
 
----
+## Limits for One Fabric
+
+| Item | Current switches | With a 9396S, 9250i or 9148S |
+|---|---|---|
+| VSANs | 80 | 32 |
+| Switches (domains) | 80 | 80 |
+| Hops from host to storage | 7 | 7 |
+| Devices in the name server | 20,000 | 10,000 |
+| Active zones | 16,000 | 8,000 |
+| Active zone members | 32,000 | 16,000 |
+
+**One old switch lowers the limit for the whole fabric.** Some numbers have footnotes in [Cisco's list](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/configuration-limits/cisco-mds-9000-nx-os-configuration-limits-9x.html).
+
+## Long Distances
+
+A long link needs more buffer credits, or it can't run at full speed.
+
+| Speed | Credits for each km (one way) |
+|---|---|
+| 8G | 4 |
+| 16G | 8 |
+| 32G | 16 |
+| 64G | 32 |
+
+**Example:** 50 km at 16G is 50 × 8 = **400 credits**. That's for full frames of about 2 KB. With 1 KB frames, you need twice as many. Extended credits work on directors, **not on fabric switches**. More: [Interface buffers](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/configuring_interface_buffers.html).
+
+## Check a Design
+
+- [ ] Can any one switch, cable or power feed fail without cutting off a host?
+- [ ] Is every domain ID on the list?
+- [ ] Does each host have a path in both fabrics?
+- [ ] Do the array, the adapters and the switch version support each other?
 
 ## See also
 
-- [Mds — How It Works](../how-it-works/)
-- [Mds — Integrations](../integrations/)
-- [Mds — Deploy](../../deploy/)
+- [How It Works](how-it-works.md)
+- [Deploy](../deploy/index.md)
+- [Procedures](../operations/procedures.md)

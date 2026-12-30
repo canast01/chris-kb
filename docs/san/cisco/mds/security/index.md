@@ -2,36 +2,36 @@
 tags:
   - san
   - security
-description: "Cisco MDS hardening — AAA, SSH, port security, fabric binding, RBAC, and VSAN access control."
+description: "Protect Cisco MDS switches: security updates, sign-in, roles, encryption and hardening. A switch can cut hosts off from storage."
 ---
 # MDS — Security
 
 <div class="kb-summary">
-Cisco MDS hardening — AAA, SSH, port security, fabric binding, RBAC, and VSAN access control.
+How to protect a switch. Whoever controls it can cut hosts off from their storage.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco MDS 9000 · NX-OS 9.4*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>TACACS+/RADIUS, local accounts, and AAA configuration.</span>
+  <span>Company accounts, an emergency account, and FC-SP.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles, privilege levels, and zone security.</span>
+  <span>Roles, and how to limit someone to some VSANs.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>SSH, TLS, and in-flight FC encryption configuration.</span>
+  <span>SSH keys, SNMPv3, TLS, and links between switches.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baseline, audit logging, and NIST/DISA alignment.</span>
+  <span>The most important steps, in order.</span>
 </a>
 
 </div>
