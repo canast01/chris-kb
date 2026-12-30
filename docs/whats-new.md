@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Commvault pages rewritten
+
+- **27 pages rewritten** in plain English for Commvault 11.44 LTS, checked against Commvault's guides, command list and API pages.
+- **Before you upgrade to 11.40 or newer:** clients on 11.24 or older lose the connection, and the processor needs AVX. [How to upgrade](backup/products/commvault/operations/install-upgrade/index.md).
+- **Never go back to a VM snapshot of the CommServe.** The old page suggested one before an upgrade. [What to do instead](backup/products/commvault/operations/backup-restore/index.md#recover-the-commserve).
+- **Two-factor doesn't cover people with single sign-on.** [What to do](backup/products/commvault/security/authentication/index.md#two-factor).
+- **New main servers belong on Linux.** Installing them on Windows is deprecated. [Deploy](backup/products/commvault/deploy/index.md).
+- **Removed:** menus and errors that don't exist, invented sizes, and empty pages. **Corrected:** the release table, now with 11.45.
+- **Three scripts,** tested with a stand-in server: [check everything, find old backups, export jobs](backup/products/commvault/operations/scripts/index.md).
+- Nothing was run on a real Commvault system.
+
 ### 2026-12-29 — NetBackup pages rewritten
 
 - **27 pages rewritten** in plain English for Cohesity NetBackup 11.3, checked against Cohesity's guides, command list and API files.

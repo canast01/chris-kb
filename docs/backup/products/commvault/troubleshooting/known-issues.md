@@ -1,71 +1,79 @@
 ---
 tags:
-  - troubleshooting
   - commvault
-  - backup
+  - troubleshooting
   - known-issues
-description: "Catalog of known Commvault bugs, error codes, and workarounds covering backup jobs, media agents, and VSA (VMware) integration."
+description: "Known limits and traps in Commvault 11.40 to 11.46: old clients, AVX, releases of MediaAgents, empty VM groups, locks and tokens."
 ---
-# Commvault — Known Issues and Error Codes
+# Commvault — Known Issues
 
 <div class="kb-summary">
-Catalog of known Commvault bugs, error codes, and workarounds covering backup jobs, media agents, and VSA (VMware) integration.
+Traps that Commvault itself describes, and how to avoid them.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
-![Commvault — Known Issues and Error Codes](../../../../assets/backup-commvault-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-vmware_vsa: "VMware (VSA)" {shape: rectangle}
-media_agents: "Media Agents" {shape: rectangle}
-commserve: "CommServe" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> vmware_vsa: investigate
-symptom -> media_agents: investigate
-symptom -> commserve: investigate
-vmware_vsa -> resolution
-media_agents -> resolution
-commserve -> resolution
+direction: right
+u: "Before an\nupgrade"
+d: "In daily\nwork"
+l: "With locked\ncopies"
+r: "In an\nemergency"
+u -> d -> l -> r
 ```
 
-## Before you begin
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-- Commvault errors appear in CommCell Console → Job Controller → Failed jobs — expand for event log.
-- Commvault KB at `documentation.commvault.com`.
-- For service-level issues on UNIX/Linux, restart services with `commvault -all restart`; on Windows use **Commvault > Process Manager** ([Commands to Control Services on UNIX Clients](https://documentation.commvault.com/11.46/commcell-console/commands_to_control_services_on_unix_clients.html)). `cvpkgadd` is the UNIX installer, not a diagnostic tool.
 
-## VMware (VSA)
+These come from Commvault's own guides. For errors in single releases, look at the notes of each maintenance release, on [Commvault's release page](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| VSA backup fails: `Snapshot operation failed` | Commvault 11.x | ESXi host overloaded; snapshot quiesce timeout | Reduce concurrent VSA streams; increase snapshot timeout in VSA properties | N/A |
-| `Access denied` connecting to vCenter | Commvault 11.x | vCenter credentials changed or account locked | Update vCenter credentials in CommCell → Client Computers → vCenter Client | N/A |
-| VSA restore fails: `Cannot find datastore` | Commvault 11.x | Datastore name changed or removed | Update restore destination in job restore wizard | N/A |
+## Upgrades
 
-## Media Agents
+| What happens | Since | What to do |
+|---|---|---|
+| Clients on 11.24 or older lose the connection to the CommServe | 11.40 | [Upgrade them first](../operations/install-upgrade/index.md#before-the-upgrade) |
+| The CommServe doesn't work on a processor without AVX | 11.40 | Change the CPU setting of the virtual machine |
+| The CommServe restarts in the middle of the upgrade, even if you said no | All | Plan it. Don't run other things on this server |
+| The installer has no new CommServe for Windows | 11.40 | Use Linux |
+| A failover cluster needs SQL Server 2022 CU11 | See [the guide](https://documentation.commvault.com/11.44/commcell-console/upgrading_commserve_computer.html) | Upgrade SQL Server on all nodes first |
+| Backups fail, because MediaAgents of one deduplication database have different releases | All | Upgrade them together |
+| Installing on Linux from the CommServe doesn't work | See [the guide](https://documentation.commvault.com/11.44/software/enable_push_install_feature_for_linux_and_unix_servers.html) | It's off, because it needs weak SSH ciphers. Install locally |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Media agent `Offline` in CommCell | Commvault 11.x | Commvault services not running on MA host | Restart Commvault services: `commvault -all restart` (Linux) or Commvault > Process Manager (Windows) | N/A |
-| Backup job fails: cannot connect to MediaAgent | Commvault 11.x | TCP 8400 (CVD) or tunnel port 8403 blocked between CommServe and MA | Verify TCP 8400 and 8403 open; check MA firewall | N/A |
-| DD Boost integration failing | Commvault 11.x | DD Boost user not enabled or port 2052 blocked | Enable DD Boost user on Data Domain; verify TCP 2052 from MA to DD | N/A |
+## Daily Work
 
-## CommServe
+| What happens | What to do |
+|---|---|
+| A job is *Completed*, but saved no machine | **Allow empty content** is on in the **first** VM group of each hypervisor. Watch the number of machines |
+| Two-factor is on, but people with single sign-on don't need a code | Turn it on in the identity provider |
+| Old backups stay longer than you set | [Cycles count too](../architecture/how-it-works/index.md#when-data-disappears) |
+| Commvault shows no size for S3 storage | S3 doesn't tell it. Watch the cost at the provider |
+| All tokens of a script are gone | An old token pair was used again. Make a new one |
+| Unity and PowerScale snapshots can't be reverted | Restore from a backup copy |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `CommServe database maintenance` blocking jobs | Commvault 11.x | CSDB maintenance window running during business hours | Reschedule CSDB maintenance to off-peak window | N/A |
-| License `Capacity exceeded` alarm | Commvault 11.x | Frontend capacity above licensed tier | Review capacity reporting; purchase additional license capacity | N/A |
+## Locked Copies
+
+| What happens | What to do |
+|---|---|
+| The storage needs much more space than before | It's normal. Test the size first |
+| Backups stop, because the deduplication database was offline for more than 5 days | With *Flex lock*, repair it within 5 days |
+| Jobs fail, because the lock time is above the limit of the storage | Allow at least 20 days more than the retention |
+| Errors when backups of the deduplication database or the index are deleted | Don't put them on a locked copy |
+
+More: [Storage lock](https://documentation.commvault.com/11.44/software/configuring_storage_lock.html).
+
+## In an Emergency
+
+| What happens | What to do |
+|---|---|
+| Data is missing after going back to a VM snapshot of the CommServe | Never do this. Use the [DR backup](../operations/backup-restore/index.md#recover-the-commserve) |
+| Services don't start after a DR restore | The new server had an **older** release. Install the same one, or a newer one |
+| Job numbers jump up after a DR restore | This is on purpose |
+| Backups wait after a DR restore | The deduplication databases are being compared. Wait |
+| The passphrase is lost | The data can't be restored. [Keep it in two places](../security/encryption/index.md#dont-lose-the-keys) |
 
 ## See also
 
-- [Commvault — Common Issues](../common-issues/)
-- [Dell Data Domain — Known Issues](../../../../storage/products/dell/data-domain/troubleshooting/known-issues.md)
+- [Common Issues](common-issues/index.md)
+- [Install and Upgrade](../operations/install-upgrade/index.md)
+- [Release Notes](../release-notes.md)

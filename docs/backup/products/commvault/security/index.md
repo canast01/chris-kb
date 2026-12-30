@@ -2,36 +2,36 @@
 tags:
   - commvault
   - security
-description: "Commvault hardening — RBAC, encryption keys, audit logging, CommServe access control, and network security configuration."
+description: "Protect Commvault: two-factor, roles, approval by a second person, encryption, keys and backups that nobody can delete."
 ---
 # Commvault — Security
 
 <div class="kb-summary">
-Commvault hardening — RBAC, encryption keys, audit logging, CommServe access control, and network security configuration.
+How to protect the backups, so that they are still there after an attack.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-4">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>2FA, SAML, TOTP, and CyberArk credential management.</span>
+  <span>Two-factor, single sign-on, tokens and CyberArk.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles, user groups, AD integration, and audit trail.</span>
+  <span>Roles, approval by a second person, and who did what.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Backup encryption, immutable repositories, and key management.</span>
+  <span>Encrypt backups, and never lose the keys.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Network security, port restrictions, and hardening checklist.</span>
+  <span>A list of what protects you best, and locked copies.</span>
 </a>
 
 </div>

@@ -2,216 +2,131 @@
 tags:
   - commvault
   - operations
-description: "CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more..."
+  - cli
+description: "The Commvault commands that you need most: sign in with qlogin, look at jobs with qlist, start jobs with qoperation, and control services."
 ---
-# Commvault — CLI Reference
+# Commvault — Command Line
 
 <div class="kb-summary">
-CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more sections.
+The commands that you need most, with what each one changes.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation (and supported LTS 11.36, 11.40)*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
+
+```d2
+direction: right
+l: "qlogin"
+q: "qlist\n(looks)"
+o: "qoperation\n(does)"
+x: "qlogout"
+l -> q -> x
+l -> o -> x
+```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a Commvault user with few rights. Root on Linux for the services
+- **Changes:** `qlist` only reads. **`qoperation` starts or stops work**
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
----
-
-## Backup Job Lifecycle
-
-From schedule trigger to media write, every CommVault backup job moves through a defined sequence of states.
-
-```mermaid
-sequenceDiagram
-    participant Sched as Scheduler (CommServe)
-    participant JM as Job Manager
-    participant Client as Client Agent
-    participant MA as MediaAgent
-    participant DDB as DDB (dedup store)
-    participant Storage as Storage Library
-
-    Sched->>JM: Trigger job per schedule policy
-    JM->>Client: Initiate backup — send job token
-    Client->>Client: Quiesce filesystem / app (VSS)
-    Client->>MA: Stream data (CVD 8400 or tunnel 8403)
-    MA->>DDB: Deduplicate data blocks
-    DDB-->>MA: Unique blocks only
-    MA->>Storage: Write to primary copy (disk library)
-    Storage-->>MA: Write confirmed
-    MA-->>JM: Job complete — update catalog
-    JM-->>Sched: Job status: Completed
-    note over MA,Storage: Auxiliary copy job (separate schedule)\ncopies from primary to secondary (offsite/tape/cloud)
-```
-
----
-
-## Restore Operations
-
-### Restore Workflow Decision Tree
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-Always verify destination and time range before executing a restore.
-
-The old `qoperation restore` QCommand is deprecated; command-line restores are now run from XML
-files with `qoperation execute -af <restore_xml>` (see the
-[obsolete commands list](https://documentation.commvault.com/11.44/commcell-console/command_line_interface_obsolete_commands.html)).
-Use `qlist job` to watch the restore once it is submitted.
+## Sign In and Out
 
 ```bash
-# List active restore jobs (without -j, qlist job shows only active jobs)
-qlist job -jt restore
-
-# Show the failure/pending reason for one job (any status)
-qlist job -j <job_id> -co r
+qlogin -cs <commserve> -u <user>
+qlogout
 ```
 
-```text title="Expected output"
-Output varies; see https://documentation.commvault.com/11.46/commcell-console/qlist_job.html
-When no jobs match the filter, qlist job returns: No jobs to display
-```
+It asks for the password. **Don't use `-clp`:** then the password is readable in the command, and in your shell's history. A session lasts until it's unused for 14 days, so sign out when you're done. More: [qlogin](https://documentation.commvault.com/11.44/commcell-console/qlogin.html).
 
----
+## Look
 
-## Clients & Policies
+| Command | What it shows |
+|---|---|
+| `qlist jobsummary` | How many jobs are running, waiting, pending |
+| `qlist job` | All active jobs |
+| `qlist job -j <job_id>` | One active job, with the reason if it waits |
+| `qlist job -js Pending` | Only the pending ones |
+| `qlist client` | The servers |
+| `qlist mediaagent` | The MediaAgents |
+| `qlist library` | The storage libraries |
+| `qlist schedule` | The schedules |
 
-Manage client registration, storage policies, and schedules.
+**Finished jobs** of one server:
 
 ```bash
-# List all clients (name, OS, active state)
-qlist client
-
-# List storage policies
-qlist sp
-
-# List weekly/daily schedules
-qlist schedule
-
-# List MediaAgents
-qlist mediaagent
-
-# Check client readiness (summary report, HTML)
-qoperation checkready -c <client_name> -sm > checkready_summary.html
-
-# List backup sets for a client and agent type
-qlist backupset -c <client_name> -a <agent_type>
+qlist jobhistory -c <client> -a <agent_type> -b <backup_set> -s <subclient> -js Failed
 ```
 
-```text title="Expected output (vendor documentation examples)"
-qlist client:
- NAME          OS                   ACTIVE
- ----          --                   ------
- spock         Windows Server 2003  Yes
- copper-Irina  Windows Server 2003  No
+More: [qlist job](https://documentation.commvault.com/11.44/commcell-console/qlist_job.html), [qlist jobhistory](https://documentation.commvault.com/11.44/commcell-console/qlist_jobhistory.html).
 
-qlist sp:
- policy1
-
-qlist schedule:
- TIME          BACKUPJOBS  RESTOREJOBS  ADMINJOBS
- Sun 12:30:45  0           0            4
-
-qlist mediaagent:
- client1
-
-qlist backupset:
- defaultBackupSet
- bs1
-```
-
-!!! note "Verified syntax"
-    `qlist sp`, `qlist schedule`, `qlist mediaagent`, `qoperation checkready` and
-    `qlist backupset` are documented under
-    [CommServe QCommands](https://documentation.commvault.com/11.46/commcell-console/qlist_client.html).
-    Run `qlogin` first. Errors are printed as `"<command>: Error errorcode : errordescription"`.
-    No documented qlist QCommand reports DDB status; check DDBs in Command Center or the CommCell Console.
-
----
-
-## CommServe Maintenance
-
-Database backup and health tasks for CommServe.
+**Can the CommServe reach a server?** This writes a report:
 
 ```bash
-# Start a full disaster recovery (DR) backup of the CommServe database
-qoperation drbackup -t Q_FULL
+qoperation checkready -c <client> -dt > ready.html
+```
 
-# Linux CommServe: list running Commvault services
+## Do
+
+Each of these **starts or changes something**:
+
+| Command | What it does |
+|---|---|
+| `qoperation drbackup -t Q_FULL` | Starts a full DR backup of the CommServe |
+| `qoperation auxcopy -sp <policy> -spc <copy>` | Copies to the second storage |
+| `qoperation jobcontrol -o suspend -j <job_id>` | Stops a job for now |
+| `qoperation jobcontrol -o resume -j <job_id>` | Lets it go on |
+| `qoperation jobcontrol -o kill -j <job_id>` | Ends it. It can't go on |
+| `qoperation execute -af <file>.xml` | Does what the file says |
+
+**The XML file** comes from the CommCell Console: set up a task there, and choose **Save As Script**. Read it before you run it.
+
+!!! danger "Commands that delete backups"
+    `qoperation agedata -delbyjobid` deletes the backups of a job. There's no way back. Leave it to Commvault support.
+
+Some old commands no longer work. See [the list](https://documentation.commvault.com/11.44/commcell-console/command_line_interface_obsolete_commands.html).
+
+## Services on Linux
+
+```bash
 commvault -all list
+commvault -all start
+commvault -all stop
 ```
 
-```text title="Expected output (vendor documentation examples)"
-qoperation drbackup returns the DR backup job ID:
-175
+The first line reads. **`stop` ends running jobs on this server.** More: [All service commands](https://documentation.commvault.com/11.44/commcell-console/commands_to_control_services_on_unix_clients.html).
 
-commvault -all list:
-| Service   | PID  | Description                      |
-| cvd       | 3826 | Commvault Communications Service |
-| ClMgrS    | 3824 | Commvault Client Event Manager   |
-```
+On Windows, use the **Process Manager** from the Start menu.
 
-On Windows, view and restart services from **Commvault > Process Manager**
-([Viewing Services on Windows](https://documentation.commvault.com/v11/software/viewing_services_on_windows.html)).
-Sources: [qoperation drbackup](https://documentation.commvault.com/11.46/commcell-console/qoperation_drbackup.html),
-[Commands to Control Services on UNIX Clients](https://documentation.commvault.com/11.46/commcell-console/commands_to_control_services_on_unix_clients.html).
+## Exit Codes
 
----
+| Code | Meaning |
+|---|---|
+| 0 | It worked |
+| 1 | Wrong option, or one is missing |
+| 2 | Any other error |
+
+`0` from `qoperation` often means only: **the job has started.** Look at the job itself for the result.
 
 ## REST API
 
-Most operations are also available via the REST API. Since Platform Release 2024E,
-`webconsole/api` calls are directed to `commandcenter/api`
-([Available Web Services](https://documentation.commvault.com/11.40/software/available_web_services_for_rest_api.html)).
+For scripts, the [REST API](https://documentation.commvault.com/11.44/software/getting_started_with_commvault_rest_api.html) is easier than the commands. The address is `https://commandcenter.example.com/commandcenter/api`.
 
-```bash
-# Authenticate and get a token (password must be Base64 UTF-8 encoded)
-read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
-curl -X POST "https://<CommandCenterHost>/commandcenter/api/Login" \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  --data @<(printf '{"username":"admin","password":"%s"}' "$PW")
-unset PW
+| You want | Call |
+|---|---|
+| Active jobs | [`GET /Jobs/active`](https://api.commvault.com/docs/latest/api/cv/OpenAPI3/get-active-jobs/) |
+| Finished jobs | [`GET /Jobs/History`](https://api.commvault.com/docs/latest/api/cv/OpenAPI3/get-job-history/) |
+| MediaAgents | [`GET /V4/mediaAgent`](https://api.commvault.com/docs/latest/api/cv/OpenAPI3/get-media-agents/) |
+| Storage pools | [`GET /StoragePool`](https://api.commvault.com/docs/latest/api/cv/Storage/get-storage-pools/) |
+| Alerts | [`GET /V4/TriggeredAlerts`](https://api.commvault.com/docs/latest/api/cv/OpenAPI3/get-alerts-triggered/) |
 
-# List all clients
-curl -X GET "https://<CommandCenterHost>/commandcenter/api/Client" \
-  -H "Accept: application/json" \
-  -H "Authtoken: <token>"
-
-# List active jobs
-curl -X GET "https://<CommandCenterHost>/commandcenter/api/Job?jobCategory=Active" \
-  -H "Accept: application/json" \
-  -H "Authtoken: <token>"
-```
-
-```text title="Expected output"
-Output varies; see https://documentation.commvault.com/11.46/software/rest_api_authentication_post_login.html
-The Login response includes a "token" value (it starts with "QSDK "); send it in the
-Authtoken header of every later request. The token expires after 30 minutes of inactivity.
-```
-
-!!! note "Verified parameters"
-    `GET /Job` takes `jobCategory` (Active, Finished, All) and `jobFilter` (job type, for
-    example `backup,restore`); see
-    [REST API - GET Job](https://documentation.commvault.com/11.40/commcell-console/rest_api_get_job.html)
-    and [REST API - GET Client](https://documentation.commvault.com/11.40/commcell-console/rest_api_get_client.html).
-
----
-
-## Verify
-
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
-
----
+The old `GET /Job` is [deprecated](https://api.commvault.com/docs/latest/api/cv/JobOperations/get-list-of-jobs/). Ready scripts: [Scripts](../scripts/index.md).
 
 ## See also
 
-- [Commvault — Procedures](../procedures/)
-- [Commvault — Scripts](../scripts/)
-- [Commvault — Health Checks](../health-checks/)
+- [Scripts](../scripts/index.md)
+- [Health Checks](../health-checks/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)

@@ -1,178 +1,127 @@
 ---
 tags:
+  - architecture
   - commvault
   - networking
-  - firewall
-  - ports
-  - backup
-description: "Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data..."
+description: "Network ports for Commvault 11.44: CommServe, MediaAgents, clients, Command Center, VMware, and firewalls. With a test for each."
 ---
-# Commvault — Ports and Network Requirements
+# Commvault — Ports
 
 <div class="kb-summary">
-Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data transfer paths.
+Which ports to open, from where to where, and how to test them.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
-![Commvault — Ports and Network Requirements](../../../../assets/backup-commvault-architecture-ports.svg)
+
+```d2
+direction: down
+b: "Browser"
+cs: "CommServe and\nCommand Center"
+c: "Server"
+a: "Access node"
+m: "MediaAgent"
+v: "vCenter\nand ESXi"
+b -> cs: "443"
+cs -> c: "8400, 8403"
+cs -> m: "8400, 8403"
+c -> m: "8400, 8403"
+a -> m: "8400, 8403"
+a -> v: "443, 902"
+```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- All Commvault network communication is TCP-based ([Required Ports](https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html))
-- TCP 8400 is the default Commvault Communications Service (CVD/GxCVD) port on every machine; it must be open on MediaAgents for faster data traffic
-- TCP 8403 is the Commvault firewall tunnel port (GxFWD, CVD port + 3); it carries all data and control traffic when a firewall or NAT sits in between and must be open bidirectionally ([TCP Ports Used for Services](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html))
-- TCP 8401 is the Server Event Manager (GxEvMgrS) port on the CommServe, used by the CommCell Console
-- Without firewall restrictions, jobs also use dynamic ports from the OS dynamic range (GxCVD uses free ports between 49152 and 65535)
-- The VSA access node needs 443 (web service) and 902 to vCenter and ESXi hosts
+- **Access:** the right to ask for firewall rules. A shell on one server of each kind, for the tests
+- **Changes:** the tests change nothing
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
----
+## Main Ports
 
-## Inbound — Admin Access to CommServe / Command Center
+| Port (TCP) | Where it listens | What it's for |
+|---|---|---|
+| 8400 | Every Commvault computer | The base service (CVD) |
+| 8403 | Every Commvault computer | The tunnel for firewalls. Open it in **both directions** |
+| 443 | Command Center | Web interface and REST API |
+| 80 | Command Center | Sends the browser to 443 |
+| 8401 | CommServe | The old CommCell Console |
 
-| Port | Protocol | Source | Purpose |
+New clients send all traffic through the tunnel on 8403, [encrypted by default](https://documentation.commvault.com/11.44/software/enabling_and_encrypting_automatic_tunneling.html). Clients that were once on 11.21 or older can also use 8400 and random high ports for the data. **Through a firewall, use only the tunnel.** For one-way firewalls, set up a [network topology](https://documentation.commvault.com/11.44/software/network_topologies.html).
+
+## Behind the Scenes
+
+You need these only if the parts are on **different** servers:
+
+| Port | From | To | What it's for |
 |---|---|---|---|
-| 443 | TCP | Admin browsers | Command Center (HTTPS) |
-| 80 | TCP | Admin browsers | Command Center (HTTP) |
-| 8401 | TCP | CommCell Console (Java) | Administering the CommServe with the CommCell Console |
-| 8400 | TCP | Commvault components | Default CVD port |
-| 27017 | TCP | Web Server | MongoDB cache for Command Center pages (CommServe, Web Server) |
-| 22 | TCP | Jump hosts | SSH — CommServe and Media Agent Linux appliance access |
+| 1433 TCP, 1434 UDP | Web Server, workflow engine | CommServe | SQL database |
+| 27017 TCP | Web Server | CommServe, Web Server | MongoDB |
+| 8052 to 8057 TCP | Web Server | CommServe | Message queue |
 
----
+Never open these to users.
 
-## CommServe to Media Agents
+## VMware
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8400 | TCP | CommServe | Media Agent | Default CVD port — job control and faster data traffic |
-| 8403 | TCP | CommServe | Media Agent | Tunnel port (GxFWD) — all data and control traffic through firewalls |
-| 49152–65535 | TCP | CommServe | Media Agent | OS dynamic port range used by GxCVD during jobs (no firewall restrictions) |
+| Port (TCP) | From | To |
+|---|---|---|
+| 443 | Access node | vCenter and ESXi |
+| 902 | Access node | ESXi |
+| 8400 and the data ports | Access node | Other access nodes |
+| 111, 2049, 2050 | ESXi | MediaAgent, for live mount and live recovery |
 
----
+## Storage and Installation
 
-## CommServe to Clients (Push Install / Job Control)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8400 | TCP | CommServe | Client (Windows/Linux) | Default CVD port — job control |
-| 8403 | TCP | CommServe | Client | Tunnel port — data and control traffic through firewalls |
-| 135 | TCP | CommServe | Windows clients | DCOM (Windows push install, new clients) |
-| 445 | TCP | CommServe | Windows clients | SMB (Windows push install, new clients) |
-| 22 | TCP | CommServe | Linux clients | SSH (UNIX/Linux push install) |
-
-Push-install ports are from [Prerequisites for Installations Using the CommCell Console](https://documentation.commvault.com/11.46/commcell-console/prerequisites_for_installations_using_commcell_console.html).
-
----
-
-## Client to Media Agent (Backup Data Transfer)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8400 | TCP | Client | CommServe | Job registration and control |
-| 8400 | TCP | Client | Media Agent | Default CVD port — backup data (no firewall) |
-| 8403 | TCP | Client | Media Agent | Tunnel port — backup data through a firewall |
-
----
-
-## VSA Proxy for VMware
-
-The Virtual Server Agent (VSA) access node acts as the backup proxy for VM-level backups.
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | VSA access node | vCenter Server / ESXi | Web service — data transfer and metadata operations |
-| 902 | TCP | VSA access node | vCenter Server / ESXi | TCP/IP — data transfer and metadata operations |
-| 8400 | TCP | VSA access node | CommServe | Default CVD port — job control |
-| 8403 | TCP | VSA access node | Media Agent | Tunnel port — data through a firewall |
-| 111, 2049, 2050 | TCP | Database server or hypervisor | Media Agent (3DFS) | Live mount and live restore for VSA |
-
----
-
-## Media Agent to Backup Repository / Tape / Cloud
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 445 | TCP | Media Agent | Windows file share (SMB path) | SMB-based disk library |
-| 2049 | TCP | Media Agent | NFS server | NFS-based disk library |
-| 443 | TCP | Media Agent | Cloud library (S3, Azure, GCP) | Object storage cloud library |
-| 8400 | TCP | Media Agent | Another Media Agent | MA-to-MA data copy (dedup, replication) |
-
----
-
-## IntelliSnap — Array Integration
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | CommServe / MA | NetApp ONTAP mgmt LIF | IntelliSnap — ONTAP REST API for snapshot operations |
-| 443 | TCP | CommServe / MA | Pure FlashArray mgmt IP | IntelliSnap — Pure REST API for snapshot |
-| 443 | TCP | CommServe / MA | Dell Unity / PowerStore mgmt IP | IntelliSnap — Dell REST API for snapshot |
-
----
-
-## Commvault SQL Server (CommServe Database)
-
-| Port | Protocol | Between | Purpose |
+| Port (TCP) | From | To | What it's for |
 |---|---|---|---|
-| 1433 (TCP), 1434 (UDP) | TCP/UDP | Web Server, Workflow Engine → CommServe | Direct database access |
+| 443 | MediaAgent | Cloud storage | Backups in the cloud |
+| 445 | MediaAgent | SMB share | Disk storage on a share |
+| 2049 | MediaAgent | NFS server | Disk storage on NFS |
+| 135, 445 | CommServe | New Windows server | Installation from the CommServe |
+| 22 | CommServe | New Linux server | The same. It's [off by default](https://documentation.commvault.com/11.44/software/enable_push_install_feature_for_linux_and_unix_servers.html) |
 
----
+Close the last two again after the installation.
 
-## Firewall Zone Summary
+LiveSync for the CommServe uses more ports: see [Commvault's list](https://documentation.commvault.com/11.44/software/port_requirements_for_commvault.html) and [the ports of each service](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html).
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | Command Center | 80, 443 | Web UI |
-| CommCell Console | CommServe | 8401 | Java console |
-| CommServe | Media Agents | 8400, 8403 | Job control and data |
-| CommServe | Windows clients | 8400, 8403, 135, 445 | Push install and job control |
-| CommServe | Linux clients | 8400, 8403, 22 | Push install and job control |
-| Clients | Media Agent | 8400, 8403 | Data transfer (8403 when tunnelled) |
-| VSA access node | vCenter / ESXi | 443, 902 | Data transfer and metadata |
-| Media Agent | Cloud/NAS library | 443, 445, 2049 | Repository access |
+## Test
 
----
-
-## Verify
+From a server that is protected:
 
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From admin workstation — test Command Center
-curl -s -o /dev/null -w "%{http_code}" https://<commserve-ip>/commandcenter/
-
-# From CommServe — test Media Agent reachability
-nc -zv <media-agent-ip> 8400
-nc -zv <media-agent-ip> 8403
-
-# From VSA Proxy — test vCenter API
-nc -zv <vcenter-ip> 443
-
-# From VSA Proxy — test ESXi agent port
-nc -zv <esxi-ip> 902
-
-# From a Linux client — test CommServe port
-nc -zv <commserve-ip> 8400
-
-# From Media Agent — test S3 cloud library
-curl -s -o /dev/null -w "%{http_code}" https://s3.amazonaws.com/
+nc -zv <commserve> 8400
+nc -zv <commserve> 8403
+nc -zv <mediaagent> 8400
+nc -zv <mediaagent> 8403
 ```
 
+From the access node:
 
-```text title="Expected output"
-Output varies: curl prints the HTTP status code of the Command Center page, and
-nc -zv reports whether each TCP connection succeeded or was refused.
+```bash
+nc -zv <vcenter> 443
+nc -zv <esxi_host> 902
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+From your own computer. It shows the web interface's answer, without a login:
 
----
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://commandcenter.example.com/commandcenter/
+```
+
+An answer such as `200` or `302` is good. For a certificate error, don't use `-k`. Give the file of your own CA with `--cacert`.
+
+On Windows:
+
+```powershell
+Test-NetConnection <commserve> -Port 8403
+```
+
+**The port is open, but Commvault still can't connect?** Use **Check readiness** in Command Center. It tests the services too. See [Common Issues](../troubleshooting/common-issues/index.md#a-server-cant-be-reached).
 
 ## See also
 
-- [Commvault — Architecture](../how-it-works/)
-- [Commvault — Deploy](../../deploy/)
-- [Commvault — Operations](../../operations/)
-- [Veeam — Ports](../../veeam/architecture/ports.md)
-- [vCenter — Ports](../../../../virtualization/vmware/products/vcenter/architecture/ports.md)
+- [How It Works](how-it-works/index.md)
+- [Deploy](../deploy/index.md)
+- [Diagnostics](../troubleshooting/diagnostics/index.md)

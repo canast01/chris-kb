@@ -2,100 +2,138 @@
 tags:
   - commvault
   - operations
+description: "Common Commvault tasks: add servers and machines, jobs, copies, plans, retention, storage, MediaAgents, removing servers and planned work."
 ---
-# Commvault Operational Procedures — Runbooks
+# Commvault — Procedures
 
-```bash
-# Check client connectivity readiness (summary report)
-qoperation checkready -c <client_name> -sm > checkready_summary.html
+<div class="kb-summary">
+How to do the common tasks, one by one.
 
-# Confirm all jobs are complete (lists active jobs only)
-qlist job
-```
-
-```text title="Expected output"
-Output varies; see https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html
-When there are no active jobs, qlist job returns: No jobs to display
-```
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
+</div>
 
 ```d2
 direction: right
-
-add_a_client: "Add a Client" {shape: rectangle}
-create_a_storage_policy: "Create a Storage Policy" {shape: rectangle}
-create_a_subclient_and_schedule: "Create a Subclient and Schedule" {shape: rectangle}
-run_an_adhoc_backup: "Run an Ad-Hoc Backup" {shape: rectangle}
-restore_files_from_backup: "Restore Files from Backup" {shape: rectangle}
-change_a_backup_schedule: "Change a Backup Schedule" {shape: rectangle}
-
-add_a_client -> create_a_storage_policy
-create_a_storage_policy -> create_a_subclient_and_schedule
-create_a_subclient_and_schedule -> run_an_adhoc_backup
-run_an_adhoc_backup -> restore_files_from_backup
-restore_files_from_backup -> change_a_backup_schedule
+a: "Look at\nthe state"
+b: "Change\none thing"
+c: "Test it"
+d: "Write it down"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a Commvault role with the right to change the thing
+- **Changes:** **most tasks here change something.** A task that can lose data has its own warning
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
----
+## Add a Server or Machine
 
-## Add a Client
+**A server:** **Protect > Files > Add server**. Choose the plan. Start one backup, and restore one file. More: [Add a file server](https://documentation.commvault.com/11.44/software/adding_additional_server_for_file_system.html).
 
-CommCell Console → Client Computers → New Client → push install or manual install → configure content path.
+**A virtual machine:** normally, do nothing. The rule of the VM group finds it. To check: **Protect > Virtual machines > VM groups**, open the group, and look at the **Content** tab.
 
-## Create a Storage Policy
+**Leave a machine out:** use a filter on the same tab. Write down why. More: [Filters](https://documentation.commvault.com/11.44/software/filter_virtual_machines_from_backups.html).
 
-Policies → Storage Policies → New → select primary disk library → add secondary copy → set retention.
+## Jobs
 
-## Create a Subclient and Schedule
+**Monitor > Jobs** shows them all. In the menu of a job:
 
-Client → Agent → Subclient → configure content → assign storage policy → set Full + Incremental schedule.
+| Action | What it does |
+|---|---|
+| Suspend | Stops it for now. **It never goes on by itself** |
+| Resume | It goes on |
+| Kill | Ends it. For some kinds of data, what is already saved can be restored |
+| Send logs | Collects the logs for support |
 
-## Run an Ad-Hoc Backup
+More: [Kill a job](https://documentation.commvault.com/11.44/commcell-console/killing_jobs.html).
 
-Right-click subclient → Backup → Full or Incremental → monitor in Job Controller.
+**No backups at certain hours:** set a [blackout window](https://documentation.commvault.com/11.44/software/creating_blackout_window.html). Jobs then wait, and start afterwards.
 
-## Restore Files from Backup
+## Copies
 
-Client → Agent → Subclient → Browse and Restore → select restore point → choose files → restore to original or alternate location.
+**Copy to the second storage now:**
 
-## Change a Backup Schedule
+1. **Manage > Plans**, and open the plan
+2. **Storage policies** tab, **Run auxiliary copy**
 
-Subclient → Properties → Schedules tab → modify frequency, time, or retention.
+More: [Run a copy](https://documentation.commvault.com/11.44/software/performing_auxiliary_copy_operation_on_demand_for_backup_destination.html).
 
-## Retire a Client
+**The first storage is lost:** turn the second copy into the first one.
 
-CommCell Console → select client → Deconfigure → Release Licence → Delete Client (after confirming all backups no longer needed).
+1. **Manage > Plans**, and open the plan
+2. **Storage policies** tab, menu of the second copy, **Convert to primary**
+3. Choose **Synchronize and convert**, if the old storage still answers
 
-## Rotate Storage Policy Copies (Tape to Tape)
+!!! danger "*Convert immediately* ends all jobs of this plan"
+    Data that isn't copied yet can be lost. If the second copy is in the cloud, reading it can cost money. See [Promote a copy](https://documentation.commvault.com/11.44/software/promoting_secondary_copy_to_primary_copy.html).
 
-CommCell Console → Storage Policies → select policy → Copies → initiate auxiliary copy job to move data to secondary media.
+## Plans and Retention
 
-## Check Backup SLA Compliance
+A change to a plan hits **everything** that uses it. So look first how many servers that is.
 
-CommCell Console → Reports → Backup Job Summary → filter by last 24h → identify missed or failed jobs by client.
+- **Keep longer:** no danger, but it needs space
+- **Keep shorter:** **old backups disappear at the next cleaning, at 12:00.** Get a written OK from the owner of the data
+- A locked copy can only be made longer
 
-## Recover the CommServe Database
+More: [Data aging](https://documentation.commvault.com/11.44/software/data_aging_for_server_plans.html).
 
-Boot DR CommServe (if primary lost) → restore CommServe DB from backup → reconnect MediaAgents → verify client connections restored.
+## Storage
 
----
+**It's getting full:**
 
-## Verify
+1. Is the *Data Aging* job running each day without an error?
+2. Are there old backups that stay because no new full backup comes? See [Retention](../../architecture/how-it-works/index.md#when-data-disappears)
+3. Look for one server that suddenly saves much more. **That can be an attack:** encrypted data can't be deduplicated
+4. Then add storage
 
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
+**Don't delete files in the storage folders by hand.** Other backups use the same blocks.
 
----
+**Check a storage folder:** open the storage, **Backup locations**, menu, **Validate**. More: [Validate](https://documentation.commvault.com/11.44/software/validating_mount_path.html).
+
+## Work on a MediaAgent
+
+1. **Manage > Infrastructure > MediaAgents**, and open it
+2. Turn on **Maintenance mode**. Its jobs then wait, until another MediaAgent takes them
+3. Wait until nothing runs on it
+4. Do your work. Restart the server if you need to
+5. Turn maintenance mode **off**. People often forget this
+6. Run **Check readiness**, and one backup
+
+More: [Maintenance mode](https://documentation.commvault.com/11.44/software/putting_mediaagent_into_maintenance_mode.html).
+
+**Remove one for good:** read the *MediaAgent Deletion Impact* report first. More: [Retire a MediaAgent](https://documentation.commvault.com/11.44/software/retiring_mediaagent.html).
+
+## Restart Services
+
+**Manage > Infrastructure > Servers**, menu of the server, **Restart services**. **Jobs on that server are interrupted.** More: [Restart services](https://documentation.commvault.com/11.44/software/restarting_services_on_file_server_or_server.html).
+
+## Remove a Server
+
+1. Ask the owner how long the old backups must stay. Get it in writing
+2. **Manage > Infrastructure > Servers**, menu, **Retire**
+3. If it has backups, they stay until their time is over. You can still restore
+
+**You can't undo this.** To protect the server again, add it as a new one. More: [Retire a server](https://documentation.commvault.com/11.44/software/retiring_server.html). For a whole vCenter: [Retire a hypervisor](https://documentation.commvault.com/11.44/software/retire_delete_hypervisors.html).
+
+## A DR Backup Now
+
+Before each big change: **Manage > Maintenance > DR backup (Daily)**, then **Run job**, **Full**. Wait for *Completed*. More: [DR backup](https://documentation.commvault.com/11.44/software/performing_disaster_recovery_dr_backup.html).
+
+## Planned Work: a Checklist
+
+- [ ] A DR backup from today is complete, and is on the share
+- [ ] Nobody needs a restore in this time
+- [ ] No important job runs
+- [ ] After the work: services, MediaAgents, one backup, one restore
+- [ ] Write down what you did
 
 ## See also
 
-- [Commvault — Health Checks](../health-checks/)
-- [Commvault — CLI Reference](../cli-reference/)
-- [Commvault — Common Issues](../../troubleshooting/common-issues/)
+- [Backup and Restore](../backup-restore/index.md)
+- [Health Checks](../health-checks/index.md)
+- [Install and Upgrade](../install-upgrade/index.md)

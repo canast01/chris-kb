@@ -2,101 +2,96 @@
 tags:
   - commvault
   - operations
-description: "Health Checks reference covering Daily Checklist, Weekly Checks."
+  - health-checks
+description: "A daily, weekly and monthly check for Commvault: jobs, DR backup, MediaAgents, storage, copies, alerts and restore tests."
 ---
 # Commvault — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Daily Checklist, Weekly Checks.
+What to check each day, week and month, and what a good result looks like.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-daily_checklist: "Daily Checklist" {shape: rectangle}
-weekly_checks: "Weekly Checks" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> daily_checklist
-daily_checklist -> weekly_checks
-weekly_checks -> verify
-verify -> generate_report
+j: "Failed jobs"
+d: "DR backup"
+m: "MediaAgents"
+s: "Storage"
+a: "Alerts"
+j -> d -> m -> s -> a
 ```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a Commvault user with view rights is enough
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
 ## Run This Routine
 
-Run these steps each morning for a complete CommVault CommServe health snapshot.
+Every day, about five minutes. The [check script](../scripts/index.md#check-everything) does the first five for you:
 
-1. **CommServe services** — confirm core services are running:
-   - Linux: `commvault -all list`
-   - Windows: `net start | findstr /i "commvault"`
-2. **Job activity summary** — CommCell Console → Job Controller → count Active / Waiting / Pending jobs; investigate any unexpected Pending or Waiting queue build-up.
-3. **Alert console** — CommCell Console → Alerts → review all open Critical and High alerts; acknowledge resolved ones and action any new ones.
-4. **MediaAgent connectivity** — verify all MAs show Ready status in CommCell Console → MediaAgents (or Command Center). `qlist mediaagent` lists MediaAgent names only, not their status.
-5. **Library and drive status** — CommCell Console → Storage Resources → Libraries → confirm all drives show Online; investigate any Offline or Error state.
-6. **Storage policy RPO compliance** — CommCell Console → Storage Policies → review last backup completion time per policy; flag any policy that has not completed within its RPO window.
-7. **Failed jobs (last 24 h)** — CommCell Console → Reports → Backup Job Summary → filter Last 24 h + Failed; document each failure with error code and next action.
-8. **CommServe disk space** — check host disk usage on the CommServe server:
-   - Windows: `C:\Program Files\CommVault\ContentStore` — alert if >80 % used
-   - Linux: `/opt/commvault/` — alert if >80 % used
-9. **Client connectivity** — list clients and their active state, then run a readiness check on any suspect client:
-   ```bash
-   qlist client
-   qoperation checkready -c <client_name> -sm > checkready_summary.html
-   ```
-   ```text title="Expected output (vendor documentation example for qlist client)"
-    NAME          OS                   ACTIVE
-    ----          --                   ------
-    spock         Windows Server 2003  Yes
-    copper-Irina  Windows Server 2003  No
-   ```
-   Or CommCell Console → Clients → filter for Offline; investigate any unexpected offline client ([qlist client](https://documentation.commvault.com/11.46/commcell-console/qlist_client.html), [qoperation checkready](https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html)).
-10. **License usage** — CommCell Console → Control Panel → License Administration → confirm licence capacity is not exceeded and no component licences are expired.
+```bash
+python3 cv_check.py
+```
 
-Daily CommVault operations begin in the Job Controller (Command Center or Java GUI) to review all jobs from the previous 24 hours. Failed jobs display a status code — hovering reveals a description, and the job detail view shows phase-level failure logs. MediaAgent connectivity status and library health (if tape is in use) must be checked each morning, as a downed MediaAgent silently prevents any job targeting its storage pools from running. DDB space must be monitored closely; a full DDB causes all deduplication-enabled jobs to fail.
+| # | Where | Good |
+|---|---|---|
+| 1 | **Monitor > Jobs**, last 24 hours | No failed job without a later good one |
+| 2 | The same, job type *DR backup* | *Completed*, less than 24 hours old |
+| 3 | **Manage > Infrastructure > MediaAgents** | All online |
+| 4 | **Manage > Storage** | All online, less than 80 % full |
+| 5 | Alerts | No unread critical one |
+| 6 | **Monitor > Jobs**, active | Nothing pending or waiting for hours |
 
-## Daily Checklist
+On the CommServe itself:
 
-- [ ] Job Controller — review all Failed and Pending jobs from last 24 hours
-- [ ] Alert Console — clear or acknowledge resolved alerts; investigate new ones
-- [ ] MediaAgent status — all MediaAgents online and communicating with CommServe
-- [ ] Library status (if tape) — all drives online; no media errors
-- [ ] DDB space — CommCell Console Storage Resources > Deduplication Engines or Command Center storage view; alert if <20% free
-- [ ] CommServe DB backup — confirm it completed last night
+```bash
+commvault -all list
+df -h /opt/commvault /var/opt/commvault
+```
 
-## Weekly Checks
+All services run, and the disks have space. **With less than 25 MB free, Commvault ends jobs by itself.** Long before that, you have a problem.
 
-- Verify auxiliary copy jobs ran successfully for all secondary copy pools
-- Review SLA reports in Command Center — identify any clients below SLA threshold
-- Run DDB verification on any DDB that has not been verified in the last 7 days
+## Read the Job Status Correctly
 
----
+| Status | Can you restore everything? | What to do |
+|---|---|---|
+| Completed | Yes | Nothing |
+| Completed With Warning | Yes | Read the reason when you have time |
+| Completed With One or More Errors | **Not everything** | Look which files or machines are missing |
+| Pending | Not yet. Commvault tries again by itself | Read the reason now |
+| Waiting, Queued | Not yet | It waits for a resource, or for another job |
+| Failed, Killed | **No** | Solve it today. See [Common Issues](../../troubleshooting/common-issues/index.md) |
 
-## Verify
+More: [All job statuses](https://documentation.commvault.com/11.44/commcell-console/job_status_descriptions.html).
 
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
+## Each Week
 
----
+- [ ] **Old backups:** run `cv_old_backups.py`. It finds data without a new good backup
+- [ ] **Second copy:** all jobs are copied. Open the plan, and look at the storage policies
+- [ ] **Readiness:** read the [CommCell Readiness report](https://documentation.commvault.com/11.44/software/commcell_readiness_report.html)
+- [ ] **New machines:** is every new server and virtual machine in a plan?
+- [ ] **DR backup:** look on the share itself. Is the newest `SET_` folder there, and in the cloud too?
+- [ ] **Security:** open the [Security IQ dashboard](https://documentation.commvault.com/11.44/software/security_iq_dashboard.html)
+
+## Each Month
+
+- [ ] **Restore test:** files, and one machine. See [Prove that it works](../backup-restore/index.md#prove-that-it-works)
+- [ ] **Deduplication database:** its backup is new, and the daily [verification](https://documentation.commvault.com/11.44/commcell-console/performing_data_verification_operation_on_deduplicated_data.html) has no errors
+- [ ] **Storage:** how many weeks until it's full?
+- [ ] **Updates:** is there a new [maintenance release](../../release-notes.md)?
+- [ ] **Audit trail:** who changed plans, storage or users? See [Audit trail](https://documentation.commvault.com/11.44/software/viewing_audit_trail.html)
+- [ ] **People:** remove accounts that nobody needs
 
 ## See also
 
-- [Commvault — Procedures](../procedures/)
-- [Commvault — CLI Reference](../cli-reference/)
-- [Commvault — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)
+- [Backup and Restore](../backup-restore/index.md)

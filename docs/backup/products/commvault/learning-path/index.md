@@ -2,99 +2,62 @@
 tags:
   - commvault
   - learning-path
-description: "Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in..."
+description: "Learn Commvault step by step: the parts, a small lab, restores, security, and finding problems. With a task for each step."
 ---
 # Commvault — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Commvault in five steps, from the first look to recovering the main server.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1. Parts"
+b: "2. Build\na lab"
+c: "3. Restore"
+d: "4. Protect"
+e: "5. Repair"
+a -> b -> c -> d -> e
 ```
 
-## Stage 1 — Architecture
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Goal**: Understand the CommCell architecture — CommServe, MediaAgents, clients, storage policies, and subclient policies — and how data flows from source to primary to secondary storage.
 
-**Read in this order**:
+## Step 1: Learn the Parts
 
-- [How It Works](../architecture/how-it-works/) — CommCell hierarchy: CommServe as the control plane, MediaAgents as data movers, iDataAgents (clients) on protected systems; storage policy defines data path from primary (disk) to secondary (tape/cloud); subclient policies define what is backed up and at what frequency
-- [Design Standards](../architecture/design-standards/) — MediaAgent sizing (streams, network bandwidth, library connections), storage policy copy design (primary, synchronous secondary, selective copy for archive), dedup (SIDB) engine placement, auxiliary copy scheduling for DR compliance
-- [Integrations](../architecture/integrations/) — VMware vCenter integration (VADP), Oracle RMAN, SAP HANA, SQL Server VSS, IntelliSnap for storage snapshot integration, cloud libraries (Azure Blob, S3, Google Cloud), Commvault Cloud (formerly Metallic) SaaS option for cloud-managed CommServe
+- Read [How It Works](../architecture/how-it-works/index.md) and [Ports](../architecture/ports.md)
+- **You're done when** you can draw the way of the data, from a virtual machine to the second copy
 
-**Why first**: Commvault's storage policy and subclient model is its most distinctive design concept — operators who skip this stage frequently create misconfigured policies that silently miss data.
+## Step 2: Build a Lab
 
----
+- Follow [Deploy](../deploy/index.md) with one CommServe and one test machine
+- Learn how a [plan](../architecture/how-it-works/index.md#plans) joins storage, schedule and retention
+- **You're done when** the first backup job shows *Completed*
 
-## Stage 2 — Deployment
+## Step 3: Restore
 
-**Goal**: Install CommServe, deploy MediaAgents and clients, configure libraries and storage policies, and run the first backup.
+- Read [Backup and Restore](../operations/backup-restore/index.md)
+- Restore one file, then a whole machine to another name
+- Run the [health check](../operations/health-checks/index.md)
+- **You're done when** you have restored something without help
 
-**Read**:
+## Step 4: Protect It
 
-- [Deploy](../deploy/) — CommServe installation, MediaAgent installation and library configuration (disk library, tape library, cloud library), iDataAgent deployment to clients, storage policy and schedule policy creation, first backup job validation
-- [Install & Upgrade](../operations/install-upgrade/) — CommCell upgrade sequence (CommServe first, then MediaAgents, then clients), maintenance release application, feature release upgrade planning
+- Read [Hardening](../security/hardening/index.md) first. Then [Access Control](../security/access-control/index.md), [Authentication](../security/authentication/index.md) and [Encryption](../security/encryption/index.md)
+- **You're done when** you can say why one stolen password isn't enough to delete all backups
 
----
+## Step 5: Repair
 
-## Stage 3 — Operations
-
-**Goal**: Monitor backup jobs, manage storage policy copies, run auxiliary copies, and execute restores.
-
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check CommCell dashboard for failed jobs, auxiliary copy lag, library health, dedup database status, MediaAgent connectivity
-- [CLI Reference](../operations/cli-reference/) — `qoperation`, `qlist`, `qmodify` CLI reference; Commvault REST API for job queries and restore operations; Commvault Command Center web interface navigation
-- [Procedures](../operations/procedures/) — Run an auxiliary copy, restore a VM (full and granular), restore a database to alternate location, configure a cloud storage library, modify a subclient backup content selection
-- [Backup & Restore](../operations/backup-restore/) — Full VM restore, file-level restore, database restore to production and alternate, cross-MediaAgent restore, cloud tier restore (recall from archive copy)
-- [Scripts](../operations/scripts/) — Job failure alerting via REST API, auxiliary copy completion monitoring, storage usage reporting per client, dedup savings reporting
-
----
-
-## Stage 4 — Security
-
-**Goal**: Enforce CommCell RBAC, protect the CommServe, and ensure backup data integrity.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — Commvault user roles and capabilities: Master Admin, Tenant Admin, Operator, View; CommCell security associations; subclient-level access restriction for self-service restore
-- [Authentication](../security/authentication/) — Active Directory integration for CommCell login, service account management for iDataAgents, MFA for CommServe administrative access
-- [Encryption](../security/encryption/) — Commvault data encryption (AES-256) for backup data on disk and tape, network encryption between CommServe and MediaAgents, encryption key management (per-client keys)
-- [Hardening](../security/hardening/) — Commvault Ransomware Protection (immutable copy on HyperScale/cloud), restrict CommServe management network, audit log export to SIEM, disable default admin account
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose failed backup jobs, auxiliary copy failures, library errors, and restore issues.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Backup job failing with network error to MediaAgent, auxiliary copy not completing (library unavailable, SIDB issue), VM restore failing (proxy error, datastore space), dedup database corruption warning
-- [Diagnostics](../troubleshooting/diagnostics/) — CommCell Event Viewer, job detail logs (`/var/log/commvault`), MediaAgent log files, library diagnostic tests, `qoperation execscript -sn <qscript>` for QScripts
-- [Escalation](../troubleshooting/escalation/) — Commvault support case process, log collection with Send Log Files, Commvault Cloud support for SaaS-managed CommServe issues
-
-**Why last**: Commvault failures almost always trace back to storage policy copy misconfiguration or MediaAgent connectivity — context established by understanding the CommCell architecture in Stage 1.
-
----
+- Read [Diagnostics](../troubleshooting/diagnostics/index.md) and [Common Issues](../troubleshooting/common-issues/index.md)
+- Stop the service of a test client, and find the message that Commvault shows
+- Recover the CommServe on a second test server, [as described here](../operations/backup-restore/index.md#recover-the-commserve)
+- **You're done when** a test restore works from the recovered server
 
 ## See also
 
-- [Commvault — Deploy](../deploy/)
-- [Commvault — Procedures](../operations/procedures/)
-- [Commvault — Common Issues](../troubleshooting/common-issues/)
+- [Commvault overview](../index.md)
+- [FAQ](../operations/faq.md)
+- [Release Notes](../release-notes.md)

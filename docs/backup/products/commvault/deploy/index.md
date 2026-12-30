@@ -2,384 +2,148 @@
 tags:
   - commvault
   - deployment
-search:
-  boost: 1.5
+description: "Install Commvault 11.44 on Linux: CommServe, storage, plan, VMware access node, first backup, first restore, and the DR backup."
 ---
+# Commvault — Deploy
+
+<div class="kb-summary">
+From an empty server to the first tested restore.
+
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-install_commserve_primary_server: "Install CommServe (Primary Server)" {shape: rectangle}
-install_mediaagent: "Install MediaAgent" {shape: rectangle}
-configure_a_storage_library: "Configure a Storage Library" {shape: rectangle}
-install_client_agents: "Install Client Agents" {shape: rectangle}
-create_a_storage_policy: "Create a Storage Policy" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> install_commserve_primary_server
-install_commserve_primary_server -> install_mediaagent
-install_mediaagent -> configure_a_storage_library
-configure_a_storage_library -> install_client_agents
-install_client_agents -> create_a_storage_policy
-create_a_storage_policy -> validate
+a: "1. Prepare"
+b: "2. CommServe"
+c: "3. Storage\nand plan"
+d: "4. VMware"
+e: "5. Restore\ntest"
+f: "6. Secure"
+a -> b -> c -> d -> e -> f
 ```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
+- **Access:** root on the new Linux server. An account for the Commvault download. For VMware, someone who can make a role in vCenter
+- **Changes:** this installs a new system. It changes nothing on the servers that you protect, until you install agents there
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
+
+## 1. Prepare
+
+- [ ] **Release:** 11.44, the long-term release. See [Release Notes](../release-notes.md)
+- [ ] **Operating system:** RHEL 8.2 to 10.1, or Rocky Linux 8.9 to 10.1, 64-bit. New main servers on Windows are [deprecated](https://documentation.commvault.com/11.44/software/deprecation_notice_for_commvault_control_plane_installations_on_windows.html)
+- [ ] **Size:** see [the table](../architecture/design-standards/index.md#size-of-the-commserve). A small one has 4 cores, 24 GB of memory and 100 GB of disk
+- [ ] **Processor:** it must offer AVX. Test it:
+
+    ```bash
+    grep -c -w avx /proc/cpuinfo
+    ```
+
+    `0` means: no AVX. On a virtual machine, change the CPU setting of the host or cluster
+
+- [ ] **Names:** the full name of the server works in DNS, forwards and backwards. Don't change the name later
+- [ ] **Time:** all servers use the same time source
+- [ ] **Firewall:** [the ports are open](../architecture/ports.md)
+- [ ] **fapolicyd:** if your Linux uses it, it must allow the installer
+
+**Keep the CommServe outside** the vCenter and the storage that it protects, if you can. Then one failure doesn't take both.
+
+## 2. Install the CommServe
+
+1. Download the Linux package from Commvault's portal to the new server. Unpack it
+2. In its folder, as root:
+
+    ```bash
+    ./cvpkgadd
+    ```
+
+3. Choose the packages: CommServe, MediaAgent, and the access node. In a bigger setup, put the MediaAgent on its own server
+4. Choose a long password for the administrator. Save it in your vault
+5. When it's done, look at the services:
+
+    ```bash
+    commvault -all list
+    ```
+
+6. Open `https://commandcenter.example.com/commandcenter/`. Replace the certificate with one from your own CA
+
+New installations keep their programs in `/opt/commvault`, and data in `/var/opt/commvault`. More: [Install on Linux](https://documentation.commvault.com/11.44/software/install_commvault_platform_on_linux.html).
+
 <!-- video-link -->
-!!! tip "Video Walkthrough"
+!!! tip "Video"
     [:fontawesome-brands-youtube: How to Install Commvault Software](https://www.youtube.com/watch?v=sip-YLCcgeg){ .md-button }
+    The screens can differ from yours.
 <!-- /video-link -->
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+## 3. Storage and Plan
 
----
+**Core Setup** in Command Center leads you through this. You can also do it by hand.
 
-# CommVault — Initial Deployment
+**Disk storage:**
 
-This guide covers deploying a CommVault CommCell environment from scratch — from
-CommServe installation through MediaAgent configuration, client onboarding, policy
-creation, and first-backup validation.
+1. **Manage > Storage > Disk > Add**
+2. Name, MediaAgent, and the folder or share for the backups
+3. Turn on **Use deduplication**. Choose a folder for the database on a fast SSD
 
----
+More: [Disk storage](https://documentation.commvault.com/11.44/software/configuring_disk_storage.html).
 
-## Prerequisites
+**Second copy:** **Manage > Storage > Cloud > Add**, or disk storage at another site. More: [Cloud storage](https://documentation.commvault.com/11.44/software/configuring_cloud_storage.html).
 
-### Hardware and OS
+**Plan:**
 
-- Windows Server 2016, 2019, 2022 or 2025 ([CommServe system requirements](https://documentation.commvault.com/11.46/commcell-console/commserve_server_system_requirements_windows.html)); a Linux CommServe is also supported ([Installing the CommServe Server in a Linux Environment](https://documentation.commvault.com/11.44/commcell-console/installing_commserve_server_in_linux_environment.html))
-- Minimum 8 vCPU, 16 GB RAM for CommServe; 32 GB recommended in production
-- 200 GB+ free disk for CommServe DB and working space (SSD strongly recommended)
-- MediaAgent servers: Windows or Linux, sized by throughput requirements
+1. **Manage > Plans > Create plan**, for servers. In a newer menu: **Policy > Plans**
+2. Give it a name. Add the storage, and how long to keep the data
+3. Add the second copy
+4. Choose how often it runs, then **Save**
 
-### SQL Server
+More: [Create a plan](https://documentation.commvault.com/11.44/software/creating_backup_plan.html).
 
-- Microsoft SQL Server 2022 Standard is installed during a fresh CommServe installation; upgrades to 11.36 and later move existing instances to SQL Server 2022
-- The SQL Server instance must be dedicated to Commvault and cannot be shared with other applications
-- CommVault creates its own database (`CommServ`); the installer handles schema
-- The CommServe service account needs `sysadmin` on the SQL instance during install,
-  `db_owner` ongoing
+## 4. Connect vCenter
 
-### Java Runtime
+**Make the role first.** Commvault has a script for it, `CreateCVRole.ps1`. It needs PowerCLI. See [Create the permissions](https://documentation.commvault.com/11.44/software/create_vmware_permissions_for_commvault_using_powershell_script.html). Give the role to a separate account, not to an administrator.
 
-- Java JRE 11+ is bundled with the CommVault installer; no separate install required
-  on modern releases
-- Legacy environments may require a manual JRE installation if the bundled version
-  fails a compatibility check
+**Then add vCenter:**
 
-### Service Account
+1. **Explore > Service catalog > Virtual machines > Configure > VMware vCenter > Add vCenter**
+2. Name of the vCenter, and the account from above
+3. **Access nodes:** automatic, or the ones in the same site. An access node needs 100 GB free, and Linux 8 or 9, or Windows Server 2016 to 2025
+4. Make a **VM group**. Use rules or tags, so that new machines come in by themselves
+5. Choose the plan
 
-- Create a dedicated domain account (e.g. `SVC-CommVault`)
-- Grant it **Local Administrator** on the CommServe server
-- Grant it **Local Administrator** on all MediaAgent and client servers
-- The account is used for the CommVault services and push installation
+!!! warning "Certificate warning?"
+    Don't skip the check. Add the CA certificate of your vCenter to the access node. On Linux, it goes into the system's list of trusted CAs. Commvault explains it in [Configure backups for vSphere](https://documentation.commvault.com/11.44/software/configure_and_validate_backups_for_vmware_vsphere_vms.html).
 
-### Network Ports
+!!! warning "An empty VM group can look successful"
+    With **Allow empty content**, a job is good even when it found no machine. After you change a rule, look at the **number of machines** in the job.
 
-| Port | Protocol | Purpose |
-|------|----------|---------|
-| 8400 | TCP | Commvault Communications Service (GxCVD), default CVD port on all machines |
-| 8401 | TCP | Server Event Manager (GxEvMgrS) on the CommServe — CommCell Console access |
-| 8403 | TCP | Commvault firewall/tunnel port (GxFWD, CVD port + 3) — all data and control traffic through firewalls |
-| 80, 443 | TCP | Command Center (browser access) |
-| 1433 (TCP), 1434 (UDP) | TCP/UDP | Direct SQL Server access to the CommServe from Web Server / Workflow Engine |
+**For a server without VMware:** **Protect > Files > Add server**. More: [Add a file server](https://documentation.commvault.com/11.44/software/adding_additional_server_for_file_system.html).
 
-Source: [Required Ports and Use Case-Specific Ports](https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html),
-[TCP Ports Used for Services](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html).
-Jobs also use dynamic ports from the OS range unless a firewall configuration restricts them.
+## 5. First Backup and Restore
 
-Ensure all firewall rules are in place before starting installation.
+1. Start a backup of one small machine
+2. **Monitor > Jobs:** wait for *Completed*
+3. Restore the machine **to a new name**, without network. See [Restore a VMware machine](../operations/backup-restore/index.md#restore-a-vmware-machine)
+4. Start it, and sign in
+5. Restore one file too
 
-### Storage Planning
+**A backup without a restore test is only a hope.**
 
-- CommServe DB size scales with the number of clients and jobs; allow 50–100 GB
-  initially, growing over time
-- MediaAgent index cache: 128 GB+ per MediaAgent (SSD preferred)
-- Deduplicated store (DDB) requires fast I/O; use SSD or NVMe for DDB volumes
+## 6. Before You Go Live
 
----
-
-## Install CommServe (Primary Server)
-
-### Step 1 — Download the Installer
-
-1. Log in to the Commvault Support Portal (`support.commvault.com`) and open **Downloads & Packages**.
-2. Download the installation package for the current LTS release (11.44) or the release you have chosen.
-3. Copy to the CommServe target server.
-
-### Step 2 — Launch Setup
-
-1. Run `Setup.exe` as a local administrator.
-2. Select **Install packages on this computer**.
-3. Choose **CommServe** from the component list.
-
-### Step 3 — CommCell Configuration
-
-- **CommCell name**: enter a unique name (e.g. `COMMCELL-PROD`). This cannot be
-  changed after installation.
-- **CommServe host**: the FQDN of this server. Must be DNS-resolvable from all
-  clients.
-- **SQL instance**: enter `SERVER\INSTANCE` or use the default local instance.
-- The installer creates the `CommServ` database and runs schema migrations.
-
-### Step 4 — Service Account
-
-- Enter the `DOMAIN\SVC-CommVault` account and password.
-- The installer grants the account required SQL and local rights automatically.
-
-### Step 5 — Firewall Exceptions
-
-- Open the Commvault ports 8400, 8401 and 8403 in Windows Firewall (or your
-  third-party firewall) on the CommServe.
-- Accept, or configure manually if a third-party firewall is in use.
-
-### Step 6 — Complete Installation
-
-- Click **Finish** and wait 20–30 minutes for the CommServe to initialize.
-- After completion, open the **CommCell Console** (Java-based) or browse to
-  `https://<webserver>/commandcenter` for the **Command Center** (web UI, ports 80/443).
-- Verify the CommServe services are running (for example **Commvault Communications
-  Service (GxCVD)**) in **Commvault > Process Manager**.
-
----
-
-## Install MediaAgent
-
-MediaAgents manage data movement between clients and storage libraries.
-
-### Step 1 — Push Install from CommCell Console
-
-1. In the CommCell Console, go to **Client Computers** → right-click →
-   **Install Software**.
-2. Choose **Install on a new client**.
-3. Enter the target hostname and credentials (local admin account).
-
-### Step 2 — Component Selection
-
-- Select **MediaAgent** as the package to install.
-- Optionally add **File System Agent** if this server will also be backed up.
-
-### Step 3 — Point to CommServe
-
-- The installer pre-fills the CommServe hostname from the console session.
-- Confirm the hostname is the FQDN.
-
-### Step 4 — Registration
-
-- The MediaAgent registers with the CommCell automatically after install.
-- Verify it appears under **Storage Resources** → **MediaAgents** in the console.
-- Status should show **Ready**.
-
-### Step 5 — Index Cache Location
-
-- Right-click the MediaAgent → **Properties** → **Index Cache**.
-- Set the index cache path to a fast local volume (128 GB+ SSD).
-- Restart the MediaAgent services after changing the path.
-
----
-
-## Configure a Storage Library
-
-Libraries define the physical or cloud storage attached to a MediaAgent.
-
-### Step 1 — Open Library Configuration
-
-In CommCell Console → **Storage Resources** → **Libraries** → right-click →
-**Add Library**.
-
-### Step 2 — Library Types
-
-| Type | When to Use |
-|------|-------------|
-| Disk Library | NAS share, SAN LUN, or local path on MediaAgent |
-| Cloud Library | AWS S3, Azure Blob, Google Cloud Storage, etc. |
-| Tape Library | Physical or virtual tape (VTL) |
-
-### Step 3 — Disk Library (Most Common)
-
-1. Select **Disk Library**.
-2. Enter the MediaAgent that owns this library.
-3. Enter the mount path (e.g. `E:\CommVaultData` or UNC `\\NAS\CVBackups`).
-4. For NAS paths, enter credentials with write access.
-5. Set the **Low water mark** (minimum free space before jobs are held).
-
-### Step 4 — Cloud Library
-
-1. Select **Cloud Library** → choose the provider.
-2. Enter cloud credentials (access key, secret, or storage account key).
-3. Enter bucket/container name and region.
-4. Set a **Served by MediaAgent** — all data flows through this server.
-
-### Step 5 — Enable Deduplication (Optional but Recommended)
-
-- On a Disk Library, enable **Software Deduplication** under the mount path
-  properties.
-- Set the Deduplication Database (DDB) location to a fast SSD volume.
-- DDB location should not be on the same volume as backup data.
-
----
-
-## Install Client Agents
-
-Clients are the servers, VMs, or workstations being protected.
-
-### Step 1 — Push Installation
-
-1. CommCell Console → right-click **Client Computers** →
-   **Install Software** → **Install on a new client**.
-2. Enter the target hostname and admin credentials.
-3. Select the agent package:
-   - **Windows File System Agent** — for Windows servers
-   - **Linux File System Agent** — for Linux servers
-   - **Virtual Server Agent (VSA)** — for VMware/Hyper-V protection
-   - **SQL Server Agent** — for application-consistent SQL backups
-   - **Exchange Agent**, **Oracle Agent**, etc. as needed
-
-### Step 2 — VMware Virtual Server Agent
-
-For VMware backups, install VSA on a proxy server (Windows or Linux):
-
-1. Select **Virtual Server Agent** and enter the proxy hostname.
-2. After install, configure the vCenter under
-   **Virtualization** → **VMware** → **Add vCenter**.
-3. Enter vCenter credentials (read + snapshot permissions minimum).
-
-### Step 3 — Verify Client Registration
-
-After installation, the client appears under **Client Computers** in the console
-with status **Ready**.
-
----
-
-## Create a Storage Policy
-
-Storage policies define how data is moved to and between storage targets.
-
-### Step 1 — New Storage Policy
-
-CommCell Console → **Policies** → **Storage Policies** → right-click →
-**New Storage Policy**.
-
-### Step 2 — Policy Configuration
-
-- **Policy name**: e.g. `SP-Daily-Disk-Tape`
-- **Primary copy** (required): select the disk library for initial backup landing
-  target. Set retention (e.g. 30 days / 2 cycles).
-- **Secondary copy** (optional): select a tape library or cloud library for
-  long-term retention. Set retention independently (e.g. 1 year).
-
-### Step 3 — Deduplication and Compression
-
-- Enable **Software Compression** on the primary copy unless the library has
-  hardware compression.
-- Enable **Client-side Deduplication** if clients have sufficient CPU and the
-  network is a bottleneck.
-
-### Step 4 — Copy Precedence
-
-- Set secondary copy jobs to run at a defined time (e.g. 02:00 daily) to prevent
-  tape/cloud operations from competing with backup windows.
-
----
-
-## Create a Subclient and Backup Schedule
-
-Subclients define what data is protected and when.
-
-### Step 1 — Locate the Client
-
-CommCell Console → **Client Computers** → expand the client →
-**File System** (or the relevant agent) → **defaultBackupSet** →
-right-click **default** (subclient) → **Properties**.
-
-### Step 2 — Configure Content
-
-- Go to the **Content** tab.
-- Add the paths to protect (e.g. `C:\`, `D:\Data`, or specific folders).
-- Add exclusions as needed (temp files, log directories, OS folders already
-  covered by system state).
-
-### Step 3 — Assign Storage Policy
-
-- Under the **Storage Device** tab, select the storage policy created above.
-- Select the appropriate copy (usually the primary disk copy).
-
-### Step 4 — Set the Schedule
-
-- Under the **Schedules** tab, click **Add**.
-- Create a **Full** schedule (e.g. weekly on Sunday at 21:00).
-- Create an **Incremental** schedule (e.g. daily Monday–Saturday at 22:00).
-- Enable **Automatic Schedule** to let CommVault manage catch-up runs.
-
-### Step 5 — Additional Subclients
-
-For complex clients, create multiple subclients with different content paths,
-storage policies, or schedules. For example, separate a database volume from
-a general file system volume to assign different retention.
-
----
-
-## Validate the Deployment
-
-### Step 1 — Run a Full Backup
-
-1. Right-click the subclient → **Backup** → **Full**.
-2. Monitor progress in **Job Controller** (CommCell Console) or **Job History**
-   in Command Center.
-3. A successful job ends in **Completed** state. Other terminal states
-   (Completed w/ one or more errors, Failed, Killed) indicate a problem to investigate
-   ([job statuses](https://documentation.commvault.com/11.46/commcell-console/qlist_job.html)).
-
-### Step 2 — Review Job Details
-
-- Open the completed job → **View Logs** to inspect the detail log.
-- Check data protected (GB), transfer rate, and deduplication ratio.
-- Confirm the storage policy copy shows the data in **Storage Policy Copy Details**.
-
-### Step 3 — Test Restore
-
-1. Right-click the client → **Browse and Restore** → browse to a known file.
-2. Restore to an alternate path (e.g. `C:\RestoreTest\`) to avoid overwriting
-   live data.
-3. Verify the file is intact and accessible after restore.
-
-### Step 4 — Confirm Alerts
-
-- Go to **Alerts** → **Add Alert** in CommCell Console.
-- Create alerts for: job failure, disk library low space, MediaAgent offline.
-- Set the delivery method to email (SMTP settings under
-  **Control Panel** → **Email Server**).
-- Trigger a test alert to verify email delivery.
-
-### Step 5 — Document the Deployment
-
-Record the following for the operations runbook:
-
-- CommServe hostname, IP, SQL instance, CommCell name
-- MediaAgent hostnames and storage library paths
-- Storage policy names and retention settings
-- Client list with agent types and subclient content paths
-- Backup schedule summary
-- Alert recipients and SMTP server
-
----
-
-## Verify
-
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
-
----
+- [ ] **DR backup:** it runs each day, and goes to a share in another place, and to the cloud. See [Recover the CommServe](../operations/backup-restore/index.md#recover-the-commserve)
+- [ ] **Two-factor** is on. See [Authentication](../security/authentication/index.md)
+- [ ] The second copy is [locked](../security/hardening/index.md#locked-copies)
+- [ ] Encryption is on, and the keys are safe. See [Encryption](../security/encryption/index.md)
+- [ ] Alerts go to your team, and one test alert has arrived
+- [ ] The [health check](../operations/health-checks/index.md) runs each day
 
 ## See also
 
-- [Commvault — Procedures](../operations/procedures/)
-- [Commvault — Common Issues](../troubleshooting/common-issues/)
-- [Commvault — How It Works](../architecture/how-it-works/)
+- [Design Standards](../architecture/design-standards/index.md)
+- [Hardening](../security/hardening/index.md)
+- [Procedures](../operations/procedures/index.md)

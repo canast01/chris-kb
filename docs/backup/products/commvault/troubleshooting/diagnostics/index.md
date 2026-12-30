@@ -2,253 +2,134 @@
 tags:
   - commvault
   - troubleshooting
-search:
-  boost: 1.5
-description: "Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent..."
+  - logs
+description: "Find the cause of a Commvault problem: job reason, events, readiness check, log files with their names, and tests of network and storage."
 ---
 # Commvault — Diagnostics
 
 <div class="kb-summary">
-Commvault diagnostic commands: identify job failures with qlist, test client readiness with qoperation checkready, verify DDB health, read CommServe and MediaAgent logs, and collect logs with Send Log Files for Commvault support cases.
+How to find the cause, step by step, and which log to read.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_identify_the_failing_job: "Step 1 — Identify the failing job" {shape: rectangle}
-step_2_test_connectivity_to_affected: "Step 2 — Test connectivity to affected clients" {shape: rectangle}
-step_3_check_mediaagent_and_ddb_heal: "Step 3 — Check MediaAgent and DDB health" {shape: rectangle}
-step_4_read_log_files: "Step 4 — Read log files" {shape: rectangle}
-step_5_collect_cvdiag_support_bundle: "Step 5 — Collect logs with Send Log Files" {shape: rectangle}
-log_locations: "Log locations" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_identify_the_failing_job: investigate
-symptom -> step_2_test_connectivity_to_affected: investigate
-symptom -> step_3_check_mediaagent_and_ddb_heal: investigate
-symptom -> step_4_read_log_files: investigate
-symptom -> step_5_collect_cvdiag_support_bundle: investigate
-symptom -> log_locations: investigate
-step_1_identify_the_failing_job -> resolution
-step_2_test_connectivity_to_affected -> resolution
-step_3_check_mediaagent_and_ddb_heal -> resolution
-step_4_read_log_files -> resolution
-step_5_collect_cvdiag_support_bundle -> resolution
-log_locations -> resolution
+direction: right
+j: "Job: reason"
+e: "Events"
+r: "Check\nreadiness"
+l: "Log files"
+s: "Support"
+j -> e -> r -> l -> s
 ```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** CommServe admin credentials (Command Center or Java Console); SSH or RDP to CommServe, MediaAgent, and affected client systems
-- **Gather first:** the Job ID (from Job Controller or email alert), the error code (4–5 digit number), and the affected client and subclient name
-- **Scope:** confirm whether the failure affects a single client/subclient, all clients on one MediaAgent, or all jobs on the CommServe
-- **Error codes:** search the Commvault Knowledge Base (`kb.commvault.com`) and Community (`community.commvault.com`) with the error code before opening a case, as the [Global Customer Support Guide](https://support.commvault.com/AdditionalInfo/GlobalTechnicalSupportGuide) recommends
-- **Logging:** when a log reaches 5 MB it is renamed `<filename>_<timestamp>.log` and a new log is started; some logs keep several old versions, so check both current and rolled-over logs for the failure window ([Default Maximum Number for Log File Versions](https://documentation.commvault.com/11.46/commcell-console/default_maximum_number_for_log_file_versions.html))
+- **Access:** a Commvault role that sees jobs. Root or administrator on the server, for its logs
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
----
+## Go From Big to Small
 
-## Step 1 — Identify the failing job
+1. **What works, and what doesn't?** One server, one plan, one MediaAgent, or all?
+2. **When did it last work?** What changed since then? Look at **Monitor > Audit trail**
+3. **The job:** **Monitor > Jobs**, open it, read the reason. Write down the job number and the error code
+4. **Events:** **Monitor > Events**, around the same time
+5. **Readiness:** menu of the server, **Check readiness**
+6. **Logs:** search for the job number
 
-```bash
-# On the CommServe host, after qlogin, from <software_installation_directory>/Base
-# Typical Windows path: C:\Program Files\Commvault\ContentStore\Base
+## Where the Logs Are
 
-# Show one job by Job ID (any status: Completed, Failed, Killed, ...)
-qlist job -j <job-id>
+| System | Folder |
+|---|---|
+| Linux | `/var/log/commvault/Log_Files` |
+| Windows | `C:\Program Files\Commvault\ContentStore\Log Files` |
 
-# Show only the failure/pending reason column for that job
-qlist job -j <job-id> -co r
+These are the usual places. On Linux, `commvault -all status` shows the real one.
 
-# List active jobs that are running
-qlist job -js Running
+| Log | On | What it tells you |
+|---|---|---|
+| `JobManager.log` | CommServe | Why a job starts, waits or stops |
+| `EvMgrS.log` | CommServe | Messages between the console and the CommServe |
+| `commserveDR.log` | CommServe | The DR backup |
+| `DataAging.log` | CommServe | What is cleaned up |
+| `MediaManager.log` | CommServe | Storage and space |
+| `CVD.log` | Every server | The base service, and connections |
+| `cvfwd.log` | Every server | The tunnel on 8403 |
+| `CVMA.log` | MediaAgent | Storage devices that this server uses |
+| `CVPerfMgr.log` | MediaAgent | Speed of backups and copies |
+| `clBackup.log` | Protected server | The backup of files |
+| `cvsecurity.log` | Linux MediaAgent | Ransomware protection |
+| `Install.log` | Every server | Installation and updates |
 
-# Backup job history of one subclient, failed jobs only
-qlist jobhistory -c <client> -a <agent_type> -b <backupset> -s <subclient> -js Failed
-```
+More: [All log files](https://documentation.commvault.com/11.44/commcell-console/log_file_descriptions.html).
 
-```text title="Expected output (vendor documentation example for qlist jobhistory)"
-JOBID STATUS     Subclient   STORAGEPOLICY
------ ---------  ---------   -------------
-160   Completed  subclient1  SP_12
-161   Completed  subclient1  SP_12
-```
+**Search for a job:**
 
-!!! note "Verified syntax"
-    `qlist job` lists only active jobs unless `-j` is given; column codes for `-co` are
-    `i o s p r d c` ([qlist job](https://documentation.commvault.com/11.46/commcell-console/qlist_job.html),
-    [qlist jobhistory](https://documentation.commvault.com/11.46/commcell-console/qlist_jobhistory.html)).
-    Errors print as `"job: Error errorcode : errordescription"`.
+=== "Linux"
 
----
+    ```bash
+    cd /var/log/commvault/Log_Files
+    grep -l '<job_id>' *.log
+    grep '<job_id>' JobManager.log | tail -50
+    ```
 
-## Step 2 — Test connectivity to affected clients
+=== "Windows"
 
-Commvault uses TCP 8400 (CVD) and the tunnel port 8403 (CVD port + 3) by default
-([TCP Ports Used for Services](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html)).
+    ```powershell
+    Set-Location 'C:\Program Files\Commvault\ContentStore\Log Files'
+    Select-String -Path *.log -Pattern '<job_id>' | Select-Object -Last 50
+    ```
 
-```bash
-# From the CommServe: check readiness of a client (detailed HTML report)
-qoperation checkready -c <client-name> -dt > checkready_detail.html
+Logs are overwritten when they are full. **Save them soon after the error.**
 
-# On a UNIX client: test a connection through the firewall
-# (port defaults to 8400 if omitted)
-cd <software_installation_path>/Base
-./cvfwc_ping <remote_client_name> <remote_host> 8400
-
-# List all registered clients (name, OS, active state)
-qlist client
-```
-
-```text title="Expected output (vendor documentation examples)"
-cvfwc_ping, on success (return code 0):
-Successfully connected
-
-qlist client:
- NAME          OS                   ACTIVE
- ----          --                   ------
- spock         Windows Server 2003  Yes
- copper-Irina  Windows Server 2003  No
-```
-
-Sources: [qoperation checkready](https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html),
-[Testing Firewall Connectivity on a UNIX Client](https://documentation.commvault.com/11.46/commcell-console/testing_firewall_connectivity_on_unix_client.html),
-[qlist client](https://documentation.commvault.com/11.46/commcell-console/qlist_client.html).
-
-**If the readiness check fails:**
-1. Confirm TCP 8400 and the tunnel port 8403 are open between CommServe and client (use telnet or Test-NetConnection)
-2. On the client, verify the Commvault services, including the Commvault Network Daemon (GxFWD, `cvfwd`), are running
-   - Windows: **Commvault > Process Manager** > Services tab
-   - Linux/UNIX: `commvault -all list`
-3. Check the client firewall (Windows Firewall or iptables) for ports 8400 and 8403
-
----
-
-## Step 3 — Check MediaAgent and DDB health
+## Test the Connection
 
 ```bash
-# List all MediaAgents configured in the CommCell
-qlist mediaagent
-
-# Check disk space on the MediaAgent (run on the MA host)
-# Windows:
-Get-PSDrive -PSProvider FileSystem | Select-Object Name,
-  @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}},
-  @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}} | Format-Table
-
-# Linux MediaAgent (use your DDB and mount-path volumes):
-df -h <ddb_or_mount_path>
+getent hosts <other_server>
+nc -zv <other_server> 8400
+nc -zv <other_server> 8403
 ```
 
-```text title="Expected output"
-qlist mediaagent prints one MediaAgent name per line (vendor example: client1).
-Disk-space output varies by host; see
-https://documentation.commvault.com/11.46/commcell-console/qlist_mediaagent.html
-```
-
-There is no documented QCommand that reports DDB status. Check DDBs in the CommCell Browser under
-**Storage Resources > Deduplication Engines**, or in Command Center.
-
-**If a DDB shows errors or "Resync Required":**
-1. Do not delete or move DDB files — this can cause data loss for all dedup-enabled backups on that MA
-2. Run a data verification job: **Storage Resources > Deduplication Engines > storage_policy_copy**, right-click the DDB, then **All Tasks > Run Data Verification** ([Performing a Data Verification Operation on Deduplicated Data](https://documentation.commvault.com/11.46/commcell-console/performing_data_verification_operation_on_deduplicated_data.html)). It will not start while a DDB Move, DDB Reconstruction or DDB Space Reclamation job runs against the same storage policy
-3. If the DDB volume is full, free or add space before rerunning jobs
-4. Contact Commvault support before attempting DDB repair if uncertain
-
----
-
-## Step 4 — Read log files
-
-Log files are in `<software installation directory>\Log Files` (Windows; typically
-`C:\Program Files\Commvault\ContentStore\Log Files`) and under `/var/log/commvault` on new
-Linux installations ([Log File Descriptions](https://documentation.commvault.com/11.46/commcell-console/log_file_descriptions.html),
-[Files and Folders Created During UNIX Installations](https://documentation.commvault.com/11.46/commcell-console/files_and_folders_created_during_unix_installations.html)).
+Test it **in both directions**. From the CommServe, for a full report:
 
 ```bash
-# Windows: newest logs first
-$logDir = "C:\Program Files\Commvault\ContentStore\Log Files"
-Get-ChildItem $logDir | Sort-Object LastWriteTime -Descending | Select-Object -First 10
-
-# CommServe: Server Event Manager log (CommCell Console requests and events)
-Select-String -Path "$logDir\EvMgrS.log" -Pattern "error|fail|exception" -CaseSensitive:$false |
-  Select-Object -Last 100
-
-# CommServe: Job Manager log (job processing)
-Select-String -Path "$logDir\JobManager.log" -Pattern "error|fail" -CaseSensitive:$false |
-  Select-Object -Last 50
-
-# MediaAgent (run on the MA host): storage device access and usage
-Select-String -Path "$logDir\CVMA.log" -Pattern "error|fail" -CaseSensitive:$false |
-  Select-Object -Last 100
-
-# Windows file system client: backup log
-Select-String -Path "$logDir\clBackup.log" -Pattern "error|fail" -CaseSensitive:$false |
-  Select-Object -Last 100
-
-# Linux: find logs that mention errors
-grep -il "error" /var/log/commvault/Log_Files/*.log
+qoperation checkready -c <client> -dt > ready.html
 ```
 
-```text title="Expected output"
-Output varies; log names and the processes that write them are listed at
-https://documentation.commvault.com/11.46/commcell-console/log_file_descriptions.html
+Commvault also has its own [network test tool](https://documentation.commvault.com/11.44/commcell-console/checking_network_connectivity_using_network_test_tool.html). It measures the speed too.
+
+## Test the Storage
+
+On the MediaAgent:
+
+```bash
+df -h
+df -i
+mount | grep <backup_folder>
 ```
 
----
+Then **Validate** the folder in Command Center: [the steps](https://documentation.commvault.com/11.44/software/validating_mount_path.html).
 
-## Step 5 — Collect logs with Send Log Files
+## It's Slow
 
-```text
-CommCell Console (CommServe):
-  1. In the CommCell Browser, right-click the CommServe > All Tasks > Send Log Files
-  2. Computers tab: select the CommServe, MediaAgents and clients involved
-  3. CommCell Information tab: select the CommServe Database options if support needs them
-  4. Machine Information tab: select Logs (optionally Machine Configuration, Job Results)
-  5. Output tab: keep "Upload to HTTPS" (default target https://logs.commvault.com/webconsole),
-     or choose Output To > Local Path / Network Path
-     (the location needs free space double the size of the CommServe database)
-  6. Click OK
+Where is the brake? Look in the job: it shows how much time went into reading, the network, and writing.
 
-Always include in the case:
-  - Job ID(s) of the failing jobs
-  - Failure reason from qlist job -j <job-id> -co r
-  - Log files from the time window of the failure
-  - DDB state from the Deduplication Engines view
-```
+| Slow part | Look at |
+|---|---|
+| Reading | The disk of the server, antivirus, many small files |
+| Network | The way between server and MediaAgent, other traffic |
+| Writing | The storage, or too many jobs at once |
+| Deduplication | The SSD of its database. It must be fast, and only for this |
 
-Source: [Sending Log Files](https://documentation.commvault.com/11.46/commcell-console/sending_log_files.html).
-
----
-
-## Log locations
-
-| Component | Log file (process) | Windows path | Linux path |
-|---|---|---|---|
-| CommServe events / console requests | `EvMgrS.log` (EvMgrS) | `<install dir>\Log Files\EvMgrS.log` | `/var/log/commvault/Log_Files/EvMgrS.log` |
-| Job Manager | `JobManager.log` (JobMgr) | `<install dir>\Log Files\JobManager.log` | `/var/log/commvault/Log_Files/JobManager.log` |
-| Communications Service | `CVD.log` (cvd) | `<install dir>\Log Files\CVD.log` | `/var/log/commvault/Log_Files/CVD.log` |
-| Media & library manager (CommServe) | `MediaManager.log` (MediaManager) | `<install dir>\Log Files\MediaManager.log` | `/var/log/commvault/Log_Files/MediaManager.log` |
-| MediaAgent storage access | `CVMA.log` (CVMountd) | `<install dir>\Log Files\CVMA.log` | `/var/log/commvault/Log_Files/CVMA.log` |
-| Client backup | `clBackup.log` (clBackup) | `<install dir>\Log Files\clBackup.log` | `/var/log/commvault/Log_Files/clBackup.log` |
-| Index Server | `IndexServer.log` (CVODS) | `<install dir>\Log Files\IndexServer.log` | `/var/log/commvault/Log_Files/IndexServer.log` |
-
----
+More: [Tuning](https://documentation.commvault.com/11.44/commcell-console/basic_tuning_suggestions_to_maximize_backup_performance.html).
 
 ## See also
 
-- [Commvault — Common Issues](../common-issues/)
-- [Commvault — Escalation](../escalation/)
-- [Commvault — Health Checks](../../operations/health-checks/)
-
-## Verify resolution
-
-- `qlist jobhistory -c <client> -a <agent_type> -b <backupset> -s <subclient> -js Failed` shows no new failures for the affected subclient
-- `qoperation checkready -c <client>` reports the client as accessible for all previously unreachable clients
-- The Deduplication Engines view shows no DDB errors and a data verification job completes
-- Run a manual backup of the affected subclient from Command Center → confirm it completes with `Completed` status
-- Monitor Job Controller for 24 hours to confirm no re-occurrence
+- [Common Issues](../common-issues/index.md)
+- [Escalation](../escalation/index.md)
+- [Command Line](../../operations/cli-reference/index.md)

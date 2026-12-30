@@ -2,88 +2,112 @@
 tags:
   - commvault
   - operations
-description: "Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Commvault Cloud SaaS Migration, EOL Tracking."
+  - upgrade
+description: "Upgrade Commvault to 11.44 in the right order: old clients first, then CommServe, Web Server, MediaAgents and the other clients."
 ---
-# Commvault — Install & Upgrade
+# Commvault — Install and Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Commvault Cloud SaaS Migration, EOL Tracking.
+How to upgrade to 11.44, in the right order, and how to install updates.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-release_cadence: "Release Cadence" {shape: rectangle}
-upgrade_order: "Upgrade Order" {shape: rectangle}
-commvault_to_metallic_saas_migration: "CommVault to Commvault Cloud SaaS Migration" {shape: rectangle}
-eol_tracking: "EOL Tracking" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> release_cadence
-release_cadence -> upgrade_order
-upgrade_order -> commvault_to_metallic_saas_migration
-commvault_to_metallic_saas_migration -> eol_tracking
-eol_tracking -> verify
-verify -> validate
+o: "1. Clients on\n11.24 or older"
+d: "2. DR backup"
+c: "3. CommServe"
+w: "4. Web Server,\nCommand Center"
+m: "5. MediaAgents"
+x: "6. Other\nclients"
+o -> d -> c -> w -> m -> x
 ```
+
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** administrator in Commvault, root on the CommServe
+- **Changes:** **an upgrade stops backups for some hours. You can't simply go back.** Plan it with everybody who may need a restore
+- **Names:** replace anything in `<angle_brackets>`, and `commandcenter.example.com`, with your own values
+- **Menus:** paths such as **Manage > Plans** are in the Command Center, the web interface. Your menus can differ a little, depending on your rights
 
----
+For a new installation, see [Deploy](../../deploy/index.md).
 
-## Release Cadence
+## Which Way?
 
-Commvault ships Long-term support (LTS) and Innovation releases. Current LTS is 11.44 (June 15, 2026, end of life December 15, 2028); current Innovation release is 11.46 (July 15, 2026).
-
-| Release Type | Cadence | Lifespan | Updates |
-|---|---|---|---|
-| Long-term support (LTS) | Annually | 2.5 years | Monthly bug-fix maintenance releases for the first 2 years, then as needed |
-| Innovation | Monthly | 2 months | Monthly innovation releases; bug fixes as needed; access via Release Request Form |
-
-Commvault recommends installing the latest maintenance release within 2 weeks of its release, and moving customers on 11.42 or older to LTS 11.44. When a release reaches end of life, upgrade to the latest LTS release to stay supported.
-Source: [Commvault software releases, release types, and release tracks](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html).
-
-## Upgrade Order
-
-### CommVault Upgrade Dependency Chain
-
-Verify in Command Center: Jobs → Active Jobs — confirm no jobs stuck in queued state.
-
-## CommVault to Commvault Cloud SaaS Migration
-
-Metallic, Commvault's SaaS offering, became part of Commvault Cloud in November 2023 ([Commvault blog](https://www.commvault.com/blogs/commvault-cloud-saas-protection)). For moving on-premises protection to the Commvault Cloud SaaS service:
-1. Plan the move with your Commvault account team; the exact migration steps depend on the workloads
-2. Start new backups in Commvault Cloud before retiring the on-premises copies
-3. Decommission on-premises CommServe after retention requirements satisfied
-
-## EOL Tracking
-
-| Item | Action |
+| You have | You do |
 |---|---|
-| FR version | Alert when within 60 days of EOL; upgrade planning starts 90 days before |
-| Windows Server OS (CommServe host) | Align CommServe OS lifecycle with CommVault support matrix |
-| SQL Server (CommServe DB) | Track SQL Server EOL; upgrade requires CommVault testing |
-| Hyperscale X firmware | Annual review against CommVault recommended firmware versions |
+| 11.40 or 11.42 | Upgrade to 11.44 |
+| 11.36 | Upgrade to 11.44 before June 2027. That's when its support ends |
+| Service Pack 14 to 16 | First to 2022E (11.28), then further |
+| Service Pack 13 or older | First to 11.24 or 11.26, then further |
+| Main server on Windows | It can still be upgraded. Plan the move to Linux |
 
----
+More: [Install updates](https://documentation.commvault.com/11.44/software/installing_commvault_software_updates.html) and [Upgrade the CommServe](https://documentation.commvault.com/11.44/commcell-console/upgrading_commserve_computer.html).
 
-## Verify
+## Before the Upgrade
 
-- **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
-- **Retention:** verify old recovery points are expiring per the configured retention policy
+- [ ] **Find clients on 11.24 or older.** After the upgrade, they can't talk to the CommServe. Make a server group with the rule *client version v11, and feature release 24 or lower*. Upgrade these clients **first**
+- [ ] **AVX:** the CommServe's processor offers it. See [the test](../../deploy/index.md#1-prepare)
+- [ ] **Failover cluster:** SQL Server must be 2022 CU11 or newer on **all** nodes
+- [ ] **Space:** the disk of the CommServe isn't nearly full
+- [ ] **DR backup:** make a full one now. Check on the share that it's there. **A VM snapshot of the CommServe is no replacement**
+- [ ] **Software:** download it to the CommServe before the day
+- [ ] **Encryption keys** and the CommCell ID are written down
+- [ ] **No jobs:** let running jobs end, then stop new ones
+- [ ] The [health check](../health-checks/index.md) is clean
 
----
+## Upgrade
+
+1. **CommServe.** It may restart by itself, **even if you turned that off**
+2. **Web Server and Command Center**, if they're on their own servers. The release must be the same as on the CommServe
+3. **MediaAgents.** All MediaAgents that share a deduplication database need the **same release**. Do them on the same day
+4. **Access nodes and other clients**, in small groups. Start with test servers
+
+**Stop after step 1 if the CommServe has a problem.** The other servers can wait on their old version.
+
+## After the Upgrade
+
+- [ ] All services run: `commvault -all list`
+- [ ] The version in Command Center is the new one
+- [ ] All MediaAgents are online
+- [ ] One backup, one copy, and **one restore** work
+- [ ] A new DR backup is complete
+- [ ] Jobs may run again
+
+## If the CommServe Upgrade Fails
+
+1. Save the logs, and open a case. See [Escalation](../../troubleshooting/escalation/index.md)
+2. If support says to go back: install the **old** release on a clean server, and [recover from the DR backup](../backup-restore/index.md#recover-the-commserve)
+3. Jobs that ran after the DR backup are then unknown to the CommServe
+
+## Maintenance Releases
+
+Install them within two weeks. They bring the security fixes. The order is the same: CommServe, MediaAgents, clients. You can make a schedule for the clients.
+
+## Remove the Software
+
+First [retire the server](../procedures/index.md#remove-a-server) in Command Center. If the software is still there:
+
+=== "Linux"
+
+    ```bash
+    cvpkgrm -i all
+    ```
+
+=== "Windows"
+
+    ```powershell
+    .\Setup.exe /uninstall /silent
+    ```
+
+**This removes all Commvault software from this computer,** without another question. More: [Uninstall](https://documentation.commvault.com/11.44/software/uninstalling_software.html).
 
 ## See also
 
-- [Commvault — Deploy](../../deploy/)
+- [Release Notes](../../release-notes.md)
+- [Known Issues](../../troubleshooting/known-issues.md)
+- [Deploy](../../deploy/index.md)

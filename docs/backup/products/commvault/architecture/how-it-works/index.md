@@ -2,58 +2,115 @@
 tags:
   - architecture
   - commvault
-description: "How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections."
+description: "How Commvault works: CommServe, MediaAgents, plans, deduplication, access nodes for VMware, retention, copies, and high availability."
 ---
 # Commvault — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections.
+What each part does, and what happens to your data from the backup to the day it expires.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
-## Overview
+```d2
+direction: down
+cs: "CommServe\n(the boss)"
+cl: "Server or\naccess node"
+ma: "MediaAgent"
+ddb: "Deduplication\ndatabase"
+p: "Primary copy"
+s: "Second copy,\nlocked"
+cs -> cl: "starts the job"
+cl -> ma: "data"
+ma -> ddb: "is it new?"
+ma -> p: "new blocks"
+p -> s: "auxiliary copy"
+```
 
-Commvault provides enterprise backup, recovery, replication, archive, and data protection management. The CommServe is the single command-and-control server — it holds the configuration database (SQL Server) mapping every backup job, client, and storage policy. MediaAgents perform data movement and host the Deduplication Database (DDB). Clients are the protected hosts (VMs, databases, filesystems).
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-## Component Topology
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+## The Parts
 
-MediaAgent best practices:
-- Deploy one MediaAgent per site for local backups
-- Place DDB on SSD-backed storage — IOPS are critical for large dedup pools
-- DDB free space: maintain ≥ 20% free at all times
-- Single DDB should not manage more than 60 TB of deduped data
+| Part | What it does |
+|---|---|
+| **CommServe** | Starts all jobs. Its SQL database holds all settings and the list of backups |
+| **Command Center** | The web interface. The old program for administrators is called CommCell Console |
+| **MediaAgent** | Moves data to the storage, and reads it back |
+| **Client**, or server | A computer with Commvault software that is protected |
+| **Access node** | Reads virtual machines from vCenter, so you need no software inside them |
+| **CommCell** | All of these together |
 
-## Storage Library Types
+**If the CommServe is gone,** the backups still exist, but no job starts. So its own [DR backup](../../operations/backup-restore/index.md#recover-the-commserve) is the most important one.
 
-| Type | Use Case | Notes |
-|---|---|---|
-| Disk Library (Dedup) | Primary backup target | SSD recommended for DDB |
-| Cloud Library (S3) | Long-term retention | AWS S3, Azure Blob, GCP |
-| Tape Library | Offsite/archival | Via SAN-attached or NDMP |
-| Hyperscale X | Integrated scale-out | CommVault managed hardware; minimum 3-node cluster |
+## What Happens in a Backup
 
-## Port Requirements
+1. The CommServe starts the job, because the plan says so
+2. The client, or the access node, reads the data
+3. It splits the data into blocks, and makes a short fingerprint of each
+4. The MediaAgent looks in the deduplication database: is the block already there?
+5. Only new blocks go to the storage
+6. The CommServe writes down that the job is done
+7. Later, an auxiliary copy job copies the data to the second storage
 
-| Source | Destination | Port | Purpose |
-|---|---|---|---|
-| Clients | CommServe | 8400 (8403 tunnel through firewalls) | Job requests |
-| Clients | MediaAgent | 8400 (8403 tunnel through firewalls) | Data movement |
-| CommServe | MediaAgent | 8400 (8403 tunnel through firewalls) | Job orchestration |
-| CommCell Console | CommServe | 8401 | Java console |
-| Browser (admin) | Command Center | 80, 443 | Web UI |
+## Plans
 
-## Multi-Site Topology
+A **plan** is one set of rules for many servers:
 
-![Multi-Site Topology](../../../../../assets/backup-commvault-architecture-how-it-works-mermaid-svg.svg)
+- **How often** to back up. Commvault calls this RPO
+- **Where** the first copy goes, and the other copies
+- **How long** to keep each copy
 
----
+Change the plan, and it changes for **everything** that uses it. More: [Backup plans](https://documentation.commvault.com/11.44/software/understand_and_create_backup_plans.html).
+
+Older setups use storage policies and schedule policies in the CommCell Console. Plans still use storage policies inside.
+
+## Deduplication
+
+The **deduplication database (DDB)** knows each block that is stored. It needs a very fast SSD on the MediaAgent.
+
+- A DDB can be split into **partitions** on several MediaAgents. If one MediaAgent stops, the others go on
+- Commvault backs it up by itself, with the *DDB Backup* subclient. **Don't delete that subclient**
+- If the DDB is lost, you can still restore. New backups need the DDB
+- **Sealing** starts a new DDB. After that, everything is stored again. It needs much free space
+
+More: [DDB backup](https://documentation.commvault.com/11.44/commcell-console/deduplication_database_backup.html), [when a DDB fails](https://documentation.commvault.com/11.44/software/recovering_from_ddb_failures.html).
+
+## VMware
+
+The access node asks vCenter for a snapshot, reads the disks, and removes the snapshot. There are several ways to read:
+
+| Way | It needs |
+|---|---|
+| SAN | The access node can see the storage volumes |
+| HotAdd | The access node is a virtual machine that can reach the datastore |
+| NAS | The access node can reach the NFS storage |
+| NBD | Only the network. It always works, but it's slower |
+
+Start with **automatic**. Use at least one access node for each site. More: [Plan for vSphere](https://documentation.commvault.com/11.44/software/plan_for_vmware_vsphere_protection.html).
+
+## When Data Disappears
+
+- A backup expires when its **days** are over. By default, there must also be enough newer full backups, called **cycles**
+- The *Data Aging* job runs each day at 12:00. It marks old jobs
+- The MediaAgent deletes the blocks later, when no other job needs them
+
+So **free space doesn't come at once.** And if new full backups stop, old ones stay. That's good: you don't lose the last one. More: [Data aging](https://documentation.commvault.com/11.44/software/data_aging.html), [retention by days only](https://documentation.commvault.com/11.44/software/days_based_retention.html).
+
+## When a Server Fails
+
+| What fails | What helps |
+|---|---|
+| A MediaAgent | Several MediaAgents for the same storage |
+| The Web Server | A second one |
+| The CommServe | [LiveSync](https://documentation.commvault.com/11.44/software/commserve_livesync_for_high_availability_disaster_recovery.html): a second CommServe gets the databases all the time, and you switch over |
+| Everything | The DR backup in another place |
+
+**LiveSync doesn't replace the DR backup.** A mistake in the database is copied too.
 
 ## See also
 
-- [Commvault — Design Standards](../design-standards/)
-- [Commvault — Integrations](../integrations/)
-- [Commvault — Deploy](../../deploy/)
+- [Ports](../ports.md)
+- [Design Standards](../design-standards/index.md)
+- [Deploy](../../deploy/index.md)

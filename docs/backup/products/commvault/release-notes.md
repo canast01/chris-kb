@@ -1,55 +1,74 @@
 ---
 tags:
   - commvault
-description: "Version history and release notes for Commvault."
+  - release-notes
+search:
+  boost: 1.5
+description: "Supported Commvault releases with dates and end of support, which one to choose, and what changed in 11.44."
 ---
 # Commvault — Release Notes
 
-*Applies to: Commvault 11.36 / 11.40 / 11.44 LTS and 11.46 Innovation (supported releases as of November 2026)*
-
 <div class="kb-summary">
-Version history and release notes for Commvault.
+Which releases are supported, until when, and which one to take.
+
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
-![Release Notes](../../../assets/commvault-release-notes.svg)
+```d2
+direction: right
+i: "Innovation\nnew every month"
+l: "LTS\nonce a year"
+s: "STS\nwhen needed"
+p: "Production"
+l -> p: "our choice"
+i -> p: "if you need\na new function"
+s -> p: "if LTS is\ntoo old for you"
+```
 
-## Version History
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-Commvault now ships two release types: **Long-term support (LTS)** releases (annual, 2.5-year
-lifespan, monthly bug-fix maintenance releases for the first 2 years) and **Innovation** releases
-(monthly, 2-month lifespan, new enhancements). For customers on 11.42 or older, Commvault
-recommends moving to LTS 11.44. Commvault recommends installing the latest maintenance release
-within 2 weeks of its release.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 11.46 | 2026-07-15 | Innovation release; latest maintenance release 11.46.50 (November 2026) | [Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) |
-| 11.44 | 2026-06-15 | Long-term support; latest MR 11.44.30 (2026-11-03); end of life 2028-12-15 | [Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) |
-| 11.42 | — | Common Criteria certified; Commvault recommends moving to LTS 11.44 | [Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) |
-| 11.40 | 2025-06-15 | Long-term support; latest MR 11.40.83 (2026-11-03); end of life 2027-12-15 | [Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) |
-| 11.36 | 2024-08-15 | Long-term support; latest MR 11.36.130 (2026-11-03); end of life 2027-06-15 | [Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) |
-| 11.32 | — | Platform Release 2023E; deprecated, end of life 2026-06-15 | [Deprecated releases](https://documentation.commvault.com/11.46/software/deprecated_releases.html) |
-| 11.34 | — | Platform Release 2024; deprecated, end of life 2024-12-15 | [Deprecated releases](https://documentation.commvault.com/11.46/software/deprecated_releases.html) |
-| 11.28 | — | Platform Release 2022E; deprecated, end of life 2025-06-15 | [Deprecated releases](https://documentation.commvault.com/11.46/software/deprecated_releases.html) |
-| 11.24 | — | Feature Release 11.24; deprecated, end of life 2024-06-15 | [Deprecated releases](https://documentation.commvault.com/11.46/software/deprecated_releases.html) |
+## Supported Releases
 
-Metallic, Commvault's SaaS offering, became part of **Commvault Cloud** in November 2023
-([Commvault blog](https://www.commvault.com/blogs/commvault-cloud-saas-protection)).
+| Version | Type | Released | Newest maintenance release | Support ends |
+|---|---|---|---|---|
+| [11.46](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) | Innovation | 2026-07-15 | 11.46.60 | With the next monthly versions |
+| [11.45](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) | Standard-term (STS) | 2026-12-15 | See the release page | 2027-12-15 |
+| [**11.44**](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) | **Long-term (LTS)** | 2026-06-15 | 11.44.37 | **2028-12-15** |
+| [11.40](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) | Long-term (LTS) | 2025-06-15 | 11.40.88 | 2027-12-15 |
+| [11.36](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) | Long-term (LTS) | 2024-08-15 | 11.36.134 | **2027-06-15** |
 
-## Key Terminology
+Read on 29 December 2026. New maintenance releases come often, so look at [Commvault's release page](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html) before you plan.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+## Which One?
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+- **Most companies: 11.44.** It has the longest support. Commvault advises everybody on 11.42 or older to move there
+- **11.46** if you need a new function now, and can upgrade often
+- **11.45** if 11.44 lacks something, and monthly upgrades are too much. You get one year of security fixes and serious fixes
+- **You need Common Criteria?** Commvault's release page names 11.42 for this
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+Install a new maintenance release within two weeks. That's Commvault's advice too.
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+## No Longer Supported
 
-## Upgrade Path
+| Version | Support ended |
+|---|---|
+| [11.32](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2026-06-15 |
+| [11.28 and 11.20](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2025-06-15 |
+| [11.34](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2024-12-15 |
+| [11.24](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2024-06-15 |
+| [11.30](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2023-12-15 |
+| [11.26](https://documentation.commvault.com/11.44/software/deprecated_releases.html) | 2022-12-15 |
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+On such a release, support asks you to upgrade first.
+
+## What Changes With 11.40 and 11.44
+
+- **New main servers run on Linux.** Installing a new CommServe, Web Server or Command Center on Windows is [deprecated](https://documentation.commvault.com/11.44/software/deprecation_notice_for_commvault_control_plane_installations_on_windows.html). A Windows server that you already have can still be upgraded
+- **Clients on 11.24 or older can't talk to a CommServe on 11.40 or newer.** [Upgrade them first](operations/install-upgrade/index.md)
+- **The processor needs AVX**, from 11.40 on. Old virtual machine settings can hide it
+- **The old DR Tool is replaced** by the [CommServe Recovery Assistant](https://documentation.commvault.com/11.44/software/deprecation_notice_for_commserve_disaster_recovery_tool_dr_tool.html)
+- **New Linux installations use new folders:** programs in `/opt/commvault`, data in `/var/opt/commvault`
+
+All news: [What's new in 11.44](https://documentation.commvault.com/11.44/software/newsletter_for_new_features_in_long_term_support_release_11_44.html). Security notices: [Commvault security advisories](https://documentation.commvault.com/securityadvisories/).

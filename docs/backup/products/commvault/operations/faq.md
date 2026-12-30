@@ -1,60 +1,98 @@
 ---
 tags:
   - commvault
-  - faq
   - operations
-description: "Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - faq
+description: "Short answers about Commvault: job status, retention, free space, deduplication, copies, upgrades, DR backups, tokens and passwords."
 ---
-# Commvault — Frequently Asked Questions
-
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+# Commvault — FAQ
 
 <div class="kb-summary">
-Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions.
+
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
-![Commvault — Frequently Asked Questions](../../../../assets/backup-commvault-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Question"
+s: "Short answer"
+p: "Page with\nthe steps"
+q -> s -> p
+```
 
-**Q: What Commvault version is recommended for new deployments?**
-A: The current long-term support release, 11.44 (latest maintenance release 11.44.30, November 2026). Use an Innovation release (11.46) only if you need a capability not yet in LTS ([Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html)). Check the CommServe version under CommCell Console → Help → About.
+!!! note "What was checked"
+    The facts come from Commvault's guides for 11.44, its release page and its API pages, read in December 2026. **Nothing was run on a real CommCell.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-**Q: How do I check the current Commvault version?**
-A: In the CommCell Console, use Help → About. `qlogin` only logs on to the CommServe; it does not report the version ([qlogin](https://documentation.commvault.com/11.46/commcell-console/qlogin.html)).
 
-## Configuration
+## Backups and Jobs
 
-**Q: What is the default deduplication setting and when should it change?**
-A: DDB deduplication is enabled by default for disk libraries. Disable it only for already-compressed data (e.g., encrypted backups, video) where dedup ratio is below 1.1x.
+**Q: A job says *Completed With One or More Errors*. Is that good enough?**
 
-**Q: How do I enable Commvault Air Gap Protect for immutable backups?**
-A: Configure cloud storage with object lock (for example an Amazon S3 bucket with object lock enabled), then enable **Storage lock** in the Immutability section of the cloud storage in Command Center ([Configuring Storage Lock](https://documentation.commvault.com/11.46/software/configuring_storage_lock.html)). Enabling storage lock is irreversible and you cannot lower the retention afterwards. Contact Commvault for Air Gap Protect licensing.
+A: No. You can restore a part, but something is missing. Open the job, and look which files or machines.
 
-## Operations
+**Q: A job is *Pending*. Must I do something?**
 
-**Q: How do I upgrade Commvault across MediaAgents without disrupting jobs?**
-A: Upgrade the CommServe first, then MediaAgents one at a time. Drain running jobs before upgrading each MA. Use the Commvault Update Manager (push upgrades) via CommCell Console → Software → Install/Update Software.
+A: Commvault tries again by itself. Read the reason. If it's the same after an hour, solve it. See [Common Issues](../troubleshooting/common-issues/index.md).
 
-**Q: What is the correct procedure to add a new MediaAgent?**
-A: Install the Commvault package on the new server, register it to the CommServe, then configure disk/tape libraries. Verify connectivity with a readiness check, `qoperation checkready -c <new_ma_client_name>`, from the CommServe ([qoperation checkready](https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html)).
+**Q: The job was good, but no machine was saved. How?**
 
-## Troubleshooting
+A: The VM group was empty, and **Allow empty content** is on. Check the rules of the group.
 
-**Q: Job shows 'Media Mount Timeout'. What does it mean?**
-A: The MediaAgent cannot mount the required media within the timeout period. Check tape library door, drive availability, and scratch pool. For disk, verify the library path is accessible.
+**Q: Does each new virtual machine get a backup?**
 
-**Q: Backup throughput degraded after adding new clients — where do I start?**
-A: Check MA resource utilisation (CPU, disk I/O). Review streams per Storage Policy. Verify network bandwidth between clients and MA. Check DDB store fragmentation — run DDB verification.
+A: Only if a rule of a VM group finds it. Check once a week.
 
-## Backup and Recovery
+## Space and Retention
 
-**Q: How often should I back up the CommServe database?**
-A: Daily automated DR backups are configured by default. Verify under CommCell Console → CommServe → Disaster Recovery Backup. Store copies off-site. Test restore quarterly.
+**Q: I made the retention shorter. Why is there no more free space?**
 
-**Q: Can I restore a single file without a full job restore?**
-A: Yes — use the Browse and Restore wizard in CommCell Console or the Web Console. Select the client, subclient, and point-in-time, then browse to the specific file or folder.
+A: The cleaning runs each day at 12:00. After that, blocks that other backups still use must stay. See [When data disappears](../architecture/how-it-works/index.md#when-data-disappears).
 
-## See Also
+**Q: Why are there backups that are older than the retention?**
 
-- [Commvault Operations](index.md)
-- [Commvault Troubleshooting](../../troubleshooting/)
+A: By default, there must also be enough newer full backups. This protects you when backups stop working.
+
+**Q: Can I delete files in the storage folder?**
+
+A: Never. Many backups share these blocks.
+
+**Q: Should I seal the deduplication database to fix a problem?**
+
+A: Not without support. After sealing, all data is stored again, and you need much more space.
+
+## CommServe
+
+**Q: The CommServe is down. Are my backups lost?**
+
+A: No. But no new job starts. Recover it with [the DR backup or LiveSync](backup-restore/index.md#recover-the-commserve).
+
+**Q: Is a VM snapshot of the CommServe a good backup?**
+
+A: No. Commvault warns that going back to it can lose data.
+
+**Q: Can I install a new CommServe on Windows?**
+
+A: That's deprecated since 11.40. Use Linux. An existing Windows server can still be upgraded.
+
+**Q: Which version should I run?**
+
+A: For most, 11.44. It has support until December 2028. See [Release Notes](../release-notes.md).
+
+## Security
+
+**Q: Two-factor is on, but some people aren't asked. Why?**
+
+A: They sign in with single sign-on. Turn on the second step in your identity provider. See [Authentication](../security/authentication/index.md).
+
+**Q: What is the difference between Compliance lock and Storage lock?**
+
+A: Compliance lock is a rule inside Commvault. Storage lock is a lock in the storage itself. **Only Storage lock also stops someone who attacks the storage directly.** See [Hardening](../security/hardening/index.md#locked-copies).
+
+**Q: Can I shorten a locked backup if I made a mistake?**
+
+A: No. That's the idea of it. Test with a few days first.
+
+**Q: A script's token stopped working after I copied it to a second server. Why?**
+
+A: An old token pair was used again, so Commvault deleted the chain. Give each server its own token. See [Scripts](scripts/index.md).

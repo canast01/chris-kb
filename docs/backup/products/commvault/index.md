@@ -1,41 +1,51 @@
 ---
 tags:
   - commvault
-description: "Commvault enterprise backup and recovery — CommServe command and control, MediaAgent data movement with deduplication, and multi-site storage library..."
+description: "Set up, run, protect and repair Commvault 11.44: first backup, daily checks, restores, upgrades, security and common problems."
 ---
 # Commvault
 
 <div class="kb-summary">
-Commvault enterprise backup and recovery — CommServe command and control, MediaAgent data movement with deduplication, and multi-site storage library management.
+How to run Commvault, and how to get your data back when you need it.
 
-*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
+*Applies to: Commvault 11.44 LTS · 11.46 where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>CommServe topology, MediaAgent dedup, storage library types, multi-site design, and port requirements.</span>
+  <span>The parts, network ports, and rules for a safe design.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>From an empty server to the first tested restore.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, and scripts.</span>
+  <span>Restores, daily tasks, checks, upgrades and scripts.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
+  <span>Sign-in, roles, encryption, and what stops an attacker.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
+  <span>What went wrong, where the logs are, and how to get help.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>Learn Commvault in five steps.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>Supported releases, end dates, and what changed.</span>
 </a>
 
 </div>
