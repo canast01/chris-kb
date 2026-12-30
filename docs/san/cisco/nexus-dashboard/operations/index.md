@@ -2,52 +2,52 @@
 tags:
   - operations
   - san
-description: "Nexus Dashboard daily operations — fabric health monitoring, flow visibility, alert management, and operational runbooks."
+description: "Run Nexus Dashboard each day: zones, health checks, alerts, backups, upgrades, commands and a tested script."
 ---
 # Nexus Dashboard — Operations
 
 <div class="kb-summary">
-Nexus Dashboard daily operations — fabric health monitoring, flow visibility, alert management, and operational runbooks.
+Daily work with Nexus Dashboard and your SAN fabrics.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Step-by-step operational procedures and runbooks.</span>
+  <span>Add fabrics, aliases, zones and VSANs. Replace a node.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Proactive Nexus Dashboard health monitoring and validation.</span>
+  <span>What to check each day, week and month.</span>
 </a>
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Known problems, symptoms, and resolution steps.</span>
+  <span>Small problems in daily work.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>Nexus Dashboard installation, upgrade, and version management.</span>
+  <span>Upgrade to 4.3.1.175, and what to check first.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup & Restore</strong>
-  <span>Configuration backup, restore operations, and recovery validation.</span>
+  <span>Make a backup that works, and use it.</span>
 </a>
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>Command reference for day-to-day operations.</span>
+  <span>Safe commands, and the ones that erase a node.</span>
 </a>
 
-<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts for common operational tasks.</span></a>
-<a class="kb-card" href="fabric-health/"><strong>Fabric Health</strong><span>Fabric health checks, ISL utilization, and overall fabric state.</span></a>
-<a class="kb-card" href="visibility/"><strong>Visibility</strong><span>Device discovery, topology views, and flow visibility.</span></a>
-<a class="kb-card" href="alerts/"><strong>Alerts</strong><span>Alert management, suppression rules, and notification configuration.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>A tested check of your fabrics.</span></a>
+<a class="kb-card" href="fabric-health/"><strong>Fabric Health</strong><span>Is a fabric healthy, and what is slow?</span></a>
+<a class="kb-card" href="visibility/"><strong>Visibility</strong><span>Find a host, its zone and its path.</span></a>
+<a class="kb-card" href="alerts/"><strong>Alerts</strong><span>What alerts mean, and how to be sure they arrive.</span></a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>

@@ -1,125 +1,106 @@
 ---
 tags:
-  - operations
   - san
+  - operations
+description: "Upgrade Nexus Dashboard to 4.3.1.175: allowed paths from 3.x and 4.x, checks before you start, the steps, and why there is no way back."
 ---
-# Cisco Nexus Dashboard — Operations Install & Upgrade
+# Cisco Nexus Dashboard — Install and Upgrade
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Operations Install & Upgrade](../../../../assets/san-cisco-nexus-dashboard-operations-install-upgrade.svg)
+<div class="kb-summary">
+How to upgrade safely, and what to check first. For a new cluster, see Deploy.
 
-Set up the cluster with the bootstrap steps in Cisco's [deployment guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x.html). Pick the steps for your type of deployment (physical, VMware, KVM, Nutanix or AWS). Then check it. Log in to a node as `rescue-user`, then run:
+*Applies to: Cisco Nexus Dashboard 4.3.1*
+</div>
 
-```bash
-acs health
-acs show cluster
-acs show nodes
-acs version
+```d2
+direction: down
+a: "Check the path"
+b: "acs health and\nCisco's check script"
+c: "Backup, with its key"
+q: "All clean?" {shape: diamond}
+u: "Add the image, Upgrade"
+v: "Verify"
+s: "Stop. Fix it first"
+a -> b -> c -> q
+q -> u: "Yes"
+q -> s: "No"
+u -> v
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
-
-Add or replace nodes in the web interface, one at a time. First make sure the cluster is healthy and that Cisco supports the change. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html). Log in to a node as `rescue-user`, then run:
-
-```bash
-acs health
-acs show nodes
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a Super Administrator, and a Cisco account to download the software
+- **Changes:** **you can't go back to the old version.** Use an approved change window
+- **Names:** replace anything in `<angle_brackets>`, and `nd.example.com`, with your own values
+- **Menus:** they are for 4.3.1. Version 3.x has different ones
 
----
+!!! danger "Upgrade soon if you run anything older than 4.3.1.175"
+    Older versions have [critical security holes](../release-notes.md), and Cisco won't fix them in 4.2 or older.
 
-## Upgrade Overview
+## Which Path?
 
-Nexus Dashboard supports rolling upgrades — the cluster upgrades one node at a time to maintain service availability throughout the process. Services (NDFC, NDI) are upgraded separately from the base ND platform.
+| You have | What to do |
+|---|---|
+| 4.3.1 older than .175, 4.2.1 or 4.1.1 | Go straight to 4.3.1.175 or later |
+| 3.2.2m | Go straight to 4.3.1.175 or later |
+| 3.2.1, 3.1.1 or 3.0.1 | First **3.2.2m**, then 4.3.1.175 or later |
+| Older | Check Cisco's guide for each step |
 
-**Always check compatibility before upgrading.**
+Guides: [from 4.x](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-upgrading-411-nd-cluster-to-this-release.html) · [from 3.2.2m](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-upgrading-pre-411-nd-cluster-to-this-release.html).
 
-## Compatibility Matrix
+## Before You Start
 
-Before any upgrade, validate all component versions using the [Cisco Nexus Dashboard Compatibility Matrix](https://www.cisco.com/c/en/us/support/data-center-analytics/nexus-dashboard/products-device-support-tables-list.html).
+- [ ] Read the release notes, and check that your switches and storage are supported
+- [ ] `acs health` says `All components are healthy` on every node
+- [ ] Every node has a working DNS and time server
+- [ ] LAN fabrics: the management and data networks are in different subnets, and you have enough [extra addresses](../architecture/ports.md#extra-addresses)
+- [ ] ACI: every site is **Up**
+- [ ] No mail server entry with an empty name. It stops the upgrade (CSCwv05468)
+- [ ] You ran Cisco's [check script](https://github.com/datacenter/Nexus-Dashboard). It finds known problems before they stop you
+- [ ] You have a new backup on another system, and its key
+- [ ] With connected clusters, the **primary** cluster goes first
 
-Check compatibility between:
-- Nexus Dashboard base platform version
-- NDFC version
-- NDI version
-- ACI APIC firmware version
-- NX-OS fabric switch firmware version
+!!! warning "The backup can't bring the old version back by itself"
+    It only works on the **same version**. To go back, you'd have to install a new cluster with the old version, and restore there. **Keep the old software file.**
 
-A version mismatch between ND and its managed fabrics can result in loss of management connectivity.
+## Upgrade
 
-## Pre-Upgrade Checklist
+1. Download `nd-dk9.<version>.iso` from [Cisco](https://software.cisco.com/download/home/286327743/type/286328258), and check its checksum
+2. **Admin > System Software > Add Image**
+3. Choose **Local**, or a server with **HTTP** or **SFTP/SCP**. A server near the cluster is faster
+4. Wait until the upload **and** the check are finished
+5. Choose **Upgrade**
 
-![Cisco Nexus Dashboard — Operations Install & Upgrade — Diagram](../../../../assets/san-cisco-nexus-dashboard-operations-install-upgrade-diagram.svg)
+!!! danger "Don't choose Factory install"
+    It's beside **Upgrade**, and it **wipes everything**, also the settings of the cluster.
 
-1. Remove the failed node: Admin > Cluster Configuration > [Node] > Delete
-2. Deploy a new ND node (OVA or physical) with identical network configuration
-3. Join the new node: Admin > Cluster Configuration > Add Node
-4. Verify cluster returns to full quorum
+6. Watch the progress. You can leave the page
+7. **Don't restart nodes, and don't add any,** while it works
 
-## Backup and Restore
+A local upload needs a fast line. If your session ends, raise the session timeout to 1800 seconds, and set it back later.
 
-### Automated Backup Schedule
+If it stops, see [An upgrade is stuck](../troubleshooting/common-issues.md#an-upgrade-is-stuck).
 
-Admin > Backup and Restore > Scheduled Backup
-- Destination: SFTP (sftp://<backup-host>/nexus-dashboard/)
-- Schedule: weekly, Sunday 02:00
-- Retention: keep 4 most recent
+## After 3.2.2m
 
-### Manual Backup
-
-Admin > Backup and Restore > Backup Now
-- Backs up: cluster configuration, NDFC policies, NDI baselines, user accounts
-- Note: does not back up NDI telemetry history (that data is ephemeral)
-
-### Restore
-
-Admin > Backup and Restore > Restore
-- Upload backup file
-- Select what to restore (full cluster or specific services)
-- Confirm — cluster will be restored to the backup state
-
-## EOL Tracking
-
-- Cisco EOL/EOS notices: [cisco.com/go/eos](https://cisco.com/go/eos)
-- Search for "Nexus Dashboard" to find current EOS announcements
-- Review quarterly and plan upgrades to stay on supported versions
-- Upgrade packages: [software.cisco.com](https://software.cisco.com)
-
-## Version Cadence
-
-Cisco releases ND major versions approximately annually and maintenance releases (bug fixes) every 2–3 months. Target staying within 1–2 minor versions of the current release. Older versions typically see EOS announced 18–24 months after release.
-
----
+- **Upload the switch images again.** They aren't copied
+- Check the certificates for the switches. They can get lost
+- Certificates that worked before can be refused. See [Encryption](../security/encryption.md#certificates)
+- Test your scripts. Many old API addresses are gone
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- `acs version` shows the new version on **every** node
+- `acs health` is clean
+- All fabrics and switches are there
+- People can sign in, and a test alert arrives
+- You made a **new backup**. The old one doesn't fit any more
 
 ## See also
 
-- [Nexus Dashboard — Procedures](../procedures/)
-- [Nexus Dashboard — Health Checks](../health-checks/)
-- [Nexus Dashboard — Deploy](../../deploy/)
+- [Release Notes](../release-notes.md)
+- [Backup and Restore](backup-restore.md)
+- [Deploy](../deploy/index.md)

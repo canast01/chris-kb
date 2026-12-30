@@ -2,188 +2,96 @@
 tags:
   - architecture
   - san
-description: "Standards reference covering Overview, Cluster Naming, Network Interface Standards, Sizing Guidelines, Site Registration Standards and 6 more sections."
+description: "Choose a Nexus Dashboard cluster for SAN: verified limits for switches and ports, server sizes, delay limits, names and accounts."
 ---
-# Nexus Dashboard — Standards
+# Cisco Nexus Dashboard — Design Standards
 
 <div class="kb-summary">
-Standards reference covering Overview, Cluster Naming, Network Interface Standards, Sizing Guidelines, Site Registration Standards and 6 more sections.
+How to choose the size, place and names of a cluster.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
-![Nexus Dashboard — Standards](../../../../assets/san-cisco-nexus-dashboard-architecture-design-standards.svg)
 
-> Part of the [Nexus Dashboard](../index.md) reference.
+```d2
+direction: down
+q1: "More than 80 switches\nor 20,000 ports?" {shape: diamond}
+q2: "Must it survive\na failed node?" {shape: diamond}
+q3: "SAN Insights?" {shape: diamond}
+one: "1 node"
+app: "3 app nodes"
+data: "3 data nodes,\nor physical"
+q1 -> q3: "Yes"
+q1 -> q2: "No"
+q2 -> q3: "Yes"
+q2 -> one: "No"
+q3 -> app: "No"
+q3 -> data: "Yes"
+```
 
----
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
-## Overview
 
-This page defines design standards, naming conventions, sizing guidelines, and configuration baselines for Cisco Nexus Dashboard deployments. Apply these standards at initial deployment and validate during periodic operational reviews.
+## How Big?
 
----
+These are Cisco's tested limits for SAN in 4.3.1:
 
-## Cluster Naming
-
-| Object | Convention | Example |
+| Cluster | Without SAN Insights | With SAN Insights |
 |---|---|---|
-| ND cluster hostname (per node) | `nd-<site>-<n>` | `nd-dc1-1`, `nd-dc1-2`, `nd-dc1-3` |
-| ND cluster VIP / management IP | `nd-<site>.corp.example.com` | `nd-dc1.corp.example.com` |
-| ND DNS entry | One A record per node + CNAME for cluster UI | `nd-dc1.corp.example.com → 10.10.5.20` |
+| 1 virtual app node | 80 switches, 20,000 ports | 40 switches, 10,000 ports |
+| 1 virtual data node, or 1 physical | 80 switches, 20,000 ports | 80 switches, 20,000 ports |
+| 3 virtual app nodes | 160 switches, 40,000 ports | 80 switches, 20,000 ports |
+| 3 virtual data nodes, or 3 physical | 160 switches, 40,000 ports | 160 switches, 40,000 ports |
 
-Clients (engineers, scripts) should use the cluster DNS name, not individual node IPs. This allows transparent failover when the cluster elects a new leader.
+SAN Insights also has a limit for the number of storage conversations. See [Cisco's scale guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/scalability/cisco-nexus-dashboard-verified-scalability-431.html).
 
----
+- **For production, use three nodes.** One node has nothing to take over from it
+- It manages up to 24 fabrics by default. You can raise that to 160 in **Admin > System Settings > Fabric management > Discovery**
+- Plan for the size in three years. **You can't add secondary nodes later**
 
-## Network Interface Standards
+For LAN fabrics, use Cisco's [sizing tool](https://www.cisco.com/c/dam/en/us/td/docs/dcn/tools/nd-sizing/index.html).
 
-Each ND node requires three interfaces. Follow this assignment convention:
+## Virtual Nodes
 
-| Interface | Network | VLAN | Example IP Range |
-|---|---|---|---|
-| `mgmt0` | Management | VLAN 100 (mgmt) | 10.10.5.0/24 |
-| `data0` | SAN/LAN fabric data network | VLAN 200 (fabric mgmt) | 10.20.0.0/16 |
-| `app0` | ND cluster internal | Dedicated or same as mgmt | 192.168.100.0/24 |
-
-The `data0` network must have routed connectivity to all managed switch management interfaces. The `app0` network must have L2 adjacency (or low-latency L3) between all ND cluster nodes — use a dedicated VLAN if possible.
-
----
-
-## Sizing Guidelines
-
-### NDFC SAN-Only (3-Node Cluster, OVA)
-
-| Fabric Size | vCPU/node | RAM/node | Storage/node | Notes |
-|---|---|---|---|---|
-| Small (≤ 50 switches) | 16 | 64 GB | 500 GB | Standard OVA |
-| Medium (≤ 150 switches) | 16 | 64 GB | 1 TB | Increase storage only |
-| Large (≤ 500 switches) | 24 | 128 GB | 2 TB | Physical appliance preferred |
-
-### NDFC + NDI Combined (3-Node Cluster)
-
-NDI adds significant resource overhead due to flow telemetry ingestion. Minimum for NDFC + NDI:
-- vCPU: 24 per node
-- RAM: 128 GB per node
-- Storage: 2 TB per node (NDI retains 30 days of telemetry by default)
-
-For large-scale NDI (> 20,000 flows/second): use a 5-node cluster with physical appliances.
-
----
-
-## Site Registration Standards
-
-Each managed fabric (data centre site) is registered as a site in Nexus Dashboard. Follow these naming and scoping conventions:
-
-| Object | Convention | Example |
+| | App node | Data node |
 |---|---|---|
-| Site name | `<SITE>-<FABRIC-TYPE>` | `DC1-SAN`, `DC1-ACI`, `DC2-SAN` |
-| Site description | Include city, building, and primary contact | `Data Centre 1 — Sydney — SAN team` |
+| Processors | 16 vCPU, 17,600 MHz reserved | 32 vCPU, 35,200 MHz reserved |
+| Memory | 64 GB, reserved | 128 GB, reserved |
+| Disk | 500 GB and 50 GB | 3 TB SSD and 50 GB |
 
-Avoid generic names like `Site1` or `Fabric-A`. Use names that immediately identify the physical location and fabric type.
+- **Put each node on a different ESXi host.** Otherwise one broken server can stop the cluster
+- **Don't share processors or memory.** The reservations are required
+- Data nodes need fast SSDs: 93,000 random reads and 31,000 random writes per second
+- ESXi 7.0 to 7.0.3, 8.0, 8.0.2, 8.0.3 and 9.0.2 are supported
 
----
+Source: [Deploying in VMware ESX](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deploying-in-vmware-esx.html).
 
-## Application Version Compatibility Standards
+## Delay on the Network
 
-Always verify the Cisco ND-App compatibility matrix before upgrades:
-- URL: `https://www.cisco.com/c/en/us/support/cloud-systems-management/nexus-dashboard/series.html`
-
-Apply this rule: **upgrade ND platform before upgrading hosted apps**. Never run an app version that requires a higher ND platform version than is installed.
-
-| Upgrade Order | Notes |
+| Between | Most allowed |
 |---|---|
-| 1. Take ND cluster backup | Pre-upgrade mandatory |
-| 2. Upgrade ND platform | All apps will be temporarily unavailable |
-| 3. Validate ND cluster health | All nodes healthy, all apps Running |
-| 4. Upgrade NDFC (if applicable) | Follow NDFC release notes |
-| 5. Upgrade NDI (if applicable) | Follow NDI release notes |
-| 6. Validate end-to-end | Fabric discovery, alerts, telemetry |
+| Nodes of one cluster | 50 ms |
+| Nodes and switches | 150 ms |
+| Two connected clusters | 500 ms |
 
----
+Source: [Prerequisites](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-prerequisites.html).
 
-## NDFC SAN Configuration Baselines
+## Names and Addresses
 
-### VSAN Naming
+These are our suggestions, not Cisco's rules:
 
-| Object | Convention | Example |
+| Object | Pattern | Example |
 |---|---|---|
-| VSAN display name | `<SITE>-VSAN-<ID>` | `DC1-VSAN-10` |
-| VSAN ID range (production) | 10–99 | VSAN 10, VSAN 11 |
-| VSAN ID range (management) | 100–109 | VSAN 100 |
-| VSAN ID range (test/dev) | 200–299 | VSAN 200 |
+| Node | `nd-<site>-<number>` | `nd-dc1-1` |
+| Fabric | `<site>-fabric-<letter>` | `dc1-fabric-a` |
+| Account on the switches | One account only for Nexus Dashboard | `svc-nd` |
 
-### Zone Naming (NDFC)
-
-Same conventions as DCNM standards apply — see [DCNM Standards](../../cisco-dcnm/architecture/design-standards.md) for the zone naming table. NDFC uses the same zone model as DCNM.
-
-### NDFC Fabric Template Standards
-
-When creating a new SAN fabric in NDFC, use the **MDS** fabric template. Configure:
-
-| Setting | Recommended Value | Notes |
-|---|---|---|
-| Default zone mode | `deny` | Never use `permit`; forces explicit zoning |
-| Zone mode | Enhanced zoning | Better default-deny semantics |
-| Device alias mode | Enhanced | Fabric-wide CFS distribution |
-| SNMP version | v3 only | Disable v1/v2c |
-| SSH key type | RSA 2048+ | Per switch, stored in NDFC |
-
----
-
-## Backup Standards
-
-| Backup Type | Frequency | Retention | Storage |
-|---|---|---|---|
-| ND cluster full backup | Weekly | 4 copies | External SCP/SFTP server |
-| NDFC zone export (all fabrics) | Before each zone change | 90 days | Change management system |
-| Pre-upgrade ND backup | Before every upgrade | Indefinite | External backup server |
-
-The ND backup includes the full cluster state: NDFC database (zones, device aliases, inventory), NDI telemetry data (optional), and platform configuration (users, LDAP, certificates). Exclude large telemetry datasets from routine backups to keep backup size manageable.
-
----
-
-## Alert and Notification Standards
-
-| Severity | Notification Method | Audience |
-|---|---|---|
-| Critical | Email + page (PagerDuty / oncall) | SAN team on-call |
-| Major | Email | SAN team distribution list |
-| Minor | Email (digest daily) | SAN team distribution list |
-| Info | Dashboard only | — |
-
-Configure notification rules per application (NDFC and NDI have independent alert configurations). All production fabrics must have at minimum a Critical alert email rule configured before handover to operations.
-
----
-
-## Access Control Standards
-
-| Account Type | Auth Method | Role | Notes |
-|---|---|---|---|
-| Named engineers | LDAP or SAML SSO | Minimum required role | No shared accounts |
-| Service accounts | Local + API token | Site Operator or lower | Password in vault |
-| Break-glass admin | Local | Admin | One account; stored in vault |
-| Monitoring scripts | Local service account | Viewer | API-only; no GUI login needed |
-
-LDAP or SAML must be configured and tested before retiring the initial local admin account. The break-glass local admin is retained permanently as a recovery mechanism.
-
----
-
-## Change Management Requirements
-
-All changes performed through Nexus Dashboard or NDFC must be accompanied by:
-
-1. An approved change record with the change window specified
-2. A pre-change backup (ND cluster backup + zone export)
-3. Rollback plan documented (ND cluster restore or zone rollback)
-4. Post-change validation results recorded
-5. Change record closed with actual start/end times and outcome
-
-For zone changes: export the before and after zone set and attach both to the change record.
-
----
+- Keep fabric **A** and fabric **B** as separate fabrics, and never change both on the same day
+- Check that the internal networks (`172.17.0.0/16` and `100.80.0.0/16` by default) aren't used in your company. **Choose them before you install**
+- Reserve the extra addresses for [SAN Insights](ports.md#extra-addresses)
 
 ## See also
 
-- [Nexus Dashboard — How It Works](../how-it-works/)
-- [Nexus Dashboard — Integrations](../integrations/)
-- [Nexus Dashboard — Deploy](../../deploy/)
+- [Deploy](../deploy/index.md)
+- [Ports](ports.md)
+- [Hardening](../security/hardening.md)

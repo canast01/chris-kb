@@ -1,102 +1,62 @@
 ---
 tags:
-  - learning-path
   - san
-description: "Recommended reading order for Cisco Nexus Dashboard. Follow these stages in order to build a complete mental model before working with it in production."
+  - learning
+description: "Learn Nexus Dashboard 4.3.1 for MDS storage networks in five steps, with a task to try after each step."
 ---
 # Cisco Nexus Dashboard — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Cisco Nexus Dashboard. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Nexus Dashboard in five steps. Try the task after each one.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1. How\nit works"
+b: "2. Deploy"
+c: "3. Daily\nwork"
+d: "4. Security"
+e: "5. Repair"
+a -> b -> c -> d -> e
 ```
 
-## Stage 1 — Architecture
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
-**Goal**: Understand Nexus Dashboard as a multi-fabric management platform and the app-hosting model that underpins NDFC, NAE, and NDI.
 
-**Read in this order**:
+## 1. How It Works
 
-- [How It Works](../architecture/how-it-works/) — Nexus Dashboard cluster model (3 or 5 nodes), fabric inventory aggregation, app-hosting platform: Nexus Dashboard Fabric Controller (NDFC), Network Assurance Engine (NAE), Network Insights (NDI); data pipeline from fabric to analytics
-- [Design Standards](../architecture/design-standards/) — Node sizing for app combinations, network interface design (management vs data vs cluster), multi-site federation design, app co-residency constraints
-- [Integrations](../architecture/integrations/) — ACI APIC integration for NDFC SAN, Cisco Intersight for cloud management plane, LDAP/TACACS+ for RBAC, syslog and SNMP export, Cisco ThousandEyes for path analytics
+Read [How It Works](../architecture/how-it-works.md) and [Ports](../architecture/ports.md).
 
-**Why first**: Nexus Dashboard is a platform that hosts apps — understanding the app model and resource allocation before deployment avoids undersizing and helps you know which app handles which management function.
+**You're ready when** you can say what still works if Nexus Dashboard stops. (The answer: all storage traffic. You only lose the tool that manages it.)
 
----
+## 2. Deploy
 
-## Stage 2 — Deployment
+Read [Design Standards](../architecture/design-standards.md) and [Deploy](../deploy/index.md).
 
-**Goal**: Deploy the Nexus Dashboard cluster, configure networking, and install required apps (NDFC, NAE, NDI).
+**Try it:** work out how many nodes you need for your own switches and ports.
 
-**Read**:
+## 3. Daily Work
 
-- [Deploy](../deploy/) — Nexus Dashboard cluster node deployment (bare-metal or VM), networking configuration, cluster formation, app installation from Cisco app store, initial fabric onboarding
-- [Install & Upgrade](../operations/install-upgrade/) — Nexus Dashboard platform upgrade, app upgrade sequence (platform before apps), rolling upgrade considerations, app data migration
+Read [Procedures](../operations/procedures.md), [Health Checks](../operations/health-checks.md) and [Backup and Restore](../operations/backup-restore.md).
 
----
+**Try it:** on a test fabric, create a zone, look at the differences, and only then activate it.
 
-## Stage 3 — Operations
+## 4. Security
 
-**Goal**: Use Nexus Dashboard apps to monitor fabrics, manage zones, validate changes, and investigate insights.
+Read [Hardening](../security/hardening.md) and [Access Control](../security/access-control.md).
 
-**Read in this order**:
+**Try it:** check your version against the [September 2026 advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-ndw1-psFvnrg).
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check cluster node health, app operational status, fabric connectivity, pending change validation alerts
-- [Fabric Health](../operations/fabric-health/) — NDFC fabric health view: switch reachability, interface status, fabric compliance, POAP device queue
-- [Visibility](../operations/visibility/) — NDI real-time topology view, flow telemetry, latency heatmaps, change impact analysis before deployment
-- [CLI Reference](../operations/cli-reference/) — Nexus Dashboard REST API for fabric queries, app status, site inventory; `nd` CLI for cluster management
-- [Procedures](../operations/procedures/) — Onboard a new fabric to NDFC, run a pre-change analysis in NDI, create a compliance check in NAE, multi-site topology view configuration
-- [Backup & Restore](../operations/backup-restore/) — Nexus Dashboard cluster backup, app configuration export, restore to replacement cluster, individual app backup procedures
-- [Scripts](../operations/scripts/) — Automated fabric inventory extraction via REST API, compliance report scheduling, change management integration scripts
+## 5. Repair
 
----
+Read [Common Issues](../troubleshooting/common-issues.md) and [Diagnostics](../troubleshooting/diagnostics.md).
 
-## Stage 4 — Security
-
-**Goal**: Enforce Nexus Dashboard RBAC, secure the cluster, and control app-level permissions.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — Nexus Dashboard roles (Site Admin, Fabric Admin, Operator, Viewer), app-scoped role assignment, fabric-level access restriction
-- [Authentication](../security/authentication/) — LDAP/AD integration for Nexus Dashboard login, local admin hardening, TACACS+ for audit trail, certificate management for cluster TLS
-- [Encryption](../security/encryption/) — Inter-node cluster encryption, HTTPS enforcement for management portal, TLS for fabric API connections, app data encryption at rest
-- [Hardening](../security/hardening/) — Restrict cluster management network access, disable unused apps, enforce session timeout, export audit logs to SIEM
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose cluster node failures, app health issues, fabric discovery problems, and NDI insight gaps.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Cluster node unhealthy (quorum risk), app stuck in degraded state, fabric not discovered after onboarding, NDI missing flow data, NDFC zone push failing
-- [Diagnostics](../troubleshooting/diagnostics/) — Nexus Dashboard cluster health UI, `nd cluster status`, app log collection, fabric re-discovery trigger, REST API health endpoint validation
-- [Escalation](../troubleshooting/escalation/) — Cisco TAC case for Nexus Dashboard platform bugs, `techsupport` bundle from cluster, app-specific log collection procedure
-
-**Why last**: Nexus Dashboard troubleshooting requires understanding both the app model and the underlying fabric — context built across the Architecture and Operations stages.
-
----
+**Try it:** collect a tech support file, and time how long it takes.
 
 ## See also
 
-- [Nexus Dashboard — Deploy](../deploy/)
-- [Nexus Dashboard — Procedures](../operations/procedures/)
-- [Nexus Dashboard — Common Issues](../troubleshooting/common-issues/)
+- [Cisco MDS](../../mds/index.md), the switches that it manages
+- [Release Notes](../release-notes.md)

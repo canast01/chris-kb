@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Nexus Dashboard pages rewritten
+
+- **Update Nexus Dashboard to 4.3.1.175 or later.** Cisco published critical flaws in September 2026, and 4.2 and older get no fix. [How to upgrade](san/cisco/nexus-dashboard/operations/install-upgrade.md).
+- **27 pages rewritten** in plain English for 4.3.1. The old ones described the separate services and menus of 3.x.
+- **Corrected ports:** SNMP traps go to 2162, not 162. [Ports](san/cisco/nexus-dashboard/architecture/ports.md).
+- **Before you activate a zoneset, read the differences.** If zones disappear, cancel. [How to add a zone](san/cisco/nexus-dashboard/operations/procedures.md#add-a-zone).
+- **Wrong passwords don't lock an account by default.** [How to change that](san/cisco/nexus-dashboard/security/hardening.md#lock-accounts-after-wrong-passwords).
+- **One script,** tested with a stand-in server: [check your fabrics and open problems](san/cisco/nexus-dashboard/operations/scripts.md).
+- The facts come from published excerpts of Cisco's guides. Nothing was run on a real cluster.
+
 ### 2026-12-29 — Commvault pages rewritten
 
 - **27 pages rewritten** in plain English for Commvault 11.44 LTS, checked against Commvault's guides, command list and API pages.

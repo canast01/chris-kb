@@ -2,99 +2,109 @@
 tags:
   - san
   - security
+description: "Protect Nexus Dashboard 4.3.1: fix the September 2026 flaws, limit the network, lock accounts, and send logs to another system."
 ---
-# Cisco Nexus Dashboard — Security Hardening
+# Cisco Nexus Dashboard — Hardening
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Security Hardening](../../../../assets/san-cisco-nexus-dashboard-security-hardening.svg)
+<div class="kb-summary">
+The most important steps against an attack, in order.
 
-Change the admin password in the web interface, and keep it in a password vault. By default, this also changes the `rescue-user` password. To use a different one for `rescue-user`, log in to the node as that user and run:
+*Applies to: Cisco Nexus Dashboard 4.3.1*
+</div>
 
-```bash
-acs passwd
+```d2
+direction: down
+a: "1. Update to 4.3.1.175 or later"
+b: "2. Limit who can reach it"
+c: "3. Second step, and lock accounts"
+d: "4. Few rights"
+e: "5. Logs and backups on other systems"
+a -> b -> c -> d -> e
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-   ```text
-3. Click **Save**. The banner appears below the login form.
-
----
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a Super Administrator
+- **Changes:** test each step, so that you don't lock yourself out
+- **Names:** replace anything in `<angle_brackets>`, and `nd.example.com`, with your own values
+- **Menus:** they are for 4.3.1. Version 3.x has different ones
 
----
+**Why it matters:** someone who controls Nexus Dashboard can change zones, and cut every host off from its storage.
 
-## 7. Backup Encryption
-
-Enable backup encryption to protect backup archives at rest on the remote backup server:
-
-1. Navigate to **Admin Console > Operations > Backup > Settings**.
-2. Enable **Encrypt Backups**.
-3. Set a strong passphrase (20+ characters).
-4. Store the passphrase in vault immediately.
-
-Without backup encryption, backup archives contain all ND configuration including switch credentials in their encrypted form — still sensitive and should not be stored in plain text on a backup server.
-
----
-
-## 8. Audit Logging
-
-Ensure audit logging is enabled and forwarded to the SIEM:
-
-1. **Admin Console > Operations > Audit Logs** — confirm events are being recorded.
-2. Configure syslog forwarding to forward audit events to the SIEM:
-```
-   ```bash
-   # Add the syslog server in the web interface (see System Settings)
-   ```
-3. Set up SIEM alerts for:
-   - Multiple failed logins (> 5 in 5 minutes)
-   - Admin account login events
-   - Configuration changes (zone changes, user additions)
-   - Login from unexpected source IP
-
----
-
-## 9. Kubernetes Security Baseline
-
-ND's Kubernetes control plane has several security defaults that should be verified:
-
-Cisco manages the Kubernetes settings on Nexus Dashboard, so don't change them. Install supported releases, and follow Cisco's security notices.
-
-As `rescue-user`, you can use **read-only** `kubectl` commands. Pod names and namespaces can differ between versions, so list them first:
+## 1. Update
 
 ```bash
-kubectl get pods -A
+acs version
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
+!!! danger "Older than 4.3.1.175? Update now"
+    Cisco published critical flaws on 16 September 2026, up to **9.9 out of 10**. One group needs no login. 4.2 and older get no fix. See [the advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-ndw1-psFvnrg) and [how to upgrade](../operations/install-upgrade.md).
 
-Log in to a node as `rescue-user`, then run:
+    Until then, **let only a few admin computers reach the cluster**. This lowers the risk, but it doesn't remove it.
 
-```bash
-acs ntp show
-```
+## 2. Limit the Network
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
+- [ ] No access from the internet
+- [ ] Only admin computers can reach ports 443 and 22 on the management network
+- [ ] The switches accept SSH and SNMP only from the cluster and admin computers
+- [ ] The data network has no users in it
+- [ ] The CIMC of physical nodes, and vCenter for virtual ones, are protected too. **Who controls those controls the cluster**
 
-Change NTP settings in the web interface. See [System Settings](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/working-with-system-settings.html).
+Ports: [Ports](../architecture/ports.md).
 
----
+## 3. Protect the Sign-in
+
+- [ ] People use their own accounts, with a second step. See [Authentication](authentication.md)
+- [ ] The passwords of `admin` and `rescue-user` are in a vault, and differ
+- [ ] The certificate is from your CA. See [Encryption](encryption.md#certificates)
+
+### Lock Accounts After Wrong Passwords
+
+**By default, people can try as often as they like.** Change it in **Admin > Users and Security > Security**:
+
+1. Set **Maximum login attempts** to 5. The default is 0, which means *no limit*
+2. Choose how long the lock lasts
+3. `admin` and `rescue-user` always unlock by themselves, after 300 seconds by default
+
+### End Old Sessions
+
+The session timeout is 1200 seconds by default. That's good. If you raised it for an upload, **set it back**.
+
+## 4. Few Rights
+
+- [ ] Most people are **Observer**. See [Access Control](access-control.md)
+- [ ] Each script has its own account and key
+- [ ] The account on the switches is used only by Nexus Dashboard
+
+## 5. Logs and Backups
+
+- [ ] Audit logs go to another system
+- [ ] You get an alert for: many wrong passwords, a sign-in as `admin`, a new Super Administrator, a zoneset change at night
+- [ ] Backups are on another system, and an attacker with your admin account can't delete them
+
+## Don't Change the Inside
+
+Cisco manages the Kubernetes part. Don't install agents on a node, and don't change anything with `kubectl`. You could break the cluster and lose support.
+
+## If You Think Someone Got In
+
+1. Call your security team. **Don't restart or reset nodes.** That destroys evidence
+2. Block the network access to the cluster. Hosts keep their storage
+3. On the switches, change the password of the account that Nexus Dashboard uses
+4. Compare the active zones with your last good record
+5. Then open a case with Cisco
+
+## Verify
+
+- `acs version` shows 4.3.1.175 or later
+- From a normal office computer, the web page doesn't open
+- Five wrong passwords lock a test account
 
 ## See also
 
-- [Nexus Dashboard — Authentication](../authentication/)
-- [Nexus Dashboard — Access Control](../access-control/)
-- [Nexus Dashboard — Encryption](../encryption/)
+- [Access Control](access-control.md)
+- [Release Notes](../release-notes.md)
+- [Cisco MDS — Security](../../mds/security/index.md)

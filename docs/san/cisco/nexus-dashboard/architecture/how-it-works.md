@@ -2,122 +2,82 @@
 tags:
   - architecture
   - san
-description: "How It Works reference covering Overview, Key Hosted Applications, Deployment Topology, Node Types, Network Interfaces Per Node and 3 more sections."
+description: "What Nexus Dashboard does, its node types and two networks, how it talks to MDS switches, and what stops when it fails."
 ---
-# Nexus Dashboard — How It Works
+# Cisco Nexus Dashboard — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Key Hosted Applications, Deployment Topology, Node Types, Network Interfaces Per Node and 3 more sections.
+What Nexus Dashboard does, and what happens when it stops.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
-![Nexus Dashboard — How It Works](../../../../assets/san-cisco-nexus-dashboard-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Network Admin" as ADM
-participant "Nexus Dashboard\n(cluster)" as ND
-participant "Fabric Controller\n(DCNM service)" as FC
-participant "Insights\n(telemetry service)" as INS
-participant "Nexus Switch\n(NX-OS)" as SW
-
-== 1. Admin pushes fabric config ==
-ADM -> ND: Login + select service
-ND -> FC: Template-based config deploy
-FC -> SW: NX-OS configuration push
-SW --> FC: Apply confirmed
-
-== 2. Continuous telemetry & alerting (runs independently) ==
-SW -> INS: Streaming telemetry (gRPC)
-INS -> INS: Anomaly + flow analysis
-INS -> ADM: Dashboard alert
-@enduml
+```d2
+direction: down
+u: "You, or a script"
+n: "Nexus Dashboard cluster" {
+  a: "Node 1"
+  b: "Node 2"
+  c: "Node 3"
+}
+s: "MDS switches"
+h: "Hosts"
+t: "Storage"
+u -> n: "HTTPS"
+n -> s: "SSH, SNMP, HTTPS"
+s -> n: "telemetry"
+h <-> s: "storage traffic"
+s <-> t: "storage traffic"
 ```
 
-## Software Versioning
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
-Nexus Dashboard uses independent version streams for the platform and hosted applications. Check the Cisco compatibility matrix before any upgrade to confirm ND platform version compatibility with each installed application version.
 
-| Component | Example Version |
-|---|---|
-| Nexus Dashboard platform | 3.1.1 |
-| NDFC application | 12.2.2 |
-| NDI application | 6.3.1 |
+## It Isn't in the Storage Path
 
-## Multi-Site Fabric Management
+Nexus Dashboard manages the switches. **Storage traffic never goes through it.** If the whole cluster stops, hosts keep their storage, and you can still manage each switch with SSH.
 
-Nexus Dashboard is the single pane of glass for multiple data centre fabrics operating in parallel. It abstracts each fabric as a **site** — a logical boundary that can represent an ACI pod, an NDFC-managed VXLAN fabric, or a standalone Nexus switch domain.
+You do lose the web interface, alerts, history and scheduled backups until it's back.
 
-- **VXLAN EVPN fabrics** — ND discovers underlay topology and BGP EVPN overlays; NDFC manages full lifecycle.
-- **ACI fabrics** — ND integrates with the APIC cluster; NDO orchestrates cross-site policy.
-- **FabricPath / classical Ethernet** — managed via NDFC in LAN Classic mode.
+## One Product Since 4.1.1
 
-Cross-site capabilities include stretched VRFs, inter-site L3Out, shared services, and coordinated maintenance windows across sites without touching individual fabric controllers directly.
-
-## Nexus Dashboard Fabric Controller (NDFC)
-
-NDFC is the successor to Cisco DCNM, rehosted as an application on the Nexus Dashboard platform from version 12.0 onward. It covers the full fabric lifecycle for NX-OS environments.
-
-**Fabric modes supported:**
-
-| Mode | Use Case |
-|---|---|
-| VXLAN EVPN | Modern underlay/overlay DC fabric; automated BGP and NVE provisioning |
-| FabricPath | Legacy L2 fabric (migration path to VXLAN) |
-| LAN Classic | Traditional L2/L3 NX-OS management without overlay |
-| SAN | FC zoning and VSAN management for MDS switches |
-
-NDFC automates underlay provisioning (IS-IS or OSPF, iBGP peering, loopbacks), overlay provisioning (VRFs, VLANs, VNIs, L3VNI), and day-2 operations including fabric recalculation after topology changes.
-
-## Nexus Dashboard Insights
-
-NDI is the telemetry and analytics application hosted on Nexus Dashboard. It collects streaming telemetry from Nexus switches via gRPC and provides:
-
-- **Anomaly detection** — baseline learning over time; statistical deviation alerts for latency, packet drops, and interface errors.
-- **Flow path analysis** — traces a packet flow hop-by-hop through the fabric; identifies where drops or delays occur.
-- **Protocol-level diagnostics** — BGP neighbour state history, OSPF adjacency flaps, VXLAN tunnel health, and ARP/ND table anomalies.
-- **Compliance** — checks running configuration against best-practice rules and flags deviations.
-
-Telemetry data is stored in Elasticsearch on the ND cluster. Retention is configurable (default 30 days for flow data, longer for counters).
-
-## Nexus Dashboard Orchestrator
-
-NDO provides multi-site policy orchestration across ACI and NDFC fabrics from a single workflow. Key concepts:
-
-- **Schema and templates** — policy is defined in a schema (collection of templates); each template is associated with one or more sites.
-- **Stretched VRFs and EPGs** — the same VRF and endpoint group can span multiple ACI or NDFC sites; NDO pushes consistent policy to each site's controller.
-- **Disaster recovery policy** — NDO coordinates which site is primary for a given VRF/EPG and can orchestrate failover policy changes across sites.
-- **Delta deploy** — NDO tracks what has been pushed; only changed objects are sent to the remote APIC or NDFC on each deploy cycle.
-
-NDO does not replace APIC or NDFC — it orchestrates them. Each site controller continues to enforce policy locally; NDO ensures consistency.
-
-## High Availability Architecture
-
-Nexus Dashboard runs as a 3-node or 5-node cluster. Each node is a physical appliance (UCS) or virtual machine (VMware ESXi / KVM).
-
-| Role | Count | Function |
+| Older name | What it did | Now |
 |---|---|---|
-| Primary node | 1 | Cluster leader; hosts control-plane services |
-| Worker nodes | 2 (or 4) | Run application workloads (NDFC, NDI, NDO) |
+| Fabric Controller (NDFC), before that DCNM | Manages fabrics and zones | Part of Nexus Dashboard |
+| Insights (NDI) | Finds problems and shows trends | Part of Nexus Dashboard |
+| Orchestrator (NDO) | Connects several ACI sites | Part of Nexus Dashboard |
 
-**Internal cluster mechanics:**
+You don't install, set up or upgrade them separately any more. [Cisco's overview](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-deployment-overview-and-requirements.html)
 
-- **etcd** — distributed key-value store for cluster state; requires quorum (≥2 nodes healthy in a 3-node cluster).
-- **Kubernetes** — all ND services and hosted apps run as containerised pods; Kubernetes schedules and restarts failed pods automatically.
-- **Rolling upgrade** — upgrades proceed node-by-node; the cluster remains operational throughout. A node is drained, upgraded, and rejoined before moving to the next.
-- **Persistent volumes** — application data (Elasticsearch indices, configuration database) resides on persistent volumes that survive node restarts.
+## Nodes
 
-A 3-node cluster tolerates the loss of one node. For upgrades, always upgrade the ND platform before upgrading hosted application versions.
+| Type | Job | How many |
+|---|---|---|
+| Primary | Runs the cluster | 1 or 3 |
+| Secondary | Adds capacity | Up to 3. **Only when you first deploy** |
+| Standby | Waits to replace a failed primary | Up to 2. Virtual clusters can only have them in some cases |
 
-![High Availability Architecture](../../../../assets/san-cisco-nexus-dashboard-architecture-how-it-works-mermaid-svg.svg)
+With three primary nodes, one can fail. With two down, the cluster stops working and needs a manual recovery. **With one node, there's nothing to take over.**
 
----
+## Two Networks
+
+| Network | Ports on the node | Used for |
+|---|---|---|
+| **Management** | `mgmt0` and `mgmt1` together | Web interface, SSH, DNS, time, sign-in servers, uploads |
+| **Data** | `fabric0` and `fabric1` together | Traffic between nodes, telemetry, connections to fabrics |
+
+These are the names on a virtual node. For LAN fabrics, the two networks **must** be in different subnets. For SAN they can share one.
+
+## How It Learns About Your SAN
+
+1. You give it the address of one switch, the **seed switch**
+2. It finds the other switches from there
+3. It refreshes the inventory every 5 minutes
+4. With **SAN Insights**, the switches also stream details about each storage conversation. This needs a licence on the switch
 
 ## See also
 
-- [Nexus Dashboard — Design Standards](../design-standards/)
-- [Nexus Dashboard — Integrations](../integrations/)
-- [Nexus Dashboard — Deploy](../../deploy/)
+- [Ports](ports.md)
+- [Design Standards](design-standards.md)
+- [Cisco MDS — Architecture](../../mds/architecture/index.md)

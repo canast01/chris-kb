@@ -2,36 +2,36 @@
 tags:
   - san
   - security
-description: "Nexus Dashboard hardening — RBAC, TLS certificate management, user access controls, and secure API configuration."
+description: "Protect Nexus Dashboard: security updates, sign-in, roles, certificates and logs. It can cut hosts off from storage."
 ---
 # Nexus Dashboard — Security
 
 <div class="kb-summary">
-Nexus Dashboard hardening — RBAC, TLS certificate management, user access controls, and secure API configuration.
+How to protect Nexus Dashboard. Whoever controls it can cut hosts off from their storage.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>LDAP/RADIUS, local accounts, and remote authentication.</span>
+  <span>Company accounts, a second step, and API keys.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles, tenant isolation, and domain permissions.</span>
+  <span>Seven roles, and who did what.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>TLS configuration and certificate lifecycle management.</span>
+  <span>Certificates, TLS and backup keys.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baseline, audit logging, and compliance settings.</span>
+  <span>The most important steps, in order.</span>
 </a>
 
 </div>

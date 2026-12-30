@@ -1,88 +1,98 @@
 ---
 tags:
-  - operations
   - san
+  - operations
+description: "The acs commands of Nexus Dashboard 4.3.1: which ones only read, which ones stop a node, and which ones erase it."
 ---
-# Cisco Nexus Dashboard — Operations CLI Reference
+# Cisco Nexus Dashboard — CLI Reference
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Operations CLI Reference](../../../../assets/san-cisco-nexus-dashboard-operations-cli-reference.svg)
+<div class="kb-summary">
+The commands for a node, and which ones are dangerous.
 
-Log in to a node as `rescue-user`, then run:
+*Applies to: Cisco Nexus Dashboard 4.3.1*
+</div>
+
+```d2
+direction: right
+r: "Only read:\nhealth, show,\nversion, ntp show"
+s: "Stop a node:\nreboot, shutdown"
+e: "Erase a node:\nreboot clean,\nfactory-reset" {style.bold: true}
+r -> s: "more\ndangerous"
+s -> e: "most\ndangerous"
+```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
+
+## Before you begin
+
+- **Access:** the `rescue-user` password
+- **Changes:** **some commands stop or erase a node**
+- **Names:** replace anything in `<angle_brackets>`, and `nd.example.com`, with your own values
+- **Menus:** they are for 4.3.1. Version 3.x has different ones
+
+Log in to a node:
 
 ```bash
-acs health
-acs show cluster
-acs show nodes
-acs version
+ssh rescue-user@<node-address>
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
+## Safe: They Only Read
 
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
+| Command | What it shows |
+|---|---|
+| `acs health` | Problems. A good cluster says `All components are healthy` |
+| `acs version` | The version of this node |
+| `acs show cluster` | Settings of the cluster |
+| `acs show nodes` | All nodes |
+| `acs show masters` | Primary nodes |
+| `acs show workers` | Secondary nodes |
+| `acs show standbys` | Standby nodes |
+| `acs ntp show` | Time servers |
+| `acs lldp show` | Which switch ports the node is connected to. New in 4.3.1 |
+| `kubectl get pods -A` | The programs inside. **Only look** |
 
-!!! danger "Before an upgrade"
-    - Read the target version's release notes, and check your path in Cisco's
-      [deployment guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x.html). Don't assume you can upgrade directly from 3.x.
-    - Make sure `acs health` shows no problems. If it does, stop and contact Cisco TAC.
-    - Back up first, but **a backup can only be restored to the same version**. It can't
-      undo an upgrade.
-
-Upgrade from the web interface. See [Managing Your System Software](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/managing-your-system-software.html).
-
-Use the Nexus Dashboard web interface for this. For the steps, see [System Settings](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/working-with-system-settings.html). The `acs` commands we listed here aren't in Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
-As `rescue-user`, you can use **read-only** `kubectl` commands. Pod names and namespaces can differ between versions, so list them first:
-
-```bash
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-Log in to a node as `rescue-user`, then run:
+## Support File
 
 ```bash
 acs techsupport collect
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
+It writes a large file to this node. Use the [web interface](../troubleshooting/diagnostics.md#collect-tech-support) first, and this only if that fails.
+
+## Password
+
+```bash
+acs passwd
 ```
 
-Collect this **before** you restart anything. It can contain sensitive information, so only share it through your Cisco support case.
+This changes the password of `rescue-user` only. When you change `admin` in the web interface, `rescue-user` normally gets the same new password.
 
-The old API examples here turned off certificate checks while sending a password, and some used addresses for the separate services in 3.x. **From 4.1.1, those services are part of one product.** Use the [API reference](https://developer.cisco.com/docs/nexus-dashboard/latest/) for your exact version. Keep certificate checks on, and treat a missing field as an error, not as zero.
+## They Stop a Node
 
-## Before you begin
+| Command | What it does |
+|---|---|
+| `acs reboot` | Restarts the node. Data and settings stay |
+| `acs shutdown` | Turns the node off safely |
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+**One node at a time.** Wait until `acs health` is clean on every node before the next one. Use `acs shutdown` before work on the hardware or CIMC. Pulling the power can damage the data.
 
----
+## They Erase a Node
 
----
+!!! danger "Don't use these to fix a problem"
+    - `acs reboot clean` **erases all Nexus Dashboard data on the node**
+    - `acs reboot factory-reset` resets the node completely
 
-## Verify
+    On a cluster with one node, `acs reboot clean` can also break the cluster (Cisco bug CSCwt42224). **Contact Cisco first.**
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Commands That Don't Exist
 
----
+Older pages here listed `acs` commands for backups, apps, upgrades and certificates. They aren't in Cisco's guide. Use the web interface for these tasks.
+
+Full list: [Cisco's troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
 
 ## See also
 
-- [Nexus Dashboard — Procedures](../procedures/)
-- [Nexus Dashboard — Scripts](../scripts/)
-- [Nexus Dashboard — Health Checks](../health-checks/)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Health Checks](health-checks.md)
+- [Cisco MDS — Operations](../../mds/operations/index.md), for commands on the switches

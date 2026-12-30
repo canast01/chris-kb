@@ -2,116 +2,86 @@
 tags:
   - architecture
   - san
+description: "Connect Nexus Dashboard to sign-in servers, syslog, Splunk, mail, Kafka, vCenter and CyberArk, and what each one can send."
 ---
-# Cisco Nexus Dashboard — Architecture Integrations
+# Cisco Nexus Dashboard — Integrations
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Architecture Integrations](../../../../assets/san-cisco-nexus-dashboard-architecture-integrations.svg)
+<div class="kb-summary">
+What Nexus Dashboard can connect to, and what it can send there.
 
-Use the Nexus Dashboard web interface for this. For the steps, see [System Settings](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/working-with-system-settings.html). The `acs` commands we listed here aren't in Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
+*Applies to: Cisco Nexus Dashboard 4.3.1*
+</div>
 
-## Overview
-
-Nexus Dashboard integrates with Cisco ACI and NX-OS fabric infrastructure as its core data sources, and extends to ITSM, SIEM, notification, and AAA platforms for operational workflows.
-
-## ACI APIC Integration
-
-The ACI APIC cluster is the primary integration for ACI-based fabrics. NDFC and NDI use the APIC REST API for policy management, fabric visibility, and health data.
-
-```text
-┌───────────────────────────────── Nexus Dashboard — Integration Guide ─────────────────────────────────┐
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │               ITSM Integration               │  │             Observability Stack             │   │
-│   │              ServiceNow webhook              │  │                Syslog to SIEM               │   │
-│   │             Auto incident create             │  │              Splunk HEC forward             │   │
-│   │               PagerDuty events               │  │             Prometheus exporter             │   │
-│   │              Webex Teams notify              │  │              Custom REST client             │   │
-│   │              Email SMTP alerts               │  │             Grafana data source             │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Physical Infrastructure:                                                                             │
-│  ND on-prem · outbound TCP 443 to ITSM SaaS · syslog UDP 514 or TCP 514 to SIEM                       │
-│                                                                                                       │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  ServiceNow webhook = NDI POST to ServiceNow Event endpoint on alert fire                             │
-│  Auto incident = ServiceNow incident auto-created from NDI alert payload                              │
-│  PagerDuty = NDI sends Events API v2 payload; on-call routing by severity                             │
-│  Webex Teams = Cisco collaboration; NDI posts event summary to room via webhook                       │
-│  Syslog = NDI events forwarded as syslog to SIEM for security correlation                             │
-│  Splunk HEC = HTTP Event Collector; NDI events for log analytics                                      │
-│  Prometheus = NDI /metrics endpoint scraped by Prometheus                                             │
-│  Grafana = ND REST API proxied as Grafana data source for custom panels                               │
-│  REST client = Script polling NDI API and pushing to proprietary monitoring                           │
-│  SMTP = Email notification for NDI events; configured in ND admin settings                            │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-
+```d2
+direction: right
+i: "Sign-in:\nLDAP, Entra ID"
+v: "CyberArk,\nvCenter"
+n: "Nexus\nDashboard"
+o: "Syslog,\nSplunk"
+m: "Mail,\nSNMP"
+k: "Kafka,\nwebhook"
+i -> n
+v -> n
+n -> o
+n -> m
+n -> k
 ```
-## ServiceNow ITSM Integration
 
-P1/P2 fabric faults auto-create incidents in ServiceNow via the ND alert notification webhook.
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
-Admin > Notifications > Create Notification
-- Trigger: NDI Fault severity = Critical or Major
-- Action: Webhook
-- URL: https://<instance>.service-now.com/api/now/table/incident
-- Auth: Basic (svc-nd-snow service account)
-- Payload:
-  {
-    "short_description": "Cisco ND P1 Fault: {{fault.title}} — {{fabric.name}}",
-    "severity": "1",
-    "assignment_group": "network-ops",
-    "description": "{{fault.description}}\nFabric: {{fabric.name}}\nNode: {{node.name}}"
-  }
+## Before you begin
 
-## AAA / LDAP Integration
+- **Access:** a Super Administrator
+- **Changes:** adding a server can send data out of your company. Get approval first
+- **Names:** replace anything in `<angle_brackets>`, and `nd.example.com`, with your own values
+- **Menus:** they are for 4.3.1. Version 3.x has different ones
 
-Admin > Authentication > Remote Login Domains > Add
-- Protocol: LDAP (LDAPS recommended)
-- Server: ldaps://<AD-DC>:636
-- Bind DN: CN=svc-nd-ldap,OU=ServiceAccounts,DC=company,DC=com
-- Search base: OU=Network,DC=company,DC=com
-- Role mapping:
-  - AD group: ND_Admins → Nexus Dashboard Admin
-  - AD group: ND_Operators → Fabric Operator
-  - AD group: ND_ReadOnly → ReadOnly
+## Where Alerts and Logs Can Go
 
-Set the default login domain to LDAP and retain a local break-glass admin account.
+| Server | What it can receive |
+|---|---|
+| **Syslog** | Anomalies, advisories, conformance |
+| **Splunk** (native) | Audit logs, anomalies, advisories |
+| **Splunk** (external) | Audit logs only |
+| **Mail** | Anomalies, advisories, conformance |
+| **SNMP** | Anomalies about the system only |
+| **Kafka** | Anomalies, advisories, conformance |
+| **Webhook** | Anomalies and advisories, for each fabric |
 
-## SMTP Notifications
+An **anomaly** is a problem that it found. An **advisory** is a notice from Cisco about your equipment.
 
-Admin > System Settings > SMTP
-- SMTP server: relay.company.com
-- Port: 587 (STARTTLS)
-- From: nexus-dashboard-alerts@company.com
+1. Add the server in **Admin > System Settings**, under remote streaming servers
+2. For each fabric: **Manage > Fabrics**, select it, then **Actions > Edit fabric settings > External streaming**
+3. **Send a test, and check that it arrives.** An empty inbox can also mean that sending is broken
 
-Create notification rules to email specific distribution lists for P2/P3 faults.
+More: [System settings](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/working-with-system-settings.html).
 
-## Aria Operations Integration
+!!! note "Is it there for SAN fabrics?"
+    Cisco's excerpts describe external streaming for LAN and ACI fabrics. For SAN fabrics, check the menu on your own system. SAN alarms have their [own policies](../operations/alerts.md#san-alarms).
 
-The Cisco Network Insights management pack for Aria Operations imports NDI fabric health data into vROps for correlation with VMware workload metrics.
+## Sign-in
 
-Aria Operations > Admin > Solutions > Cisco Network Insights MP
-- Nexus Dashboard API URL: https://<ND-VIP>
-- Username / password: (read-only service account)
+It works with LDAP, RADIUS, TACACS and, from 4.2.1, Microsoft Entra ID with a second step. See [Authentication](../security/authentication.md).
 
-## Integration Summary
+## Passwords From CyberArk
 
-| Integration | Type | Purpose |
-|---|---|---|
-| ACI APIC | Inbound | Policy management and ACI fabric visibility |
-| NX-OS / NDFC | Inbound | NX-OS fabric management and telemetry |
-| SIEM (syslog) | Outbound | Fabric fault and admin event forwarding |
-| ServiceNow ITSM | Outbound | P1/P2 fault ticketing |
-| LDAP / AAA | Inbound | Centralised user authentication and RBAC |
-| SMTP | Outbound | Alert email notifications |
-| Aria Operations | Outbound | Correlated VMware + Cisco fabric visibility |
+From 4.3.1, it can read the passwords for MDS switches from CyberArk. You enter a **credential store key** and no password. See [Creating SAN fabrics](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/creating-editing-san-fabrics.html).
 
----
+## vCenter
+
+With vCenter added, the topology also shows hosts and virtual machines. This is optional, and uses port 443. **Give it a read-only account.**
+
+## Scripts
+
+Nexus Dashboard has a REST API. Look at it on your own cluster, at `https://nd.example.com/help-center/swagger/`. See [Scripts](../operations/scripts.md).
+
+## Slack
+
+From 4.2.1, it can send alerts to Slack. See [Cisco's integrations page](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-421/working-with-integrations.html). **Alerts contain switch names and addresses**, so use a private channel, and ask your security team first.
 
 ## See also
 
-- [Nexus Dashboard — How It Works](../how-it-works/)
-- [Nexus Dashboard — Design Standards](../design-standards/)
+- [Alerts](../operations/alerts.md)
+- [Ports](ports.md)
+- [Hardening](../security/hardening.md)

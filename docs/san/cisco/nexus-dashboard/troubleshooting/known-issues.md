@@ -45,6 +45,8 @@ acs health
 
 | Issue | What it means for you |
 |---|---|
+| **Versions older than 4.3.1.175** | They have critical security holes (September 2026). [Upgrade](../operations/install-upgrade.md), and see [Cisco's advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-ndw1-psFvnrg) |
+| Mail server entry with an empty name (CSCwv05468) | It stops an upgrade to 4.3.1. Correct it first |
 | `acs reboot clean` on a cluster with one node (CSCwt42224) | It can break the cluster. Contact Cisco first |
 | Nodes 1 second or more apart | The cluster becomes unreliable. Fix the time servers |
 | No downgrades | You can't go back after an upgrade. Test your backup first |

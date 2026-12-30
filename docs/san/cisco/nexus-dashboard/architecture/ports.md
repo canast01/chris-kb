@@ -1,78 +1,107 @@
 ---
 tags:
-  - cisco
-  - nexus-dashboard
+  - architecture
   - san
-  - networking
-  - firewall
-  - ports
-description: "Firewall port reference for Cisco Nexus Dashboard (ND). Nexus Dashboard is the modern replacement for DCNM, providing multi-fabric management for NX-OS..."
+description: "Firewall ports for Nexus Dashboard 4.3.1 with MDS storage networks and LAN fabrics, and the extra IP addresses it needs."
 ---
-# Cisco Nexus Dashboard — Ports and Network Requirements
+# Cisco Nexus Dashboard — Ports
 
 <div class="kb-summary">
-Firewall port reference for Cisco Nexus Dashboard (ND). Nexus Dashboard is the modern replacement for DCNM, providing multi-fabric management for NX-OS switches and MDS SANs via Nexus Dashboard Fabric Controller (NDFC).
+Which ports to open in the firewall, and in which direction.
 
-*Applies to: Cisco Nexus Dashboard 3.x / NDFC 12.x*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
-![Cisco Nexus Dashboard — Ports and Network Requirements](../../../../assets/san-cisco-nexus-dashboard-architecture-ports.svg)
 
-## Inbound — Admin to Nexus Dashboard
+```d2
+direction: right
+u: "Admin"
+n: "Nexus\nDashboard"
+s: "MDS\nswitches"
+x: "DNS, time,\nLDAP"
+u -> n: "443, 22"
+n -> s: "22, 161,\n443, 8443"
+s -> n: "2162, 33000,\n8443"
+n -> x: "53, 123,\n389, 636"
+```
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin browsers | Nexus Dashboard web UI and REST API |
-| 22 | TCP | Jump hosts | SSH — ND appliance OS access (rescue/diagnostic) |
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
-## Nexus Dashboard to Managed Devices
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 22 | TCP | ND | NX-OS switches, MDS | SSH — device configuration and telemetry |
-| 161 | UDP | ND | NX-OS switches, MDS | SNMP polling |
-| 443 | TCP | ND | NX-API capable switches | NX-API REST |
-| 830 | TCP | ND | Devices supporting NETCONF | NETCONF over SSH |
+!!! warning "This isn't the full list"
+    These are the ports that we could read in excerpts of Cisco's tables. **Before you write firewall rules, use [Cisco's full tables](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x/m-prerequisites.html).** They have separate ones for SAN and LAN, and for the management and data networks.
 
-## Inbound — From Managed Devices to ND
+*In* means towards Nexus Dashboard. *Out* means from it.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 162 | UDP | NX-OS / MDS switches | ND | SNMP traps |
-| 9898 | TCP | Switches (streaming telemetry) | ND | gRPC telemetry ingestion |
+## SAN
 
-## Nexus Dashboard Cluster (Node-to-Node)
+| Port | Direction | Used for |
+|---|---|---|
+| 443 TCP | In and out | Web interface, API, other clusters, fabrics |
+| 22 TCP | In and out | SSH and file copies |
+| 8443 TCP | In and out | Performance data from MDS switches with NX-OS 9.x or later |
+| 33000 TCP | In | SAN Insights data from the switches |
+| 53 TCP and UDP | Out | DNS |
+| 123 UDP | Out | Time |
+| 389 and 636 TCP | Out | LDAP. Use 636, which is encrypted |
+| ICMP | In and out | Ping to nodes, CIMC and gateway |
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 443 | TCP | ND nodes | Inter-node API |
-| 2379/2380 | TCP | ND nodes | etcd peer (consensus) |
-| 8884 | TCP | ND nodes | Cluster keepalive |
+## SNMP and Mail
 
-## Firewall Zone Summary
+These come from the LAN table:
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin clients | ND | 443 | UI and REST API |
-| ND | Managed devices | 22, 161 UDP, 443 | Management |
-| Devices | ND | 162 UDP, 9898 | Traps and streaming telemetry |
-| ND nodes | ND nodes | 443, 2379, 2380 | Cluster internal |
+| Port | Direction | Used for |
+|---|---|---|
+| 161 TCP and UDP | Out | SNMP questions to the switches |
+| **2162 UDP** | In | SNMP traps from the switches |
+| 25 TCP | Out | Mail |
 
-## Verify
+!!! warning "Traps go to port 2162, not 162"
+    162 is the usual port, and an older version of this page said so. Check the port on your switches with `show snmp host`.
 
-From another computer on the management network, check that the port is open:
+## Between the Nodes
+
+| Port | Used for |
+|---|---|
+| 30012, 30021 and 30500–30600, TCP and UDP | The cluster itself |
+| 9880 TCP | Encryption keys |
+| 8884 TCP | Collecting support files |
+
+Physical nodes must also reach the CIMC of every node on ports 22 and 443.
+
+## LAN Fabrics Only
+
+| Port | Direction | Used for |
+|---|---|---|
+| 50051 and 57500 TCP | In | Telemetry from the switches |
+| 5640–5671 UDP | In | Details about network conversations |
+| 2022 TCP | In | Support files from the fabric |
+
+## Extra Addresses
+
+Some functions need their own addresses, called **persistent IPs**. They can move to another node.
+
+| Function | Addresses |
+|---|---|
+| SAN Insights | 1 with one node, 3 with three nodes |
+| LAN telemetry | 1 with one node, 3 with three or more |
+| Traps and syslog for LAN | 1 |
+| New switches for LAN (POAP) | 1 |
+
+Set them in **Admin > System Settings > General > External pools**.
+
+## Test a Port
+
+From a computer on the same network as the source:
 
 ```bash
-nc -zv <address> 443
+nc -zv nd.example.com 443
 ```
 
-```text title="Expected output"
-Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
-```
-
-For checks on a node, see Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
+`succeeded` or `open` means that something answers. This doesn't work for UDP ports such as 2162.
 
 ## See also
 
-- [Cisco Nexus Dashboard — Architecture](../how-it-works/)
-- [Cisco DCNM — Ports](../../cisco-dcnm/architecture/ports.md)
-- [Cisco MDS — Ports](../../mds/architecture/ports.md)
+- [Deploy](../deploy/index.md)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Cisco MDS — Architecture](../../mds/architecture/index.md)

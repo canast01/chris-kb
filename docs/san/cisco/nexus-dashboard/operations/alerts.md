@@ -1,52 +1,101 @@
 ---
 tags:
-  - operations
   - san
-description: "Nexus Dashboard: Fabric Alerts, Severity, Acknowledgement, and Notification Policies reference covering Acknowledging Alerts, Notification Policies, Alert..."
+  - operations
+description: "Anomaly levels in Nexus Dashboard, when to acknowledge or suppress them, SAN alarm policies, and how to test that alerts arrive."
 ---
-# Nexus Dashboard: Fabric Alerts, Severity, Acknowledgement, and Notification Policies
+# Cisco Nexus Dashboard — Alerts
 
 <div class="kb-summary">
-Nexus Dashboard: Fabric Alerts, Severity, Acknowledgement, and Notification Policies reference covering Acknowledging Alerts, Notification Policies, Alert Suppression During Maintenance, Common Alert Issues.
+What the alerts mean, how to handle them, and how to be sure that they arrive.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco Nexus Dashboard 4.3.1*
 </div>
-![Nexus Dashboard: Fabric Alerts, Severity, Acknowledgement, and Notification Policies](../../../../assets/san-cisco-nexus-dashboard-operations-alerts.svg)
+
+```d2
+direction: down
+a: "New anomaly"
+q1: "Is it a real problem?" {shape: diamond}
+fix: "Fix it"
+q2: "Could it matter one day?" {shape: diamond}
+ack: "Acknowledge it"
+sup: "Suppress it"
+a -> q1
+q1 -> fix: "Yes"
+q1 -> q2: "No"
+q2 -> ack: "Yes, or not sure"
+q2 -> sup: "Never"
+```
+
+!!! note "What was checked"
+    The facts come from published excerpts of Cisco's guides for 4.3.1, read in December 2026. **Nothing was run on a real cluster.** Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** an Observer can look. You need more rights to change rules
+- **Changes:** **a wrong rule can hide a real fault**
+- **Names:** replace anything in `<angle_brackets>`, and `nd.example.com`, with your own values
+- **Menus:** they are for 4.3.1. Version 3.x has different ones
 
----
+## The Four Levels
 
-## Common Alert Issues
-
-| Issue | Likely Cause | Fix |
+| Level | Meaning | What to do |
 |---|---|---|
-| Duplicate alerts for same interface | Multiple collection cycles before resolution | Increase de-duplication window in NDI settings |
-| Alerts not cleared after fix | Telemetry not yet updated | Wait one collection cycle (default 5 min) |
-| No alerts in UI | NDI service not receiving telemetry | Check switch telemetry config and NDI connectivity |
-| Email not delivered | SMTP relay not reachable from ND VM | Verify network path and SMTP server configuration |
-| Historical alerts missing | Alert retention policy set too low | Increase retention in Admin > System Settings |
+| **Critical** | Something is down, such as a switch or fabric | Act now |
+| **Major** | A connection could be at risk | Look at it today |
+| **Minor** | No direct effect yet, such as a few interface errors | Look at it this week |
+| **Warning** | Not best practice, such as only one power supply | Plan it |
 
----
+The meanings are Cisco's. The times are our suggestion.
+
+## Acknowledge or Suppress
+
+| | Acknowledge | Suppress |
+|---|---|---|
+| Hides it from the normal list | Yes | Yes |
+| You can find it again | Yes, choose **Acknowledged** | No |
+| It comes back if you delete the rule | Yes | **No** |
+
+!!! danger "Be very careful with Suppress"
+    Nexus Dashboard doesn't show a suppressed anomaly again, **even after you delete the rule**. If a rule covers **All Fabrics**, *Suppress* is the only choice you get. Use one fabric at a time, and choose **Acknowledge** if you aren't sure.
+
+Rules can also change the level, or add a comment such as a ticket number. See [Detecting anomalies](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/detecting-anomalies.html).
+
+## SAN Alarms
+
+SAN fabrics also have alarm policies:
+
+| Policy | Watches |
+|---|---|
+| Device health | Switch can't be reached by SNMP or SSH, temperature, processor, memory |
+| Interface health | Port up or down, errors, discards, bandwidth |
+| Syslog | Messages that you choose |
+| SAN Insights | Slow storage conversations. **Off by default** |
+| `pm_optics_predict` | Optical modules outside their limits. You can't change this one |
+
+More: [Event analytics for SAN](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/event-analytics-san.html).
+
+## Send Alerts
+
+See [Integrations](../architecture/integrations.md#where-alerts-and-logs-can-go).
+
+**Test it every month.** Cause a harmless alert, such as turning off an unused port on a test switch, and check that it arrives. No alerts can mean that all is well, or that sending is broken.
+
+## When an Alert Doesn't Arrive
+
+1. Is the anomaly in the web interface? If not, look at the rules above
+2. Can the nodes reach the mail or syslog server? Check the firewall
+3. Did the server refuse it? Look in **its** logs
+4. For traps: does the switch send to port **2162**? Check with `show snmp host`
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- A test alert arrived this month
+- You know the reason for every suppress rule
+- No critical anomaly is older than one day
 
 ## See also
 
-- [Cisco Nexus Dashboard — Operations Backup & Restore](backup-restore.md)
-- [Cisco Nexus Dashboard — Operations CLI Reference](cli-reference.md)
-- [Cisco Nexus Dashboard — Operations Common Issues](../common-issues/)
-- [Nexus Dashboard — Operations](index.md)
-- [Nexus Dashboard — Architecture](../../architecture/)
-- [Nexus Dashboard — Initial Deployment](../../deploy/)
-- [Nexus Dashboard — Security](../../security/)
-- [Cisco Nexus Dashboard — Troubleshooting](../../troubleshooting/)
+- [Health Checks](health-checks.md)
+- [Fabric Health](fabric-health.md)
+- [Integrations](../architecture/integrations.md)
