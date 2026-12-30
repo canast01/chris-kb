@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cisco MDS 9000 series switches knowledge base covering fabric architecture, zoning, VSANs, ISLs, CLI references, health checks, scripts, and...">
+        <meta name="description" content="Run Cisco MDS 9000 storage switches on NX-OS 9.4: how they work, deploy, zones, upgrades, backups, security and problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS", "url": "https://chrisanastasiadis.com/san/cisco/mds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco MDS 9000 series switches knowledge base covering fabric architecture, zoning, VSANs, ISLs, CLI references, health checks, scripts, and...", "dateModified": "2026-11-29", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS", "url": "https://chrisanastasiadis.com/san/cisco/mds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Run Cisco MDS 9000 storage switches on NX-OS 9.4: how they work, deploy, zones, upgrades, backups, security and problems.", "dateModified": "2026-12-30", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco MDS - Chris KB" />
-<meta property="og:description" content="Cisco MDS 9000 series switches knowledge base covering fabric architecture, zoning, VSANs, ISLs, CLI references, health checks, scripts, and..." />
+<meta property="og:description" content="Run Cisco MDS 9000 storage switches on NX-OS 9.4: how they work, deploy, zones, upgrades, backups, security and problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco MDS - Chris KB" />
-<meta property="twitter:description" content="Cisco MDS 9000 series switches knowledge base covering fabric architecture, zoning, VSANs, ISLs, CLI references, health checks, scripts, and..." />
+<meta property="twitter:description" content="Run Cisco MDS 9000 storage switches on NX-OS 9.4: how they work, deploy, zones, upgrades, backups, security and problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/index.png" />
 </head>
   
@@ -7341,90 +7341,97 @@
 
 <h1 id="cisco-mds">Cisco MDS<a class="headerlink" href="#cisco-mds" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cisco MDS 9000 series switches knowledge base covering fabric architecture, zoning, VSANs, ISLs, CLI references, health checks, scripts, and troubleshooting guides for Fibre Channel SAN environments.</p>
-<p><em>Applies to: Cisco MDS · Nexus</em></p>
+<p>How to run Cisco MDS switches, which connect servers to their storage over Fibre Channel.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Update to NX-OS 9.4(5a)</p>
+<p>Cisco published security holes rated up to 9.8 in October 2026. They affect every MDS switch, and 9.3 and older get no fix. See <a href="release-notes/">Release Notes</a>.</p>
 </div>
 <div class="kb-grid kb-grid-2">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>VSAN design, ISL topology, FCoE gateway, and FCIP WAN extension.</span>
+  <span>How it works, design rules, models, limits and ports.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>From an unopened switch to a working fabric.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>Zone management, ISSU firmware upgrades, health monitoring, and backup.</span>
+  <span>Zones, daily checks, upgrades, backups and scripts.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>RBAC, TACACS+, DH-CHAP, SNMPv3, and AES-256 link encryption.</span>
+  <span>Sign-in, roles, encryption, and what stops an attacker.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Port issues, VSAN isolation, domain conflicts, and ISL problems.</span>
+  <span>A host lost its storage, a port is down, or a link is isolated.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>Learn it in five steps.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>Which version to run, and when support ends.</span>
 </a>
 
 </div>
 
-<hr />
-<h2 id="upgrade-workflow-summary">Upgrade Workflow Summary<a class="headerlink" href="#upgrade-workflow-summary" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Confirm both fabrics are healthy: <code>show interface brief</code>, <code>show flogi database</code></li>
-<li>Back up running configuration: <code>copy running-config scp://&lt;server&gt;/&lt;path&gt;/mds-&lt;hostname&gt;-&lt;date&gt;.cfg</code></li>
-<li>Save a named checkpoint: <code>checkpoint pre-upgrade</code></li>
-<li>Verify target NX-OS is HCL-compatible with connected HBA drivers and storage microcode</li>
-<li>Follow Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html">upgrade instructions</a> exactly, including the SAN Analytics check (CSCwo03706)</li>
-<li>Run <code>show install all impact</code> on every switch, and plan for what it reports. Schedule a maintenance window</li>
-<li>Upgrade Fabric B first; validate; then Fabric A</li>
-<li>Post-upgrade: <code>show version</code>, <code>show interface brief</code>, <code>show zoneset active vsan all</code></li>
-</ol>
-<hr />
-<h2 id="operational-reference">Operational Reference<a class="headerlink" href="#operational-reference" title="Permanent link">&para;</a></h2>
+<h2 id="find-it-fast">Find It Fast<a class="headerlink" href="#find-it-fast" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Go To</th>
+<th>You want to</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Zone a new host</td>
-<td><a href="operations/procedures//">Procedures — Zoning</a></td>
+<td>Give a new host its storage</td>
+<td><a href="operations/procedures/#add-a-zone">Add a Zone</a></td>
 </tr>
 <tr>
-<td>Troubleshoot a down FC port</td>
-<td><a href="troubleshooting/common-issues//">Troubleshooting — Common Issues</a></td>
+<td>Find out why a host lost its storage</td>
+<td><a href="troubleshooting/common-issues/#a-host-cant-see-its-storage">Common Issues</a></td>
 </tr>
 <tr>
-<td>Run NX-OS upgrade</td>
-<td><a href="operations/install-upgrade//">Install &amp; Upgrade</a></td>
+<td>Upgrade a switch</td>
+<td><a href="operations/install-upgrade/">Install and Upgrade</a></td>
 </tr>
 <tr>
-<td>Backup / restore config</td>
-<td><a href="operations/backup-restore//">Backup &amp; Restore</a></td>
+<td>Save the settings, or put them back</td>
+<td><a href="operations/backup-restore/">Backup and Restore</a></td>
 </tr>
 <tr>
-<td>Full CLI reference</td>
-<td><a href="operations/cli-reference//">CLI Reference</a></td>
+<td>Look up a command</td>
+<td><a href="operations/cli-reference/">Command Reference</a></td>
 </tr>
 <tr>
-<td>Automation scripts</td>
-<td><a href="operations/scripts//">Scripts</a></td>
-</tr>
-<tr>
-<td>Security hardening</td>
-<td><a href="security/hardening//">Security — Hardening</a></td>
+<td>Protect a switch</td>
+<td><a href="security/hardening/">Hardening</a></td>
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">One fabric at a time</p>
+<p>Change fabric A, check that every host has all its paths, and only then change fabric B.</p>
+</div>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nexus-dashboard/">Nexus Dashboard</a></li>
+<li><a href="architecture/how-it-works/">How It Works</a></li>
+<li><a href="troubleshooting/escalation/">Escalation</a></li>
+</ul>
 
 
 
@@ -7447,7 +7454,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:23:21 UTC"><span class="timeago" datetime="2026-11-29T09:23:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:23:21 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     

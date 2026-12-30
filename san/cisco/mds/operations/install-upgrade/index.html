@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Upgrade Cisco MDS switches to NX-OS 9.4(5a): supported paths, SAN Analytics, supervisor switchover, BIOS and EPLD updates, and checks.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Cisco MDS 9000 — Install and Upgrade - Chris KB</title>
+        <title>Cisco MDS — Install and Upgrade - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade Cisco MDS switches to NX-OS 9.4(5a): supported paths, SAN Analytics, supervisor switchover, BIOS and EPLD updates, and checks.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Cisco MDS 9000 — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco MDS — Install and Upgrade - Chris KB" />
+<meta property="og:description" content="Upgrade Cisco MDS switches to NX-OS 9.4(5a): supported paths, SAN Analytics, supervisor switchover, BIOS and EPLD updates, and checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Cisco MDS 9000 — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco MDS — Install and Upgrade - Chris KB" />
+<meta property="twitter:description" content="Upgrade Cisco MDS switches to NX-OS 9.4(5a): supported paths, SAN Analytics, supervisor switchover, BIOS and EPLD updates, and checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/operations/install-upgrade.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cisco-mds-9000-install-and-upgrade" class="md-skip">
+        <a href="#cisco-mds-install-and-upgrade" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cisco MDS 9000 — Install and Upgrade
+              Cisco MDS — Install and Upgrade
             
           </span>
         </div>
@@ -2217,7 +2217,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Backup and Restore
+    Cisco MDS — Backup and Restore
   
 
     
@@ -2245,7 +2245,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — CLI Reference
+    Cisco MDS — Command Reference
   
 
     
@@ -2273,7 +2273,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Common Operational Issues
+    Cisco MDS — Common Issues in Daily Work
   
 
     
@@ -2329,7 +2329,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Health Checks
+    Cisco MDS — Health Checks
   
 
     
@@ -2366,7 +2366,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Install and Upgrade
+    Cisco MDS — Install and Upgrade
   
 
     
@@ -2384,7 +2384,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Install and Upgrade
+    Cisco MDS — Install and Upgrade
   
 
     
@@ -2414,6 +2414,94 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-find-your-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Find Your Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-know-what-stops-traffic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Know What Stops Traffic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-prepare-the-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prepare the Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-check-the-impact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Check the Impact
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Upgrade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-bios-and-epld" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. BIOS and EPLD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-afterwards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Afterwards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going Back
       
     </span>
   </a>
@@ -2465,7 +2553,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Procedures
+    Cisco MDS — Procedures
   
 
     
@@ -2493,7 +2581,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Operations Scripts
+    Cisco MDS — Scripts
   
 
     
@@ -7644,7 +7732,7 @@
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco MDS 9000 — Health Checks</span>
+      <span class="kb-topnav__title">Cisco MDS — Health Checks</span>
     </a>
     
 
@@ -7655,7 +7743,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MDS — Procedures</span>
+      <span class="kb-topnav__title">Cisco MDS — Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7687,63 +7775,147 @@
   
 
 
-<h1 id="cisco-mds-9000-install-and-upgrade">Cisco MDS 9000 — Install and Upgrade<a class="headerlink" href="#cisco-mds-9000-install-and-upgrade" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco MDS 9000 — Install and Upgrade" src="../../../../../assets/san-cisco-mds-operations-install-upgrade.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Before an upgrade</p>
-<ul>
-<li>Follow Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html">upgrade instructions</a> <strong>exactly</strong>, and use the local console.
-  Check every step of your path in the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x.html">upgrade guide</a>.</li>
-<li><strong>Going from a release before 9.4(1a) to one after it:</strong> stop at 9.4(1a) first.</li>
-<li><strong>SAN Analytics (CSCwo03706):</strong> if it's turned on, an upgrade can corrupt the
-  forwarding tables (TCAM). This affects the 9132T, 9148T, 9396T, and 9700 switches
-  with a 32 Gbps module. Save its settings and turn it off first, as Cisco describes.</li>
-<li>9700 switches need extra steps, including a supervisor switchover.</li>
-<li>Upgrade one fabric at a time, and check that hosts have working paths through the other.</li>
-</ul>
+<h1 id="cisco-mds-install-and-upgrade">Cisco MDS — Install and Upgrade<a class="headerlink" href="#cisco-mds-install-and-upgrade" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>How to upgrade NX-OS without cutting off your hosts.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
 </div>
-<p><strong>Check first.</strong> These commands don't start the upgrade:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>show version image bootflash:&lt;system-image&gt;
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>show incompatibility system bootflash:&lt;system-image&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>show install all impact kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
-</code></pre></div>
-<p>Read the impact for every module. <strong>Stop if anything is disruptive</strong> and that isn't planned. Also compare each file's checksum with Cisco's. Then back up the configuration to another server and finish all of Cisco's steps.</p>
-<p><strong><code>install all</code> without <code>show</code> starts the upgrade.</strong> Run it only in the maintenance window:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>install all kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Step 1 — Move all host and storage ports to other switches</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Step 2 — Disable the ISL port-channels to isolate the switch from the fabric</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>interface<span class="w"> </span>port-channel1
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>shutdown
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Step 3 — Confirm no devices are still logged in</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>show<span class="w"> </span>flogi<span class="w"> </span>database
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Step 4 — Physically remove the switch</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Step 5 — Update CMDB and domain ID register</span>
-</code></pre></div>
+<p><img alt="Cisco MDS — Install and Upgrade diagram: Find your path, Save settings and support file, SAN Analytics off, show install all impact, Nondisruptive?, install all" src="kroki-generated-fa77a8b6-bcd1-392f-b3c4-ea6d1fe1e380.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. <strong>Nothing was run on a real switch.</strong> Try everything on a test switch first. In the examples, VSAN <code>10</code> is fabric A.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Follow Cisco's own steps</p>
+<p>Use Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html">step-by-step document</a> and <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x/upgrading-mds-nxos-release-9x.html">upgrade guide</a> during the work. This page helps you to plan.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> <code>network-admin</code>, and the <strong>console</strong> cable or a console server</li>
+<li><strong>Changes:</strong> <strong>some updates stop traffic</strong> on the switch. Check that every host works through the other fabric first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and the example VSANs, ports and names, with your own</li>
+<li><strong>One fabric at a time:</strong> finish fabric A, wait, and only then do fabric B</li>
+<li><strong>Freeze changes:</strong> nobody changes zones or ports during the upgrade</li>
 </ul>
-<hr />
-<hr />
+<h2 id="1-find-your-path">1. Find Your Path<a class="headerlink" href="#1-find-your-path" title="Permanent link">&para;</a></h2>
+<p>The target is <strong>9.4(5a)</strong>. It has the <a href="../../release-notes/">security fixes</a> from October 2026.</p>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>Path without stopping traffic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9.4(5), 9.4(4), 9.4(3), 9.4(3a), 9.4(3b), 9.4(2a), 9.4(1a)</td>
+<td>Straight to 9.4(5a)</td>
+</tr>
+<tr>
+<td>9.4(2)</td>
+<td>9.4(2a), then 9.4(5a)</td>
+</tr>
+<tr>
+<td>9.4(1), 9.3(x), 9.2(x), 8.5(1), 8.4(2c) to 8.4(2f)</td>
+<td>9.4(1a), then 9.4(5a)</td>
+</tr>
+<tr>
+<td>Older 8.x</td>
+<td>8.4(2c) to 8.4(2f), then 9.4(1a), then 9.4(5a)</td>
+</tr>
+<tr>
+<td>6.2(29), 6.2(31), 6.2(33)</td>
+<td>8.4(2c) or 8.4(2d), then 9.4(1a), then 9.4(5a)</td>
+</tr>
+</tbody>
+</table>
+<p>Check it again in <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x/supported-nondisruptive-upgrade-paths.html">Cisco's list</a>. FICON has its own paths. Also check that your array vendor supports the version.</p>
+<h2 id="2-know-what-stops-traffic">2. Know What Stops Traffic<a class="headerlink" href="#2-know-what-stops-traffic" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>What stops traffic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>32G fabric switch</strong></td>
+<td>A new BIOS only starts after a disruptive restart. You choose when</td>
+</tr>
+<tr>
+<td><strong>64G fabric switch</strong></td>
+<td>One EPLD update, if it shipped before 9.4(5). It restarts the switch</td>
+</tr>
+<tr>
+<td><strong>Director</strong></td>
+<td>Normally nothing, if both supervisors are healthy</td>
+</tr>
+</tbody>
+</table>
+<p>For a 64G switch, look at the <strong>IO FPGA</strong> version. These versions or newer are fine: <strong>0.18</strong> on the 9124V and 9148V, and <strong>0.16</strong> on the 9396V.</p>
+<h2 id="3-prepare-the-switch">3. Prepare the Switch<a class="headerlink" href="#3-prepare-the-switch" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Save the settings, and <a href="../backup-restore/">copy them to another system</a></li>
+<li>Save a support file. From 8.4(2b), use <code>tac-pac</code>. On older versions, use <code>show tech-support details</code></li>
+<li>Run the <a href="../scripts/#before-and-after-a-change">state script</a>, so that you can compare later</li>
+<li>
+<p>Copy both images to the switch, and check them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dir bootflash:
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>copy scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/&lt;system-image&gt; bootflash:
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>copy scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/&lt;kickstart-image&gt; bootflash:
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>show version image bootflash:&lt;system-image&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>show version image bootflash:&lt;kickstart-image&gt;
+</code></pre></div>
+<p>You want <code>MD5 Verification Passed</code>. Also compare the checksum with the one on Cisco's download page.</p>
+</li>
+<li>
+<p><strong>Is SAN Analytics on?</strong> Look in <code>show feature</code>. On the 9132T, 9148T, 9396T, and on directors with 32G modules, save its settings and turn it <strong>off</strong>. Otherwise, the upgrade can damage forwarding tables (CSCwo03706)</p>
+</li>
+<li><strong>Directors:</strong> run <code>system switchover</code>, and wait for <code>ha-standby</code></li>
+</ol>
+<h2 id="4-check-the-impact">4. Check the Impact<a class="headerlink" href="#4-check-the-impact" title="Permanent link">&para;</a></h2>
+<p>This only checks. It changes nothing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>show incompatibility system bootflash:&lt;system-image&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show install all impact kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
+</code></pre></div>
+<p>Read the line of <strong>every</strong> module. <strong>If one says <code>disruptive</code> and you didn't plan that, stop.</strong></p>
+<h2 id="5-upgrade">5. Upgrade<a class="headerlink" href="#5-upgrade" title="Permanent link">&para;</a></h2>
+<p><strong>This starts the upgrade.</strong> Do it on the console, in the change window:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>install all kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
+</code></pre></div>
+<p>Read the table again before you answer <code>y</code>. SSH sessions end when the switch restarts its software. After you reconnect:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>show install all status
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>show version
+</code></pre></div>
+<p><strong>Don't restart the switch or pull out a module</strong> while this runs. If it stops with an error, save the output and <a href="../../troubleshooting/escalation/">call Cisco</a>.</p>
+<h2 id="6-bios-and-epld">6. BIOS and EPLD<a class="headerlink" href="#6-bios-and-epld" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>32G switch, new BIOS:</strong> restart it in a planned outage, as the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x/upgrading-mds-nxos-release-9x.html">upgrade guide</a> describes. Until then, the switch works with the old BIOS</li>
+<li><strong>64G switch:</strong> install the EPLD update after 9.4(5a), in a planned outage. <strong>The switch restarts by itself.</strong> Read the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/release-notes/epld/cisco-mds-9000-series-epld-release-notes-945a.html">EPLD notes</a></li>
+</ul>
+<h2 id="7-afterwards">7. Afterwards<a class="headerlink" href="#7-afterwards" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Turn SAN Analytics on again, if you turned it off</li>
+<li>Compare with the saved state</li>
+<li>Save with <code>copy running-config startup-config</code></li>
+<li>Watch the fabric for some days before you do the other one</li>
+</ol>
+<h2 id="going-back">Going Back<a class="headerlink" href="#going-back" title="Permanent link">&para;</a></h2>
+<p>Going to an older version has its own paths and limits, and some features must be turned off first. Read Cisco's guide <strong>before</strong> you upgrade, and don't improvise.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>show version</code> shows 9.4(5a), for both kickstart and system</li>
+<li><code>show module</code> shows every module as <code>ok</code>, <code>active</code> or <code>ha-standby</code></li>
+<li>The <a href="../scripts/#before-and-after-a-change">state script</a> finds nothing missing</li>
+<li>Every host has all its paths</li>
+<li><code>show logging last 100</code> has no new errors</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Mds — Procedures</a></li>
-<li><a href="../health-checks/">Mds — Health Checks</a></li>
-<li><a href="../../deploy/">Mds — Deploy</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../../troubleshooting/escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7767,7 +7939,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     
@@ -7804,7 +7976,7 @@
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco MDS 9000 — Health Checks</span>
+      <span class="kb-topnav__title">Cisco MDS — Health Checks</span>
     </a>
     
 
@@ -7815,7 +7987,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MDS — Procedures</span>
+      <span class="kb-topnav__title">Cisco MDS — Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7824,7 +7996,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS 9000 — Health Checks">
+    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Health Checks">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7834,7 +8006,7 @@
     </a>
 
     
-    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: MDS — Procedures">
+    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: Cisco MDS — Procedures">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7862,7 +8034,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS 9000 — Health Checks">
+          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Health Checks">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7872,20 +8044,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Cisco MDS 9000 — Health Checks
+                Cisco MDS — Health Checks
               </div>
             </div>
           </a>
         
         
           
-          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: MDS — Procedures">
+          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco MDS — Procedures">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MDS — Procedures
+                Cisco MDS — Procedures
               </div>
             </div>
             <div class="md-footer__button md-icon">

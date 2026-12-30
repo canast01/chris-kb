@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cisco MDS authentication: TACACS+ and RADIUS integration via aaa group server tacacs+, SSH key enforcement, and local account fallback policy.">
+        <meta name="description" content="Set up sign-in on Cisco MDS with TACACS+, a local emergency account and SSH keys, and authenticate switches with FC-SP.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MDS — Authentication - Chris KB</title>
+        <title>Cisco MDS — Authentication - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MDS — Authentication", "url": "https://chrisanastasiadis.com/san/cisco/mds/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco MDS authentication: TACACS+ and RADIUS integration via aaa group server tacacs+, SSH key enforcement, and local account fallback policy.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Authentication", "url": "https://chrisanastasiadis.com/san/cisco/mds/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up sign-in on Cisco MDS with TACACS+, a local emergency account and SSH keys, and authenticate switches with FC-SP.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MDS — Authentication - Chris KB" />
-<meta property="og:description" content="Cisco MDS authentication: TACACS+ and RADIUS integration via aaa group server tacacs+, SSH key enforcement, and local account fallback policy." />
+<meta property="og:title" content="Cisco MDS — Authentication - Chris KB" />
+<meta property="og:description" content="Set up sign-in on Cisco MDS with TACACS+, a local emergency account and SSH keys, and authenticate switches with FC-SP." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MDS — Authentication - Chris KB" />
-<meta property="twitter:description" content="Cisco MDS authentication: TACACS+ and RADIUS integration via aaa group server tacacs+, SSH key enforcement, and local account fallback policy." />
+<meta property="twitter:title" content="Cisco MDS — Authentication - Chris KB" />
+<meta property="twitter:description" content="Set up sign-in on Cisco MDS with TACACS+, a local emergency account and SSH keys, and authenticate switches with FC-SP." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/security/authentication.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mds-authentication" class="md-skip">
+        <a href="#cisco-mds-authentication" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MDS — Authentication
+              Cisco MDS — Authentication
             
           </span>
         </div>
@@ -2285,7 +2285,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Access Control
+    Cisco MDS — Access Control
   
 
     
@@ -2322,7 +2322,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Authentication
+    Cisco MDS — Authentication
   
 
     
@@ -2340,7 +2340,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Authentication
+    Cisco MDS — Authentication
   
 
     
@@ -2377,10 +2377,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Accounts
       
     </span>
   </a>
@@ -2388,38 +2388,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-architecture" class="md-nav__link">
+  <a href="#local-account" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Architecture
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Authentication Architecture">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#tacacs-key-encryption" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TACACS+ Key Encryption
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#management-plane-radius-fallback" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Management Plane: RADIUS (Fallback)
+        Local Account
       
     </span>
   </a>
@@ -2427,116 +2399,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-accounts" class="md-nav__link">
+  <a href="#tacacs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local Accounts
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Local Accounts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#break-glass-account-standards" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Break-Glass Account Standards
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#hardening-local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hardening Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ssh-key-based-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH Key-Based Authentication
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SSH Key-Based Authentication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#importing-a-users-ssh-public-key" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Importing a User's SSH Public Key
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#fc-sp-fabric-layer-device-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FC-SP: Fabric-Layer Device Authentication
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="FC-SP: Fabric-Layer Device Authentication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#enabling-fc-sp" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enabling FC-SP
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ntp-required-for-aaa-and-certificate-validity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NTP (Required for AAA and Certificate Validity)
+        TACACS+
       
     </span>
   </a>
@@ -2544,10 +2410,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#banner-and-login-warning" class="md-nav__link">
+  <a href="#the-role-comes-from-the-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Banner and Login Warning
+        The Role Comes from the Server
       
     </span>
   </a>
@@ -2555,10 +2421,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-checklist" class="md-nav__link">
+  <a href="#radius-and-ldap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Checklist
+        RADIUS and LDAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ssh-keys-for-people-and-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SSH Keys for People and Tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#between-switches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Between Switches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2599,7 +2498,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Security Encryption
+    Cisco MDS — Encryption
   
 
     
@@ -2627,7 +2526,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Security Hardening
+    Cisco MDS — Hardening
   
 
     
@@ -7710,7 +7609,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Access Control</span>
+      <span class="kb-topnav__title">Cisco MDS — Access Control</span>
     </a>
     
 
@@ -7721,7 +7620,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Cisco MDS — Security Encryption</span>
+      <span class="kb-topnav__title">Cisco MDS — Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7753,204 +7652,154 @@
   
 
 
-<h1 id="mds-authentication">MDS — Authentication<a class="headerlink" href="#mds-authentication" title="Permanent link">&para;</a></h1>
+<h1 id="cisco-mds-authentication">Cisco MDS — Authentication<a class="headerlink" href="#cisco-mds-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cisco MDS authentication: TACACS+ and RADIUS integration via <code>aaa group server tacacs+</code>, SSH key enforcement, and local account fallback policy.</p>
-<p><em>Applies to: Cisco MDS · Nexus</em></p>
+<p>Who may log in, and how switches prove who they are.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
 </div>
-<p><img alt="MDS — Authentication" src="../../../../../assets/san-cisco-mds-security-authentication.svg" /></p>
-<hr />
+<p><img alt="Cisco MDS — Authentication diagram: Person logs in with SSH, Does the server answer?, Server decides, and sends the role, Local account on the switch, Yes" src="kroki-generated-a01ff634-c18b-3e18-8148-48800fff888e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. <strong>Nothing was run on a real switch.</strong> Try everything on a test switch first. In the examples, VSAN <code>10</code> is fabric A.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <code>network-admin</code>, and a <strong>console session that stays open</strong></li>
+<li><strong>Changes:</strong> <strong>a mistake can lock everyone out.</strong> Don't save before a test login works</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and the example VSANs, ports and names, with your own</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Authentication on Cisco MDS covers two distinct planes:</p>
-<ul>
-<li><strong>Management plane authentication</strong>: who can log into the switch CLI or GUI (SSH, HTTPS, NDFC). This is handled by AAA (Authentication, Authorization, and Accounting) via TACACS+ or RADIUS.</li>
-<li><strong>Fabric authentication</strong>: which FC devices (hosts, storage arrays) are permitted to log into the SAN fabric. This is handled by FC-SP (Fibre Channel Security Protocol), also known as DHCHAP.</li>
-</ul>
-<p>Both layers should be configured in enterprise environments. Management plane AAA is mandatory; FC-SP is strongly recommended for high-security fabrics.</p>
-<hr />
-<h2 id="authentication-architecture">Authentication Architecture<a class="headerlink" href="#authentication-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Authentication Architecture" src="../../../../../assets/san-cisco-mds-security-authentication-mermaid-svg.svg" /></p>
-<h3 id="tacacs-key-encryption">TACACS+ Key Encryption<a class="headerlink" href="#tacacs-key-encryption" title="Permanent link">&para;</a></h3>
-<p>Shared keys must be stored encrypted in the configuration. NX-OS uses type-7 encryption by default — use <code>key 7</code> to store pre-encrypted keys, or use <code>key 0</code> when entering plaintext (NX-OS will encrypt automatically):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># NX-OS encrypts the key automatically if entered as plaintext</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tacacs-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span>key<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;plaintext-key&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># To verify the stored (encrypted) form</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>show<span class="w"> </span>tacacs-server<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>key
-</code></pre></div>
-<hr />
-<h2 id="management-plane-radius-fallback">Management Plane: RADIUS (Fallback)<a class="headerlink" href="#management-plane-radius-fallback" title="Permanent link">&para;</a></h2>
-<p>RADIUS can be used as a fallback if TACACS+ is unavailable. RADIUS is also used by some NDFC deployments.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Define RADIUS servers</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>radius-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.1.20<span class="w"> </span>key<span class="w"> </span><span class="m">7</span><span class="w"> </span>&lt;encrypted-key&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>radius-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.1.21<span class="w"> </span>key<span class="w"> </span><span class="m">7</span><span class="w"> </span>&lt;encrypted-key&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Group RADIUS servers</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>aaa<span class="w"> </span>group<span class="w"> </span>server<span class="w"> </span>radius<span class="w"> </span>RADIUS-SERVERS
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>server<span class="w"> </span><span class="m">10</span>.10.1.20
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>server<span class="w"> </span><span class="m">10</span>.10.1.21
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Authentication chain: TACACS+ first, RADIUS second, local fallback</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>aaa<span class="w"> </span>authentication<span class="w"> </span>login<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>TACACS-SERVERS<span class="w"> </span>RADIUS-SERVERS<span class="w"> </span><span class="nb">local</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Check RADIUS server status</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>show<span class="w"> </span>radius-server
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>show<span class="w"> </span>radius-server<span class="w"> </span>statistics
-</code></pre></div>
-<hr />
-<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<p>Local accounts must exist for break-glass access — when both TACACS+ and RADIUS are unreachable. Local accounts must not be used for routine operational access.</p>
-<h3 id="break-glass-account-standards">Break-Glass Account Standards<a class="headerlink" href="#break-glass-account-standards" title="Permanent link">&para;</a></h3>
+<h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Configuration</th>
+<th>Account</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>One local <code>admin</code> account per fabric</td>
-<td><code>username admin password &lt;strong-pass&gt; role network-admin</code></td>
+<td>Personal, on the sign-in server</td>
+<td>Daily work</td>
 </tr>
 <tr>
-<td>Password stored in vault</td>
-<td>HashiCorp Vault / CyberArk — not in config files</td>
+<td>One local account</td>
+<td>When the server doesn't answer. Password in a safe</td>
 </tr>
 <tr>
-<td>Password rotation</td>
-<td>Quarterly, under change control</td>
-</tr>
-<tr>
-<td>Account usage logged</td>
-<td>Vault access log + syslog <code>%LOGIN-5-LOGIN_SUCCESS</code> event</td>
+<td>One for each tool</td>
+<td>Nexus Dashboard, backup, monitoring</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create break-glass local admin</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>username<span class="w"> </span>admin<span class="w"> </span>password<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;strong-plaintext-password&gt;<span class="w"> </span>role<span class="w"> </span>network-admin
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># NX-OS encrypts the password in the config</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Verify account</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>show<span class="w"> </span>user-account<span class="w"> </span>admin
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check currently active sessions</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>show<span class="w"> </span>users
+<p><strong>The local account is normally only used when no server answers.</strong> Cisco calls this the fallback, and it's on by default. <code>no aaa authentication login default fallback error local</code> turns it off. Cisco warns that this <strong>can lock your switch</strong>.</p>
+<h2 id="local-account">Local Account<a class="headerlink" href="#local-account" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>configure terminal
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>password strength-check
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>username &lt;name&gt; password &lt;password&gt; role network-admin
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>end
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>show user-account
 </code></pre></div>
-<h3 id="hardening-local-accounts">Hardening Local Accounts<a class="headerlink" href="#hardening-local-accounts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enforce minimum password length and complexity</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>password<span class="w"> </span>strength-check
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>username<span class="w"> </span>admin<span class="w"> </span>password-prompt
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Set maximum login retries before lockout</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>aaa<span class="w"> </span>authentication<span class="w"> </span>login<span class="w"> </span>error-enable
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># View login failures in accounting log</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>show<span class="w"> </span>accounting<span class="w"> </span>log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>FAIL
+<p>You type the password in plain text, so nobody should see your screen or your session log. Use at least 8 characters, and better 15 or more.</p>
+<h2 id="tacacs">TACACS+<a class="headerlink" href="#tacacs" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Turn it on, and add the servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>configure terminal
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>feature tacacs+
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>tacacs-server host &lt;server-1&gt; key &lt;shared-key&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>tacacs-server host &lt;server-2&gt; key &lt;shared-key&gt;
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>aaa group server tacacs+ SAN-AAA
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  server &lt;server-1&gt;
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  server &lt;server-2&gt;
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>end
 </code></pre></div>
-<hr />
-<h2 id="ssh-key-based-authentication">SSH Key-Based Authentication<a class="headerlink" href="#ssh-key-based-authentication" title="Permanent link">&para;</a></h2>
-<p>SSH key authentication is more secure than password authentication for automated access (scripts, Ansible).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Generate RSA keys on the switch (required for SSH server)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>crypto<span class="w"> </span>key<span class="w"> </span>generate<span class="w"> </span>rsa
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Select key size: 2048 bits minimum</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Display the switch's public key</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>show<span class="w"> </span>crypto<span class="w"> </span>key<span class="w"> </span>mypubkey<span class="w"> </span>rsa
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Verify SSH server is enabled and using the generated key</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>show<span class="w"> </span>ssh<span class="w"> </span>server
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>show<span class="w"> </span>feature<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>ssh
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Expected: ssh enabled</span>
+</li>
+<li>
+<p>Test it <strong>before</strong> you use it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>test aaa group SAN-AAA &lt;user&gt; &lt;password&gt;
 </code></pre></div>
-<h3 id="importing-a-users-ssh-public-key">Importing a User's SSH Public Key<a class="headerlink" href="#importing-a-users-ssh-public-key" title="Permanent link">&para;</a></h3>
-<p>To allow a user to authenticate via SSH public key:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># In username config mode, specify the user's public key</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>username<span class="w"> </span>netauto<span class="w"> </span>sshkey<span class="w"> </span>ssh-rsa<span class="w"> </span>AAAA...
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># The key string is the full RSA public key from the user's ~/.ssh/id_rsa.pub</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Verify</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>show<span class="w"> </span>user-account<span class="w"> </span>netauto
+</li>
+<li>
+<p>Use it for logins, and for the record of commands:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>configure terminal
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aaa authentication login default group SAN-AAA
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aaa authentication login error-enable
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>aaa accounting default group SAN-AAA
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>end
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>show aaa authentication
 </code></pre></div>
-<hr />
-<h2 id="fc-sp-fabric-layer-device-authentication">FC-SP: Fabric-Layer Device Authentication<a class="headerlink" href="#fc-sp-fabric-layer-device-authentication" title="Permanent link">&para;</a></h2>
-<p>FC-SP (DHCHAP — Diffie-Hellman Challenge Handshake Authentication Protocol) authenticates FC devices before they are permitted to log into the fabric. Without FC-SP, any device with a fibre connection to an F_Port can log in.</p>
-<p>FC-SP is particularly relevant for high-security fabrics where rogue device insertion is a concern.</p>
-<h3 id="enabling-fc-sp">Enabling FC-SP<a class="headerlink" href="#enabling-fc-sp" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enable FC-SP on the switch</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>feature<span class="w"> </span>fcsp
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Configure authentication mode per interface</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>interface<span class="w"> </span>fc1/1
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>fcsp<span class="w"> </span>dhchap<span class="w"> </span>mode<span class="w"> </span>on<span class="w">   </span><span class="c1"># enforce authentication</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="c1"># or</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>fcsp<span class="w"> </span>dhchap<span class="w"> </span>mode<span class="w"> </span>auto<span class="w">  </span><span class="c1"># negotiate, accept unauthenticated if peer doesn't support</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Configure a shared DHCHAP secret for a specific peer WWPN</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>fcsp<span class="w"> </span>dhchap<span class="w"> </span>devicename-password<span class="w"> </span>pwwn<span class="w"> </span><span class="m">21</span>:00:00:24:ff:a1:b2:c3<span class="w"> </span>password<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;secret&gt;
+<p><code>error-enable</code> tells you at login if the servers don't answer.</p>
+</li>
+<li>
+<p><strong>Keep this session open.</strong> Log in from a second window with your company account</p>
+</li>
+<li>If it works, save. If not, use the open session to undo it</li>
+</ol>
+<p><strong>Later:</strong> <code>no feature tacacs+</code> deletes all of these settings.</p>
+<h2 id="the-role-comes-from-the-server">The Role Comes from the Server<a class="headerlink" href="#the-role-comes-from-the-server" title="Permanent link">&para;</a></h2>
+<p>The server sends the role in an attribute called <code>cisco-av-pair</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>shell:roles="network-admin"
 </code></pre></div>
-<h3 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check FC-SP status on all interfaces</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>show<span class="w"> </span>fcsp<span class="w"> </span>interface
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check DHCHAP authentication state for a VSAN</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>show<span class="w"> </span>fcsp<span class="w"> </span>dhchap<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check authentication success / failure in log</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>fcsp
+<p>To also set SNMPv3 for this user:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>shell:roles="network-admin" snmpv3:auth=SHA priv=AES-128
 </code></pre></div>
-<hr />
-<h2 id="ntp-required-for-aaa-and-certificate-validity">NTP (Required for AAA and Certificate Validity)<a class="headerlink" href="#ntp-required-for-aaa-and-certificate-validity" title="Permanent link">&para;</a></h2>
-<p>Authentication mechanisms — TACACS+ accounting, certificate-based auth, Kerberos — rely on synchronized time. NTP is a prerequisite.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Configure NTP servers</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ntp<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.0.10<span class="w"> </span>prefer
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ntp<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.0.11
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Verify NTP sync status</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>show<span class="w"> </span>ntp<span class="w"> </span>status
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>show<span class="w"> </span>ntp<span class="w"> </span>peer-status
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Expected output: Clock is synchronized, stratum 3 (or lower)</span>
+<p><strong>No role sent?</strong> <code>show aaa user default-role</code> shows if such users get a default role. If it's <code>enabled</code>, they can log in and read. To refuse them, turn it off with <code>no aaa user default-role</code>.</p>
+<h2 id="radius-and-ldap">RADIUS and LDAP<a class="headerlink" href="#radius-and-ldap" title="Permanent link">&para;</a></h2>
+<p>Both work. With RADIUS, only the password is hidden on the network, not the rest. For LDAP, use TLS. More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_security_features_on_external_aaa_server.html">External AAA servers</a>.</p>
+<h2 id="ssh-keys-for-people-and-tools">SSH Keys for People and Tools<a class="headerlink" href="#ssh-keys-for-people-and-tools" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>configure terminal
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>username &lt;name&gt; sshkey ssh-rsa &lt;public-key&gt;
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>end
 </code></pre></div>
-<p>All switches in the fabric must be synchronized to the same NTP source. Time drift between switches causes TACACS+ accounting log correlation to fail and may break certificate authentication.</p>
-<hr />
-<h2 id="banner-and-login-warning">Banner and Login Warning<a class="headerlink" href="#banner-and-login-warning" title="Permanent link">&para;</a></h2>
-<p>Configure a login banner to satisfy legal and compliance requirements:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Set a warning banner displayed before login</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>banner<span class="w"> </span>motd<span class="w"> </span><span class="c1">#</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>AUTHORIZED<span class="w"> </span>ACCESS<span class="w"> </span>ONLY.<span class="w"> </span>All<span class="w"> </span>activity<span class="w"> </span>is<span class="w"> </span>monitored<span class="w"> </span>and<span class="w"> </span>logged.
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Unauthorized<span class="w"> </span>access<span class="w"> </span>is<span class="w"> </span>prohibited<span class="w"> </span>and<span class="w"> </span>will<span class="w"> </span>be<span class="w"> </span>prosecuted.
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1">#</span>
-</code></pre></div>
-<hr />
-<h2 id="authentication-checklist">Authentication Checklist<a class="headerlink" href="#authentication-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TACACS+ configured with encrypted shared key; at least two server addresses for redundancy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> RADIUS configured as fallback (or local-only as secondary fallback)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AAA authentication, authorization, and accounting all enabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Local <code>admin</code> break-glass account password stored in vault</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No personal named local accounts — all access via TACACS+</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH key generated: <code>show crypto key mypubkey rsa</code> returns a valid key</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Telnet disabled: <code>show feature | include telnet</code> returns disabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP synchronized: <code>show ntp status</code> shows synchronized</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Login banner configured</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TACACS+ test: <code>test aaa group TACACS-SERVERS &lt;user&gt; &lt;pass&gt;</code> passes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AAA accounting events appearing in SIEM / syslog receiver</li>
+<p>Protect the private key with a passphrase, and remove the key when someone leaves.</p>
+<h2 id="between-switches">Between Switches<a class="headerlink" href="#between-switches" title="Permanent link">&para;</a></h2>
+<p><strong>FC-SP</strong> makes two switches prove who they are, before they join. It uses DHCHAP and a shared password.</p>
+<ol>
+<li>Turn it on, on <strong>both</strong> switches: <code>feature fcsp</code></li>
+<li>Set the DHCHAP passwords, as Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_fcsp_dhchap.html">FC-SP guide</a> describes</li>
+<li>Choose the mode of each link:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Mode of the port</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fcsp auto-passive</code></td>
+<td>The default. Takes part if the other side starts</td>
+</tr>
+<tr>
+<td><code>fcsp auto-active</code></td>
+<td>Tries, but also accepts a switch that can't</td>
+</tr>
+<tr>
+<td><code>fcsp on</code></td>
+<td>Always demands it. The link stays down without it</td>
+</tr>
+<tr>
+<td><code>fcsp off</code></td>
+<td>Never</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Start with <code>auto-active</code>.</strong> Use <code>on</code> after both sides work, one link at a time. You set this <strong>on the port</strong>, not for a VSAN.</p>
+<p>From 9.4(2), MD5 isn't supported here, and SHA-1 is the default. If an older switch uses MD5, change it before the upgrade.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A company account can log in, and has the right role in <code>show user-account</code></li>
+<li>The emergency account works on the console</li>
+<li>With the servers blocked in a <strong>test</strong>, the local account works</li>
+<li><code>show accounting log</code> shows your name, and not a shared one</li>
+<li><code>show fcsp interface fc1/1</code> shows that the link authenticated</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Mds — Access Control</a></li>
-<li><a href="../hardening/">Mds — Hardening</a></li>
-<li><a href="../encryption/">Mds — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/common-issues/">Common Issues in Daily Work</a></li>
 </ul>
 
 
@@ -7974,7 +7823,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     
@@ -8011,7 +7860,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Access Control</span>
+      <span class="kb-topnav__title">Cisco MDS — Access Control</span>
     </a>
     
 
@@ -8022,7 +7871,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Cisco MDS — Security Encryption</span>
+      <span class="kb-topnav__title">Cisco MDS — Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8031,7 +7880,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: MDS — Access Control">
+    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Access Control">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8041,7 +7890,7 @@
     </a>
 
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: Cisco MDS — Security Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: Cisco MDS — Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8069,7 +7918,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MDS — Access Control">
+          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Access Control">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8079,20 +7928,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MDS — Access Control
+                Cisco MDS — Access Control
               </div>
             </div>
           </a>
         
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco MDS — Security Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco MDS — Encryption">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Cisco MDS — Security Encryption
+                Cisco MDS — Encryption
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Tested scripts that only read from a Cisco MDS switch: health check, growing errors, backup, and a comparison before and after a change.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Cisco MDS 9000 — Operations Scripts - Chris KB</title>
+        <title>Cisco MDS — Scripts - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — Operations Scripts", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Scripts", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Tested scripts that only read from a Cisco MDS switch: health check, growing errors, backup, and a comparison before and after a change.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Cisco MDS 9000 — Operations Scripts - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco MDS — Scripts - Chris KB" />
+<meta property="og:description" content="Tested scripts that only read from a Cisco MDS switch: health check, growing errors, backup, and a comparison before and after a change." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/operations/scripts.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Cisco MDS 9000 — Operations Scripts - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco MDS — Scripts - Chris KB" />
+<meta property="twitter:description" content="Tested scripts that only read from a Cisco MDS switch: health check, growing errors, backup, and a comparison before and after a change." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/operations/scripts.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cisco-mds-9000-operations-scripts" class="md-skip">
+        <a href="#cisco-mds-scripts" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cisco MDS 9000 — Operations Scripts
+              Cisco MDS — Scripts
             
           </span>
         </div>
@@ -2217,7 +2217,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Backup and Restore
+    Cisco MDS — Backup and Restore
   
 
     
@@ -2245,7 +2245,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — CLI Reference
+    Cisco MDS — Command Reference
   
 
     
@@ -2273,7 +2273,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Common Operational Issues
+    Cisco MDS — Common Issues in Daily Work
   
 
     
@@ -2329,7 +2329,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Health Checks
+    Cisco MDS — Health Checks
   
 
     
@@ -2357,7 +2357,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Install and Upgrade
+    Cisco MDS — Install and Upgrade
   
 
     
@@ -2385,7 +2385,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Procedures
+    Cisco MDS — Procedures
   
 
     
@@ -2422,7 +2422,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Operations Scripts
+    Cisco MDS — Scripts
   
 
     
@@ -2440,7 +2440,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS 9000 — Operations Scripts
+    Cisco MDS — Scripts
   
 
     
@@ -2470,6 +2470,72 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shared-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Shared Part
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-growing-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find Growing Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#back-up-the-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Back Up the Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-and-after-a-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before and After a Change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collect-files-for-a-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect Files for a Problem
       
     </span>
   </a>
@@ -7644,7 +7710,7 @@
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Procedures</span>
+      <span class="kb-topnav__title">Cisco MDS — Procedures</span>
     </a>
     
 
@@ -7687,41 +7753,64 @@
   
 
 
-<h1 id="cisco-mds-9000-operations-scripts">Cisco MDS 9000 — Operations Scripts<a class="headerlink" href="#cisco-mds-9000-operations-scripts" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco MDS 9000 — Operations Scripts" src="../../../../../assets/san-cisco-mds-operations-scripts.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># mds_common.sh — shared code. Keep it in the same folder as the scripts below.</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Needs SSH key login, and the switch's host key already in known_hosts.</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="p">:?set MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_USER</span><span class="p">:?set MDS_USER</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Usage: fetch &lt;command&gt; &lt;pattern that must be in valid output&gt;</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>fetch<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span>out
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span><span class="nv">out</span><span class="o">=</span><span class="k">$(</span>ssh<span class="w"> </span>-n<span class="w"> </span>-o<span class="w"> </span><span class="nv">BatchMode</span><span class="o">=</span>yes<span class="w"> </span>-o<span class="w"> </span><span class="nv">StrictHostKeyChecking</span><span class="o">=</span>yes<span class="w"> </span>-o<span class="w"> </span><span class="nv">ConnectTimeout</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span>-o<span class="w"> </span><span class="nv">ServerAliveInterval</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">ServerAliveCountMax</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_USER</span><span class="si">}</span><span class="s2">@</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>!<span class="w"> </span>grep<span class="w"> </span>-Eqi<span class="w"> </span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: no valid output from '</span><span class="nv">$1</span><span class="s2">' on </span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="k">fi</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">out</span><span class="p">//</span><span class="s1">$'\r'</span><span class="p">/</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">}</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># List the ports that are up, the devices logged in, and the active zonesets</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>snapshot<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span>intf<span class="w"> </span>flogi<span class="w"> </span>zones
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span><span class="nv">intf</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show interface brief"</span><span class="w"> </span><span class="s1">'^fc[0-9]'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span><span class="nv">flogi</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show flogi database"</span><span class="w"> </span><span class="s1">'flogi|INTERFACE'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span><span class="nv">zones</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show zoneset active"</span><span class="w"> </span><span class="s1">'zoneset'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span><span class="o">{</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^fc/ &amp;&amp; ($5 == "up" || $5 == "trunking") {print "port", $1}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$intf</span><span class="s2">"</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^(fc|port-channel|vfc)/ {print "login vsan", $2, $4}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$flogi</span><span class="s2">"</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^zoneset name/ {print "zoneset", $3, $4, $5}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$zones</span><span class="s2">"</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="o">}</span>
+<h1 id="cisco-mds-scripts">Cisco MDS — Scripts<a class="headerlink" href="#cisco-mds-scripts" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Scripts that check and back up your switches. They change nothing.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
+</div>
+<p><img alt="Cisco MDS — Scripts diagram: Your server SSH key, MDS switch show commands, Files on your server, asks, answers, saves" src="kroki-generated-26f16d6c-3ad7-3086-b642-a603de1dabb5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>All scripts were run against a <strong>stand-in for the switch</strong>, in 32 tests: good output, bad output, no connection and missing permission. <strong>They weren't run on a real switch.</strong> Try them on a test switch first, because the output can differ between versions.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> an account with an SSH key. <code>network-operator</code> is enough, except for the backup</li>
+<li><strong>Changes:</strong> nothing here changes a setting on the switch</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and the example VSANs, ports and names, with your own</li>
+<li><strong>Host key:</strong> connect once by hand, compare the key with the one on the console, and accept it. The scripts refuse unknown switches</li>
+<li><strong>Folder:</strong> keep all files in one folder</li>
+</ul>
+<p>To add your SSH key to an account on the switch:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>configure terminal
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>username &lt;name&gt; sshkey ssh-rsa &lt;public-key&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>end
 </code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output: the scripts below use this file)
+<p><strong>What the scripts return:</strong> <code>0</code> is good, <code>3</code> means "couldn't check". <strong>Treat 3 as a problem</strong>, because it isn't the same as good.</p>
+<h2 id="the-shared-part">The Shared Part<a class="headerlink" href="#the-shared-part" title="Permanent link">&para;</a></h2>
+<p>Save this as <code>mds_common.sh</code>. The shell scripts below need it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># mds_common.sh — shared code. Keep it in the same folder as the scripts below.</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Needs SSH key login, and the switch's host key already in known_hosts.</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="p">:?set MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_USER</span><span class="p">:?set MDS_USER</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Usage: fetch &lt;command&gt; &lt;pattern that must be in valid output&gt;</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>fetch<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span>out
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span><span class="nv">out</span><span class="o">=</span><span class="k">$(</span>ssh<span class="w"> </span>-n<span class="w"> </span>-o<span class="w"> </span><span class="nv">BatchMode</span><span class="o">=</span>yes<span class="w"> </span>-o<span class="w"> </span><span class="nv">StrictHostKeyChecking</span><span class="o">=</span>yes<span class="w"> </span>-o<span class="w"> </span><span class="nv">ConnectTimeout</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span>-o<span class="w"> </span><span class="nv">ServerAliveInterval</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">ServerAliveCountMax</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_USER</span><span class="si">}</span><span class="s2">@</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>!<span class="w"> </span>grep<span class="w"> </span>-Eqi<span class="w"> </span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: no valid output from '</span><span class="nv">$1</span><span class="s2">' on </span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="k">fi</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">out</span><span class="p">//</span><span class="s1">$'\r'</span><span class="p">/</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="o">}</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># List the ports that are up, the devices logged in, and the active zonesets</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>snapshot<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span>intf<span class="w"> </span>flogi<span class="w"> </span>zones
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span><span class="nv">intf</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show interface brief"</span><span class="w"> </span><span class="s1">'^fc[0-9]'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="nv">flogi</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show flogi database"</span><span class="w"> </span><span class="s1">'flogi|INTERFACE'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span><span class="nv">zones</span><span class="o">=</span><span class="k">$(</span>fetch<span class="w"> </span><span class="s2">"show zoneset active"</span><span class="w"> </span><span class="s1">'zoneset'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span><span class="o">{</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^fc/ &amp;&amp; ($5 == "up" || $5 == "trunking") {print "port", $1}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$intf</span><span class="s2">"</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^(fc|port-channel|vfc)/ {print "login vsan", $2, $4}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$flogi</span><span class="s2">"</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span>awk<span class="w"> </span><span class="s1">'/^zoneset name/ {print "zoneset", $3, $4, $5}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$zones</span><span class="s2">"</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="o">}</span>
 </code></pre></div>
+<h2 id="check-the-switch">Check the Switch<a class="headerlink" href="#check-the-switch" title="Permanent link">&para;</a></h2>
+<p>It checks the ports that you name, the zoneset and the CPU.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># mds_fabric_health.sh — read-only health check</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; EXPECTED_UP="fc1/1 fc1/2" ./mds_fabric_health.sh</span>
@@ -7761,6 +7850,8 @@
 <div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>switch=sw1 cpu_pct=9 logins=2 problems=0
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Also review 'show logging last 50' and 'show environment' yourself.
 </code></pre></div>
+<h2 id="find-growing-errors">Find Growing Errors<a class="headerlink" href="#find-growing-errors" title="Permanent link">&para;</a></h2>
+<p>It saves the counters, and compares them with the last run.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="ch">#!/usr/bin/env python3</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># mds_interface_errors.py - report error counters that went up since the last run</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; STATE_DIR=&lt;private-folder&gt; python3 mds_interface_errors.py</span>
@@ -7874,368 +7965,124 @@
 <a id="__codelineno-4-111" name="__codelineno-4-111" href="#__codelineno-4-111"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
 <a id="__codelineno-4-112" name="__codelineno-4-112" href="#__codelineno-4-112"></a>    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </code></pre></div>
-<p>Run it once to save a baseline, then schedule it with cron. Alert on exit codes <strong>1</strong> and <strong>3</strong>:</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>crontab -e
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ERRORS fc1/1 invalid CRC/FCS: up by 500
 </code></pre></div>
+<p>The first run only saves the numbers. Then run it every 15 minutes with cron, and send an alert for <code>1</code> and <code>3</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>*/15 * * * * MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; STATE_DIR=&lt;private-folder&gt; python3 /opt/scripts/mds_interface_errors.py
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nn">---</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># mds_backup.yml</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Usage: ansible-playbook -i inventory mds_backup.yml</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Inventory group: cisco_mds</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Required vars: mds_user, backup_path</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Cisco MDS — Configuration Backup</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cisco_mds</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">gather_facts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="nt">vars</span><span class="p">:</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nt">mds_user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">backup_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/backups/mds</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="nt">date_stamp</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">lookup('pipe',</span><span class="nv"> </span><span class="s">'date</span><span class="nv"> </span><span class="s">+%Y%m%d_%H%M%S')</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="nt">local_tmp</span><span class="p">:</span><span class="w"> </span><span class="s">"/tmp/mds_backup_{{</span><span class="nv"> </span><span class="s">inventory_hostname</span><span class="nv"> </span><span class="s">}}_{{</span><span class="nv"> </span><span class="s">date_stamp</span><span class="nv"> </span><span class="s">}}"</span>
+<h2 id="back-up-the-settings">Back Up the Settings<a class="headerlink" href="#back-up-the-settings" title="Permanent link">&para;</a></h2>
+<p>It keeps a backup <strong>only if every part is complete</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># mds_backup.sh — copy the switch's settings to this server (read-only on the switch)</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; BACKUP_DIR=&lt;private-folder&gt; ./mds_backup.sh</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># The account must be allowed to run "show running-config". The network-operator role is not.</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Exit codes: 0 = complete backup saved, 3 = no backup (nothing incomplete is kept)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">set</span><span class="w"> </span>-u
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">   </span><span class="c1"># the files contain password hashes</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_DIR</span><span class="p">:?set BACKUP_DIR</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nv">FINAL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">/</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$FINAL</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: </span><span class="nv">$FINAL</span><span class="s2"> already exists"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="nv">TMP</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">/.partial.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="nb">trap</span><span class="w"> </span><span class="s1">'rm -rf "$TMP"'</span><span class="w"> </span>EXIT
 <a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">  </span><span class="nt">tasks</span><span class="p">:</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create local temp directory</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">      </span><span class="nt">ansible.builtin.file</span><span class="p">:</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">local_tmp</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">directory</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0750"</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">      </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Capture running configuration</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="w">      </span><span class="nt">ansible.builtin.raw</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">show running-config</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">running_config</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="w">      </span><span class="c1"># Stop if the output isn't a complete-looking MDS configuration</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="w">      </span><span class="nt">failed_when</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">        </span><span class="no">running_config.rc != 0 or</span>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="w">        </span><span class="no">'version ' not in running_config.stdout or</span>
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="w">        </span><span class="no">'vsan database' not in running_config.stdout</span>
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Save running-config to local file</span>
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a><span class="w">      </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a><span class="w">        </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">running_config.stdout</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">local_tmp</span><span class="nv"> </span><span class="s">}}/running-config.txt"</span>
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="w">      </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Capture NX-OS version</span>
-<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a><span class="w">      </span><span class="nt">ansible.builtin.raw</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">show version</span>
-<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">show_version</span>
-<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>
-<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Save version output</span>
-<a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a><span class="w">      </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
-<a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a><span class="w">        </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">show_version.stdout</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">local_tmp</span><span class="nv"> </span><span class="s">}}/version.txt"</span>
-<a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a><span class="w">      </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a>
-<a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Capture active zoneset (all VSANs)</span>
-<a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a><span class="w">      </span><span class="nt">ansible.builtin.raw</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">show zoneset active</span>
-<a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zoneset_active</span>
-<a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a><span class="w">      </span><span class="nt">failed_when</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
-<a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a><span class="w">        </span><span class="no">zoneset_active.rc != 0 or 'zoneset name' not in zoneset_active.stdout</span>
-<a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a>
-<a id="__codelineno-7-56" name="__codelineno-7-56" href="#__codelineno-7-56"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Save zoneset output</span>
-<a id="__codelineno-7-57" name="__codelineno-7-57" href="#__codelineno-7-57"></a><span class="w">      </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
-<a id="__codelineno-7-58" name="__codelineno-7-58" href="#__codelineno-7-58"></a><span class="w">        </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">zoneset_active.stdout</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-59" name="__codelineno-7-59" href="#__codelineno-7-59"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">local_tmp</span><span class="nv"> </span><span class="s">}}/zoneset-active.txt"</span>
-<a id="__codelineno-7-60" name="__codelineno-7-60" href="#__codelineno-7-60"></a><span class="w">      </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-7-61" name="__codelineno-7-61" href="#__codelineno-7-61"></a>
-<a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Archive outputs to backup server</span>
-<a id="__codelineno-7-63" name="__codelineno-7-63" href="#__codelineno-7-63"></a><span class="w">      </span><span class="nt">ansible.builtin.archive</span><span class="p">:</span>
-<a id="__codelineno-7-64" name="__codelineno-7-64" href="#__codelineno-7-64"></a><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">local_tmp</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-7-65" name="__codelineno-7-65" href="#__codelineno-7-65"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">backup_path</span><span class="nv"> </span><span class="s">}}/{{</span><span class="nv"> </span><span class="s">inventory_hostname</span><span class="nv"> </span><span class="s">}}_backup_{{</span><span class="nv"> </span><span class="s">date_stamp</span><span class="nv"> </span><span class="s">}}.tar.gz"</span>
-<a id="__codelineno-7-66" name="__codelineno-7-66" href="#__codelineno-7-66"></a><span class="w">        </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gz</span>
-<a id="__codelineno-7-67" name="__codelineno-7-67" href="#__codelineno-7-67"></a><span class="w">      </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-7-68" name="__codelineno-7-68" href="#__codelineno-7-68"></a>
-<a id="__codelineno-7-69" name="__codelineno-7-69" href="#__codelineno-7-69"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Report completion</span>
-<a id="__codelineno-7-70" name="__codelineno-7-70" href="#__codelineno-7-70"></a><span class="w">      </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
-<a id="__codelineno-7-71" name="__codelineno-7-71" href="#__codelineno-7-71"></a><span class="w">        </span><span class="nt">msg</span><span class="p">:</span><span class="w"> </span><span class="s">"Backup</span><span class="nv"> </span><span class="s">complete:</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">backup_path</span><span class="nv"> </span><span class="s">}}/{{</span><span class="nv"> </span><span class="s">inventory_hostname</span><span class="nv"> </span><span class="s">}}_backup_{{</span><span class="nv"> </span><span class="s">date_stamp</span><span class="nv"> </span><span class="s">}}.tar.gz"</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>fetch<span class="w"> </span><span class="s2">"show running-config"</span><span class="w"> </span><span class="s1">'^version '</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/running-config.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">'^vsan database'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/running-config.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: the configuration is incomplete"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>fetch<span class="w"> </span><span class="s2">"show version"</span><span class="w"> </span><span class="s1">'NX-OS|system:'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/version.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>fetch<span class="w"> </span><span class="s2">"show zoneset active"</span><span class="w"> </span><span class="s1">'zoneset'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/zoneset-active.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>fetch<span class="w"> </span><span class="s2">"show device-alias database"</span><span class="w"> </span><span class="s1">'device-alias|entries'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/device-alias.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>fetch<span class="w"> </span><span class="s2">"show flogi database"</span><span class="w"> </span><span class="s1">'flogi|INTERFACE'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">/flogi.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$TMP</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FINAL</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$FINAL</span><span class="s2"> (</span><span class="k">$(</span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FINAL</span><span class="s2">/running-config.txt"</span><span class="k">)</span><span class="s2"> lines of settings)"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[cisco_mds]
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>mds1 ansible_host=192.168.1.20
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>mds2 ansible_host=192.168.1.21
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Saved: /backup/mds/sw1_20261229_020000 (412 lines of settings)
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ansible-playbook -i inventory mds_backup.yml
+<p>Delete old backups yourself, and copy them to a second place.</p>
+<h2 id="before-and-after-a-change">Before and After a Change<a class="headerlink" href="#before-and-after-a-change" title="Permanent link">&para;</a></h2>
+<p>Save the state before you start:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># mds_precheck.sh — save the current state before a change</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; BASELINE=&lt;new-file&gt; ./mds_precheck.sh</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Run the health check too. Exit codes: 0 = saved, 3 = UNKNOWN (do not start the change)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">set</span><span class="w"> </span>-u
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASELINE</span><span class="p">:?set BASELINE to a new file</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: </span><span class="nv">$BASELINE</span><span class="s2"> already exists"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="nv">STATE</span><span class="o">=</span><span class="k">$(</span>snapshot<span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">for</span><span class="w"> </span>TYPE<span class="w"> </span><span class="k">in</span><span class="w"> </span>port<span class="w"> </span>login<span class="w"> </span>zoneset<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s2">"^</span><span class="nv">$TYPE</span><span class="s2"> "</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: no </span><span class="nv">$TYPE</span><span class="s2"> data"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="k">done</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'host %s\n%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$BASELINE</span><span class="s2">"</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^host '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">' '</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">@</span><span class="k">echo</span> off
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1">REM mds-health.bat — Cisco MDS health check via SSH (plink)</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">REM Uses plink.exe (from PuTTY) for SSH. Download: https://www.putty.org</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1">REM</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1">REM FIRST-TIME SETUP — Accept SSH fingerprint (run once):</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1">REM   plink.exe -ssh admin@YOUR_MDS_IP</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">REM   Type 'y' to accept the fingerprint, then Ctrl+C.</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="k">set</span> <span class="nv">MDS_HOST</span><span class="p">=</span>192.168.1.20
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="k">set</span> <span class="nv">SSH_USER</span><span class="p">=</span>admin
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="k">set</span> <span class="nv">PLINK</span><span class="p">=</span>plink.exe
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="k">echo</span>.
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="k">echo</span> === Cisco MDS Health Check ===
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="k">echo</span> Switch: <span class="nv">%MDS_HOST%</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="k">echo</span>.
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="k">echo</span> SOFTWARE VERSION AND UPTIME (show version)
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show version"</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="k">if</span> <span class="nv">%ERRORLEVEL%</span> <span class="ow">neq</span> 0 <span class="p">(</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>    <span class="k">echo</span> ERROR: Could not connect to <span class="nv">%MDS_HOST%</span>.
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>    <span class="k">echo</span> Check: 1<span class="p">)</span> hostname is correct, 2) SSH is enabled on the switch,
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    <span class="k">echo</span>        3) you have accepted the SSH fingerprint (run plink manually once).
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>    <span class="k">exit</span> /b 1
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c1">)</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="k">echo</span>.
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="k">echo</span> INTERFACE STATUS (show interface brief)
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show interface brief"</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>
-<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a><span class="k">echo</span>.
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a><span class="k">echo</span> LOGGED-IN DEVICES (show flogi database)
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show flogi database"</span>
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a>
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a><span class="k">echo</span>.
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-43" name="__codelineno-10-43" href="#__codelineno-10-43"></a><span class="k">echo</span> ACTIVE ZONE CONFIGURATION (show zoneset active)
-<a id="__codelineno-10-44" name="__codelineno-10-44" href="#__codelineno-10-44"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-45" name="__codelineno-10-45" href="#__codelineno-10-45"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show zoneset active"</span>
-<a id="__codelineno-10-46" name="__codelineno-10-46" href="#__codelineno-10-46"></a>
-<a id="__codelineno-10-47" name="__codelineno-10-47" href="#__codelineno-10-47"></a><span class="k">echo</span>.
-<a id="__codelineno-10-48" name="__codelineno-10-48" href="#__codelineno-10-48"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-49" name="__codelineno-10-49" href="#__codelineno-10-49"></a><span class="k">echo</span> LAST 20 LOG ENTRIES (show logging last 20)
-<a id="__codelineno-10-50" name="__codelineno-10-50" href="#__codelineno-10-50"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-51" name="__codelineno-10-51" href="#__codelineno-10-51"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show logging last 20"</span>
-<a id="__codelineno-10-52" name="__codelineno-10-52" href="#__codelineno-10-52"></a>
-<a id="__codelineno-10-53" name="__codelineno-10-53" href="#__codelineno-10-53"></a><span class="k">echo</span>.
-<a id="__codelineno-10-54" name="__codelineno-10-54" href="#__codelineno-10-54"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-55" name="__codelineno-10-55" href="#__codelineno-10-55"></a><span class="k">echo</span> CPU AND MEMORY (show system resources)
-<a id="__codelineno-10-56" name="__codelineno-10-56" href="#__codelineno-10-56"></a><span class="k">echo</span> ----------------------------------------
-<a id="__codelineno-10-57" name="__codelineno-10-57" href="#__codelineno-10-57"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%MDS_HOST%</span> <span class="s2">"show system resources"</span>
-<a id="__codelineno-10-58" name="__codelineno-10-58" href="#__codelineno-10-58"></a>
-<a id="__codelineno-10-59" name="__codelineno-10-59" href="#__codelineno-10-59"></a><span class="k">echo</span>.
-<a id="__codelineno-10-60" name="__codelineno-10-60" href="#__codelineno-10-60"></a><span class="k">echo</span> Done.
+<p>Compare it afterwards:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># mds_postcheck.sh — compare the switch with the state saved before the change</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; BASELINE=&lt;saved-file&gt; ./mds_postcheck.sh</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Exit codes: 0 = nothing missing, 2 = something is missing, 3 = UNKNOWN</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nb">set</span><span class="w"> </span>-u
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASELINE</span><span class="p">:?set BASELINE to the saved file</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>grep<span class="w"> </span>-Fxq<span class="w"> </span><span class="s2">"host </span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: not a saved file for </span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">'^login '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: the saved file is incomplete"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nv">NOW</span><span class="o">=</span><span class="k">$(</span>snapshot<span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="nv">BEFORE</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^host '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="k">)</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="nv">MISSING</span><span class="o">=</span><span class="k">$(</span>comm<span class="w"> </span>-23<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BEFORE</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NOW</span><span class="s2">"</span><span class="o">))</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="nv">NEW</span><span class="o">=</span><span class="k">$(</span>comm<span class="w"> </span>-13<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BEFORE</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NOW</span><span class="s2">"</span><span class="o">))</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"New since the change:"</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[PROBLEM] Missing since the change:"</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="k">fi</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[OK] Every port, login and zoneset name is still there."</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"This doesn't compare zone members. Also check the host paths."</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>plink.exe -ssh admin@192.168.1.20
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>New since the change:
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>login vsan 10 21:00:00:00:00:00:00:99
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>[PROBLEM] Missing since the change:
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>login vsan 10 21:00:00:00:00:00:00:02
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>mds-health.bat
+<p>It doesn't compare the members of the zones, or the paths on the hosts. Check those yourself.</p>
+<h2 id="collect-files-for-a-problem">Collect Files for a Problem<a class="headerlink" href="#collect-files-for-a-problem" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># mds_triage.sh — collect information for troubleshooting (read-only)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; ./mds_triage.sh</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Exit codes: 0 = everything collected, 3 = something is missing</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nb">set</span><span class="w"> </span>-u
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">   </span><span class="c1"># the file can contain sensitive information</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nv">OUT</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">TMPDIR</span><span class="k">:-</span><span class="p">/tmp</span><span class="si">}</span><span class="s2">/mds_triage.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nv">MISSING</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="k">for</span><span class="w"> </span>CMD<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"show version"</span><span class="w"> </span><span class="s2">"show interface brief"</span><span class="w"> </span><span class="s2">"show flogi database"</span><span class="w"> </span><span class="s2">"show zoneset active"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span><span class="s2">"show system resources"</span><span class="w"> </span><span class="s2">"show logging last 100"</span><span class="w"> </span><span class="s2">"show environment"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- </span><span class="nv">$CMD</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">  </span>fetch<span class="w"> </span><span class="s2">"</span><span class="nv">$CMD</span><span class="s2">"</span><span class="w"> </span><span class="s1">'[^[:space:]]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MISSING"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">MISSING</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="k">done</span>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$OUT</span><span class="s2">"</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: some information is missing"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c"># mds-port-report.ps1</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c"># Usage: .\mds-port-report.ps1 -MdsHost &lt;IP&gt; -SshUser &lt;user&gt; -PlinkPath &lt;path&gt;</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c"># Requires: plink.exe from PuTTY (https://www.putty.org)</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c"># FIRST-TIME: run  plink.exe -ssh admin@&lt;IP&gt;  and accept the fingerprint.</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="k">param</span><span class="p">(</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="p">[</span><span class="k">Parameter</span><span class="p">(</span><span class="k">Mandatory</span><span class="p">)]</span><span class="no">[string]</span><span class="nv">$MdsHost</span><span class="p">,</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="no">[string]</span><span class="nv">$SshUser</span>   <span class="p">=</span> <span class="s2">"admin"</span><span class="p">,</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="no">[string]</span><span class="nv">$PlinkPath</span> <span class="p">=</span> <span class="s2">"plink.exe"</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="p">)</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="k">function</span> <span class="nb">Invoke-Plink</span> <span class="p">{</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    <span class="k">param</span><span class="p">(</span><span class="no">[string]</span><span class="nv">$Command</span><span class="p">)</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    <span class="nv">$output</span> <span class="p">=</span> <span class="p">&amp;</span> <span class="nv">$PlinkPath</span> <span class="n">-ssh</span> <span class="n">-l</span> <span class="nv">$SshUser</span> <span class="n">-batch</span> <span class="nv">$MdsHost</span> <span class="nv">$Command</span> <span class="n">2</span><span class="p">&gt;&amp;</span><span class="n">1</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$LASTEXITCODE</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>        <span class="nb">Write-Host</span> <span class="s2">"ERROR: plink failed for command: $Command"</span> <span class="n">-ForegroundColor</span> <span class="n">Red</span>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>        <span class="nb">Write-Host</span> <span class="s2">"Make sure you have accepted the SSH fingerprint by running plink manually once."</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>        <span class="n">exit</span> <span class="n">1</span>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>    <span class="p">}</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>    <span class="k">return</span> <span class="nv">$output</span>
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="p">}</span>
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="nb">Write-Host</span> <span class="s2">""</span>
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="nb">Write-Host</span> <span class="s2">"=== Cisco MDS Port Report ==="</span> <span class="n">-ForegroundColor</span> <span class="n">Cyan</span>
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="nb">Write-Host</span> <span class="s2">"Switch : $MdsHost"</span>
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a><span class="nb">Write-Host</span> <span class="s2">"Date   : </span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd HH:mm:ss'</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a><span class="nb">Write-Host</span> <span class="s2">""</span>
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a><span class="c"># --- Collect interface brief ---</span>
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a><span class="nb">Write-Host</span> <span class="s2">"Collecting interface status..."</span> <span class="n">-ForegroundColor</span> <span class="n">DarkYellow</span>
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a><span class="nv">$intfLines</span> <span class="p">=</span> <span class="nb">Invoke-Plink</span> <span class="s2">"show interface brief"</span>
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a><span class="c"># --- Collect FLOGI database ---</span>
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a><span class="nb">Write-Host</span> <span class="s2">"Collecting FLOGI database..."</span> <span class="n">-ForegroundColor</span> <span class="n">DarkYellow</span>
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a><span class="nv">$flogiLines</span> <span class="p">=</span> <span class="nb">Invoke-Plink</span> <span class="s2">"show flogi database"</span>
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a><span class="c"># --- Parse interface brief ---</span>
-<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a><span class="c"># Example line: fc1/1    1    up      F      8000  auto  on    0x010200</span>
-<a id="__codelineno-13-39" name="__codelineno-13-39" href="#__codelineno-13-39"></a><span class="nv">$interfaces</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-13-40" name="__codelineno-13-40" href="#__codelineno-13-40"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$line</span> <span class="k">in</span> <span class="nv">$intfLines</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-41" name="__codelineno-13-41" href="#__codelineno-13-41"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$line</span> <span class="o">-match</span> <span class="s1">'^(fc\d+/\d+)\s+(\d+)\s+(up|down|trunking|isolated)\s+(\S+)\s+(\S+)'</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-42" name="__codelineno-13-42" href="#__codelineno-13-42"></a>        <span class="nv">$interfaces</span> <span class="p">+=</span> <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-13-43" name="__codelineno-13-43" href="#__codelineno-13-43"></a>            <span class="n">Interface</span> <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">1</span><span class="p">]</span>
-<a id="__codelineno-13-44" name="__codelineno-13-44" href="#__codelineno-13-44"></a>            <span class="n">VSAN</span>      <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">2</span><span class="p">]</span>
-<a id="__codelineno-13-45" name="__codelineno-13-45" href="#__codelineno-13-45"></a>            <span class="n">State</span>     <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">3</span><span class="p">]</span>
-<a id="__codelineno-13-46" name="__codelineno-13-46" href="#__codelineno-13-46"></a>            <span class="n">Mode</span>      <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">4</span><span class="p">]</span>
-<a id="__codelineno-13-47" name="__codelineno-13-47" href="#__codelineno-13-47"></a>            <span class="n">Speed</span>     <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">5</span><span class="p">]</span>
-<a id="__codelineno-13-48" name="__codelineno-13-48" href="#__codelineno-13-48"></a>            <span class="n">WWPN</span>      <span class="p">=</span> <span class="s2">""</span>
-<a id="__codelineno-13-49" name="__codelineno-13-49" href="#__codelineno-13-49"></a>        <span class="p">}</span>
-<a id="__codelineno-13-50" name="__codelineno-13-50" href="#__codelineno-13-50"></a>    <span class="p">}</span>
-<a id="__codelineno-13-51" name="__codelineno-13-51" href="#__codelineno-13-51"></a><span class="p">}</span>
-<a id="__codelineno-13-52" name="__codelineno-13-52" href="#__codelineno-13-52"></a>
-<a id="__codelineno-13-53" name="__codelineno-13-53" href="#__codelineno-13-53"></a><span class="c"># --- Parse FLOGI database to get connected WWPNs per interface ---</span>
-<a id="__codelineno-13-54" name="__codelineno-13-54" href="#__codelineno-13-54"></a><span class="c"># Example: fc1/1     10    0x010200  20:00:00:25:b5:00:00:01  20:00:00:25:b5:00:00:01</span>
-<a id="__codelineno-13-55" name="__codelineno-13-55" href="#__codelineno-13-55"></a><span class="nv">$flogiMap</span> <span class="p">=</span> <span class="p">@{}</span>
-<a id="__codelineno-13-56" name="__codelineno-13-56" href="#__codelineno-13-56"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$line</span> <span class="k">in</span> <span class="nv">$flogiLines</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-57" name="__codelineno-13-57" href="#__codelineno-13-57"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$line</span> <span class="o">-match</span> <span class="s1">'^(fc\d+/\d+)\s+\d+\s+0x[0-9a-fA-F]+\s+([0-9a-fA-F:]{23})'</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-58" name="__codelineno-13-58" href="#__codelineno-13-58"></a>        <span class="nv">$flogiMap</span><span class="p">[</span><span class="nv">$Matches</span><span class="p">[</span><span class="n">1</span><span class="p">]]</span> <span class="p">=</span> <span class="nv">$Matches</span><span class="p">[</span><span class="n">2</span><span class="p">]</span>
-<a id="__codelineno-13-59" name="__codelineno-13-59" href="#__codelineno-13-59"></a>    <span class="p">}</span>
-<a id="__codelineno-13-60" name="__codelineno-13-60" href="#__codelineno-13-60"></a><span class="p">}</span>
-<a id="__codelineno-13-61" name="__codelineno-13-61" href="#__codelineno-13-61"></a>
-<a id="__codelineno-13-62" name="__codelineno-13-62" href="#__codelineno-13-62"></a><span class="c"># --- Enrich interface data with WWPN ---</span>
-<a id="__codelineno-13-63" name="__codelineno-13-63" href="#__codelineno-13-63"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$intf</span> <span class="k">in</span> <span class="nv">$interfaces</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-64" name="__codelineno-13-64" href="#__codelineno-13-64"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$flogiMap</span><span class="p">.</span><span class="n">ContainsKey</span><span class="p">(</span><span class="nv">$intf</span><span class="p">.</span><span class="n">Interface</span><span class="p">))</span> <span class="p">{</span>
-<a id="__codelineno-13-65" name="__codelineno-13-65" href="#__codelineno-13-65"></a>        <span class="nv">$intf</span><span class="p">.</span><span class="n">WWPN</span> <span class="p">=</span> <span class="nv">$flogiMap</span><span class="p">[</span><span class="nv">$intf</span><span class="p">.</span><span class="n">Interface</span><span class="p">]</span>
-<a id="__codelineno-13-66" name="__codelineno-13-66" href="#__codelineno-13-66"></a>    <span class="p">}</span>
-<a id="__codelineno-13-67" name="__codelineno-13-67" href="#__codelineno-13-67"></a><span class="p">}</span>
-<a id="__codelineno-13-68" name="__codelineno-13-68" href="#__codelineno-13-68"></a>
-<a id="__codelineno-13-69" name="__codelineno-13-69" href="#__codelineno-13-69"></a><span class="c"># --- Print report ---</span>
-<a id="__codelineno-13-70" name="__codelineno-13-70" href="#__codelineno-13-70"></a><span class="nb">Write-Host</span> <span class="s2">""</span>
-<a id="__codelineno-13-71" name="__codelineno-13-71" href="#__codelineno-13-71"></a><span class="nb">Write-Host</span> <span class="p">(</span><span class="s2">"{0,-10} {1,-6} {2,-10} {3,-8} {4,-8} {5}"</span> <span class="o">-f</span> <span class="p">`</span>
-<a id="__codelineno-13-72" name="__codelineno-13-72" href="#__codelineno-13-72"></a>    <span class="s2">"Interface"</span><span class="p">,</span> <span class="s2">"VSAN"</span><span class="p">,</span> <span class="s2">"State"</span><span class="p">,</span> <span class="s2">"Mode"</span><span class="p">,</span> <span class="s2">"Speed"</span><span class="p">,</span> <span class="s2">"Connected WWPN"</span><span class="p">)</span>
-<a id="__codelineno-13-73" name="__codelineno-13-73" href="#__codelineno-13-73"></a><span class="nb">Write-Host</span> <span class="p">(</span><span class="s2">"-"</span> <span class="p">*</span> <span class="n">72</span><span class="p">)</span>
-<a id="__codelineno-13-74" name="__codelineno-13-74" href="#__codelineno-13-74"></a>
-<a id="__codelineno-13-75" name="__codelineno-13-75" href="#__codelineno-13-75"></a><span class="nv">$downCount</span> <span class="p">=</span> <span class="n">0</span>
-<a id="__codelineno-13-76" name="__codelineno-13-76" href="#__codelineno-13-76"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$intf</span> <span class="k">in</span> <span class="nv">$interfaces</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Interface</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-77" name="__codelineno-13-77" href="#__codelineno-13-77"></a>    <span class="nv">$isDown</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$intf</span><span class="p">.</span><span class="n">State</span> <span class="o">-eq</span> <span class="s2">"down"</span><span class="p">)</span> <span class="o">-or</span> <span class="p">(</span><span class="nv">$intf</span><span class="p">.</span><span class="n">State</span> <span class="o">-eq</span> <span class="s2">"isolated"</span><span class="p">)</span>
-<a id="__codelineno-13-78" name="__codelineno-13-78" href="#__codelineno-13-78"></a>    <span class="nv">$color</span>  <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$isDown</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"Red"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"Green"</span> <span class="p">}</span>
-<a id="__codelineno-13-79" name="__codelineno-13-79" href="#__codelineno-13-79"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$isDown</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$downCount</span><span class="p">++</span> <span class="p">}</span>
-<a id="__codelineno-13-80" name="__codelineno-13-80" href="#__codelineno-13-80"></a>
-<a id="__codelineno-13-81" name="__codelineno-13-81" href="#__codelineno-13-81"></a>    <span class="nv">$wwpnDisplay</span> <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$intf</span><span class="p">.</span><span class="n">WWPN</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$intf</span><span class="p">.</span><span class="n">WWPN</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"(no device)"</span> <span class="p">}</span>
-<a id="__codelineno-13-82" name="__codelineno-13-82" href="#__codelineno-13-82"></a>    <span class="nb">Write-Host</span> <span class="p">(</span><span class="s2">"{0,-10} {1,-6} {2,-10} {3,-8} {4,-8} {5}"</span> <span class="o">-f</span> <span class="p">`</span>
-<a id="__codelineno-13-83" name="__codelineno-13-83" href="#__codelineno-13-83"></a>        <span class="nv">$intf</span><span class="p">.</span><span class="n">Interface</span><span class="p">,</span> <span class="nv">$intf</span><span class="p">.</span><span class="n">VSAN</span><span class="p">,</span> <span class="nv">$intf</span><span class="p">.</span><span class="n">State</span><span class="p">,</span> <span class="nv">$intf</span><span class="p">.</span><span class="n">Mode</span><span class="p">,</span> <span class="nv">$intf</span><span class="p">.</span><span class="n">Speed</span><span class="p">,</span> <span class="nv">$wwpnDisplay</span><span class="p">)</span> <span class="n">-ForegroundColor</span> <span class="nv">$color</span>
-<a id="__codelineno-13-84" name="__codelineno-13-84" href="#__codelineno-13-84"></a><span class="p">}</span>
-<a id="__codelineno-13-85" name="__codelineno-13-85" href="#__codelineno-13-85"></a>
-<a id="__codelineno-13-86" name="__codelineno-13-86" href="#__codelineno-13-86"></a><span class="nb">Write-Host</span> <span class="s2">""</span>
-<a id="__codelineno-13-87" name="__codelineno-13-87" href="#__codelineno-13-87"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$downCount</span> <span class="o">-gt</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-13-88" name="__codelineno-13-88" href="#__codelineno-13-88"></a>    <span class="nb">Write-Host</span> <span class="s2">"RESULT: $downCount interface(s) are DOWN or ISOLATED (shown in red)."</span> <span class="n">-ForegroundColor</span> <span class="n">Red</span>
-<a id="__codelineno-13-89" name="__codelineno-13-89" href="#__codelineno-13-89"></a><span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
-<a id="__codelineno-13-90" name="__codelineno-13-90" href="#__codelineno-13-90"></a>    <span class="nb">Write-Host</span> <span class="s2">"RESULT: All FC interfaces are up."</span> <span class="n">-ForegroundColor</span> <span class="n">Green</span>
-<a id="__codelineno-13-91" name="__codelineno-13-91" href="#__codelineno-13-91"></a><span class="p">}</span>
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Saved: /tmp/mds_triage.eE4g6f
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>.<span class="se">\m</span>ds-port-report.ps1<span class="w"> </span>-MdsHost<span class="w"> </span><span class="m">192</span>.168.1.20<span class="w"> </span>-SshUser<span class="w"> </span>admin<span class="w"> </span>-PlinkPath<span class="w"> </span><span class="s2">"C:\Program Files\PuTTY\plink.exe"</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># mds_daily_check.sh — run the health check and save the result</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Usage: the same settings as mds_fabric_health.sh, plus REPORT_DIR=&lt;folder&gt;</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="nb">set</span><span class="w"> </span>-u
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="p">:?set MDS_HOST</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">REPORT_DIR</span><span class="p">:?set REPORT_DIR</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="nv">REPORT</span><span class="o">=</span><span class="s2">"</span><span class="nv">$REPORT_DIR</span><span class="s2">/</span><span class="si">${</span><span class="nv">MDS_HOST</span><span class="si">}</span><span class="s2">_</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span><span class="s2">.txt"</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$REPORT_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>:<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$REPORT</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: cannot write </span><span class="nv">$REPORT</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>bash<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_fabric_health.sh"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$REPORT</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nv">RC</span><span class="o">=</span><span class="nv">$?</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>cat<span class="w"> </span><span class="s2">"</span><span class="nv">$REPORT</span><span class="s2">"</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$REPORT</span><span class="s2">"</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="k">case</span><span class="w"> </span><span class="nv">$RC</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span><span class="p">|</span><span class="m">2</span><span class="o">)</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="s2">"</span><span class="nv">$RC</span><span class="s2">"</span><span class="w"> </span><span class="p">;;</span><span class="w"> </span>*<span class="o">)</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="p">;;</span><span class="w"> </span><span class="k">esac</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>switch=sw1 cpu_pct=9 logins=2 problems=0
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Also review 'show logging last 50' and 'show environment' yourself.
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Saved: &lt;report-folder&gt;/sw1_20261129_041633.txt
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># mds_triage.sh — collect information for troubleshooting (read-only)</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; ./mds_triage.sh</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Exit codes: 0 = everything collected, 3 = something is missing</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nb">set</span><span class="w"> </span>-u
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">   </span><span class="c1"># the file can contain sensitive information</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="nv">OUT</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">TMPDIR</span><span class="k">:-</span><span class="p">/tmp</span><span class="si">}</span><span class="s2">/mds_triage.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="nv">MISSING</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="k">for</span><span class="w"> </span>CMD<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"show version"</span><span class="w"> </span><span class="s2">"show interface brief"</span><span class="w"> </span><span class="s2">"show flogi database"</span><span class="w"> </span><span class="s2">"show zoneset active"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="w">    </span><span class="s2">"show system resources"</span><span class="w"> </span><span class="s2">"show logging last 100"</span><span class="w"> </span><span class="s2">"show environment"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- </span><span class="nv">$CMD</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="w">  </span>fetch<span class="w"> </span><span class="s2">"</span><span class="nv">$CMD</span><span class="s2">"</span><span class="w"> </span><span class="s1">'[^[:space:]]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MISSING"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">MISSING</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="k">done</span>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$OUT</span><span class="s2">"</span>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: some information is missing"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Saved: /tmp/mds_triage.eE4g6f
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># mds_precheck.sh — save the current state before a change</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; BASELINE=&lt;new-file&gt; ./mds_precheck.sh</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Run the health check too. Exit codes: 0 = saved, 3 = UNKNOWN (do not start the change)</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="nb">set</span><span class="w"> </span>-u
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASELINE</span><span class="p">:?set BASELINE to a new file</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: </span><span class="nv">$BASELINE</span><span class="s2"> already exists"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="nv">STATE</span><span class="o">=</span><span class="k">$(</span>snapshot<span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="k">for</span><span class="w"> </span>TYPE<span class="w"> </span><span class="k">in</span><span class="w"> </span>port<span class="w"> </span>login<span class="w"> </span>zoneset<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="w">  </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s2">"^</span><span class="nv">$TYPE</span><span class="s2"> "</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: no </span><span class="nv">$TYPE</span><span class="s2"> data"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="k">done</span>
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'host %s\n%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$BASELINE</span><span class="s2">"</span>
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^host '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">' '</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
-</code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Saved: &lt;baseline-file&gt;
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>   2 login
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>   2 port
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>   1 zoneset
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># mds_postcheck.sh — compare the switch with the state saved before the change</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># Usage: MDS_HOST=&lt;ip&gt; MDS_USER=&lt;user&gt; BASELINE=&lt;saved-file&gt; ./mds_postcheck.sh</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Exit codes: 0 = nothing missing, 2 = something is missing, 3 = UNKNOWN</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="nb">set</span><span class="w"> </span>-u
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASELINE</span><span class="p">:?set BASELINE to the saved file</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>.<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_common.sh"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>grep<span class="w"> </span>-Fxq<span class="w"> </span><span class="s2">"host </span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: not a saved file for </span><span class="nv">$MDS_HOST</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">'^login '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: the saved file is incomplete"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="nv">NOW</span><span class="o">=</span><span class="k">$(</span>snapshot<span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="nv">BEFORE</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^host '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASELINE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="k">)</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="nv">MISSING</span><span class="o">=</span><span class="k">$(</span>comm<span class="w"> </span>-23<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BEFORE</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NOW</span><span class="s2">"</span><span class="o">))</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="nv">NEW</span><span class="o">=</span><span class="k">$(</span>comm<span class="w"> </span>-13<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BEFORE</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NOW</span><span class="s2">"</span><span class="o">))</span>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"New since the change:"</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[PROBLEM] Missing since the change:"</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MISSING</span><span class="s2">"</span>
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a><span class="k">fi</span>
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[OK] Every port, login and zoneset name is still there."</span>
-<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"This doesn't compare zone members. Also check the host paths."</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>New since the change:
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>login vsan 10 21:00:00:00:00:00:00:99
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>[PROBLEM] Missing since the change:
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>login vsan 10 21:00:00:00:00:00:00:02
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># mds_health_check.sh — for a monitoring tool. Uses the same settings and exit codes</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c1"># as mds_fabric_health.sh. Alert on 2 (problem) AND 3 (UNKNOWN).</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="nb">exec</span><span class="w"> </span>bash<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/mds_fabric_health.sh"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>UNKNOWN: no valid output from 'show interface brief' on sw1
-</code></pre></div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<hr />
+<p>For a Cisco case you need more. See <a href="../../troubleshooting/escalation/#what-to-collect">What to Collect</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Run the health check for a port that you know is down. It must return <code>2</code></li>
+<li>Run it with a wrong switch name. It must return <code>3</code></li>
+<li>Open a backup, and find a zone that you know</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Mds — Procedures</a></li>
-<li><a href="../cli-reference/">Mds — CLI Reference</a></li>
-<li><a href="../health-checks/">Mds — Health Checks</a></li>
+<li><a href="../health-checks/">Health Checks</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../../security/access-control/">Access Control</a></li>
 </ul>
 
 
@@ -8259,7 +8106,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     
@@ -8296,7 +8143,7 @@
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Procedures</span>
+      <span class="kb-topnav__title">Cisco MDS — Procedures</span>
     </a>
     
 
@@ -8316,7 +8163,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../procedures/" class="kb-mobile-nav__btn" title="Previous: MDS — Procedures">
+    <a href="../procedures/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Procedures">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8354,7 +8201,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../procedures/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MDS — Procedures">
+          <a href="../procedures/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Procedures">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8364,7 +8211,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MDS — Procedures
+                Cisco MDS — Procedures
               </div>
             </div>
           </a>

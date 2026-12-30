@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, SAN Fabric Topology.">
+        <meta name="description" content="How Cisco MDS switches connect hosts to storage: two fabrics, VSANs, logins, zones, domain IDs, links between switches and congestion.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — How It Works", "url": "https://chrisanastasiadis.com/san/cisco/mds/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, SAN Fabric Topology.", "dateModified": "2026-12-01", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — How It Works", "url": "https://chrisanastasiadis.com/san/cisco/mds/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Cisco MDS switches connect hosts to storage: two fabrics, VSANs, logins, zones, domain IDs, links between switches and congestion.", "dateModified": "2026-12-30", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco MDS — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, SAN Fabric Topology." />
+<meta property="og:description" content="How Cisco MDS switches connect hosts to storage: two fabrics, VSANs, logins, zones, domain IDs, links between switches and congestion." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco MDS — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, SAN Fabric Topology." />
+<meta property="twitter:description" content="How Cisco MDS switches connect hosts to storage: two fabrics, VSANs, logins, zones, domain IDs, links between switches and congestion." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/architecture/how-it-works.png" />
 </head>
   
@@ -2021,7 +2021,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Standards
+    Cisco MDS — Design Standards
   
 
     
@@ -2102,10 +2102,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#two-fabrics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Two Fabrics
       
     </span>
   </a>
@@ -2113,10 +2113,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#san-fabric-topology" class="md-nav__link">
+  <a href="#from-cable-to-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAN Fabric Topology
+        From Cable to Disk
       
     </span>
   </a>
@@ -2124,10 +2124,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fc-fabric-login-sequence" class="md-nav__link">
+  <a href="#vsans" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FC Fabric Login Sequence
+        VSANs
       
     </span>
   </a>
@@ -2135,10 +2135,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-architecture" class="md-nav__link">
+  <a href="#zones" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VSAN Architecture
+        Zones
       
     </span>
   </a>
@@ -2146,10 +2146,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#zoning-and-device-aliases" class="md-nav__link">
+  <a href="#device-aliases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Zoning and Device Aliases
+        Device Aliases
       
     </span>
   </a>
@@ -2157,10 +2157,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#npv-and-npiv-mode" class="md-nav__link">
+  <a href="#several-switches-in-one-fabric" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NPV and NPIV Mode
+        Several Switches in One Fabric
       
     </span>
   </a>
@@ -2168,10 +2168,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#high-availability-features" class="md-nav__link">
+  <a href="#congestion" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Availability Features
+        Congestion
       
     </span>
   </a>
@@ -2212,7 +2212,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Integrations
+    Cisco MDS — Integrations
   
 
     
@@ -2240,7 +2240,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Ports and Network Requirements
+    Cisco MDS — Ports
   
 
     
@@ -7587,7 +7587,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Standards</span>
+      <span class="kb-topnav__title">Cisco MDS — Design Standards</span>
     </a>
     
 
@@ -7598,7 +7598,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MDS — Integrations</span>
+      <span class="kb-topnav__title">Cisco MDS — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7632,152 +7632,122 @@
 
 <h1 id="cisco-mds-how-it-works">Cisco MDS — How It Works<a class="headerlink" href="#cisco-mds-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, SAN Fabric Topology.</p>
-<p><em>Applies to: Cisco MDS · Nexus</em></p>
+<p>How a Cisco MDS switch connects servers to their storage.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
 </div>
-<p><img alt="Cisco MDS — How It Works" src="../../../../../assets/san-cisco-mds-architecture-how-it-works.svg" /></p>
-<p><img alt="Cisco MDS — How It Works diagram" src="kroki-generated-bf85e9dd-977f-38f4-8d6c-d3c2be68cf5e.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Cisco MDS 9000 series switches run NX-OS and provide scalable SAN fabric services supporting Fibre Channel (FC). The core isolation mechanism is the <strong>VSAN (Virtual SAN)</strong> — multiple logical fabrics share physical infrastructure while maintaining separate name servers, zoning databases, and fabric login tables. Each VSAN operates as an independent fabric.</p>
-<h2 id="san-fabric-topology">SAN Fabric Topology<a class="headerlink" href="#san-fabric-topology" title="Permanent link">&para;</a></h2>
-<h2 id="fc-fabric-login-sequence">FC Fabric Login Sequence<a class="headerlink" href="#fc-fabric-login-sequence" title="Permanent link">&para;</a></h2>
-<p>When a host HBA initialises, it executes a three-stage login sequence before any SCSI I/O can occur. MDS handles and enforces each stage.</p>
+<p><img alt="Cisco MDS — How It Works diagram: Host two ports, Fabric A VSAN 10, Fabric B VSAN 20, Storage two controllers" src="kroki-generated-c6c0cac7-3ca4-3c0f-9dd4-ccabe4a0aaef.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. <strong>Nothing was run on a real switch.</strong> Try everything on a test switch first. In the examples, VSAN <code>10</code> is fabric A.</p>
+</div>
+<h2 id="two-fabrics">Two Fabrics<a class="headerlink" href="#two-fabrics" title="Permanent link">&para;</a></h2>
+<p>A <strong>fabric</strong> is a group of connected storage switches. You need two that share <strong>nothing</strong>: no cable, no switch and no power supply between them. Each host and each array connects to both.</p>
+<p>If fabric A stops, the host uses fabric B. So you always change <strong>one fabric at a time</strong>.</p>
+<h2 id="from-cable-to-disk">From Cable to Disk<a class="headerlink" href="#from-cable-to-disk" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Stage</th>
-<th>Name</th>
-<th>What Happens</th>
-<th>MDS Role</th>
+<th>Step</th>
+<th>What happens</th>
+<th>See it with</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>FLOGI — Fabric Login</td>
-<td>HBA sends FLOGI to the well-known address 0xFFFFFE</td>
-<td>MDS assigns a 24-bit FCID; registers WWN in Name Server</td>
+<td>1. Link</td>
+<td>The port comes up</td>
+<td><code>show interface brief</code></td>
 </tr>
 <tr>
-<td>2</td>
-<td>PLOGI — Port Login</td>
-<td>Initiator sends PLOGI directly to target FCID</td>
-<td>MDS enforces zoning: PLOGI denied if initiator and target are not in the same zone</td>
+<td>2. Login (FLOGI)</td>
+<td>The device tells the switch its WWPN, and gets an address (FCID)</td>
+<td><code>show flogi database</code></td>
 </tr>
 <tr>
-<td>3</td>
-<td>PRLI — Process Login</td>
-<td>Upper-layer protocol (SCSI) negotiation between initiator and target</td>
-<td>MDS passes transparently; FCP (FC Protocol) layer established</td>
+<td>3. Name server (FCNS)</td>
+<td>The switches share the list of devices</td>
+<td><code>show fcns database</code></td>
 </tr>
 <tr>
-<td>4</td>
-<td>SCSI Commands</td>
-<td>Read/Write I/O begins over the FC connection</td>
-<td>MDS forwards frames; SAN Analytics captures per-ITL metrics</td>
+<td>4. Zoning</td>
+<td>The switch decides who may talk to whom</td>
+<td><code>show zoneset active</code></td>
+</tr>
+<tr>
+<td>5. The array</td>
+<td>The array decides which disks the host gets</td>
+<td>On the array</td>
 </tr>
 </tbody>
 </table>
-<p>FLOGI is the entry point — without a valid FCID, the device cannot communicate with any other fabric member. Zone enforcement at PLOGI is the primary security boundary.</p>
-<h2 id="vsan-architecture">VSAN Architecture<a class="headerlink" href="#vsan-architecture" title="Permanent link">&para;</a></h2>
-<p>VSANs (Virtual SANs) allow multiple independent FC fabrics to share the same physical MDS infrastructure. Each VSAN maintains its own:</p>
+<p>A <strong>WWPN</strong> is the fixed name of one port, such as <code>21:00:00:e0:8b:05:05:04</code>. If a host can't see its storage, check the steps in this order.</p>
+<h2 id="vsans">VSANs<a class="headerlink" href="#vsans" title="Permanent link">&para;</a></h2>
+<p>A <strong>VSAN</strong> splits a switch into separate virtual fabrics. Each one has its own logins, zones and addresses.</p>
 <ul>
-<li><strong>Name Server</strong> — devices logged into VSAN 10 cannot see devices in VSAN 20.</li>
-<li><strong>Zoning database</strong> — zone sets and active zones are per-VSAN.</li>
-<li><strong>Fabric login table</strong> — FCID assignments are VSAN-scoped; the same FCID can exist in two VSANs without conflict.</li>
-<li><strong>Domain ID</strong> — each VSAN runs its own principal switch election and domain ID assignment process.</li>
+<li>A normal port is in <strong>one</strong> VSAN. The link between switches can carry many</li>
+<li>All ports start in <strong>VSAN 1</strong>. Cisco advises you not to use it for production</li>
+<li>You can use the numbers <strong>2 to 4093</strong>, and up to 256 VSANs on a switch</li>
+<li><strong>VSAN 4094</strong> is a dead end. Ports go there when you delete their VSAN, and they stop working</li>
 </ul>
-<p><strong>Inter-VSAN Routing (IVR)</strong> allows controlled communication between devices in different VSANs without merging the fabrics. IVR creates virtual ports (IVR proxy) in the target VSAN so the initiator can reach it. Commonly used to share a tape library across production and backup VSANs.</p>
-<p><strong>VSAN trunking</strong> on ISLs (E_Ports → TE_Ports) carries multiple VSANs across a single physical link, reducing cabling while maintaining full VSAN isolation.</p>
-<h2 id="zoning-and-device-aliases">Zoning and Device Aliases<a class="headerlink" href="#zoning-and-device-aliases" title="Permanent link">&para;</a></h2>
-<p>Zoning is the primary access-control mechanism in FC fabrics. MDS supports two enforcement models:</p>
+<p>More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_vsans.html">VSANs</a>.</p>
+<h2 id="zones">Zones<a class="headerlink" href="#zones" title="Permanent link">&para;</a></h2>
+<p>A <strong>zone</strong> is a list of devices that may talk to each other. A <strong>zoneset</strong> is a list of zones. Only one zoneset is active in a VSAN.</p>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>How Enforced</th>
-<th>Bypass Risk</th>
+<th></th>
+<th>Basic mode (default)</th>
+<th>Enhanced mode</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hard zoning</td>
-<td>Hardware ASIC — frames rejected at the port ASIC before forwarding</td>
-<td>Cannot be bypassed; enforced even if the Name Server is queried directly</td>
+<td>Who can change zones</td>
+<td>Several people at once, on different switches</td>
+<td>One at a time. The fabric is locked</td>
 </tr>
 <tr>
-<td>Soft zoning</td>
-<td>Name Server filtering — targets not in the zone are hidden from PLOGI queries</td>
-<td>Theoretically bypassable if an HBA sends PLOGI to a known FCID directly</td>
+<td>When a change works</td>
+<td>At activation</td>
+<td>After <code>zone commit</code></td>
+</tr>
+<tr>
+<td>Default-zone policy</td>
+<td>Set on <strong>each</strong> switch. It must be the same on all</td>
+<td>Cisco says the fabric enforces and shares it</td>
 </tr>
 </tbody>
 </table>
-<p>Cisco MDS uses <strong>hard zoning by default</strong>. Soft zoning is available but not recommended for security-sensitive environments.</p>
-<p><strong>Device aliases</strong> replace WWNs in zone definitions with human-readable names (e.g., <code>esxi-01-hba0</code> instead of <code>21:00:00:24:ff:ab:cd:ef</code>). Device aliases are stored in the fabric-wide CFS database and automatically resolve to WWNs during zone enforcement. Best practice: one initiator + one target per zone (single-initiator single-target zoning) to minimise blast radius if a host misbehaves.</p>
-<h2 id="npv-and-npiv-mode">NPV and NPIV Mode<a class="headerlink" href="#npv-and-npiv-mode" title="Permanent link">&para;</a></h2>
-<p><strong>NPV (N-Port Virtualiser)</strong> mode converts an MDS switch from a full fabric participant into a proxy that forwards logins to an upstream core switch. In NPV mode:</p>
 <ul>
-<li>The NPV switch does not have its own domain ID (no F_Port services).</li>
-<li>All HBA FLOGIs are proxied through NPV uplinks (NP_Ports) to the core fabric.</li>
-<li>Reduces total domain ID consumption — useful in large environments approaching the 239-domain limit.</li>
-<li>Commonly deployed on edge MDS switches connecting to a director-class core.</li>
+<li><strong>Full zoneset:</strong> what you're editing. <strong>Active zoneset:</strong> what the switch uses now</li>
+<li><strong>Default zone:</strong> devices that are in no zone. The normal setting is <strong>deny</strong></li>
+<li><strong>Smart zoning:</strong> you mark each member as host (<code>init</code>) or storage (<code>target</code>). Hosts in the same zone then can't reach each other</li>
 </ul>
-<p><strong>NPIV (N-Port ID Virtualisation)</strong> allows a single physical FC port to present multiple virtual WWNs (vHBAs). Each virtual port gets its own FCID and appears as a separate device in the fabric. NPIV is used by:</p>
+<p>More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html">Zoning</a>.</p>
+<h2 id="device-aliases">Device Aliases<a class="headerlink" href="#device-aliases" title="Permanent link">&para;</a></h2>
+<p>A <strong>device alias</strong> is a readable name for a WWPN. The switches share the list.</p>
+<p>From 8.5(1), the default is <strong>enhanced</strong> mode: zones store the name. If you change the WWPN behind an alias, the zones follow. In <strong>basic</strong> mode, zones store the WWPN itself, so they don't follow. More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/distributing_device_alias_services.html">Device aliases</a>.</p>
+<h2 id="several-switches-in-one-fabric">Several Switches in One Fabric<a class="headerlink" href="#several-switches-in-one-fabric" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ESXi hosts</strong> — each VM can have a dedicated vHBA for per-VM zoning and QoS.</li>
-<li><strong>Virtual HBA cards</strong> — blade servers with a single mezzanine HBA presenting multiple virtual ports.</li>
-<li><strong>UCS vHBAs</strong> — Cisco UCS uses NPIV extensively to map service profiles to virtual FC identities.</li>
+<li><strong>ISL:</strong> a link between two switches. A <strong>port channel</strong> joins up to 16 of them</li>
+<li><strong>Trunking:</strong> one link carries several VSANs</li>
+<li><strong>Domain ID:</strong> the number of a switch in a VSAN. Two switches with the same number can't join</li>
+<li><strong>FSPF:</strong> finds the shortest path. It's on by default, and you rarely change it</li>
 </ul>
-<p>MDS enables NPIV per-port with <code>feature npiv</code>. The physical HBA must also support NPIV.</p>
-<h2 id="high-availability-features">High Availability Features<a class="headerlink" href="#high-availability-features" title="Permanent link">&para;</a></h2>
-<p>Director-class MDS switches (9710, 9718) and high-end fixed switches provide multiple HA mechanisms to eliminate single points of failure.</p>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Mechanism</th>
-<th>Benefit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dual supervisor modules</td>
-<td>Active + standby supervisor in the director chassis; stateful switchover (SSO)</td>
-<td>Control-plane failover in &lt;30 seconds without traffic disruption</td>
-</tr>
-<tr>
-<td>Port channelling (ISL)</td>
-<td>Multiple physical FC links bundled into one logical ISL; LACP-like frame hashing</td>
-<td>Link failure transparent to fabric; no FSPF re-convergence required</td>
-</tr>
-<tr>
-<td>FSPF path selection</td>
-<td>Link-state routing; each switch floods Link State Records (LSRs) across the fabric</td>
-<td>Automatic traffic re-route around a failed ISL within seconds</td>
-</tr>
-<tr>
-<td>Graceful link failover</td>
-<td>Before a link goes down (planned), traffic is drained to alternate paths</td>
-<td>Zero traffic loss during planned maintenance</td>
-</tr>
-<tr>
-<td>In-Service Software Upgrade (ISSU)</td>
-<td>An NX-OS upgrade method meant to limit disruption</td>
-<td>Not every upgrade is non-disruptive. Check Cisco's guide for your exact switch and versions, and use an approved change window</td>
-</tr>
-<tr>
-<td>BB credit recovery</td>
-<td>Detects and recovers from BB credit stall (credit loss due to link event) without link reset</td>
-<td>Prevents fabric-wide credit-starvation from a single link event</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>By default, traffic is spread by source, destination <strong>and</strong> exchange.</p>
+<h2 id="congestion">Congestion<a class="headerlink" href="#congestion" title="Permanent link">&para;</a></h2>
+<p>Fibre Channel doesn't throw data away when a device is slow. The sender <strong>waits</strong>. One slow host can therefore slow down others that use the same link.</p>
+<ul>
+<li><code>show interface fc1/4 counters</code> shows the waiting time (<strong>TxWait</strong>)</li>
+<li>The <strong>port monitor</strong> warns you. Its default policy only sends alerts</li>
+<li><strong>DIRL</strong> (from 8.5(1)) slows down the device that causes the problem</li>
+</ul>
+<p>More: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/interfaces/cisco-mds-9000-nx-os-interfaces-configuration-guide-9x/congestion_avoidance_isolation.html">Congestion</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Mds — Design Standards</a></li>
-<li><a href="../integrations/">Mds — Integrations</a></li>
-<li><a href="../../deploy/">Mds — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7801,7 +7771,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     
@@ -7838,7 +7808,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MDS — Standards</span>
+      <span class="kb-topnav__title">Cisco MDS — Design Standards</span>
     </a>
     
 
@@ -7849,7 +7819,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MDS — Integrations</span>
+      <span class="kb-topnav__title">Cisco MDS — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7858,7 +7828,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: MDS — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7868,7 +7838,7 @@
     </a>
 
     
-    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: MDS — Integrations">
+    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: Cisco MDS — Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7896,7 +7866,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MDS — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7906,20 +7876,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MDS — Standards
+                Cisco MDS — Design Standards
               </div>
             </div>
           </a>
         
         
           
-          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: MDS — Integrations">
+          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: Cisco MDS — Integrations">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MDS — Integrations
+                Cisco MDS — Integrations
               </div>
             </div>
             <div class="md-footer__button md-icon">

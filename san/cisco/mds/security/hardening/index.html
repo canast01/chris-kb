@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Protect Cisco MDS switches: security updates, sign-in, SSH, SNMPv3, access to mgmt0, unused features, ports and logs, in order.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Cisco MDS — Security Hardening - Chris KB</title>
+        <title>Cisco MDS — Hardening - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Security Hardening", "url": "https://chrisanastasiadis.com/san/cisco/mds/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Hardening", "url": "https://chrisanastasiadis.com/san/cisco/mds/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect Cisco MDS switches: security updates, sign-in, SSH, SNMPv3, access to mgmt0, unused features, ports and logs, in order.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Cisco MDS — Security Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco MDS — Hardening - Chris KB" />
+<meta property="og:description" content="Protect Cisco MDS switches: security updates, sign-in, SSH, SNMPv3, access to mgmt0, unused features, ports and logs, in order." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/mds/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Cisco MDS — Security Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco MDS — Hardening - Chris KB" />
+<meta property="twitter:description" content="Protect Cisco MDS switches: security updates, sign-in, SSH, SNMPv3, access to mgmt0, unused features, ports and logs, in order." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/mds/security/hardening.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cisco-mds-security-hardening" class="md-skip">
+        <a href="#cisco-mds-hardening" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cisco MDS — Security Hardening
+              Cisco MDS — Hardening
             
           </span>
         </div>
@@ -2285,7 +2285,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Access Control
+    Cisco MDS — Access Control
   
 
     
@@ -2313,7 +2313,7 @@
   <span class="md-ellipsis">
     
   
-    MDS — Authentication
+    Cisco MDS — Authentication
   
 
     
@@ -2341,7 +2341,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Security Encryption
+    Cisco MDS — Encryption
   
 
     
@@ -2378,7 +2378,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Security Hardening
+    Cisco MDS — Hardening
   
 
     
@@ -2396,7 +2396,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco MDS — Security Hardening
+    Cisco MDS — Hardening
   
 
     
@@ -2426,6 +2426,111 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-limit-who-can-reach-the-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Limit Who Can Reach the Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Sign-In
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Sign-In">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#slow-down-password-guessing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slow Down Password Guessing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#close-idle-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Close Idle Sessions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-close-what-you-dont-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Close What You Don't Use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-protect-the-fabric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Protect the Fabric
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7521,7 +7626,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco MDS — Security Encryption</span>
+      <span class="kb-topnav__title">Cisco MDS — Encryption</span>
     </a>
     
 
@@ -7564,172 +7669,159 @@
   
 
 
-<h1 id="cisco-mds-security-hardening">Cisco MDS — Security Hardening<a class="headerlink" href="#cisco-mds-security-hardening" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco MDS — Security Hardening" src="../../../../../assets/san-cisco-mds-security-hardening.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Disable Telnet — transmits credentials in cleartext</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>no<span class="w"> </span>feature<span class="w"> </span>telnet
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Disable HTTP — use HTTPS only</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>no<span class="w"> </span>feature<span class="w"> </span>http-server
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Enable HTTPS for web management and NDFC API</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>feature<span class="w"> </span>https-server
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Disable TFTP server — use SCP for file transfers</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>no<span class="w"> </span>feature<span class="w"> </span>tftp-server
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Disable CDP if not needed (optional — CDP is low-risk; disable only if policy requires)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>no<span class="w"> </span>cdp<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Verify only required services are enabled</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>show<span class="w"> </span>feature<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>telnet<span class="p">|</span>http<span class="p">|</span>tftp<span class="p">|</span>ftp<span class="p">|</span>snmp<span class="p">|</span>ssh
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Expected: telnet disabled, http-server disabled, tftp-server disabled</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1">#           https-server enabled, ssh enabled, snmp enabled</span>
+<h1 id="cisco-mds-hardening">Cisco MDS — Hardening<a class="headerlink" href="#cisco-mds-hardening" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>How to protect a switch, with the most important steps first.</p>
+<p><em>Applies to: Cisco MDS 9000 · NX-OS 9.4</em></p>
+</div>
+<p><img alt="Cisco MDS — Hardening diagram: 1. Update to 9.4(5a), 2. Limit who can reach mgmt0, 3. Personal accounts, strong SSH, 4. Close what you don&#x27;t use" src="kroki-generated-8342a4ce-9bc5-3687-a4dd-0f92db302499.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from published excerpts of Cisco's guides for NX-OS 9.x, read in December 2026. <strong>Nothing was run on a real switch.</strong> Try everything on a test switch first. In the examples, VSAN <code>10</code> is fabric A.</p>
+</div>
+<p><strong>Whoever controls a switch can cut hosts off from their storage</strong>, or give a server access to disks that it shouldn't see.</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> <code>network-admin</code>, and a <strong>working console connection</strong></li>
+<li><strong>Changes:</strong> <strong>some steps can lock you out.</strong> Keep one session open while you test in a second one</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and the example VSANs, ports and names, with your own</li>
+<li><strong>Save</strong> only after your test works. Until then, a restart brings the old settings back</li>
+</ul>
+<h2 id="1-update">1. Update<a class="headerlink" href="#1-update" title="Permanent link">&para;</a></h2>
+<p>Run <strong>9.4(5a)</strong> or later. Older versions have <a href="../../release-notes/">holes rated up to 9.8</a>, and there's no workaround. See <a href="../../operations/install-upgrade/">Install and Upgrade</a>.</p>
+<h2 id="2-limit-who-can-reach-the-switch">2. Limit Who Can Reach the Switch<a class="headerlink" href="#2-limit-who-can-reach-the-switch" title="Permanent link">&para;</a></h2>
+<p>The best protection is a separate management network, with a firewall in front of it. See <a href="../../architecture/ports/">Ports</a>.</p>
+<p>You can add a filter on the switch. This one lets one network use SSH and SNMP:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>configure terminal
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ip access-list MGMT-IN permit tcp &lt;network&gt; &lt;wildcard-mask&gt; any eq port 22
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ip access-list MGMT-IN permit udp &lt;network&gt; &lt;wildcard-mask&gt; any eq port 161
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>interface mgmt0
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  ip access-group MGMT-IN in
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>end
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>show ip access-list MGMT-IN
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># TACACS+ server definitions (encrypted key)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tacacs-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span>key<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;key&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>tacacs-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.1.11<span class="w"> </span>key<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;key&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># AAA server group</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>aaa<span class="w"> </span>group<span class="w"> </span>server<span class="w"> </span>tacacs+<span class="w"> </span>TACACS-SERVERS
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>server<span class="w"> </span><span class="m">10</span>.10.1.10
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>server<span class="w"> </span><span class="m">10</span>.10.1.11
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Authentication: TACACS+ primary, local break-glass fallback</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>aaa<span class="w"> </span>authentication<span class="w"> </span>login<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>TACACS-SERVERS<span class="w"> </span><span class="nb">local</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Authorization: enforce command authorization via TACACS+</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>aaa<span class="w"> </span>authorization<span class="w"> </span>commands<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>TACACS-SERVERS<span class="w"> </span><span class="nb">local</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Accounting: log all exec and configuration commands</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>aaa<span class="w"> </span>accounting<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>TACACS-SERVERS
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># Break-glass local admin (one per fabric; password in vault)</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>username<span class="w"> </span>admin<span class="w"> </span>password<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;strong-password&gt;<span class="w"> </span>role<span class="w"> </span>network-admin
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># Verify AAA</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>show<span class="w"> </span>aaa
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="nb">test</span><span class="w"> </span>aaa<span class="w"> </span>group<span class="w"> </span>TACACS-SERVERS<span class="w"> </span>&lt;test-user&gt;<span class="w"> </span>&lt;test-password&gt;
+<div class="admonition danger">
+<p class="admonition-title">This can lock you out</p>
+<p><strong>Everything that isn't on the list is blocked.</strong> That can include the answers from your time, sign-in and DNS servers. Add a line for each one that you need, use the console, and test before you save.</p>
+</div>
+<ul>
+<li>The mask is a <strong>wildcard</strong> mask. For a /24 network it's <code>0.0.0.255</code></li>
+<li>One interface has <strong>one</strong> incoming filter. A second one replaces the first</li>
+<li><code>mgmt0</code> is a reserved name for a filter</li>
+</ul>
+<p>More: <a href="https://www.cisco.com/c/en/us/td/docs/switches/datacenter/mds9000/sw/8_x/config/security/cisco_mds9000_security_config_guide_8x/configuring_ipv4_and_ipv6_acl.html">Access lists</a>. That guide is for 8.x, so check the command on your version with <code>?</code>.</p>
+<h2 id="3-sign-in">3. Sign-In<a class="headerlink" href="#3-sign-in" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Personal accounts on a sign-in server. See <a href="../authentication/">Authentication</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One local account for emergencies, with its password in a safe</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only the rights that people need. See <a href="../access-control/">Access Control</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>password strength-check</code> is on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH keys of 2048 bits or more. See <a href="../encryption/">Encryption</a></li>
+</ul>
+<h3 id="slow-down-password-guessing">Slow Down Password Guessing<a class="headerlink" href="#slow-down-password-guessing" title="Permanent link">&para;</a></h3>
+<p>This is off by default:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>configure terminal
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>login block-for 100 attempts 5 within 60
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>end
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>show login
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Confirm built-in roles are appropriate</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show<span class="w"> </span>role
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Assign read-only role to monitoring accounts</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># (Role assignment via TACACS+ AV-pair is preferred — no local role assignment needed)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># username monitoring role network-operator</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Verify no accounts have unnecessary admin rights</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>show<span class="w"> </span>user-account
+<p>After 5 wrong passwords in 60 seconds, the switch refuses SSH logins for 100 seconds. <strong>That includes yours.</strong> The console is your way in.</p>
+<h3 id="close-idle-sessions">Close Idle Sessions<a class="headerlink" href="#close-idle-sessions" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>configure terminal
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>line vty
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  exec-timeout 15
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>line console
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  exec-timeout 15
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>end
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Remove default insecure community strings</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>no<span class="w"> </span>snmp-server<span class="w"> </span>community<span class="w"> </span>public
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>no<span class="w"> </span>snmp-server<span class="w"> </span>community<span class="w"> </span>private
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Create SNMPv3 authPriv user for NMS polling</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>snmp-server<span class="w"> </span>user<span class="w"> </span>nms_poll<span class="w"> </span>network-operator<span class="w"> </span>v3<span class="w"> </span>auth<span class="w"> </span>sha<span class="w"> </span>&lt;auth-pass&gt;<span class="w"> </span>priv<span class="w"> </span>aes-128<span class="w"> </span>&lt;priv-pass&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Create SNMPv3 authPriv user for trap receiver</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>snmp-server<span class="w"> </span>host<span class="w"> </span><span class="m">10</span>.10.2.50<span class="w"> </span>traps<span class="w"> </span>version<span class="w"> </span><span class="m">3</span><span class="w"> </span>priv<span class="w"> </span>nms_poll
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Enable relevant trap categories</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>link
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>entity
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>vsan
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>zone
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Verify</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>show<span class="w"> </span>snmp<span class="w"> </span>user
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>show<span class="w"> </span>snmp<span class="w"> </span>host
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>show<span class="w"> </span>snmp<span class="w"> </span>community
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c1"># Expected: no v1/v2c community strings in output</span>
+<p>The default is 30 minutes.</p>
+<h2 id="4-close-what-you-dont-use">4. Close What You Don't Use<a class="headerlink" href="#4-close-what-you-dont-use" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>show feature
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Configure NTP servers</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ntp<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.0.10<span class="w"> </span>prefer
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ntp<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.0.11
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Verify sync</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>show<span class="w"> </span>ntp<span class="w"> </span>status
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Expected: "Clock is synchronized" with stratum &lt;= 5</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>show<span class="w"> </span>ntp<span class="w"> </span>peer-status
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Forward notifications and above to SIEM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>logging<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.3.50<span class="w"> </span><span class="m">5</span><span class="w"> </span>facility<span class="w"> </span>local7
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>logging<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.10.3.51<span class="w"> </span><span class="m">5</span><span class="w"> </span>facility<span class="w"> </span>local7<span class="w">   </span><span class="c1"># secondary/redundant</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Set local buffer size and level</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>logging<span class="w"> </span>logfile<span class="w"> </span>messages<span class="w"> </span><span class="m">6</span><span class="w"> </span>size<span class="w"> </span><span class="m">4194304</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Verify</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>show<span class="w"> </span>logging<span class="w"> </span>server
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>show<span class="w"> </span>logging
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Confirm no production ports in VSAN 1 (insecure default)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>show<span class="w"> </span>vsan<span class="w"> </span><span class="m">1</span><span class="w"> </span>membership
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Should show no F_Ports (host or storage ports)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Enable enhanced zoning on all production VSANs</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>zone<span class="w"> </span>mode<span class="w"> </span>enhanced<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>zone<span class="w"> </span>mode<span class="w"> </span>enhanced<span class="w"> </span>vsan<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Verify</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>show<span class="w"> </span>zone<span class="w"> </span>status<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Check the mode AND "default-zone" on every switch: they are separate settings</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Restrict ISL trunks to only required VSANs — remove VSAN 1</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>interface<span class="w"> </span>fc2/1
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>,20,99
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>no<span class="w"> </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vsan<span class="w"> </span><span class="m">1</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Feature</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>% Inconsistent zone configuration detected</code></td>
-<td>Check <code>show zone status</code> and <code>show zone pending-diff</code> on both switches. Don't commit until you know who made each change.</td>
+<td>Telnet</td>
+<td>Off by default. Keep it off</td>
+</tr>
+<tr>
+<td>NX-API</td>
+<td>Only if you use it. Turn off HTTP with <code>no nxapi http</code></td>
+</tr>
+<tr>
+<td>SNMPv1 and v2c</td>
+<td>Remove the communities, and use SNMPv3</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>banner<span class="w"> </span>motd<span class="w"> </span><span class="c1">#</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>WARNING:<span class="w"> </span>This<span class="w"> </span>system<span class="w"> </span>is<span class="w"> </span><span class="k">for</span><span class="w"> </span>authorized<span class="w"> </span>use<span class="w"> </span>only.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>All<span class="w"> </span>connections<span class="w"> </span>are<span class="w"> </span>monitored<span class="w"> </span>and<span class="w"> </span>recorded.
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Unauthorized<span class="w"> </span>access<span class="w"> </span>or<span class="w"> </span>use<span class="w"> </span>is<span class="w"> </span>prohibited<span class="w"> </span>and<span class="w"> </span>may<span class="w"> </span>result<span class="w"> </span><span class="k">in</span><span class="w"> </span>legal<span class="w"> </span>action.
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1">#</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show snmp community
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>configure terminal
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>no snmp-server community &lt;name&gt;
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>snmp-server globalEnforcePriv
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>end
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Restrict CFS to specific IP addresses (MDS management IPs)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cfs<span class="w"> </span>ipv4<span class="w"> </span>distribute
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>cfs<span class="w"> </span>ipv4<span class="w"> </span>mcast-address<span class="w"> </span><span class="m">239</span>.255.70.83<span class="w">   </span><span class="c1"># default multicast; adjust if needed</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># If using IP distribution, restrict CFS peers</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>cfs<span class="w"> </span>eth<span class="w"> </span>distribute<span class="w">   </span><span class="c1"># or cfs ipv4 distribute — depending on transport</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Verify CFS status</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>show<span class="w"> </span>cfs<span class="w"> </span>status
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>show<span class="w"> </span>cfs<span class="w"> </span>peers
-</code></pre></div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<p><code>globalEnforcePriv</code> refuses SNMPv3 that isn't encrypted. Check your monitoring first.</p>
+<p><strong>Before you turn off a feature,</strong> find out who uses it. Turning it off also deletes its settings.</p>
+<h2 id="5-protect-the-fabric">5. Protect the Fabric<a class="headerlink" href="#5-protect-the-fabric" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unused ports</td>
+<td><code>shutdown</code>, and not in a production VSAN</td>
+</tr>
+<tr>
+<td>Default zone</td>
+<td><strong>Deny</strong>. Check with <code>show zone status</code></td>
+</tr>
+<tr>
+<td>Only known devices on a port</td>
+<td><a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_port_security.html">Port security</a></td>
+</tr>
+<tr>
+<td>Only known switches in the fabric</td>
+<td><a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/security/cisco-mds-9000-nx-os-security-configuration-guide-9x/configuring_fabric_binding.html">Fabric binding</a></td>
+</tr>
+<tr>
+<td>Switches prove who they are</td>
+<td><a href="../authentication/#between-switches">FC-SP</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Port security</strong> can learn the devices that are there now. Do that when all of them are logged in. A device that's missing from the list can't log in later. <strong>Fabric binding</strong> needs a list of switch WWNs on every switch.</p>
+<h2 id="6-logs">6. Logs<a class="headerlink" href="#6-logs" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logs go to another system, with TLS. See <a href="../../architecture/integrations/#logs">Logs</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The time is right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Someone reads <code>show accounting log</code> each month</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> There's an alert for new accounts, zoning changes and failed logins</li>
 </ul>
-<hr />
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>show version</code> shows 9.4(5a) or later</li>
+<li>From a computer outside the management network, port 22 doesn't answer</li>
+<li><code>show snmp community</code> is empty</li>
+<li><code>show feature</code> lists nothing that you don't know</li>
+<li>The emergency account works on the console</li>
+<li>Monitoring, backup and Nexus Dashboard still work</li>
+</ul>
+<p>Cisco also has a <a href="https://sec.cloudapps.cisco.com/security/center/resources/securing_nx_os.html">general hardening guide</a> for NX-OS. Not every command in it exists on MDS.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Mds — Authentication</a></li>
-<li><a href="../access-control/">Mds — Access Control</a></li>
-<li><a href="../encryption/">Mds — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7753,7 +7845,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 05:27:45 UTC"><span class="timeago" datetime="2026-12-30T05:27:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 05:27:45 UTC">2026-12-30</span>
   </span>
 
     
@@ -7790,7 +7882,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cisco MDS — Security Encryption</span>
+      <span class="kb-topnav__title">Cisco MDS — Encryption</span>
     </a>
     
 
@@ -7810,7 +7902,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Security Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: Cisco MDS — Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7848,7 +7940,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Security Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cisco MDS — Encryption">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7858,7 +7950,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Cisco MDS — Security Encryption
+                Cisco MDS — Encryption
               </div>
             </div>
           </a>
