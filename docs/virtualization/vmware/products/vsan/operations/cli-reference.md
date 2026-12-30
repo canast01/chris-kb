@@ -32,7 +32,7 @@ Commonly used ESXi shell and PowerCLI commands for managing and troubleshooting 
 | List all health checks and status | `esxcli vsan health cluster list` |
 | Details for one health check | `esxcli vsan health cluster get -t "<test name>"` |
 | List disk groups | `esxcli vsan storage list` |
-| Object health summary | `esxcli vsan debug object list \| grep -v healthy` |
+| Object health summary | `esxcli vsan debug object health summary get` |
 | Resync queue | `esxcli vsan debug resync summary get` |
 | Resync detail | `esxcli vsan debug resync list` |
 | Check resync throttle | `esxcli vsan resync throttle get` |
@@ -91,8 +91,8 @@ esxcli vsan trace get
 # List all VM object components and their health
 esxcli vsan debug object list
 
-# Show only unhealthy objects (not accessible or degraded)
-esxcli vsan debug object list | grep -i unhealthy
+# Show only objects that are not healthy, with their UUID. No output = all healthy
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 
 # Objects with absent components (data on a failed or removed host)
 esxcli vsan debug object list | grep -i absent
@@ -172,7 +172,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 
 ```bash
 # Check for degraded or absent components
-esxcli vsan debug object list | grep -v healthy
+esxcli vsan debug object list | grep -iE "absent|degraded"
 
 # vSAN health check — disk layer
 esxcli vsan health cluster list | grep -i disk

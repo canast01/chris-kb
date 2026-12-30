@@ -1,152 +1,129 @@
 ---
 tags:
   - operations
-description: "Morning checks covering all components that can silently degrade overnight. Target: complete in under 15 minutes."
+  - vmware
+  - vsphere-8
+description: "Daily vSphere checks with PowerCLI and ESXCLI: hosts, clusters, datastores, vSAN, snapshots, alarms and backups."
 ---
 # Daily Health Check
 
 <div class="kb-summary">
-Morning checks covering all components that can silently degrade overnight. Target: complete in under 15 minutes.
+Check vSphere once a day with commands. Every command here only reads.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0*
 </div>
+
+Prefer to click? Use the [Morning Health Check](../morning-health-check/index.md) instead. You don't need both.
 
 ```d2
 direction: right
 
-begin_checks: "Begin Checks" {shape: oval}
-3_cluster_ha_drs: "3. Cluster HA / DRS" {shape: rectangle}
-4_datastore_free_space: "4. Datastore Free Space" {shape: rectangle}
-5_vsan_health: "5. vSAN Health" {shape: rectangle}
-6_critical_vm_status: "6. Critical VM Status" {shape: rectangle}
-7_active_alarms: "7. Active Alarms" {shape: rectangle}
-8_backup_job_status: "8. Backup Job Status" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> 3_cluster_ha_drs
-3_cluster_ha_drs -> 4_datastore_free_space
-4_datastore_free_space -> 5_vsan_health
-5_vsan_health -> 6_critical_vm_status
-6_critical_vm_status -> 7_active_alarms
-7_active_alarms -> 8_backup_job_status
-8_backup_job_status -> generate_report
+a: "1. Hosts\nand clusters"
+b: "2. Datastores"
+c: "3. vSAN"
+d: "4. VMs and\nsnapshots"
+e: "5. Alarms"
+f: "6. Backups"
+a -> b -> c -> d -> e -> f
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a read-only role in vCenter, SSH to one vSAN host, and rights to read backup jobs
+- **Connect:** `Connect-VIServer <vcenter>`. It asks for your password
+- **Know what's normal:** which VMs should be off, and which hosts are in maintenance
 
----
-
-## 3. Cluster HA / DRS
+## 1. Hosts and Clusters
 
 ```powershell
-# Check HA and DRS are enabled
+Get-VMHost | Where-Object { $_.ConnectionState -ne "Connected" } | Select-Object Name, ConnectionState
 Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled, DrsAutomationLevel
-
-# Check active HA errors
-Get-VIEvent -Types Error -MaxSamples 200 |
-    Where-Object { $_.FullFormattedMessage -match "HA|DRS" } |
-    Select-Object CreatedTime, FullFormattedMessage | Select-Object -First 10
 ```
 
-## 4. Datastore Free Space
+The first command should return **nothing**, except hosts in planned maintenance. `HAEnabled` should be `True` on every production cluster.
+
+## 2. Datastores
 
 ```powershell
-# Flag datastores below 20% free
-Get-Datastore | Where-Object { ($_.FreeSpaceGB / $_.CapacityGB) -lt 0.20 } |
-    Select-Object Name,
-        @{N="FreeGB"; E={ [math]::Round($_.FreeSpaceGB,1) }},
-        @{N="CapGB";  E={ [math]::Round($_.CapacityGB,1) }},
-        @{N="Free%";  E={ [math]::Round($_.FreeSpaceGB/$_.CapacityGB*100,1) }}
+Get-Datastore | Where-Object { $_.CapacityGB -gt 0 -and $_.FreeSpaceGB / $_.CapacityGB -lt 0.20 } |
+    Select-Object Name, Type,
+        @{N="FreeGB";  E={[math]::Round($_.FreeSpaceGB, 1)}},
+        @{N="FreePct"; E={[math]::Round($_.FreeSpaceGB / $_.CapacityGB * 100, 1)}}
 ```
 
-## 5. vSAN Health
+This lists datastores with less than 20% free. That's a common starting point, not a VMware limit. **Judge vSAN by its own thresholds:** [Capacity Review](capacity-review.md).
+
+## 3. vSAN
+
+On any host in the cluster:
 
 ```bash
-# Run on any ESXi host in the vSAN cluster
-esxcli vsan health cluster list | grep -v "Green\|healthy"
-
-# Check for resyncing objects
-esxcli vsan debug object list | grep -i "Resyncing\|Degraded\|Absent" | wc -l
+esxcli vsan health cluster list
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
 ```
 
-## 6. Critical VM Status
+- The first command shows **green** for each test. For details of one test: `esxcli vsan health cluster get -t "<test name>"`
+- In the second, all objects are in the `healthy` row, and `inaccessible` is **0** ([KB 326551](https://knowledge.broadcom.com/external/article/326551))
+- In the third, `Total Number Of Resyncing Objects` is **0**, or falls each time you look
+
+Something else? See [vSAN Degraded Objects](../runbooks/vsan-degraded-objects.md).
+
+## 4. VMs and Snapshots
 
 ```powershell
-# Check VMs with PoweredOff state (expected list should be known)
-Get-VM | Where-Object { $_.PowerState -ne "PoweredOn" } |
-    Select-Object Name, PowerState, Guest
+Get-VM | Where-Object { $_.PowerState -ne "PoweredOn" } | Select-Object Name, PowerState
+```
 
-# Check snapshots older than 3 days
+Compare it with your list of VMs that should be off. Then find snapshots older than three days:
+
+```powershell
 Get-VM | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-3) } |
-    Select-Object VM, Name, Created, SizeGB
+    Select-Object VM, Name, Created, @{N="SizeGB"; E={[math]::Round($_.SizeGB, 1)}}
 ```
 
-## 7. Active Alarms
+Don't delete one before you know who owns it: [Snapshot Cleanup](../runbooks/snapshot-cleanup.md).
+
+## 5. Alarms
 
 ```powershell
-# All triggered alarms at cluster and higher scope
-Get-Folder "Datacenters" | Get-View |
-    Select-Object -ExpandProperty TriggeredAlarmState |
-    ForEach-Object {
-        [PSCustomObject]@{
-            Entity = (Get-View $_.Entity).Name
-            Alarm  = (Get-View $_.Alarm).Info.Name
-            Status = $_.OverallStatus
-            Time   = $_.Time
-        }
-    } | Where-Object { $_.Status -ne "green" }
+$root = Get-View (Get-View ServiceInstance).Content.RootFolder
+$root.TriggeredAlarmState | ForEach-Object {
+    [PSCustomObject]@{
+        Object       = (Get-View $_.Entity).Name
+        Alarm        = (Get-View $_.Alarm).Info.Name
+        Status       = $_.OverallStatus
+        Since        = $_.Time
+        Acknowledged = $_.Acknowledged
+    }
+} | Sort-Object Status, Since
 ```
 
-## 8. Backup Job Status
+Every red alarm needs an owner: [Alert Review](alert-review.md).
+
+## 6. Backups
+
+With Veeam, on the backup server:
 
 ```powershell
-# Veeam — check last 24h job results
-Get-VBRJob | ForEach-Object {
-    $last = Get-VBRRestorePoint -Job $_ | Sort-Object CreationTime -Descending | Select-Object -First 1
-    [PSCustomObject]@{ Job = $_.Name; LastResult = $_.GetLastResult(); LastRun = $_.ScheduleOptions.LatestRunLocal }
-} | Where-Object { $_.LastResult -ne "Success" }
+$since = (Get-Date).AddHours(-24)
+Get-VBRBackupSession | Where-Object { $_.CreationTime -ge $since -and $_.Result -ne "Success" } |
+    Select-Object Name, CreationTime, EndTime, State, Result
 ```
 
-## 9. Identity Source / SSO
+- A job that is still running also appears here
+- A job that **didn't start** doesn't appear. Compare with your list of jobs
+- Agent jobs have their own command, `Get-VBRComputerBackupJobSession`
 
-```powershell
-# Verify LDAP/AD identity source is reachable
-Get-SsoAuthenticationSource | Select-Object Name, Type, Enabled
-# Check for recent SSO errors in vCenter events
-Get-VIEvent -MaxSamples 100 | Where-Object { $_.FullFormattedMessage -match "SSO\|identity\|LDAP" } |
-    Select-Object -First 5 CreatedTime, FullFormattedMessage
-```
-
-## Daily Check Summary Template
-
-| Area | Status | Notes |
-|---|---|---|
-| vCenter reachable | | |
-| All hosts connected | | |
-| HA/DRS enabled | | |
-| No datastores < 20% free | | |
-| vSAN health all green | | |
-| No critical VM alarms | | |
-| No stale snapshots | | |
-| All backup jobs succeeded | | |
-| Identity source healthy | | |
-
----
+Other products: [Backup Failure](../runbooks/backup-failure.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Each check was done, and its result written down
+- [ ] Every problem has a ticket and an owner
 
 ## See also
 
-- [Alert Health Check](alert-review.md)
+- [Morning Health Check](../morning-health-check/index.md)
+- [Alert Review](alert-review.md)
 - [Capacity Review](capacity-review.md)
-- [Management Access Check](management-access-check.md)
-- [Virtualization Health Checks](index.md)

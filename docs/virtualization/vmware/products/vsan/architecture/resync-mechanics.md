@@ -118,18 +118,16 @@ The 30% free capacity rule exists because vSAN must be able to place a **complet
 
 **Alert thresholds:**
 
-| Capacity used | Status | Action |
-|---|---|---|
-| < 60% | Healthy | Normal operations |
-| 60–70% | Monitor | Plan capacity expansion |
-| 70–75% | Warning | Alert — stop adding VMs until expanded |
-| > 75% | Critical | Immediate risk — rebuild may fail if any disk fails |
-| > 80% | Blocked | vSAN may refuse to write new data |
+vSAN works out its limits from your cluster. The **lower** of the two values counts ([KB 326889](https://knowledge.broadcom.com/external/article/326889)):
 
-```bash
-# Check cluster-wide capacity
-esxcli vsan storage list | grep -E "Used Capacity|Total Capacity"
-```
+| Colour | Host rebuild reserve off | Host rebuild reserve on |
+|---|---|---|
+| Yellow | 70% full, or the host rebuild threshold | 70% full, or 80% of the host rebuild threshold |
+| Red | 90% full, or the operations threshold | 90% full, or the host rebuild threshold |
+
+vSAN also starts to rebalance when a single disk reaches 80%.
+
+Read the real numbers in the vSphere Client: **Cluster → Monitor → vSAN → Capacity**.
 
 ```powershell
 # PowerCLI capacity check with percentage

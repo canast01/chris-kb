@@ -1,122 +1,115 @@
 ---
 tags:
   - operations
-description: "Run this check weekly to confirm all management endpoints are reachable and access controls are healthy."
+  - vmware
+  - vsphere-8
+description: "Check each week that you can sign in to vCenter, ESXi, NSX and SDDC Manager, also when Active Directory is down."
 ---
 # Management Access Check
 
 <div class="kb-summary">
-Run this check weekly to confirm all management endpoints are reachable and access controls are healthy.
+Check that you can still sign in to every management system, **also when Active Directory is down**.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0*
 </div>
-
-Checks to perform in vCenter UI:
-
-- [ ] vCenter SSO Health: Administration → Single Sign On → Diagnostics → Diagnostic Site Connectivity
-- [ ] Identity sources: Administration → Single Sign On → Configuration → Identity Sources — all should show Connected
-- [ ] System health: Administration → Deployments → System Configuration — all services green
 
 ```d2
 direction: right
 
-begin_checks: "Begin Checks" {shape: oval}
-nsx_manager_access: "NSX Manager Access" {shape: rectangle}
-sddc_manager_access_vcf: "SDDC Manager Access (VCF)" {shape: rectangle}
-aria_operations_access: "Aria Operations Access" {shape: rectangle}
-adldap_identity_source_health: "AD/LDAP Identity Source Health" {shape: rectangle}
-access_control_review: "Access Control Review" {shape: rectangle}
-failed_login_monitoring: "Failed Login Monitoring" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> nsx_manager_access
-nsx_manager_access -> sddc_manager_access_vcf
-sddc_manager_access_vcf -> aria_operations_access
-aria_operations_access -> adldap_identity_source_health
-adldap_identity_source_health -> access_control_review
-access_control_review -> failed_login_monitoring
-failed_login_monitoring -> generate_report
+y: "You"
+ad: "Active Directory"
+e: "Emergency account\nin the vault"
+v: "vCenter"
+o: "NSX, SDDC Manager"
+h: "ESXi hosts"
+y -> ad -> v: "normal"
+ad -> o: "normal"
+y -> e -> v: "AD is down"
+e -> o
+e -> h: "vCenter is down"
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** your own admin account. Use emergency accounts only as your rules allow
+- **CA certificate:** have the file of the CA that signed the certificates. Never skip the check with `-k`
 
----
-
-## NSX Manager Access
+## 1. Does Each System Answer?
 
 ```bash
-# Verify NSX Manager cluster health (SSH to NSX Manager)
-get cluster status   # Should show: STABLE
-get services         # All critical services should show: running
+CA=/path/to/ca.pem
+for h in <vcenter> <nsx-manager> <sddc-manager>; do
+  printf '%s ' "$h"
+  curl --cacert "$CA" -s -o /dev/null -m 10 -w '%{http_code}\n' "https://$h/"
+done
 ```
 
-## SDDC Manager Access (VCF)
+A number such as `200` or `302` means that it answers. `000` means no connection, or a certificate problem: run it again without `-s` to see why.
 
-```bash
-CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# SDDC Manager API health check
-curl --cacert "$CA" -u admin@local https://sddc-manager.example.local/v1/health-summary | python3 -m json.tool
+**Then sign in to each one.** An answer doesn't prove that sign-in works.
+
+## 2. NSX Manager
+
+With SSH:
+
+```text
+get cluster status
+get services
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+You want `Overall Status: STABLE`, and `Service state: running` for the services you use.
 
-## Aria Operations Access
+## 3. SDDC Manager
 
-Confirm Aria Ops is receiving telemetry:
-1. Log in to `https://aria-ops.example.local`
-2. Environment → Object Browser → confirm vCenter adapter shows `Collection State: OK`
-3. Check last collection time — should be within the last 5 minutes
+Only with VMware Cloud Foundation. Sign in and look at the dashboard for failed tasks and expired passwords. More: [VCF](../../products/vmware-cloud-foundation/index.md).
 
-## AD/LDAP Identity Source Health
+## 4. Active Directory
+
+In vCenter, open **Administration → Single Sign On → Configuration → Identity Sources**, and check that your domain is there. The list doesn't prove that it works, so sign in with a domain account.
+
+You can also test LDAP from a Linux computer. `-W` asks for the password, so it stays out of your history:
 
 ```bash
-# Test LDAP connectivity (run from a Linux admin host)
-ldapsearch -H ldaps://dc1.example.local:636 -D "cn=svc_vcenter,ou=service_accounts,dc=corp,dc=local" \
-    -w '<password>' -b "dc=corp,dc=local" "(sAMAccountName=admin)" sAMAccountName
-# Should return at least one result
+ldapsearch -H ldaps://<domain-controller>:636 -D "<service-account-dn>" -W \
+  -b "<base-dn>" "(sAMAccountName=<your-user>)" sAMAccountName
 ```
 
-## Access Control Review
+- [ ] There's more than one domain controller
+- [ ] You know when their LDAPS certificate expires. When it does, domain sign-in to vCenter stops
 
-Run monthly (in addition to weekly connectivity checks):
+## 5. Emergency Accounts
 
-- [ ] Review stale user accounts: Administration → Users and Groups — remove leavers
-- [ ] Review service account usage: confirm all service accounts still needed
-- [ ] Verify MFA is enforced for admin console access (via SSO policy or Workspace ONE Access)
-- [ ] Review vCenter role assignments: Administration → Access Control → Roles
-- [ ] Confirm no direct permission grants to individual users (should be via group memberships)
-- [ ] Check break-glass accounts: password still in vault; access log reviewed
+- [ ] The password of `administrator@vsphere.local` is in the vault, and works
+- [ ] So is `root` for vCenter and for the ESXi hosts
+- [ ] Each use leaves a trace, and someone reads it
+- [ ] The vault itself opens when Active Directory or vSphere is down
 
-## Failed Login Monitoring
+## 6. Failed Sign-Ins
+
+On vCenter:
 
 ```bash
-# Check vCenter SSO audit log for failed logins
-# Web logins that failed (vCenter 7 and 8)
 grep "com.vmware.sso.LoginFailure" /var/log/vmware/sso/websso.log | tail -20
 ```
 
-Alert on > 5 failed logins for any account in a 15-minute window.
+Look for many failures from one account or address. Better: send the logs to a central system, and let it alert you.
 
----
+## 7. Each Month: Who Has Access?
+
+- [ ] People who left are gone
+- [ ] Rights go to **groups**, not to single people
+- [ ] Few people have the Administrator role
+- [ ] Each service account is still needed, and has only the rights it needs
+- [ ] Admins sign in with a second factor
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] You signed in to every system, not just opened the page
+- [ ] The emergency account works
+- [ ] Every problem has a ticket
 
 ## See also
 
-- [Alert Health Check](alert-review.md)
-- [Capacity Review](capacity-review.md)
+- [Login and Access Issues](../troubleshooting/login-access-issue.md)
+- [Certificate Renewal Planning](../runbooks/certificate-renewal-planning.md)
 - [Daily Health Check](daily-health-check.md)
-- [Virtualization Health Checks](index.md)

@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — VMware health checks rewritten
+
+- **Don't trust old copies of the vSAN object check.** It printed lines even when everything was healthy. Another command, for capacity, didn't show capacity at all. 13 more VMware pages are corrected. [vSAN health checks](virtualization/vmware/products/vsan/operations/health-checks.md).
+- **7 health-check pages rewritten** in plain English for vSphere 8.0. [Daily Health Check](virtualization/vmware/operations/health-checks/daily-health-check.md).
+- **vSAN limits now follow Broadcom's rules,** which depend on your cluster, instead of one fixed percentage. [Capacity Review](virtualization/vmware/operations/health-checks/capacity-review.md).
+- **Time check corrected:** the old command didn't show how wrong a host's clock is. [Morning Health Check](virtualization/vmware/operations/morning-health-check/index.md).
+- The facts come from Broadcom's and Veeam's documents. Nothing was run on a real system.
+
 ### 2026-12-29 — Cisco MDS pages rewritten
 
 - **Update MDS switches to NX-OS 9.4(5a).** Cisco published security holes rated up to 9.8 in October 2026, and 9.3 and older get no fix. [What to run](san/cisco/mds/release-notes.md).

@@ -77,7 +77,7 @@ esxcli vsan debug object list | grep -i degraded
 esxcli vsan debug resync summary get
 
 # Check capacity — rebuild requires free space
-esxcli vsan storage list | grep -E "Used Capacity|Free Capacity"
+# Capacity: vSphere Client, Cluster > Monitor > vSAN > Capacity
 ```
 
 !!! warning "Common errors"

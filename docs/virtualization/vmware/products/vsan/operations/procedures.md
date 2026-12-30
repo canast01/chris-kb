@@ -51,7 +51,7 @@ A capacity disk failure causes all components on that disk to go absent. vSAN wa
 
 ```bash
 esxcli vsan storage list | grep -E "naa\.|Health|State"
-esxcli vsan debug object list | grep -v healthy
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 ```
 
 !!! danger "Stop here: the disk removal and replacement steps were removed"
@@ -87,7 +87,7 @@ A failed cache SSD takes the entire disk group offline. All components on all ca
 
 ```bash
 esxcli vsan storage list | grep -E "Is SSD|Disk Group UUID|naa\."
-esxcli vsan debug object list | grep -v healthy
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 ```
 
 !!! danger "Stop here: the disk group removal and rebuild steps were removed"
@@ -394,7 +394,7 @@ If objects remain non-compliant after a cluster change (host added, disk replace
 **Step 1 — Identify non-compliant objects**
 
 ```bash
-esxcli vsan debug object list | grep -i non-compliant
+esxcli vsan debug object health summary get
 ```
 
 ```powershell
@@ -1232,7 +1232,7 @@ Non-compliant objects are vSAN objects that do not meet their assigned storage p
 **Step 1 — Check via CLI**
 
 ```bash
-esxcli vsan debug object list | grep -i "non-compliant\|degraded\|absent"
+esxcli vsan debug object health summary get
 ```
 
 **Step 2 — Full report with VM names (PowerCLI)**
@@ -1422,7 +1422,7 @@ Cluster → Monitor → vSAN → Skyline Health — resolve all errors and warni
 
 ```bash
 # Confirm no degraded, absent, or non-compliant objects
-esxcli vsan debug object list | grep -iv healthy
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 # Expected: no output
 ```
 
@@ -1498,7 +1498,7 @@ Use this workflow when a VM reports slow storage performance. Work through each 
 Rule out infrastructure-level issues first:
 
 ```bash
-esxcli vsan health cluster list | grep -i fail
+esxcli vsan health cluster list | grep -wE "red|yellow"
 ```
 
 

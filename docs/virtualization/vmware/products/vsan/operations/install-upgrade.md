@@ -58,8 +58,8 @@ esxcli system version get
 # Verify vSAN health
 esxcli vsan health cluster list
 
-# Check object compliance
-esxcli vsan debug object list | grep -i noncompliant
+# Check object health: every row except healthy should be 0
+esxcli vsan debug object health summary get
 ```
 
 ## ESA Migration

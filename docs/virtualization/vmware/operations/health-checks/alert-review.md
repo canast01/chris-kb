@@ -1,97 +1,85 @@
 ---
 tags:
   - operations
-description: "Alert Health Check reference covering Active Alerts Review, Aria Operations Alerts, Hardware Alerts, Backup Alerts, Repeat Alerts and 2 more sections."
+  - vmware
+  - vsphere-8
+description: "Review vSphere alarms each week: give each one an owner, fix the cause, and tune the ones that nobody needs."
 ---
-# Alert Health Check
+# Alert Review
 
 <div class="kb-summary">
-Alert Health Check reference covering Active Alerts Review, Aria Operations Alerts, Hardware Alerts, Backup Alerts, Repeat Alerts and 2 more sections.
+Go through open alarms once a week, so that a real one gets noticed.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-begin_checks: "Begin Checks" {shape: oval}
-active_alerts_review: "Active Alerts Review" {shape: rectangle}
-aria_operations_alerts: "Aria Operations Alerts" {shape: rectangle}
-hardware_alerts: "Hardware Alerts" {shape: rectangle}
-backup_alerts: "Backup Alerts" {shape: rectangle}
-repeat_alerts: "Repeat Alerts" {shape: rectangle}
-false_positives_and_stale_alerts: "False Positives and Stale Alerts" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> active_alerts_review
-active_alerts_review -> aria_operations_alerts
-aria_operations_alerts -> hardware_alerts
-hardware_alerts -> backup_alerts
-backup_alerts -> repeat_alerts
-repeat_alerts -> false_positives_and_stale_alerts
-false_positives_and_stale_alerts -> generate_report
+a: "Open alarm"
+r: "Real problem?"
+o: "Owner, ticket, date"
+t: "Tune the alarm,\nand write down why"
+f: "Fix the cause"
+a -> r
+r -> o: yes
+r -> t: no
+o -> f
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to vCenter and to your monitoring
+- **Have last week's list,** to see what came back
 
----
+## 1. List the Alarms
 
-## Active Alerts Review
+```powershell
+$root = Get-View (Get-View ServiceInstance).Content.RootFolder
+$root.TriggeredAlarmState | ForEach-Object {
+    [PSCustomObject]@{
+        Object       = (Get-View $_.Entity).Name
+        Alarm        = (Get-View $_.Alarm).Info.Name
+        Status       = $_.OverallStatus
+        Since        = $_.Time
+        Acknowledged = $_.Acknowledged
+    }
+} | Sort-Object Status, Since
+```
 
-- Review all critical alerts in vCenter — confirm each has an owner or action
-- Review warning alerts — identify any that have been open longer than expected
-- Check for alerts that triggered during a recent maintenance window
+## 2. Sort Them
 
-## Aria Operations Alerts
+| Alarm | Do this |
+|---|---|
+| Red, no owner | Give it an owner **today** |
+| Red, has an owner | Is there progress? If not, escalate |
+| Yellow for more than a week | Fix it, or change the limit |
+| Comes back every week | Nobody has fixed the cause. Open a problem ticket |
+| Started during a change | Was it expected? Then it should be gone now |
 
-- Review Aria Operations alert dashboard
-- Identify any critical or high-severity alerts
-- Confirm alerts are not suppressed unnecessarily outside maintenance windows
+!!! warning "Acknowledge doesn't fix anything"
+    **Acknowledge** tells others that someone is working on it. **Reset to green** only hides the alarm. Check the cause first.
 
-## Hardware Alerts
+## 3. Look Outside vCenter
 
-- Review iDRAC alerts for all VxRail nodes and other servers
-- Confirm no outstanding disk, memory, NIC, or PSU alerts
+- [ ] **Hardware:** the server's own management, such as iDRAC, for disks, memory, fans and power
+- [ ] **Backups:** failed jobs, and jobs that didn't start
+- [ ] **Monitoring:** critical alerts, and systems that stopped sending data
 
-## Backup Alerts
+A system that sends **nothing** looks healthy. Check when its last data arrived.
 
-- Review backup platform for failed or missed jobs
-- Confirm all critical VMs and systems have a successful recent backup
+## 4. Tune
 
-## Repeat Alerts
-
-- Identify alerts that fire repeatedly without resolution
-- Review repeat alerts for tuning or permanent fixes
-- Suppress intentionally only with a documented reason and expiry
-
-## False Positives and Stale Alerts
-
-- Remove or disable alerts that no longer apply
-- Review alert thresholds — adjust if consistently firing below the meaningful threshold
-
-## Alert Owner and Next Action
-
-For each open critical alert, confirm:
-- Owner assigned
-- Next action documented
-- Escalation path clear if not resolved within SLA
-
----
+Change an alarm only if it never leads to work. Write down **what** you changed, **why**, **who** agreed, and **when** you'll look again. If you silence one for maintenance, set an end time.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Each red alarm has an owner, a next step and a date
+- [ ] Every silenced alarm has a reason and an end date
+- [ ] The list is saved for next week
 
 ## See also
 
-- [Capacity Review](capacity-review.md)
 - [Daily Health Check](daily-health-check.md)
-- [Management Access Check](management-access-check.md)
-- [Virtualization Health Checks](index.md)
+- [Incident Response](../runbooks/incident-response.md)
+- [Known Issues](../troubleshooting/known-issues.md)

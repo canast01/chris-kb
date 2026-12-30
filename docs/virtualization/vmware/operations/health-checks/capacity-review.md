@@ -1,110 +1,128 @@
 ---
 tags:
   - operations
-description: "Run this check weekly or after any significant workload addition."
+  - vmware
+  - vsphere-8
+description: "Review vSphere capacity: CPU and memory after a host failure, datastores, thin disks, vSAN thresholds and snapshots."
 ---
 # Capacity Review
 
 <div class="kb-summary">
-Run this check weekly or after any significant workload addition.
+Check how full the platform is, and when you need more. Do it each month, and before you add many VMs.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0*
 </div>
-
-Alert thresholds:
-- > 75% used: review and plan expansion
-- > 85% used: immediate action — thin provisioned disks may fail to inflate
 
 ```d2
 direction: right
 
-begin_checks: "Begin Checks" {shape: oval}
-vsan_capacity: "vSAN Capacity" {shape: rectangle}
-snapshot_growth: "Snapshot Growth" {shape: rectangle}
-thin_provisioning_risk: "Thin Provisioning Risk" {shape: rectangle}
-backup_repository_usage: "Backup Repository Usage" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> vsan_capacity
-vsan_capacity -> snapshot_growth
-snapshot_growth -> thin_provisioning_risk
-thin_provisioning_risk -> backup_repository_usage
-backup_repository_usage -> verify
-verify -> generate_report
+m: "Measure"
+f: "Can one host\nfail?"
+t: "How long until\nit's full?"
+o: "Order in time"
+m -> f -> t -> o
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to vCenter
+- **Have last month's numbers.** One measurement shows how full it is, but not how fast it fills
 
----
-
-## vSAN Capacity
-
-```bash
-# On any cluster ESXi host
-esxcli vsan storage capacity get
-# Review: total capacity, used, free, and "slack" (reserved for rebuild)
-
-# Via vCenter UI: vSAN cluster → Monitor → Capacity
-# Check "Used Capacity" — keep below 70% to allow object rebuild headroom
-```
-
-vSAN capacity thresholds:
-- > 60% used: plan capacity expansion
-- > 70% used: critical — rebuild operations may fail if a disk fails
-
-## Snapshot Growth
+## 1. CPU and Memory
 
 ```powershell
-# Find VMs with large or old snapshots
-Get-VM | Get-Snapshot | Where-Object {$_.SizeMB -gt 10240 -or $_.Created -lt (Get-Date).AddDays(-7)} |
-    Select-Object VM, Name, Created, SizeMB | Sort-Object SizeMB -Descending
-```
-
-Action: snapshots older than 7 days should be reviewed with the VM owner; snapshots > 50 GB should be removed if not actively in use.
-
-## Thin Provisioning Risk
-
-```powershell
-# Compare provisioned vs. actual used space per datastore
-Get-Datastore | Where-Object {$_.Type -eq "VMFS"} | ForEach-Object {
-    $ds = $_
-    $vms = Get-VM -Datastore $ds
-    $provGB = ($vms | Get-HardDisk | Measure-Object -Property CapacityGB -Sum).Sum
-    [PSCustomObject]@{
-        Datastore = $ds.Name
-        CapacityGB = [math]::Round($ds.CapacityGB, 1)
-        ProvisionedGB = [math]::Round($provGB, 1)
-        OvercommitRatio = [math]::Round($provGB / $ds.CapacityGB, 2)
+Get-Cluster | ForEach-Object {
+    $h = @($_ | Get-VMHost | Where-Object { $_.ConnectionState -eq "Connected" })
+    if ($h.Count -gt 1) {
+        $total = ($h | Measure-Object MemoryTotalGB -Sum).Sum
+        $used  = ($h | Measure-Object MemoryUsageGB -Sum).Sum
+        $big   = ($h | Measure-Object MemoryTotalGB -Maximum).Maximum
+        [PSCustomObject]@{
+            Cluster            = $_.Name
+            Hosts              = $h.Count
+            MemUsedPct         = [math]::Round($used / $total * 100)
+            MemUsedPctOneFewer = [math]::Round($used / ($total - $big) * 100)
+        }
     }
-} | Sort-Object OvercommitRatio -Descending
+}
 ```
 
-Alert if overcommit ratio > 2.0 on a datastore approaching 70% usage.
+`MemUsedPctOneFewer` is how full the cluster would be **without its largest host**. If it's near 100, a host failure means slow VMs, or VMs that don't start. This is a snapshot of now, so run it at a busy time.
 
-## Backup Repository Usage
+## 2. Datastores
 
-Check primary and SOBR capacity tier fill levels — alert operators when performance tier > 80% full:
-- CommVault: Command Center → Storage → Disk Libraries
-- Veeam: VBR console → Backup Infrastructure → Repositories
-- NetBackup: OpsCenter → Reports → Storage Unit Utilization
+```powershell
+Get-Datastore | Where-Object { $_.CapacityGB -gt 0 -and $_.FreeSpaceGB / $_.CapacityGB -lt 0.20 } |
+    Select-Object Name, Type,
+        @{N="FreeGB";  E={[math]::Round($_.FreeSpaceGB, 1)}},
+        @{N="FreePct"; E={[math]::Round($_.FreeSpaceGB / $_.CapacityGB * 100, 1)}}
+```
 
----
+## 3. Thin Disks
+
+Thin disks promise more space than they use. If they all grow, the datastore fills up, and VMs stop.
+
+```powershell
+Get-Datastore | Where-Object { $_.Type -eq "VMFS" } | ForEach-Object {
+    $s = $_.ExtensionData.Summary
+    $promised = $s.Capacity - $s.FreeSpace + $s.Uncommitted
+    [PSCustomObject]@{
+        Datastore   = $_.Name
+        CapacityGB  = [math]::Round($s.Capacity / 1GB)
+        PromisedGB  = [math]::Round($promised / 1GB)
+        PromisedPct = [math]::Round($promised / $s.Capacity * 100)
+    }
+} | Sort-Object PromisedPct -Descending
+```
+
+Above 100% isn't wrong, but then **watch the free space closely**.
+
+## 4. vSAN
+
+Open **Cluster → Monitor → vSAN → Capacity**. Don't use one fixed percentage. vSAN works out its limits from your cluster ([KB 326889](https://knowledge.broadcom.com/external/article/326889)):
+
+| Colour | Host rebuild reserve off | Host rebuild reserve on |
+|---|---|---|
+| Yellow | 70% full, or the host rebuild threshold | 70% full, or 80% of the host rebuild threshold |
+| Red | 90% full, or the operations threshold | 90% full, or the host rebuild threshold |
+
+The **lower** of the two values counts. Small clusters need more free space: rebuilding one host takes about 25% of a 4-host cluster, but 8% of a 12-host cluster.
+
+Step by step: [vSAN Capacity Review Runbook](../runbooks/vsan-capacity-check.md).
+
+## 5. Snapshots
+
+```powershell
+Get-VM | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-3) } |
+    Select-Object VM, Name, Created, @{N="SizeGB"; E={[math]::Round($_.SizeGB, 1)}}
+```
+
+## 6. Backup Storage
+
+Check free space in your backup product too. When it's full, backups stop.
+
+- [Veeam](../../../../backup/products/veeam/index.md)
+- [NetBackup](../../../../backup/products/netbackup/index.md)
+- [Commvault](../../../../backup/products/commvault/index.md)
+
+## 7. When Is It Full?
+
+```text
+Example, with invented numbers
+Free now              6.0 TB
+Growth per month      1.5 TB
+Time left             6.0 / 1.5 = 4 months
+Delivery takes        3 months   -> order within 1 month
+```
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The numbers and the date are saved for next month
+- [ ] Every cluster can lose one host
+- [ ] The time left is longer than the delivery time, or an order is raised
 
 ## See also
 
-- [Alert Health Check](alert-review.md)
 - [Daily Health Check](daily-health-check.md)
-- [Management Access Check](management-access-check.md)
-- [Virtualization Health Checks](index.md)
+- [Snapshot Cleanup](../runbooks/snapshot-cleanup.md)
+- [VM Lifecycle](../runbooks/vm-lifecycle.md)

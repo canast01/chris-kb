@@ -185,7 +185,7 @@ Get-VM -Location $cluster | ForEach-Object {
 esxcli vsan debug object list
 
 # Objects that are not healthy
-esxcli vsan debug object list | grep -v "Healthy"
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 
 # Filter by specific health states
 esxcli vsan debug object list | grep -i "absent"
@@ -498,7 +498,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 ## Verify resolution
 
 - vSAN Skyline Health shows all checks green: vSphere Client → Cluster → Monitor → vSAN → Skyline Health
-- `esxcli vsan debug object list | grep -v Healthy` returns no output — all objects healthy
+- `esxcli vsan debug object health summary get` shows 0 in every row except `healthy`
 - `vmkping -I vmk2 -d -s 8972 <peer-vmk-ip>` shows 0% packet loss to all cluster peers
 - vSAN Performance graphs show latency below thresholds (read < 10 ms, write < 20 ms)
 - No new LSOM or disk errors: `grep -i "lsom\|fail" /var/log/vmkernel.log | tail -10`

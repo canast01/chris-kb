@@ -80,7 +80,7 @@ esxcli vsan debug resync list
 esxcli vsan debug resync list | grep -E "Total Bytes|Remaining"
 
 # Check if objects are degraded
-esxcli vsan debug object list | grep -v healthy
+esxcli vsan debug object health summary get
 ```
 
 ## Step 4: Queue Depth and Congestion

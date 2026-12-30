@@ -38,17 +38,17 @@ echo "=== 3. Disk group state ==="
 esxcli vsan storage list | grep -E "Disk Group UUID|Is SSD|Health|State|Tier"
 
 echo "=== 4. Object health summary ==="
-esxcli vsan debug object list | grep -v healthy | wc -l
-echo "unhealthy objects (0 = all good)"
+esxcli vsan debug object health summary get
+echo "all good = every row except healthy is 0"
 
 echo "=== 5. Resync queue ==="
 esxcli vsan debug resync summary get
 
 echo "=== 6. Capacity ==="
-esxcli vsan storage list | grep -E "Used Capacity|Total Capacity|Free Capacity"
+echo "vSphere Client: Cluster > Monitor > vSAN > Capacity"
 
 echo "=== 7. Non-compliant policy check ==="
-esxcli vsan debug object list | grep -i "non-compliant"
+echo "PowerCLI: Get-SpbmEntityConfiguration, look for ComplianceStatus other than compliant"
 
 echo "=== 8. Network MTU test (update IPs) ==="
 vmkping -I vmk2 -d -s 8972 <host2-vsan-ip> -c 3 | grep -E "loss|received"
@@ -117,10 +117,10 @@ esxcli vsan debug disk list | grep -i "congestion\|Disk Group"
 
 ```bash
 # Count of objects by health state
-esxcli vsan debug object list | awk '{print $NF}' | sort | uniq -c | sort -rn
+esxcli vsan debug object health summary get
 
 # List all non-healthy objects with UUIDs
-esxcli vsan debug object list | grep -v "Healthy"
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 
 # Show detail for a specific object (get UUID from above)
 esxcli vsan debug object list -u <object-uuid>

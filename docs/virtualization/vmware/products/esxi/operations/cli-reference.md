@@ -288,7 +288,7 @@ esxcli vsan storage list | grep -E "Is SSD|Disk Group"
 
 # Objects and resyncing
 esxcli vsan debug object list
-esxcli vsan debug object list | grep -v "healthy"
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'  # no output = all healthy
 esxcli vsan debug resync list
 esxcli vsan debug resync list | grep -E "Total Bytes|Remaining"
 

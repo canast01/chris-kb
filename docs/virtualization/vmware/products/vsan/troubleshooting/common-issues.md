@@ -20,7 +20,7 @@ esxcli vsan cluster get
 esxcli vsan health cluster list
 
 # 3. Object health — filter for non-healthy
-esxcli vsan debug object list | grep -v "Healthy"
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 
 # 4. Active resync operations
 esxcli vsan debug resync summary get
@@ -61,7 +61,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 
 ```bash
 # Find degraded/absent objects
-esxcli vsan debug object list | grep -v "Healthy"
+esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
 
 # Get detail (components, hosts, disks) on a specific object UUID
 esxcli vsan debug object list -u <object-uuid>

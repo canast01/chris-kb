@@ -514,8 +514,8 @@ Provision a test VM on the vSAN datastore using the standard storage policy:
 
 ```bash
 # Monitor during simulated failure
-watch -n 10 "esxcli vsan debug object list | grep -v Healthy | wc -l"
-# Count should return to 0 after host exits maintenance
+watch -n 10 "esxcli vsan debug object health summary get"
+# After the host exits maintenance, every row except healthy should return to 0
 ```
 
 ### Performance Baseline

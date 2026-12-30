@@ -90,7 +90,7 @@ Get-VIEvent -MaxSamples 1000 | Where-Object { $_.GetType().Name -match "DasHostI
 esxcli vsan debug resync list
 
 # Object health — degraded objects mean rebuild in progress
-esxcli vsan debug object list | grep -v healthy
+esxcli vsan debug object health summary get
 
 # Do NOT remove a second disk until resync completes
 esxcli vsan debug resync list | grep "Total Bytes"

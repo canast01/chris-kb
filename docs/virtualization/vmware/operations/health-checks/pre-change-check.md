@@ -1,167 +1,150 @@
 ---
 tags:
   - operations
-description: "Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change."
+  - vmware
+  - vsphere-8
+description: "Checks to do before you change vSphere: health, backups, versions, and a way back. Stop if one fails."
 ---
 # Pre-Change Checks
 
 <div class="kb-summary">
-Pre-change checks confirm the platform is healthy before maintenance begins. Run these before any host maintenance, upgrade, or configuration change.
+Check that vSphere is healthy **before** you change it. If something is already broken, fix that first.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0*
 </div>
 
 ```d2
 direction: right
 
-begin_checks: "Begin Checks" {shape: oval}
-3_active_alarms: "3. Active Alarms" {shape: rectangle}
-4_datastore_free_space: "4. Datastore Free Space" {shape: rectangle}
-5_snapshot_audit: "5. Snapshot Audit" {shape: rectangle}
-6_vsan_health: "6. vSAN Health" {shape: rectangle}
-7_storage_paths: "7. Storage Paths" {shape: rectangle}
-8_ntp_and_dns: "8. NTP and DNS" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> 3_active_alarms
-3_active_alarms -> 4_datastore_free_space
-4_datastore_free_space -> 5_snapshot_audit
-5_snapshot_audit -> 6_vsan_health
-6_vsan_health -> 7_storage_paths
-7_storage_paths -> 8_ntp_and_dns
-8_ntp_and_dns -> generate_report
+h: "Healthy?"
+b: "Backup\nworks?"
+w: "Way back\nwritten down?"
+s: "Save the\nstate now"
+go: "Start"
+stop: "Stop" {shape: oval}
+h -> b -> w -> s -> go: yes
+h -> stop: no
+b -> stop: no
+w -> stop: no
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to vCenter, and SSH to the hosts you'll change
+- **When:** run it the day before, and again just before you start
+- **Connect:** `Connect-VIServer <vcenter>`
 
----
-
-## 3. Active Alarms
+## 1. Hosts, Clusters and Alarms
 
 ```powershell
-# Triggered alarms on any host or VM
-Get-VMHost | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
-    Select-Object Name, @{N="Alarms";E={$_.ExtensionData.TriggeredAlarmState.Count}}
-
-Get-VM | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
-    Select-Object Name, @{N="Alarms";E={$_.ExtensionData.TriggeredAlarmState.Count}}
-```
-
-Resolve or acknowledge all critical alarms before proceeding. Warning alarms: document and assess risk.
-
-## 4. Datastore Free Space
-
-```powershell
-# Datastores below 20% free
-Get-Datastore | Where-Object { ($_.FreeSpaceGB / $_.CapacityGB) -lt 0.2 } |
-    Select-Object Name, @{N="FreeGB";E={[math]::Round($_.FreeSpaceGB,1)}},
-    @{N="UsedPct";E={[math]::Round((1-$_.FreeSpaceGB/$_.CapacityGB)*100,1)}}
-```
-
-## 5. Snapshot Audit
-
-```powershell
-# Any snapshots older than 24h or larger than 10 GB
-Get-VM | Get-Snapshot |
-    Where-Object { $_.Created -lt (Get-Date).AddHours(-24) -or $_.SizeGB -gt 10 } |
-    Select-Object @{N="VM";E={$_.VM.Name}}, Name, Created,
-    @{N="SizeGB";E={[math]::Round($_.SizeGB,2)}}
-```
-
-## 6. vSAN Health
-
-```bash
-# Run on each ESXi host in vSAN cluster
-esxcli vsan health summary get
-esxcli vsan debug resync list   # should be empty before maintenance
-esxcli vsan debug object list | grep -v healthy   # should return nothing
-```
-
-## 7. Storage Paths
-
-```bash
-# Any dead paths?
-esxcli storage core path list | grep "State: dead"
-
-# Count of active paths (should match expected multipath config)
-esxcli storage core path list | grep -c "State: active"
-```
-
-## 8. NTP and DNS
-
-```bash
-# ESXi host time is synchronised
-esxcli system ntp get
-
-# Forward and reverse DNS resolves correctly
-nslookup $(hostname)
-nslookup vcenter.example.local
-```
-
-## 9. Cluster HA and DRS
-
-```powershell
-# HA and DRS state
+Get-VMHost | Select-Object Name, ConnectionState
 Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled, DrsAutomationLevel
-
-# Any DRS faults or admission control warnings
-Get-Cluster | Select-Object Name,
-    @{N="HAStatus";E={$_.ExtensionData.Summary.OverallStatus}}
 ```
 
-## 10. Backup Status
-
-Confirm that the most recent backup completed successfully before making changes. A failed backup combined with a botched change = data at risk.
-
-## 11. Version Capture
+Then list the alarms:
 
 ```powershell
-# Capture current versions before upgrade
-Get-VMHost | Select-Object Name, Version, Build | Export-Csv -Path pre_change_versions.csv -NoTypeInformation
+$root = Get-View (Get-View ServiceInstance).Content.RootFolder
+$root.TriggeredAlarmState | ForEach-Object {
+    [PSCustomObject]@{
+        Object       = (Get-View $_.Entity).Name
+        Alarm        = (Get-View $_.Alarm).Info.Name
+        Status       = $_.OverallStatus
+        Since        = $_.Time
+        Acknowledged = $_.Acknowledged
+    }
+} | Sort-Object Status, Since
+```
+
+**Is there room?** If you'll empty a host, the other hosts must be able to run its VMs: [Host Evacuation](../runbooks/host-evacuation.md).
+
+## 2. Storage
+
+```powershell
+Get-Datastore | Where-Object { $_.CapacityGB -gt 0 -and $_.FreeSpaceGB / $_.CapacityGB -lt 0.20 } |
+    Select-Object Name, Type,
+        @{N="FreeGB";  E={[math]::Round($_.FreeSpaceGB, 1)}},
+        @{N="FreePct"; E={[math]::Round($_.FreeSpaceGB / $_.CapacityGB * 100, 1)}}
+```
+
+On each host you'll change, look for dead paths. The answer should be **0**:
+
+```bash
+esxcli storage core path list | grep -c "State: dead"
+```
+
+More: [Storage Path Validation](../runbooks/storage-path-validation.md).
+
+## 3. vSAN
+
+```bash
+esxcli vsan health cluster list
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
+```
+
+- The first command shows **green** for each test. For details of one test: `esxcli vsan health cluster get -t "<test name>"`
+- In the second, all objects are in the `healthy` row, and `inaccessible` is **0** ([KB 326551](https://knowledge.broadcom.com/external/article/326551))
+- In the third, `Total Number Of Resyncing Objects` is **0**, or falls each time you look
+
+**Wait until no resync is running** before you put a host in maintenance mode.
+
+## 4. Snapshots
+
+```powershell
+Get-VM | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-3) } |
+    Select-Object VM, Name, Created, @{N="SizeGB"; E={[math]::Round($_.SizeGB, 1)}}
+```
+
+## 5. Time and Names
+
+On each host you'll change:
+
+```bash
+esxcli system ntp get
+ntpq -pn
+```
+
+- The first command must say `Time Synchronized: true`
+- In the second, `reach` is **377** when the last eight checks worked, and `offset` is the time difference in **milliseconds** ([KB 312204](https://knowledge.broadcom.com/external/article/312204))
+- After a restart, wait 10 to 15 minutes before you judge it ([KB 452978](https://knowledge.broadcom.com/external/article/452978))
+
+Then test that names work in both directions:
+
+```bash
+nslookup <vcenter-name>
+nslookup <vcenter-ip>
+```
+
+## 6. Backup and Way Back
+
+- [ ] The last vCenter backup worked: [vCenter Backup](../runbooks/vcenter-backup.md)
+- [ ] The VMs you'll touch have a good backup
+- [ ] The way back is written down, and you know **how long it takes**
+- [ ] You know the time at which you stop and go back
+- [ ] The change is approved, and you know who to call
+
+!!! warning "Not every change can be undone"
+    Read the release notes and the upgrade guide first. If there's no way back, a tested backup is the only one.
+
+## 7. Save the State
+
+You'll compare with these files afterwards:
+
+```powershell
+$d = Get-Date -Format "yyyyMMdd-HHmm"
+Get-VMHost | Select-Object Name, ConnectionState, Version, Build | Export-Csv "before-hosts-$d.csv" -NoTypeInformation
+Get-VM | Select-Object Name, PowerState, VMHost | Export-Csv "before-vms-$d.csv" -NoTypeInformation
 $global:DefaultVIServer | Select-Object Name, Version, Build
 ```
 
-## 12. Rollback Plan Confirmed
-
-Before proceeding, document and confirm:
-
-- [ ] Rollback procedure is documented
-- [ ] Maintenance window approval received
-- [ ] Change record number noted
-- [ ] Escalation contact available during window
-- [ ] Time-boxed: if task not complete by X, abort and revert
-
-## Pre-Change Summary Table
-
-| Check | Expected | Status |
-|---|---|---|
-| vCenter accessible | Connected | |
-| All hosts Connected | No Maintenance | |
-| Active critical alarms | Zero | |
-| Datastore free space | > 20% | |
-| Snapshots > 24h | Zero | |
-| vSAN health | All GREEN | |
-| vSAN resync | Not running | |
-| Dead storage paths | Zero | |
-| NTP synchronised | Yes | |
-| Backup complete | Yes | |
-
----
-
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] All seven checks are good, or each exception is accepted **in writing**
+- [ ] The files are saved with the change
 
 ## See also
 
-- [Alert Health Check](alert-review.md)
-- [Capacity Review](capacity-review.md)
-- [Daily Health Check](daily-health-check.md)
-- [Virtualization Health Checks](index.md)
+- [Post-Change Validation](post-change-validation.md)
+- [Maintenance Window](../runbooks/maintenance-window.md)
+- [ESXi Host Maintenance](../runbooks/esxi-host-maintenance.md)
