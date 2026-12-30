@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install Veeam Backup & Replication 13: appliance or Windows, first setup, vCenter, proxy, repository, first job, second copy and first restore.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Veeam — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/veeam/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Initial Deployment", "url": "https://chrisanastasiadis.com/backup/products/veeam/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install Veeam Backup & Replication 13: appliance or Windows, first setup, vCenter, proxy, repository, first job, second copy and first restore.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Veeam — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Install Veeam Backup & Replication 13: appliance or Windows, first setup, vCenter, proxy, repository, first job, second copy and first restore." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Veeam — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Install Veeam Backup & Replication 13: appliance or Windows, first setup, vCenter, proxy, repository, first job, second copy and first restore." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#veeam-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Veeam — Initial Deployment
             
           </span>
         </div>
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7346,7 +7346,7 @@
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Learning Path</span>
+      <span class="kb-topnav__title">Veeam — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7378,345 +7378,145 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Install Veeam Backup &amp; Replication Server, Add vCenter / Hypervisor, Add Backup Proxies, Add Backup Repositories" src="kroki-generated-9b2ad53e-206a-39d7-9d5d-443c948cba7c.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<!-- video-link -->
-<div class="admonition tip">
-<p class="admonition-title">Video Walkthrough</p>
-<p><a class="md-button" href="https://www.youtube.com/watch?v=SEWrFKeIbCQ">:fontawesome-brands-youtube: Veeam Software Appliance v13: Install, Configure &amp; Conquer! (Full Walkthrough)</a></p>
-</div>
-<!-- /video-link -->
-
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
-</ul>
-<hr />
 <h1 id="veeam-initial-deployment">Veeam — Initial Deployment<a class="headerlink" href="#veeam-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide walks through deploying Veeam Backup &amp; Replication from bare metal to a
-fully operational backup environment. Steps cover server installation, infrastructure
-onboarding, proxy and repository configuration, and first-job validation.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<h3 id="hardware-and-os">Hardware and OS<a class="headerlink" href="#hardware-and-os" title="Permanent link">&para;</a></h3>
+<div class="kb-summary">
+<p>From an empty server to the first backup that you have restored.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
+</div>
+<p><img alt="Veeam — Initial Deployment diagram: Backup server, vCenter, Proxy and repository, First job, Second copy, Test restore" src="kroki-generated-3649735d-13ec-3214-af2c-ea7f7aee8922.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>v13 ships as the Linux-based Veeam Software Appliance (ISO/OVA) or as a Windows installer</li>
-<li>Windows-based backup server: 64-bit Windows Server 2016, 2019, 2022 or 2025</li>
-<li>Minimum 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job (both appliance and Windows)</li>
-<li>Windows disk space: 5 GB for the product, 10 GB per 100 VMs for the guest file system catalog, at least 100 GB recommended for the Instant VM Recovery cache, at least 10 GB for logs</li>
-<li>Source: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html">https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html</a></li>
+<li><strong>Access:</strong> administrator of the new server, and a vCenter account with <a href="https://helpcenter.veeam.com/docs/vbr/userguide/required_permissions.html">these rights</a></li>
+<li><strong>Changes:</strong> nothing on the machines that you protect. During a backup, vSphere makes a snapshot of each VM</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
+<li><strong>Have ready:</strong> a fixed IP address, names in DNS (both directions), a time server, and the license file</li>
 </ul>
-<h3 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h3>
-<ul>
-<li>v13 setup includes PostgreSQL 17 (the installer can create a new instance with a <code>VeeamBackup</code> database); PostgreSQL 14.x/15.x are also supported</li>
-<li>Microsoft SQL Server 2016–2025 (existing instance only) is supported for Windows-based backup servers; Express editions are size-limited (50 GB for SQL Server 2025 Express, 10 GB for earlier Express versions)</li>
-<li>Case-sensitive SQL collations are not supported</li>
-</ul>
-<h3 id="network-ports">Network Ports<a class="headerlink" href="#network-ports" title="Permanent link">&para;</a></h3>
+<div class="admonition tip">
+<p class="admonition-title">Video</p>
+<p><a href="https://www.youtube.com/watch?v=SEWrFKeIbCQ">:fontawesome-brands-youtube: Veeam Software Appliance v13: install and configure</a></p>
+</div>
+<h2 id="1-appliance-or-windows">1. Appliance or Windows?<a class="headerlink" href="#1-appliance-or-windows" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
+<th></th>
+<th>Veeam Software Appliance</th>
+<th>Your own Windows server</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>v13: console, Web UI and REST API to the backup server (v12: 9392 + 9420 console, 9419 REST)</td>
+<td>Operating system</td>
+<td>Linux, made and updated by Veeam</td>
+<td>You install, protect and update it</td>
 </tr>
 <tr>
-<td>6162, 2500–3300</td>
-<td>TCP</td>
-<td>Veeam Data Mover between proxy, repository, and backup server (2500–3300 is failover)</td>
+<td>Other programs</td>
+<td>Not allowed</td>
+<td>Possible, but don't</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter and ESXi API access</td>
+<td>Runs twice (<em>high availability</em>)</td>
+<td>Yes, with a second appliance</td>
+<td>No such cluster. Restore the configuration backup</td>
 </tr>
 <tr>
-<td>902</td>
-<td>TCP</td>
-<td>ESXi host data transfer</td>
-</tr>
-<tr>
-<td>6160</td>
-<td>TCP</td>
-<td>Veeam Installer Service on managed Windows and Linux servers</td>
+<td>Good for</td>
+<td><strong>Most new sites</strong></td>
+<td>Features that the appliance doesn't have</td>
 </tr>
 </tbody>
 </table>
-<p>See <a href="../architecture/ports/">Veeam — Ports</a> for the full list.</p>
-<h3 id="domain-and-service-accounts">Domain and Service Accounts<a class="headerlink" href="#domain-and-service-accounts" title="Permanent link">&para;</a></h3>
-<ul>
-<li>VBR server must be domain-joined (or workgroup with consistent local accounts)</li>
-<li>The Veeam Backup Service runs as LOCAL SYSTEM by default; if you use a custom account, it needs the permissions in Veeam's "Permissions for Veeam Backup &amp; Replication Services" topic</li>
-<li>Use a dedicated vCenter account that holds the vSphere privileges required by Veeam (see the Veeam permissions reference for your version) — a read-only role is not sufficient for backup</li>
-<li>DNS resolution for all target hosts must be forward and reverse resolvable</li>
-</ul>
-<hr />
-<h2 id="install-veeam-backup-replication-server">Install Veeam Backup &amp; Replication Server<a class="headerlink" href="#install-veeam-backup-replication-server" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-obtain-the-iso">Step 1 — Obtain the ISO<a class="headerlink" href="#step-1-obtain-the-iso" title="Permanent link">&para;</a></h3>
+<p>Before you choose, read the <a href="https://helpcenter.veeam.com/docs/vbr/userguide/deployment_linux_byb.html">limits of the appliance</a>. For example, it can't use accounts of a trusted domain, and you can't back it up with Veeam itself. You can move from Windows to the appliance later. <strong>There's no tool for the way back.</strong></p>
+<p><strong>Size:</strong> 8 cores and 16 GB of memory at least. See <a href="../architecture/design-standards/#size">Design Standards</a>.</p>
+<h2 id="2a-install-the-appliance">2a. Install the Appliance<a class="headerlink" href="#2a-install-the-appliance" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Download the latest Veeam Backup &amp; Replication installation image from the
-   Download Veeam Products page (my.veeam.com or <code>veeam.com/downloads</code>).</li>
-<li>Mount the ISO on the Windows Server target (double-click or use
-   <code>Mount-DiskImage</code> in PowerShell).</li>
+<li>Download the ISO or OVA from <a href="https://www.veeam.com/downloads.html">Veeam</a>, and <strong>compare the checksum</strong></li>
+<li>Start an <strong>empty</strong> machine from it. All its disks are wiped. It needs two disks of at least 240 GB</li>
+<li>Choose <strong>Veeam Backup &amp; Replication</strong>, then <strong>Install</strong>. The machine restarts</li>
+<li>Open the address on the screen, and do the first setup: name, network, time server</li>
+<li>Set a password for <code>veeamadmin</code>: 15 characters or more. Set up MFA</li>
+<li>Set a password for the <strong>security officer</strong> <code>veeamso</code>. <strong>Give it to another person</strong></li>
 </ol>
-<h3 id="step-2-launch-the-installer">Step 2 — Launch the Installer<a class="headerlink" href="#step-2-launch-the-installer" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">Don't skip the security officer</p>
+<p>You can't add this account later. You'd have to install the appliance again.</p>
+</div>
+<h2 id="2b-install-on-windows">2b. Install on Windows<a class="headerlink" href="#2b-install-on-windows" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Autorun opens a splash screen; if Autorun is disabled, run <code>Setup.exe</code> from the image.</li>
-<li>In the splash screen, click <strong>Install</strong>.</li>
+<li>Use a fresh Windows Server 2019, 2022 or 2025, with all updates, <strong>not</strong> in the production domain</li>
+<li>Mount the ISO, start <code>Setup.exe</code>, and choose <strong>Install Veeam Backup &amp; Replication</strong></li>
+<li>Load the license. Without one, you get the free Community Edition</li>
+<li>Keep the defaults: database <strong>PostgreSQL</strong> on the same server, services under <strong>LocalSystem</strong></li>
+<li>Restart if the installer asks for it. Then install the newest update with the <strong>Veeam Updater</strong></li>
 </ol>
-<h3 id="step-3-select-components">Step 3 — Select Components<a class="headerlink" href="#step-3-select-components" title="Permanent link">&para;</a></h3>
-<p>At the <strong>Select Veeam Backup &amp; Replication Component</strong> step, select
-<strong>Install Veeam Backup &amp; Replication</strong>
-(<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_select_component.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_select_component.html</a>).</p>
-<h3 id="step-4-license">Step 4 — License<a class="headerlink" href="#step-4-license" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Enter your license file (<code>.lic</code>) or select <em>Free</em> for the Community Edition.</li>
-<li>Socket-based and instance-based licenses are supported; instance-based is common
-  for virtual environments.</li>
+<h2 id="3-first-settings">3. First Settings<a class="headerlink" href="#3-first-settings" title="Permanent link">&para;</a></h2>
+<p>Do these before the first job:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../security/authentication/">MFA and single users</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Mail: main menu &gt; <strong>Options</strong> &gt; <strong>E-mail Settings</strong>. Send a test mail</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../operations/backup-restore/#the-backup-server-itself">Configuration backup</a>: encrypted, on <strong>another</strong> server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption password in your password store</li>
 </ul>
-<h3 id="step-5-sql-configuration">Step 5 — SQL Configuration<a class="headerlink" href="#step-5-sql-configuration" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Choose the database engine: <strong>PostgreSQL</strong> (install a new instance or use an existing one, <code>HOSTNAME:PORT</code>) or <strong>Microsoft SQL Server</strong> (existing instance only, <code>HOSTNAME\INSTANCE</code>).</li>
-<li>Select Windows or native database authentication.</li>
-<li>A new PostgreSQL instance is created with a database named <code>VeeamBackup</code>
-  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_sql.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_sql.html</a>).</li>
-</ul>
-<h3 id="step-6-service-account">Step 6 — Service Account<a class="headerlink" href="#step-6-service-account" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The Veeam Backup Service runs as <strong>LOCAL SYSTEM</strong> by default (recommended), or as a custom <code>DOMAIN\USERNAME</code> account; gMSA is not supported
-  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_account.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_account.html</a>).</li>
-</ul>
-<h3 id="step-7-complete-installation">Step 7 — Complete Installation<a class="headerlink" href="#step-7-complete-installation" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Review the summary, click <strong>Install</strong>, and wait 10–15 minutes.</li>
-<li>After completion, the VBR Console opens automatically.</li>
-<li>Verify the VBR services are running in <code>services.msc</code>:</li>
-<li><code>Veeam Backup Service</code></li>
-<li><code>Veeam Broker Service</code></li>
-<li><code>Veeam Mount Service</code></li>
-</ul>
-<hr />
-<h2 id="add-vcenter-hypervisor">Add vCenter / Hypervisor<a class="headerlink" href="#add-vcenter-hypervisor" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-open-managed-servers">Step 1 — Open Managed Servers<a class="headerlink" href="#step-1-open-managed-servers" title="Permanent link">&para;</a></h3>
-<p>In the VBR Console, navigate to <strong>Backup Infrastructure</strong> → <strong>Managed Servers</strong>.</p>
-<h3 id="step-2-add-vmware-vcenter">Step 2 — Add VMware vCenter<a class="headerlink" href="#step-2-add-vmware-vcenter" title="Permanent link">&para;</a></h3>
+<h2 id="4-add-vcenter">4. Add vCenter<a class="headerlink" href="#4-add-vcenter" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Click <strong>Add Server</strong> → <strong>VMware vSphere</strong> → <strong>vCenter Server</strong>.</li>
-<li>Enter the vCenter FQDN or IP address.</li>
-<li>Enter credentials for the dedicated vCenter account that holds the privileges
-   Veeam requires for backup and restore.</li>
-<li>Click <strong>Next</strong> → accept the certificate fingerprint.</li>
+<li><strong>Backup Infrastructure &gt; Managed Servers &gt; Add Server &gt; VMware vSphere</strong></li>
+<li>Enter the full name of the vCenter, and the account for Veeam</li>
+<li><strong>Compare the certificate fingerprint</strong> with the one in vCenter. Then accept it</li>
 </ol>
-<h3 id="step-3-scan-inventory">Step 3 — Scan Inventory<a class="headerlink" href="#step-3-scan-inventory" title="Permanent link">&para;</a></h3>
-<ul>
-<li>VBR connects to vCenter and enumerates all datacenters, clusters, hosts, and VMs.</li>
-<li>Verify the inventory tree appears under <strong>Backup Infrastructure</strong> →
-  <strong>Virtual Infrastructure</strong>.</li>
-<li>For standalone ESXi hosts (no vCenter), choose <strong>ESXi host</strong> instead and enter
-  the host address and root credentials.</li>
-</ul>
-<hr />
-<h2 id="add-backup-proxies">Add Backup Proxies<a class="headerlink" href="#add-backup-proxies" title="Permanent link">&para;</a></h2>
-<p>Backup proxies offload data movement from the VBR server.</p>
-<h3 id="step-1-add-the-proxy-server">Step 1 — Add the Proxy Server<a class="headerlink" href="#step-1-add-the-proxy-server" title="Permanent link">&para;</a></h3>
+<p>Veeam 13 needs vCenter and ESXi <strong>7.0 or later</strong>.</p>
+<h2 id="5-add-a-proxy">5. Add a Proxy<a class="headerlink" href="#5-add-a-proxy" title="Permanent link">&para;</a></h2>
+<p>The backup server is already a proxy. For more than a small site, add your own.</p>
 <ol>
-<li>In VBR Console, go to <strong>Backup Infrastructure</strong> → <strong>Backup Proxies</strong>.</li>
-<li>Click <strong>Add VMware Backup Proxy</strong>.</li>
-<li>Select an existing managed server or add a new Windows/Linux server.</li>
+<li><strong>Backup Infrastructure &gt; Backup Proxies &gt; Add Proxy</strong></li>
+<li>Choose the server. The easiest is a new machine from the <strong>Veeam Infrastructure Appliance</strong> ISO</li>
+<li>Leave the transport mode at <strong>Automatic</strong>, and the number of tasks at the suggested value</li>
 </ol>
-<h3 id="step-2-configure-transport-mode">Step 2 — Configure Transport Mode<a class="headerlink" href="#step-2-configure-transport-mode" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>When to Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Direct SAN Access</td>
-<td>Proxy has direct FC/iSCSI access to production datastores</td>
-</tr>
-<tr>
-<td>Virtual Appliance (HotAdd)</td>
-<td>Proxy is a VM on the same ESXi host or cluster</td>
-</tr>
-<tr>
-<td>Network (NBD/NBDSSL)</td>
-<td>Fallback; uses ESXi management network — lower throughput</td>
-</tr>
-<tr>
-<td>Backup from Storage Snapshots</td>
-<td>Array integration (NetApp, HPE, etc.)</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Choose the appropriate mode or set to <strong>Automatic</strong> to let VBR decide.</li>
-<li>Set <strong>Max concurrent tasks</strong> — the recommended value is calculated automatically; Veeam's example is up to 8 tasks for a 4-core CPU and 16 for an 8-core CPU (one task per VM disk).</li>
-</ul>
-<h3 id="step-3-linux-proxy-optional">Step 3 — Linux Proxy (Optional)<a class="headerlink" href="#step-3-linux-proxy-optional" title="Permanent link">&para;</a></h3>
-<p>For Linux-based proxies (higher throughput, lower cost):</p>
+<h2 id="6-add-a-repository">6. Add a Repository<a class="headerlink" href="#6-add-a-repository" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Add the Linux server under <strong>Managed Servers</strong> first.</li>
-<li>Under <strong>Backup Proxies</strong>, add <strong>Linux backup proxy</strong>, select the managed Linux host.</li>
-<li>VBR deploys the Veeam Data Mover service over SSH automatically.</li>
+<li><strong>Backup Infrastructure &gt; Backup Repositories &gt; Add Repository</strong></li>
+<li>Choose the type. Best is a <a href="../architecture/design-standards/#hardened-repository">hardened repository</a></li>
+<li>Set how many days backups are locked</li>
 </ol>
-<hr />
-<h2 id="add-backup-repositories">Add Backup Repositories<a class="headerlink" href="#add-backup-repositories" title="Permanent link">&para;</a></h2>
-<p>Repositories are where backup files are stored.</p>
-<h3 id="step-1-add-a-repository">Step 1 — Add a Repository<a class="headerlink" href="#step-1-add-a-repository" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Direct SAN proxies</p>
+<p>If a proxy sees the VMware disks in Windows Disk Management, <strong>never initialize them</strong>. That destroys the datastore.</p>
+</div>
+<h2 id="7-first-job">7. First Job<a class="headerlink" href="#7-first-job" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Go to <strong>Backup Infrastructure</strong> → <strong>Backup Repositories</strong>.</li>
-<li>Click <strong>Add Repository</strong>.</li>
-<li>Select the repository type:</li>
-<li><strong>Direct attached storage</strong> — Windows or Linux path</li>
-<li><strong>SMB share</strong> — network path (CIFS/NFS)</li>
-<li><strong>Object storage</strong> (S3-compatible) — AWS S3, MinIO, Wasabi, etc.</li>
-<li><strong>Deduplication appliance</strong> — DataDomain, StoreOnce, ExaGrid</li>
+<li><strong>Home &gt; Backup Job &gt; Virtual machine &gt; VMware vSphere</strong></li>
+<li>Choose <strong>one</strong> test VM first</li>
+<li>Repository and retention: 14 days is a good start</li>
+<li><strong>Guest processing:</strong> turn on application-aware processing for databases and domain controllers. Click <strong>Test Now</strong> to check the account</li>
+<li><strong>Schedule:</strong> daily at night. Keep the 3 retries</li>
+<li>Start it. It should end with <strong>Success</strong></li>
 </ol>
-<h3 id="step-2-windows-linux-path">Step 2 — Windows / Linux Path<a class="headerlink" href="#step-2-windows-linux-path" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Enter server and path (e.g. <code>E:\VeeamBackups</code>).</li>
-<li>Set <strong>Concurrent tasks</strong> (controls how many backup jobs write simultaneously).</li>
-<li>Enable <strong>Per-VM backup chains</strong> for faster synthetic fulls and parallel restores.</li>
-<li>Set <strong>Max backup file size</strong> if splitting large chains across volumes.</li>
-</ul>
-<h3 id="step-3-object-storage-repository">Step 3 — Object Storage Repository<a class="headerlink" href="#step-3-object-storage-repository" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Choose <strong>Amazon S3</strong> or <strong>S3 Compatible</strong>.</li>
-<li>Enter endpoint URL, access key, secret key, and bucket name.</li>
-<li>Select a storage class (Standard, Infrequent Access, Glacier — note restore latency
-  for archive tiers).</li>
-<li>Object storage is typically used as a <strong>capacity tier</strong> in a Scale-Out Backup
-  Repository (SOBR), not as a standalone repository for primary backups.</li>
-</ul>
-<hr />
-<h2 id="create-first-backup-job">Create First Backup Job<a class="headerlink" href="#create-first-backup-job" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-new-backup-job">Step 1 — New Backup Job<a class="headerlink" href="#step-1-new-backup-job" title="Permanent link">&para;</a></h3>
-<p>In VBR Console, go to <strong>Home</strong> → <strong>Jobs</strong> → <strong>Backup</strong> → <strong>Virtual Machine</strong>.</p>
-<h3 id="step-2-select-vms">Step 2 — Select VMs<a class="headerlink" href="#step-2-select-vms" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Browse the vCenter inventory or search by name.</li>
-<li>Add individual VMs, folders, resource pools, or entire clusters.</li>
-<li>Exclusions can be set by tag or datastore.</li>
-</ul>
-<h3 id="step-3-assign-storage">Step 3 — Assign Storage<a class="headerlink" href="#step-3-assign-storage" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Backup proxy</strong>: set to <strong>Automatic</strong> or pin to a specific proxy.</li>
-<li><strong>Backup repository</strong>: select the repository created above.</li>
-<li><strong>Restore points to keep</strong>: typically 7–14 (daily) or 28 (with weekly/monthly GFS).</li>
-</ul>
-<h3 id="step-4-configure-guest-processing">Step 4 — Configure Guest Processing<a class="headerlink" href="#step-4-configure-guest-processing" title="Permanent link">&para;</a></h3>
-<p>Enable <strong>Application-aware processing</strong> for:</p>
-<ul>
-<li>VSS-consistent backups of Windows applications (SQL, Exchange, Active Directory)</li>
-<li>Transaction log truncation (SQL Server, Exchange)</li>
-<li>Pre/post freeze scripts</li>
-</ul>
-<p>Enter guest OS credentials (domain admin or local admin on each VM).</p>
-<h3 id="step-5-schedule">Step 5 — Schedule<a class="headerlink" href="#step-5-schedule" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Set the job to run daily (e.g. 22:00) or on a specific interval.</li>
-<li>Enable <strong>Retry failed items</strong> (3 retries is common).</li>
-<li>Set <strong>Backup window</strong> to terminate the job if it runs past a defined time.</li>
-</ul>
-<h3 id="step-6-notifications">Step 6 — Notifications<a class="headerlink" href="#step-6-notifications" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Under <strong>Advanced</strong> → <strong>Notifications</strong>, configure SMTP settings and send
-  a summary email to backup administrators on success and failure.</li>
-</ul>
-<h3 id="step-7-finish-and-run">Step 7 — Finish and Run<a class="headerlink" href="#step-7-finish-and-run" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Click <strong>Finish</strong>.</li>
-<li>Right-click the new job → <strong>Start</strong> to trigger the first run immediately.</li>
-<li>Monitor progress in the <strong>Home</strong> → <strong>Last 24 Hours</strong> view.</li>
-</ul>
-<hr />
-<h2 id="add-veeam-one-optional">Add Veeam ONE (Optional)<a class="headerlink" href="#add-veeam-one-optional" title="Permanent link">&para;</a></h2>
-<p>Veeam ONE provides monitoring, reporting, and capacity planning for VBR.</p>
-<h3 id="step-1-install-veeam-one-server">Step 1 — Install Veeam ONE Server<a class="headerlink" href="#step-1-install-veeam-one-server" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Run the Veeam ONE installer (from the same ISO or a separate download).</li>
-<li>Select components: <strong>Veeam ONE Server</strong>, <strong>Veeam ONE Web UI</strong>, <strong>Veeam ONE Agent</strong>.</li>
-<li>Point to an SQL instance for the Veeam ONE database.</li>
-</ul>
-<h3 id="step-2-connect-to-vbr">Step 2 — Connect to VBR<a class="headerlink" href="#step-2-connect-to-vbr" title="Permanent link">&para;</a></h3>
+<p>Now change the job to a <strong>tag</strong> or a folder, so that new machines are included.</p>
+<h2 id="8-second-copy">8. Second Copy<a class="headerlink" href="#8-second-copy" title="Permanent link">&para;</a></h2>
+<p>Make a <strong>backup copy job</strong> to another place, or a scale-out repository with a capacity tier in <em>copy</em> mode. If the target is immutable, the copy job needs GFS retention.</p>
+<h2 id="9-test">9. Test<a class="headerlink" href="#9-test" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open the Veeam ONE Web UI (<code>https://&lt;server&gt;:1239</code>).</li>
-<li>Go to <strong>Settings</strong> → <strong>Data Sources</strong> → <strong>Add</strong> → <strong>Veeam Backup &amp; Replication</strong>.</li>
-<li>Enter the VBR server address and credentials.</li>
-<li>Veeam ONE imports all jobs, repositories, and infrastructure objects.</li>
+<li>Restore <strong>one file</strong> from the test VM</li>
+<li>Start the test VM with <a href="../operations/backup-restore/#instant-recovery">Instant Recovery</a>, <strong>without the network</strong></li>
+<li>Do the same from the <strong>second copy</strong></li>
+<li>Write down how long it took</li>
 </ol>
-<h3 id="step-3-configure-scope-and-alarms">Step 3 — Configure Scope and Alarms<a class="headerlink" href="#step-3-configure-scope-and-alarms" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Assign monitoring scope (specific VMs, jobs, or repositories).</li>
-<li>Review default alarm thresholds (repository free space, job failure count, RPO breach).</li>
-<li>Adjust thresholds to match your environment's baseline.</li>
-<li>Configure alarm notification recipients under <strong>Settings</strong> → <strong>Notifications</strong>.</li>
+<h2 id="finished-when">Finished When<a class="headerlink" href="#finished-when" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A file and a whole machine were restored, from both copies</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A failed job sends a mail to a person who reads it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The configuration backup ran, and its password is in the password store</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../security/hardening/#checklist">hardening checklist</a> is done</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Names, addresses and accounts are written down <strong>outside</strong> the machines that Veeam protects</li>
 </ul>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-run-a-surebackup-job-recommended">Step 1 — Run a SureBackup Job (Recommended)<a class="headerlink" href="#step-1-run-a-surebackup-job-recommended" title="Permanent link">&para;</a></h3>
-<p>SureBackup boots VMs from backup in an isolated virtual lab and tests recoverability.</p>
-<ol>
-<li>Create a <strong>Virtual Lab</strong> under <strong>Backup Infrastructure</strong> → <strong>Virtual Labs</strong>.</li>
-<li>Create an <strong>Application Group</strong> with the VMs to test.</li>
-<li>Create a <strong>SureBackup Job</strong> → point to the backup job → assign the Virtual Lab.</li>
-<li>Run the SureBackup job and verify each VM passes heartbeat and application tests.</li>
-</ol>
-<h3 id="step-2-instant-vm-recovery-test">Step 2 — Instant VM Recovery Test<a class="headerlink" href="#step-2-instant-vm-recovery-test" title="Permanent link">&para;</a></h3>
-<p>If SureBackup is not licensed:</p>
-<ol>
-<li>Right-click a backup restore point → <strong>Instant Recovery</strong> → <strong>VMware vSphere VM</strong>.</li>
-<li>Power on the recovered VM in an isolated network.</li>
-<li>Confirm the VM boots and the guest OS is accessible.</li>
-<li>Use <strong>Migrate to Production</strong> or <strong>Stop Publishing</strong> to clean up.</li>
-</ol>
-<h3 id="step-3-repository-health-check">Step 3 — Repository Health Check<a class="headerlink" href="#step-3-repository-health-check" title="Permanent link">&para;</a></h3>
-<ul>
-<li>In the backup job settings, <strong>Storage → Advanced → Maintenance</strong>, enable the periodic
-  health check for the latest restore point
-  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_maintenance_vm.html">https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_maintenance_vm.html</a>).</li>
-<li>Verify repository free space against your capacity threshold (for example, above 20%).</li>
-</ul>
-<h3 id="step-4-confirm-notifications">Step 4 — Confirm Notifications<a class="headerlink" href="#step-4-confirm-notifications" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Send a test email from the SMTP settings to confirm alerting is working.</li>
-<li>Verify Veeam ONE (if deployed) shows no critical alarms.</li>
-</ul>
-<h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
-<p>Record the following for the operations runbook:</p>
-<ul>
-<li>VBR server hostname, IP, and SQL instance</li>
-<li>Service account names</li>
-<li>Repository paths and free capacity</li>
-<li>Backup job names and schedules</li>
-<li>Proxy server hostnames and transport modes</li>
-<li>Contact for backup alerts</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Veeam — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Veeam — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Veeam — How It Works</a></li>
+<li><a href="../operations/morning-health-check/">Morning Health Check</a></li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a></li>
 </ul>
 
 
@@ -7740,7 +7540,7 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -7788,7 +7588,7 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Learning Path</span>
+      <span class="kb-topnav__title">Veeam — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7807,7 +7607,7 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
     </a>
 
     
-    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Veeam Backup &amp; Replication — Learning Path">
+    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Veeam — Learning Path">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7852,13 +7652,13 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
         
         
           
-          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Veeam Backup &amp;amp; Replication — Learning Path">
+          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Veeam — Learning Path">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Veeam Backup &amp; Replication — Learning Path
+                Veeam — Learning Path
               </div>
             </div>
             <div class="md-footer__button md-icon">

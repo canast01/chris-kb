@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Network Security, Security Hardening Checklist.">
+        <meta name="description" content="Protect a Veeam backup server: updates, separate network and accounts, MFA, locked backups, analyzer checks, malware detection and break-in steps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Hardening", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Network Security, Security Hardening Checklist.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Hardening", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect a Veeam backup server: updates, separate network and accounts, MFA, locked backups, analyzer checks, malware detection and break-in steps.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Network Security, Security Hardening Checklist." />
+<meta property="og:description" content="Protect a Veeam backup server: updates, separate network and accounts, MFA, locked backups, analyzer checks, malware detection and break-in steps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Network Security, Security Hardening Checklist." />
+<meta property="twitter:description" content="Protect a Veeam backup server: updates, separate network and accounts, MFA, locked backups, analyzer checks, malware detection and break-in steps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/hardening/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7657,68 +7657,108 @@
 
 <h1 id="veeam-hardening">Veeam — Hardening<a class="headerlink" href="#veeam-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Hardening reference covering Network Security, Security Hardening Checklist.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>What protects your backups best, in the right order?</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p><img alt="Veeam — Hardening diagram: Network Security, Security Hardening Checklist" src="kroki-generated-1187fff1-c34b-3bfa-abed-ef3f61734212.svg" /></p>
+<p><img alt="Veeam — Hardening diagram: 1. Update, 2. Locked copy, 3. Own accounts, MFA, 4. Own network, 5. Watch and test" src="kroki-generated-32d2afa7-f3ec-31de-9c8b-e5779c5c0d6b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<p>Attackers look for the backup server first. If they can delete the backups, you have to pay.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Backup Administrator, and administrator of the server</li>
+<li><strong>Changes:</strong> sign-in, network and services. Do one step at a time, and run a job after each</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="network-security">Network Security<a class="headerlink" href="#network-security" title="Permanent link">&para;</a></h2>
+<h2 id="1-update">1. Update<a class="headerlink" href="#1-update" title="Permanent link">&para;</a></h2>
+<p><strong>Run 13.2 or 13.1.2 or later, or 12.3.2 P5.</strong> See <a href="../../release-notes/#security-fixes">Release Notes</a>. Subscribe to <a href="https://www.veeam.com/knowledge-base.html">Veeam's security advisories</a>.</p>
+<ul>
+<li>13.x: the <strong>Veeam Updater</strong> installs updates. Look at it every week</li>
+<li>The appliance also updates its Linux system this way</li>
+<li>Update Enterprise Manager and the agents, too</li>
+</ul>
+<h2 id="2-a-copy-that-nobody-can-delete">2. A Copy That Nobody Can Delete<a class="headerlink" href="#2-a-copy-that-nobody-can-delete" title="Permanent link">&para;</a></h2>
+<p>A <a href="../../architecture/design-standards/#hardened-repository">hardened repository</a>, object storage with a lock, or tape in a safe. <strong>If you do only one thing today, do this.</strong></p>
+<h2 id="3-accounts">3. Accounts<a class="headerlink" href="#3-accounts" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Backup server <strong>outside</strong> the production domain: a workgroup for small sites, a separate forest for large ones</li>
+<li>Single users with <a href="../authentication/#turn-on-mfa">MFA</a>, no groups</li>
+<li><a href="../access-control/#four-eyes-authorization">Four-eyes authorization</a></li>
+<li>Automatic log-off when nobody works</li>
+</ul>
+<h2 id="4-network-and-server">4. Network and Server<a class="headerlink" href="#4-network-and-server" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Own network for backup servers. Open only the <a href="../../architecture/ports/">needed ports</a></li>
+<li><strong>No way in from the internet.</strong> Out only to Veeam's update servers and to your object storage</li>
+<li>No other programs on the backup server, no mail, no web browsing</li>
+<li>Enterprise Manager on another server</li>
+<li>Turn off Remote Desktop, or allow it from one admin computer only</li>
+<li>Easiest: use the <strong>Veeam Software Appliance</strong>. Veeam has already locked it down</li>
+</ul>
+<h2 id="5-security-compliance-analyzer">5. Security &amp; Compliance Analyzer<a class="headerlink" href="#5-security-compliance-analyzer" title="Permanent link">&para;</a></h2>
+<p>Veeam checks its own settings, and those of the operating system.</p>
+<ol>
+<li><strong>Home</strong> view &gt; <strong>Security &amp; Compliance</strong> on the ribbon</li>
+<li>Run the check, and look at each line that says <strong>Not implemented</strong></li>
+<li>Repair it. If you can't, click <strong>Suppress</strong>, and write down why</li>
+<li>Click <strong>Schedule</strong>: run it each day, and send the result by mail</li>
+</ol>
+<p>For Windows, Veeam has a script that applies the settings: see <a href="https://helpcenter.veeam.com/docs/vbr/userguide/best_practices_analyzer.html">the guide</a>. <strong>Test it first.</strong> It turns off old protocols that other programs might need.</p>
+<h2 id="6-look-for-malware">6. Look for Malware<a class="headerlink" href="#6-look-for-malware" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Purpose</th>
-<th>Restriction</th>
+<th>Check</th>
+<th>What it finds</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443/TCP (v13) · 9392, 9420/TCP (v12)</td>
-<td>VBR console / Web UI to backup server</td>
-<td>Restrict to admin management subnets</td>
+<td>During the backup (<em>inline scan</em>)</td>
+<td>Data that suddenly looks encrypted, and ransom notes</td>
 </tr>
 <tr>
-<td>6162, 2500–3300/TCP</td>
-<td>Veeam Data Mover (2500–3300 is failover)</td>
-<td>Open between backup infrastructure components only</td>
+<td>File list (<em>indexing</em>)</td>
+<td>Known bad files, and many deleted or renamed files</td>
 </tr>
 <tr>
-<td>443/TCP</td>
-<td>vCenter API</td>
-<td>VBR to vCenter</td>
+<td>Scan of the backup</td>
+<td>Viruses, with Veeam Threat Hunter or your own scanner</td>
 </tr>
 <tr>
-<td>6160/TCP</td>
-<td>Veeam Installer Service</td>
-<td>Between VBR server and managed components</td>
+<td>Before a restore (<em>secure restore</em>)</td>
+<td>The same, before the machine goes back into use</td>
 </tr>
 </tbody>
 </table>
-<h2 id="security-hardening-checklist">Security Hardening Checklist<a class="headerlink" href="#security-hardening-checklist" title="Permanent link">&para;</a></h2>
+<p>Veeam marks a machine as <strong>Suspicious</strong> or <strong>Infected</strong>. A mark is a hint, not a proof: big updates or your own encryption can cause it, too. <strong>Look at each one, and don't just click it away.</strong></p>
+<h2 id="if-someone-broke-in">If Someone Broke In<a class="headerlink" href="#if-someone-broke-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Take the backup server off the network.</strong> Don't turn it off, and don't delete anything</li>
+<li>Check the locked copy. Protect the repository's remote control (iDRAC, iLO) and the account for object storage</li>
+<li>Call your security team, and <a href="../../troubleshooting/escalation/">open a case with Veeam</a> as Severity 1</li>
+<li><strong>Build a new backup server.</strong> Don't trust the old one. Restore the configuration backup there</li>
+<li>Change all passwords that Veeam stored: vCenter, Windows, Linux, storage, cloud</li>
+<li>Find the last clean restore point. Restore into a <strong>separate</strong> network, and scan there</li>
+<li>Only then connect the machines again</li>
+</ol>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> RBAC configured with AD groups — no shared admin logins</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption enabled on all jobs writing to cloud or off-site targets</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Linux hardened repository deployed for immutable local backups</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> S3 Object Lock in Compliance mode for cloud capacity tier</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption keys exported and stored in CyberArk/offline vault</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup server console/Web UI port (443 in v13; 9392 in v12) restricted to admin subnets via firewall</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CyberArk integration active for infrastructure credentials</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit log forwarded to SIEM; alerts configured</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Veeam ONE alert for any backup job failing &gt; 2 consecutive times</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Newest build, also for agents and Enterprise Manager</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One locked or offline copy, and a restore from it was tested</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Not in the production domain, MFA on, four-eyes on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No access from the internet</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Configuration backup encrypted, on another server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Events go to another system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Analyzer runs each day, and every exception has a reason</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Veeam — Authentication</a></li>
-<li><a href="../access-control/">Veeam — Access Control</a></li>
-<li><a href="../encryption/">Veeam — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../architecture/ports/">Ports</a></li>
 </ul>
 
 
@@ -7742,7 +7782,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3...">
+        <meta name="description" content="Design rules for Veeam: copies, sizing of server, proxy and repository, hardened repository, scale-out repository, retention, jobs and names.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Veeam — Standards - Chris KB</title>
+        <title>Veeam — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Standards", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Design Standards", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design rules for Veeam: copies, sizing of server, proxy and repository, hardened repository, scale-out repository, retention, jobs and names.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Veeam — Standards - Chris KB" />
-<meta property="og:description" content="Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3..." />
+<meta property="og:title" content="Veeam — Design Standards - Chris KB" />
+<meta property="og:description" content="Design rules for Veeam: copies, sizing of server, proxy and repository, hardened repository, scale-out repository, retention, jobs and names." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Veeam — Standards - Chris KB" />
-<meta property="twitter:description" content="Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3..." />
+<meta property="twitter:title" content="Veeam — Design Standards - Chris KB" />
+<meta property="twitter:description" content="Design rules for Veeam: copies, sizing of server, proxy and repository, hardened repository, scale-out repository, retention, jobs and names." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#veeam-standards" class="md-skip">
+        <a href="#veeam-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Veeam — Standards
+              Veeam — Design Standards
             
           </span>
         </div>
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7623,217 +7623,137 @@
   
 
 
-<h1 id="veeam-standards">Veeam — Standards<a class="headerlink" href="#veeam-standards" title="Permanent link">&para;</a></h1>
+<h1 id="veeam-design-standards">Veeam — Design Standards<a class="headerlink" href="#veeam-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3 more sections.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>Our rules for a Veeam setup that survives a disk failure, a fire and an attack.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p><img alt="Veeam — Standards diagram: Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards" src="kroki-generated-134c8d4d-2ed4-3435-87ff-ee4731135449.svg" /></p>
-<h2 id="job-naming-convention">Job Naming Convention<a class="headerlink" href="#job-naming-convention" title="Permanent link">&para;</a></h2>
+<p><img alt="Veeam — Design Standards diagram: Machines, Copy 1: same site, hardened repository, Copy 2: other site or cloud, locked, Restore test: SureBackup" src="kroki-generated-a6073276-3ff2-352b-bbbc-10408080a2e8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Three copies of the data, on two kinds of storage, one of them away from the site.</strong> The original counts as one</li>
+<li><strong>At least one copy that nobody can delete:</strong> locked (<em>immutable</em>) or offline</li>
+<li><strong>Test restores.</strong> A green job doesn't prove that the machine starts</li>
+<li>The backup server isn't a member of the production domain</li>
+<li>The repository isn't on the same storage as the machines that it protects</li>
+<li>The configuration backup goes to <strong>another</strong> server, and is encrypted</li>
+</ol>
+<h2 id="size">Size<a class="headerlink" href="#size" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Convention</th>
-<th>Example</th>
+<th>Part</th>
+<th>Processor</th>
+<th>Memory</th>
+<th>Disk</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Backup job</td>
-<td><code>&lt;env&gt;-&lt;workload&gt;-&lt;type&gt;</code></td>
-<td><code>prod-vm-daily</code>, <code>dr-fileserver-weekly</code></td>
+<td>Backup server</td>
+<td>8 cores</td>
+<td>16 GB, better 20 GB, and 500 MB for each job that runs at the same time</td>
+<td>Appliance: two disks of at least 240 GB</td>
 </tr>
 <tr>
-<td>Backup copy job</td>
-<td><code>&lt;env&gt;-&lt;workload&gt;-copy-&lt;dest&gt;</code></td>
-<td><code>prod-vm-copy-offsite</code></td>
-</tr>
-<tr>
-<td>Replication job</td>
-<td><code>&lt;env&gt;-&lt;workload&gt;-repl</code></td>
-<td><code>prod-critical-vm-repl</code></td>
-</tr>
-<tr>
-<td>SOBR</td>
-<td><code>&lt;site&gt;-sobr-&lt;tier&gt;</code></td>
-<td><code>dc1-sobr-primary</code></td>
+<td>Proxy</td>
+<td>2 cores, and 1 more for every 2 more tasks</td>
+<td>2 GB, and 1 GB for each task</td>
+<td>Less than 1 GB</td>
 </tr>
 <tr>
 <td>Repository</td>
-<td><code>&lt;site&gt;-repo-&lt;type&gt;-&lt;seq&gt;</code></td>
-<td><code>dc1-repo-ssd-01</code>, <code>dc2-repo-linux-01</code></td>
+<td>Depends on the number of tasks</td>
+<td>4 GB, and 1 GB for each machine disk at the same time</td>
+<td>Your calculation</td>
 </tr>
 </tbody>
 </table>
-<h2 id="retention-schedule">Retention Schedule<a class="headerlink" href="#retention-schedule" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>Restore Points</th>
-<th>Schedule</th>
-<th>Repository</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Daily</td>
-<td>14</td>
-<td>Incremental (synthetic full weekly)</td>
-<td>Performance tier (fast disk)</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td>8</td>
-<td>Synthetic full</td>
-<td>Performance tier</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>12</td>
-<td>Active full (monthly)</td>
-<td>SOBR capacity tier offload</td>
-</tr>
-<tr>
-<td>Yearly</td>
-<td>7</td>
-<td>Active full (yearly)</td>
-<td>Object storage archive</td>
-</tr>
-</tbody>
-</table>
-<p>SOBR capacity tier offload: configure automatic offload after 14 days → moves monthly/yearly points to object storage.</p>
-<h3 id="backup-job-types-comparison">Backup Job Types Comparison<a class="headerlink" href="#backup-job-types-comparison" title="Permanent link">&para;</a></h3>
-<h2 id="backup-job-configuration-standards">Backup Job Configuration Standards<a class="headerlink" href="#backup-job-configuration-standards" title="Permanent link">&para;</a></h2>
+<p>A <em>task</em> is one machine disk. Sources: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html">backup server</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_vmware_proxy.html">proxy</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_repo.html">repository</a>.</p>
+<h3 id="how-much-space">How Much Space?<a class="headerlink" href="#how-much-space" title="Permanent link">&para;</a></h3>
+<p>A rough start, for a machine with daily backups:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>one full backup   = data in use x 0.5          (packed; your data can be very different)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>one incremental   = data in use x change per day x 0.5
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>space             = full backups x full + incrementals x incremental, and 20 % more
+</code></pre></div>
+<p>Example: 10 TB in use, 5 % change per day, 2 full backups and 14 incrementals: 2 x 5 + 14 x 0.25 = 13.5 TB. With 20 % more: <strong>about 16 TB</strong>. The factor 0.5 is only a guess. <strong>Measure your own</strong> after two weeks.</p>
+<h2 id="hardened-repository">Hardened Repository<a class="headerlink" href="#hardened-repository" title="Permanent link">&para;</a></h2>
+<p>This is a Linux server that locks backup files. It's the best first copy.</p>
 <ul>
-<li><strong>Backup window</strong>: 22:00–06:00 (default); set hard stop to prevent daytime impact</li>
-<li><strong>Source-side deduplication</strong>: Enabled on all jobs (reduces WAN for copy jobs)</li>
-<li><strong>Compression</strong>: Optimal (default) — do not use Extreme unless backup window permits extra CPU time</li>
-<li><strong>Application-aware processing</strong>: Enabled for all jobs containing SQL Server, Oracle, Exchange, Active Directory VMs</li>
-<li><strong>Guest OS quiescence</strong>: VSS quiescence for Windows VMs; file system freeze for Linux VMs</li>
+<li>Use a <strong>physical</strong> server with its own disks. An attacker who controls vSphere can delete a virtual one</li>
+<li>RAID 6 or 60, and the XFS file system. No NFS or SMB</li>
+<li>The easiest way: install it from the <strong>Veeam Infrastructure Appliance</strong> ISO. It needs no SSH</li>
+<li>It works with incremental backups that have regular full backups (<em>active</em> or <em>synthetic</em>)</li>
+<li>Set the lock time as long as your short-term retention. At least 7 days; more is better, because attackers often wait for weeks</li>
+<li>Protect the server's own remote control (iDRAC, iLO). <strong>Someone with that access can wipe the disks</strong></li>
+<li>Set its clock correctly, and guard the time server. Veeam stops deleting if the clock jumps by more than 24 hours</li>
 </ul>
-<h2 id="encryption-standard">Encryption Standard<a class="headerlink" href="#encryption-standard" title="Permanent link">&para;</a></h2>
-<p>Mandatory encryption for:
-- All backup copy jobs targeting off-site repositories
-- All cloud repository targets (SOBR capacity tier)
-- Any job protecting VMs with classified or regulated data (PII, financial, healthcare)</p>
-<p>Algorithm: AES-256.</p>
-<p><strong>Key management</strong>:
-- Export encryption keys immediately after creation
-- Store in CyberArk → dedicated VBR Encryption Keys safe
-- Rotate keys annually — plan for re-encryption of existing backup files</p>
-<h2 id="proxy-standards">Proxy Standards<a class="headerlink" href="#proxy-standards" title="Permanent link">&para;</a></h2>
+<h2 id="scale-out-repository">Scale-Out Repository<a class="headerlink" href="#scale-out-repository" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Performance tier:</strong> fast disks for new backups. All locked extents need the same lock time</li>
+<li><strong>Capacity tier:</strong> object storage. Choose <strong>copy</strong> to get a second copy, or <strong>copy and move</strong></li>
+<li><strong>Archive tier:</strong> for backups that you read once in three months or less. The restore takes hours</li>
+<li>Before you service an extent, use <strong>Maintenance mode</strong>. To stop using one, use <strong>Seal extent</strong></li>
+</ul>
+<p>Object storage adds some days to the lock time by itself (10 days, or 30 for Amazon S3, IBM, Google and 11:11). So the data costs a little longer than you set.</p>
+<h2 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Standard</th>
+<th>Rule</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Minimum proxies per site</td>
-<td>2 (redundancy + parallel capacity)</td>
+<td>Put machines with the same needs in one job</td>
+<td>One schedule and one retention for all</td>
 </tr>
 <tr>
-<td>Transport mode preference</td>
-<td>Direct storage access (SAN / Direct NFS) &gt; Virtual appliance (HotAdd) &gt; Network (NBD)</td>
+<td>Choose machines by <strong>tag</strong> or folder</td>
+<td>New machines are protected without a change to the job</td>
 </tr>
 <tr>
-<td>Max concurrent tasks per proxy</td>
-<td>Auto-calculated; Veeam example: 8 tasks for 4 cores, 16 for 8 cores</td>
+<td>Turn on application-aware processing for databases and domain controllers</td>
+<td>Without it, the backup is like after a power cut</td>
 </tr>
 <tr>
-<td>Proxy OS</td>
-<td>Windows Server 2022 or RHEL 8+ (Linux proxy)</td>
+<td>Keep the compression at <strong>Optimal</strong></td>
+<td><em>High</em> needs twice the processor time, and restores are half as fast. <em>Extreme</em> needs much more again</td>
+</tr>
+<tr>
+<td>Keep the health check on</td>
+<td>It finds bad blocks in the newest restore point</td>
+</tr>
+<tr>
+<td>Leave the block size alone</td>
+<td>A new value only works after a new full backup</td>
+</tr>
+<tr>
+<td>Encrypt every copy that leaves the site</td>
+<td>Lost tapes and buckets are then useless to others</td>
 </tr>
 </tbody>
 </table>
-<h2 id="repository-standards">Repository Standards<a class="headerlink" href="#repository-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Repository Type</th>
-<th>Use Case</th>
-<th>Performance Target</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Linux hardened (immutable)</td>
-<td>Primary onsite backup</td>
-<td>XFS (block cloning); 10 GbE minimum</td>
-</tr>
-<tr>
-<td>NFS/SMB share</td>
-<td>Secondary onsite storage</td>
-<td>Dedicated NAS volume; 10 GbE</td>
-</tr>
-<tr>
-<td>S3-compatible (SOBR capacity)</td>
-<td>Long-term / archival</td>
-<td>Glacier-class for yearly; Standard for monthly</td>
-</tr>
-</tbody>
-</table>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
-<p><img alt="Sizing Guidelines diagram: Deployment Scale" src="kroki-generated-f1015e43-ce3a-3e67-ad92-9f141e7682c6.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Scale</th>
-<th>Backup Server</th>
-<th>Proxies per Site</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 100 VMs</td>
-<td>8 vCPU, 16 GB RAM (Veeam minimum)</td>
-<td>1–2</td>
-</tr>
-<tr>
-<td>100–500 VMs</td>
-<td>8 vCPU, 16 GB RAM</td>
-<td>2–4</td>
-</tr>
-<tr>
-<td>500–2,000 VMs</td>
-<td>16 vCPU, 32 GB RAM (+ dedicated database instance)</td>
-<td>4–8</td>
-</tr>
-</tbody>
-</table>
-<p>Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html">system requirements</a>).</p>
-<h2 id="instant-vm-recovery-rto-targets">Instant VM Recovery RTO Targets<a class="headerlink" href="#instant-vm-recovery-rto-targets" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Application Tier</th>
-<th>Target RTO</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tier 1 (critical DB, ERP)</td>
-<td>&lt; 15 minutes via Instant VM Recovery</td>
-</tr>
-<tr>
-<td>Tier 2 (business apps)</td>
-<td>&lt; 1 hour</td>
-</tr>
-<tr>
-<td>Tier 3 (dev/test)</td>
-<td>&lt; 4 hours</td>
-</tr>
-</tbody>
-</table>
-<p>Document agreed RTOs in the DR plan; validate quarterly via Instant VM Recovery test.</p>
-<hr />
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p><code>&lt;site&gt;-&lt;type&gt;-&lt;class&gt;-&lt;schedule&gt;</code>, for example <code>ath-vm-sql-daily</code>. For repositories: <code>&lt;site&gt;-&lt;kind&gt;-&lt;number&gt;</code>, for example <code>ath-hard-01</code>.</p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Second copy in another place, and one copy that can't be deleted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Configuration backup: encrypted, on another server, tested</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Free space: 20 % or more on each repository</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SureBackup job for the important machines</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MFA on, and the <a href="../../security/hardening/">hardening list</a> done</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Written down: who may restore, and in which order</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Veeam — Deploy</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7857,7 +7777,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     

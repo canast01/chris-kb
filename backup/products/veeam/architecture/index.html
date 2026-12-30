@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered...">
+        <meta name="description" content="How Veeam Backup & Replication fits together: backup server, proxy, repository, scale-out repository and a locked second copy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Architecture", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Architecture", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Veeam Backup & Replication fits together: backup server, proxy, repository, scale-out repository and a locked second copy.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Architecture - Chris KB" />
-<meta property="og:description" content="Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered..." />
+<meta property="og:description" content="How Veeam Backup & Replication fits together: backup server, proxy, repository, scale-out repository and a locked second copy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Architecture - Chris KB" />
-<meta property="twitter:description" content="Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered..." />
+<meta property="twitter:description" content="How Veeam Backup & Replication fits together: backup server, proxy, repository, scale-out repository and a locked second copy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7548,7 +7548,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Release Notes</span>
+      <span class="kb-topnav__title">Veeam — Release Notes</span>
     </a>
     
 
@@ -7593,47 +7593,68 @@
 
 <h1 id="veeam-architecture">Veeam — Architecture<a class="headerlink" href="#veeam-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Veeam Backup &amp; Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered storage with immutable object offload.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>The parts of Veeam, and how they work together.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p><img alt="Veeam — Architecture — Diagram" src="../../../../assets/backup-veeam-architecture-diagram.svg" /></p>
-<p><img alt="Veeam Architecture" src="../../../../assets/veeam-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Proxy transport modes, SOBR tiers, supported platforms, retention schedule, and sizing.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware vSphere, Hyper-V, physical agents, and cloud (AWS/Azure) integrations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Job naming, retention schedule, SOBR design, proxy placement, and immutability settings.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>What happens during a backup, and what each part does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Hypervisors, storage snapshots and object storage.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Copies, sizes, locked backups, jobs and names.</span></a>
 </div>
+
+<h2 id="how-the-parts-fit-together">How the Parts Fit Together<a class="headerlink" href="#how-the-parts-fit-together" title="Permanent link">&para;</a></h2>
+<details open=""><summary>Diagram error!</summary><p>Error 400: err: failed to compile -: -:3:4: double quoted strings must be terminated with "
+err: -:7:4: double quoted strings must be terminated with " (exit code 1)</p><pre><code linenums="1">direction: right
+b: "Backup server"
+v: "vCenter
+and ESXi"
+p: "Proxy"
+r: "Repository"
+c: "Second copy,
+locked"
+b -> v: "plans"
+v -> p: "data"
+p -> r: "backup"
+r -> c: "copy"
+</code></pre></details>
 
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Backup Server</td>
-<td>Management, scheduler, config DB; Windows Server + SQL</td>
+<td>Backup server</td>
+<td>Starts jobs, keeps settings and passwords</td>
 </tr>
 <tr>
-<td>Backup Proxy</td>
-<td>Data mover; reads VM data via VADP (hot-add, Direct NFS, NBD) or agent</td>
+<td>Proxy</td>
+<td>Reads the data and makes it smaller</td>
 </tr>
 <tr>
-<td>Backup Repository</td>
-<td>Target storage for .vbk/.vib backup files</td>
+<td>Repository</td>
+<td>Stores the backups</td>
 </tr>
 <tr>
-<td>Scale-Out Backup Repository (SOBR)</td>
-<td>Tiered pool: performance extent (fast disk) + capacity tier (object storage)</td>
+<td>Scale-out repository</td>
+<td>Several repositories that act as one, with object storage behind them</td>
 </tr>
 <tr>
 <td>Veeam ONE</td>
-<td>Monitoring, alerting, and reporting; separate server</td>
+<td>Watches and reports. An extra product</td>
 </tr>
 </tbody>
 </table>
+<p>More: <a href="how-it-works/">How it works</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="ports/">Ports</a></li>
+<li><a href="../deploy/">Initial Deployment</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -7656,7 +7677,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -7693,7 +7714,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Release Notes</span>
+      <span class="kb-topnav__title">Veeam — Release Notes</span>
     </a>
     
 
@@ -7713,7 +7734,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Veeam Backup &amp; Replication — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Veeam — Release Notes">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7751,7 +7772,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam Backup &amp;amp; Replication — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Release Notes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7761,7 +7782,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Veeam Backup &amp; Replication — Release Notes
+                Veeam — Release Notes
               </div>
             </div>
           </a>

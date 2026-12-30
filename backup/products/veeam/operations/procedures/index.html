@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.">
+        <meta name="description" content="Everyday Veeam tasks: jobs, stop and disable, add machines, replication, passwords, space, scale-out extents, delete backups, planned work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Procedures", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Procedures", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Everyday Veeam tasks: jobs, stop and disable, add machines, replication, passwords, space, scale-out extents, delete backups, planned work.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Procedures - Chris KB" />
-<meta property="og:description" content="Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing." />
+<meta property="og:description" content="Everyday Veeam tasks: jobs, stop and disable, add machines, replication, passwords, space, scale-out extents, delete backups, planned work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Procedures - Chris KB" />
-<meta property="twitter:description" content="Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing." />
+<meta property="twitter:description" content="Everyday Veeam tasks: jobs, stop and disable, add machines, replication, passwords, space, scale-out extents, delete backups, planned work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/operations/procedures/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -3379,7 +3379,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Frequently Asked Questions
+    Veeam — FAQ
   
 
     
@@ -7820,7 +7820,7 @@
     
     <a href="../morning-health-check/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Morning Health-Check Runbook</span>
+      <span class="kb-topnav__title">Veeam — Morning Health Check</span>
     </a>
     
 
@@ -7865,173 +7865,143 @@
 
 <h1 id="veeam-procedures">Veeam — Procedures<a class="headerlink" href="#veeam-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>Daily tasks in Veeam, step by step.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
+</div>
+<p><img alt="Veeam — Procedures diagram: Look: is a job or restore running?, Change, Run one job, Write it down" src="kroki-generated-7e380cc5-b918-3f8f-ab33-b3cd25786198.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> Backup Administrator. Backup Operator is enough to start and stop jobs</li>
+<li><strong>Changes:</strong> jobs, storage and settings. <strong>Read the warnings before you delete something</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="instant-vm-recovery-flow">Instant VM Recovery Flow<a class="headerlink" href="#instant-vm-recovery-flow" title="Permanent link">&para;</a></h2>
-<p>The Instant VM Recovery (IVR) sequence mounts the backup file directly as an NFS datastore — the VM starts from the backup without waiting for a full restore.</p>
-<p><img alt="Instant VM Recovery Flow diagram" src="kroki-generated-482e81b5-9454-37cf-a39b-e3bb936c1fa0.svg" /></p>
-<hr />
-<h2 id="configure-veeam-backup-job-granular-options">Configure Veeam Backup Job (Granular Options)<a class="headerlink" href="#configure-veeam-backup-job-granular-options" title="Permanent link">&para;</a></h2>
-<p>The backup job wizard exposes advanced options beyond the defaults — configure these for production workloads to meet RPO and retention requirements.</p>
+<h2 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h2>
+<h3 id="start-stop-turn-off">Start, Stop, Turn Off<a class="headerlink" href="#start-stop-turn-off" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td><strong>Home &gt; Jobs</strong> &gt; right-click &gt; <strong>Start</strong></td>
+</tr>
+<tr>
+<td>Start again only what failed</td>
+<td>Right-click &gt; <strong>Retry</strong></td>
+</tr>
+<tr>
+<td>Stop, and finish the machine that's running now</td>
+<td><strong>Stop</strong> &gt; <strong>Gracefully</strong></td>
+</tr>
+<tr>
+<td>Stop now</td>
+<td><strong>Stop</strong> &gt; <strong>Immediately</strong>. Machines in progress get no new restore point</td>
+</tr>
+<tr>
+<td>Turn off for some days</td>
+<td><strong>Disable</strong>. <strong>The health check of the job still runs</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A disabled job is easy to forget.</strong> Write down who turned it off and until when. <a href="../scripts/">The script</a> lists disabled jobs.</p>
+<h3 id="add-a-machine">Add a Machine<a class="headerlink" href="#add-a-machine" title="Permanent link">&para;</a></h3>
+<p>Best: give the machine the <strong>tag</strong> that the job uses. Check the next day that it was backed up.</p>
+<p>Otherwise: right-click the job &gt; <strong>Edit</strong> &gt; <strong>Virtual Machines</strong> &gt; <strong>Add</strong>.</p>
+<h3 id="remove-a-machine">Remove a Machine<a class="headerlink" href="#remove-a-machine" title="Permanent link">&para;</a></h3>
 <ol>
-<li>In the VBR console, navigate to <strong>Home &gt; Jobs &gt; Backup</strong> and click <strong>Backup Job &gt; Virtual Machine</strong>.</li>
-<li>Name the job using the site naming convention (e.g., <code>BKP-PROD-VCSA01-Daily</code>) and select <strong>VMware vSphere</strong> as the platform.</li>
-<li>Add VMs or containers (VM folder, resource pool, tag) — prefer tag-based selection so the job auto-includes new VMs.</li>
-<li>On the <strong>Storage</strong> step, select the target backup repository (or SOBR) and set the <strong>Restore Points to Keep</strong> to match the retention policy (e.g., <code>14</code> for two weeks of daily recovery points).</li>
-<li>Click <strong>Advanced &gt; Backup</strong> and configure:</li>
-<li><strong>Backup mode</strong>: Incremental with synthetic full on Sunday.</li>
-<li><strong>Storage optimisation</strong>: Local target (16 TB+ block size) for dedup appliances; LAN for standard repositories.</li>
-<li><strong>Enable inline dedup and compression</strong>: Deduplicate and compress (Optimal).</li>
-<li>On the <strong>Guest Processing</strong> tab, enable <strong>Application-Aware Processing</strong> and configure guest OS credentials for application-consistent backups (SQL, Exchange, Active Directory).</li>
-<li>Set the <strong>Schedule</strong> — configure daily at 22:00 with a retry window of 3 attempts every 10 minutes.</li>
-<li>Save and run the job immediately to confirm connectivity and the first full backup completes without errors.</li>
+<li>Take the tag away, or take the machine out of the job</li>
+<li><strong>Its backups stay.</strong> They're deleted only if <strong>Remove deleted items data after</strong> is on in the job. <strong>Check this number first</strong></li>
+<li>Need it for years? Right-click the machine &gt; <strong>Export backup</strong> makes one full file that no job touches</li>
 </ol>
-<hr />
-<h2 id="run-instant-vm-recovery">Run Instant VM Recovery<a class="headerlink" href="#run-instant-vm-recovery" title="Permanent link">&para;</a></h2>
-<p>Instant VM Recovery (IVR) starts a VM directly from a backup file in seconds, enabling rapid RTO without waiting for a full restore. The VM runs from the vPower NFS datastore published by the mount server until migrated to production storage.</p>
+<h3 id="new-full-backup">New Full Backup<a class="headerlink" href="#new-full-backup" title="Permanent link">&para;</a></h3>
+<p>Right-click the job &gt; <strong>Active Full</strong>. Do this when a restore point is damaged, or after you changed the block size. <strong>Check the free space first.</strong></p>
+<h2 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h2>
+<p>A replica is a second VM that's always ready.</p>
 <ol>
-<li>In the VBR console, navigate to <strong>Home &gt; Backups &gt; Disk</strong> and locate the VM to recover.</li>
-<li>Right-click the restore point and select <strong>Instant Recovery &gt; VMware vSphere</strong>.</li>
-<li>On the <strong>Restore Point</strong> step, select the desired restore point — the most recent is pre-selected.</li>
-<li>On the <strong>Destination</strong> step:</li>
-<li>Set the <strong>Target Host</strong> to a clean-room or quarantine ESXi host (for DR testing) or a production host (for production recovery).</li>
-<li>Set the <strong>Target Datastore</strong> — the VM runs from the vPower NFS datastore; set a permanent datastore only if migrating immediately.</li>
-<li>Connect to an <strong>isolated network</strong> for testing; production network only after validation.</li>
-<li>Enable <strong>Restore VM tags</strong> and <strong>Restore VM to the original configuration</strong> if replacing the original.</li>
-<li>Click <strong>Finish</strong> — the VM registers in vCenter and powers on within 30–60 seconds.</li>
-<li>Validate application health on the recovered VM; if the VM is healthy, use <strong>Storage vMotion</strong> in vCenter to migrate from vPower NFS to permanent storage (committing the recovery).</li>
-<li>If recovery is not needed, right-click the IVR session in <strong>Home &gt; Instant Recovery</strong> and select <strong>Stop Publishing</strong> to unmount the datastore.</li>
+<li><strong>Home &gt; Replication Job &gt; Virtual machine &gt; VMware vSphere</strong></li>
+<li>Choose machines, target host and the number of restore points</li>
+<li>If the other site has other networks, turn on <strong>Network remapping</strong> and <strong>Re-IP</strong></li>
+<li>Put the backup server at the <strong>target</strong> site. Otherwise you can't fail over when the main site is down</li>
+<li>Test it with SureReplica, or with a failover and <strong>Undo failover</strong></li>
 </ol>
-<hr />
-<h2 id="restore-individual-files-guest-file-restore">Restore Individual Files (Guest File Restore)<a class="headerlink" href="#restore-individual-files-guest-file-restore" title="Permanent link">&para;</a></h2>
-<p>Guest file restore (GFR) retrieves individual files or folders from a VM backup without restoring the entire VM.</p>
+<p><strong>A replica isn't a backup.</strong> It copies mistakes and viruses, too.</p>
+<p>To use it: <a href="../backup-restore/#replica-use-the-second-machine">Failover</a>.</p>
+<h2 id="passwords">Passwords<a class="headerlink" href="#passwords" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the VBR console, go to <strong>Home &gt; Backups &gt; Disk</strong>, right-click a restore point for the target VM, and select <strong>Restore Guest Files &gt; Microsoft Windows</strong> (or <strong>Linux</strong>).</li>
-<li>Veeam mounts the backup VMDK and opens the <strong>File Level Restore</strong> browser.</li>
-<li>Navigate the virtual file system in the FLR browser to locate the file or folder to recover.</li>
-<li>Right-click the target file and choose:</li>
-<li><strong>Restore</strong> — overwrites the original file at its original path (requires guest OS credentials and network access).</li>
-<li><strong>Copy To</strong> — saves the file to a specified network share or local path (e.g., <code>\\filsrv01\restore-staging\</code>).</li>
-<li>For Linux VMs, Veeam mounts the backup via a helper VM — ensure a Linux helper appliance is configured in <strong>Backup Infrastructure &gt; Helper Appliances</strong>.</li>
-<li>Monitor the file transfer progress in the FLR status bar.</li>
-<li>After copying files, click <strong>Close</strong> in the FLR browser — Veeam automatically unmounts the backup within 15 minutes.</li>
-<li>Confirm the restored file at the destination: verify size, last-modified timestamp, and content integrity.</li>
+<li>Change the password in the target system</li>
+<li>Main menu &gt; <strong>Credentials and Passwords</strong> &gt; <strong>Datacenter Credentials</strong> &gt; <strong>Edit</strong></li>
+<li>Right-click the server &gt; <strong>Rescan</strong></li>
+<li>Start one job that uses the account</li>
 </ol>
-<hr />
-<h2 id="restore-application-items-sql-exchange">Restore Application Items (SQL / Exchange)<a class="headerlink" href="#restore-application-items-sql-exchange" title="Permanent link">&para;</a></h2>
-<p>Veeam Explorers enable granular application-item recovery (individual databases, mailboxes, emails, or table rows) directly from a VM backup.</p>
+<h2 id="space-on-a-repository">Space on a Repository<a class="headerlink" href="#space-on-a-repository" title="Permanent link">&para;</a></h2>
+<p>Which backups use it? <strong>Backup Infrastructure &gt; Backup Repositories</strong> shows free space. <strong>Home &gt; Backups &gt; Disk</strong> &gt; right-click &gt; <strong>Properties</strong> shows the size.</p>
+<p>Do this in order:</p>
 <ol>
-<li>In the VBR console, go to <strong>Home &gt; Backups &gt; Disk</strong> and right-click a restore point for the application VM.</li>
-<li>Select <strong>Restore Application Items</strong> and choose the application type:</li>
-<li><strong>Microsoft SQL Server</strong> — opens Veeam Explorer for SQL.</li>
-<li><strong>Microsoft Exchange</strong> — opens Veeam Explorer for Exchange.</li>
-<li>For <strong>SQL restore</strong>: Veeam Explorer mounts the backup; browse the database tree, right-click the target database, and select <strong>Restore Database</strong> (to original or custom instance) or <strong>Export Schema</strong> for table-level recovery.</li>
-<li>For <strong>Exchange restore</strong>: browse mailboxes, folders, and individual items. Right-click an item (email, calendar, contact) and choose <strong>Restore to</strong> (original mailbox) or <strong>Export to PST</strong>.</li>
-<li>Provide target SQL Server or Exchange Server credentials when prompted — the account must have <code>sysadmin</code> (SQL) or <code>Organization Management</code> (Exchange) rights.</li>
-<li>Monitor the restore progress in the Veeam Explorer status pane.</li>
-<li>After restoring, verify the item at the application level — reconnect to the SQL instance or open Outlook to confirm the item is present.</li>
-<li>Log the recovery details (item name, restore point used, timestamp) in the incident ticket.</li>
+<li>Is something new in a job, or did one machine change a lot?</li>
+<li>Shorten the retention. <strong>Space comes back only after the next runs</strong>, and not for locked files</li>
+<li>Move old backups to the capacity tier: <strong>Scale-out repository &gt; Edit &gt; Capacity Tier</strong></li>
+<li>Add disks, or another extent</li>
 </ol>
-<hr />
-<h2 id="run-surebackup-verification-job">Run SureBackup Verification Job<a class="headerlink" href="#run-surebackup-verification-job" title="Permanent link">&para;</a></h2>
-<p>SureBackup automatically starts recovered VMs in an isolated virtual lab and runs application-specific tests to verify that backup restore points are usable.</p>
+<h3 id="delete-backups">Delete Backups<a class="headerlink" href="#delete-backups" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">This can't be undone</p>
+<p>Right-click &gt; <strong>Delete from disk</strong> removes <strong>all restore points</strong> of the machine, also the weekly and monthly ones. <strong>Orphaned</strong> doesn't mean useless: it only means that the job is gone. It may be the last backup of an old server.</p>
+<p>Before you delete: ask the owner, look at the newest date, and check that another copy exists.</p>
+</div>
+<p><strong>Remove from &gt; Configuration</strong> only removes the entry. The files stay, and you can import them again.</p>
+<p>Never delete backup files directly in the folder. One missing file breaks all later restore points.</p>
+<h2 id="scale-out-repository">Scale-Out Repository<a class="headerlink" href="#scale-out-repository" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service an extent for a short time</td>
+<td>Right-click the extent &gt; <strong>Maintenance mode</strong>. No backup <strong>and no restore</strong> from it</td>
+</tr>
+<tr>
+<td>Stop using an extent slowly</td>
+<td><strong>Seal extent.</strong> Retention empties it. Jobs make a new full backup elsewhere</td>
+</tr>
+<tr>
+<td>Empty an extent now</td>
+<td><strong>Maintenance mode</strong>, then <strong>Evacuate backups</strong>. Then remove it</td>
+</tr>
+</tbody>
+</table>
+<p>If an extent in maintenance mode holds a part of the running chain, the job fails. First make an active full backup.</p>
+<h2 id="service-a-proxy-or-repository">Service a Proxy or Repository<a class="headerlink" href="#service-a-proxy-or-repository" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the VBR console, navigate to <strong>Home &gt; Jobs &gt; SureBackup</strong> and click <strong>SureBackup Job</strong>.</li>
-<li>Name the job (e.g., <code>SUREBACKUP-PROD-CRITICAL</code>) and select an existing <strong>Virtual Lab</strong> (isolated sandbox environment with simulated network).</li>
-<li>On the <strong>Application Group</strong> step, add VMs to test — select the backup jobs or individual restore points to verify.</li>
-<li>Configure test scripts per VM under <strong>VM Settings &gt; Test Scripts</strong>:</li>
-<li><strong>Heartbeat test</strong>: confirms the VM powers on and VMware Tools responds.</li>
-<li><strong>Ping test</strong>: confirms network connectivity within the isolated lab.</li>
-<li><strong>Application test</strong>: select pre-built tests for DNS, DHCP, Exchange, SQL, or use a custom script.</li>
-<li>Set the <strong>Maximum allowed boot time</strong> (e.g., 300 seconds) and <strong>Startup memory limit</strong> per VM.</li>
-<li>Schedule the job — run weekly during off-hours (e.g., Sunday 01:00) to avoid contention.</li>
-<li>After each run, review results in <strong>Home &gt; Last 24 Hours &gt; SureBackup</strong> — each VM shows <strong>Success</strong>, <strong>Warning</strong>, or <strong>Failed</strong> for each test type.</li>
-<li>On test failure, investigate the application-specific log in the job session detail and raise a change to fix the underlying backup issue before the next run.</li>
+<li>Disable the proxy: right-click &gt; <strong>Disable proxy</strong>. Wait until no running job uses it</li>
+<li>For a repository: disable the jobs that use it, and wait until <strong>Home &gt; Last 24 Hours &gt; Running</strong> is empty</li>
+<li>Do the work</li>
+<li>Turn everything on again. Right-click the server &gt; <strong>Rescan</strong></li>
+<li>Start one job</li>
 </ol>
-<hr />
-<h2 id="configure-veeam-replication-job">Configure Veeam Replication Job<a class="headerlink" href="#configure-veeam-replication-job" title="Permanent link">&para;</a></h2>
-<p>Replication creates a ready-to-power-on VM replica at the DR site, enabling near-zero RTO failover without a full restore.</p>
+<h2 id="restart-the-backup-server">Restart the Backup Server<a class="headerlink" href="#restart-the-backup-server" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the VBR console, navigate to <strong>Home &gt; Jobs &gt; Replication</strong> and click <strong>Replication Job &gt; Virtual Machine</strong>.</li>
-<li>Name the job (e.g., <code>REPL-PROD-VCSA01-DR</code>) and select the source VMs to replicate.</li>
-<li>On the <strong>Destination</strong> step:</li>
-<li>Set the <strong>Host</strong> to the DR ESXi host or cluster.</li>
-<li>Set the <strong>Datastore</strong> to the DR storage target.</li>
-<li>Add the suffix <code>_replica</code> to replica VM names to distinguish them in vCenter.</li>
-<li>On the <strong>Job Settings</strong> step, set <strong>Restore Points to Keep</strong> (e.g., <code>3</code>) — these are crash-consistent checkpoints on the replica.</li>
-<li>Enable <strong>Network Mapping</strong> — map each production network to the corresponding DR network so the replica is pre-configured for DR networking.</li>
-<li>On the <strong>Guest Processing</strong> tab, enable application-aware processing if replicating application VMs (SQL, Exchange).</li>
-<li>Set the schedule to run every 1 hour (or match the RPO target) — click <strong>Apply</strong> and enable the job.</li>
-<li>After the first run, verify the replica VM exists in the DR vCenter under the replicas folder and confirm the replication session completed without errors.</li>
+<li><strong>Home &gt; Last 24 Hours &gt; Running</strong> must be empty: no job, no restore, no Instant Recovery</li>
+<li>Disable jobs that would start in the next hour</li>
+<li>Restart</li>
+<li>Open the console, and turn the jobs on again</li>
 </ol>
-<hr />
-<h2 id="perform-planned-failover-replica">Perform Planned Failover (Replica)<a class="headerlink" href="#perform-planned-failover-replica" title="Permanent link">&para;</a></h2>
-<p>Planned failover migrates workloads from production to the DR replica with minimal data loss. Use this for planned maintenance or controlled DR exercises.</p>
-<ol>
-<li>Confirm the replication job has run successfully within the RPO window — check <strong>Home &gt; Last 24 Hours &gt; Replication</strong> for the most recent successful run.</li>
-<li>Place the production VM in maintenance mode or gracefully shut it down to allow the final replication sync to complete.</li>
-<li>In the VBR console, navigate to <strong>Home &gt; Replicas &gt; Ready</strong> and right-click the target replica.</li>
-<li>Select <strong>Planned Failover</strong> — VBR triggers a final incremental sync from the source VM to the replica, then powers off the source VM and powers on the replica at the DR site.</li>
-<li>Monitor the planned failover job in <strong>Home &gt; Running</strong> — it progresses through: sync, source shutdown, replica power-on.</li>
-<li>Once the replica is powered on at the DR site, validate application health — confirm services respond and data is intact.</li>
-<li>Update DNS or load balancer records to redirect client traffic to the DR IP (or use the DR network pre-mapped in the replication job).</li>
-<li>To complete the failover permanently, right-click the replica and select <strong>Failover Now</strong> to confirm DR as the new production; or select <strong>Undo Failover</strong> to roll back to the original production VM.</li>
-</ol>
-<hr />
-<h2 id="rescan-infrastructure-and-update-credentials">Rescan Infrastructure and Update Credentials<a class="headerlink" href="#rescan-infrastructure-and-update-credentials" title="Permanent link">&para;</a></h2>
-<p>When credentials are rotated or new infrastructure is added, VBR must be rescanned to update its internal inventory and reconnect to managed resources.</p>
-<ol>
-<li>In the VBR console, navigate to <strong>Backup Infrastructure &gt; Managed Servers</strong> and identify the server or vCenter whose credentials have changed.</li>
-<li>Right-click the managed server and select <strong>Edit</strong> — update the credentials in the <strong>Credentials</strong> field by selecting the new credential from the managed credentials store, or clicking <strong>Add</strong> to create a new entry.</li>
-<li>After updating credentials, right-click the managed server and select <strong>Rescan</strong> — VBR re-authenticates and refreshes the inventory of VMs, datastores, and hosts.</li>
-<li>For backup repositories with rotated credentials, navigate to <strong>Backup Infrastructure &gt; Backup Repositories</strong>, right-click the repository, select <strong>Edit</strong>, update the access credentials, and click <strong>Finish</strong>.</li>
-<li>Rescan the repository: right-click and select <strong>Rescan</strong> — VBR updates the repository inventory and confirms backup chain integrity.</li>
-<li>Navigate to <strong>Home &gt; Backups &gt; Disk</strong> and confirm no backup chains are showing orphaned or inaccessible status after the rescan.</li>
-<li>Run a test backup job on an affected VM to confirm end-to-end connectivity with the updated credentials.</li>
-<li>Update the credentials record in the team password manager and document the rotation in the change log.</li>
-</ol>
-<hr />
-<h2 id="sobr-capacity-management">SOBR Capacity Management<a class="headerlink" href="#sobr-capacity-management" title="Permanent link">&para;</a></h2>
-<h3 id="offload-policy">Offload Policy<a class="headerlink" href="#offload-policy" title="Permanent link">&para;</a></h3>
-<p>In <strong>Backup Infrastructure &gt; Scale-Out Repositories</strong>, select the SOBR and open <strong>Properties &gt; Capacity Tier</strong>. Configure:</p>
-<ul>
-<li><strong>Move backups older than N days</strong> — set based on how long backups should remain on fast storage before offloading to object storage.</li>
-<li><strong>Copy backups to object storage as soon as they are created</strong> — use this for a continuous offload model (no delay).</li>
-<li><strong>Encrypt data uploaded to object storage</strong> — always enable for cloud targets.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Start offload from the performance tier to the capacity tier</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$sobr</span> <span class="p">=</span> <span class="nb">Get-VBRBackupRepository</span> <span class="n">-ScaleOut</span> <span class="n">-Name</span> <span class="s2">"SOBR-Primary"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Start-VBRCapacityTierSync</span> <span class="n">-Repository</span> <span class="nv">$sobr</span>
-</code></pre></div>
-<h3 id="sealing-and-evacuating-extents">Sealing and Evacuating Extents<a class="headerlink" href="#sealing-and-evacuating-extents" title="Permanent link">&para;</a></h3>
-<p>When an extent needs to be decommissioned:</p>
-<ol>
-<li><strong>Seal</strong> (gradual): in <strong>Backup Infrastructure &gt; Scale-out Repositories</strong>, select the extent and click <strong>Seal extent</strong>. No new data is written; jobs with active chains on the extent create a new active full on another extent, and old restore points are removed from the sealed extent by retention (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/sobr_seal.html">Switching to Sealed Mode</a>).</li>
-<li><strong>Evacuate</strong> (immediate): to remove an extent, first evacuate backups — Veeam moves the backup files to other extents in the same SOBR (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/sobr_evacuate.html">Evacuating Backups from Extents</a>).</li>
-<li>Remove the extent only after it holds no backups.</li>
-</ol>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
-</ul>
-<hr />
+<p><strong>A stopped job doesn't continue where it was.</strong> It starts again at the next run. After a sudden stop, check for <a href="../../troubleshooting/common-issues/#snapshot-stays-on-the-vm">forgotten snapshots</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Veeam — Health Checks</a></li>
-<li><a href="../cli-reference/">Veeam — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Veeam — Common Issues</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
 </ul>
 
 
@@ -8055,7 +8025,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -8092,7 +8062,7 @@
     
     <a href="../morning-health-check/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Morning Health-Check Runbook</span>
+      <span class="kb-topnav__title">Veeam — Morning Health Check</span>
     </a>
     
 
@@ -8112,7 +8082,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../morning-health-check/" class="kb-mobile-nav__btn" title="Previous: Veeam Morning Health-Check Runbook">
+    <a href="../morning-health-check/" class="kb-mobile-nav__btn" title="Previous: Veeam — Morning Health Check">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8150,7 +8120,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../morning-health-check/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam Morning Health-Check Runbook">
+          <a href="../morning-health-check/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Morning Health Check">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8160,7 +8130,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Veeam Morning Health-Check Runbook
+                Veeam — Morning Health Check
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.">
+        <meta name="description" content="Veeam PowerShell 7 cmdlets and REST API calls for version 13: connect, jobs, sessions, restore points, repositories, analyzer, logs, validator.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam PowerShell 7 cmdlets and REST API calls for version 13: connect, jobs, sessions, restore points, repositories, analyzer, logs, validator.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — CLI Reference - Chris KB" />
-<meta property="og:description" content="CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections." />
+<meta property="og:description" content="Veeam PowerShell 7 cmdlets and REST API calls for version 13: connect, jobs, sessions, restore points, repositories, analyzer, logs, validator." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/operations/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections." />
+<meta property="twitter:description" content="Veeam PowerShell 7 cmdlets and REST API calls for version 13: connect, jobs, sessions, restore points, repositories, analyzer, logs, validator." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/operations/cli-reference/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -3379,7 +3379,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Frequently Asked Questions
+    Veeam — FAQ
   
 
     
@@ -7820,7 +7820,7 @@
     
     <a href="../backup-restore/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam — Backup &amp; Restore</span>
+      <span class="kb-topnav__title">Veeam — Backup and Restore</span>
     </a>
     
 
@@ -7865,87 +7865,214 @@
 
 <h1 id="veeam-cli-reference">Veeam — CLI Reference<a class="headerlink" href="#veeam-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CLI Reference reference covering Backup Infrastructure Topology, Sessions &amp; History, Restore Points, VM Restore, Infrastructure and 1 more sections.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>PowerShell and REST API commands for version 13.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
+<p><img alt="Veeam — CLI Reference diagram: PowerShell 7: Backup Administrator, REST API: any role, Backup server, port 443" src="kroki-generated-493d10b6-da81-3e0a-9c2b-26eb3ee79cf7.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<p>The PowerShell examples come from Veeam's command pages. <strong>They weren't run.</strong></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> PowerShell needs the role <strong>Backup Administrator</strong> and an account <strong>without MFA</strong>. The REST API works with smaller roles</li>
+<li><strong>Changes:</strong> only the sections that say so</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="backup-infrastructure-topology">Backup Infrastructure Topology<a class="headerlink" href="#backup-infrastructure-topology" title="Permanent link">&para;</a></h2>
-<p>The Veeam component hierarchy governs how jobs are routed, where data lands, and which components need to be healthy for a job to succeed.</p>
-<p><img alt="Backup Infrastructure Topology" src="../../../../../assets/backup-veeam-operations-cli-reference-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="veeam-powershell-module">Veeam PowerShell module<a class="headerlink" href="#veeam-powershell-module" title="Permanent link">&para;</a></h2>
-<p>v13 and v12 use the <strong>Veeam.Backup.PowerShell</strong> module, installed with the Veeam Backup &amp; Replication Console (the old <code>VeeamPSSnapIn</code> snap-in is not used). Start a session from the console main menu (<strong>Console &gt; PowerShell</strong>) or from Windows PowerShell, then connect:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Confirm the module is installed</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">Veeam</span><span class="p">.</span><span class="n">Backup</span><span class="p">.</span><span class="n">PowerShell</span> <span class="n">-ListAvailable</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Connect to a local or remote backup server</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Connect-VBRServer</span> <span class="n">-Server</span> <span class="s2">"&lt;vbr-server&gt;"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Backup server name, build and patch level</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-VBRBackupServerInfo</span>
+<h2 id="connect">Connect<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># PowerShell 7 (pwsh), on a computer with the Veeam console</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Import-Module</span> <span class="n">Veeam</span><span class="p">.</span><span class="n">Backup</span><span class="p">.</span><span class="n">PowerShell</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$cred</span> <span class="p">=</span> <span class="nb">Get-Credential</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Connect-VBRServer</span> <span class="n">-Server</span> <span class="n">vbr</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VBRBackupServerInfo</span>        <span class="c"># name, build, patch level</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Disconnect-VBRServer</span>
 </code></pre></div>
-<p>Source: <a href="https://helpcenter.veeam.com/docs/vbr/powershell/running_ps_sessions_windows.html">https://helpcenter.veeam.com/docs/vbr/powershell/running_ps_sessions_windows.html</a></p>
-<hr />
-<h2 id="restore-points">Restore Points<a class="headerlink" href="#restore-points" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># List restore points for a VM</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"vm01"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">CreationTime</span><span class="p">,</span> <span class="n">IsCorrupted</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Find latest restore point for a VM</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"vm01"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Find restore points for all VMs in a job</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-VBRBackup</span> <span class="n">-Name</span> <span class="s2">"prod-vm-daily"</span> <span class="p">|</span> <span class="nb">Get-VBRRestorePoint</span>
-</code></pre></div>
-<hr />
-<h2 id="vm-restore">VM Restore<a class="headerlink" href="#vm-restore" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Restore commands removed: never use them as a test</p>
-<p>One restore labelled "DR test" could overwrite the live VM. The Instant Recovery example didn't use an isolated network. <strong>Don't use saved copies.</strong> See <a href="../backup-restore/#restore-type-decision-tree">Backup and Restore</a>, then use Veeam's guide for your exact version. The command below only finds the newest restore point. It doesn't prove that it's the right one. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$rp</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"vm01"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-First</span> <span class="n">1</span>
-</code></pre></div>
-<hr />
-<h2 id="infrastructure">Infrastructure<a class="headerlink" href="#infrastructure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># List standalone repositories with cached free/total space</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeTB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetContainer</span><span class="p">().</span><span class="n">CachedFreeSpace</span><span class="p">/</span><span class="n">1TB</span><span class="p">,</span><span class="n">2</span><span class="p">)}},</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"TotalTB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetContainer</span><span class="p">().</span><span class="n">CachedTotalSpace</span><span class="p">/</span><span class="n">1TB</span><span class="p">,</span><span class="n">2</span><span class="p">)}}</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># List scale-out backup repositories</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Get-VBRBackupRepository</span> <span class="n">-ScaleOut</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># List VMware backup proxies</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Get-VBRViProxy</span>
-</code></pre></div>
-<hr />
-<h2 id="configuration-backup">Configuration Backup<a class="headerlink" href="#configuration-backup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Run the configuration backup job now (no parameters; target and schedule</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c"># come from the configuration backup job settings in the console)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Export-VBRConfiguration</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Show configuration backup job settings (Enabled, Repository, RestorePointsToKeep, ...)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-VBRConfigurationBackupJob</span>
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
+<li>Don't use <code>-Password</code>. The password ends up in the command history</li>
+<li>Don't use <code>-ForceAcceptTlsCertificate</code>. It accepts a false server, too. Install the right certificate instead</li>
 </ul>
-<hr />
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Get-VBRJob</code></td>
+<td>Backup, replication, and other jobs. <strong>Not</strong> backup copy jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupCopyJob</code></td>
+<td>Backup copy jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRComputerBackupJob</code></td>
+<td>Agent jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupSession</code></td>
+<td>Runs of backup, replication and copy jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRComputerBackupJobSession</code></td>
+<td>Runs of agent jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRTapeBackupSession</code></td>
+<td>Runs of tape jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRSureBackupSession</code></td>
+<td>Runs of SureBackup jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRUnstructuredBackupSession</code></td>
+<td>Runs of file share jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupRepository</code></td>
+<td>Simple repositories only</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupRepository -ScaleOut</code></td>
+<td>Scale-out repositories</td>
+</tr>
+<tr>
+<td><code>Get-VBRObjectStorageRepository</code></td>
+<td>Object storage</td>
+</tr>
+<tr>
+<td><code>Get-VBRViProxy</code></td>
+<td>VMware proxies</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A script with only <code>Get-VBRJob</code> and <code>Get-VBRBackupSession</code> misses half of the jobs.</strong></p>
+<h3 id="useful-questions">Useful Questions<a class="headerlink" href="#useful-questions" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Runs with a warning or an error</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Result</span> <span class="n">-in</span> <span class="s1">'Warning'</span><span class="p">,</span> <span class="s1">'Failed'</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Sort-Object</span> <span class="n">EndTimeUTC</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Which machines had a problem in one run?</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt; (Incremental)"</span> <span class="p">|</span> <span class="nb">Get-VBRTaskSession</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Newest restore point of one machine</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nv">$backup</span> <span class="p">=</span> <span class="nb">Get-VBRBackup</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VBRRestorePoint</span> <span class="n">-Backup</span> <span class="nv">$backup</span> <span class="n">-Name</span> <span class="s2">"&lt;vm&gt;"</span> <span class="p">|</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+</code></pre></div>
+<p>For agent jobs, <code>Get-VBRRestorePoint</code> needs a star after the name: <code>-Name "&lt;name&gt;*"</code>.</p>
+<h2 id="change-something">Change Something<a class="headerlink" href="#change-something" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span> <span class="p">|</span> <span class="nb">Start-VBRJob</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span> <span class="p">|</span> <span class="nb">Start-VBRJob</span> <span class="n">-RetryBackup</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span> <span class="p">|</span> <span class="nb">Stop-VBRJob</span> <span class="n">-Gracefully</span>      <span class="c"># finishes the current machine</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span> <span class="p">|</span> <span class="nb">Disable-VBRJob</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Start-VBRConfigurationBackupJob</span>                         <span class="c"># configuration backup now</span>
+</code></pre></div>
+<p><strong>Always name the job.</strong> <code>Get-VBRJob | Disable-VBRJob</code> turns off all of them.</p>
+<p>To stop a backup copy job, use <code>Stop-VBRBackupCopyJob</code>.</p>
+<h2 id="security-check">Security Check<a class="headerlink" href="#security-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Start-VBRSecurityComplianceAnalyzer</span> <span class="n">-Wait</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VBRSecurityComplianceAnalyzerResults</span>
+</code></pre></div>
+<h2 id="logs-for-support">Logs for Support<a class="headerlink" href="#logs-for-support" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job&gt;"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Export-VBRLogs</span> <span class="n">-Job</span> <span class="nv">$job</span> <span class="n">-FolderPath</span> <span class="s2">"D:\logs"</span> <span class="n">-From</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">3</span><span class="p">)</span> <span class="n">-Compress</span> <span class="n">-Wait</span>
+</code></pre></div>
+<h2 id="check-backup-files">Check Backup Files<a class="headerlink" href="#check-backup-files" title="Permanent link">&para;</a></h2>
+<p>On a Windows backup server, in the installation folder (<code>%ProgramFiles%\Veeam\Backup and Replication\Backup</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Veeam.Backup.Validator.exe /backup:"&lt;job&gt; - &lt;vm&gt;" /report:"D:\report.html" /format:html
+</code></pre></div>
+<p>It reads the whole backup, so it takes long. It proves that the file isn't damaged, <strong>not</strong> that the machine starts.</p>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<p>The address is <code>https://&lt;server&gt;/api/v1/...</code>, port 443. Version 12 uses port 9419.</p>
+<table>
+<thead>
+<tr>
+<th>Version of Veeam</th>
+<th>Header <code>x-api-version</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13.2</td>
+<td><code>1.3-rev3</code></td>
+</tr>
+<tr>
+<td>13.1</td>
+<td><code>1.3-rev2</code></td>
+</tr>
+<tr>
+<td>13.0.1</td>
+<td><code>1.3-rev1</code></td>
+</tr>
+<tr>
+<td>12.3.1 and later</td>
+<td><code>1.2-rev1</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Shows</th>
+<th>Smallest role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/v1/jobs/states</code></td>
+<td>All jobs, with the last result</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/sessions</code></td>
+<td>Runs</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/backupInfrastructure/repositories/states</code></td>
+<td>Free space</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/backupInfrastructure/proxies/states</code></td>
+<td>Proxies that are offline</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/restorePoints?isCorruptedFilter=true</code></td>
+<td>Damaged restore points (13.2)</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/malwareDetection/events</code></td>
+<td>Malware warnings</td>
+<td>Backup Viewer</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/jobs/{id}/start</code></td>
+<td><strong>Starts</strong> a job</td>
+<td>Backup Operator</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/configBackup</code></td>
+<td>Settings of the configuration backup</td>
+<td>Backup Administrator</td>
+</tr>
+</tbody>
+</table>
+<p>Lists come in pages of 200. <strong>Read all pages</strong>, or you'll miss jobs. The <a href="../scripts/">scripts</a> do that.</p>
+<p>Full list: <a href="https://helpcenter.veeam.com/references/vbr/13/rest/index.html">REST API reference</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Veeam — Procedures</a></li>
-<li><a href="../scripts/">Veeam — Scripts</a></li>
-<li><a href="../health-checks/">Veeam — Health Checks</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="https://helpcenter.veeam.com/docs/vbr/powershell/">All cmdlets</a></li>
 </ul>
 
 
@@ -7969,7 +8096,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -8006,7 +8133,7 @@
     
     <a href="../backup-restore/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam — Backup &amp; Restore</span>
+      <span class="kb-topnav__title">Veeam — Backup and Restore</span>
     </a>
     
 
@@ -8026,7 +8153,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../backup-restore/" class="kb-mobile-nav__btn" title="Previous: Veeam — Backup &amp; Restore">
+    <a href="../backup-restore/" class="kb-mobile-nav__btn" title="Previous: Veeam — Backup and Restore">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8064,7 +8191,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../backup-restore/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Backup &amp;amp; Restore">
+          <a href="../backup-restore/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Backup and Restore">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8074,7 +8201,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Veeam — Backup &amp; Restore
+                Veeam — Backup and Restore
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam...">
+        <meta name="description" content="Fix common Veeam problems: snapshots, CBT, guest processing, no proxy, NFC and network errors, full repository, slow jobs, SureBackup and offload.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam...", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Veeam problems: snapshots, CBT, guest processing, no proxy, NFC and network errors, full repository, slow jobs, SureBackup and offload.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Common Issues - Chris KB" />
-<meta property="og:description" content="Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam..." />
+<meta property="og:description" content="Fix common Veeam problems: snapshots, CBT, guest processing, no proxy, NFC and network errors, full repository, slow jobs, SureBackup and offload." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam..." />
+<meta property="twitter:description" content="Fix common Veeam problems: snapshots, CBT, guest processing, no proxy, NFC and network errors, full repository, slow jobs, SureBackup and offload." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -3515,7 +3515,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Known Issues and Error Codes
+    Veeam — Known Issues
   
 
     
@@ -7580,7 +7580,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Veeam — Known Issues</span>
     </a>
     
 
@@ -7625,108 +7625,237 @@
 
 <h1 id="veeam-common-issues">Veeam — Common Issues<a class="headerlink" href="#veeam-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam service instability.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>Find your problem, see the likely cause, and fix it.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p>The first step for any failure is to open the job statistics view in the console — the task-level error message and reason field usually point to the root cause without needing to open log files.</p>
-<p><img alt="Veeam — Common Issues diagram: Diagnostic Flow, Triage Decision Tree, Repository Out of Space, Instant VM Recovery — VM Not Starting" src="kroki-generated-f9b23f02-591c-3662-8b78-7f96e8dd9824.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Veeam — Common Issues diagram: What does the job log say?, Snapshot, CBT: look in vSphere, Guest, VSS, access: look in the VM" src="kroki-generated-a975325b-5299-31a8-a1dc-615445832956.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> Backup Operator to look and to start jobs. Some repairs need rights in vCenter</li>
+<li><strong>Changes:</strong> see each section. <strong>Never delete backup files or snapshot files by hand</strong> to repair something</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="triage-decision-tree">Triage Decision Tree<a class="headerlink" href="#triage-decision-tree" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p>Veeam Data Mover uses TCP 6162, with 2500–3300 as failover, between the backup server, proxies, and repositories (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html">Ports</a>).</p>
-<p><strong>Check proxy resource exhaustion:</strong> if the proxy CPU or RAM is at capacity, tasks queue and eventually time out. Increase max concurrent tasks or add a proxy.</p>
-<hr />
-<h2 id="repository-out-of-space">Repository Out of Space<a class="headerlink" href="#repository-out-of-space" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Job fails with "not enough free disk space on the repository" or "Veeam backup files have been detected outside of the quota."</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check repository free space</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">FriendlyPath</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeMB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetContainer</span><span class="p">().</span><span class="n">CachedFreeSpace</span> <span class="p">/</span> <span class="n">1MB</span><span class="p">)}}</span>
-</code></pre></div>
-<p><strong>Immediate remediation:</strong></p>
+<h2 id="first-steps">First Steps<a class="headerlink" href="#first-steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Check if SOBR capacity tier offload is configured and working — manually trigger offload if needed.</li>
-<li>Identify large backup chains in <strong>Home &gt; Backups &gt; Disk</strong> (backup properties show the size of each backup file).</li>
-<li>Reduce retention policy on some jobs to free space sooner.</li>
-<li>Delete orphaned backup files (Backups → Orphaned → Remove from disk).</li>
+<li>Right-click the job &gt; <strong>Statistics</strong>. Click the machine with the red mark, and read the <strong>first</strong> error</li>
+<li>Did it work yesterday? <strong>What changed?</strong> Updates, passwords, firewall, network</li>
+<li>One machine or all? One: look at that machine. All: look at the proxy, repository, vCenter or password</li>
+<li><strong>Retry</strong> once. If it fails again, continue here</li>
 </ol>
-<hr />
-<h2 id="instant-vm-recovery-vm-not-starting">Instant VM Recovery — VM Not Starting<a class="headerlink" href="#instant-vm-recovery-vm-not-starting" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Instant recovery completes but the recovered VM does not boot, cannot be accessed over the network, or vNIC is not working.</p>
-<p><strong>Check in order:</strong></p>
-<ol>
-<li><strong>Mount server access to the repository</strong> — the mount server running the vPower NFS Service needs TCP 6162 (2500–3300 failover) to the backup repository, and ESXi needs access to the vPower NFS mount ports on the mount server (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html">Ports</a>).</li>
-<li><strong>Network configuration of the recovered VM</strong> — Instant Recovery places the VM in a publish network by default. Verify it is connected to the correct port group.</li>
-<li><strong>Veeam vPower NFS Service</strong> (<code>VeeamNFSSvc</code>) — if the service is not running on the mount server, the virtual disk cannot be mounted (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html">services list</a>):</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># On the mount server — check the vPower NFS service</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">VeeamNFSSvc</span>
-</code></pre></div>
-<hr />
-<h2 id="vbr-service-crash-instability">VBR Service Crash / Instability<a class="headerlink" href="#vbr-service-crash-instability" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Jobs fail to start, Veeam console cannot connect, or the VBR service restarts repeatedly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Check Windows Event Log on the VBR server</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"Veeam*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Check Veeam service log</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-Content</span> <span class="s2">"C:\ProgramData\Veeam\Backup\Svc.VeeamBackup.log"</span> <span class="n">-Tail</span> <span class="n">100</span>
-</code></pre></div>
-<p><strong>Restart the VBR service:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># Restart the Veeam Backup Service (all running jobs will be interrupted and resume from checkpoint)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>net stop <span class="s2">"Veeam Backup Service"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>net start <span class="s2">"Veeam Backup Service"</span>
-</code></pre></div>
-<hr />
-<h2 id="backup-copy-job-never-completes">Backup Copy Job Never Completes<a class="headerlink" href="#backup-copy-job-never-completes" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> The backup copy job runs continuously, never reaching a "Success" state, or transfers a tiny amount of data each cycle.</p>
-<p><strong>Check:</strong></p>
-<ol>
-<li><strong>WAN Accelerator stats</strong> — if using WAN Acceleration, check if the cache is populated and the source/target accelerators are connected.</li>
-<li><strong>Target repository reachability</strong> — test TCP 6162 (and 2500–3300 failover) from the source to the target repository.</li>
-<li><strong>Retention difference</strong> — the copy job may be waiting for a full restore point that matches the target retention window.</li>
-<li><strong>Seeding</strong> — for a new backup copy job over a slow WAN, seed the initial full backup locally and ship it to the remote site (Veeam seeding procedure).</li>
-</ol>
-<hr />
-<h2 id="surebackup-fails">SureBackup Fails<a class="headerlink" href="#surebackup-fails" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> SureBackup verification job reports "VM failed to start" or "application test script failed."</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check virtual lab network mapping</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VBRVirtualLab</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Platform</span><span class="p">,</span> <span class="n">Description</span>
-</code></pre></div>
-<ol>
-<li>Verify the <strong>virtual lab network mapping</strong> — the VLan used inside the isolated lab must be mapped to a real port group.</li>
-<li>Check <strong>test credentials</strong> — SureBackup uses guest credentials to run verification scripts; confirm they are correct and the account is not locked.</li>
-<li>For application-aware tests (SQL, Exchange), confirm the VM's application services started within the timeout window (default 2 minutes; increase if needed for slow VMs).</li>
-<li>Check the SureBackup session log for the specific task that failed — it lists which VM and which test step failed.</li>
-</ol>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CBT data is invalid</code></td>
+<td><a href="#cbt-data-is-invalid">CBT</a></td>
+</tr>
+<tr>
+<td>A snapshot stays, or <em>consolidation needed</em></td>
+<td><a href="#snapshot-stays-on-the-vm">Snapshot</a></td>
+</tr>
+<tr>
+<td>The VM hangs for a moment</td>
+<td><a href="#vm-hangs-at-the-end-of-the-backup">VM hangs</a></td>
+</tr>
+<tr>
+<td><code>Access is denied</code> or <code>VSSControl</code></td>
+<td><a href="#guest-processing-fails">Guest processing</a></td>
+</tr>
+<tr>
+<td><code>Unable to allocate processing resources</code></td>
+<td><a href="#unable-to-allocate-processing-resources">No proxy</a></td>
+</tr>
+<tr>
+<td><code>NFC storage connection is unavailable</code></td>
+<td><a href="#nfc-storage-connection-is-unavailable">NFC</a></td>
+</tr>
+<tr>
+<td><code>The specified network name is no longer available</code></td>
+<td><a href="#smb-share-loses-the-connection">SMB share</a></td>
+</tr>
+<tr>
+<td>No space</td>
+<td><a href="#repository-is-full">Repository is full</a></td>
+</tr>
+<tr>
+<td>The job is slow</td>
+<td><a href="#job-is-slow">Slow job</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cbt-data-is-invalid">CBT Data Is Invalid<a class="headerlink" href="#cbt-data-is-invalid" title="Permanent link">&para;</a></h2>
+<p>Veeam then reads the whole disk and compares it. The backup is good, but slow.</p>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><strong>Once:</strong> nothing to do. It often comes after a power failure or a move of the VM</li>
+<li><strong>Each night:</strong> first remove old snapshots of the VM. Then reset CBT as Broadcom describes. Veeam's page: <a href="https://www.veeam.com/kb1113">KB1113</a></li>
 </ul>
-<hr />
+<p>After the reset, the next run reads everything again. It doesn't write a new full backup.</p>
+<h2 id="snapshot-stays-on-the-vm">Snapshot Stays on the VM<a class="headerlink" href="#snapshot-stays-on-the-vm" title="Permanent link">&para;</a></h2>
+<p>It can fill the datastore, so repair it <strong>today</strong>.</p>
+<ol>
+<li>Make sure that <strong>no job uses this VM</strong></li>
+<li>In vCenter: right-click the VM &gt; <strong>Snapshots &gt; Consolidate</strong></li>
+<li>If it says that a file is locked: a proxy may still hold the disk. Look at the settings of each proxy VM. Is there a disk with the name of <strong>another</strong> VM?</li>
+<li>Remove this disk from the proxy. <strong>Don't select "Delete files from datastore".</strong> That would delete the disk of the real VM</li>
+<li>Consolidate again</li>
+</ol>
+<p>Source: <a href="https://www.veeam.com/kb1775">KB1775</a>. Not sure? Call VMware support before you remove anything.</p>
+<h2 id="vm-hangs-at-the-end-of-the-backup">VM Hangs at the End of the Backup<a class="headerlink" href="#vm-hangs-at-the-end-of-the-backup" title="Permanent link">&para;</a></h2>
+<p>vSphere, not Veeam, removes the snapshot. During that time the VM can stop for a moment (<a href="https://www.veeam.com/kb1681">KB1681</a>).</p>
+<p><strong>Test:</strong> make a snapshot by hand, wait as long as a backup takes, and remove it. The same pause? Then it's vSphere or the storage.</p>
+<ul>
+<li>Remove old snapshots</li>
+<li>Back up this VM at a quiet time, and lower the number of parallel tasks</li>
+<li>Datastore on <strong>NFS 3</strong>: with HotAdd, the proxy must run on the same host as the VM. Otherwise use network mode for this VM</li>
+<li>Use backup from storage snapshots, if your storage can do it</li>
+</ul>
+<h2 id="guest-processing-fails">Guest Processing Fails<a class="headerlink" href="#guest-processing-fails" title="Permanent link">&para;</a></h2>
+<p>In the job: <strong>Guest Processing &gt; Test Now</strong> shows which step fails.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access is denied</code></td>
+<td>The account isn't an administrator in the VM. Or it's a <strong>local</strong> account other than <code>Administrator</code>: Windows blocks those from the network</td>
+<td>Use a domain account in the local group <em>Administrators</em> (<a href="https://www.veeam.com/kb3225">KB3225</a>)</td>
+</tr>
+<tr>
+<td><code>Failed to prepare guest for freeze, wait timeout</code></td>
+<td>Windows needed too long</td>
+<td>Is the VM very busy? Start with a restart of the VM at a quiet time (<a href="https://www.veeam.com/kb1377">KB1377</a>)</td>
+</tr>
+<tr>
+<td><code>There is not enough space on disk</code></td>
+<td>A disk in the VM is full</td>
+<td>Free at least 1 GB on each disk</td>
+</tr>
+<tr>
+<td>Can't connect</td>
+<td>Firewall</td>
+<td>See <a href="../../architecture/ports/">Ports</a></td>
+</tr>
+</tbody>
+</table>
+<p>Look at Windows itself, in the VM:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vssadmin list writers
+</code></pre></div>
+<p>Each writer should say <strong>Stable</strong> and <strong>No error</strong>. For one with an error, restart its service, or the VM.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't just turn guest processing off</p>
+<p>The job is green then, but a database may not start after a restore, and its logs aren't cut any more.</p>
+</div>
+<h2 id="unable-to-allocate-processing-resources">Unable to Allocate Processing Resources<a class="headerlink" href="#unable-to-allocate-processing-resources" title="Permanent link">&para;</a></h2>
+<p>No proxy can do this job (<a href="https://www.veeam.com/kb1857">KB1857</a>).</p>
+<ol>
+<li>Is every proxy online? Right-click &gt; <strong>Rescan</strong></li>
+<li>Is a proxy fixed to one transport mode that doesn't fit this VM? Set <strong>Automatic</strong>, and allow the failover to network mode</li>
+<li>Does the job allow only one proxy? Allow more</li>
+<li>Does the proxy say <strong>Out of date</strong>? Update it</li>
+</ol>
+<h2 id="nfc-storage-connection-is-unavailable">NFC Storage Connection Is Unavailable<a class="headerlink" href="#nfc-storage-connection-is-unavailable" title="Permanent link">&para;</a></h2>
+<p>The proxy can't read from the ESXi host (<a href="https://www.veeam.com/kb1198">KB1198</a>). The most common cause is <strong>DNS</strong>. Test <strong>from the proxy</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">esxi_host</span><span class="p">&gt;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">esxi_host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">902</span>
+</code></pre></div>
+<p>Both fine? Then check the rights of the vCenter account, and whether another program locks the VM's files.</p>
+<h2 id="repository-is-full">Repository Is Full<a class="headerlink" href="#repository-is-full" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Backup Infrastructure &gt; Backup Repositories</strong>: how much is free?</li>
+<li>Stop jobs that aren't important</li>
+<li>Then follow <a href="../../operations/procedures/#space-on-a-repository">Space on a repository</a></li>
+</ol>
+<p><strong>Don't delete files in the folder</strong>, and don't use <strong>Delete from disk</strong> in a hurry. Locked backups can't be deleted before their date: you need more disks or another repository.</p>
+<h2 id="smb-share-loses-the-connection">SMB Share Loses the Connection<a class="headerlink" href="#smb-share-loses-the-connection" title="Permanent link">&para;</a></h2>
+<p><code>The specified network name is no longer available</code>: Windows lost the connection to the share (<a href="https://www.veeam.com/kb1735">KB1735</a>). Look at the network and at the storage's own log.</p>
+<p>Better for the long term: a real Linux or Windows server as the repository, or NFS. An SMB share isn't a good place for backups.</p>
+<h2 id="job-is-slow">Job Is Slow<a class="headerlink" href="#job-is-slow" title="Permanent link">&para;</a></h2>
+<p>The job statistics show <strong>Bottleneck</strong>. That part is the slowest one:</p>
+<table>
+<thead>
+<tr>
+<th>Bottleneck</th>
+<th>Meaning</th>
+<th>What helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>Reading from the storage</td>
+<td>Better transport mode. Did it fall back to <code>[nbd]</code>?</td>
+</tr>
+<tr>
+<td>Proxy</td>
+<td>Processor of the proxy</td>
+<td>More processors or another proxy. Compression back to <em>Optimal</em></td>
+</tr>
+<tr>
+<td>Network</td>
+<td>The way between proxy and repository</td>
+<td>Faster network. Is a traffic rule limiting it?</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Writing to the repository</td>
+<td>Fewer parallel tasks, faster disks, a file system with <em>fast clone</em>: XFS on Linux, ReFS on Windows</td>
+</tr>
+</tbody>
+</table>
+<p>One part is always the slowest. It's only a problem if the job takes too long.</p>
+<h2 id="instant-recovery-doesnt-start">Instant Recovery Doesn't Start<a class="headerlink" href="#instant-recovery-doesnt-start" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is there enough space on the mount server? Memory of the VM and 200 MB at least</li>
+<li>Can the ESXi host reach the mount server? See <a href="../../architecture/ports/">Ports</a></li>
+<li>In vCenter, is the datastore <code>VeeamBackup_&lt;server&gt;</code> <strong>inaccessible</strong>? Restart the <strong>Veeam vPower NFS Service</strong> on the mount server, but <strong>only if no other Instant Recovery is running</strong></li>
+<li>vSphere 8 or later, and disks on vVols? This doesn't work. Restore the entire VM</li>
+</ol>
+<h2 id="surebackup-fails">SureBackup Fails<a class="headerlink" href="#surebackup-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>After an upgrade: open the virtual lab, and click through the wizard once</li>
+<li>Does the machine need another one, such as a domain controller? Put that in the <strong>application group</strong></li>
+<li>Slow start? Raise the time in <strong>Startup Options</strong></li>
+<li>Look at the screen of the machine: <strong>Statistics</strong> &gt; right-click the failed VM &gt; <strong>Start</strong>. It then stays on, until you choose <strong>Stop</strong></li>
+</ol>
+<h2 id="copy-job-or-offload-doesnt-finish">Copy Job or Offload Doesn't Finish<a class="headerlink" href="#copy-job-or-offload-doesnt-finish" title="Permanent link">&para;</a></h2>
+<ul>
+<li>After an upgrade to 13, the first run can be <strong>as big as a full backup</strong>. Let it finish</li>
+<li>Is there a time window that's too short?</li>
+<li><strong>Object storage:</strong> does the secret key still work, and is port 443 open from the server that sends the data?</li>
+<li><em>Move</em> only takes <strong>closed</strong> chains. Without regular full backups, nothing ever moves</li>
+</ul>
+<h2 id="backup-server-doesnt-start">Backup Server Doesn't Start<a class="headerlink" href="#backup-server-doesnt-start" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the disk full? That's the most common reason</li>
+<li>Windows: are <strong>PostgreSQL</strong> (or SQL Server) and <strong>Veeam Backup Service</strong> running? Start the database first</li>
+<li>Look at the newest lines in the log. See <a href="../diagnostics/#2-where-the-logs-are">Diagnostics</a></li>
+<li>Still nothing: <a href="../escalation/">open a case</a> as Severity 1</li>
+</ol>
+<p><strong>Your backups aren't lost.</strong> In the worst case, build a new server and restore the <a href="../../operations/backup-restore/#get-it-back">configuration backup</a>.</p>
+<h2 id="solved">Solved?<a class="headerlink" href="#solved" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The job ran again and ended with <strong>Success</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No snapshot is left on the VM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know the cause, and wrote it down</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Veeam — Diagnostics</a></li>
-<li><a href="../escalation/">Veeam — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Veeam — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
 </ul>
 
 
@@ -7750,7 +7879,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -7787,7 +7916,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam Backup &amp; Replication — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Veeam — Known Issues</span>
     </a>
     
 
@@ -7807,7 +7936,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Veeam Backup &amp; Replication — Known Issues and Error Codes">
+    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Veeam — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7845,7 +7974,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam Backup &amp;amp; Replication — Known Issues and Error Codes">
+          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7855,7 +7984,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Veeam Backup &amp; Replication — Known Issues and Error Codes
+                Veeam — Known Issues
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST...">
+        <meta name="description" content="Sign-in for Veeam Backup & Replication: accounts, MFA, service accounts, API applications, single sign-on, saved credentials and lock-out.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Authentication", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Authentication", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign-in for Veeam Backup & Replication: accounts, MFA, service accounts, API applications, single sign-on, saved credentials and lock-out.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST..." />
+<meta property="og:description" content="Sign-in for Veeam Backup & Replication: accounts, MFA, service accounts, API applications, single sign-on, saved credentials and lock-out." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST..." />
+<meta property="twitter:description" content="Sign-in for Veeam Backup & Replication: accounts, MFA, service accounts, API applications, single sign-on, saved credentials and lock-out." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/authentication/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7657,131 +7657,109 @@
 
 <h1 id="veeam-authentication">Veeam — Authentication<a class="headerlink" href="#veeam-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST API Authentication and 3 more sections.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>How do people and tools sign in to Veeam, and how do you make that safe?</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p><img alt="Veeam — Authentication diagram: User / Service, Veeam, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-38b19c65-7809-3443-a1fe-ddcb1425e636.svg" /></p>
-<h2 id="rest-api-token-configuration">REST API Token Configuration<a class="headerlink" href="#rest-api-token-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="token-expiry">Token Expiry<a class="headerlink" href="#token-expiry" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Token Type</th>
-<th>Default Lifetime</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Access token</td>
-<td>60 minutes (v12 REST docs)</td>
-<td>Passed in every API request header; the v13 reference sample response shows <code>"expires_in": 900</code></td>
-</tr>
-<tr>
-<td>Refresh token</td>
-<td>14 days (v12 REST docs)</td>
-<td>Exchange for a new access token without re-authenticating; v13 <code>use_short_term_refresh=true</code> gives access-token lifetime + 15 minutes</td>
-</tr>
-<tr>
-<td>Authorization code</td>
-<td>5 minutes (v12 REST docs)</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p>Sources: <a href="https://helpcenter.veeam.com/archive/backup/120/vbr_rest/authorization_security.html">https://helpcenter.veeam.com/archive/backup/120/vbr_rest/authorization_security.html</a>, <a href="https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev2/tag/Login">https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev2/tag/Login</a>. Read <code>expires_in</code> from the token response rather than hard-coding a lifetime.</p>
-<p>Use <code>grant_type=refresh_token</code> with the refresh token to get a new access token before expiry. Automate token refresh in scripts to avoid mid-run failures.</p>
-<hr />
+<p><img alt="Veeam — Authentication diagram: People, Scripts and monitoring, Password and MFA, Own ID and secret, Backup server" src="kroki-generated-1d6f71dc-aac9-3ff0-b019-54811b34351e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Backup Administrator</li>
+<li><strong>Changes:</strong> who can sign in. <strong>Keep one tested way in for emergencies</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="backup-infrastructure-credentials-management">Backup Infrastructure Credentials Management<a class="headerlink" href="#backup-infrastructure-credentials-management" title="Permanent link">&para;</a></h2>
-<p>VBR stores credentials for managed infrastructure components (proxies, repositories, tape servers, etc.) in its configuration database.</p>
-<h3 id="managing-credentials">Managing Credentials<a class="headerlink" href="#managing-credentials" title="Permanent link">&para;</a></h3>
+<h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>VBR console → <strong>Credentials</strong> — central store for all managed account credentials</li>
-<li>Credentials are encrypted using the VBR configuration database encryption key</li>
-<li>Rotate passwords in <strong>Credentials</strong> first, then push changes to affected components</li>
+<li>Each person gets an <strong>own account</strong>. Don't share one</li>
+<li>Don't use accounts of the production domain. If that domain is taken over, the backups go with it</li>
+<li>On Windows, everyone in the local <strong>Administrators</strong> group is a Backup Administrator by default. First add single users in <strong>Users &amp; Roles</strong> and try them. Then remove the group</li>
+<li><strong>On Windows, someone in the local Administrators group has full Veeam rights, whatever role you give them.</strong> So take viewers and operators out of that group</li>
+<li>If a Veeam service runs as a normal account, that account can open the console with full rights. Veeam recommends <strong>LocalSystem</strong></li>
+<li>The appliance has its own accounts: <code>veeamadmin</code>, and the <em>security officer</em> <code>veeamso</code> who approves risky changes. <strong>Give these two to different people.</strong> You can set up the security officer only during the first setup, not later</li>
+<li>Passwords on the appliance need at least 15 characters</li>
 </ul>
-<h3 id="encryption-key-warning">Encryption Key Warning<a class="headerlink" href="#encryption-key-warning" title="Permanent link">&para;</a></h3>
-<blockquote>
-<p><strong>Critical:</strong> If the VBR configuration backup encryption key is lost, encrypted backups created with that key become permanently unrecoverable. There is no key escrow or recovery mechanism.</p>
-</blockquote>
-<p>Best practices:</p>
-<ul>
-<li>Store the encryption password in a secrets manager (CyberArk, HashiCorp Vault) or a sealed, access-controlled document</li>
-<li>Enable <strong>Encrypt configuration backup</strong> under General Options and document the passphrase at the time of setup</li>
-<li>Test configuration restore annually — include the passphrase in your DR documentation</li>
-</ul>
-<hr />
-<h2 id="controls-summary">Controls Summary<a class="headerlink" href="#controls-summary" title="Permanent link">&para;</a></h2>
+<h2 id="turn-on-mfa">Turn On MFA<a class="headerlink" href="#turn-on-mfa" title="Permanent link">&para;</a></h2>
+<p>MFA asks for a code from an app on the phone.</p>
+<ol>
+<li>First add <strong>single users</strong>. MFA doesn't work with groups: remove the groups from the list</li>
+<li>Main menu &gt; <strong>Users &amp; Roles</strong> &gt; <strong>Security</strong></li>
+<li>Select <strong>Enable multi-factor authentication (MFA)</strong></li>
+<li>Tell people: they set up the app at the next sign-in</li>
+</ol>
+<p>If someone loses the phone: select the user, and choose <strong>Reset MFA</strong>. First check who's asking. <strong>Call the person back on a known number.</strong></p>
+<h3 id="what-mfa-doesnt-cover">What MFA Doesn't Cover<a class="headerlink" href="#what-mfa-doesnt-cover" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Configuration</th>
-<th>Notes</th>
+<th>Way in</th>
+<th>With MFA?</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>MFA for Enterprise Manager</td>
-<td>Settings → Users → TOTP or SAML</td>
-<td>Required for all admin accounts</td>
-</tr>
-<tr>
-<td>CyberArk credential retrieval</td>
-<td>Credentials → Add → CyberArk; CCP URL + safe</td>
-<td>Credentials never persisted in VBR DB</td>
-</tr>
-<tr>
-<td>AD authentication</td>
-<td>Users and Roles → assign AD groups</td>
-<td>Prefer group assignment over individual accounts</td>
-</tr>
-<tr>
-<td>VBR service account</td>
-<td>Scoped local admin + vCenter role</td>
-<td>No Domain Admin; use dedicated <code>svc-veeam</code> account</td>
-</tr>
-<tr>
-<td>REST API token expiry</td>
-<td>v12 defaults: access 60 min / refresh 14 days; read <code>expires_in</code></td>
-<td>Automate refresh in any scripted API consumers</td>
-</tr>
-<tr>
-<td>Configuration backup encryption</td>
-<td>General Options → Encrypt config backup</td>
-<td>Store passphrase in secrets manager; test restore annually</td>
-</tr>
-<tr>
-<td>Guest credential scope</td>
-<td>Per-job credentials, local admin on guest</td>
-<td>Limit to jobs requiring application-aware processing</td>
-</tr>
-<tr>
-<td>---</td>
+<td>Console and web UI</td>
+<td>Yes</td>
 <td></td>
-<td></td>
+</tr>
+<tr>
+<td>PowerShell and REST API with a user name</td>
+<td><strong>No.</strong> An account with MFA can't use them</td>
+<td>Own account, marked <strong>This is a service account</strong></td>
+</tr>
+<tr>
+<td>Enterprise Manager</td>
+<td>No MFA of its own</td>
+<td>Use SAML, and ask for MFA there</td>
+</tr>
+<tr>
+<td>Remote Desktop to the backup server</td>
+<td>Not by Veeam</td>
+<td>Protect Windows separately, or turn Remote Desktop off</td>
 </tr>
 </tbody>
 </table>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
+<h2 id="scripts-and-monitoring">Scripts and Monitoring<a class="headerlink" href="#scripts-and-monitoring" title="Permanent link">&para;</a></h2>
+<p><strong>Version 13.2: use an application.</strong> It has its own ID and a secret with an end date. It isn't a user, and can't open the console.</p>
 <ul>
-<li><a href="../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<li>Only a Backup Administrator can register one, and only in the <strong>web UI</strong>: <strong>Configuration &gt; Users &amp; Roles &gt; Applications &gt; Add</strong></li>
+<li>Allowed built-in roles: Security Administrator, <strong>Backup Viewer</strong>, Incident API Operator. Or your own custom roles</li>
+<li>Veeam shows the secret <strong>only once</strong>. Put it in your password store</li>
+<li>You choose how long it's valid: 1, 3 or 6 months, 1 or 2 years. Write the end date down: a script stops working on that day</li>
+<li><strong>Rotate Secret</strong> makes a new one. The old one stops <strong>at once</strong>, so change the script directly after</li>
 </ul>
-<hr />
+<p>See <a href="../../operations/scripts/">Scripts</a> for an example. In older versions, use a separate user with the role Backup Viewer, marked as a service account.</p>
+<p><strong>The PowerShell module always needs a Backup Administrator.</strong> So for checks, the REST API is safer.</p>
+<h2 id="saved-passwords">Saved Passwords<a class="headerlink" href="#saved-passwords" title="Permanent link">&para;</a></h2>
+<p>Veeam stores accounts for vCenter, Windows, Linux and storage in the <strong>Credentials Manager</strong>.</p>
+<ul>
+<li>A Backup Administrator can use all of them. Holes in old builds let even a viewer read them. <strong>Keep Veeam up to date</strong></li>
+<li>Give each account only the rights in <a href="https://helpcenter.veeam.com/docs/vbr/userguide/required_permissions.html">Veeam's list</a>. Don't use a domain admin for everything</li>
+<li>For Windows guests, a <em>group managed service account</em> (gMSA) is possible. Then there's no password to store</li>
+<li>For Linux, use the appliance or a one-time password, so that no SSH password is stored</li>
+</ul>
+<p>To change a password: change it in the target system <strong>and</strong> in Credentials Manager. Then run one job for each account.</p>
+<h2 id="if-nobody-can-sign-in">If Nobody Can Sign In<a class="headerlink" href="#if-nobody-can-sign-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Try from the backup server itself, with a local administrator</li>
+<li>MFA code refused? <strong>Check the clock</strong> of the phone and of the server</li>
+<li>Another Backup Administrator can reset the MFA</li>
+<li>Still locked out? <a href="../../troubleshooting/escalation/">Open a case</a>. Don't edit the database</li>
+</ol>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No groups and no shared accounts in <strong>Users &amp; Roles</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MFA is on, and only real service accounts are left out</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An emergency account exists. It was tested, and its password is in a sealed place</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every application secret has an owner and an end date</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Veeam — Access Control</a></li>
-<li><a href="../hardening/">Veeam — Hardening</a></li>
-<li><a href="../encryption/">Veeam — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7805,7 +7783,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     

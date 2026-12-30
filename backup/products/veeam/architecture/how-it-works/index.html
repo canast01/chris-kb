@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections.">
+        <meta name="description" content="How Veeam Backup & Replication works: backup server, proxies, repositories, transport modes, backup chains, retention and the way of one backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — How It Works", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections.", "dateModified": "2026-11-29", "datePublished": "2026-05-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — How It Works", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Veeam Backup & Replication works: backup server, proxies, repositories, transport modes, backup chains, retention and the way of one backup.", "dateModified": "2026-12-30", "datePublished": "2026-05-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections." />
+<meta property="og:description" content="How Veeam Backup & Replication works: backup server, proxies, repositories, transport modes, backup chains, retention and the way of one backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections." />
+<meta property="twitter:description" content="How Veeam Backup & Replication works: backup server, proxies, repositories, transport modes, backup chains, retention and the way of one backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/how-it-works/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7580,7 +7580,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam — Standards</span>
+      <span class="kb-topnav__title">Veeam — Design Standards</span>
     </a>
     
 
@@ -7625,144 +7625,172 @@
 
 <h1 id="veeam-how-it-works">Veeam — How It Works<a class="headerlink" href="#veeam-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>What happens during a backup, and what does each part do?</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Veeam Backup &amp; Replication provides backup, replication, recovery, and disaster recovery for virtual, physical, and cloud workloads. The Backup Server manages scheduling and configuration. Backup Proxies perform data movement via VMware VADP or agent-based reads. The Scale-Out Backup Repository (SOBR) provides tiered storage — fast disk for short-term, object storage for long-term.</p>
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram: VMs / Workloads · vSphere · Hyper-V · Physical · Cloud, Veeam ONE · monitoring · reporting · dashboards · capacity" src="kroki-generated-17f9660d-9bf0-33e0-a2eb-b63893e0cdfd.svg" /></p>
-<h2 id="supported-platforms">Supported Platforms<a class="headerlink" href="#supported-platforms" title="Permanent link">&para;</a></h2>
+<p><img alt="Veeam — How It Works diagram: Backup server: plans and controls, vCenter and ESXi, Proxy: reads, packs, Repository: stores, Second copy: other place" src="kroki-generated-95f649b8-9aa2-3551-b41c-47683d01da45.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Method</th>
+<th>Part</th>
+<th>What it does</th>
+<th>If it fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMware vSphere</td>
-<td>VADP, agentless</td>
+<td>Backup server</td>
+<td>Starts jobs, keeps settings and passwords</td>
+<td>No jobs and no restores until it's back. The backups are still there</td>
 </tr>
 <tr>
-<td>Microsoft Hyper-V</td>
-<td>HV provider, agentless</td>
+<td>Configuration database</td>
+<td>PostgreSQL or Microsoft SQL Server. Holds all settings</td>
+<td>Restore it from the <a href="../../operations/backup-restore/#the-backup-server-itself">configuration backup</a></td>
 </tr>
 <tr>
-<td>Physical Windows</td>
-<td>Veeam Agent for Windows (VAW)</td>
+<td>Proxy</td>
+<td>Reads data, makes it smaller, sends it on</td>
+<td>Other proxies take over, if they can reach the data</td>
 </tr>
 <tr>
-<td>Physical Linux</td>
-<td>Veeam Agent for Linux (VAL)</td>
+<td>Repository</td>
+<td>Stores the backup files</td>
+<td><strong>Backups on it are gone.</strong> That's why you need a second copy</td>
 </tr>
 <tr>
-<td>AWS EC2</td>
-<td>Veeam Backup for AWS (separate appliance)</td>
+<td>Mount server</td>
+<td>Opens backups for file restores and Instant Recovery</td>
+<td>Those restores don't work</td>
 </tr>
 <tr>
-<td>Azure VMs</td>
-<td>Veeam Backup for Azure (separate appliance)</td>
+<td>Guest interaction proxy</td>
+<td>Talks to Windows and Linux inside the VM</td>
+<td>Databases and applications aren't prepared for the backup</td>
 </tr>
 </tbody>
 </table>
-<h2 id="retention-schedule">Retention Schedule<a class="headerlink" href="#retention-schedule" title="Permanent link">&para;</a></h2>
+<p>The backup server is also the first proxy. That's fine for a small site only.</p>
+<p><strong>Two ways to run the backup server:</strong> the <em>Veeam Software Appliance</em> (Linux, made and updated by Veeam), or your own Windows server.</p>
+<h2 id="one-backup-step-by-step">One Backup, Step by Step<a class="headerlink" href="#one-backup-step-by-step" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The backup server starts the job, and picks a proxy and a repository</li>
+<li>For databases and similar applications, Veeam prepares them inside the VM (<em>application-aware processing</em>)</li>
+<li>vSphere makes a <strong>snapshot</strong> of the VM</li>
+<li>The proxy asks which blocks changed since the last backup (<em>changed block tracking</em>, CBT), and reads only those</li>
+<li>The proxy makes the data smaller, encrypts it if you want, and sends it to the repository</li>
+<li>vSphere removes the snapshot</li>
+<li>Veeam deletes restore points that are too old</li>
+</ol>
+<h2 id="how-the-proxy-reads-the-data">How the Proxy Reads the Data<a class="headerlink" href="#how-the-proxy-reads-the-data" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Restore Points</th>
-<th>Schedule</th>
-<th>Repository</th>
+<th>Mode</th>
+<th>Needs</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Daily</td>
-<td>14</td>
-<td>Incremental (synthetic full weekly)</td>
-<td>Performance tier (fast disk)</td>
+<td>Direct storage access</td>
+<td>A proxy with its own path to the storage (SAN or NFS)</td>
+<td>Fastest. <strong>Never initialize the VMware disks in Windows on this proxy.</strong> That destroys the datastore</td>
 </tr>
 <tr>
-<td>Weekly</td>
-<td>8</td>
-<td>Synthetic full</td>
-<td>Performance tier</td>
+<td>Virtual appliance (HotAdd)</td>
+<td>A proxy that is a VM, and can reach the same datastore</td>
+<td>Good for most virtual sites</td>
 </tr>
 <tr>
-<td>Monthly</td>
-<td>12</td>
-<td>Active full (monthly)</td>
-<td>SOBR capacity tier offload</td>
+<td>Network (NBD)</td>
+<td>Only the network</td>
+<td>Always works, but slower. Good from 10 Gbit/s</td>
 </tr>
 <tr>
-<td>Yearly</td>
-<td>7</td>
-<td>Active full (yearly)</td>
-<td>Object storage archive</td>
+<td>Backup from storage snapshots</td>
+<td>A supported storage system</td>
+<td>The VM's own snapshot is open for a short time only</td>
 </tr>
 </tbody>
 </table>
-<h2 id="backup-job-execution-flow">Backup Job Execution Flow<a class="headerlink" href="#backup-job-execution-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup Job Execution Flow diagram: Backup Server (Scheduler), Backup Job Engine, Backup Proxy, VMware vCenter (VADP / VDDK), Backup Repository (SOBR)" src="kroki-generated-ba97891e-d533-3f8d-ae88-f2514e26099c.svg" /></p>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
+<p><strong>Automatic</strong> lets Veeam choose. That's the right start.</p>
+<h2 id="backup-files">Backup Files<a class="headerlink" href="#backup-files" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scale</th>
-<th>Backup Server</th>
-<th>Proxies per Site</th>
+<th>File</th>
+<th>Content</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>&lt; 100 VMs</td>
-<td>8 vCPU, 16 GB RAM (Veeam minimum)</td>
-<td>1–2</td>
+<td><code>.vbk</code></td>
+<td>Full backup</td>
 </tr>
 <tr>
-<td>100–500 VMs</td>
-<td>8 vCPU, 16 GB RAM</td>
-<td>2–4</td>
+<td><code>.vib</code></td>
+<td>Incremental backup</td>
 </tr>
 <tr>
-<td>500–2,000 VMs</td>
-<td>16 vCPU, 32 GB RAM (+ dedicated database instance)</td>
-<td>4–8</td>
+<td><code>.vrb</code></td>
+<td>From the old <em>reverse incremental</em> way. Not for new jobs in version 13</td>
+</tr>
+<tr>
+<td><code>.vbm</code></td>
+<td>List of the files. Never locked, because Veeam updates it each time</td>
 </tr>
 </tbody>
 </table>
-<p>Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html">system requirements</a>).</p>
-<h2 id="instant-vm-recovery-rto-targets">Instant VM Recovery RTO Targets<a class="headerlink" href="#instant-vm-recovery-rto-targets" title="Permanent link">&para;</a></h2>
+<p>Version 13 makes separate files for each machine. The older format with one file for all machines is only kept for old jobs.</p>
+<h2 id="how-long-backups-stay">How Long Backups Stay<a class="headerlink" href="#how-long-backups-stay" title="Permanent link">&para;</a></h2>
+<ul>
+<li>New jobs in version 13 count <strong>days</strong>, not restore points. The default is 7 days, and at least 3 restore points stay</li>
+<li>An old restore point can only go when no newer one needs it. So you'll often see <strong>more points than you set</strong></li>
+<li>GFS keeps chosen full backups for weeks, months or years. <strong>It doesn't make full backups.</strong> Plan those in the job</li>
+<li>Data of deleted VMs stays forever, unless you turn on <strong>Remove deleted items data after</strong>. Use 7 days or more</li>
+</ul>
+<h2 id="the-second-copy">The Second Copy<a class="headerlink" href="#the-second-copy" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Application Tier</th>
-<th>Target RTO</th>
+<th>Way</th>
+<th>How it works</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tier 1 (critical DB, ERP)</td>
-<td>&lt; 15 minutes via Instant VM Recovery</td>
+<td>Backup copy job, <em>immediate</em></td>
+<td>Copies each new restore point as soon as it's there</td>
 </tr>
 <tr>
-<td>Tier 2 (business apps)</td>
-<td>&lt; 1 hour</td>
+<td>Backup copy job, <em>periodic</em></td>
+<td>Copies the newest restore point on a schedule</td>
 </tr>
 <tr>
-<td>Tier 3 (dev/test)</td>
-<td>&lt; 4 hours</td>
+<td>Capacity tier, <em>copy</em></td>
+<td>Sends each new backup to object storage</td>
+</tr>
+<tr>
+<td>Capacity tier, <em>move</em></td>
+<td>Sends <strong>old</strong> backups to object storage. They're then only there. <strong>This isn't a second copy</strong></td>
+</tr>
+<tr>
+<td>Tape</td>
+<td>Offline, so an attacker can't reach it</td>
 </tr>
 </tbody>
 </table>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Veeam — Design Standards</a></li>
-<li><a href="../integrations/">Veeam — Integrations</a></li>
-<li><a href="../../deploy/">Veeam — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../integrations/">Integrations</a></li>
 </ul>
 
 
@@ -7786,7 +7814,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
@@ -7823,7 +7851,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Veeam — Standards</span>
+      <span class="kb-topnav__title">Veeam — Design Standards</span>
     </a>
     
 
@@ -7843,7 +7871,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Veeam — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Veeam — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7881,7 +7909,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Veeam — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7891,7 +7919,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Veeam — Standards
+                Veeam — Design Standards
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal...">
+        <meta name="description" content="When and how to open a Veeam support case: severity, what to collect, text template, how to speed it up, and what not to do before support answers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Escalation", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Escalation", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "When and how to open a Veeam support case: severity, what to collect, text template, how to speed it up, and what not to do before support answers.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal..." />
+<meta property="og:description" content="When and how to open a Veeam support case: severity, what to collect, text template, how to speed it up, and what not to do before support answers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal..." />
+<meta property="twitter:description" content="When and how to open a Veeam support case: severity, what to collect, text template, how to speed it up, and what not to do before support answers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/troubleshooting/escalation/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -3515,7 +3515,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Known Issues and Error Codes
+    Veeam — Known Issues
   
 
     
@@ -7625,286 +7625,137 @@
 
 <h1 id="veeam-escalation">Veeam — Escalation<a class="headerlink" href="#veeam-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal, and the escalation path when progress stalls.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>When to call Veeam support, and what to have ready.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<hr />
-<p><img alt="Veeam — Escalation diagram: On-Call Engineer, Veeam System, Vendor Support" src="kroki-generated-96e6b51e-bd2b-327e-965d-f2f07f3a1d28.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
+<p><img alt="Veeam — Escalation diagram: Restore blocked, or under attack?, Case now, then call, Try for 1 hour, Collect logs, open a case, yes, not solved" src="kroki-generated-6a237c9c-c46e-39e4-be51-645564094a4d.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> Backup Administrator role on the Veeam Backup Server; access to VBR Console; Veeam support account (my.veeam.com) with active support entitlement</li>
-<li><strong>Do this first:</strong> collect all data below before retrying the job or changing configuration. Veeam will ask for the log bundle in their first response</li>
-<li><strong>Do NOT retry the failing job</strong> repeatedly — each retry session overwrites the most recent session log and makes it harder to diagnose the root cause</li>
-<li><strong>Do NOT clear VBR logs</strong> or job history during an active investigation — the logs are the primary diagnostic data</li>
+<li><strong>Access:</strong> a Veeam account that is <strong>Case Administrator</strong> for your company, and the support contract</li>
+<li><strong>Changes:</strong> nothing. Collecting logs only reads</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
+<li><strong>Check today, not on the bad day:</strong> can at least two people sign in to <a href="https://my.veeam.com">my.veeam.com</a> and see <strong>Open a case</strong>?</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these before opening the case. Many Veeam issues are resolvable without vendor support.</p>
+<h2 id="when">When<a class="headerlink" href="#when" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Where to look</th>
-<th>Expected result</th>
+<th>Situation</th>
+<th>Severity</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Veeam version</td>
-<td>VBR Console → Help → About, or <code>Get-VBRBackupServerInfo</code></td>
-<td>Note full build (e.g. 13.1.2.57)</td>
+<td>You can't restore data that you need now. Backup server is down. Attack</td>
+<td><strong>1</strong></td>
+<td>Open a case, <strong>then call</strong></td>
 </tr>
 <tr>
-<td>Job failure error</td>
-<td>VBR Console → Jobs → select job → Session → scroll to failed task</td>
-<td>Read exact error text</td>
+<td>Many jobs fail, no new backups</td>
+<td>2</td>
+<td>Open a case the same day</td>
 </tr>
 <tr>
-<td>Proxy status</td>
-<td>VBR Console → Backup Infrastructure → Backup Proxies</td>
-<td>All proxies show Available</td>
+<td>One job fails, or something is slow</td>
+<td>3</td>
+<td>First try <a href="../common-issues/">Common Issues</a></td>
 </tr>
 <tr>
-<td>Repository space</td>
-<td>VBR Console → Backup Infrastructure → Backup Repositories</td>
-<td>Free space &gt; 15%</td>
-</tr>
-<tr>
-<td>Backup Server Windows Event Log</td>
-<td>Event Viewer → Application + System logs around failure time</td>
-<td>Note any unexpected errors</td>
-</tr>
-<tr>
-<td>vSphere connectivity</td>
-<td>VBR Console → Managed Servers → right-click vCenter → Rescan</td>
-<td>Completes without error</td>
-</tr>
-<tr>
-<td>CBT status (if incremental failing)</td>
-<td>PowerShell: <code>Get-VM &lt;vmname&gt; | Select Name, @{N='CBT';E={$_.ExtensionData.Config.ChangeTrackingEnabled}}</code></td>
-<td>Should be True for tracked VMs</td>
-</tr>
-<tr>
-<td>Repository path accessible</td>
-<td>From Backup Server: test-path the repository UNC path</td>
-<td>Path resolves and is writable</td>
+<td>Question</td>
+<td>4</td>
+<td>Case, or the <a href="https://forums.veeam.com">forum</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-get-the-veeam-version-and-build-number">1. Get the Veeam version and build number<a class="headerlink" href="#1-get-the-veeam-version-and-build-number" title="Permanent link">&para;</a></h3>
-<p>In VBR Console: click the <strong>Help</strong> menu → <strong>About</strong>. Note the full build number (example: <code>13.1.2.57</code>; builds are listed in <a href="https://www.veeam.com/kb2680">Veeam KB2680</a>). Include this in the case description.</p>
-<h3 id="2-get-the-job-session-id-and-exact-error-text">2. Get the job session ID and exact error text<a class="headerlink" href="#2-get-the-job-session-id-and-exact-error-text" title="Permanent link">&para;</a></h3>
+<p>Veeam sets the final severity and the response times by its <a href="https://www.veeam.com/support-policy.html">support policy</a>.</p>
+<h2 id="who-else">Who Else?<a class="headerlink" href="#who-else" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshot, consolidation, CBT, vCenter</td>
+<td>Broadcom (VMware)</td>
+</tr>
+<tr>
+<td>Repository disks, SAN, NAS</td>
+<td>Maker of the storage</td>
+</tr>
+<tr>
+<td>VSS error in Windows or SQL Server</td>
+<td>Microsoft</td>
+</tr>
+<tr>
+<td>Object storage</td>
+<td>Cloud provider</td>
+</tr>
+</tbody>
+</table>
+<p>If you aren't sure: Veeam first. Their engineers see in the log which side failed.</p>
+<h2 id="what-to-collect">What to Collect<a class="headerlink" href="#what-to-collect" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Version and build: <strong>Help &gt; About</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Support ID: <strong>Help &gt; License</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Exact error text, the job, the machine, the time <strong>with time zone</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Since when? What changed before that?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> What you tried</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../diagnostics/#6-collect-logs">Logs</a></li>
+</ul>
+<h2 id="open-the-case">Open the Case<a class="headerlink" href="#open-the-case" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In VBR Console, click <strong>Jobs</strong> (left panel) → right-click the failing job → <strong>Statistics</strong>.</li>
-<li>In the session view, click the failed task (the VM or workload that failed).</li>
-<li>Copy the full error message including error code (example: <code>Error: The process cannot access the file because it is being used by another process. Failed to read CBT data.</code>).</li>
-<li>Note the <strong>Session ID</strong> shown at the top of the session statistics window.</li>
+<li>Sign in to <a href="https://my.veeam.com">my.veeam.com</a> &gt; <strong>Support</strong> &gt; <strong>Open a case</strong> &gt; <strong>Technical product support</strong></li>
+<li>Fill in the text below, and attach the logs</li>
+<li><strong>Severity 1: then call.</strong> The phone system asks for the case number. The numbers are in the portal</li>
 </ol>
-<h3 id="3-export-the-veeam-log-bundle">3. Export the Veeam log bundle<a class="headerlink" href="#3-export-the-veeam-log-bundle" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In the VBR Console main menu, select <strong>Help &gt; Support Information</strong> — this launches the Export Logs wizard.</li>
-<li>At the <strong>Scope</strong> step: for backup/replication job failures select <strong>Export logs for this job</strong>; for restore and other issues select <strong>Export all logs for selected components</strong> and pick the related servers.</li>
-<li>At the <strong>Date Range</strong> step, collect logs for the last N+1 days (N = days since the issue occurred).</li>
-<li>At the <strong>Location</strong> step, note the destination folder — by default <code>C:\temp\logs</code> on the backup server.</li>
-<li>Click <strong>Apply</strong>; when finished, <strong>Open folder</strong> shows the .zip to attach to the case.</li>
-</ol>
-<p>Sources: <a href="https://www.veeam.com/kb1832">https://www.veeam.com/kb1832</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/export_logs_destination.html">https://helpcenter.veeam.com/docs/vbr/userguide/export_logs_destination.html</a></p>
-<p>This ZIP file is the most important attachment for the support case. It contains all service logs, job session data, and configuration snapshots.</p>
-<h3 id="4-write-the-timeline">4. Write the timeline<a class="headerlink" href="#4-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Veeam version: 13.1.2.57
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Backup Server: veeam-backup-01.corp.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Job name: VMware_Gold_Production
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Session ID: a7f2c4b1-...
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Error text: "Failed to read CBT data (code 10040)" — exact copy from session stats
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Issue first observed: 2026-06-14 02:15 UTC (nightly backup run)
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Last known good backup: 2026-06-13 02:30 UTC (all VMs successful)
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Changes in the 24h before the issue:
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  - 2026-06-13 18:00: vCenter 8.0 U2b → U2c patched
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  - 2026-06-14 01:00: SOBR performance tier capacity extended
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>Steps already taken:
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  - Manually triggered a retry: failed with same error
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  - Checked repository space: 22% free
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  - Proxy shows Available in console
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>Blast radius: 47 VMs in the backup job failed; no successful backup for 24h
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Product and build:  Veeam Backup &amp; Replication 13.2.0.193, appliance / Windows
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Problem:            &lt;what fails, with the exact error text&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Effect:             &lt;what you can't do. How many machines? Which deadline?&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Since:              &lt;date, time, time zone&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Changed before:     &lt;update, password, network, storage, nothing known&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Tried:              &lt;steps, and what happened&gt;
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Logs:               &lt;file name, job, day&gt;
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Contact:            &lt;name, phone, when you can be reached&gt;
 </code></pre></div>
-<hr />
-<h2 id="how-to-open-the-case-on-the-veeam-support-portal">How to Open the Case on the Veeam Support Portal<a class="headerlink" href="#how-to-open-the-case-on-the-veeam-support-portal" title="Permanent link">&para;</a></h2>
+<p>Source: <a href="https://www.veeam.com/kb1771">KB1771</a>.</p>
+<h2 id="while-you-wait">While You Wait<a class="headerlink" href="#while-you-wait" title="Permanent link">&para;</a></h2>
+<p><strong>Don't:</strong></p>
+<ul>
+<li>delete backups, snapshots or files in the repository</li>
+<li>edit the database</li>
+<li>install an update "to see if it helps"</li>
+<li>run the same failed job again and again</li>
+</ul>
+<p><strong>Do:</strong></p>
+<ul>
+<li>save the logs before Veeam deletes them</li>
+<li>check that the second copy is good, and don't touch it</li>
+<li>find another way: restore from the copy, from tape, or with the machine's replica</li>
+</ul>
+<h2 id="it-takes-too-long">It Takes Too Long<a class="headerlink" href="#it-takes-too-long" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>Go to <strong>my.veeam.com</strong> and sign in with your Veeam account. If you do not have one: click <strong>Register</strong> and use your company email — entitlement is linked to your Veeam license.</p>
-</li>
-<li>
-<p>Click <strong>Open a Case</strong> or navigate to <strong>Support Cases</strong> → <strong>New Case</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>Veeam Backup &amp; Replication</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Version</strong>, select your exact version from the drop-down (e.g. <code>13.1</code>).</p>
-</li>
-<li>
-<p>Under <strong>Platform / Hypervisor</strong>, select your environment (VMware vSphere, Hyper-V, Physical, etc.).</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1 — Critical</strong>: Active data loss (backup data known corrupt); restore is failing in an active DR scenario; entire backup infrastructure is offline; no workaround exists</li>
-<li><strong>Severity 2 — High</strong>: All backup jobs failing; backup chain broken; significant data protection gap but no immediate data loss</li>
-<li><strong>Severity 3 — Medium</strong>: Some jobs failing; single VM or job affected; workaround exists or impact is limited</li>
-<li>
-<p><strong>Severity 4 — Low</strong>: How-to question, configuration advice, or non-urgent inquiry</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: product + symptom + scope. Example: <code>VBR 13.1 — CBT read error on 47 VMware VMs since nightly run 2026-06-14 02:15 UTC; no backup for 24h</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>The Veeam version and build from Step 1</li>
-<li>The job name and Session ID from Step 2</li>
-<li>The exact error text from Step 2</li>
-<li>The timeline from Step 4</li>
-<li>
-<p>Steps already tried</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload the log bundle ZIP from Step 3.</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You will receive a case number immediately by email.</p>
-</li>
-<li>
-<p><strong>Severity 1 only:</strong> call Veeam support after submission — phone support requires an existing case number from the Customer Portal; use the regional numbers listed on my.veeam.com. State "Severity 1 — active DR restore failing" at the start of the call (<a href="https://www.veeam.com/legal/support-policy.html">Veeam Customer Support Guide</a>, section 5.4).</p>
-</li>
+<li>Write in the case what the delay costs you, with numbers</li>
+<li>Ask for a higher severity, or for the manager on duty. The portal has <strong>Talk to a manager</strong></li>
+<li>Tell your Veeam partner or account manager the case number</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<p><img alt="Veeam — Escalation — Diagram" src="../../../../../assets/backup-veeam-troubleshooting-escalation-diagram.svg" /></p>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Delete failed restore points to "fix" the chain</td>
-<td>Permanent data loss if those are your only backups for that period</td>
-<td>Let Veeam support guide the chain repair procedure</td>
-</tr>
-<tr>
-<td>Re-run the failing job multiple times</td>
-<td>Creates multiple failed sessions; each retry can overwrite diagnostic log state</td>
-<td>Run once to confirm the failure, then stop and open a case</td>
-</tr>
-<tr>
-<td>Run Health Check on the failing chain mid-incident</td>
-<td>Can attempt reads that fail and extend the incident</td>
-<td>Wait for Veeam support to advise on Health Check timing</td>
-</tr>
-<tr>
-<td>Clear VBR log files from the Backup Server</td>
-<td>Destroys diagnostic data that Veeam support needs</td>
-<td>Leave logs in place; export via the Support Information wizard</td>
-</tr>
-<tr>
-<td>Reset CBT without Veeam guidance</td>
-<td>Forces full backup; may not fix underlying issue</td>
-<td>Let Veeam confirm whether CBT reset is the correct action</td>
-</tr>
-<tr>
-<td>Upgrade Veeam mid-incident</td>
-<td>Adds variables; may change log format for the case</td>
-<td>Freeze all changes until the case is resolved</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># From Veeam Backup Server PowerShell (run as Administrator)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># Connect to VBR server</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Connect-VBRServer</span> <span class="n">-Server</span> <span class="n">localhost</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># List failed sessions in last 24 hours</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Result</span> <span class="o">-eq</span> <span class="s2">"Failed"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="nb">Select-Object</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">CreationTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">Result</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Show a specific session (Log property = session log records)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Id</span> <span class="s1">'&lt;session-id&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Log</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Per-VM task results for the session</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Id</span> <span class="s1">'&lt;session-id&gt;'</span> <span class="p">|</span> <span class="nb">Get-VBRTaskSession</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c"># Proxy and repository inventory</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">Get-VBRViProxy</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Host</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FriendlyPath</span>
-</code></pre></div>
-<hr />
-<h2 id="support-tiers-and-sla-reference">Support Tiers and SLA Reference<a class="headerlink" href="#support-tiers-and-sla-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Program</th>
-<th>Sev 1 target response</th>
-<th>Hours</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Basic</td>
-<td>2 business hours</td>
-<td>Mon–Fri 8 a.m.–8 p.m. (customer local)</td>
-<td>One year included with the license purchase</td>
-</tr>
-<tr>
-<td>Production</td>
-<td>1 hour</td>
-<td>24/7/365</td>
-<td>All production sockets must be on Production Support</td>
-</tr>
-<tr>
-<td>Premier</td>
-<td>30 minutes</td>
-<td>24/7/365</td>
-<td>Support Account Manager during local business hours</td>
-</tr>
-</tbody>
-</table>
-<p>Source: Veeam Customer Support Guide, sections 3 and 4 — <a href="https://www.veeam.com/legal/support-policy.html">https://www.veeam.com/legal/support-policy.html</a>. Sev 2/3/4 targets: Production 3/6/8 hours, Basic 8/12/24 business hours, Premier 30 minutes.</p>
-<hr />
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cause and fix are written down, with the case number</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backups of the lost days: are they missing? Tell the owner</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Can a check find this earlier next time? Add it to the <a href="../../operations/health-checks/">Health Checks</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Veeam — Diagnostics</a></li>
-<li><a href="../common-issues/">Veeam — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The failing job runs successfully and all expected VMs complete with status <code>Success</code></li>
-<li>Check the latest session statistics: no tasks in <code>Warning</code> or <code>Failed</code> state</li>
-<li>Verify the backup chain integrity: VBR Console → Backup → right-click repository → Check → verify restore points are consistent</li>
-<li>Confirm last restore point timestamp is within the expected RPO window</li>
-<li>Run a test restore of one VM from the new restore point and confirm it powers on successfully</li>
-<li>Monitor the next 2 backup runs to confirm the fix is stable</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -7928,7 +7779,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 14:41:04 UTC"><span class="timeago" datetime="2026-12-01T14:41:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 14:41:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     

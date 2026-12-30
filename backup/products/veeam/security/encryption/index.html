@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures.">
+        <meta name="description" content="Encrypt Veeam backups, configuration backup and network traffic. Passwords, KMS, password loss protection, and locked backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Encryption", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Encryption", "url": "https://chrisanastasiadis.com/backup/products/veeam/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt Veeam backups, configuration backup and network traffic. Passwords, KMS, password loss protection, and locked backups.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Encryption - Chris KB" />
-<meta property="og:description" content="Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures." />
+<meta property="og:description" content="Encrypt Veeam backups, configuration backup and network traffic. Passwords, KMS, password loss protection, and locked backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Encryption - Chris KB" />
-<meta property="twitter:description" content="Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures." />
+<meta property="twitter:description" content="Encrypt Veeam backups, configuration backup and network traffic. Passwords, KMS, password loss protection, and locked backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/security/encryption/index.png" />
 </head>
   
@@ -3076,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Veeam Backup &amp; Replication — Release Notes
+    Veeam — Release Notes
   
 
     
@@ -7657,32 +7657,115 @@
 
 <h1 id="veeam-encryption">Veeam — Encryption<a class="headerlink" href="#veeam-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures.</p>
-<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
+<p>How do you encrypt backups, and how do you make sure that you can still open them?</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.2 · 12.3.2 where a page says so</em></p>
 </div>
-<p><img alt="Veeam — Encryption diagram: Immutable Repository Configuration" src="kroki-generated-b5fb2f52-8e2c-3cc7-96db-b167063dbdde.svg" /></p>
-<h2 id="immutable-repository-configuration">Immutable Repository Configuration<a class="headerlink" href="#immutable-repository-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="s3-object-lock-sobr-capacity-tier">S3 Object Lock (SOBR Capacity Tier)<a class="headerlink" href="#s3-object-lock-sobr-capacity-tier" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Create the bucket with S3 Object Lock and Versioning enabled, and make sure the bucket <strong>default retention is disabled</strong></li>
-<li>Enable immutability at the <strong>Bucket</strong> step of the New Object Storage Repository wizard; VBR applies <strong>Compliance</strong> object lock mode to each uploaded object</li>
-<li>Set the immutability period to your requirement; VBR automatically adds Block Generation (10 days, or 30 days for Amazon S3, IBM Cloud, Google Cloud and 11:11 Cloud object storage) — do not pad it manually</li>
-<li>Sources: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/immutability_os_enable.html">https://helpcenter.veeam.com/docs/vbr/userguide/immutability_os_enable.html</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/hiw_immutability_os.html">https://helpcenter.veeam.com/docs/vbr/userguide/hiw_immutability_os.html</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/block_gen.html">https://helpcenter.veeam.com/docs/vbr/userguide/block_gen.html</a></li>
-</ul>
+<p><img alt="Veeam — Encryption diagram: Job, Password or KMS key, Encrypted backup, Password store, outside Veeam, locks, copy, opens after a disaster" src="kroki-generated-68f20613-014b-3d6d-aac1-cd35aa8ebc56.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Veeam's guides, release notes and API list, read in December 2026. <strong>Nothing was run on a real Veeam server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">A lost password means lost backups</p>
+<p>Veeam can't open an encrypted backup without the password. Keep it in <strong>two places outside Veeam</strong>, and test it.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Backup Administrator</li>
+<li><strong>Changes:</strong> how new backups are written. Old backups stay as they are</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>vbr.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
+<h2 id="what-to-encrypt">What to Encrypt<a class="headerlink" href="#what-to-encrypt" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Encrypt?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backups in the cloud, on tape, or at another site</td>
+<td><strong>Always</strong></td>
+</tr>
+<tr>
+<td>Configuration backup</td>
+<td><strong>Always.</strong> Without it, the backup has no passwords in it. With a hardened repository, Veeam even demands it</td>
+</tr>
+<tr>
+<td>Backups on your own site</td>
+<td>Better yes. Whoever copies the files has all your data</td>
+</tr>
+<tr>
+<td>Traffic between Veeam servers</td>
+<td>Yes, also inside your network</td>
+</tr>
+</tbody>
+</table>
+<h2 id="turn-it-on-for-a-job">Turn It On for a Job<a class="headerlink" href="#turn-it-on-for-a-job" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Edit the job &gt; <strong>Storage</strong> &gt; <strong>Advanced</strong> &gt; <strong>Storage</strong> tab</li>
+<li>Select <strong>Enable backup file encryption</strong>, and add a password or choose a KMS server</li>
+<li>Save, and store the password in your password store <strong>now</strong></li>
+<li>Run the job. Check in your notes that this and all later backups need the password</li>
+</ol>
+<p><strong>A good password:</strong> 12 characters or more, with letters, numbers and signs. The hint must not give it away.</p>
+<p>When you change the password, new backups use the new one. <strong>Keep the old one</strong> until the last backup with it is gone.</p>
+<h2 id="password-loss-protection">Password Loss Protection<a class="headerlink" href="#password-loss-protection" title="Permanent link">&para;</a></h2>
+<p>If you have a paid license and <strong>Veeam Backup Enterprise Manager</strong>, it can open backups when the password is lost.</p>
+<ul>
+<li>Turn it on in Enterprise Manager <strong>before</strong> you need it. Enterprise Manager's key must be part of the encryption when the backup is written</li>
+<li>The backup server must be connected to Enterprise Manager</li>
+<li>Export the Enterprise Manager keys, and store them safely. See <a href="https://helpcenter.veeam.com/docs/vbr/userguide/encryption_password_loss_protection.html">Veeam's guide</a></li>
+</ul>
+<h2 id="keys-from-a-kms">Keys from a KMS<a class="headerlink" href="#keys-from-a-kms" title="Permanent link">&para;</a></h2>
+<p>A <em>key management server</em> holds the keys instead of passwords.</p>
+<ul>
+<li><strong>If the KMS isn't reachable, encrypted jobs fail.</strong> You also can't open backups on a new server without it</li>
+<li>Don't put the KMS only on machines that are protected with its keys</li>
+<li>You can't use KMS keys for the configuration backup. Use a password there</li>
+</ul>
+<h2 id="network-traffic">Network Traffic<a class="headerlink" href="#network-traffic" title="Permanent link">&para;</a></h2>
+<p>Main menu &gt; <strong>Network Traffic Rules</strong>. Veeam encrypts traffic to <strong>public</strong> addresses by itself. For traffic inside your network, edit the rule and select <strong>Encrypt network traffic</strong>.</p>
+<h2 id="encrypted-isnt-locked">Encrypted Isn't Locked<a class="headerlink" href="#encrypted-isnt-locked" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Encryption</th>
+<th>Immutability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stops</td>
+<td>Reading by others</td>
+<td>Changing and deleting</td>
+</tr>
+<tr>
+<td>Doesn't stop</td>
+<td>An attacker who deletes or encrypts the files again</td>
+<td>An attacker who reads them</td>
+</tr>
+</tbody>
+</table>
+<p>You need both. For locked backups:</p>
+<ul>
+<li><strong>Hardened repository:</strong> see <a href="../../architecture/design-standards/#hardened-repository">Design Standards</a></li>
+<li><strong>Object storage:</strong> turn on Object Lock and versioning when you make the bucket. <strong>Don't set a default retention</strong>: Veeam sets the date itself</li>
+<li><strong>Nobody can shorten a lock in the bucket</strong>, not even you. Start with a short time, and look at the cost</li>
+</ul>
+<h2 id="test-once-a-year">Test Once a Year<a class="headerlink" href="#test-once-a-year" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Take a server without any Veeam settings</li>
+<li>Get the password from the password store. <strong>Don't ask a colleague</strong></li>
+<li>Import one encrypted backup, enter the password, and restore one file</li>
+<li>Write down the date</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Veeam — Hardening</a></li>
-<li><a href="../authentication/">Veeam — Authentication</a></li>
-<li><a href="../access-control/">Veeam — Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Backup and Restore</a></li>
 </ul>
 
 
@@ -7706,7 +7789,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 03:45:29 UTC"><span class="timeago" datetime="2026-12-30T03:45:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 03:45:29 UTC">2026-12-30</span>
   </span>
 
     
