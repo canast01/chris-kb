@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Jira pages rewritten
+
+- **22 pages rewritten** in plain English for Jira Data Center and Cloud, checked against Atlassian's documentation and API lists.
+- **Security:** Jira needs at least 11.3.15 or 10.3.29. The first fix in October brought new holes. [Check your version](itsm/jira/release-notes.md#security-fixes).
+- **Data Center ends on March 28, 2029.** The old pages had wrong end dates. [See all dates](itsm/jira/release-notes.md#supported-versions).
+- **Dangerous steps removed:** ending all database sessions, deleting the search index, and opening Java remote control without a password.
+- **Wrong facts corrected:** Jira doesn't use Hazelcast, but two other [ports](itsm/jira/architecture/ports.md) that must stay closed. Some settings and API addresses never existed.
+- **Five scripts,** tested with stand-ins: [checks and bulk changes](itsm/jira/operations/scripts/index.md), and [backup and restore](itsm/jira/operations/backup-restore/index.md).
+- Nothing was run on a real Jira server.
+
 ### 2026-12-29 — Git pages rewritten
 
 - **22 pages rewritten** in plain English for Git, GitLab and GitHub, checked against their documentation.

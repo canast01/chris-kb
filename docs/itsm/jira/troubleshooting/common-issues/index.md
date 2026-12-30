@@ -2,198 +2,160 @@
 tags:
   - jira
   - troubleshooting
+  - common-issues
 search:
   boost: 1.5
+description: "Fix common Jira problems: not starting, slow, missing search results, lost nodes, sign-in, mail, certificates, workflow and full disk."
 ---
 # Jira — Common Issues
 
-```bash
-# Check for OOM events in the last 24h
-grep -i "OutOfMemoryError\|Java heap space\|GC overhead\|heap dump" \
-  /opt/atlassian/jira/logs/catalina.out | tail -30
+<div class="kb-summary">
+Common Jira problems, and the safest first steps.
 
-# Check GC log for frequent full GC
-grep "Pause Full" /opt/atlassian/jira/logs/gc.log | tail -20
-
-# Current heap usage (if Jira is running)
-JIRA_PID=$(pgrep -f 'atlassian-jira' | head -1)
-jcmd "${JIRA_PID}" GC.heap_info
-```
-
-```bash
-# Add to setenv.sh JVM_SUPPORT_RECOMMENDED_ARGS
--XX:+UseG1GC
--XX:MaxGCPauseMillis=200
--XX:+ExplicitGCInvokesConcurrent
--XX:G1HeapRegionSize=16m
--XX:G1ReservePercent=20
-```
-
-```bash
-# Check DB slow queries during board load (enable slow query log first)
-psql -h "${JIRA_DB_HOST}" -U jira -d jiradb -c "
-SELECT query, calls, total_exec_time, mean_exec_time
-FROM pg_stat_statements
-WHERE query ILIKE '%jiraissue%' OR query ILIKE '%customfieldvalue%'
-ORDER BY mean_exec_time DESC
-LIMIT 20;"
-
-# Check board filter JQL (get board ID from URL)
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/agile/1.0/board/42/configuration" | python3 -m json.tool
-```
-```jql
--- Before (returns ALL issues including resolved)
-project = PROJ
-
--- After (only active work)
-project = PROJ AND (
-  sprint in openSprints()
-  OR (status != Done AND updated >= -14d)
-)
-```
-```bash
-# Test LDAP connectivity from app server
-ldapsearch -H ldaps://ad.example.com:636 \
-  -D "CN=svc-jira,OU=ServiceAccounts,DC=example,DC=com" \
-  -w "${LDAP_PASSWORD}" \
-  -b "DC=example,DC=com" \
-  "(sAMAccountName=testuser)" displayName mail
-
-# Check Jira logs for LDAP errors
-grep -i "ldap\|cwd\|crowd\|directory" \
-  /opt/atlassian/jira/logs/atlassian-jira.log | grep -i "error\|warn\|fail" | tail -30
-```
-
-```bash
-keytool -importcert \
-  -alias ldap-server \
-  -file /tmp/ldap-server.crt \
-  -keystore "${JAVA_HOME}/lib/security/cacerts" \
-  -storepass changeit
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Certificate already exists with alias <ldap-server>` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-```bash
-# Check workflow for issue type
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/transitions" | python3 -m json.tool
-
-# Check Jira log for validator errors during transition
-grep -A5 "WorkflowException\|transition.*fail\|validator" \
-  /opt/atlassian/jira/logs/atlassian-jira.log | tail -40
-```
-
-```bash
-# Check outgoing mail configuration
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/configuration" | python3 -m json.tool
-
-# Test SMTP from server
-telnet smtp.example.com 587
-
-# Check Jira mail log
-grep -i "mail\|smtp\|notification\|email" \
-  /opt/atlassian/jira/logs/atlassian-jira.log \
-  | grep -i "error\|warn\|fail" | tail -30
-```
-
-```bash
-# Check index errors in log
-grep -i "IndexException\|CorruptIndexException\|LockObtainFailedException" \
-  /opt/atlassian/jira/logs/atlassian-jira.log | tail -20
-
-# Check index directory size and permissions
-ls -la /var/atlassian/application-data/jira/caches/indexes/
-du -sh /var/atlassian/application-data/jira/caches/indexes/*
-```
-
-```bash
-# WARNING: rebuilding the index can take hours, and a foreground reindex blocks users.
-# Plan downtime. In a cluster, first check whether another node has a healthy index to copy.
-# 1. Stop Jira on the affected node
-systemctl stop jira
-
-# 2. Move the index aside instead of deleting it
-mv /var/atlassian/application-data/jira/caches/indexes \
-  "/var/atlassian/application-data/jira/caches/indexes.old.$(date +%s)"
-
-# 3. Start Jira
-systemctl start jira
-
-# 4. Trigger full reindex (foreground for safety)
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
-  "${JIRA_URL}/rest/api/2/reindex?type=FOREGROUND"
-
-# Monitor progress
-watch -n30 "curl -s -u ${JIRA_USER}:${JIRA_TOKEN} \
-  ${JIRA_URL}/rest/api/2/reindex | python3 -m json.tool"
-```
-
-```bash
-# Check plugin-related errors
-grep -i "plugin\|app\|addon\|atlassian" \
-  /opt/atlassian/jira/logs/atlassian-jira.log \
-  | grep -i "error\|fail\|disabled" | tail -30
-
-# List disabled/errored plugins
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/plugins/1.0/plugin" \
-  | python3 -c "
-import sys, json
-for p in json.load(sys.stdin):
-    if not p.get('enabled', True):
-        print(f\"{p.get('key')} — {p.get('name')} — {p.get('version')}\")
-"
-```
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+q: "What do people see?"
+a: "No page at all"
+b: "Slow"
+c: "Search is wrong"
+d: "Can't sign in"
+x1: "Jira doesn't start"
+x2: "Jira is slow"
+x3: "Search shows too little"
+x4: "People can't sign in"
+q -> a
+q -> b
+q -> c
+q -> d
+a -> x1
+b -> x2
+c -> x3
+d -> x4
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** system admin, and a login on the nodes
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+**First, always:** What changed? Is it one person, one node or everyone? Save the log before you restart, because a restart can hide the cause.
 
----
+```bash
+sudo tail -200 /var/atlassian/application-data/jira/log/atlassian-jira.log
+sudo tail -200 /opt/atlassian/jira/logs/catalina.out
+```
 
-## Verify resolution
+## Jira Doesn't Start
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+| In the log or on the page | Meaning | Do |
+|---|---|---|
+| `Connection refused` to the database | The database is off or blocked | `nc -zv <database> 5432`. Repair the database, then start Jira |
+| `password authentication failed` | The password changed | Correct it in `dbconfig.xml` on each node |
+| `locked` / `.jira-home.lock` | Another Jira may use this home folder | **First** check with `pgrep -af java` that none runs. Two on one folder destroy data |
+| `Address already in use` | Something uses 8080 or 8005 | `sudo ss -ltnp` |
+| `UnsupportedClassVersionError` | Wrong Java | 11.3 needs Java 21, and 12.0 needs 25 |
+| `No space left on device` | The disk is full | See [below](#the-disk-is-full) |
+| `Permission denied` | Files belong to root | Someone started Jira as root. Give the home folder back to `jira` |
 
----
+## Jira Is Slow
+
+1. One node or all? Compare in **System > Clustering**
+2. Did it start after an app, an upgrade or a new script? Look at that first
+3. Look at the server: `top`, `df -h`, `free -h`
+4. Look at the database: long queries, and [connections](../../operations/health-checks/index.md#run-this-routine)
+5. Take [thread dumps](../diagnostics/index.md#thread-dumps) **while it's slow**
+
+| Cause | Do |
+|---|---|
+| One script sends too many requests | Find it in the access log. Set a [rate limit](../../security/hardening/index.md#6-limit-scripts) |
+| A board or filter reads everything | Limit it: `AND (statusCategory != Done OR updated >= -14d)` |
+| `OutOfMemoryError` | Take a heap dump, and find the cause. More memory often only delays it |
+| `Timeout waiting for idle object` or no free connection | Look for slow queries first. Then maybe raise `pool-max-size` in `dbconfig.xml`. The database must allow all nodes together |
+| Many custom fields | See [Standards](../../architecture/design-standards/index.md#custom-fields) |
+
+!!! danger "Don't end all database sessions"
+    An old page here ended every session older than 10 minutes. That can break running work. Find the **one** bad query, and ask the database admin.
+
+## Search Shows Too Little
+
+The ticket opens by its address, but search doesn't find it.
+
+1. Can the person see it with their rights? Try as an admin
+2. Compare the numbers: [check-jira.sh](../../operations/scripts/index.md#check-jira)
+3. One project only? **Project settings > Re-index project**
+4. All? [Build the index again](../../operations/procedures/index.md#build-the-index-again)
+5. If it comes back, look for a full disk, or a local home on NFS
+
+If Jira doesn't start because of a broken index: stop **this node**, **rename** the folder `<local_home>/caches/indexesV2` and start it. Other nodes or a full re-index give it a new one. Don't delete the old one until all is well.
+
+## A Node Is Missing
+
+*No heartbeat* in **System > Clustering**:
+
+1. Does Jira run there? `curl -s http://localhost:8080/status`
+2. Can it reach the database and the shared home?
+3. Is the clock right? `timedatectl`
+4. Do people see **different data** on different nodes? Then test ports 40001 and 40011 **both ways**
+5. Restart only this node, outside the load balancer
+
+## People Can't Sign In
+
+| Who | Look at |
+|---|---|
+| One person | Is the account active, and in the right group? CAPTCHA? Then reset the failed logins in **User management** |
+| All, with single sign-on | Certificate ended? Clock wrong? Service down? Use the [emergency way](../../security/authentication/index.md#emergency-access) |
+| All, from the directory | **User Directories > Test**. Password of the service account ended? |
+| Some, after a change in the directory | Did they move out of the searched folder or group? |
+
+Test the directory from a node. `-W` asks for the password:
+
+```bash
+ldapsearch -H ldaps://<directory>:636 -D '<service_account_dn>' -W -b '<base_dn>' '(sAMAccountName=<user>)' cn memberOf
+```
+
+## No Mail
+
+1. **System > Outgoing Mail**: is it on? Send a test mail
+2. **System > Mail queue**: do mails wait, or have an error?
+3. `nc -zv <mail_server> 587` from each node
+4. One person only? Check spam, their settings, and the notification scheme. Jira normally doesn't mail you about **your own** changes
+
+If thousands of old mails wait, think before you send them all.
+
+## `PKIX path building failed`
+
+Jira doesn't trust a certificate. Often after an upgrade, because the new Java lost your own authority. See [Encryption](../../security/encryption/index.md#certificates-that-jira-must-trust). Don't turn off the check.
+
+## A Button in the Workflow Is Missing
+
+The person lacks a right, or a condition isn't met. Admins see why with the **Permission helper** and in the workflow under *Conditions*. *It appears, but fails:* a required field is empty, or an app of a workflow step is off.
+
+## The Disk Is Full
+
+```bash
+sudo du -xhd2 /var/atlassian/application-data/jira | sort -h | tail -15
+sudo du -xhd1 /opt/atlassian/jira | sort -h | tail
+```
+
+- Safe to move away: old logs, old files in `export`, old heap dumps
+- **Never delete** `data`, `keys` or `plugins`
+- Afterwards, restart the node and check the index. A full disk can damage it
+
+## Verify
+
+- The person who reported it says that it works
+- No new errors in the log for 15 minutes
+- [check-jira.sh](../../operations/scripts/index.md#check-jira) shows no problem
 
 ## See also
 
-- [Jira — Diagnostics](../diagnostics/)
-- [Jira — Escalation](../escalation/)
-- [Jira — Health Checks](../../operations/health-checks/)
+- [Diagnostics](../diagnostics/index.md)
+- [Known Issues](../known-issues.md)
+- [Escalation](../escalation/index.md)

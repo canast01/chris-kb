@@ -1,343 +1,132 @@
 ---
 tags:
-  - architecture
   - jira
-description: "Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more..."
+  - architecture
+description: "Connect Jira to Git, build tools, webhooks, directories, sign-in services and other systems, safely and with the right API."
 ---
 # Jira — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Integration Landscape, GitHub Integration, Bitbucket Integration, CI/CD Pipeline Integration, REST API Overview and 4 more sections.
+How to connect Jira to other systems, and what to check first.
 
-*Applies to: Jira Cloud / Data Center*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
 
-## Integration Landscape
-
-![Integration Landscape](../../../../assets/itsm-jira-architecture-integrations-mermaid-svg.svg)
-
-### Commit Message Convention
-
-```bash
-<issue-key>: <imperative summary>
-
-# Examples
-PROJ-123: Add OAuth2 login flow
-PROJ-456: Fix null pointer in search controller
-
-# Transition on commit (if workflow enabled)
-PROJ-123 #done: Implement user authentication
+```d2
+direction: right
+g: "Git and builds"
+d: "Directory and\nsign-in service"
+j: "Jira"
+w: "Webhooks"
+o: "Other systems"
+g -> j: "commits, build results"
+d -> j: "people, groups"
+j -> w: "events"
+o -> j: "REST API"
 ```
 
-Supported smart commit commands (requires **Smart Commits** enabled in DVCS):
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-| Command | Effect |
-|---|---|
-| `#comment <text>` | Adds comment to issue |
-| `#done` | Transitions to "Done" (or configured transition) |
-| `#time 2h 30m` | Logs 2h 30m work |
+## Before you begin
 
----
+- **Access:** Jira admin. For webhooks and directories: system admin
+- **Changes:** each connection can send your data out, or let another system change tickets
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
-## Bitbucket Integration
+## The Allowlist Comes First
 
-### DVCS Connector
+**System > Allowlist** controls which addresses Jira may call. Leave it on.
 
-For Bitbucket Server/Data Center, connect via **Admin → System → DVCS accounts**:
+!!! warning "Jira 12.0 checks more"
+    From 12.0, **webhooks, sign-in with OAuth, app links, gadgets and app updates** also follow this list. Before you upgrade, write down which addresses they use, and add them. If you forget one, that connection stops.
 
-1. Add account → select Bitbucket Server
-2. Provide base URL, OAuth consumer key/secret
-3. Select repositories to sync
-4. Set sync interval (minimum 60 minutes for large repos)
+## Git
 
-### Bitbucket Pipelines Build Status
-
-Bitbucket Pipelines posts build status to Jira automatically when the Jira integration is configured in the Bitbucket workspace. Build results appear in the **Releases** panel of the Jira issue.
-
----
-
-## CI/CD Pipeline Integration
-
-### Jenkins
-
-Use the **Jira plugin for Jenkins** (available on Jenkins Plugin Index).
-
-Pipeline snippet to update Jira issue on build result:
-
-```groovy
-pipeline {
-    agent any
-    stages {
-        stage('Build') {
-            steps {
-                sh 'mvn clean package'
-            }
-        }
-    }
-    post {
-        success {
-            jiraSendBuildInfo site: 'https://jira.example.com',
-                              branch: env.GIT_BRANCH
-        }
-        failure {
-            jiraComment body: "Build ${env.BUILD_NUMBER} failed. See: ${env.BUILD_URL}",
-                        issueKey: getIssueKey(env.GIT_BRANCH)
-        }
-    }
-}
-```
-
-### GitHub Actions
-
-```yaml
-# .github/workflows/ci.yml
-name: CI
-
-on: [push, pull_request]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build
-        run: mvn clean package
-
-      - name: Update Jira
-        if: always()
-        uses: atlassian/gajira-transition@v3
-        with:
-          issue: ${{ env.JIRA_ISSUE_KEY }}
-          transition: "In Progress"
-        env:
-          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
-          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
-          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-```
-
----
-
-## REST API Overview
-
-Jira exposes a versioned REST API at `/rest/api/3/` (Cloud) and `/rest/api/2/` (Server/DC).
-
-### Authentication
-
-| Method | Use Case | Header |
-|---|---|---|
-| Basic Auth | Scripts, testing | `Authorization: Basic base64(user:token)` |
-| API Token | Cloud (replaces password) | `Authorization: Basic base64(email:token)` |
-| OAuth 2.0 | App integrations | `Authorization: Bearer <token>` |
-| Personal Access Token | DC/Server | `Authorization: Bearer <PAT>` |
-
-### Key Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/rest/api/2/issue/{issueKey}` | Get issue |
-| `POST` | `/rest/api/2/issue` | Create issue |
-| `PUT` | `/rest/api/2/issue/{issueKey}` | Update issue |
-| `DELETE` | `/rest/api/2/issue/{issueKey}` | Delete issue |
-| `POST` | `/rest/api/2/issue/{issueKey}/transitions` | Transition issue |
-| `POST` | `/rest/api/2/issue/{issueKey}/comment` | Add comment |
-| `GET` | `/rest/api/2/search` | JQL search |
-| `GET` | `/rest/api/2/project` | List projects |
-| `GET` | `/rest/api/2/user` | Get user |
-
----
-
-## Webhook Configuration
-
-Webhooks allow Jira to push events to external systems in real time.
-
-### Configuration
-
-Navigate to: `Admin → System → WebHooks → Create a WebHook`
-
-| Field | Description |
-|---|---|
-| Name | Descriptive label |
-| URL | Target endpoint (must return 2xx) |
-| Events | Issue created/updated/deleted, Comment, Sprint events, etc. |
-| JQL Filter | Scope events to matching issues (e.g., `project = PROJ`) |
-| Exclude body | Send event metadata only (no payload), for lightweight receivers |
-
-### Payload Structure
-
-```json
-{
-  "timestamp": 1700000000000,
-  "webhookEvent": "jira:issue_updated",
-  "issue_event_type_name": "issue_generic",
-  "user": {
-    "name": "jdoe",
-    "emailAddress": "jdoe@example.com"
-  },
-  "issue": {
-    "id": "10042",
-    "key": "PROJ-123",
-    "fields": {
-      "summary": "Fix login bug",
-      "status": { "name": "In Progress" },
-      "assignee": { "name": "jdoe" }
-    }
-  },
-  "changelog": {
-    "items": [
-      {
-        "field": "status",
-        "fromString": "To Do",
-        "toString": "In Progress"
-      }
-    ]
-  }
-}
-```
-
-### Webhook Reliability
-
-Jira retries failed webhooks up to 10 times with exponential backoff. Failed deliveries are visible in `Admin → System → WebHooks → [webhook name] → Recent Deliveries`.
-
----
-
-## LDAP / Active Directory Integration
-
-### Connector Types
-
-| Connector | Use Case |
-|---|---|
-| Internal Directory | Standalone, no sync |
-| LDAP (read-only) | Authenticate against AD, no write-back |
-| LDAP (read/write) | Sync users/groups bidirectionally |
-| Atlassian Crowd | Centralised SSO for multiple Atlassian apps |
-
-### LDAP Configuration (Active Directory)
-
-`Admin → User Management → User Directories → Add Directory → Microsoft Active Directory`
-
-Key settings:
-
-```yaml
-Hostname:               ad.example.com
-Port:                   636 (LDAPS) or 389 (LDAP)
-Use SSL:                true (required for prod)
-Base DN:                DC=example,DC=com
-Username DN:            CN=svc-jira,OU=ServiceAccounts,DC=example,DC=com
-Password:               <service account password>
-
-User Object Class:      user
-User Object Filter:     (&(objectCategory=Person)(sAMAccountName=*))
-User Name Attribute:    sAMAccountName
-User Email Attribute:   mail
-User Full Name Attr:    displayName
-
-Group Object Class:     group
-Group Object Filter:    (objectCategory=Group)
-Group Name Attribute:   cn
-Group Members Attr:     member
-```
-
-### LDAP Sync Schedule
+Connect GitHub, GitLab or Bitbucket in **Applications > DVCS accounts**. Then put the ticket number in the commit message:
 
 ```text
-Synchronise Every:   60 minutes
+PROJ-123 Fix the sign-in page
 ```
 
-Trigger immediate sync:
-`Admin → User Management → [Directory] → Synchronise`
+*Smart commits* can also change the ticket: `PROJ-123 #comment Fixed` or `PROJ-123 #time 2h`. The e-mail address in Git must be the same as in Jira.
 
-Or via REST:
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-curl -u admin -X POST \
-  "https://jira.example.com/rest/api/2/user/bulk/migration/start"
-```
+## Build Tools
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## SAML / SSO Integration
-
-Jira Data Center supports SAML 2.0 SP-initiated SSO.
-
-`Admin → System → SAML 2.0 Single Sign-On`
-
-| Field | Value |
+| Tool | How |
 |---|---|
-| Single Sign-On URL | IdP SSO endpoint URL |
-| Identity Provider Entity ID | IdP entity ID from metadata |
-| X.509 Certificate | IdP signing certificate (PEM) |
-| Username Mapping | `Email` or `Username` attribute |
-| Redirect URL | `https://jira.example.com/plugins/servlet/saml/auth` |
+| Jenkins | The [Jira plugin](https://plugins.jenkins.io/jira/). For Cloud: *Atlassian Jira Software Cloud* |
+| GitHub, GitLab, Bitbucket | The official app for Jira. It shows branches, builds and releases in the ticket |
 
-**SP Metadata URL** (provide to IdP):
-```text
-https://jira.example.com/plugins/servlet/saml/metadata
-```
+You don't need a script that moves tickets after a build. If you want one, use the REST API with a token that can only do that.
 
-Common IdP configurations:
+## REST API
 
-| IdP | Notes |
-|---|---|
-| Okta | Use Atlassian SAML app template |
-| Azure AD / Entra ID | Add Jira as Enterprise Application, configure attribute mapping |
-| ADFS | Configure relying party trust with Jira SP metadata |
-| Google Workspace | Custom SAML app, map `email` to NameID |
-
----
-
-## ServiceNow Integration
-
-### Patterns
-
-| Pattern | Description | Direction |
+| | Data Center | Cloud |
 |---|---|---|
-| Incident → Jira Bug | ITSM incidents that need development work create Jira bugs | ServiceNow → Jira |
-| Jira Done → SNOW Resolve | Completed Jira issues trigger incident/change resolution | Jira → ServiceNow |
-| Bidirectional sync | Status and comments mirrored between platforms | Both |
+| Address | `/rest/api/2/…` | `/rest/api/3/…` |
+| Sign-in | [Personal access token](../../security/authentication/index.md#personal-access-tokens) as `Bearer` | E-mail address and API token, or OAuth 2.0 |
+| People | `name` | `accountId` |
+| Search | `/rest/api/2/search` | **`/rest/api/3/search/jql`** |
 
-### Implementation Options
+!!! danger "The old search address is gone in Cloud"
+    Atlassian [removed `/rest/api/3/search`](https://confluence.atlassian.com/jirakb/run-jql-search-query-using-jira-cloud-rest-api-1289424308.html). Use `/rest/api/3/search/jql`. It gives the next page with `nextPageToken`, not `startAt`. The old one still works in Data Center.
 
-1. **Jira Automation + ServiceNow REST API**: Use Jira Automation rules to call the ServiceNow Table API on status transitions.
-2. **ServiceNow IntegrationHub**: Out-of-the-box Jira spoke available in ServiceNow Store.
-3. **Middleware (e.g., MuleSoft, Zapier, custom)**: Webhook receiver transforms and forwards events.
+Examples: [CLI Reference](../../operations/cli-reference/index.md).
 
-### Example: Jira Automation Rule — Transition Jira Issue on SNOW Resolve
+## Webhooks
 
-```yaml
-Trigger:  Incoming webhook (from ServiceNow)
-Condition: {{webhookData.state}} equals "resolved"
-Action:   Transition issue → Done
-Action:   Add comment → "Resolved via ServiceNow incident {{webhookData.number}}"
-```
+**System > WebHooks > Create a WebHook.** Jira sends a message to your address when something happens.
 
-### Example: ServiceNow → Jira Issue Creation (REST)
+- Use **HTTPS**, and limit the webhook with JQL, for example `project = PROJ`
+- The message contains ticket text and names. Send it only to systems that may have them
+- The receiver should answer at once, and do the work later
+- **Don't count on every message.** Once a day, let the receiver ask Jira for tickets changed since yesterday
+- From Jira 10, variables in the address have no `$`: write `{issue.key}`, not `${issue.key}`
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Create a Jira issue from a ServiceNow script
-curl -u svc-jira -X POST \
-  -H "Content-Type: application/json" \
-  "https://jira.example.com/rest/api/2/issue" \
-  -d '{
-    "fields": {
-      "project":     { "key": "OPS" },
-      "issuetype":   { "name": "Bug" },
-      "summary":     "INC0012345 - Prod login failure",
-      "description": "Created from ServiceNow incident INC0012345",
-      "priority":    { "name": "High" },
-      "labels":      ["servicenow", "incident"]
-    }
-  }'
-```
+The old page promised 10 repeats and a list of recent deliveries. We didn't find that in the Data Center documentation, so don't plan with it.
 
----
+## Directory (LDAP)
+
+**User management > User Directories > Add Directory.**
+
+| Setting | Value for Active Directory |
+|---|---|
+| Port and SSL | 636, with **Use SSL** on |
+| Username | A service account that can only **read** |
+| Permissions | Read only, with local groups |
+| User filter | `(&(objectCategory=Person)(sAMAccountName=*))`. Better: only members of one group |
+
+- Keep one **local admin** in the internal directory. If the directory is down, you can still sign in
+- **Order matters:** if a name is in two directories, Jira uses the first one, for the password **and** the groups. Avoid the same name twice
+- To sync now: **User Directories > Synchronise**. We found no REST call for this. The one on the old page starts something else
+
+## Sign-In Service (SAML or OpenID Connect)
+
+See [Authentication](../../security/authentication/index.md#single-sign-on).
+
+## Confluence
+
+Use **Applications > Application links**. Choose OAuth, not a shared user. Do it on both sides.
+
+## ServiceNow and Others
+
+| Way | Good for |
+|---|---|
+| Connector from ServiceNow or the Marketplace | Two-way updates |
+| Automation in Jira, with *Send web request* | One simple message |
+| Your own small service | Special rules |
+
+For a two-way link, decide **which system wins** if both change. Add a mark to each update, so they don't answer each other for ever.
+
+## Verify
+
+- Change a test ticket, and look for the message in the other system
+- Turn the other system off, and check that Jira still works
+- Look for errors in `<local home>/log/atlassian-jira.log`
 
 ## See also
 
-- [Jira — Design Standards](../design-standards/)
+- [Authentication](../../security/authentication/index.md)
+- [Ports](../ports.md)
+- [Hardening](../../security/hardening/index.md)

@@ -2,207 +2,156 @@
 tags:
   - jira
   - security
+  - encryption
+  - tls
+description: "Protect Jira data on the way and on disk: HTTPS proxy, certificates for LDAP and mail, database TLS, passwords in files and attachments."
 ---
 # Jira — Encryption
 
-```nginx
-# /etc/nginx/sites-available/jira
-server {
-    listen 80;
-    server_name jira.corp.example.com;
-    return 301 https://$host$request_uri;
-}
+<div class="kb-summary">
+Protect Jira data on the network, in the database, in files and in backups.
 
-server {
-    listen 443 ssl http2;
-    server_name jira.corp.example.com;
-
-    ssl_certificate     /etc/ssl/certs/jira.corp.example.com.crt;
-    ssl_certificate_key /etc/ssl/private/jira.corp.example.com.key;
-
-    # TLS hardening
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305';
-    ssl_prefer_server_ciphers on;
-    ssl_session_cache shared:SSL:20m;
-    ssl_session_timeout 10m;
-    ssl_session_tickets off;
-
-    # HSTS
-    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-    add_header X-Content-Type-Options nosniff always;
-    add_header X-Frame-Options SAMEORIGIN always;
-    add_header Referrer-Policy strict-origin-when-cross-origin always;
-
-    # Proxy to Jira
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_read_timeout 300s;
-        client_max_body_size 100m;  # Match Jira attachment limit
-    }
-}
-```
-
-```bash
-# Import LDAP CA certificate into Jira's JVM truststore
-$JAVA_HOME/bin/keytool -import \
-  -alias corp-ldap-ca \
-  -file /etc/ssl/certs/corp-ca.crt \
-  -keystore $JAVA_HOME/lib/security/cacerts \
-  -storepass changeit \
-  -noprompt
-
-# Verify the certificate was imported
-$JAVA_HOME/bin/keytool -list \
-  -keystore $JAVA_HOME/lib/security/cacerts \
-  -storepass changeit | grep corp-ldap-ca
-
-# Test LDAPS connectivity
-ldapsearch -H ldaps://dc.corp.example.com:636 \
-  -D "CN=jira-svc,OU=ServiceAccounts,DC=corp,DC=example,DC=com" \
-  -W \
-  -b "DC=corp,DC=example,DC=com" \
-  "(sAMAccountName=testuser)" cn mail
-```
-```sql
--- Enable pgcrypto extension
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-
--- Example: Encrypt a custom field column
--- Note: Jira stores data in genericvalue/propertyentry tables
--- Column-level encryption typically applied to sensitive custom field tables
-
--- Verify encrypted tablespace (Linux dm-crypt/LUKS)
--- The database data directory should reside on an encrypted volume
-```
-```bash
-# Verify PostgreSQL data directory is on encrypted volume
-df /var/lib/postgresql/14/main
-lsblk -o NAME,FSTYPE,MOUNTPOINT,SIZE | grep dm-
-
-# Check LUKS status
-cryptsetup status /dev/mapper/pgdata
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-!!! danger "Database encryption commands removed"
-    The old block used a **fixed public password** and turned on encryption **without backing up the certificate or private key**. If the certificate isn't available, or you move or restore the database on another server, [Microsoft's TDE guide](https://learn.microsoft.com/sql/relational-databases/security/encryption/transparent-data-encryption) says you need backups of **both the certificate and its private key**. **Without them, you can't open the database.** Microsoft also says never to drop the certificate that protects the encryption key, and to keep it even after turning encryption off. An expired certificate still works for this type of encryption. **If encryption may be on, contact the database and backup teams straight away, even if the database works.** Check that the exact certificate and private key are backed up in approved secure storage, **away from the server and database backups**. Keep the password for the private key file separate and secure. **Don't delete, replace or rename a certificate or key, turn encryption off, or restart, stop, detach or move the database to fix this.** If the certificate may be missing, contact Microsoft support immediately. Don't overwrite any copies. If the database won't open or data may be lost, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance. **If the password may have been used, let the security team lead.** Don't include it in messages, and keep every password a backup may need.
-
-```sql
--- View only: check when the certificate's private key was last backed up
-USE master;
-SELECT pvt_key_last_backup_date,
-       DB_NAME(dek.database_id) AS encrypted_database,
-       c.name AS certificate_name
-FROM sys.certificates AS c
-INNER JOIN sys.dm_database_encryption_keys AS dek
-        ON c.thumbprint = dek.encryptor_thumbprint;
-```
-
-**`NULL` means the private key hasn't been backed up from this server. Get help straight away.** A blank result doesn't prove that encryption is off. An old date may not match the copies you have. **A date doesn't prove that the files work or that you can restore the database.**
-
-**Before turning on encryption:**
-
-1. Check the exact database, SQL Server version and edition, backups, free space, availability groups and recovery plan with its owner. Get approval.
-2. Have the database team create the master key and certificate. Use unique passwords from approved secure storage, **never from this page**. **If a master key or certificate already exists, don't replace it.** Find out what uses it.
-3. Back up the certificate **and its private key**. Use a separate password for the private key file. Keep copies and that password in approved secure storage, away from the server and database backups.
-4. **Stop.** Check that both backup commands finished and both files are there. Use copies of the files and a database backup to test a restore on a separate test server.
-5. Get separate approval to turn on encryption. Check its progress until it finishes, then make and test a new database backup.
-6. Keep the right certificate, private key and password for as long as **any backup** may need them.
-
-```bash
-# Check current attachment home
-grep "attachments" /var/atlassian/application-data/jira/dbconfig.xml
-
-# Verify attachment directory is on encrypted volume
-df /var/atlassian/application-data/jira/data/attachments/
-lsblk -o NAME,FSTYPE,MOUNTPOINT | grep $(df /var/atlassian/application-data/jira/ | awk 'NR==2{print $1}')
-
-# Set correct permissions on attachment directory
-chown -R jira:jira /var/atlassian/application-data/jira/data/attachments/
-chmod 750 /var/atlassian/application-data/jira/data/attachments/
-```
-```properties
-# jira-config.properties — S3 attachment storage
-jira.attachment.storage.type=s3
-jira.s3.bucket=jira-attachments-prod
-jira.s3.region=eu-west-1
-# Use IAM role — no access keys in config
-```
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "DenyUnencryptedObjectUploads",
-      "Effect": "Deny",
-      "Principal": "*",
-      "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::jira-attachments-prod/*",
-      "Condition": {
-        "StringNotEquals": {
-          "s3:x-amz-server-side-encryption": "aws:kms"
-        }
-      }
-    },
-    {
-      "Sid": "DenyNonTLSRequests",
-      "Effect": "Deny",
-      "Principal": "*",
-      "Action": "s3:*",
-      "Resource": [
-        "arn:aws:s3:::jira-attachments-prod",
-        "arn:aws:s3:::jira-attachments-prod/*"
-      ],
-      "Condition": {
-        "Bool": {"aws:SecureTransport": "false"}
-      }
-    }
-  ]
-}
-```
-```properties
-# jira-config.properties — SMTP with TLS
-jira.mail.smtp.host=mail.corp.example.com
-jira.mail.smtp.port=587
-jira.mail.smtp.ssl=false
-jira.mail.smtp.starttls=true
-jira.mail.smtp.auth=true
-```
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+direction: right
+u: "People"
+p: "Proxy"
+j: "Jira"
+d: "Database"
+l: "Directory, mail"
+b: "Encrypted disks\nand backups"
+u -> p: "HTTPS"
+p -> j
+j -> d: "TLS"
+j -> l: "TLS"
+j -> b
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** root on the proxy and the nodes, admin on the database
+- **Changes:** some steps need a restart of Jira. Wrong certificates stop the connection
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## HTTPS for People
 
----
+Put a proxy or load balancer in front. Example for nginx:
+
+```nginx
+server {
+    listen 80;
+    server_name jira.example.com;
+    return 301 https://jira.example.com$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name jira.example.com;
+
+    ssl_certificate     /etc/ssl/certs/jira.example.com.crt;    # with the chain
+    ssl_certificate_key /etc/ssl/private/jira.example.com.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=86400" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Upgrade $http_upgrade;          # WebSockets
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 300s;
+        client_max_body_size 100m;                       # not smaller than Jira's attachment limit
+    }
+}
+```
+
+This goes in the `http` part:
+
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Then set `proxyName`, `proxyPort`, `scheme` and `secure` in Jira. See [Deployment](../../deploy/index.md#4-add-https). If the proxy runs on **another** server, the part to Jira has no protection. Use TLS there too.
+
+!!! warning "Strict-Transport-Security is hard to undo"
+    Browsers then refuse HTTP for the time you set. Start with one day. Don't add `includeSubDomains` or `preload` before **all** your sites use HTTPS.
+
+## Certificates That Jira Must Trust
+
+If the directory, mail server or database uses a certificate from your own authority, Jira says `PKIX path building failed`.
+
+1. Get the certificate of the **authority** from the team that runs it. Don't just take it from the connection: that could be the attacker's
+2. Compare the fingerprint with them
+3. Find the Java that Jira uses: **System > System info**
+4. Add it on **every** node. `keytool` asks for the store's password:
+
+```bash
+sudo cp <java_home>/lib/security/cacerts <java_home>/lib/security/cacerts.before
+sudo <java_home>/bin/keytool -importcert -alias <company_ca> -file <ca.crt> -keystore <java_home>/lib/security/cacerts
+```
+
+5. Restart the node
+
+!!! warning "An upgrade removes it"
+    Each new Jira brings its own Java. Add this step to your [upgrade plan](../../operations/install-upgrade/index.md). If the alias already exists, don't delete it. Find out what it is.
+
+## Database
+
+- **PostgreSQL:** add `?sslmode=verify-full` to the address in `dbconfig.xml`, and give Jira the authority's certificate. `require` encrypts, but doesn't check who answers
+- **SQL Server:** `encrypt=true;trustServerCertificate=false`. From Jira 12.0, the name in the certificate must match. Test it before the upgrade
+- **On disk:** encrypt the disk of the database server, or use the database's own encryption (TDE)
+
+!!! danger "SQL Server TDE: save the certificate and its private key first"
+    Without them, you can't open the database or **any backup** on another server. Save both outside the server, and test a restore. See [Microsoft's guide](https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/transparent-data-encryption).
+
+## Passwords in Files
+
+From Jira **10.2**, Jira encrypts the database password in `dbconfig.xml` by itself. The key is on the same server, so this helps only if someone gets the file **without** the key.
+
+- `dbconfig.xml` and the key files: readable only for the `jira` user
+- For more safety, keep the password in **HashiCorp Vault** or **AWS Secrets Manager**. See [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/encrypting-database-password-974378811.html)
+- Before you copy such files into a ticket, remove the secrets
+
+## Attachments and Backups
+
+| Where | How |
+|---|---|
+| Shared home | Encrypt the disk or the file server |
+| NFS | The network must be closed, or use Kerberos (`krb5p`) |
+| Amazon S3 | Jira reads `filestore-config.xml` in the **local** home. S3 encrypts new files by itself. Block public access |
+| Backups | Encrypt them, and keep the key in another place |
+
+The old page showed settings such as `jira.s3.bucket`. They don't exist.
+
+## Mail
+
+**System > Outgoing Mail:** choose **SMTPS** (465), or tick **TLS** (587).
+
+## Verify
+
+```bash
+curl -sI http://jira.example.com | grep -i location                       # goes to https
+openssl s_client -connect jira.example.com:443 -servername jira.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -enddate
+curl -sv --tlsv1.1 --tls-max 1.1 https://jira.example.com/ 2>&1 | grep -i 'alert\|error'   # must fail
+sudo ls -l /var/atlassian/application-data/jira/dbconfig.xml
+```
+
+- **PostgreSQL:** `SELECT ssl, count(*) FROM pg_stat_ssl JOIN pg_stat_activity USING (pid) WHERE datname = 'jiradb' GROUP BY ssl;` shows only `t`
+- Send a test mail, and sync the directory
 
 ## See also
 
-- [Jira — Hardening](../hardening/)
-- [Jira — Authentication](../authentication/)
-- [Jira — Access Control](../access-control/)
+- [Hardening](../hardening/index.md)
+- [Ports](../../architecture/ports.md)
+- [Authentication](../authentication/index.md)

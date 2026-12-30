@@ -2,265 +2,196 @@
 tags:
   - jira
   - operations
+  - backup
+search:
+  boost: 1.5
+description: "Back up the Jira database and shared home, check the files, restore them safely and test the backup on a second server."
 ---
 # Jira — Backup and Restore
 
-```bash
-# Jira Data Center makes XML backups with its built-in backup service.
-# Set it up in the Jira admin area, and check that new files are being created:
-# https://confluence.atlassian.com/adminjiraserver/backing-up-data-938847673.html
-# XML backups don't include attachments, so also back up the database and shared home.
+<div class="kb-summary">
+Back up Jira, restore it without destroying what you have, and test it.
+
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
+
+```d2
+direction: right
+j: "Jira"
+db: "Database"
+fs: "Shared home"
+b: "Backup folder"
+o: "Second place"
+t: "Test server"
+j -> db
+j -> fs
+db -> b: "1 first"
+fs -> b: "2 then"
+b -> o
+b -> t: "test restore"
 ```
 
-```cron
-# /etc/cron.d/jira-backup
-0 1 * * * jira /opt/scripts/pg-backup-jira.sh >> /var/log/jira-backup.log 2>&1
-```
-```bash
-#!/bin/bash
-# filesystem-backup.sh
-# Stop on any error, so a failed copy never becomes "latest"
-set -euo pipefail
-SHARED_HOME="/var/atlassian/application-data/jira/shared"
-BACKUP_DIR="/backup/jira/filesystem"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-
-# If the shared home is not mounted, stop instead of backing up an empty folder
-[ -d "${SHARED_HOME}/data" ] || { echo "ERROR: shared home is not mounted" >&2; exit 1; }
-mkdir -p "${BACKUP_DIR}"
-
-# Unchanged files are hard links to the previous backup (rsync warns on the first run)
-rsync -av \
-  --link-dest="${BACKUP_DIR}/latest" \
-  "${SHARED_HOME}/" \
-  "${BACKUP_DIR}/${TIMESTAMP}/"
-
-# Update "latest" symlink
-ln -snf "${BACKUP_DIR}/${TIMESTAMP}" "${BACKUP_DIR}/latest"
-
-# Create a compressed archive for off-site transfer
-tar -czf "${BACKUP_DIR}/jira_fs_${TIMESTAMP}.tar.gz" \
-  -C "${BACKUP_DIR}" "${TIMESTAMP}"
-
-echo "Filesystem backup complete: ${BACKUP_DIR}/${TIMESTAMP}"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ln: failed to create symbolic link '/backup/jira/filesystem/latest': File exists` | Check what `latest` is before you change it. It could be a real folder with backups in it. If so, **don't remove it**. |
-
-![Jira — Backup and Restore — Diagram](../../../../assets/itsm-jira-operations-backup-restore-diagram.svg)
-```bash
-#!/bin/bash
-# snapshot-backup.sh — database + LVM snapshot backup (run as root)
-# For a matching database and files, stop Jira on ALL nodes first.
-# Watch the snapshot's free space: if it fills up, it can't be used.
-set -euo pipefail
-
-DB_HOST="db.example.com"
-VG="vg_jira"
-LV="lv_shared"
-SNAP_NAME="lv_shared_snap_$(date +%Y%m%d%H%M%S)"
-SNAP_SIZE="50G"
-MOUNT_POINT="/mnt/jira-snap"
-STAMP=$(date +%Y%m%d-%H%M%S)
-DB_FILE="/backup/jira/db/jira_${STAMP}.pgdump"
-FS_FILE="/backup/jira/fs/jira_fs_${STAMP}.tar.gz"
-SNAP_CREATED=false; MOUNTED=false
-
-# Always remove the snapshot, even after an error
-cleanup() {
-  rc=$?
-  if $MOUNTED; then umount "$MOUNT_POINT" || rc=1; fi
-  if $SNAP_CREATED; then
-    lvremove -f "/dev/${VG}/${SNAP_NAME}" || { echo "ERROR: remove snapshot ${SNAP_NAME} by hand" >&2; rc=1; }
-  fi
-  exit "$rc"
-}
-trap cleanup EXIT
-
-mkdir -p "$MOUNT_POINT" "$(dirname "$DB_FILE")" "$(dirname "$FS_FILE")"
-
-# 1. Snapshot the files
-lvcreate -L "$SNAP_SIZE" -s -n "$SNAP_NAME" "/dev/${VG}/${LV}"
-SNAP_CREATED=true
-
-# 2. Back up the database, and check that the file can be read
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_dump -h "$DB_HOST" -U jira -Fc -f "$DB_FILE" jiradb
-[ -s "$DB_FILE" ]
-pg_restore --list "$DB_FILE" > /dev/null
-
-# 3. Archive the snapshot (XFS also needs "-o ro,nouuid")
-mount -o ro "/dev/${VG}/${SNAP_NAME}" "$MOUNT_POINT"
-MOUNTED=true
-[ -n "$(ls -A "$MOUNT_POINT")" ] || { echo "ERROR: snapshot is empty" >&2; exit 1; }
-tar -czf "$FS_FILE" -C "$MOUNT_POINT" .
-tar -tzf "$FS_FILE" > /dev/null
-
-echo "Backup files created: $DB_FILE and $FS_FILE"
-```
-
-```text title="Expected output"
-Output varies. The last line gives the two backup files.
-```
-
-```bash
-# All nodes
-systemctl stop jira
-
-# Verify no Jira processes remain
-ps aux | grep -i jira | grep -v grep
-```
-
-```bash
-# Jira must be stopped on ALL nodes. The old database is renamed, not dropped,
-# so you can go back to it. Check that there is enough free space for both.
-( set -euo pipefail
-DB_HOST="db.example.com"
-BACKUP_FILE="/backup/jira/db/<backup-file>.pgdump"
-OLD_DB="jiradb_old_$(date +%Y%m%d%H%M)"
-
-# Restore into a new database first. If this fails, the current one is unchanged.
-pg_restore --list "$BACKUP_FILE" > /dev/null
-psql -v ON_ERROR_STOP=1 -h "$DB_HOST" -U postgres -d postgres \
-  -c "CREATE DATABASE jiradb_new OWNER jira ENCODING 'UTF8' TEMPLATE template0;"
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_restore --exit-on-error -h "$DB_HOST" -U jira \
-  -d jiradb_new --jobs 4 --no-acl --no-owner "$BACKUP_FILE"
-
-# Check the restored data, then switch the names
-read -r -p "Restored data checked? Type yes to switch: " OK
-[ "$OK" = "yes" ]
-psql -v ON_ERROR_STOP=1 -1 -h "$DB_HOST" -U postgres -d postgres \
-  -c "ALTER DATABASE jiradb RENAME TO $OLD_DB;" \
-  -c "ALTER DATABASE jiradb_new RENAME TO jiradb;"
-echo "Old database kept as $OLD_DB. Remove it only after Jira has been checked."
-)
-```
-
-```text title="Expected output"
-Output varies. The last line gives the name of the old database.
-```
-
-```bash
-# Jira must be stopped on ALL nodes. Use files from the same backup as the database.
-# The new files are unpacked and checked before the current ones are moved aside.
-( set -euo pipefail
-HOME_DIR="/var/atlassian/application-data/jira"
-ARCHIVE="/backup/jira/fs/<backup-file>.tar.gz"
-NEW="$HOME_DIR/shared_new"
-OLD="$HOME_DIR/shared_old_$(date +%Y%m%d%H%M)"
-
-if mountpoint -q "$HOME_DIR/shared"; then
-  echo "The shared home is a mount, so it can't be renamed. Restore it with your storage tools." >&2
-  exit 1
-fi
-[ ! -e "$NEW" ] || { echo "ERROR: $NEW already exists" >&2; exit 1; }
-tar -tzf "$ARCHIVE" > /dev/null
-mkdir "$NEW"
-tar -xzf "$ARCHIVE" -C "$NEW"
-[ -d "$NEW/data" ] || { echo "ERROR: no data folder in the backup" >&2; exit 1; }
-chown -R jira:jira "$NEW"
-mv "$HOME_DIR/shared" "$OLD"
-mv "$NEW" "$HOME_DIR/shared"
-echo "Old files kept in $OLD"
-)
-```
-
-```text title="Expected output"
-Output varies. The last line shows where the old files are.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rm: remove write-protected regular file in '/var/atlassian/application-data/jira/shared/'?` | **Stop. Don't force a delete.** The restore steps above don't delete the shared folder. Keep all the files and find out which command showed this message. |
-
-```bash
-# Start first node only
-systemctl start jira
-
-# Monitor startup logs
-tail -f /opt/atlassian/jira/logs/catalina.out
-```
-```text
-INFO  [main] Jira starting up...
-INFO  [main] Jira has been successfully started
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-curl -u admin -X POST \
-  "https://jira.example.com/rest/api/2/reindex" \
-  -H "Content-Type: application/json" \
-  -d '{"type": "FOREGROUND"}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Check cluster node registration
-psql -h db.example.com -U jira -d jiradb \
-  -c "SELECT node_id, node_name, status, last_heartbeat FROM clusternodeinfo;"
-
-# Verify issue count matches backup
-psql -h db.example.com -U jira -d jiradb \
-  -c "SELECT COUNT(*) FROM jiraissue;"
-
-# Health endpoint
-curl -s https://jira.example.com/status | python3 -m json.tool
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Start additional nodes after primary is healthy
-systemctl start jira   # on jira-app-02, jira-app-03
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Jira)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a system user that can read the shared home, and the `jira` database user
+- **Changes:** the backup changes nothing in Jira. **The restore replaces all data**
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## What You Need
 
----
+| What | Where | Why |
+|---|---|---|
+| **Database** | PostgreSQL or other | Tickets, people, settings |
+| **Shared home** | `<shared_home>` | Attachments, apps, avatars, keys |
+| Local home files | `dbconfig.xml`, `cluster.properties`, `jira-config.properties`, and the key files for encrypted passwords | To build a node again |
+| Install files | `conf/server.xml`, `bin/setenv.sh` | Your own settings |
+
+- On **one node without a cluster**, the local home is also the shared home
+- Attachments in **Amazon S3** aren't in the shared home. Protect the bucket with versioning
+- With **OpenSearch**, you can build the index again. Snapshots only save time
+
+!!! warning "The built-in XML backup isn't enough"
+    Jira writes one every 12 hours. It has **no attachments**, and for big sites it's slow and may not match. Atlassian recommends the backup tools of the database.
+
+!!! danger "A backup is as secret as Jira"
+    It contains all tickets, password hashes and keys. Encrypt it, limit who can read it, and keep one copy where a Jira or server admin can't delete it.
+
+## Back Up
+
+**Tested** with stand-ins for the database tools. Save the database password in `~/.pgpass` (`chmod 600`).
+
+```bash
+#!/bin/bash
+# backup-jira.sh: back up the Jira database (PostgreSQL) and the shared home
+# Run it as a user that can read the shared home. Jira can stay on.
+# The database password comes from ~/.pgpass (chmod 600), so it's not in this file.
+# Exit codes: 0 = both files are complete and readable, anything else = don't use them
+set -euo pipefail
+umask 077                                   # the files contain secrets
+DB_HOST=${DB_HOST:-db.example.com}
+SHARED_HOME=${SHARED_HOME:-/data/jira/sharedhome}
+TARGET=${TARGET:-/backup/jira}
+STAMP=$(date +%Y%m%d-%H%M%S)
+DB_FILE=$TARGET/db-$STAMP.pgdump
+FS_FILE=$TARGET/files-$STAMP.tar.gz
+
+# An empty folder can mean that the shared home is not mounted
+[ -d "$SHARED_HOME/data" ] || { echo "STOP: $SHARED_HOME/data is missing. Is it mounted?" >&2; exit 1; }
+[ -d "$TARGET" ] || { echo "STOP: $TARGET is missing. Is it mounted?" >&2; exit 1; }
+trap 'rm -f "$DB_FILE.partial" "$FS_FILE.partial"' EXIT
+
+# 1. Database first. Files that people add later are then extra, not missing
+pg_dump -w -h "$DB_HOST" -U jira -Fc -f "$DB_FILE.partial" jiradb
+pg_restore --list "$DB_FILE.partial" > /dev/null
+
+# 2. Files. The search index is left out, because Jira can build it again
+RC=0
+tar -czf "$FS_FILE.partial" --exclude=./caches -C "$SHARED_HOME" . || RC=$?
+# GNU tar gives 1 if a file changed while it was read, and 2 for real errors
+[ "$RC" -le 1 ] || { echo "STOP: tar failed ($RC)" >&2; exit 1; }
+[ "$RC" -eq 0 ] || echo "Note: some files changed during the backup. See the messages above." >&2
+tar -tzf "$FS_FILE.partial" > /dev/null
+
+mv "$DB_FILE.partial" "$DB_FILE"
+mv "$FS_FILE.partial" "$FS_FILE"
+echo "Backup complete:"
+ls -lh "$DB_FILE" "$FS_FILE"
+```
+
+Every night, for example:
+
+```cron
+# /etc/cron.d/jira-backup
+0 1 * * * jira /opt/scripts/backup-jira.sh >> /var/log/jira-backup.log 2>&1
+```
+
+- Let your monitoring tell you if **no new file** came. A job that doesn't run sends no error
+- The script doesn't delete old files. Set a rule for that in your backup system
+- If you change apps or settings while it runs, the two files may not match. Before an upgrade, stop Jira first
+
+## Restore
+
+!!! danger "This replaces everything in Jira"
+    All changes since the backup are lost. First ask: is only one project or ticket missing? Then restore to a **test server**, and copy it from there.
+
+**1. Stop Jira on all nodes.** Check with `pgrep -u jira -af java`.
+
+**2. Restore the database** next to the current one. The script needs free space for both.
+
+```bash
+#!/bin/bash
+# restore-db.sh: restore a Jira database next to the current one, then switch the names
+# Usage: ./restore-db.sh /backup/jira/db-<date>.pgdump      (Jira must be stopped on ALL nodes)
+# The current database is renamed, not deleted, so you can go back to it.
+set -euo pipefail
+FILE=${1:?Usage: $0 <backup-file>}
+DB_HOST=${DB_HOST:-db.example.com}
+OLD=jiradb_old_$(date +%Y%m%d%H%M)
+admin() { psql -w -v ON_ERROR_STOP=1 -h "$DB_HOST" -U postgres -d postgres "$@"; }
+
+pg_restore --list "$FILE" > /dev/null       # stops here if the file is damaged
+# If jiradb_new already exists, this stops. Find out what it is before you do anything
+admin -c "CREATE DATABASE jiradb_new OWNER jira ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;"
+pg_restore -w --exit-on-error --no-owner --no-acl -h "$DB_HOST" -U jira -d jiradb_new "$FILE"
+
+echo "Tickets in the restored database:"
+psql -w -v ON_ERROR_STOP=1 -h "$DB_HOST" -U jira -d jiradb_new -Atc 'SELECT count(*) FROM jiraissue;'
+read -r -p "Is this number right, and is Jira stopped on all nodes? Type SWITCH: " OK || OK=""
+[ "$OK" = "SWITCH" ] || { echo "Not switched. jiradb is unchanged, jiradb_new is still there."; exit 2; }
+
+# Both renames work, or none. They fail if something is still connected
+admin -1 -c "ALTER DATABASE jiradb RENAME TO $OLD;" -c "ALTER DATABASE jiradb_new RENAME TO jiradb;"
+echo "Done. The database from before is $OLD. Keep it until Jira is checked."
+```
+
+**3. Put back the shared home**, from the **same** backup. Unpack it into a new folder first:
+
+```bash
+sudo mkdir <shared_home>_new
+sudo tar -xzf /backup/jira/files-<date>.tar.gz -C <shared_home>_new
+sudo ls <shared_home>_new/data        # must show the attachments folder
+```
+
+Then switch: rename the current folder to `<shared_home>_old`, and the new one to `<shared_home>`. If the shared home is a **mounted** disk, you can't rename it. Then switch the mount, or use a snapshot of your storage. The files must belong to the `jira` user.
+
+**4. Start one node.** The index is now wrong. Open **System > Indexing** and run a **Full re-index**.
+
+**5. Check it**, then start the other nodes one by one.
+
+## Test the Backup
+
+A backup that nobody restored is only a hope. Do this every three months, and before each big upgrade.
+
+!!! danger "A copy of Jira sends real mails and calls real systems"
+    **Before the first start** of the copy:
+
+    - Remove the `#` before `DISABLE_NOTIFICATIONS` in `<install>/bin/setenv.sh`. This stops mail in both directions
+    - Block the way out in the firewall. Webhooks, automation rules and app links would still work
+    - Give the copy its **own** database, shared home and `dbconfig.xml`. Check this twice
+
+1. Restore both files on the test server
+2. Start it, and build the index
+3. Change the base URL, so that nobody confuses the two
+4. Compare: number of tickets, three old attachments, the newest ticket
+5. Write down the time. That's how long a real restore takes
+
+The copy holds real data. Protect it like the real one, or delete it after the test. See [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/creating-a-test-environment-for-jira-966063324.html).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+ls -lht /backup/jira | head -4                                  # new, and about the same size as before
+pg_restore --list /backup/jira/db-<date>.pgdump | wc -l         # hundreds of lines
+tar -tzf /backup/jira/files-<date>.tar.gz | grep -c attachments  # not 0, unless you use S3
+```
 
----
+After a restore: [check-jira.sh](../scripts/index.md#check-jira) finds no problem, and old attachments open.
 
 ## See also
 
-- [Jira — Procedures](../procedures/)
-- [Jira — Health Checks](../health-checks/)
-- [Jira — Common Issues](../../troubleshooting/common-issues/)
+- [Install and Upgrade](../install-upgrade/index.md)
+- [How It Works](../../architecture/how-it-works/index.md)
+- [Scripts](../scripts/index.md)

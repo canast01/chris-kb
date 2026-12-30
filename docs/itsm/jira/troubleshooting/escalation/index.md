@@ -2,214 +2,119 @@
 tags:
   - jira
   - troubleshooting
-search:
-  boost: 1.5
-description: "Escalation reference covering Escalation Matrix, Emergency Contacts, Escalation Communication Template, Post-Incident Review (PIR) Checklist."
+  - support
+description: "Open a Jira support case with Atlassian: when to call, severity levels, what to send, how to remove secrets and what to do meanwhile."
 ---
 # Jira — Escalation
 
 <div class="kb-summary">
-Escalation reference covering Escalation Matrix, Emergency Contacts, Escalation Communication Template, Post-Incident Review (PIR) Checklist.
+When and how to ask Atlassian for help with Jira.
 
-*Applies to: Jira 9.x / Cloud*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Jira\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Escalation Matrix
-SYS --> ENG: Output
-ENG -> SYS: Pre-Escalation Self-Check
-SYS --> ENG: Output
-ENG -> SYS: Step-by-Step Data Collection
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
-```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
-
-## Escalation Matrix
 
 ```d2
 direction: right
-
-ISSUE: "Issue Reported" {shape: rectangle}
-L1: "L1 — Operations / Service Desk\nFirst response, known issues,\npassword resets, basic config" {shape: rectangle}
-L2_ESC: "Escalate to L2" {shape: rectangle}
-L2: "L2 — Jira Administrator\nAdvanced config, integrations,\nlog analysis, plugin issues,\nperformance troubleshooting" {shape: rectangle}
-L3_ESC: "Escalate to L3" {shape: rectangle}
-L3: "L3 — Senior Engineer / Atlassian Support\nData corruption, code-level bugs,\nDB schema issues, cluster failures,\nAtlassian vendor engagement" {shape: rectangle}
-VENDOR: "Escalate to Atlassian\nSupport / Emergency Hotline" {shape: rectangle}
-DONE: "Resolved" {shape: rectangle}
-
-ISSUE -> L1
-L2_ESC -> L2
-L3_ESC -> L3
-VENDOR -> DONE
+a: "Collect facts"
+b: "Remove\nsecrets"
+c: "Open a case"
+d: "Work with\nsupport"
+e: "Write down\nthe cause"
+a -> b
+b -> c
+c -> d
+d -> e
 ```
 
-## Pre-Escalation Self-Check
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-Run this before opening a vendor ticket. Many Jira issues are resolvable without Atlassian.
+## Before you begin
 
-| Check | What to do | Expected result |
-|---|---|---|
-| Jira application reachable | Browse to the Jira base URL | Login page loads |
-| Jira services running | SSH → `systemctl status jira` (or check service in Windows) | `active (running)` |
-| Database reachable | Check `atlassian-jira.log` for DB connection errors | No recent connection errors |
-| Disk space | `df -h` on the Jira home and install directories | Both below 90% used |
-| Recent plugin install/upgrade | Admin > Manage Apps — check install/update timestamps | None correlate with the incident start time |
-| Known Error DB | Search support.atlassian.com for the exact error string | No matching known issue, or apply documented workaround |
+- **Access:** a technical contact of the license, and a login on the nodes
+- **Changes:** nothing in Jira. But you send data to another company, so check it first
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## When
 
-## Step-by-Step Data Collection
+**Now**, if one of these is true:
 
-Run all of these before opening the case.
+- Jira is down for everyone, and [the first steps](../common-issues/index.md) don't help
+- You see lost or wrong data
+- An upgrade failed, and you're not sure how to go back
+- You think that someone broke in. Call your **own security team first**
 
-### 1. Get the Jira version and build number
+!!! danger "Before you try something risky"
+    Never change the database by hand, and don't restore or delete, without a fresh backup. If you aren't sure, ask first.
 
-Admin > **Applications** > **Versions & Licenses**, or:
+## Where
 
-```bash
-# From the Jira install directory
-cat atlassian-jira-software-version.txt 2>/dev/null
-grep -i "Build Number" atlassian-jira.log | tail -1
-```
+[support.atlassian.com/contact](https://support.atlassian.com/contact/). You need your license's **support number (SEN)**, in **Applications > Versions and licenses**, and must be a *technical contact* of the license.
 
-### 2. Create the support zip (takes 2–10 minutes)
+- Apps from other companies: ask **their** support. The address is in **Manage apps**
+- Is Cloud down? See [status.atlassian.com](https://status.atlassian.com/) first
+- Atlassian helps only with [supported versions](../../release-notes.md#supported-versions)
 
-Admin > **System** > **Troubleshooting and support tools** > **Create support zip**. Select the time window covering the incident.
+## Severity
 
-### 3. Capture thread dumps (for hangs or slow performance)
+| Level | Atlassian's meaning |
+|---|---|
+| 1 | The live system is down, or a main function fails for many people |
+| 2 | Serious: Jira works, but badly |
+| 3 | Moderate effect on the business |
+| 4 | Question, or small effect |
 
-```bash
-# Take 3 dumps, 10 seconds apart, during the slow/hung period
-jstack <jira_pid> > /tmp/jira-thread-1.txt; sleep 10
-jstack <jira_pid> > /tmp/jira-thread-2.txt; sleep 10
-jstack <jira_pid> > /tmp/jira-thread-3.txt
-```
+Be honest. For level 1, someone must be there to work with support **all the time**. The times for an answer depend on your contract. See [Atlassian's offer](https://confluence.atlassian.com/support/atlassian-support-offerings-193299636.html).
 
-### 4. Capture a heap dump (for OutOfMemoryError)
-
-```bash
-jmap -dump:format=b,file=/tmp/jira-heap.hprof <jira_pid>
-```
-
-### 5. Write the timeline
+## What to Send
 
 ```text
-Jira version: 9.x.x build NNNNN
-Issue first observed: YYYY-MM-DD HH:MM UTC
-Last known good state: YYYY-MM-DD HH:MM UTC
-Changes made in the 24h before the issue: [plugin install, upgrade, config change]
-Steps already taken: [restarted service, checked logs, ran Known Error DB search]
-Blast radius: [single project / all users / specific feature]
+Problem:        <one sentence>
+Since:          <date, time, time zone>
+Who:            <all / one node / one project / some people>
+Version:        <Jira 11.3.x, database, number of nodes, Java>
+Changed before: <upgrade, app, network, nothing known>
+First error:    <copy from the log, with the time>
+Tried so far:   <steps and results>
+Effect:         <how many people, what can't they do>
 ```
 
----
+Add the **support zip** from each affected node. For *slow*: also [thread dumps](../diagnostics/index.md#thread-dumps).
 
-## How to Open the Case on Atlassian Support
+If you can't sign in, pack the logs by hand:
 
-1. Go to **support.atlassian.com** and sign in with your Atlassian account linked to your license.
-2. Click **Get help** > **Create a support request**.
-3. Select **Product**: Jira Software / Jira Service Management / Jira Core Data Center (match your deployment).
-4. Select **Request type**: Technical issue for operational problems; use Licensing only for activation/billing problems.
-5. Under **Priority**, select:
-   - **Highest (P1)** — production down, no workaround, affects all or most users
-   - **High (P2)** — major feature broken, workaround exists
-   - **Medium (P3)** — degraded function, single project or limited user group affected
-   - **Low (P4)** — cosmetic issue, how-to question, documentation request
-6. In **Summary**, write product + symptom + scope in one line.
-7. In **Description**, paste: Jira version/build, the timeline from Step 5 above, and what you have already tried.
-8. Under **Attachments**, upload the support zip and any thread/heap dumps collected above.
-9. Click **Submit** — you receive a case number by email immediately.
-10. **P1 only:** request emergency escalation via the "Escalate to Critical" option in the portal, or your Premier Support hotline if contracted.
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart Jira repeatedly hoping it self-resolves | Repeated restarts can mask the real error and corrupt in-flight index state | Restart once, capture logs, then stop and collect diagnostics |
-| Delete and recreate the Lucene index without a backup | If reindexing was not the actual problem, you lose the ability to compare before/after | Back up the index directory before reindexing |
-| Apply a plugin update mid-incident | Adds a new variable to an already-broken system | Freeze all changes until the current incident is resolved |
-| Run a full reindex during business hours on a large instance | Reindexing locks the instance and can take hours on large datasets | Schedule reindex for a maintenance window |
-| Edit the database directly to "fix" data | Can violate referential integrity Jira expects; unsupported by Atlassian | Use Jira's own admin tools, or get guidance from Atlassian Support first |
-
----
-
-### Resolution Notification
-
-```text
-[JIRA RESOLVED] — HH:MM UTC
-
-ISSUE: [Brief description]
-RESOLVED AT: HH:MM UTC (Duration: Xh Ym)
-ROOT CAUSE: [One sentence]
-FIX APPLIED: [What was done]
-PREVENTIVE ACTION: [What will be done to prevent recurrence]
-
-Post-mortem scheduled: [Date/time or "within 5 business days"]
+```bash
+( umask 077
+sudo tar -czf - /var/atlassian/application-data/jira/log/atlassian-jira.log* /opt/atlassian/jira/logs/catalina.out \
+  > ~/jira-logs-$(hostname -s)-$(date +%Y%m%d).tar.gz )
 ```
 
----
+## Check for Secrets
 
-## Post-Incident Review (PIR) Checklist
+!!! danger "Look inside before you upload"
+    Logs and settings can contain passwords, tokens, names and ticket text. Jira cleans only the settings.
 
-Complete within 5 business days for all P1 and P2 incidents.
+```bash
+mkdir -m 700 ~/check && unzip -q <support.zip> -d ~/check
+grep -rniE 'password|passwd|secret|token|authorization|bearer|private key' ~/check | cut -c1-200 | less
+```
 
-- [ ] Incident timeline documented (minute by minute for P1)
-- [ ] Root cause identified and confirmed
-- [ ] Contributing factors listed
-- [ ] Immediate fix documented
-- [ ] Preventive actions agreed with owners and due dates set
-- [ ] Monitoring gaps identified and addressed
-- [ ] Documentation updated (runbooks, KB articles)
-- [ ] SLA breach assessed — did response and resolution meet targets?
-- [ ] PIR document published to Confluence incident space
-- [ ] PIR shared with stakeholders
+- This finds many secrets, **not all**. Look at the files yourself too
+- Replace what you find, and make a new zip
+- Never send a heap dump, a database copy or `dbconfig.xml` without the OK of your security team
+- Did a real secret get out? **Replace it.** Deleting the file isn't enough
 
----
+## While You Wait
 
-## Verify resolution
+- Tell people what's going on, and when they'll hear more
+- Write down every step with the time
+- Change **one thing at a time**. Don't change what support is looking at
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+## Verify
 
----
+The case is finished when Jira is stable again, the cause is known or written down as unknown, risky settings are back to normal, and the collected files are deleted.
 
 ## See also
 
-- [Jira — Diagnostics](../diagnostics/)
-- [Jira — Common Issues](../common-issues/)
+- [Diagnostics](../diagnostics/index.md)
+- [Common Issues](../common-issues/index.md)

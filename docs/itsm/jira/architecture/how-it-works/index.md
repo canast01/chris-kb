@@ -1,122 +1,105 @@
 ---
 tags:
-  - architecture
   - jira
-description: "How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference)."
+  - architecture
+description: "How Jira Data Center works: nodes, load balancer, database, shared home and search index, and what happens when one part fails."
 ---
 # Jira — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Deployment Models, Data Center Reference Architecture, Clustering, Port Reference, Cloud Architecture (Reference).
+The parts of Jira Data Center, and what happens when one of them fails.
 
-*Applies to: Jira Cloud / Data Center*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
 
-## Deployment Models
-
-Jira is available in three deployment models, each with distinct architectural characteristics:
-
-| Model | Hosting | Clustering | DB Control | Customisation |
-|---|---|---|---|---|
-| **Server** | Self-hosted | Single node | Full | Full |
-| **Data Center** | Self-hosted | Active-active | Full | Full |
-| **Cloud** | Atlassian-managed | Managed | None | Limited |
-
-!!! warning "Server End-of-Life"
-    Jira Server reached end of support on **15 February 2024**. All on-premises deployments should be on Data Center.
-
----
-
-## Data Center Reference Architecture
-
-![Data Center Reference Architecture](../../../../assets/itsm-jira-architecture-how-it-works-mermaid-svg.svg)
-
-NFS mount options:
-
-```text
-nfs-server:/jira-shared /var/atlassian/application-data/jira/shared \
-  nfs4 rw,sync,hard,intr,noatime,rsize=131072,wsize=131072 0 0
+```d2
+direction: down
+u: "People"
+lb: "Load balancer"
+n1: "Node 1\nown search index"
+n2: "Node 2\nown search index"
+db: "Database\ntickets and settings"
+sh: "Shared home\nattachments and apps"
+u -> lb
+lb -> n1
+lb -> n2
+n1 <-> n2: "cache updates"
+n1 -> db
+n2 -> db
+n1 -> sh
+n2 -> sh
 ```
 
-### Distributed Cache (Hazelcast)
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
-Jira Data Center uses Hazelcast for in-cluster cache invalidation and distributed locking.
+## Three Kinds of Jira
 
-| Port | Protocol | Purpose |
+| Kind | Who runs it | State |
 |---|---|---|
-| 5701 | TCP | Hazelcast cluster communication |
-| 40001 | TCP | Ehcache replication (legacy) |
+| **Cloud** | Atlassian | Atlassian updates it. You can't reach its database or files |
+| **Data Center** | You | **Ends on March 28, 2029.** After that it's read-only. See [Release Notes](../../release-notes.md) |
+| **Server** | You | Support ended on February 15, 2024. Don't use it |
+
+These pages are mostly about Data Center. Data Center runs on one node or as a cluster.
+
+## The Parts
+
+| Part | What it holds | If it fails |
+|---|---|---|
+| Load balancer | Sends each person to one node. It needs *sticky sessions* **and** WebSockets | Nobody can reach Jira |
+| Node | Runs Jira. Its **local home** has settings, logs and the search index | People on that node lose their session, and move to another node |
+| Database | Tickets, comments, users, workflows, settings | All of Jira stops |
+| Shared home | Attachments, apps, avatars, keys, exports | Attachments don't open. New nodes can't start |
+
+**The database and the shared home exist only once.** A cluster doesn't protect you if one of them is lost. You need [backups](../../operations/backup-restore/index.md).
+
+## Local Home and Shared Home
+
+- **Local home:** `/var/atlassian/application-data/jira` on each node. It must be on a **local disk**. Atlassian doesn't support NFS here, because the search index would break
+- **Shared home:** one folder that all nodes reach by the same path. NFS 4.0 and 4.1 are supported
 
 ```properties
-# /var/atlassian/application-data/jira/cluster.properties
-jira.node.id=jira-app-01
-jira.shared.home=/var/atlassian/application-data/jira/shared
+# <local home>/cluster.properties
+jira.node.id = node1
+jira.shared.home = /data/jira/sharedhome
 ```
 
----
+Each node needs its own `jira.node.id`.
 
-## Clustering
+Atlassian's NFS options:
 
-### Node Registration
-
-```sql
--- Check active cluster nodes
-SELECT node_id, node_name, status, last_heartbeat
-FROM clusternodeinfo
-ORDER BY last_heartbeat DESC;
+```text
+rw,nfsvers=4.1,lookupcache=pos,noatime,intr,rsize=32768,wsize=32768,_netdev
 ```
 
-### Cluster Traffic Flow
+## How Nodes Talk to Each Other
 
-```mermaid
-sequenceDiagram
-    participant U as User Browser
-    participant LB as Load Balancer
-    participant N1 as Node 1
-    participant N2 as Node 2
-    participant DB as PostgreSQL
-    participant FS as Shared Home
+Each node keeps data in memory. If something changes, the node tells the others. Jira uses **Ehcache** for this, on ports **40001** and **40011**.
 
-    U->>LB: HTTPS request (create issue)
-    LB->>N1: Route (sticky session)
-    N1->>DB: INSERT into jiraissue
-    DB-->>N1: Commit OK
-    N1->>FS: Write attachment
-    N1-->>LB: HTTP 200
-    LB-->>U: Response
+!!! danger "Close these two ports to everyone else"
+    Atlassian warns that open Ehcache ports can let someone take over Jira. Allow only the other nodes. See [Ports](../ports.md).
 
-    Note over N1,N2: Cache invalidation via Hazelcast
-    N1->>N2: Invalidate issue cache [key=PRJ-123]
-```
+The old page named port 5701. Jira doesn't use it.
 
----
+## Node States
 
-## Port Reference
+**Administration > System > Clustering** shows them:
 
-| Port | Protocol | Component | Direction |
-|---|---|---|---|
-| 443 | TCP | Load Balancer (HTTPS) | Inbound from clients |
-| 8080 | TCP | Jira Tomcat | LB → App nodes |
-| 5432 | TCP | PostgreSQL | App nodes → DB |
-| 9200 | TCP | OpenSearch HTTP | App nodes → Search |
-| 5701 | TCP | Hazelcast | App nodes (internal) |
-| 389 / 636 | TCP | LDAP / LDAPS | App nodes → Directory |
+| State | Meaning |
+|---|---|
+| ACTIVE | The node works |
+| NO HEARTBEAT | No sign of life for about 5 minutes. It may also be starting |
+| OFFLINE | After two days without a sign of life, or after you set it. Two days later Jira removes it from the list |
 
----
+## The Search Index
 
-## Cloud Architecture (Reference)
+Each node has its own copy, in `<local home>/caches/indexesV2`. Search, boards and filters use it. If the index is wrong, tickets are **missing in search but not lost**: they're in the database.
 
-For Jira Cloud, Atlassian manages all infrastructure on AWS:
-
-- No direct DB or file system access — all operations via REST API or UI
-- Data residency configurable for Enterprise plans (EU, US, AUS)
-- Atlassian Access required for SAML SSO and enforced MFA
-- Connect / Forge app framework replaces Server plugins
-
----
+Jira can use OpenSearch in place of its own index. See [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/configuring-opensearch-for-jira-1620511851.html).
 
 ## See also
 
-- [Jira — Design Standards](../design-standards/)
-- [Jira — Integrations](../integrations/)
-- [Jira — Deploy](../../deploy/)
+- [Ports](../ports.md)
+- [Install and Upgrade](../../operations/install-upgrade/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)

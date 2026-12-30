@@ -2,304 +2,172 @@
 tags:
   - jira
   - operations
+  - cli
+  - api
+description: "Jira commands and REST API examples for Data Center and Cloud: service, tickets, JQL search, sprints, index, cluster and acli."
 ---
 # Jira — CLI Reference
 
-```bash
-export JIRA_URL="https://jira.example.com"
-export JIRA_USER="admin@example.com"
-export JIRA_TOKEN="your-api-token-or-PAT"
+<div class="kb-summary">
+Commands and API calls for Jira Data Center and Cloud.
 
-# Shorthand for Basic Auth header (base64 encoded)
-export JIRA_AUTH=$(echo -n "${JIRA_USER}:${JIRA_TOKEN}" | base64)
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123" | python3 -m json.tool
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123?fields=summary,status,assignee,priority" \
-  | python3 -m json.tool
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X POST \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/issue" \
-  -d '{
-    "fields": {
-      "project":     { "key": "PROJ" },
-      "issuetype":   { "name": "Bug" },
-      "summary":     "Login fails on Safari 17",
-      "description": "Steps to reproduce:\n1. Open Safari 17\n2. Navigate to /login\n3. Submit credentials\n\nExpected: Successful login\nActual: HTTP 500",
-      "priority":    { "name": "High" },
-      "assignee":    { "name": "jdoe" },
-      "labels":      ["frontend", "safari"],
-      "components":  [{ "name": "Authentication" }]
-    }
-  }' | python3 -m json.tool
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X PUT \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123" \
-  -d '{
-    "fields": {
-      "summary":  "Login fails on Safari 17 — REGRESSION",
-      "priority": { "name": "Critical" },
-      "assignee": { "name": "jsmith" }
-    }
-  }'
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/transitions" \
-  | python3 -m json.tool
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X POST \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/transitions" \
-  -d '{
-    "transition": { "id": "31" },
-    "fields": {
-      "resolution": { "name": "Fixed" }
-    },
-    "update": {
-      "comment": [{
-        "add": { "body": "Transitioning to Done — fix deployed to prod." }
-      }]
-    }
-  }'
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X POST \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/comment" \
-  -d '{
-    "body": "Reproduced in UAT. Escalating to senior dev."
-  }'
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X POST \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/worklog" \
-  -d '{
-    "timeSpent": "3h 30m",
-    "comment": "Investigated root cause and implemented fix",
-    "started": "2026-05-08T09:00:00.000+0000"
-  }'
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -X POST \
-  -H "X-Atlassian-Token: no-check" \
-  -F "file=@/path/to/screenshot.png" \
-  "${JIRA_URL}/rest/api/2/issue/PROJ-123/attachments"
-```
-
-```bash
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -G "${JIRA_URL}/rest/api/2/search" \
-  --data-urlencode "jql=project = PROJ AND status = 'In Progress' AND assignee = jdoe" \
-  --data-urlencode "fields=key,summary,status,assignee,priority" \
-  --data-urlencode "maxResults=50" \
-  | python3 -m json.tool
-```
-
-```bash
-#!/bin/bash
-# bulk-transition.sh — Transition all matching issues to a target status
-JQL="project = PROJ AND status = 'To Do' AND sprint in openSprints()"
-TARGET_TRANSITION_ID="21"  # "In Progress"
-
-# Fetch all issue keys
-KEYS=$(curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -G "${JIRA_URL}/rest/api/2/search" \
-  --data-urlencode "jql=${JQL}" \
-  --data-urlencode "fields=key" \
-  --data-urlencode "maxResults=200" \
-  | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-for issue in data['issues']:
-    print(issue['key'])
-")
-
-for KEY in ${KEYS}; do
-  echo "Transitioning ${KEY}..."
-  curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-    -X POST \
-    -H "Content-Type: application/json" \
-    "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions" \
-    -d "{\"transition\": {\"id\": \"${TARGET_TRANSITION_ID}\"}}"
-  echo ""
-done
-```
-
-```bash
-# macOS
-brew install atlassian/taps/atlas
-
-# Linux
-curl -sL https://deb.cli.atlassian.com/install.sh | bash
-
-# Verify
-atlas version
-```
-
-```bash
-atlas login
-# Opens browser for OAuth authentication
-```
-
-```bash
-# List all sites
-atlas admin sites list
-
-# Create a Jira issue
-atlas jira issue create \
-  --project PROJ \
-  --type Story \
-  --summary "Implement rate limiting on API gateway" \
-  --description "Add rate limiting to prevent abuse" \
-  --assignee jdoe@example.com
-
-# View an issue
-atlas jira issue view PROJ-123
-
-# Move issue to a status
-atlas jira issue transition PROJ-123 "In Progress"
-
-# List sprints
-atlas jira board sprint list --board-id 42
-
-# Run JQL search
-atlas jira issue list --jql "project = PROJ AND priority = Critical"
-```
-
-```bash
-# Start / Stop / Restart
-systemctl start jira
-systemctl stop jira
-systemctl restart jira
-systemctl status jira
-
-# View live logs
-journalctl -u jira -f
-
-# Jira bundled start/stop scripts
-/opt/atlassian/jira/bin/start-jira.sh
-/opt/atlassian/jira/bin/stop-jira.sh
-```
-
-```bash
-# Start full reindex (background)
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
-  "${JIRA_URL}/rest/api/2/reindex?type=BACKGROUND_PREFERRED"
-
-# Check reindex progress
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/reindex" | python3 -m json.tool
-```
-
-```bash
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
-  "${JIRA_URL}/rest/api/2/jql/autocomplete/request/data/refresh"
-```
-
-```bash
-# Get user details
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/user?username=jdoe"
-
-# Deactivate user
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X PUT \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/user?username=jdoe" \
-  -d '{"active": false}'
-
-# List all users in a group
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/group/member?groupname=jira-developers&maxResults=100"
-```
-```text
-<field> <operator> <value> [AND|OR <field> <operator> <value>] [ORDER BY <field> ASC|DESC]
-```
-```jql
--- My open items
-assignee = currentUser() AND status != Done ORDER BY priority DESC
-
--- Critical unresolved bugs
-issuetype = Bug AND priority = Critical AND status != Done ORDER BY created ASC
-
--- Sprint overview
-project = PROJ AND sprint in openSprints() ORDER BY status ASC, priority DESC
-
--- Overdue issues
-duedate < now() AND status != Done AND status != Closed ORDER BY duedate ASC
-
--- Unassigned high-priority
-priority in (High, Critical) AND assignee is EMPTY AND status != Done
-
--- Recently closed (last 7 days)
-status changed to Done after -7d ORDER BY resolved DESC
-
--- Stuck in progress (over 5 days)
-status = "In Progress" AND status changed to "In Progress" before -5d
-
--- Issues blocking others
-issueFunction in issuesWithLinks("blocks") AND status != Done
-
--- Regression bugs in current release
-issuetype = Bug AND labels = regression AND fixVersion in unreleasedVersions()
-
--- Full-text search across project
-project = PROJ AND text ~ "authentication timeout" ORDER BY updated DESC
-```
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+a: "Server\nsystemctl, logs"
+b: "Data Center API\n/rest/api/2"
+c: "Cloud API\n/rest/api/3"
+j: "Jira"
+a -> j
+b -> j
+c -> j
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a login on the node, or a token for the API
+- **Changes:** commands with **POST**, **PUT** or **restart** change something
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## On the Server
 
----
+| Task | Command |
+|---|---|
+| State | `systemctl status jira` |
+| Start, stop | `sudo systemctl start jira`, `sudo systemctl stop jira` |
+| Without systemd | `sudo /etc/init.d/jira start` |
+| Is it up? | `curl -s http://localhost:8080/status` |
+| Jira's log | `<local_home>/log/atlassian-jira.log` |
+| Start problems | `<install>/logs/catalina.out` |
+| Who called what | `<install>/logs/access_log.<date>` |
 
-## Verify
+Stopping a node ends the work of the people on it. Take it out of the load balancer first.
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Sign In to the API (Data Center)
 
----
+```bash
+export JIRA_URL=https://jira.example.com
+export JIRA_TOKEN_FILE=~/.jira-token      # a file that only you can read: chmod 600
+api() { curl -sSf -K <(printf 'header = "Authorization: Bearer %s"\n' "$(cat "$JIRA_TOKEN_FILE")") "$@"; }
+```
+
+Never write a token into the command itself. Everyone on the computer can see it with `ps`, and it stays in your history.
+
+## Tickets
+
+```bash
+# Read
+api "$JIRA_URL/rest/api/2/issue/PROJ-123?fields=summary,status,assignee" | jq .
+
+# Create
+api -H 'Content-Type: application/json' "$JIRA_URL/rest/api/2/issue" -d '{
+  "fields": {"project": {"key": "PROJ"}, "issuetype": {"name": "Task"}, "summary": "Restore test"}}'
+
+# Assign
+api -X PUT -H 'Content-Type: application/json' "$JIRA_URL/rest/api/2/issue/PROJ-123/assignee" -d '{"name": "<user>"}'
+
+# Comment
+api -H 'Content-Type: application/json' "$JIRA_URL/rest/api/2/issue/PROJ-123/comment" -d '{"body": "Done"}'
+
+# Add a label, and keep the others
+api -X PUT -H 'Content-Type: application/json' "$JIRA_URL/rest/api/2/issue/PROJ-123" -d '{"update": {"labels": [{"add": "checked"}]}}'
+
+# Which steps are possible? Then take one
+api "$JIRA_URL/rest/api/2/issue/PROJ-123/transitions" | jq '.transitions[] | {id, name, to: .to.name}'
+api -H 'Content-Type: application/json' "$JIRA_URL/rest/api/2/issue/PROJ-123/transitions" -d '{"transition": {"id": "<id>"}}'
+```
+
+Fields such as story points have a number that's different on each site. Find it with:
+
+```bash
+api "$JIRA_URL/rest/api/2/field" | jq -r '.[] | select(.custom) | [.id, .name] | @tsv'
+```
+
+## Search With JQL
+
+```bash
+api -G "$JIRA_URL/rest/api/2/search" --data-urlencode 'jql=project = PROJ AND resolution = Unresolved' \
+  --data-urlencode 'fields=summary,status' --data-urlencode 'startAt=0' --data-urlencode 'maxResults=100' \
+  | jq -r '"Total: \(.total)", (.issues[] | [.key, .fields.summary] | @tsv)'
+```
+
+**You get one page only.** If *Total* is bigger, ask again with `startAt=100`, and so on.
+
+| Find | JQL |
+|---|---|
+| My open work | `assignee = currentUser() AND resolution = Unresolved` |
+| Not changed for 30 days | `resolution = Unresolved AND updated <= -30d` |
+| Nobody works on it | `assignee IS EMPTY AND resolution = Unresolved` |
+| Current sprint | `sprint IN openSprints()` |
+| Done this week | `resolved >= startOfWeek()` |
+| Was once blocked | `status WAS "Blocked"` |
+| Late | `duedate < now() AND resolution = Unresolved` |
+
+`issueFunction` isn't part of Jira. It needs the app ScriptRunner.
+
+## Boards and Sprints
+
+```bash
+api "$JIRA_URL/rest/agile/1.0/board?projectKeyOrId=PROJ" | jq '.values[] | {id, name, type}'
+api "$JIRA_URL/rest/agile/1.0/board/<board_id>/sprint?state=active" | jq '.values[] | {id, name, endDate}'
+api "$JIRA_URL/rest/agile/1.0/sprint/<sprint_id>/issue?fields=summary,status" | jq -r '.issues[].key'
+```
+
+## Admin (Data Center)
+
+```bash
+api "$JIRA_URL/rest/api/2/serverInfo" | jq '{version, baseUrl}'
+api "$JIRA_URL/rest/api/2/cluster/nodes" | jq '.[] | {nodeId, state, alive, nodeVersion}'
+api "$JIRA_URL/rest/api/2/index/summary" | jq .issueIndex
+api "$JIRA_URL/rest/api/2/reindex/progress" | jq .
+api "$JIRA_URL/rest/api/2/group/member?groupname=jira-administrators" | jq -r '.values[].name'
+```
+
+!!! warning "Build the index again"
+    ```bash
+    api -X POST "$JIRA_URL/rest/api/2/reindex?type=BACKGROUND"
+    ```
+    `type=FOREGROUND` locks a Jira with one node. The type belongs in the **address**. The old page sent it as JSON, where Jira ignores it. On a cluster, use [the steps with the load balancer](../procedures/index.md#build-the-index-again).
+
+!!! danger "Project roles: PUT replaces, POST adds"
+    `PUT /rest/api/2/project/PROJ/role/<id>` removes everyone who isn't in your list.
+
+## Cloud
+
+Cloud needs your e-mail address and an [API token](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/):
+
+```bash
+# ~/.jira-cloud (chmod 600) has one line:   user = "you@example.com:<api_token>"
+cloud() { curl -sSf -K ~/.jira-cloud "$@"; }
+SITE=https://<site>.atlassian.net
+
+cloud "$SITE/rest/api/3/myself" | jq '{displayName, accountId}'
+cloud -G "$SITE/rest/api/3/search/jql" --data-urlencode 'jql=project = PROJ AND updated >= -7d' \
+  --data-urlencode 'fields=summary' --data-urlencode 'maxResults=100' | jq '{next: .nextPageToken, keys: [.issues[].key]}'
+```
+
+- For the next page, add `nextPageToken=<next>`. There's no total number
+- The search needs a limit, such as a project or a date
+- People have an `accountId`, not a name. The parent is `"parent": {"key": "PROJ-1"}`
+- Long texts, such as comments, are JSON (*Atlassian Document Format*) in version 3
+
+## Atlassian CLI (Cloud Only)
+
+```bash
+acli jira auth login --web
+acli jira workitem search --jql "project = PROJ" --limit 20
+acli jira workitem view PROJ-123
+```
+
+Atlassian now recommends its newer *Teamwork Graph CLI*, and plans to end `acli`. Don't build something big on it. See [Atlassian's page](https://developer.atlassian.com/cloud/acli/guides/introduction/).
 
 ## See also
 
-- [Jira — Procedures](../procedures/)
-- [Jira — Scripts](../scripts/)
-- [Jira — Health Checks](../health-checks/)
+- [Scripts](../scripts/index.md)
+- [Procedures](../procedures/index.md)
+- [Integrations](../../architecture/integrations/index.md)

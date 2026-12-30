@@ -1,228 +1,134 @@
 ---
-title: Jira — Access Control
 tags:
   - jira
   - security
-description: "Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern..."
+  - permissions
+description: "Set up Jira groups, roles, permission schemes and security levels, and find people who can see or change too much."
 ---
-
 # Jira — Access Control
 
 <div class="kb-summary">
-Jira's access control model is layered: global permissions govern what users can do across the entire instance, project permission schemes govern per-project actions, and issue security schemes further restrict who can see individual issues.
+Decide who can see and change what in Jira, and check it.
 
-*Applies to: Jira 9.x / Cloud*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
 
----
+```d2
+direction: right
+p: "Person"
+g: "Group"
+r: "Project role"
+s: "Permission\nscheme"
+x: "Project"
+p -> g
+g -> r
+r -> s
+s -> x: "can see, can edit"
+```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** Jira admin. For global permissions: system admin
+- **Changes:** a scheme can belong to many projects. A change hits all of them **at once**
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## The Four Layers
 
-## Access Control Architecture
-
----
-
-## Project Roles
-
-Project Roles define positions within a project (Developer, QA, PM). Users and groups are assigned to roles per-project.
-
-### Standard Role Structure
-
-| Role | Typical Members | Permissions |
+| Layer | Question | Where |
 |---|---|---|
-| Administrators | Project lead, IT admin | Full project admin |
-| PM / Project Manager | Product owner | Manage sprints, schedule, delete |
-| Developer | Dev team members | Create, edit, transition, view dev tools |
-| QA | QA team members | Create, edit, transition, test execution |
-| Viewer | Stakeholders, read-only users | Browse only |
-| Service Desk Team | SD agents | Service Management specific |
+| Application access | Who may sign in, and uses a license? | **Applications > Application access** |
+| Global permission | Who is an admin? Who can do bulk changes? | **System > Global permissions** |
+| Permission scheme | What can people do in a project? | **Issues > Permission schemes** |
+| Security level | Who sees **one** ticket? | **Issues > Issue security schemes** |
 
-```bash
-read -rsp 'admin password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-# List all project roles in an instance
-api \
-  "https://jira.corp.example.com/rest/api/2/role" | jq '.[].name'
+## Admins
 
-# Get role members for a specific project
-api \
-  "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}"
-
-# Add a user to a project role
-api \
-  -H "Content-Type: application/json" \
-  -X POST \
-  "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}" \
-  -d '{"user": ["jsmith"]}'
-
-# Add a group to a project role
-api \
-  -H "Content-Type: application/json" \
-  -X POST \
-  "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}" \
-  -d '{"group": ["jira-developers"]}'
-unset PW
-```
-
----
-
-## Issue Security Schemes
-
-Issue security schemes restrict which users can view specific issues — used for sensitive tickets (security bugs, HR incidents, executive escalations).
-
-### Security Level Design
-
-| Level | Who Can View | Use Case |
+| Right | Can | Give it to |
 |---|---|---|
-| Public (default) | All project members | Standard issues |
-| Internal | Staff only (no contractors) | HR-adjacent issues |
-| Security | Security team + PM + Reporter | Vulnerability reports |
-| Executive | Exec group + PM | Executive escalations |
-| Restricted | Reporter + Assignee + PM only | Confidential investigations |
+| **System admin** | Everything, also apps, mail server, directories and backups | 2 to 4 people |
+| **Jira admin** | Projects, schemes, workflows, people | The people who run Jira each day |
+| **Project admin** | One project | The team's own people |
+
+**A system admin can install an app, and an app can run any code on the server.** So this right is worth as much as root. Use a second account for it, not the one for daily work.
+
+## Set Up a Project
+
+1. In the scheme, give rights to **roles**, never to single people
+2. In each project, put **groups** in the roles
+3. Test with a normal account
+
+| Right | Developers | Users | Project admin |
+|---|---|---|---|
+| Browse projects | Yes | Yes | Yes |
+| Create tickets, comment | Yes | Yes | Yes |
+| Edit, move, assign | Yes | No | Yes |
+| Delete tickets | No | No | Only if needed |
+| Administer project | No | No | Yes |
+
+This is an example. Start with less, and add what people really miss.
+
+!!! danger "Two names that open more than you think"
+    - **Anyone** / *Anyone on the web*: people **without** an account
+    - **Any logged-in user**: everybody with an account, also suppliers and customers
+
+    Look for both in **Browse projects**, in filters and in dashboards.
+
+## Hide Single Tickets
+
+For security problems or staff matters:
+
+1. **Issues > Issue security schemes > Add**, and make a level such as *Security team*
+2. Add the role or group. Add **Reporter**, if the person who wrote the ticket may see it
+3. Connect the scheme to the project, and set a **default level**
+4. Test it with an account that must **not** see the ticket
+
+If your site has many hidden tickets, an own project is easier to control.
+
+## Close Jira to the Public
+
+- **System > General configuration > Mode:** *Private*, so that nobody can create an own account
+- **Sharing with anyone on the web:** *Off*. Old filters that are already public **stay public**. Change them by hand
+- **Browse Users** global permission: never for *Anyone*. It would show names and e-mail addresses
+
+See [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/control-anonymous-user-access-975034642.html).
+
+## Check the Rights
+
+Every three months:
 
 ```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Create an issue security scheme
-curl -u admin \
-  -H "Content-Type: application/json" \
-  -X POST \
-  "https://jira.corp.example.com/rest/api/2/issuesecurityschemes" \
-  -d '{
-    "name": "Sensitive Issues Security",
-    "description": "Restricts visibility of sensitive issues",
-    "defaultSecurityLevelId": 10100,
-    "levels": [
-      {
-        "name": "Public",
-        "description": "Visible to all project members"
-      },
-      {
-        "name": "Security Team Only",
-        "description": "Visible only to security team and PM"
-      }
-    ]
-  }'
-
-# List existing security schemes
-curl -u admin \
-  "https://jira.corp.example.com/rest/api/2/issuesecurityschemes" | jq '.'
+export JIRA_URL=https://jira.example.com
+export JIRA_TOKEN_FILE=~/.jira-token      # a file that only you can read: chmod 600
+api() { curl -sSf -K <(printf 'header = "Authorization: Bearer %s"\n' "$(cat "$JIRA_TOKEN_FILE")") "$@"; }
 ```
-
----
-
-## Group Management
-
-Maintain AD/LDAP group synchronisation as the source of truth. Avoid manually adding users to Jira-internal groups.
-
-### Recommended Group Structure
-
-![Jira — Access Control — Diagram](../../../../assets/itsm-jira-security-access-control-diagram.svg)
 
 ```bash
-read -rsp 'admin password or API token: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-# List group members
-api \
-  "https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators"
+# Who is an admin?
+for G in jira-system-administrators jira-administrators; do
+  echo "== $G"; api -G "$JIRA_URL/rest/api/2/group/member" --data-urlencode "groupname=$G" | jq -r '.values[].name, "last page: \(.isLast)"'
+done
 
-# Add a user to a group
-api \
-  -H "Content-Type: application/json" \
-  -X POST \
-  "https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-software-users" \
-  -d '{"name": "jsmith"}'
-
-# Remove a user from a group
-api \
-  -X DELETE \
-  "https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-administrators&username=jsmith"
-unset PW
+# Which schemes give rights to everybody?
+api "$JIRA_URL/rest/api/2/permissionscheme?expand=permissions" \
+  | jq -r '.permissionSchemes[] | .name as $n | .permissions[] | select(.holder.type == "anyone") | [$n, .permission] | @tsv' | sort
 ```
 
----
+- `last page: false` means that there are more than you see. Ask again with `startAt`
+- Your site may use other group names. Check **Global permissions**
+- `anyone` covers people without an account. For *any logged-in user*, look at the scheme itself
+- One person can't see a ticket? Use the **Permission helper** in **System**. It says which rule is missing
 
-## Access Audit and Review
+## Verify
 
-```bash
-#!/bin/bash
-# Audit Jira administrators
-JIRA_URL="https://jira.corp.example.com"
-TOKEN="admin:API_TOKEN"
-
-echo "=== Jira Administrators ==="
-curl -s -u "$TOKEN" \
-  "$JIRA_URL/rest/api/2/group/member?groupname=jira-administrators" \
-  | jq -r '.values[].displayName'
-
-echo "=== Users with ADMINISTER permission ==="
-curl -s -u "$TOKEN" \
-  "$JIRA_URL/rest/api/2/user/permission/search?permissions=ADMINISTER&maxResults=100" \
-  | jq -r '.[] | "\(.displayName) - \(.emailAddress)"'
-```
-
-**Quarterly review checklist:**
-
-- [ ] Verify jira-administrators membership matches approved admin list
-- [ ] Review service account activity — disable accounts inactive for 30+ days
-- [ ] Audit outside contractor and vendor access — remove expired project access
-- [ ] Check projects with "Anyone" or "All logged-in users" in permission schemes
-- [ ] Review issue security levels — verify sensitive issues use appropriate levels
-- [ ] Confirm LDAP/AD sync is current (no orphaned accounts)
-- [ ] Review marketplace app permissions — revoke unused integrations
-
----
-
-## Automation and Integration Access
-
-### Jira Automation (Cloud)
-
-Jira automation rules run as a service account or as the rule owner. Always use a dedicated service account.
-
-```text
-Jira Automation settings → Audit log → View all rule executions
-```
-
-**Service account for automation:**
-- Minimum permissions: Create Issues, Edit Issues, Transition Issues
-- No global admin permissions
-- Named clearly: `svc-jira-automation@corp.example.com`
-
-### Application Links (Data Center)
-
-Administration → Application Links — controls OAuth between Jira and Confluence, Bitbucket, Bamboo.
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# List application links
-curl -u admin \
-  "https://jira.corp.example.com/rest/applinks/1.0/applicationlink" | jq '.'
-```
-
-- Remove application links to decommissioned systems immediately.
-- Use OAuth 2.0 (not OAuth 1.0) for new integrations.
-- Audit application link permissions annually.
-
----
-
-## Related Pages
-
-- [Jira — Authentication](../authentication/index.md)
-- [Jira — Encryption](../encryption/index.md)
-- [Jira — Hardening](../hardening/index.md)
-
----
+- Open Jira in a private window without signing in. You must see only the sign-in page
+- A normal account sees only its projects
+- Look at **System > Audit log** for the last changes to rights
 
 ## See also
 
-- [Jira — Authentication](../authentication/)
-- [Jira — Hardening](../hardening/)
-- [Jira — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
+- [Procedures](../../operations/procedures/index.md)

@@ -2,337 +2,208 @@
 tags:
   - jira
   - operations
+  - scripts
+  - automation
+description: "Tested scripts for Jira Data Center: check health and index, find old projects and move many tickets with a preview."
 ---
-# Jira — Operations Scripts
+# Jira — Scripts
+
+<div class="kb-summary">
+Small, tested scripts for Jira Data Center.
+
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
+
+```d2
+direction: right
+t: "Token in a\nprivate file"
+s: "Script"
+j: "Jira API"
+r: "Result and\nexit code"
+t -> s
+s -> j
+j -> r
+```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
+
+## Before you begin
+
+- **Access:** a [personal access token](../../security/authentication/index.md#personal-access-tokens). `check-jira.sh` needs a system admin, the others only the rights for the projects
+- **Changes:** only `bulk-transition.sh --execute` changes something
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
+
+All three are **tested**. They need `bash`, `curl` and `python3`, and work with Data Center, not Cloud.
+
+**Prepare once:**
 
 ```bash
-export JIRA_URL="https://jira.example.com"
-export JIRA_USER="admin@example.com"
-export JIRA_TOKEN="your-api-token"
-export JIRA_DB_HOST="db.example.com"
-export JIRA_DB_NAME="jiradb"
-export JIRA_DB_USER="jira"
-export PGPASSWORD="${JIRA_DB_PASSWORD}"
+( umask 077; read -rsp 'Token: ' T; printf '%s' "$T" > ~/.jira-token ); echo
+export JIRA_URL=https://jira.example.com JIRA_TOKEN_FILE=~/.jira-token
 ```
 
-```sql
--- Users who have not logged in for 90+ days
-SELECT u.user_name, u.lower_display_name, u.email_address,
-       TO_TIMESTAMP(a.attribute_value::bigint / 1000) AS last_login
-FROM cwd_user u
-LEFT JOIN cwd_user_attribute a
-  ON u.id = a.user_id AND a.attribute_name = 'login.lastLoginMillis'
-WHERE a.attribute_value IS NULL
-   OR TO_TIMESTAMP(a.attribute_value::bigint / 1000) < now() - interval '90 days'
-ORDER BY last_login ASC NULLS FIRST;
-```
+The token has all rights of its owner. Give it an end date, and use an own account for scripts.
+
+## Check Jira
+
+Checks status, nodes, versions and index. It only reads.
+
 ```bash
 #!/bin/bash
-# jira-bulk-transition.sh — move matching issues to another status
-# Preview (default): ./jira-bulk-transition.sh "project=PROJ AND status='To Do'" "In Progress"
-# Make the changes:  add --execute at the end
+# check-jira.sh: check Jira Data Center. It only reads.
+# Usage:  JIRA_URL=https://jira.example.com JIRA_TOKEN_FILE=~/.jira-token ./check-jira.sh
+# Exit codes: 0 = all OK, 1 = a problem was found, 2 = something could not be checked
+set -uo pipefail
+: "${JIRA_URL:?Set JIRA_URL}" "${JIRA_TOKEN_FILE:?Set JIRA_TOKEN_FILE}"
+case "$JIRA_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+TOKEN=$(cat "$JIRA_TOKEN_FILE") && [ -n "$TOKEN" ] || { echo "Can't read the token" >&2; exit 2; }
+# The token goes through a config file descriptor, so "ps" doesn't show it
+api() { curl -sSf --max-time 30 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$JIRA_URL$1"; }
+RC=0
+bad()  { echo "PROBLEM  $*"; RC=$(( RC == 2 ? 2 : 1 )); }
+cant() { echo "UNKNOWN  $*"; RC=2; }
+
+# 1. Status page
+S=$(curl -s --max-time 30 "$JIRA_URL/status")
+case "$S" in *'"RUNNING"'*) echo "OK       Jira says RUNNING";; "") cant "no answer from $JIRA_URL/status";; *) bad "status is $S";; esac
+
+# 2. Nodes (a Jira that is not a cluster answers 405)
+if N=$(api /rest/api/2/cluster/nodes 2>&1); then
+  OUT=$(python3 -c '
+import json, sys
+nodes = json.load(sys.stdin)
+versions = {n.get("nodeVersion") for n in nodes}
+for n in nodes:
+    good = n.get("state") == "ACTIVE" and n.get("alive") is True
+    print("OK      " if good else "PROBLEM ", "node", n.get("nodeId"), n.get("state"), "" if n.get("alive") else "no heartbeat")
+if len(versions) > 1: print("PROBLEM ", "nodes run different versions:", *sorted(map(str, versions)))
+if not nodes: print("PROBLEM ", "the node list is empty")' <<< "$N") || OUT=""
+  [ -n "$OUT" ] && echo "$OUT" || cant "the node list can't be read"
+  case "$OUT" in *PROBLEM*) RC=$(( RC == 2 ? 2 : 1 ));; esac
+else
+  case "$N" in *405*) echo "OK       not a cluster";; *) cant "nodes: $N";; esac
+fi
+
+# 3. Search index on the node that answers
+if I=$(api /rest/api/2/index/summary 2>&1); then
+  OUT=$(python3 -c '
+import json, sys
+d = json.load(sys.stdin); i = d["issueIndex"]
+want = i["countInDatabase"] - i.get("countInArchive", 0); have = i["countInIndex"]
+good = i["indexReadable"] and abs(want - have) <= max(10, want // 1000)
+print("OK      " if good else "PROBLEM ", "index on", d["nodeId"], "has", have, "of", want, "issues")' <<< "$I" 2>/dev/null) || OUT=""
+  [ -n "$OUT" ] && echo "$OUT" || cant "the index report can't be read"
+  case "$OUT" in *PROBLEM*) RC=$(( RC == 2 ? 2 : 1 ));; esac
+else
+  cant "index: $I"
+fi
+exit $RC
+```
+
+Your monitoring can use the exit code. **2 is not OK**: it means that the script couldn't check something.
+
+## Old Projects
+
+Lists projects without a change for 180 days, or another number that you choose. It only reads.
+
+```bash
+#!/bin/bash
+# old-projects.sh: list projects without a change for a long time. It only reads.
+# Usage:  JIRA_URL=https://jira.example.com JIRA_TOKEN_FILE=~/.jira-token ./old-projects.sh [days]
+# Exit codes: 0 = list is complete, 2 = something failed, so don't trust the list
+set -euo pipefail
+: "${JIRA_URL:?Set JIRA_URL}" "${JIRA_TOKEN_FILE:?Set JIRA_TOKEN_FILE}"
+case "$JIRA_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+DAYS=${1:-180}
+case "$DAYS" in ''|*[!0-9]*) echo "Days must be a number" >&2; exit 2;; esac
+TOKEN=$(cat "$JIRA_TOKEN_FILE")
+api() { curl -sSf --max-time 60 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$@"; }
+KEYS=$(api "$JIRA_URL/rest/api/2/project" | python3 -c '
+import json, sys
+print("\n".join(p["key"] for p in json.load(sys.stdin)))') || { echo "Can't read the projects" >&2; exit 2; }
+[ -n "$KEYS" ] || { echo "This token sees no projects" >&2; exit 2; }
+for K in $KEYS; do
+  # Quotes around the key: a key such as AND or IN is also a JQL word
+  N=$(api -G "$JIRA_URL/rest/api/2/search" --data-urlencode "jql=project = \"$K\" AND updated >= -${DAYS}d" \
+      --data-urlencode maxResults=0 | python3 -c 'import json, sys; print(json.load(sys.stdin)["total"])') \
+    || { echo "Can't check $K" >&2; exit 2; }
+  [ "$N" -gt 0 ] || echo "$K"
+done
+echo "Checked $(wc -l <<< "$KEYS" | tr -d ' ') projects. The ones above had no change in $DAYS days." >&2
+```
+
+The token must see **all** projects. Otherwise some are missing in the list. Ask the owner before you [archive](../procedures/index.md#close-a-project) one.
+
+## Move Many Tickets
+
+Moves tickets to another status. Without `--execute`, it only shows what it would do.
+
+```bash
+#!/bin/bash
+# bulk-transition.sh: move all matching issues to another status (Jira Data Center)
+# Preview (default):  ./bulk-transition.sh "project = PROJ AND status = 'To Do'" "In Progress"
+# Make the changes:   add --execute at the end
 # Exit codes: 0 = all OK, 1 = an issue was skipped or failed, 2 = nothing was changed
 set -euo pipefail
-
-JQL="${1:?Usage: $0 <jql> <target-status> [--execute]}"
-export TARGET_STATUS="${2:?Usage: $0 <jql> <target-status> [--execute]}"
-MODE="${3:-preview}"
-MAX=500
+: "${JIRA_URL:?Set JIRA_URL}" "${JIRA_TOKEN_FILE:?Set JIRA_TOKEN_FILE}"
+case "$JIRA_URL" in https://*|http://localhost*|http://127.0.0.1*) ;; *) echo "Use https" >&2; exit 2;; esac
+[ $# -ge 2 ] && [ -n "$1" ] && [ -n "$2" ] || { echo "Usage: $0 <jql> <target-status> [--execute]" >&2; exit 2; }
+JQL=$1; export TARGET_STATUS=$2; MODE=${3:-preview}; MAX=500
 case "$MODE" in preview|--execute) ;; *) echo "Unknown option: $MODE" >&2; exit 2;; esac
-api() { curl -sSf --max-time 60 -u "${JIRA_USER}:${JIRA_TOKEN}" "$@"; }
+TOKEN=$(cat "$JIRA_TOKEN_FILE") || exit 2
+api() { curl -sSf --max-time 60 -K <(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN") "$@"; }
 
-# Stop if Jira can't be reached, or if there are too many issues to process in one run
-KEYS=$(api -G "${JIRA_URL}/rest/api/2/search" \
-  --data-urlencode "jql=${JQL}" --data-urlencode "fields=key" \
-  --data-urlencode "maxResults=${MAX}" | python3 -c '
+KEYS=$(api -G "$JIRA_URL/rest/api/2/search" --data-urlencode "jql=$JQL" \
+  --data-urlencode fields=key --data-urlencode "maxResults=$MAX" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 keys = [i["key"] for i in d["issues"]]
-if d.get("total", len(keys)) > len(keys):
-    sys.exit("ERROR: too many issues for one run. Narrow the JQL.")
-print("\n".join(keys))') || { echo "ERROR: could not get the issue list" >&2; exit 2; }
+if d["total"] > len(keys):
+    sys.exit("Too many issues for one run: %d. Make the JQL narrower." % d["total"])
+print("\n".join(keys))') || { echo "Can't get the issue list" >&2; exit 2; }
 [ -n "$KEYS" ] || { echo "No matching issues"; exit 0; }
-echo "Issues: $(wc -l <<< "$KEYS" | tr -d ' ') | Target: ${TARGET_STATUS} | Mode: ${MODE}"
-
+echo "Issues: $(wc -l <<< "$KEYS" | tr -d ' ') | New status: $TARGET_STATUS | Mode: $MODE"
 if [ "$MODE" = "--execute" ]; then
-  read -r -p "Type CHANGE to update these issues: " OK
+  read -r -p "Type CHANGE to update these issues: " OK || OK=""
   [ "$OK" = "CHANGE" ] || { echo "Cancelled"; exit 2; }
 fi
-
 DONE=0; PROBLEMS=0
 for KEY in $KEYS; do
-  if ! ID=$(api "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions" | python3 -c '
+  if ! ID=$(api "$JIRA_URL/rest/api/2/issue/$KEY/transitions" | python3 -c '
 import json, os, sys
 want = os.environ["TARGET_STATUS"].lower()
 ids = [t["id"] for t in json.load(sys.stdin)["transitions"] if t["to"]["name"].lower() == want]
 print(ids[0] if len(ids) == 1 else "")'); then
-    echo "  FAIL ${KEY}: could not read its transitions"; PROBLEMS=$((PROBLEMS + 1))
+    echo "  FAIL $KEY: can't read its transitions"; PROBLEMS=$((PROBLEMS + 1))
   elif [ -z "$ID" ]; then
-    echo "  SKIP ${KEY}: no single matching transition"; PROBLEMS=$((PROBLEMS + 1))
+    echo "  SKIP $KEY: no single matching transition"; PROBLEMS=$((PROBLEMS + 1))
   elif [ "$MODE" = "preview" ]; then
-    echo "  PREVIEW ${KEY}: would use transition ${ID}"; DONE=$((DONE + 1))
-  elif api -o /dev/null -X POST -H "Content-Type: application/json" \
-      -d "{\"transition\": {\"id\": \"${ID}\"}}" \
-      "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions"; then
-    echo "  OK ${KEY}"; DONE=$((DONE + 1))
+    echo "  PREVIEW $KEY: would use transition $ID"; DONE=$((DONE + 1))
+  elif api -o /dev/null -H "Content-Type: application/json" \
+      -d "{\"transition\": {\"id\": \"$ID\"}}" "$JIRA_URL/rest/api/2/issue/$KEY/transitions"; then
+    echo "  OK $KEY"; DONE=$((DONE + 1))
   else
-    echo "  FAIL ${KEY}"; PROBLEMS=$((PROBLEMS + 1))
+    echo "  FAIL $KEY"; PROBLEMS=$((PROBLEMS + 1))
   fi
 done
-echo "Mode: ${MODE} | OK: ${DONE} | Skipped or failed: ${PROBLEMS}"
+echo "Mode: $MODE | OK: $DONE | Skipped or failed: $PROBLEMS"
 [ "$PROBLEMS" -eq 0 ] || exit 1
 ```
 
-```bash
-#!/bin/bash
-# jira-project-cleanup.sh — Report stale projects and issues
-set -euo pipefail   # stop on errors, so a partial report never looks complete
-
-export OUTPUT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/jira-cleanup.XXXXXX")"
-
-echo "=== Projects with no issues updated in 180+ days ==="
-curl -sSf -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/project" \
-  | python3 -c "
-import sys, json
-projects = json.load(sys.stdin)
-print('project_key,project_name,lead')
-for p in projects:
-    lead = p.get('lead', {}).get('displayName', '')
-    print(f\"{p['key']},{p['name'].replace(',','')},{lead}\")
-" > "${OUTPUT_DIR}/all-projects.csv"
-
-# For each project, check last activity date
-while IFS=',' read -r KEY NAME LEAD; do
-  [ "${KEY}" = "project_key" ] && continue
-  LAST_UPDATED=$(curl -sSf -u "${JIRA_USER}:${JIRA_TOKEN}" \
-    -G "${JIRA_URL}/rest/api/2/search" \
-    --data-urlencode "jql=project = ${KEY} ORDER BY updated DESC" \
-    --data-urlencode "fields=updated" \
-    --data-urlencode "maxResults=1" \
-    | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-issues = d.get('issues', [])
-if issues:
-    print(issues[0]['fields']['updated'][:10])
-else:
-    print('NO_ISSUES')
-")
-  echo "${KEY},${NAME},${LEAD},${LAST_UPDATED}" >> "${OUTPUT_DIR}/project-activity.csv"
-done < "${OUTPUT_DIR}/all-projects.csv"
-
-# Filter stale (no activity in 180 days)
-python3 << 'PYEOF'
-import csv
-import os
-from datetime import datetime, timedelta
-
-stale_threshold = datetime.now() - timedelta(days=180)
-stale = []
-
-with open(os.path.join(os.environ['OUTPUT_DIR'], 'project-activity.csv')) as f:
-    for row in csv.reader(f):
-        if len(row) < 4:
-            continue
-        key, name, lead, last = row
-        if last == 'NO_ISSUES':
-            stale.append(row + ['empty'])
-        else:
-            try:
-                dt = datetime.strptime(last, '%Y-%m-%d')
-                if dt < stale_threshold:
-                    stale.append(row + ['stale'])
-            except ValueError:
-                pass
-
-print(f"\nStale projects ({len(stale)}):")
-for row in stale:
-    print(f"  [{row[0]}] {row[1]} — last activity: {row[3]} ({row[4]})")
-PYEOF
-```
-
-```bash
-#!/bin/bash
-# jira-plugin-list.sh — Export all installed apps with version and status
-OUTPUT="/tmp/jira-plugins-$(date +%Y%m%d).csv"
-
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/plugins/1.0/plugin" \
-  | python3 -c "
-import sys, json, csv
-
-plugins = json.load(sys.stdin)
-writer = csv.writer(sys.stdout)
-writer.writerow(['Key', 'Name', 'Version', 'Enabled', 'Vendor', 'License'])
-
-for p in sorted(plugins, key=lambda x: x.get('key','')):
-    vendor = p.get('vendor', {}).get('name', '') if isinstance(p.get('vendor'), dict) else ''
-    writer.writerow([
-        p.get('key', ''),
-        p.get('name', ''),
-        p.get('version', ''),
-        p.get('enabled', False),
-        vendor,
-        p.get('licenseState', ''),
-    ])
-" > "${OUTPUT}"
-
-echo "Plugin list exported: ${OUTPUT}"
-echo "Total plugins: $(wc -l < ${OUTPUT})"
-echo "Enabled:  $(grep -c ',True,' ${OUTPUT})"
-echo "Disabled: $(grep -c ',False,' ${OUTPUT})"
-```
-```ini
-# /etc/logrotate.d/jira
-/opt/atlassian/jira/logs/catalina.out {
-    daily
-    rotate 14
-    compress
-    delaycompress
-    missingok
-    notifempty
-    # Never send HUP to Jira: Java normally shuts down when it gets it.
-    # copytruncate needs no signal, but a few log lines can be lost.
-    copytruncate
-}
-
-/opt/atlassian/jira/logs/atlassian-jira*.log {
-    daily
-    rotate 30
-    compress
-    delaycompress
-    missingok
-    notifempty
-}
-
-/opt/atlassian/jira/logs/localhost_access_log.*.txt {
-    weekly
-    rotate 8
-    compress
-    delaycompress
-    missingok
-    notifempty
-}
-```
-```bash
-logrotate --debug /etc/logrotate.d/jira
-```
-
-```bash
-#!/bin/bash
-# archive-logs.sh — Move logs older than 30 days to S3
-LOG_DIR="/opt/atlassian/jira/logs"
-S3_BUCKET="s3://your-log-archive/jira"
-
-find "${LOG_DIR}" -name "*.gz" -mtime +30 -exec \
-  aws s3 mv {} "${S3_BUCKET}/$(hostname)/" \;
-
-echo "Log archive complete: $(date)"
-```
-
-```bash
-#!/bin/bash
-# jira-heap-dump.sh — Capture JVM heap dump from Jira process
-
-OUTPUT_DIR="/var/atlassian/jira-dumps"
-mkdir -p "${OUTPUT_DIR}"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-HEAP_FILE="${OUTPUT_DIR}/jira-heap-${TIMESTAMP}.hprof"
-
-# Get Jira PID
-JIRA_PID=$(pgrep -f 'atlassian-jira' | head -1)
-
-if [ -z "${JIRA_PID}" ]; then
-  echo "ERROR: Jira process not found"
-  exit 1
-fi
-
-echo "Jira PID: ${JIRA_PID}"
-echo "Capturing heap dump to: ${HEAP_FILE}"
-echo "NOTE: JVM will pause briefly during dump. Expect 30-120 seconds."
-
-# Capture heap dump (live objects only — most useful for leak analysis)
-sudo -u jira jmap -dump:format=b,live,file="${HEAP_FILE}" "${JIRA_PID}"
-
-if [ $? -eq 0 ]; then
-  SIZE=$(du -sh "${HEAP_FILE}" | cut -f1)
-  echo "Heap dump captured: ${HEAP_FILE} (${SIZE})"
-  echo "Analyse with: jhat, Eclipse MAT, or VisualVM"
-else
-  echo "ERROR: Heap dump failed"
-  exit 1
-fi
-```
-
-```bash
-#!/bin/bash
-# jira-thread-dump.sh — Capture 3 consecutive thread dumps (for deadlock/hang analysis)
-
-JIRA_PID=$(pgrep -f 'atlassian-jira' | head -1)
-OUTPUT_DIR="/var/atlassian/jira-dumps"
-mkdir -p "${OUTPUT_DIR}"
-
-for i in 1 2 3; do
-  DUMP_FILE="${OUTPUT_DIR}/jira-threads-$(date +%Y%m%d-%H%M%S)-${i}.txt"
-  sudo -u jira kill -3 "${JIRA_PID}"
-  # Thread dump goes to catalina.out
-  sleep 10
-  echo "Thread dump ${i}/3 sent to catalina.out"
-done
-
-# Extract from catalina.out
-grep -A 2000 "Full thread dump" /opt/atlassian/jira/logs/catalina.out \
-  | tail -2000 > "${OUTPUT_DIR}/jira-thread-dump-$(date +%Y%m%d).txt"
-
-echo "Thread dumps extracted to: ${OUTPUT_DIR}"
-```
-
-```bash
-# Monitor GC in real time
-JIRA_PID=$(pgrep -f 'atlassian-jira' | head -1)
-
-# GC stats every 5 seconds
-jstat -gc "${JIRA_PID}" 5000
-
-# JVM flags in use
-jcmd "${JIRA_PID}" VM.flags
-
-# JVM heap summary
-jcmd "${JIRA_PID}" GC.heap_info
-
-# JVM system properties
-jcmd "${JIRA_PID}" VM.system_properties | grep -E "jira|atlassian|java.heap|Xmx"
-```
-
-```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
-```
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
+!!! warning "Read the preview first"
+    There's no undo. Each change can send mails and start automation rules. Tickets that need extra fields for the step will fail, and the script tells you.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+./check-jira.sh; echo "exit code: $?"
+```
 
----
+Test each script on a test system. Then break something on purpose, for example a wrong token, and check that you get an error and not an OK.
 
 ## See also
 
-- [Jira — Procedures](../procedures/)
-- [Jira — CLI Reference](../cli-reference/)
-- [Jira — Health Checks](../health-checks/)
+- [CLI Reference](../cli-reference/index.md)
+- [Health Checks](../health-checks/index.md)
+- [Backup and Restore](../backup-restore/index.md)

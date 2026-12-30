@@ -1,296 +1,163 @@
 ---
 tags:
-  - deployment
   - jira
+  - deployment
 search:
   boost: 1.5
-description: "Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment."
+description: "Install Jira Data Center: check requirements, prepare PostgreSQL, install, run the setup wizard, add HTTPS and build a cluster."
 ---
 # Jira — Initial Deployment
 
 <div class="kb-summary">
-Step-by-step guide to installing Jira Data Center, configuring the database connection, setting up user authentication, and validating the deployment.
+Install Jira Data Center step by step, from an empty server to a cluster.
 
-*Applies to: Jira 9.x / Cloud*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-download_and_install_jira: "Download and Install Jira" {shape: rectangle}
-configure_database_connection: "Configure Database Connection" {shape: rectangle}
-configure_application_properties: "Configure Application Properties" {shape: rectangle}
-create_first_project: "Create First Project" {shape: rectangle}
-configure_user_authentication_ldapss: "Configure User Authentication (LDAP/SSO)" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> download_and_install_jira
-download_and_install_jira -> configure_database_connection
-configure_database_connection -> configure_application_properties
-configure_application_properties -> create_first_project
-create_first_project -> configure_user_authentication_ldapss
-configure_user_authentication_ldapss -> validate
+a: "Check\nrequirements"
+b: "Database"
+c: "Install Jira"
+d: "Setup wizard"
+e: "HTTPS and\nsign-in"
+f: "More nodes"
+g: "Test the\nbackup"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
+f -> g
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
+
+!!! warning "Is Data Center the right choice?"
+    New customers can't buy it since March 30, 2026. For everyone else it **ends on March 28, 2029**. Plan the move to Cloud before you build something new. See [Atlassian's dates](https://www.atlassian.com/licensing/data-center-end-of-life).
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Access:** root on the servers, admin on the database, and a Data Center license
+- **Changes:** a new installation. Do this on new servers, not on one that already runs Jira
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## Requirements
 
-## Prerequisites
-
-Before installing Jira, confirm the following are in place.
-
-**JDK:**
-
-- Use the Java version listed for **your exact Jira version** in [Supported Platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html). Jira 11.3 needs Java 21.
-- Do not use the system JDK — install Temurin in a dedicated path
-- Verify: `java -version` must return the correct version after installation
-
-**Database — PostgreSQL (recommended) or MySQL:**
-
-| Component | Requirement |
-|---|---|
-| PostgreSQL | 16 or 17 for Jira 11.3. For other versions, check [Supported Platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html) |
-| MySQL | 8.0.x (with specific driver — check Atlassian docs) |
-| Database name | `jira` (or as preferred) |
-| Database user | Dedicated `jira` user with CREATE/ALTER/DROP on the `jira` database |
-| Encoding | UTF-8 |
-| Collation | C (PostgreSQL) |
-
-**System resources — minimum 8 GB RAM:**
-
-| Parameter | Minimum | Recommended |
+| | Jira 11.3 (LTS) | Jira 12.0 |
 |---|---|---|
-| RAM | 8 GB | 16 GB |
-| vCPU | 4 | 8 |
-| App disk | 50 GB | 100 GB |
-| Home/data disk | 200 GB | 500 GB |
+| Java | 21 only | 25 only |
+| PostgreSQL | 16 (ends soon), 17 | 17 |
+| MySQL | 8.4 | 8.4, 9.7 |
+| SQL Server | See the link | 2022, 2025 |
+| OpenSearch, if you use it | 2.19 | 3.5 |
 
-**OS:**
+- Look at [Supported platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html), and choose **your** version at the top
+- **Which version?** 11.3 is the Long Term Support version. Take the newest 11.3. See [Release Notes](../release-notes.md#security-fixes)
+- Processor: x86, 64 bit. Memory: 8 GB or more. Disk: fast and local
+- The installer brings its own Java. MariaDB, Percona and SQL Server Express don't work
 
-- RHEL 8/9 or Ubuntu 22.04 LTS
-- Static IP, DNS forward and reverse records, NTP synchronised
-- `ulimit -n` must be ≥ 65536 — set in `/etc/security/limits.conf`
-
-**Ports:**
-
-- 8080/TCP — Jira HTTP (proxied to 443 by nginx/Apache)
-- 8443/TCP — Jira HTTPS (if TLS termination is on Jira itself)
-- 40001/TCP, 40011/TCP — Jira Data Center cluster communication
-
----
-
-## Download and Install Jira
-
-1. Download the Jira Data Center Linux installer from `https://www.atlassian.com/software/jira/download`.
-2. Make the installer executable and run it:
-   ```bash
-   chmod +x atlassian-jira-software-X.Y.Z-x64.bin
-   sudo ./atlassian-jira-software-X.Y.Z-x64.bin
-   ```
-3. Follow the installer prompts:
-   - **Installation type:** Custom (to control install and home directory paths)
-   - **Install directory:** `/opt/atlassian/jira`
-   - **Home directory:** `/var/atlassian/application-data/jira`
-   - **TCP ports:** accept defaults (8080, 8005, 8443) unless conflicts exist
-   - **Start Jira automatically:** yes
-4. The installer creates the `jira` system user and starts the service.
-5. Confirm Jira is running:
-   ```bash
-   sudo systemctl status jira
-   ```
-6. Check the Jira startup log for errors:
-   ```bash
-   tail -f /opt/atlassian/jira/logs/catalina.out
-   ```
-
----
-
-## Configure Database Connection
-
-Before visiting the web UI, set up the PostgreSQL database.
-
-**Create the database and user (run as postgres):**
+## 1. Create the Database
 
 ```bash
-sudo -u postgres psql
-CREATE USER jira WITH PASSWORD 'secure-password-here';
-CREATE DATABASE jira OWNER jira ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;
-GRANT ALL PRIVILEGES ON DATABASE jira TO jira;
-\q
+sudo -u postgres createuser --pwprompt jira
+sudo -u postgres createdb --owner=jira --encoding=UTF8 --lc-collate=C --lc-ctype=C --template=template0 jiradb
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: role "jira" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `ERROR: database "jira" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
+The first command asks for the new password, so it isn't saved in your history. If PostgreSQL says that a name **already exists**, stop. Find out who uses it. Don't delete it.
 
-**Run the Jira setup wizard:**
+Allow only the Jira servers to connect, in `pg_hba.conf`. See [Atlassian's PostgreSQL guide](https://confluence.atlassian.com/adminjiraserver/connecting-jira-applications-to-postgresql-938846851.html).
 
-1. Open a browser to `http://<jira-server>:8080`.
-2. On the **Set up application** screen, select **I'll set it up myself**.
-3. On the **Set up database** screen:
-   - Select **My own database**
-   - Database type: **PostgreSQL**
-   - Hostname: `localhost` (or DB server IP)
-   - Port: `5432`
-   - Database name: `jira`
-   - Username: `jira`
-   - Password: the password set above
-4. Click **Test Connection** — must return **Connection Successful**.
-5. Click **Next** — Jira will now create all required tables (takes 5–15 minutes).
+## 2. Install Jira
 
----
-
-## Configure Application Properties
-
-1. On the **Application Properties** screen:
-   - **Application Title:** your organisation name + "Jira" (e.g. `Acme Jira`)
-   - **Mode:** Private
-   - **Base URL:** set the externally accessible URL (e.g. `https://jira.company.local`) — this must match the DNS entry and proxy config
-2. Click **Next**.
-3. On the **Licence** screen, enter the Jira Data Center licence key (obtain from `my.atlassian.com`).
-4. Click **Next**.
-5. On the **Administrator account** screen, create the initial admin user:
-   - Username: `admin`
-   - Full name: `Jira Admin`
-   - Email: operations mailbox address
-   - Password: strong password (store in the team password manager)
-6. Click **Next** then **Finish**.
-7. Jira redirects to the dashboard after setup completes.
-
-**Set JVM heap (recommended):**
-
-Edit `/opt/atlassian/jira/bin/setenv.sh`:
+Download the installer from [Atlassian](https://www.atlassian.com/software/jira/update), and compare its checksum if the page shows one.
 
 ```bash
-# For 16 GB server
-JVM_MINIMUM_MEMORY="2048m"
-JVM_MAXIMUM_MEMORY="8192m"
+chmod a+x atlassian-jira-software-<version>-x64.bin
+sudo ./atlassian-jira-software-<version>-x64.bin
 ```
 
-Restart Jira: `sudo systemctl restart jira`
+Choose **Custom Install**. It asks for:
 
----
-
-## Create First Project
-
-1. Log in to Jira as the admin account.
-2. Click **Projects → Create Project**.
-3. Select the project type:
-   - **Scrum** — for development teams using sprints
-   - **Kanban** — for operations teams with continuous flow
-   - **Business** — for non-development projects
-4. Enter the **Project Name** and **Project Key** (short identifier used in issue numbers, e.g. `OPS`).
-5. Click **Create**.
-6. The project board opens — confirm the board loads and issue creation works by clicking **Create** and submitting a test issue.
-
----
-
-## Configure User Authentication (LDAP/SSO)
-
-**LDAP/Active Directory:**
-
-1. Navigate to **Administration (cog icon) → User management → User directories**.
-2. Click **Add directory** and select **Microsoft Active Directory** or **LDAP**.
-3. Configure the connection:
-   - **Server:** LDAP server FQDN (e.g. `dc01.company.local`)
-   - **Port:** 389 (LDAP) or 636 (LDAPS — recommended)
-   - **Bind DN:** service account DN (e.g. `CN=svc-jira,OU=ServiceAccounts,DC=company,DC=local`)
-   - **Bind password:** service account password
-   - **Base DN:** base OU for user search (e.g. `OU=Users,DC=company,DC=local`)
-4. Under **Schema settings**, verify the user object class and username attribute match your directory schema (`sAMAccountName` for AD).
-5. Click **Test Settings** — must return a successful bind and user count.
-6. Click **Save and Test**.
-7. Set the directory order so LDAP is above the internal directory if LDAP is the primary auth source.
-
-**SAML SSO (Jira Data Center):**
-
-1. Navigate to **Administration → System → SAML 2.0 single sign-on**.
-2. Enter the IdP metadata URL or upload the metadata XML.
-3. Configure the user attribute mapping (NameID to Jira username).
-4. Test with a non-admin account before enabling SSO for all users.
-
----
-
-## Install Required Plugins
-
-1. Navigate to **Administration → Manage apps → Find new apps**.
-2. Search for and install the following recommended apps:
-
-| App | Purpose |
+| Question | Usual answer |
 |---|---|
-| **ScriptRunner for Jira** | Groovy scripting for workflow automation |
-| **Jira Misc Workflow Extensions (JMWE)** | Additional workflow conditions and validators |
-| **BigPicture** | Portfolio and project roadmap view |
-| **Insight (now Assets)** | CMDB/asset management (included in Jira Service Management) |
+| Installation folder | `/opt/atlassian/jira` |
+| Home folder | `/var/atlassian/application-data/jira` |
+| Ports | 8080 and 8005 |
+| Install as a service | Yes |
 
-3. After installing each app, click **Enable** and confirm it shows **Enabled** in the app list.
-4. Apply any required app licences from the app vendor or `my.atlassian.com`.
+!!! warning "The installer can't upgrade Jira 10 or later"
+    From Jira 10, Atlassian supports only the [manual upgrade](../operations/install-upgrade/index.md).
 
----
-
-## Validate Deployment
-
-Run through the following checks before handing the instance to users.
-
-**Application health:**
+Then allow more open files. Add this line to `<install>/bin/setenv.sh`:
 
 ```bash
-# Check Jira process
-sudo systemctl status jira
-
-# Check no OOM errors in the last boot cycle
-sudo journalctl -u jira --since today | grep -i "out of memory"
-
-# Confirm Jira responds
-curl -I http://localhost:8080/status
-# Expected: HTTP 200, {"state":"RUNNING"}
+ulimit -n 16384
 ```
 
-**Web UI:**
+## 3. Run the Setup Wizard
 
-- Log in as admin and as an LDAP user — both must succeed
-- Create a test issue in the first project and confirm it appears in the backlog
-- Search using JQL: `project = OPS ORDER BY created DESC` — results must return
+Jira isn't protected yet. **Until the wizard is finished, let only your own computer reach port 8080.** Open `http://<server>:8080`.
 
-**Database:**
+1. **I'll set it up myself**
+2. **My own database**: enter the data from step 1, and select **Test connection**
+3. **Mode:** *Private*. *Public* lets anyone create an account
+4. **Base URL:** the address that people will use, with `https://`. There can be only one
+5. Enter the license
+6. Create the admin. Don't call it `admin`. Save the password in your password manager
 
-```bash
-sudo -u postgres psql -d jira -c "SELECT count(*) FROM app_user;"
-# Should return the user count — confirms schema is populated
+## 4. Add HTTPS
+
+Put a proxy or load balancer with a certificate in front. Then tell Jira about it, in `<install>/conf/server.xml`:
+
+```xml
+<Connector port="8080" maxParameterCount="10000"
+           proxyName="jira.example.com" proxyPort="443" scheme="https" secure="true" />
 ```
 
-**Email (if SMTP configured):**
+This shows only the parts to add. **Keep the other settings of the line.** Restart Jira, then close port 8080 for everyone but the proxy. More: [Encryption](../security/encryption/index.md).
 
-- Navigate to **Administration → System → Mail → Send test email**
-- Confirm delivery to the configured test address
+## 5. Set Up the Rest
 
-**Plugins:**
+| What | Where |
+|---|---|
+| Directory | [Integrations](../architecture/integrations/index.md#directory-ldap) |
+| Single sign-on | [Authentication](../security/authentication/index.md#single-sign-on) |
+| Mail | **System > Outgoing Mail**, then send a test mail |
+| Memory | `JVM_MINIMUM_MEMORY` and `JVM_MAXIMUM_MEMORY` in `setenv.sh`. Set both to the same value |
+| Safe settings | [Hardening](../security/hardening/index.md) |
+| Backup | [Backup and Restore](../operations/backup-restore/index.md) |
 
-- Navigate to **Administration → Manage apps → Manage apps** — all installed apps show **Enabled**, no **Error** status
+Install only the apps you need. Each one can slow Jira down and make upgrades harder.
 
----
+## 6. Build a Cluster
+
+Skip this for one node. You need a load balancer with sticky sessions **and WebSockets**, and a shared folder.
+
+1. Create the shared folder. All nodes must reach it by the same path. It must **not** be inside the local home
+2. Stop Jira. Copy these from the local home to the shared folder: `data`, `plugins`, `logos`, `import`, `export`, `caches`, `keys`, `secrets-config.yaml`, `secured`
+3. Create `cluster.properties` in the local home. See [How It Works](../architecture/how-it-works/index.md#local-home-and-shared-home)
+4. Open ports 40001 and 40011 between the nodes, and **only** there
+5. Start Jira, and add the node to the load balancer
+6. Install the **same version** on the next node. Copy `dbconfig.xml`, `cluster.properties`, `server.xml` and `setenv.sh` to it. Change `jira.node.id`. Then start it
+
+The full steps are in [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/installing-jira-data-center-938846870.html).
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```bash
+curl -s https://jira.example.com/status        # {"state":"RUNNING"}
+```
 
----
+- **System > Troubleshooting and support tools**: all checks are green
+- **System > Clustering**: all nodes are ACTIVE
+- Create a ticket with an attachment. Open it on the other node, and find it with search
+- Sign in with a normal account, and check that it sees no admin menu
+- Make a backup, and [restore it on a test server](../operations/backup-restore/index.md#test-the-backup). Do this **before** people start to work
 
 ## See also
 
-- [Jira — Procedures](../operations/procedures/)
-- [Jira — Common Issues](../troubleshooting/common-issues/)
-- [Jira — How It Works](../architecture/how-it-works/)
+- [Install and Upgrade](../operations/install-upgrade/index.md)
+- [Ports](../architecture/ports.md)
+- [Hardening](../security/hardening/index.md)

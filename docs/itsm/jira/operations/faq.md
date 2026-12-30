@@ -2,59 +2,76 @@
 tags:
   - jira
   - faq
-  - operations
-description: "Common questions about Jira operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Jira: Data Center end of life, versions, upgrades, clusters, search, backups, tokens and mails."
 ---
-# Jira — Frequently Asked Questions
-
-*Applies to: Jira*
+# Jira — FAQ
 
 <div class="kb-summary">
-Common questions about Jira operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about Jira.
+
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
-![Jira — Frequently Asked Questions](../../../assets/itsm-jira-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Question"
+a: "Short answer"
+p: "Full page"
+q -> a
+a -> p
+```
 
-**Q: What Jira version is recommended?**
-A: Jira Data Center 9.x for self-hosted. Cloud is always current. Check via Administration → System → System Info. Maintain within 2 major versions for Atlassian support.
+## Versions
 
-**Q: How do I check the current Jira version?**
-A: `Administration → System → System Info`
+**Q: Which version should I run?**
+A: The newest 11.3 (Long Term Support). See [Release Notes](../release-notes.md).
 
-## Configuration
+**Q: How long will Data Center exist?**
+A: Until March 28, 2029. Then it's read-only. New customers can't buy it any more.
 
-**Q: What is the default issue workflow and when should it change?**
-A: Jira ships with a default workflow (To Do → In Progress → Done). Customise workflows per project type. Avoid modifying the default workflow directly — create project-specific workflows and apply via workflow schemes.
+**Q: Can I upgrade without downtime?**
+A: Yes, on a cluster, inside one main version, such as 11.3.9 to 11.3.15. For a new main version, all nodes must stop. See [Install and Upgrade](install-upgrade/index.md).
 
-**Q: How do I enable Jira Service Management for an IT helpdesk project?**
-A: Go to Project Settings → Project Type → Service Management. Or create a new project using the IT Service Management template. Configure queues, SLAs, and customer portal in the JSM project settings.
+**Q: Can I go back after an upgrade?**
+A: Only by restoring the backup. During an upgrade without downtime, you can cancel until you select *Finalize*.
 
-## Operations
+## Running Jira
 
-**Q: How do I upgrade Jira Data Center with minimal downtime?**
-A: Enable read-only mode before upgrade. Back up the database and Jira home. For clustered DC, stop all nodes, upgrade sequentially. Jira does not support rolling upgrades — all nodes must run the same version.
+**Q: Does a cluster replace a backup?**
+A: No. All nodes use the same database and the same files.
 
-**Q: What is the correct procedure to create a new project with consistent settings?**
-A: Use a project template that matches the desired workflow. Apply the correct Permission Scheme, Notification Scheme, and Issue Type Scheme before the team starts using the project. Audit schemes monthly.
+**Q: A ticket exists, but search doesn't find it. Is it lost?**
+A: Probably not. The index is behind. See [Common Issues](../troubleshooting/common-issues/index.md#search-shows-too-little).
 
-## Troubleshooting
+**Q: May I delete the index folder?**
+A: Not while Jira runs, and not as a first try. Use **Full re-index**.
 
-**Q: Jira shows 'Index recovery in progress'. What does it mean?**
-A: The Lucene search index is being rebuilt (common after crash or version upgrade). Jira is still usable but search may be incomplete. Check progress under Administration → System → Indexing.
+**Q: May I change data directly in the database?**
+A: No. Jira keeps data in memory and in the index too, so you can break it. Use the web pages or the API.
 
-**Q: Jira is slow — where do I start?**
-A: Check the thread dump (Administration → Logging and Profiling → Thread Dump). Review database slow queries. Check JVM heap (Administration → System → Memory). Disable unused plugins. Review JQL query performance.
+**Q: How much memory does Jira need?**
+A: For small sites, 8 GB in the server is enough. More isn't always better. Measure first.
 
-## Backup and Recovery
+## People and Access
 
-**Q: How often should I back up Jira?**
-A: Database daily backup. Jira home directory daily (includes attachments and plugins). Built-in XML backup is for migration only. Test restore quarterly to a staging environment.
+**Q: How do scripts sign in?**
+A: With a [personal access token](../security/authentication/index.md#personal-access-tokens) in Data Center, and an API token in Cloud. Not with a password.
 
-**Q: Can I restore a single project without a full Jira restore?**
-A: Not natively with standard restore. You need to restore to a separate Jira instance, then use project export/import or the Jira Cloud Migration Assistant to move just that project's data.
+**Q: Someone left. Should I delete the account?**
+A: Turn it off. See [Procedures](procedures/index.md#add-or-remove-a-person).
 
-## See Also
+**Q: Nobody can sign in, and I'm the admin.**
+A: See [Common Issues](../troubleshooting/common-issues/index.md#people-cant-sign-in).
 
-- [Jira Operations](index.md)
-- [Jira Troubleshooting](../../troubleshooting//)
+## Cloud
+
+**Q: What's different for scripts?**
+A: The address (`/rest/api/3`), the search (`/search/jql`) and people (`accountId`). See [CLI Reference](cli-reference/index.md#cloud).
+
+**Q: Who makes the backup in Cloud?**
+A: Atlassian protects its service. If someone on your side deletes something, that's your problem. Plan your own backup for that.
+
+## See also
+
+- [Learning Path](../learning-path/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

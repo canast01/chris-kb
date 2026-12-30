@@ -1,70 +1,75 @@
 ---
 tags:
-  - troubleshooting
   - jira
-  - itsm
+  - troubleshooting
   - known-issues
-description: "Catalog of known Jira Data Center bugs, error codes, and workarounds covering cluster health, database connectivity, and indexing."
+description: "Known Jira Data Center problems with versions and fixes: December 2026 security holes, Jira 12.0 changes and end dates."
 ---
-# Jira — Known Issues and Error Codes
+# Jira — Known Issues
 
 <div class="kb-summary">
-Catalog of known Jira Data Center bugs, error codes, and workarounds covering cluster health, database connectivity, and indexing.
+Known problems with versions and fixes, checked with Atlassian.
 
-*Applies to: Jira Data Center 9.x*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
-![Jira — Known Issues and Error Codes](../../../assets/itsm-jira-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-database: "Database" {shape: rectangle}
-clustering: "Clustering" {shape: rectangle}
-index: "Index" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> database: investigate
-symptom -> clustering: investigate
-symptom -> index: investigate
-database -> resolution
-clustering -> resolution
-index -> resolution
+direction: right
+v: "Your version"
+t: "Is it in\nthe table?"
+f: "Update to the\nfixed version"
+c: "Common Issues"
+v -> t
+t -> f: "yes"
+t -> c: "no"
 ```
 
-## Before you begin
+Checked on December 29, 2026.
 
-- Jira logs: `<jira-home>/log/atlassian-jira.log`.
-- Jira cluster node status: Administration → System → Clustering.
-- Most Jira issues are database (connection pool exhaustion) or index (Lucene corruption) problems.
+## Security
 
-## Database
+| Problem | Versions | Fixed in |
+|---|---|---|
+| Files can be read without signing in: [CVE-2026-21589](https://confluence.atlassian.com/security/cve-2026-21589-arbitrary-file-access-vulnerability-impacts-multiple-products-1870495748.html) | All older ones | 9.12.40, 10.3.26, 11.3.12 |
+| The same again: [CVE-2026-21606](https://jira.atlassian.com/browse/JSWSERVER-27106), [CVE-2026-21607](https://jira.atlassian.com/browse/JSWSERVER-27107) | 10.3.26, 11.3.12 | 10.3.27, 11.3.13 |
+| Java: [CVE-2026-114938](https://confluence.atlassian.com/security/cve-2026-114938-memory-corruption-in-openjdk-leading-to-possible-remote-code-execution-in-multiple-products-1899528215.html) | 10.3.0 to 10.3.27, 11.3.0 to 11.3.13 | 10.3.28, 11.3.14 |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Cannot get a connection, pool error Timeout waiting for connection` | Jira DC 9.x | Connection pool exhausted — too many concurrent DB requests | Increase `c3p0.maxPoolSize` in `dbconfig.xml`; check slow query log for long-running queries | N/A |
-| Jira returning 500 errors on all pages | Jira DC 9.x | Database server unreachable | Verify DB server health; check TCP 5432 (PostgreSQL) or 1433 (SQL Server) from Jira nodes | N/A |
+**Use 11.3.15, 10.3.29 or newer.** More: [Release Notes](../release-notes.md#security-fixes).
 
-## Clustering
+## Jira 12.0
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Node shows `Offline` in cluster management | Jira DC 9.x | Hazelcast port 5701 blocked between nodes | Verify TCP 5701 between all Jira DC nodes | N/A |
-| `Cache synchronization failed` between nodes | Jira DC 9.x | Hazelcast split-brain during network partition | Restart affected node; check cluster membership after restart | N/A |
+| Problem | Do |
+|---|---|
+| Nobody can work during the first start, because Jira builds the index | Plan the time |
+| Webhooks, app links or OAuth stop | [Add the addresses to the allowlist](../architecture/integrations/index.md#the-allowlist-comes-first) |
+| An app is off after the upgrade | Get a version for Jira 12 from the vendor |
+| Big forms fail, and you use your old `server.xml` | Add `maxParameterCount="10000"` to the `Connector` |
+| SQL Server: the certificate isn't accepted | The name in it must match the server |
+| Rights for shared teams in Advanced Roadmaps ([JSWSERVER-24779](https://jira.atlassian.com/browse/JSWSERVER-24779)), and link direction in Automation ([JIRAAUTOSERVER-1173](https://jira.atlassian.com/browse/JIRAAUTOSERVER-1173)) | Fixed in 11.3.15, but **not** in 12.0.0 |
 
-## Index
+## Jira 10 and Later
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Issue search returning incomplete results | Jira DC 9.x | Lucene index out of sync | Re-index: Administration → System → Indexing → Full Re-index (off-peak) | N/A |
-| `IndexOutOfBoundsException` in logs | Jira DC 9.x | Corrupt Lucene index segment | Stop Jira; delete `<jira-home>/caches/indexes/`; restart and re-index | N/A |
+| Problem | Do |
+|---|---|
+| The installer can't upgrade | Use the [archive](../operations/install-upgrade/index.md) |
+| Webhook addresses with `${issue.key}` fail | Write `{issue.key}` |
+| Webhooks arrive a little later | That's normal: Jira sends them in the background since 10.0 |
+
+## Cloud
+
+| Problem | Do |
+|---|---|
+| `/rest/api/3/search` is gone | Use [`/rest/api/3/search/jql`](../operations/cli-reference/index.md#cloud) |
+
+## Is My Problem a Known Bug?
+
+1. Copy the main part of the error, without names and numbers
+2. Search at [jira.atlassian.com](https://jira.atlassian.com/) in the project **JRASERVER** (platform) or **JSWSERVER** (software)
+3. Look at *Affects Version* and *Fix Version*
+
+An old version of this page listed errors without a source, and told you to delete the index folder. We removed them.
 
 ## See also
 
-- [Jira — Common Issues](../common-issues/)
-- [Confluence — Known Issues](../../confluence/troubleshooting/known-issues.md)
-- [PostgreSQL — Known Issues](../../../compute/linux/postgresql/troubleshooting/known-issues.md)
+- [Common Issues](common-issues/index.md)
+- [Release Notes](../release-notes.md)

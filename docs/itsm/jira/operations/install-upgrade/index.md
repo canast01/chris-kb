@@ -2,232 +2,162 @@
 tags:
   - jira
   - operations
+  - upgrade
+search:
+  boost: 1.5
+description: "Upgrade Jira Data Center safely: choose a version, check apps, back up, upgrade with or without downtime, build the index and roll back."
 ---
 # Jira — Install and Upgrade
 
-```bash
-# List all installed apps and versions
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/plugins/1.0/plugin" \
-  | python3 -c "
-import sys, json
-plugins = json.load(sys.stdin)
-for p in plugins:
-    print(f\"{p.get('key','')}\t{p.get('version','')}\t{p.get('name','')}\")
-" | sort > /tmp/jira-plugins-before.txt
+<div class="kb-summary">
+Upgrade Jira Data Center safely, with a way back.
 
-cat /tmp/jira-plugins-before.txt
-```
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
 
-```bash
-# Download installer (replace version as appropriate)
-JIRA_VERSION="9.12.0"
-wget "https://www.atlassian.com/software/jira/downloads/binary/atlassian-jira-software-${JIRA_VERSION}-x64.bin" \
-  -O /tmp/jira-installer.bin
-
-chmod +x /tmp/jira-installer.bin
-
-# Run installer (interactive)
-/tmp/jira-installer.bin
-
-# Or with response file for silent install:
-cat > /tmp/jira-response.varfile << 'EOF'
-#install4j response file
-sys.adminRights$Boolean=true
-app.jiraHome=/var/atlassian/application-data/jira
-app.install.service$Boolean=true
-portChoice=default
-EOF
-
-/tmp/jira-installer.bin -q -varfile /tmp/jira-response.varfile
-```
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<jira-database-config>
-  <name>defaultDS</name>
-  <delegator-name>default</delegator-name>
-  <database-type>postgres72</database-type>
-  <schema-name>public</schema-name>
-  <jdbc-datasource>
-    <url>jdbc:postgresql://db.example.com:5432/jiradb</url>
-    <driver-class>org.postgresql.Driver</driver-class>
-    <username>jira</username>
-    <password>strong-password-here</password>
-    <pool-min-size>20</pool-min-size>
-    <pool-max-size>100</pool-max-size>
-    <pool-max-wait>30000</pool-max-wait>
-    <pool-max-idle>20</pool-max-idle>
-    <validation-query>select 1</validation-query>
-    <min-evictable-idle-time-millis>60000</min-evictable-idle-time-millis>
-    <time-between-eviction-runs-millis>300000</time-between-eviction-runs-millis>
-  </jdbc-datasource>
-</jira-database-config>
-```
-```properties
-jira.node.id=jira-app-01
-jira.shared.home=/var/atlassian/application-data/jira/shared
-ehcache.peer.discovery=default
-ehcache.listener.hostName=10.0.1.10
-ehcache.listener.port=40001
-ehcache.object.port=40011
-```
-```bash
-systemctl start jira
-# Complete setup wizard via browser: http://<node-ip>:8080
-```
 ```d2
-direction: down
-
-problem: "A change, upgrade or system has failed" {shape: rectangle}
-stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
-protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
-sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
-help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
-agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
-follow: "Follow the approved plan" {shape: rectangle}
-check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
-
-problem -> stop -> protect -> sure
-sure -> help: "No or not sure"
-help -> protect: "With their help"
-sure -> agree: "Yes"
-agree -> help: "No"
-agree -> follow: "Yes"
-follow -> check
+direction: right
+a: "Check apps\nand platform"
+b: "Practice on a\ntest copy"
+c: "Back up"
+d: "Upgrade"
+e: "Check"
+r: "Roll back"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> r: "if it fails"
 ```
 
-*This is a general safety rule, not a vendor procedure. Use this flow if an upgrade fails, not as upgrade steps. The old diagram rolled back one node without covering database changes. Follow Atlassian's guide for your exact version.*
-```bash
-# Database backup
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_dump \
-  -h db.example.com -U jira -Fc jiradb \
-  -f /backup/jira/db/jira_pre_upgrade_$(date +%Y%m%d).pgdump
-
-# Shared home backup
-rsync -av /var/atlassian/application-data/jira/shared/ \
-  /backup/jira/shared-pre-upgrade-$(date +%Y%m%d)/
-```
-
-```bash
-NEW_VERSION="9.12.3"
-wget "https://www.atlassian.com/software/jira/downloads/binary/atlassian-jira-software-${NEW_VERSION}-x64.bin" \
-  -O /tmp/jira-upgrade-${NEW_VERSION}.bin
-chmod +x /tmp/jira-upgrade-${NEW_VERSION}.bin
-```
-
-```bash
-# HAProxy — mark backend server as drain
-echo "set server jira_backend/jira-app-01 state drain" \
-  | socat stdio /var/run/haproxy/admin.sock
-
-# Wait for active connections to complete (check count)
-watch -n5 "echo 'show stat' | socat stdio /var/run/haproxy/admin.sock | cut -d',' -f1,2,8"
-```
-
-```bash
-systemctl stop jira
-# Verify stopped
-systemctl status jira
-```
-
-```bash
-/tmp/jira-upgrade-${NEW_VERSION}.bin -q
-
-# Monitor installer output
-tail -f /opt/atlassian/jira/logs/atlassian-jira-software-upgrade-*.log
-```
-
-```bash
-# Schema upgrade progress (during startup)
-tail -f /opt/atlassian/jira/logs/atlassian-jira.log \
-  | grep -E "schema|migration|upgrade"
-```
-
-```bash
-systemctl start jira
-
-# Monitor startup
-tail -f /opt/atlassian/jira/logs/catalina.out \
-  | grep -E "INFO|ERROR|WARN|started"
-
-# Health check
-curl -s https://jira.example.com/status
-# {"state":"RUNNING"}
-
-# Version check
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/serverInfo" | python3 -m json.tool
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-echo "set server jira_backend/jira-app-01 state ready" \
-  | socat stdio /var/run/haproxy/admin.sock
-```
-
-```bash
-# Verify all apps (plugins) re-enabled
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  "${JIRA_URL}/rest/api/2/plugins/1.0/plugin" \
-  | python3 -c "
-import sys, json
-plugins = json.load(sys.stdin)
-disabled = [p for p in plugins if not p.get('enabled', True)]
-print(f'{len(disabled)} plugin(s) disabled:')
-for p in disabled:
-    print(f\"  {p.get('key')} — {p.get('name')}\")
-"
-
-# Re-index if major version upgrade
-curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
-  "${JIRA_URL}/rest/api/2/reindex?type=BACKGROUND_PREFERRED"
-```
-
-```bash
-# 1. Stop Jira on ALL nodes (run this on each one)
-systemctl stop jira
-
-# 2. Check that the old version is there, then swap them (nothing is deleted)
-( set -euo pipefail
-[ -x /opt/atlassian/jira.old/bin/start-jira.sh ]
-mv /opt/atlassian/jira "/opt/atlassian/jira-failed-$(date +%Y%m%d%H%M)"
-mv /opt/atlassian/jira.old /opt/atlassian/jira
-)
-
-# 3. Restore the database, shared home and local homes from the SAME pre-upgrade backup.
-#    Follow the Backup & Restore page, which keeps the current database.
-#    Choose the exact file: anything changed after that backup will be lost.
-
-# 4. Start Jira
-systemctl start jira
-
-# 5. Validate
-curl -s https://jira.example.com/status
-```
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** system admin in Jira, root on all nodes, admin on the database
+- **Changes:** all of Jira. A big upgrade stops it for everyone. Use a change window
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+For a new installation, see [Initial Deployment](../../deploy/index.md).
 
----
+## Which Way?
+
+| From → to | How | Downtime |
+|---|---|---|
+| Inside one main version, such as 11.3.9 → 11.3.15, on a cluster | [Node by node](#upgrade-without-downtime) | No |
+| To a new main version, such as 10.3 → 11.3 or 11.3 → 12.0 | [Stop all nodes](#upgrade-with-downtime) | **Yes** |
+| One node only | [Stop it](#upgrade-with-downtime) | Yes |
+
+!!! warning "The installer can't upgrade Jira 10 or later"
+    From Jira 10, use the **archive** (`.tar.gz`). The steps are below.
+
+## Before Every Upgrade
+
+1. Choose the version: [Release Notes](../../release-notes.md). Read the upgrade notes of **every** version between yours and the new one
+2. Check Java, database and system: [Supported platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html)
+3. Check the apps: **Manage apps > Jira update check**. One important app without support can stop the whole plan
+4. Look at **System > Troubleshooting and support tools**, and repair what is red
+5. Practice all steps on a [test copy](../backup-restore/index.md#test-the-backup), and measure the time. Building the index can take hours
+6. Write down your changes in `server.xml`, `setenv.sh`, `web.xml` and `jira-config.properties`
+7. Make a [backup](../backup-restore/index.md). For a big upgrade, stop Jira first, so that nothing is lost if you go back
+
+!!! danger "No backup, no upgrade"
+    The upgrade changes the database. Without a backup from **before** the upgrade, there's no way back.
+
+## Upgrade With Downtime
+
+**1. Stop Jira on all nodes**, and show a maintenance page at the load balancer.
+
+```bash
+sudo systemctl stop jira      # or: sudo /etc/init.d/jira stop
+pgrep -u jira -af java        # must show nothing
+```
+
+**2. Make the backup.** See above.
+
+**3. On one node, unpack the new version** in a new folder. Don't touch the old one.
+
+```bash
+sudo mkdir /opt/atlassian/jira-<new_version>
+sudo tar -xzf atlassian-jira-software-<new_version>.tar.gz \
+  -C /opt/atlassian/jira-<new_version> --strip-components=1
+```
+
+**4. Set it up**
+
+- Set `JIRA_HOME` to the **existing** local home
+- Enter your changes by hand in the new `server.xml` and `setenv.sh`. **Don't copy the old files.** The new version may need other settings in them
+- MySQL or Oracle: put the right driver in `lib`
+- Own certificates: add them to the Java of the new version
+- Jira's user must be able to write only to `logs`, `temp` and `work`
+- Point the service to the new folder
+
+**5. Optional: build the index later.** If you'll also upgrade apps, one index build is enough. Add this to `jira-config.properties` in the local home:
+
+```properties
+upgrade.reindex.allowed=false
+```
+
+Remove the line after the upgrade.
+
+**6. Start this node**, and watch the log:
+
+```bash
+sudo systemctl start jira
+sudo tail -f /var/atlassian/application-data/jira/log/atlassian-jira.log
+```
+
+**7. Upgrade the apps** in **Manage apps**. Then build the index, if you turned it off: **System > Indexing > Full re-index**. Until it's ready, search shows too little.
+
+**8. Check this node** ([Verify](#verify)). Then copy the new folder to the other nodes. Set `JIRA_HOME` there, and start them **one after the other**.
+
+Full guide: [Atlassian](https://confluence.atlassian.com/adminjiraserver/upgrading-jira-data-center-manual-938846951.html).
+
+## Upgrade Without Downtime
+
+This works only on a cluster, inside **one main version**. The other nodes must be able to carry the load.
+
+1. Do the steps in [Before Every Upgrade](#before-every-upgrade), with the backup
+2. **Applications > Jira upgrades > Put Jira into upgrade mode**
+3. Take one node out of the load balancer, and wait until people have left
+4. Stop it. Upgrade it like in steps 3, 4 and 6 above. Start it
+5. Check that it's ACTIVE in **System > Clustering**. Put it back in the load balancer
+6. Do the same with each other node. **Always wait** until the last one is ACTIVE
+7. Test. Until now you can still cancel
+8. **Finalize upgrade.** Upgrade the apps **after** this
+
+!!! warning "After Finalize, only a restore brings you back"
+    Before it, choose **Cancel upgrade**, and install the old version again on the nodes that you changed.
+
+Don't leave the cluster in upgrade mode for days, and don't change settings during it. Full guide: [Atlassian](https://confluence.atlassian.com/adminjiraserver/upgrading-jira-data-center-with-zero-downtime-938846953.html).
+
+## Roll Back
+
+After an upgrade with downtime, or after *Finalize*:
+
+1. Stop Jira on **all** nodes
+2. [Restore](../backup-restore/index.md#restore) the database **and** the shared home from the same backup
+3. Point the service to the old folder again. That's why you kept it. Put back the old local home files too
+4. Start one node, build the index, check it, and start the others
+
+!!! danger "Never start the old version with the new database"
+    Everything that people entered after the backup is lost. Decide early: after a day of work, going back is expensive.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+curl -s https://jira.example.com/status      # {"state":"RUNNING"}
+```
 
----
+- [check-jira.sh](../scripts/index.md#check-jira) shows no problem: all nodes ACTIVE, the same version, a full index
+- **Manage apps**: no app is disabled or without a license
+- Sign in, search, open an attachment, change a ticket, get a mail
+- The line `upgrade.reindex.allowed=false` is gone
+- Delete the old folder and database only after some weeks
 
 ## See also
 
-- [Jira — Deploy](../../deploy/)
+- [Backup and Restore](../backup-restore/index.md)
+- [Release Notes](../../release-notes.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)

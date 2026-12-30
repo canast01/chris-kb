@@ -2,47 +2,47 @@
 tags:
   - jira
   - operations
-description: "Jira day-to-day operations — project administration, workflow configuration, board management, and user provisioning."
+description: "Run Jira each day: tasks, commands, health checks, backup, upgrades and tested scripts for Data Center and Cloud."
 ---
 # Jira — Operations
 
 <div class="kb-summary">
-Jira day-to-day operations — project administration, workflow configuration, board management, and user provisioning.
+Daily work with Jira, and care of the servers.
 
-*Applies to: Jira 9.x / Cloud*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a page says so*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>REST API commands and CLI tooling.</span>
+  <span>Commands and API calls for Data Center and Cloud.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Instance health monitoring and validation.</span>
+  <span>What to check each day, week and month.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Stories, tasks, and reporting procedures.</span>
+  <span>Tickets, sprints, people, projects and workflows.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>Installation and upgrade procedures.</span>
+  <span>Upgrade with or without downtime, and go back.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup & Restore</strong>
-  <span>Backup strategies and restore procedures.</span>
+  <span>Tested scripts, and how to test a restore.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts and utilities.</span>
+  <span>Three tested scripts for checks and bulk changes.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Short answers to common questions.</span></a>
 </div>

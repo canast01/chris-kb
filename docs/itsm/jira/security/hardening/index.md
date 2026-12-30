@@ -2,187 +2,130 @@
 tags:
   - jira
   - security
+  - hardening
+search:
+  boost: 1.5
+description: "Make Jira Data Center safer: patches, closed cluster ports, admin access, allowlist, apps, rate limits, audit log and what to do after a break-in."
 ---
 # Jira — Hardening
 
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Audit current Jira administrators
-curl -u admin \
-  "https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators&maxResults=100" \
-  | jq -r '.values[] | "\(.displayName) - \(.emailAddress)"'
+<div class="kb-summary">
+The settings that protect Jira best, in order.
 
-# Cloud: audit administrators
-curl -u user@corp.example.com \
-  "https://your-org.atlassian.net/rest/api/3/group/member?groupname=jira-administrators" \
-  | jq -r '.values[] | "\(.displayName) - \(.emailAddress)"'
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# List all installed plugins
-curl -u admin \
-  "https://jira.corp.example.com/rest/plugins/1.0/" \
-  | jq '.plugins[] | {key: .key, name: .name, version: .version, enabled: .enabled}'
-
-# Identify plugins with vendor != Atlassian
-curl -u admin \
-  "https://jira.corp.example.com/rest/plugins/1.0/" \
-  | jq '.plugins[] | select(.vendor.name != "Atlassian") | {name: .name, vendor: .vendor.name}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Disable a plugin
-curl -u admin \
-  -X PUT \
-  "https://jira.corp.example.com/rest/plugins/1.0/{plugin-key}-key/enabled" \
-  -H "Content-Type: application/vnd.atl.plugins+json" \
-  -d '{"enabled": false}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Export audit log entries via API
-curl -u admin \
-  "https://jira.corp.example.com/rest/api/2/auditing/record?limit=1000" \
-  | jq '.records[] | {created, summary, category, objectItem: .objectItem.name, author: .authorKey}'
-
-# Filter by category
-curl -u admin \
-  "https://jira.corp.example.com/rest/api/2/auditing/record?category=USER_MANAGEMENT&limit=500"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: (null) is not defined at line 1, column 0` | Verify the API token is valid and the endpoint URL is correct; test with `curl -u admin https://jira.corp.example.com/rest/api/2/auditing/record -v` to see the actual response. |
-
-```bash
-# Forward Jira audit logs to SIEM (example: syslog export)
-# Jira Data Center: catalina.out + audit logs in /var/atlassian/application-data/jira/log/
-
-# Automated log shipping with rsyslog
-cat >> /etc/rsyslog.d/jira.conf << 'EOF'
-# Ship Jira access logs
-input(type="imfile"
-      File="/var/atlassian/application-data/jira/log/atlassian-jira-audit.log"
-      Tag="jira-audit"
-      Severity="info"
-      Facility="local3")
-
-local3.*  @siem.corp.example.com:514
-EOF
-
-systemctl restart rsyslog
-```
-
-```bash
-# DANGER: a "drop everything" rule can cut off SSH, the database and DNS.
-# Use your network firewall if you can, and have console access ready. First allow:
-#   Both ways: loopback, and replies to existing connections
-#   Inbound:   SSH from your management network
-#              443 or 8080 from the proxy only (whichever Jira uses)
-#              the cluster's cache and node ports, between Jira nodes only
-#   Outbound:  the database, shared storage, DNS, NTP, LDAPS (636), SMTP (587), syslog
-#              and any other systems Jira connects to
-# Test SSH in a NEW session and check Jira before you add any block rule.
-
-# Save the current rules, then review them (this changes nothing)
-iptables-save > /root/iptables.before
-iptables -L -n -v --line-numbers
-```
-
-```text title="Expected output"
-Output varies. See: https://man7.org/linux/man-pages/man8/iptables.8.html
-```
-
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Disable issue votes if not used
-curl -u admin \
-  -X PUT \
-  "https://jira.corp.example.com/rest/api/2/configuration" \
-  -H "Content-Type: application/json" \
-  -d '{"votingEnabled": false, "watchingEnabled": false}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED in connection to jira.corp.example.com:443` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# /opt/atlassian/jira/bin/setenv.sh — JVM hardening options
-JAVA_OPTS="$JAVA_OPTS -Djava.awt.headless=true"
-JAVA_OPTS="$JAVA_OPTS -Djava.security.egd=file:/dev/./urandom"
-JAVA_OPTS="$JAVA_OPTS -Dfile.encoding=UTF-8"
-
-# Disable HTTP TRACE method
-JAVA_OPTS="$JAVA_OPTS -Dorg.apache.tomcat.util.http.HeaderParser=false"
-```
-```xml
-<!-- server.xml — remove or secure connectors -->
-<!-- Remove AJP connector (CVE-2020-1938 Ghostcat) -->
-<!-- <Connector port="8009" protocol="AJP/1.3" redirectPort="8443" /> -->
-
-<!-- Add security headers to ErrorReportValve -->
-<Valve className="org.apache.catalina.valves.ErrorReportValve"
-       showReport="false"
-       showServerInfo="false"/>
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Check current Jira version
-curl -u admin \
-  "https://jira.corp.example.com/rest/api/2/serverInfo" \
-  | jq '{version, buildNumber, deploymentType}'
-
-# Monitor Atlassian security advisories
-# RSS: https://www.atlassian.com/trust/security/advisories/rss
-# Email: security@atlassian.com notification list
-
-# Check for known CVEs against installed version
-# Reference: https://jira.atlassian.com/browse/JRASERVER (Data Center)
-```
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
+</div>
 
 ```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+direction: right
+a: "1 Patch"
+b: "2 Close\nthe network"
+c: "3 Few admins"
+d: "4 Few apps"
+e: "5 Watch"
+a -> b
+b -> c
+c -> d
+d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from Atlassian's documentation and published API lists, read in December 2026. **Nothing was run on a real Jira server.** Scripts marked **tested** ran against a small stand-in server. Try everything on a test system first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** system admin, and root on the nodes
+- **Changes:** firewall and `setenv.sh` changes can stop Jira. Do one at a time
+- **Names:** replace anything in `<angle_brackets>`, and `jira.example.com`, with your own values
 
----
+## 1. Patch
 
----
+This matters more than everything below. Attackers look for old Jira servers.
+
+- Use [a version with the December 2026 fixes](../../release-notes.md#security-fixes), and plan one update each month
+- Subscribe to [Atlassian's alerts](https://www.atlassian.com/trust/security/advisories)
+- Update the system, the proxy and the apps too
+
+## 2. Close the Network
+
+- If only your own people use Jira, put it **behind a VPN or an access proxy**, not on the open internet
+- Only the proxy may reach port 8080
+- Only the nodes may reach **40001 and 40011**. See [Ports](../../architecture/ports.md)
+- From outside, block `/secure/admin` and `/plugins/servlet/upm` at the proxy
+
+!!! danger "Firewall rules can lock you out"
+    First allow SSH from your admin network, answers to open connections, and everything Jira needs. Keep a console open. Test a new SSH connection before you add the rule that blocks the rest.
+
+## 3. Few Admins, and Safe Ones
+
+- [2 to 4 system admins](../access-control/index.md#admins), with own accounts and a second factor
+- Jira asks for the password again before admin work, and forgets it after 10 minutes. **Leave this on.** You can also limit admin work to certain IP addresses. See [Atlassian's guide](https://confluence.atlassian.com/adminjiraserver/configuring-secure-administrator-sessions-938847882.html)
+- Jira runs as the user `jira`, **never as root**. This user may write only to `logs`, `temp` and `work` in the install folder, and to the home folders
+
+## 4. Close Open Doors
+
+| Setting | Value | Where |
+|---|---|---|
+| Mode | Private | System > General configuration |
+| Sharing with anyone on the web | Off | System > General configuration |
+| Allowlist | On, with few entries | System > Allowlist |
+| Remote debugging, JMX over the network | Off | `setenv.sh` |
+| Attachments | Limit the size | System > Attachments |
+
+Never open **JMX** without a password and TLS. Someone could take over the server with it. An old page here did that.
+
+## 5. Few Apps
+
+An app can read everything in Jira. For each app, ask: who uses it, is it still updated, and does it send data out? Remove what nobody needs, in **Manage apps**. Try it on a test system first, because its fields and workflow steps go too.
+
+## 6. Limit Scripts
+
+**System > Rate limiting** protects Jira from scripts that ask too often. They get the answer `429`.
+
+- It counts **per person and per node**
+- First look at the access log to see what's normal. Then set a limit above it
+- Add an exception for important systems
+
+## 7. Watch
+
+**System > Audit log > Settings:** set *Security* and *Permissions* to **Full**, if you have the space.
+
+- Each node writes files to `<local_home>/log/audit`: up to 100 files of 100 MB
+- Send them to your central log system **with TLS**. Someone who takes over the server can delete the local ones
+
+Tell someone when you see:
+
+- a new system admin, or a change to sign-in or directories
+- a new or changed app
+- an export of all data
+- many failed sign-ins, or tokens used from new places
+
+## After a Possible Break-In
+
+1. Take Jira off the network. **Don't turn it off or build it again yet**: the traces would be lost
+2. Call your security team. Save disks, memory and logs
+3. Look for unknown admins, apps, tokens, webhooks and automation rules
+4. Build it on **new** servers from a clean backup, with a fixed version
+5. Replace all secrets: database, directory, mail, app links, tokens, sign-in and web certificates. Also the ones that people wrote in tickets
+
+## Verify
+
+From **outside** your network:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://jira.example.com/secure/admin/ViewApplicationProperties.jspa   # 403 or no answer
+nc -zv -w 5 <jira_node> 40001        # must fail
+nc -zv -w 5 <jira_node> 8080         # must fail
+```
+
+On a node:
+
+```bash
+ps -o user= -p "$(pgrep -u jira -o java)"                        # jira
+grep -nE 'jmxremote|jdwp' <install>/bin/setenv.sh                # nothing
+```
 
 ## See also
 
-- [Jira — Authentication](../authentication/)
-- [Jira — Access Control](../access-control/)
-- [Jira — Encryption](../encryption/)
+- [Access Control](../access-control/index.md)
+- [Encryption](../encryption/index.md)
+- [Release Notes](../../release-notes.md)

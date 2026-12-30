@@ -1,277 +1,88 @@
 ---
 tags:
-  - architecture
   - jira
-description: "Architecture Standards reference covering Project Naming Conventions, Workflow State Standards, Field Configuration Standards, Permission Scheme..."
+  - architecture
+description: "Simple standards for Jira: server sizes, project keys, workflows, fields, permissions and shared settings that stay easy to manage."
 ---
 # Jira — Architecture Standards
 
 <div class="kb-summary">
-Architecture Standards reference covering Project Naming Conventions, Workflow State Standards, Field Configuration Standards, Permission Scheme Standards, Notification Scheme Standards and 1 more sections.
+Simple rules that keep Jira fast and easy to manage.
 
-*Applies to: Jira Cloud / Data Center*
+*Applies to: Jira Data Center 10.3 LTS, 11.3 LTS and 12.0 · Jira Cloud where a section says so*
 </div>
 
 ```d2
-direction: down
-
-project_naming_conventions: "Project Naming Conventions" {shape: rectangle}
-field_configuration_standards: "Field Configuration Standards" {shape: rectangle}
-permission_scheme_standards: "Permission Scheme Standards" {shape: rectangle}
-notification_scheme_standards: "Notification Scheme Standards" {shape: rectangle}
-dashboard_standards: "Dashboard Standards" {shape: rectangle}
-
-project_naming_conventions -> field_configuration_standards: hardens
-field_configuration_standards -> permission_scheme_standards: hardens
-permission_scheme_standards -> notification_scheme_standards: hardens
-notification_scheme_standards -> dashboard_standards: hardens
+direction: right
+a: "Few shared\nsettings"
+b: "Simple\nworkflows"
+c: "Few custom\nfields"
+d: "Regular\nclean-up"
+a -> b
+b -> c
+c -> d
 ```
 
-## Project Naming Conventions
+These are **our rules**, not limits from Atlassian. Lines with a link come from Atlassian.
 
-Consistent project keys and names reduce confusion, simplify JQL queries, and enable automation rules that target predictable patterns.
+## Servers
 
-### Project Key Rules
-
-| Rule | Detail |
+| Topic | Rule |
 |---|---|
-| Length | 2–10 characters |
-| Characters | Uppercase letters only (no numbers, hyphens) |
-| Uniqueness | Must be globally unique in the instance |
-| Descriptive | Derive from team, product, or domain name |
+| Small site | For up to 100 projects, 5,000 tickets and 200 people, Atlassian says [8 GB of memory is enough](https://confluence.atlassian.com/adminjiraserver/jira-applications-installation-requirements-938846826.html) |
+| Bigger | Measure first. Give Jira more memory only if the numbers show a need |
+| Processor | x86, 64 bit. Atlassian supports nothing else |
+| Cluster | Use it if a stopped node must not stop the work. At least two nodes, and each must carry the full load alone |
+| Database | On its own server. Never use the built-in H2 for real work |
+| Local home | Fast **local** disk. No NFS |
 
-### Project Key Examples
+## Projects
 
-| Project Type | Example Key | Full Name |
-|---|---|---|
-| Software product | `AUTH` | Authentication Service |
-| Platform team | `PLAT` | Platform Engineering |
-| Operations/ITSM | `OPS` | Operations |
-| Data engineering | `DATA` | Data Platform |
-| Security | `SEC` | Security Engineering |
-| Release management | `REL` | Release Management |
-| Internal tooling | `TOOL` | Internal Tooling |
+- **Key:** 2 to 10 capital letters, such as `AUTH` or `PLAT`. Avoid JQL words such as `AND` or `IN`
+- **Name:** what it is, not who is in the team. Teams change
+- **Owner:** each project has one named person
+- **Old projects:** archive them. Don't delete them. [This script](../../operations/scripts/index.md#old-projects) finds them
 
-### Project Name Format
+## Shared Settings
 
-| Status | Category | Description |
-|---|---|---|
-| `Backlog` | To Do | Not yet scheduled for a sprint |
-| `To Do` | To Do | In sprint, not started |
-| `In Progress` | In Progress | Actively being worked on |
-| `In Review` | In Progress | PR open, awaiting code review |
-| `QA / Testing` | In Progress | In QA or integration testing |
-| `Blocked` | In Progress | Work halted, awaiting external dependency |
-| `Done` | Done | Complete and verified |
+Workflows, permissions, notifications and screens are *schemes*. **Many projects can share one scheme. If you change it, all of them change.**
 
-### Operations Workflow
+- Have a few standard schemes. Two are enough for many companies: one for software, one for operations
+- Give rights to **roles** in the scheme, and put **groups** in the roles. Then the scheme never changes when people change
+- Before you change one, look at its **Projects** column. To change one project only, copy the scheme first
 
-```mermaid
-stateDiagram-v2
-    [*] --> New
-    New --> Assigned : Triage
-    Assigned --> InProgress : Work started
-    InProgress --> PendingChange : Requires change approval
-    PendingChange --> InProgress : Change approved
-    InProgress --> PendingInfo : Awaiting information
-    PendingInfo --> InProgress : Info received
-    InProgress --> Resolved : Resolution applied
-    Resolved --> Closed : Confirmed resolved
-    Resolved --> InProgress : Reopened
+## Workflows
 
-    InProgress: In Progress
-    PendingChange: Pending Change
-    PendingInfo: Pending Information
-```
-
-### Transition Conditions and Validators
-
-| Transition | Validator | Post-Function |
-|---|---|---|
-| To Do → In Progress | None | Set `Start Date` to now |
-| In Progress → In Review | PR URL field must not be empty | None |
-| In Review → Done | No open sub-tasks | Set `Resolution` = Fixed |
-| Any → Blocked | `Blocked Reason` field required | None |
-| Any → Done | Assignee must be set | Set `Resolved Date` to now |
-
----
-
-## Field Configuration Standards
-
-### Mandatory Fields by Issue Type
-
-| Field | Story | Bug | Task | Epic |
-|---|---|---|---|---|
-| Summary | Required | Required | Required | Required |
-| Description | Required | Required | Optional | Required |
-| Assignee | Optional | Required | Optional | Required |
-| Priority | Optional | Required | Optional | Optional |
-| Story Points | Required | Optional | Optional | Required |
-| Epic Link | Required | Optional | Optional | N/A |
-| Labels | Optional | Optional | Optional | Optional |
-| Fix Version | Optional | Required | Optional | Required |
-| Components | Optional | Required | Optional | Optional |
-
-### Custom Fields (Global)
-
-| Field Name | Type | Purpose |
-|---|---|---|
-| `Story Points` | Number | Effort estimation |
-| `Epic Link` | Issue Link | Associates Story/Task to Epic |
-| `Sprint` | Sprint | Active sprint assignment |
-| `Team` | Select | Owning team (cross-project reporting) |
-| `Severity` | Select | Bug impact: Critical/High/Medium/Low |
-| `Root Cause` | Text | Post-incident root cause description |
-| `Service Affected` | Multi-select | For incidents: affected services |
-| `Risk Level` | Select | Change request risk: High/Medium/Low |
-| `PR URL` | URL | Pull request link |
-| `Blocked Reason` | Text | Required when status = Blocked |
-
-### Field Screen Schemes
-
-Map field screens to issue operations:
-
-| Screen | Shown When | Fields |
-|---|---|---|
-| Default Create Screen | Creating any issue | Summary, Issue Type, Description, Priority, Assignee, Epic Link, Story Points |
-| Default Edit Screen | Editing any issue | All fields |
-| Default View Screen | Viewing any issue | All fields (read-only layout) |
-| Transition: Done | Moving to Done | Resolution, Fix Version |
-| Transition: Blocked | Moving to Blocked | Blocked Reason |
-
----
-
-## Permission Scheme Standards
-
-### Standard Permission Schemes
-
-Define two baseline schemes:
-
-#### 1. Software Project Permissions
-
-| Permission | Grantee |
+| Software | Operations |
 |---|---|
-| Browse Projects | All logged-in users |
-| Create Issues | Project Role: Developers, Project Role: PM |
-| Edit Issues | Project Role: Developers, Project Role: PM |
-| Delete Issues | Project Role: PM, Group: jira-admins |
-| Assign Issues | Project Role: Developers, Project Role: PM |
-| Close Issues | Project Role: Developers, Project Role: PM |
-| Manage Sprints | Project Role: PM, Project Role: Scrum Master |
-| Administer Projects | Project Role: PM, Group: jira-admins |
-| Move Issues | Group: jira-admins |
-| Bulk Change | Group: jira-admins |
-| View Development Tools | Project Role: Developers |
+| To Do | New |
+| In Progress | Assigned |
+| In Review | In Progress |
+| Done | Waiting |
+| | Resolved |
+| | Closed |
 
-#### 2. Operations Project Permissions
+- Use as few statuses as you can. Each one needs someone who looks at it
+- Set a **Resolution** when work ends, and **clear it** when a ticket opens again. If you forget, reports are wrong
+- `Blocked` works better as a flag than as a status, because the ticket keeps its place
 
-| Permission | Grantee |
-|---|---|
-| Browse Projects | All logged-in users |
-| Create Issues | Group: jira-service-desk-users |
-| Edit Issues | Project Role: Agents, Group: jira-admins |
-| Close Issues | Project Role: Agents |
-| Assign Issues | Project Role: Agents |
-| Administer Projects | Group: jira-admins |
+## Custom Fields
 
-### Project Roles (Standard)
+Every field makes the search index bigger and slower.
 
-| Role | Typical Members |
-|---|---|
-| `Developers` | Engineering team members |
-| `PM` | Product managers, delivery leads |
-| `Scrum Master` | Scrum masters, agile coaches |
-| `Agents` | Service desk agents (ops/ITSM) |
-| `Stakeholders` | Read-only business stakeholders |
+- Look for an existing field first
+- Limit each field to the projects that need it (its *context*)
+- See which ones cost most: **System > Clustering > Actions > Custom field indexing**
+- Atlassian publishes [numbers above which Jira may get slow](https://confluence.atlassian.com/adminjiraserver/jira-software-guardrails-1141488685.html)
 
----
+## Filters and Dashboards
 
-## Notification Scheme Standards
-
-### Principles
-
-1. **Avoid notification fatigue** — only notify actors who need to act
-2. **Prefer digest over immediate** for low-priority events where possible
-3. **Do not notify on every comment** by default — only on @mention
-4. **Use project-specific overrides** sparingly; default to the global scheme
-
-### Standard Notification Events
-
-| Event | Notify |
-|---|---|
-| Issue Created | Assignee, Watchers |
-| Issue Assigned | Assignee |
-| Issue Updated (status change) | Assignee, Reporter |
-| Comment Added | Assignee, Reporter, Watchers |
-| Issue Resolved | Reporter |
-| Issue Closed | Reporter |
-| Issue Deleted | Current Assignee |
-| Due Date Approaching (1 day) | Assignee |
-| Sprint Started | All members of Sprint |
-| Sprint Completed | Project Lead, Scrum Master |
-
-### Escalation Notifications (Automation)
-
-Configure via Jira Automation for escalation beyond the notification scheme:
-
-```yaml
-Trigger:   Scheduled (every 1 hour)
-Condition: issue matches: priority = Critical AND status != Done
-           AND created < -4h
-Action:    Send email to Engineering Manager
-Action:    Add comment "@manager — Critical issue overdue"
-```
-
----
-
-## Dashboard Standards
-
-### Team-Level Dashboard (Template)
-
-Each team should maintain a shared dashboard with the following gadgets:
-
-| Gadget | JQL / Config | Purpose |
-|---|---|---|
-| Sprint Health | Active sprint, team project | Sprint burndown |
-| Issue Statistics | `project = PROJ AND sprint in openSprints()` | Status distribution |
-| Assigned to Me | `assignee = currentUser() AND status != Done` | Personal queue |
-| Recently Updated | `project = PROJ ORDER BY updated DESC` | Recent activity |
-| Days in Status | Custom field report | Identify stuck issues |
-| Velocity Chart | Board-level | Sprint-over-sprint velocity |
-
-### Management Dashboard (Template)
-
-| Gadget | Purpose |
-|---|---|
-| Multi-project issue count | Portfolio-level status at a glance |
-| Epic progress | Epic → Story completion percentage |
-| Open bugs by severity | Risk visibility |
-| Unresolved by team | Workload balance |
-| SLA adherence (JSM) | Operations performance |
-
-### Dashboard Naming Convention
-
-```text
-[SCOPE] - [TEAM/PROJECT] - [PURPOSE]
-
-Examples:
-  TEAM - Platform Engineering - Sprint Dashboard
-  MGMT - Engineering - Portfolio Overview
-  OPS  - Incident Management - SLA Dashboard
-```
-
-### Sharing Standards
-
-| Audience | Share With |
-|---|---|
-| Team dashboard | Project Role: All roles in project |
-| Management dashboard | Group: engineering-leads |
-| Public dashboards | All logged-in users (read) |
-
-Never share dashboards publicly (unauthenticated) unless the Jira instance is intentionally public-facing.
-
----
+- Share with a **role or group**. Never with everyone on the web
+- Name them `<team> - <purpose>`
+- For a daily board, limit the filter: `project = PROJ AND (statusCategory != Done OR updated >= -14d)`
 
 ## See also
 
-- [Jira — Deploy](../../deploy/)
+- [Access Control](../../security/access-control/index.md)
+- [Procedures](../../operations/procedures/index.md)
+- [How It Works](../how-it-works/index.md)
