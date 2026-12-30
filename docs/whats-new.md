@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — New NetBackup pages, and an exam map
+
+- **Check what anomaly detection watches.** On a new installation, VMware and database backups may be left out. [Check it](backup/products/netbackup/security/detection-isolation/index.md#check-what-is-watched).
+- **Is the second copy really there?** A green backup job tells you only about the first one. [Policies and lifecycle policies](backup/products/netbackup/operations/policies-lifecycles/index.md#is-the-second-copy-really-there).
+- **Jobs and backup images:** control jobs. Verify, copy, import and expire backups. [Read it](backup/products/netbackup/operations/jobs-images/index.md).
+- **Tuning:** job limits, streams, buffers and faster copies. [Read it](backup/products/netbackup/operations/tuning/index.md).
+- **COH-284:** each exam topic, and the page to read for it. [Exam map](backup/products/netbackup/learning-path/exam-map.md).
+- There is no page about NetBackup appliances, because we couldn't read those guides.
+- The facts come from Cohesity's guides. Nothing was run on a real system.
+
 ### 2026-12-30 — New Veeam pages, and an exam map
 
 - **Check your malware settings.** The inline scan is off until you turn it on, and file checks need the index in each job. [Malware detection](backup/products/veeam/security/malware-detection/index.md#turn-it-on).

@@ -107,6 +107,7 @@ You don't want to type this? The [script](../scripts/index.md#check-everything) 
 
 ## See also
 
+- [Is the second copy really there?](../policies-lifecycles/index.md#is-the-second-copy-really-there)
 - [Scripts](../scripts/index.md)
 - [Procedures](../procedures/index.md)
 - [Escalation](../../troubleshooting/escalation/index.md)

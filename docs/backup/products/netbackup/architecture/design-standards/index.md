@@ -92,6 +92,7 @@ Use names that show kind, site and keep time. An example, change it as you like:
 
 ## See also
 
+- [Policies and Lifecycle Policies](../../operations/policies-lifecycles/index.md)
 - [How It Works](../how-it-works/index.md)
 - [Encryption](../../security/encryption/index.md)
 - [Health Checks](../../operations/health-checks/index.md)

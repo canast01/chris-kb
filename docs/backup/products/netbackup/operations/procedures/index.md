@@ -179,6 +179,8 @@ More: [Deactivate a media server](https://docs.cohesity.com/docs/netbackup/11.3/
 
 ## See also
 
+- [Policies and Lifecycle Policies](../policies-lifecycles/index.md)
+- [Jobs and Backup Images](../jobs-images/index.md)
 - [Backup and Restore](../backup-restore/index.md)
 - [Health Checks](../health-checks/index.md)
 - [CLI Reference](../cli-reference/index.md)

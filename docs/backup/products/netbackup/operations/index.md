@@ -29,6 +29,21 @@ Daily work with NetBackup, restores, and care of the servers.
   <span>Policies, clients, storage, copies and planned work.</span>
 </a>
 
+<a class="kb-card" href="policies-lifecycles/">
+  <strong>Policies &amp; Lifecycle Policies</strong>
+  <span>Backup types, streams, extra copies and a second site.</span>
+</a>
+
+<a class="kb-card" href="jobs-images/">
+  <strong>Jobs &amp; Backup Images</strong>
+  <span>Control jobs. Verify, copy and import backups.</span>
+</a>
+
+<a class="kb-card" href="tuning/">
+  <strong>Tuning</strong>
+  <span>Limits, streams and buffers, one step at a time.</span>
+</a>
+
 <a class="kb-card" href="install-upgrade/">
   <strong>Install &amp; Upgrade</strong>
   <span>Upgrade to 11.3, in the right order.</span>

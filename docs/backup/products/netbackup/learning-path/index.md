@@ -78,5 +78,6 @@ Attackers delete backups first. Read [Hardening](../security/hardening/index.md)
 
 ## See also
 
+- [COH-284 Exam Map](exam-map.md)
 - [Deploy](../deploy/index.md)
 - [FAQ](../operations/faq.md)

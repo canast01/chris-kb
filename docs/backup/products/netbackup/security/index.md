@@ -34,5 +34,10 @@ How to protect the backups, so that they are still there after an attack.
   <span>A list of what protects you best.</span>
 </a>
 
+<a class="kb-card" href="detection-isolation/">
+  <strong>Detection &amp; Isolation</strong>
+  <span>Find an attack, lock backups, keep an isolated copy.</span>
+</a>
+
 </div>
 

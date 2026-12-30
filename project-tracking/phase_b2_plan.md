@@ -2,7 +2,7 @@
 
 Drafted 2026-12-30 from the Phase A gap notes in `cert_kb_queue.md`. Phase B1 fixed wrong content. **Phase B2 adds the missing pages.** Started 2026-12-30, in the order below. The decisions below are still open, so no section is merged or moved.
 
-Done: Veeam (2026-12-30). Data Domain waits for Dell's guides.
+Done: Veeam and NetBackup (2026-12-30), without NetBackup appliances (guides not found). Data Domain waits for Dell's guides.
 
 Each row lists only new pages. The full gap notes and exam sources stay in the queue. Page topics came from research done in July to November 2026, so check the exam page again before starting a section.
 

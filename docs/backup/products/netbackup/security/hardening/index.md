@@ -88,6 +88,8 @@ The **Dashboard** has a score for the security configuration. A high score means
 
 **Send alerts to people**, not only to the dashboard.
 
+The steps for both are in [Detection and Isolation](../detection-isolation/index.md). **On a new installation, VMware and database backups may not be watched.** Check it there.
+
 ## Updates
 
 - [ ] Look at the [security advisories](https://github.com/cohesity/SecAdvisory) each month
@@ -105,6 +107,7 @@ Once a year, on a test system: **sign in as administrator, and try to delete a l
 
 ## See also
 
+- [Detection, Locked Backups and Isolation](../detection-isolation/index.md)
 - [Restore after an attack](../../operations/backup-restore/index.md#restore-after-an-attack)
 - [Design Standards](../../architecture/design-standards/index.md)
 - [Health Checks](../../operations/health-checks/index.md)

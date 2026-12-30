@@ -7082,6 +7082,12 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
 - [x] backup/products/netbackup
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+  - B2 (2026-12-30): added policies and lifecycle policies, jobs and images, tuning, detection,
+    WORM and isolation, and the COH-284 exam map. Facts read in Cohesity's 11.3 guides, with a
+    source link per section. Not run on a real NetBackup server. Exam page checked again the same
+    day; the domain weights are from the 9-2025 guide. Not covered: appliances (COH-285, guides
+    not on docs.cohesity.com), disk staging, universal shares, Snapshot Manager, frozen tapes.
+    The 11.3 guides disagree on SIZE_DATA_BUFFERS for Windows (bpsetconfig or touch file).
 - [x] backup/products/veeam
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages (plus all 28 Veeam cmdlets); rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
   - B2 (2026-12-30): added backup methods, NAS/agents/plug-ins, Veeam ONE, Recovery Orchestrator
