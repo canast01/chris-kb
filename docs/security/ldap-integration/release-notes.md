@@ -1,51 +1,55 @@
 ---
 tags:
   - security
-description: "Version history and release notes for LDAP Integration."
+  - ldap-integration
+description: "Windows changes and security updates that affect applications using LDAP with Active Directory, with dates and what to do."
 ---
-# LDAP Integration — Release Notes
-
-*Applies to: All products (Security)*
+# LDAP Integration — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for LDAP Integration.
-</div>
+LDAP has no release notes of its own. This page lists the Windows changes that can affect applications using it.
 
-![Release Notes](../../assets/ldap-integration-release-notes.svg)
+*Applies to: Active Directory on Windows Server 2016 and later*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+This isn't a full list. Check Microsoft's pages, linked below, before you plan a change.
 
-## Version History
+## The Changes
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Date | What changed | What to do |
+|---|---|---|
+| March 2020 | New policy and events for LDAP channel binding, which ties a sign-in to its encrypted connection. The defaults didn't change | Look for events 3039 to 3041 before you require it |
+| August 2023 to January 2024 | More events (3074 and 3075) that show clients without channel binding. First for Windows Server 2022, then 2019 | Use them to find old clients |
+| Windows 11 24H2 | Windows encrypts its own LDAP connections by default | Normally nothing |
+| Windows Server 2025 | **New** Active Directory installations require LDAP signing. They refuse a name and password sent over plain LDAP | Move applications to LDAPS before you install it |
+| December 10, 2024 | Critical security update for LDAP in Windows, CVE-2024-49112. It affects clients and servers. CVE-2024-49113 was fixed on the same day | Check that all domain controllers and servers have this update or a later one |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q3 | 2024-Q3 | LDAP — TLS 1.3 enforcement across all services | Not yet verified |
-| 2024-Q1 | 2024-Q1 | LDAP — LDAPS certificate auto-rotation | Not yet verified |
-| 2023-Q3 | 2023-Q3 | LDAP — attribute schema documentation update | Not yet verified |
-| 2023-Q1 | 2023-Q1 | LDAP — referral chasing policy update | Not yet verified |
-| 2022-Q3 | 2022-Q3 | LDAP — binding account privilege reduction | Not yet verified |
+## Upgrading to Windows Server 2025
 
-## Key Terminology
+- If you already set a policy for LDAP signing, the upgrade keeps it
+- If you never set one, Windows Server 2025 requires signing
+- So look for event **2887** on your domain controllers first. It counts the sign-ins that would be refused. [How to find the applications](operations/index.md#fix-sign-in-problems)
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+```d2
+direction: down
+a: "Look for event 2887\non the domain controllers"
+b: "Is it there?" {shape: diamond}
+c: "Turn on the logging for event 2889\nto find the applications"
+d: "Move them to LDAPS"
+e: "Ready to upgrade"
+a -> b
+b -> c: yes
+c -> d
+d -> a: check again
+b -> e: "no, for some weeks"
+```
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## See also
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [LDAP Integration](index.md)
+- [LDAP Integration Procedures](operations/index.md)
+- [Microsoft: LDAP signing](https://learn.microsoft.com/windows-server/identity/ad-ds/ldap-signing)
+- [Microsoft: LDAP channel binding](https://learn.microsoft.com/windows-server/identity/ad-ds/ldap-channel-binding)
+- [Microsoft: CVE-2024-49112](https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2024-49112)

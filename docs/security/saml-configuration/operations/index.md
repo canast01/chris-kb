@@ -2,146 +2,169 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and..."
+description: "Set up SAML single sign-on with Microsoft Entra ID or Okta, add claims, replace the signing certificate without an outage, and fix failed sign-ins."
 ---
 # SAML Configuration — Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for configuring SAML SSO with Azure Entra ID and Okta, managing attribute mappings, rotating signing certificates, and troubleshooting assertion failures.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+How to set up SAML single sign-on, replace the signing certificate without an outage, and fix failed sign-ins.
+
+*Applies to: SAML 2.0 with Microsoft Entra ID (formerly Azure AD) or Okta*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Role:** Cloud Application Administrator or Application Administrator in Entra ID, or an application administrator in Okta. Also an administrator in the application
+- **Way back:** test the application's local administrator account now, and stay signed in with it in a second browser
+- **Values:** the Entity ID and ACS URL from the application's own documentation
+- **Not for vCenter:** vCenter's own identity provider setting uses OpenID Connect. See [MFA for vCenter](../../mfa/operations/index.md#mfa-for-vcenter)
 
----
+## Set Up Microsoft Entra ID
 
-## Configure SAML SSO with Azure Entra ID
+1. In the Entra admin center, go to **Entra ID > Enterprise apps > New application**. Search the gallery first. If your product is there, its guide has the exact values.
+2. If it isn't, choose **Create your own application**, then **Integrate any other application you don't find in the gallery (Non-gallery)**.
+3. Open **Single sign-on** and choose **SAML**.
+4. Edit **Basic SAML Configuration**:
 
-Register an application in Azure Entra ID and configure it as a SAML identity provider.
+| Field | Value |
+|---|---|
+| Identifier (Entity ID) | From the application, for example `https://app.corp.example.com/saml/metadata` |
+| Reply URL (ACS URL) | From the application, for example `https://app.corp.example.com/saml/acs` |
+| Sign on URL | The application's sign-in page |
 
-1. In Azure Entra ID admin centre, navigate to **Enterprise applications > New application > Create your own application**. Name the app (e.g., `vSphere-SAML`) and select **Integrate any other application you don't find in the gallery**.
-2. Go to **Single sign-on > SAML** and click **Edit** on **Basic SAML Configuration**:
-   - **Identifier (Entity ID)**: `https://vcenter.corp.local/websso/SAML2/Metadata/vsphere.local`
-   - **Reply URL (ACS URL)**: `https://vcenter.corp.local/websso/SAML2/SSO/vsphere.local`
-   - **Sign on URL**: `https://vcenter.corp.local/ui`
-3. Under **Attributes & Claims**, configure the required claim mappings (see "Add a New SAML Attribute Mapping").
-4. Download the **Federation Metadata XML** from the **SAML Signing Certificate** section.
-5. Import the metadata XML into the service provider (vCenter, Aria, or other app) via its SAML IdP configuration screen.
-6. Assign the Entra ID application to the relevant user groups under **Users and groups**.
-7. Test SSO by clicking **Test** in the Azure portal — confirm the sign-in flow completes and the correct attributes are passed.
+5. Under **Attributes & Claims**, set the NameID and add the claims the application needs. For groups, choose **Groups assigned to the application**.
+6. Under **SAML Certificates**, copy the **App Federation Metadata Url** or download the certificate. Add a shared mailbox to the notification addresses.
+7. Enter the values in the application.
+8. Under **Users and groups**, assign a small test group. Users must be **direct** members, because nested groups don't get access.
+9. Check that **Properties > Assignment required?** is **Yes**. With **No**, everyone in the tenant can sign in.
+10. Do the [sign-in test](#test-a-sign-in). Then assign the other groups.
 
----
+## Set Up Okta
 
-## Configure SAML SSO with Okta
+1. In the Okta Admin Console, go to **Applications > Applications > Create App Integration** and choose **SAML 2.0**.
+2. Fill in:
 
-Set up an Okta application integration to provide SAML 2.0 SSO for an enterprise platform.
+| Field | Value |
+|---|---|
+| Single sign-on URL | The ACS URL |
+| Audience URI (SP Entity ID) | The Entity ID of the application |
+| Name ID format | What the application expects |
+| Application username | The value that identifies the user |
 
-1. In Okta Admin, navigate to **Applications > Applications > Create App Integration** and select **SAML 2.0**.
-2. Name the app and click **Next**. On the **Configure SAML** tab, enter:
-   - **Single sign-on URL**: `https://app.corp.local/saml/acs`
-   - **Audience URI (SP Entity ID)**: `https://app.corp.local/saml/metadata`
-   - **Name ID format**: `EmailAddress`
-   - **Application username**: `Email`
-3. Add attribute statements as required (e.g., `firstName`, `lastName`, `groups`).
-4. Click **Next > Finish**. On the **Sign On** tab, click **View Setup Instructions** and download the IdP metadata XML or note the SSO URL and certificate.
-5. Import the Okta IdP metadata into the service provider's SAML configuration.
-6. Under **Assignments**, assign the application to the relevant Okta groups.
-7. Open a private browser window, navigate to the app URL, and confirm the SAML redirect to Okta and back completes successfully.
+3. Add the attribute statements, for example `email` with the value `user.email`.
+4. If you need groups, add a **group attribute statement** with a filter that matches only this application's groups. Don't send all groups.
+5. Finish. Take the metadata from the **Sign On** tab and enter it in the application.
+6. On the **Assignments** tab, assign a small test group.
+7. Do the [sign-in test](#test-a-sign-in).
 
----
+## Add a Claim
 
-## Add a New SAML Attribute Mapping
+1. Find the exact name the application expects. Capital letters count.
+2. In Entra ID, open the application, then **Single sign-on > Attributes & Claims > Edit > Add new claim**. In Okta, edit the attribute statements in the SAML settings.
+3. Enter the name and choose the source, for example `user.department`.
+4. Sign in again and look for the claim in the answer. An open session keeps the old values.
 
-Add or update attribute statements passed in the SAML assertion to support application role assignment.
+For roles in Entra ID, create **app roles** and send `user.assignedroles`. That works better than groups if users are in many of them.
 
-1. Identify the attribute name and format required by the service provider (check the SP's documentation or SAML trace).
-2. In Azure Entra ID, navigate to the enterprise application > **Single sign-on > Attributes & Claims > Edit**.
-3. Click **Add new claim** and enter:
-   - **Name**: e.g., `role`
-   - **Source**: `Attribute`
-   - **Source attribute**: e.g., `user.assignedroles` or a directory extension attribute
-4. Click **Save**.
-5. In Okta, navigate to the app > **Sign On > Edit > Attribute Statements** and add:
-   - **Name**: `role`
-   - **Value**: `user.roles` (or appropriate Okta expression)
-6. Test the updated assertion using a browser SAML tracer extension (e.g., SAML-tracer for Chrome/Firefox) to confirm the attribute appears with the expected value.
-7. Verify the service provider recognises the new attribute and grants the expected role.
+## Replace the Signing Certificate
 
----
+Do it before the old one ends. The order depends on one question:
 
-## Rotate SAML Signing Certificate
+```d2
+direction: down
+n: "1. Create the new certificate in the IdP.\nLeave it inactive"
+q: "Can the application trust\ntwo certificates at once?" {shape: diamond}
+a: "2. Add the new one to the application.\nKeep the old one"
+b: "3. Make the new one active in the IdP"
+c: "2. Agree a short outage"
+d: "3. Make the new one active, and change\nthe application straight after"
+t: "4. Test a new sign-in"
+r: "5. Remove the old certificate"
+n -> q
+q -> a: yes
+a -> b
+b -> t
+q -> c: no
+c -> d
+d -> t
+t -> r: it works
+```
 
-Replace the SAML signing certificate before expiry to avoid SSO outages.
+In Entra ID:
 
-1. Check the current certificate expiry date in Azure Entra ID: **Enterprise application > Single sign-on > SAML Signing Certificate > Expiration date**.
-2. In the Azure portal, click **New Certificate** — this generates a new certificate without yet activating it.
-3. Download the new certificate (Base64 format) and import it into the service provider as a secondary/pending IdP certificate. (Most SPs support dual-certificate trust to allow a seamless cut-over.)
-4. In the Azure portal, click the three-dot menu on the new certificate and select **Make active** — from this point all assertions will be signed with the new certificate.
-5. Test SSO immediately after activation: log in via the SP and confirm the assertion validates without error.
-6. Remove the old certificate from the SP's trust store once SSO is confirmed working with the new certificate.
-7. Update the certificate expiry date in the asset register and set a reminder 60 days before the new certificate expires.
+1. Open the application, then **Single sign-on**. Next to **SAML Certificates**, select **Edit**.
+2. Choose **New Certificate**, set the end date and save. Its status is **Inactive**.
+3. Download it from the **...** menu and add it to the application.
+4. Choose **... > Make certificate active**.
+5. Test with a new private browser window.
 
----
+!!! danger "Has the old certificate already ended?"
+    Then Entra ID starts to use a new certificate **as soon as you create it**, even while it's shown as inactive. Create it only when you are ready to change the application too.
 
-## Test SAML Authentication Flow
+**Does the sign-in fail?** Make the old certificate active again if it hasn't ended, and check which certificate the application has.
 
-Validate the full SAML authentication flow for an application after any configuration change.
+```bash
+# End date and fingerprint of a downloaded certificate
+openssl x509 -noout -enddate -fingerprint -sha256 -in idp-signing.cer
+```
 
-1. Install the SAML-tracer browser extension (Firefox or Chrome) and open it in the browser developer panel.
-2. Open a private browser window, navigate to the SP-initiated SSO URL (e.g., `https://app.corp.local/saml/login`), and log in with a test account.
-3. In SAML-tracer, capture the SAML request (SAMLRequest) sent to the IdP and the SAML response (SAMLResponse) returned to the ACS URL.
-4. Decode the SAMLResponse (Base64 → XML) and verify:
-   - `<Issuer>` matches the IdP entity ID
-   - `<NameID>` contains the expected user identifier
-   - All required attributes are present with correct values
-   - `NotBefore` and `NotOnOrAfter` timestamps are within the valid window
-5. Confirm the SP accepts the assertion and the user lands on the correct page with the expected role.
-6. Test the IdP-initiated flow if supported: log in to the IdP portal and launch the app from the app tile.
-7. Record the test results in the change ticket.
+This needs the Base64 version. For the raw version, add `-inform der`.
 
----
+## Test a Sign-in
 
-## Troubleshoot SAML Assertion Failures
+1. Open a private browser window with the SAML-tracer extension allowed in it.
+2. Go to the application's address and sign in as a **test user**, not as an administrator. In Entra ID, a Global Administrator can get in without being assigned.
+3. In SAML-tracer, look at the answer sent to the ACS URL:
 
-Diagnose and resolve errors in the SAML authentication flow reported by users or applications.
+| Part | Should be |
+|---|---|
+| `Issuer` | The Entity ID of the IdP |
+| `Audience` | The Entity ID of the application |
+| `NameID` | The right user |
+| `NotBefore`, `NotOnOrAfter` | Around the current time, in UTC |
+| Attributes | All the claims and groups you need |
 
-1. Ask the affected user for the exact error message displayed by the application (e.g., "SAML assertion signature invalid", "Unknown user", "Attribute mapping failure").
-2. Capture a SAML trace from a failing session using the SAML-tracer extension and decode the SAMLResponse.
-3. Common failure causes and resolutions:
-   - **Signature invalid**: The SP is using a cached copy of the old signing certificate — re-import the current IdP certificate into the SP.
-   - **Unknown NameID / user not found**: The NameID format does not match what the SP expects — align the format (email vs. UPN vs. persistent identifier) between IdP and SP.
-   - **Clock skew**: The SP's system clock differs from the IdP by more than the allowed tolerance — synchronise NTP on the SP server: `w32tm /resync /force`.
-   - **Attribute missing**: A required attribute is not included in the assertion — add the attribute mapping in the IdP (see "Add a New SAML Attribute Mapping").
-4. After applying the fix, re-run the authentication test and confirm success.
-5. Document the root cause and resolution in the incident record.
+4. Check that the user has the right role, and no more than that.
+5. Try a user who **isn't** assigned. That sign-in must fail.
 
----
+!!! warning "Protect the trace"
+    A SAML answer can let someone sign in as the user while it's still valid. It also holds personal data. Never put it in a ticket or on a website.
 
-## Disable SAML for a Specific Application
+## Fix a Failed Sign-in
 
-Revert an application from SAML SSO to local authentication as part of decommissioning or emergency access recovery.
+1. Where does it stop? If the error is on the Microsoft or Okta page, look in the IdP's sign-in log. If it's on the application's page, look in the application's log.
+2. Is it one user or everyone? One user points to assignment, NameID or groups. Everyone points to a certificate, a URL or the clock.
+3. Do the [sign-in test](#test-a-sign-in) and compare the values.
+4. Fix the cause:
 
-1. Log in to the application using a local administrator account (bypass SSO — typically a break-glass account or direct URL such as `https://app.corp.local/local-login`).
-2. In the application's authentication settings, disable or remove the SAML IdP configuration.
-3. Re-enable local authentication or an alternative identity source (LDAP) as the fallback.
-4. In Azure Entra ID or Okta, navigate to the application and disable SSO: set the SSO mode to `Disabled` or delete the application integration if the app is being decommissioned.
-5. Unassign users and groups from the IdP application to prevent orphaned assignments.
-6. Notify affected users of the authentication method change and provide new login instructions.
-7. Update the SSO application register and remove the entry from the SAML configuration documentation.
+| Cause | Fix |
+|---|---|
+| Certificate | Compare the fingerprint in the application with the active one in the IdP |
+| URL or Entity ID | Copy it again. `http` or `https`, capital letters and a `/` at the end all count |
+| NameID | Send the value that the application has for this user |
+| Clock | Linux: `chronyc tracking`. Windows: `w32tm /query /status` |
+| Groups | Is the user in more than 150 groups, or only in a nested one? See [Groups](../index.md#groups) |
 
----
+Never turn off the signature check to get people working again. Anyone could then sign in as anyone.
+
+## Stop Using SAML for an Application
+
+1. Sign in with the local administrator account.
+2. Make sure users have another way to sign in, and tell them about it.
+3. Turn off SAML in the application, and test.
+4. In Entra ID, set **Properties > Enabled for users to sign-in?** to **No**. In Okta, deactivate the application.
+5. Wait until you are sure. Then delete it in the IdP.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] An assigned user can sign in and has the right role
+- [ ] A user who isn't assigned can't sign in
+- [ ] The local administrator account still works
+- [ ] The certificate's end date is recorded, and the warning goes to a shared mailbox
 
 ## See also
 
-- [Security — Overview](../)
+- [SAML Configuration](../index.md)
+- [SAML Configuration FAQ](faq.md)
+- [Authentication Failures](../../troubleshooting/authentication-failures/index.md)
+- [Microsoft: manage SAML certificates](https://learn.microsoft.com/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on)

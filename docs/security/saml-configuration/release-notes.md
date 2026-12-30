@@ -1,51 +1,59 @@
 ---
 tags:
   - security
-description: "Version history and release notes for SAML Configuration."
+  - saml-configuration
+description: "Serious SAML sign-in bypass vulnerabilities in ruby-saml, GitLab, Fortinet and authentik, with dates and fixed versions."
 ---
-# SAML Configuration — Release Notes
-
-*Applies to: All products (Security)*
+# SAML Configuration — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for SAML Configuration.
-</div>
+SAML 2.0 itself rarely changes. The products that read it do need security updates, because a mistake there can let anyone sign in.
 
-![Release Notes](../../assets/saml-configuration-release-notes.svg)
+*Applies to: Products that use SAML 2.0 for sign-in*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+These are examples, not a full list. Follow the security notices of every product that uses SAML in your environment.
 
-## Version History
+## Sign-in Bypass Problems
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Each of these could let an attacker sign in as someone else, because the product didn't check the signature correctly.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q3 | 2024-Q3 | SAML — SHA-256 assertion signing enforced | Not yet verified |
-| 2024-Q1 | 2024-Q1 | SAML — IdP metadata auto-refresh rollout | Not yet verified |
-| 2023-Q3 | 2023-Q3 | SAML — certificate rotation automation | Not yet verified |
-| 2023-Q1 | 2023-Q1 | SAML — attribute mapping standard update | Not yet verified |
-| 2022-Q3 | 2022-Q3 | SAML — IDP-initiated SSO audit trail | Not yet verified |
+| Date | Product | Fixed in |
+|---|---|---|
+| September 10, 2024 | ruby-saml library, CVE-2024-45409 | 1.17.0, 1.12.3 |
+| September 17, 2024 | GitLab, the same problem | 17.3.3, 17.2.7, 17.1.8, 17.0.8, 16.11.10 |
+| March 12, 2025 | ruby-saml library, CVE-2025-25291 and CVE-2025-25292 | 1.18.0, 1.12.4 |
+| March 12, 2025 | GitLab, the same problems | 17.9.2, 17.8.5, 17.7.7 |
+| December 9, 2025 | Fortinet FortiOS, FortiProxy, FortiWeb and FortiSwitchManager with FortiCloud sign-in, CVE-2025-59718 and CVE-2025-59719. **Used in real attacks** | See Fortinet's notice |
+| May 28, 2026 | authentik, CVE-2026-47201 | 2026.5.1, 2026.2.4, 2025.12.6 |
 
-## Key Terminology
+These versions fixed the problem named here. Newer ones fix more, so install the latest supported version.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+## If You Had an Affected Version
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+```d2
+direction: down
+a: "Install the update"
+b: "Compare administrator sign-ins:\napplication log and IdP log"
+c: "Is each one in both logs?" {shape: diamond}
+d: "Record that you checked"
+e: "Treat it as a security incident"
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+```
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+1. Install the update.
+2. Look in the application's log for administrator sign-ins that have **no match** in the IdP's sign-in log. A forged sign-in never reaches the IdP.
+3. If you find one, treat it as a security incident.
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+## See also
 
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [SAML Configuration](index.md)
+- [SAML Configuration Procedures](operations/index.md)
+- [ruby-saml security notices](https://github.com/SAML-Toolkits/ruby-saml/security/advisories)
+- [Fortinet FG-IR-25-647](https://fortiguard.fortinet.com/psirt/FG-IR-25-647)
+- [authentik security notices](https://github.com/goauthentik/authentik/security/advisories)

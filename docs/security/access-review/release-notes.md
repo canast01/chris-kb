@@ -1,51 +1,50 @@
 ---
 tags:
   - security
-description: "Version history and release notes for Access Review."
+  - access-review
+description: "Rules about how often user access must be reviewed, from PCI DSS and NIST, with dates."
 ---
-# Access Review — Release Notes
-
-*Applies to: All products (Security)*
+# Access Review — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for Access Review.
-</div>
+An access review is a process, so it has no versions. This page lists outside rules that affect how often you do it.
 
-![Release Notes](../../assets/access-review-release-notes.svg)
+*Applies to: Organizations that follow PCI DSS 4.0.1 or NIST SP 800-53 Revision 5*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+Ask your compliance team which rules apply to you. Your own policy can be stricter.
 
-## Version History
+## The Rules
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Rule | What it asks for | Since |
+|---|---|---|
+| PCI DSS 7.2.4 | Review all user accounts and their access at least **every six months**, including vendor accounts. Fix what is wrong. Management confirms the result | Required since March 31, 2025 |
+| PCI DSS 7.2.5.1 | Review application and system accounts regularly. Your own risk analysis sets how often | Required since March 31, 2025 |
+| NIST SP 800-53 AC-2 | Review accounts. Your organization sets how often | Revision 5, September 2020 |
+| NIST SP 800-53 AC-6(7) | Review the privileges of the roles you choose, and remove those that aren't needed | Revision 5, September 2020 |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q4 | 2024-Q4 | Access Review — quarterly cycle automation update | Not yet verified |
-| 2024-Q2 | 2024-Q2 | Access Review — Joiner-Mover-Leaver workflow | Not yet verified |
-| 2023-Q4 | 2023-Q4 | Access Review — Entra ID integration improvements | Not yet verified |
-| 2023-Q2 | 2023-Q2 | Access Review — SoD conflict detection update | Not yet verified |
-| 2022-Q4 | 2022-Q4 | Access Review — certification campaign template v2 | Not yet verified |
+## Which Rule Applies?
 
-## Key Terminology
+```d2
+direction: down
+a: "Does the system handle card payments?" {shape: diamond}
+b: "User accounts:\nat least every six months"
+c: "System accounts:\nas your risk analysis says"
+d: "Do you follow NIST SP 800-53?" {shape: diamond}
+e: "Use the dates your organization set"
+f: "Use your own security policy"
+a -> b: yes
+a -> c: yes
+a -> d: no
+d -> e: yes
+d -> f: no
+```
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+## See also
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [Access Review](index.md)
+- [Access Review Procedures](operations/index.md)
+- [PCI SSC: document library](https://www.pcisecuritystandards.org/document_library/)
+- [NIST SP 800-53 Revision 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

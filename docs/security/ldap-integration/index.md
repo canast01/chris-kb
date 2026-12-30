@@ -1,143 +1,122 @@
 ---
-title: Standard LDAP Integration
 tags:
   - security
-description: "Canonical LDAP/Active Directory integration reference for all KB-covered products. Use this page for field definitions, security standards, and..."
+  - ldap-integration
+search:
+  boost: 1.5
+description: "The settings an application needs to use Active Directory over LDAPS, how to look after the service account and certificates, and what common errors mean."
 ---
-
-# Standard LDAP Integration
+# LDAP Integration
 
 <div class="kb-summary">
-Canonical LDAP/Active Directory integration reference for all KB-covered products. Use this page for field definitions, security standards, and connectivity testing. Product authentication pages link here for the shared baseline and document only their product-specific steps.
+The settings most applications ask for when you connect them to Active Directory, and the choices behind them. The steps are in Procedures.
+
+*Applies to: Active Directory on Windows Server 2016 and later. Field names differ between applications*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Connectivity testing, service account standards, sync troubleshooting</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Test the connection, create the service account, set up vCenter and Aria Operations, change the password.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Error 49, slow sign-in, missing users, nested groups and moving to another server.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>Windows changes that can stop an application from signing people in.</span></a>
 </div>
 
----
+## Is LDAP the Right Choice?
 
-## Standard Field Reference
+- **Ask the Active Directory team** for the server names, the Base DN and the service account. Don't guess them
+- **Is LDAP the right choice?** If the application supports [SAML](../saml-configuration/index.md) or OpenID Connect, prefer that. The application then never sees the password, and you can require MFA
 
-These fields appear in virtually every product's LDAP configuration. Values must be agreed with the AD team before deploying any integration.
+## How a Sign-in Works
 
-| Field | Standard Value | Notes |
-|---|---|---|
-| LDAP URL (primary) | `ldaps://dc01.corp.local:636` | Use LDAPS — never plain LDAP in production |
-| LDAP URL (secondary) | `ldaps://dc02.corp.local:636` | Always configure a secondary for resilience |
-| Use SSL / TLS | Yes | Mandatory |
-| Base DN | `DC=corp,DC=local` | Top-level DN for all searches |
-| User DN (bind account) | `CN=svc-ldap-ro,OU=ServiceAccounts,DC=corp,DC=local` | Read-only service account — see service account standards below |
-| User Search Base | `OU=Users,DC=corp,DC=local` | Scope searches to users OU only |
-| Group Search Base | `OU=Groups,DC=corp,DC=local` | Scope group searches |
-| Username attribute | `sAMAccountName` | Use `userPrincipalName` if cross-domain |
-| Display name attribute | `displayName` | |
-| Email attribute | `mail` | |
-| Group member attribute | `member` | For static groups; use `memberOf` on user objects for reverse lookup |
-| Synchronisation interval | 60 minutes | Incremental sync where supported; use `uSNChanged` for large directories |
-| Nested groups | Enable if required | Evaluate performance impact on large directories |
-
----
-
-## Service Account Standards
-
-Every LDAP integration must use a dedicated service account, never a personal account.
-
-| Requirement | Standard |
-|---|---|
-| Name | `svc-<product>-ldap` (e.g. `svc-jira-ldap`, `svc-snow-ldap`) |
-| AD group | `SVC-LDAP-ReadOnly` — grants read access to Users and Groups OUs |
-| Password type | Managed by CyberArk (preferred) or PAM vault — never stored in config files |
-| Password rotation | Every 90 days or on personnel change |
-| Account type | Non-expiring password, account never expires, cannot log on interactively |
-| Permissions | Read-only on Users and Groups OUs only — no write access, no admin rights |
-| Expiry audit | Review quarterly — disable if unused for 30 days |
-
----
-
-## Connectivity Testing
-
-Run before configuring any product to confirm the bind account and search base work correctly.
-
-```bash
-# Test LDAPS connectivity and bind
-ldapsearch -H ldaps://dc01.corp.local:636 \
-  -D "CN=svc-ldap-ro,OU=ServiceAccounts,DC=corp,DC=local" \
-  -W \
-  -b "DC=corp,DC=local" \
-  -s sub \
-  "(sAMAccountName=testuser)" \
-  displayName mail memberOf
-
-# Test TLS certificate validity
-openssl s_client -connect dc01.corp.local:636 -showcerts </dev/null 2>&1 | \
-  openssl x509 -noout -dates -subject -issuer
-
-# Verify secondary DC is reachable
-ldapsearch -H ldaps://dc02.corp.local:636 \
-  -D "CN=svc-ldap-ro,OU=ServiceAccounts,DC=corp,DC=local" \
-  -W \
-  -b "DC=corp,DC=local" \
-  -s base "(objectClass=*)"
+```d2
+direction: down
+u: "User types a name and password"
+a: "Application"
+s: "1. Sign in as the service account\nand find the user"
+f: "Was one user found?" {shape: diamond}
+b: "2. Sign in as that user\nto check the password"
+p: "Is the password right?" {shape: diamond}
+g: "3. Read the user's groups\nand give the matching role"
+x: "Sign-in refused"
+u -> a
+a -> s: "LDAPS, port 636"
+s -> f
+f -> b: yes
+f -> x: no
+b -> p
+p -> g: yes
+p -> x: "no: LDAP error 49"
 ```
 
----
+## The Settings
 
-## Synchronisation and Failover
+The names are examples. Use your own.
 
-- **Always configure both primary and secondary DCs.** Single-DC configuration causes outages during patching windows.
-- **Incremental sync**: where supported, use `uSNChanged` attribute (Active Directory) to sync only changed objects. Reduces load for directories > 10,000 users.
-- **Full sync schedule**: run outside business hours (e.g. 02:00). Incremental can run every 15–60 minutes.
-- **Failover behaviour**: confirm with the product team whether failover is automatic or requires manual intervention on DC failure.
-
----
-
-## TLS Certificate Management
-
-| Item | Action |
-|---|---|
-| Certificate expiry | Alert at 60 days; renew at 30 days |
-| Root CA | Import the internal CA root certificate into the product's trust store |
-| Hostname validation | Ensure the LDAP URL matches the certificate SAN or CN exactly |
-| Self-signed certs | Never use in production — always use CA-signed certificates |
-| Certificate change | Coordinate with AD team; update all integrations before cutover |
-
----
-
-## Common Issues
-
-| Symptom | Likely Cause | Resolution |
+| Setting | Example | Notes |
 |---|---|---|
-| `LDAP: Invalid credentials` | Bind account password expired or changed | Rotate password in PAM vault, update product config |
-| `SSL handshake failure` | CA certificate not trusted, or TLS version mismatch | Import CA root cert into product trust store; confirm TLS 1.2+ |
-| `No such object` | Wrong Base DN or OU moved in AD | Confirm Base DN with AD team; update search base |
-| Connection timeout | Port 636 blocked by firewall | Confirm firewall rules; test with `nc -zv dc01.corp.local 636` |
-| Users not syncing | Incremental sync missed changes | Trigger full sync; check `uSNChanged` attribute support |
-| Groups not resolving | Group search base too narrow, or nested groups not enabled | Expand group search base; enable nested group support |
-| `Referral` errors | Search base set to root; DC returns referral to child domain | Set search base to specific domain DN, not bare root |
+| Primary server | `ldaps://dc01.corp.example.com:636` | Use the full name, not an IP address. It must be in the server's certificate |
+| Secondary server | `ldaps://dc02.corp.example.com:636` | Test that the application really switches to it |
+| Base DN | `DC=corp,DC=example,DC=com` | Where searches start |
+| Service account | `svc-app-ldap@corp.example.com` | One for each application. Some applications want the full DN instead |
+| User search base | `OU=Staff,DC=corp,DC=example,DC=com` | Smaller is faster |
+| Group search base | `OU=Groups,DC=corp,DC=example,DC=com` | Must contain every group you give a role to |
+| User name attribute | `sAMAccountName` | Unique in one domain only. Use `userPrincipalName` if you have several domains |
+| Name and email | `displayName`, `mail` | `mail` can be empty |
+| Group membership | `member` on the group, `memberOf` on the user | Neither shows the user's primary group, normally Domain Users |
 
----
+### Which Port
 
-## Product-Specific LDAP Pages
+| Port | Use |
+|---|---|
+| 636 | LDAPS to one domain. The usual choice |
+| 3269 | LDAPS to the global catalog, which covers all domains in the forest but holds only some of the attributes |
+| 389 | Plain LDAP. Passwords can be read on the network, unless the application turns on encryption with StartTLS |
 
-Each product documents its exact configuration path and any non-standard field names:
+## The Service Account
 
-- [Jira — Authentication](../../itsm/jira/security/authentication/index.md)
-- [Confluence — Authentication](../../itsm/confluence/security/authentication/index.md)
-- [ServiceNow — Authentication](../../itsm/servicenow/security/authentication/index.md)
-- [vCenter — Authentication](../../virtualization/vmware/products/vcenter/security/authentication//)
-- [NSX — Authentication](../../virtualization/vmware/products/nsx/security/authentication//)
-- [ONTAP — Authentication](../../storage/products/netapp/ontap/security/authentication//)
-- [Veeam — Authentication](../../backup/products/veeam/security/authentication/index.md)
+- **One account for each application.** Then one mistake can't lock out the others
+- **No admin rights.** Reading users and groups normally needs no extra rights at all
+- **Never an admin or domain controller group,** such as Domain Admins or Read-only Domain Controllers
+- **No local or remote desktop sign-in,** set by Group Policy
+- **Password in a vault,** with an owner and a date for the next change. Use the [two-account method](operations/index.md#change-the-service-account-password), so nobody is locked out
 
----
+## Certificates
 
-## Related Pages
+- **What does the application need?** Usually the root CA certificate, and any intermediate ones. **vCenter is different:** it wants the certificate of each domain controller
+- **Never turn off certificate checking** to make an error go away. Someone could then pretend to be your domain controller and collect passwords
+- **Watch the end dates** of the domain controller certificates. Tell the application owners before one is replaced
 
-- [Standard SAML Configuration](../saml-configuration/index.md)
+## Copying Users on a Schedule
+
+Some applications copy users and groups every hour or so, instead of looking them up each time.
+
+- **Someone who leaves can keep access until the next copy.** For urgent cases, also disable the user in the application
+- **Large results:** Active Directory returns at most 1,000 entries at a time by default. If the application stops at exactly 1,000 users, turn on **paging**
+- **"Only changes" copies:** if they use `uSNChanged`, they must always ask the same domain controller. Its values differ on each one. After a switch to another, run a full copy
+
+## Common Problems
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Error 49 | Wrong password, or a locked, disabled or expired account | Look up the `data` code in [LDAP Errors](../troubleshooting/authentication-failures/index.md#ldap-errors) |
+| Certificate or TLS error | Expired certificate, wrong name, or a CA the application doesn't trust | Run the [connection test](operations/index.md#test-the-connection) |
+| No such object (error 32) | Wrong Base DN, or the OU was moved or renamed | Ask the Active Directory team for the current DN |
+| Connection timeout | Firewall or wrong server name | `nc -zv dc01.corp.example.com 636` |
+| User signs in but has no role | Group outside the search base, or a nested group | See [nested groups](operations/faq.md#nested-groups) |
+| Referral error (error 10) | The data is in another domain | Search in that domain, or use the global catalog |
+
+## Set Up Your Product
+
+- [vCenter](../../virtualization/vmware/products/vcenter/security/authentication.md)
+- [NSX](../../virtualization/vmware/products/nsx/security/authentication.md)
+- [ONTAP](../../storage/products/netapp/ontap/security/authentication.md)
+- [Veeam](../../backup/products/veeam/security/authentication/index.md)
+- [Jira](../../itsm/jira/security/authentication/index.md)
+- [Confluence](../../itsm/confluence/security/authentication/index.md)
+- [ServiceNow](../../itsm/servicenow/security/authentication/index.md)
+
+## See also
+
+- [LDAP Integration Procedures](operations/index.md)
+- [SAML Configuration](../saml-configuration/index.md)
+- [Multi-Factor Authentication](../mfa/index.md)
 - [Active Directory](../../compute/windows-server/active-directory/index.md)
-- [MFA](../mfa/index.md)

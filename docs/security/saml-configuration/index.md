@@ -1,232 +1,119 @@
 ---
-title: Standard SAML Configuration
 tags:
   - security
-description: "Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security..."
+  - saml-configuration
+search:
+  boost: 1.5
+description: "How SAML single sign-on works, the values each side needs, group limits in Microsoft Entra ID, security settings, and common errors."
 ---
-
-# Standard SAML Configuration
+# SAML Configuration
 
 <div class="kb-summary">
-Canonical SAML 2.0 SSO reference for all KB-covered products. Covers SP/IdP concepts, attribute mapping, Azure AD (Entra ID) and Okta setup, security requirements, and troubleshooting. Product authentication pages link here for the shared baseline and document only their product-specific ACS URLs and entity IDs.
+How SAML single sign-on works, and the values both sides need. The steps are in Procedures.
+
+*Applies to: SAML 2.0 with Microsoft Entra ID (formerly Azure AD) or Okta*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Azure AD and Okta setup, attribute mapping, certificate lifecycle, SSO troubleshooting</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Set up Entra ID or Okta, change claims, replace the signing certificate, fix failed sign-ins.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Token lifetime, missing groups, InResponseTo errors, people who leave.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>Serious SAML security problems and the versions that fix them.</span></a>
 </div>
 
----
+## Check Your Application First
 
-## Standard Field Reference
+- **Check that the application supports SAML.** Some use OpenID Connect instead. **vCenter's own identity provider setting is one of them.** See [MFA for vCenter](../mfa/operations/index.md#mfa-for-vcenter). VMware Cloud Foundation 9.0 single sign-on accepts both
+- **Keep a local administrator account** in the application, in case single sign-on breaks
 
-These fields are configured on both sides — the IdP and the SP. Collect all values before starting configuration on either end.
+## How a Sign-in Works
 
-### SP-Side Fields (configured in the product)
+Two names appear everywhere. The **service provider (SP)** is the application. The **identity provider (IdP)** is Entra ID or Okta.
 
-| Field | Description | Example |
+```d2
+shape: sequence_diagram
+b: Browser
+sp: "Application (SP)"
+idp: "Entra ID or Okta (IdP)"
+b -> sp: "1. Open the application"
+sp -> b: "2. Go to the IdP with this request"
+b -> idp: "3. Sign in, with MFA"
+idp -> b: "4. Signed answer: who you are, your groups"
+b -> sp: "5. Send the answer to the ACS URL"
+sp -> sp: "6. Check signature, audience and time"
+sp -> b: "7. Signed in"
+```
+
+The application and the IdP never talk to each other directly here. Everything goes through the browser.
+
+## Values Both Sides Need
+
+| Value | Comes from | Notes |
 |---|---|---|
-| Entity ID (SP) | Unique URI identifying this SP to the IdP | `https://jira.corp.local` |
-| ACS URL | Where the IdP POSTs the SAML assertion after auth | `https://jira.corp.local/plugins/servlet/saml/auth` |
-| Name ID Format | Format for the user identifier in the assertion | `urn:oasis:names:tc:SAML:2.0:nameid-format:emailAddress` |
-| IdP Entity ID | Unique URI of the IdP — from IdP metadata | `https://sts.windows.net/{tenant-id}/` |
-| IdP SSO URL | IdP's login endpoint — from IdP metadata | `https://login.microsoftonline.com/{tenant-id}/saml2` |
-| IdP Certificate | X.509 cert used to sign assertions — from IdP metadata | Download from IdP metadata XML |
-| Sign requests | Whether the SP signs AuthnRequests sent to IdP | Enable (RSA-SHA256) |
-| Require signed assertions | Whether the SP requires the IdP to sign assertions | Enable |
+| Entity ID of the application | Application | Called **Identifier** in Entra ID, **Audience URI** in Okta |
+| ACS URL | Application | Where the answer is sent. Called **Reply URL** in Entra ID, **Single sign-on URL** in Okta. Must match exactly |
+| Entity ID of the IdP | IdP | In Entra ID: `https://sts.windows.net/<tenant-id>/` |
+| Sign-in URL of the IdP | IdP | In Entra ID: `https://login.microsoftonline.com/<tenant-id>/saml2` |
+| Signing certificate | IdP | The application uses it to check the signature |
+| NameID | Agree on both sides | Identifies the user. See below |
 
-### Standard Attribute Mapping
+If both products can import **metadata**, a file with these values, use that. It avoids typing mistakes.
 
-All products map the same core SAML attributes. The attribute names vary slightly by IdP — use the table below to locate the correct value.
+### Choose the NameID Carefully
 
-| SP Field | Azure AD (Entra ID) | Okta | ADFS |
-|---|---|---|---|
-| Username / Name ID | `user.mail` or `user.userprincipalname` | `user.login` | `SAMAccountName` |
-| Display name | `user.displayname` | `user.displayName` | `displayName` |
-| Email | `user.mail` | `user.email` | `mail` |
-| Groups | `user.groups` (group object IDs) | `user.groups` | `memberOf` |
-| First name | `user.givenname` | `user.firstName` | `givenName` |
-| Last name | `user.surname` | `user.lastName` | `sn` |
+An email address is easy to read, but it can change, and it can later be given to another person. That person would then get the old user's account. If the application allows it, use a value that never changes, such as the employee number or the Entra object ID. Don't change it later without a plan, because users can lose their existing accounts.
 
-> **Group sync note**: Azure AD sends group Object IDs in the `groups` claim by default, not group names. Either configure group name claims in the Enterprise App, or map Object IDs to group names in the product.
+## Groups
 
----
-
-## Azure AD (Entra ID) Setup
-
-The most common IdP across the estate. Follow this sequence for any new product integration.
-
-### 1. Create the Enterprise Application
-
-```text
-Azure Portal → Entra ID → Enterprise Applications
-→ New Application → Create your own application
-→ Name: "<Product> SAML SSO"  (e.g. "Jira SAML SSO")
-→ "Integrate any other application you don't find in the gallery"
-→ Create
-```
-
-### 2. Configure Single Sign-On
-
-```text
-Enterprise App → Single sign-on → SAML
-```
-
-**Basic SAML Configuration:**
-
-| Field | Value |
+| Topic | Entra ID |
 |---|---|
-| Identifier (Entity ID) | SP Entity ID from the product |
-| Reply URL (ACS URL) | ACS URL from the product |
-| Sign on URL | Product's login URL (optional but recommended) |
-| Relay State | Leave blank unless product requires it |
-| Logout URL | Product's SLO endpoint if supported |
+| What is sent | Object IDs by default, not names. Map those in the application, or choose names for groups that are synced from Active Directory |
+| Limit | **150 groups.** A user in more than 150 gets no group list at all, and so has no role |
+| Best way around it | Choose **Groups assigned to the application** |
+| Nested groups | Not included with that choice. The user must be a direct member of the assigned group |
 
-### 3. Configure Attributes and Claims
+## Security Settings
 
-Default claims to configure:
-
-```text
-Unique User Identifier (Name ID):  user.mail
-                                   (format: emailAddress)
-
-Additional claims:
-  displayName  →  user.displayname
-  mail         →  user.mail
-  groups       →  user.groups  (select "Groups assigned to application")
-```
-
-> Restrict group claims to **"Groups assigned to the application"** — sending all user groups inflates assertion size and may cause 413 errors on the ACS endpoint.
-
-### 4. Download Metadata and Upload to Product
-
-```text
-Certificate (Base64) → Download
-Federation Metadata XML → Download URL (copy, don't download)
-```
-
-Import either the certificate or the full metadata XML into the product's SAML configuration.
-
-### 5. Assign Users and Groups
-
-```text
-Enterprise App → Users and Groups → Add user/group
-```
-
-Assign the relevant AD groups (not individual users). Only assigned users/groups can authenticate through this app.
-
----
-
-## Okta Setup
-
-### 1. Create Application
-
-```text
-Okta Admin → Applications → Create App Integration
-→ SAML 2.0 → Next
-```
-
-### 2. Configure SAML Settings
-
-| Field | Value |
+| Setting | Advice |
 |---|---|
-| Single sign-on URL (ACS) | ACS URL from the product |
-| Audience URI (Entity ID) | SP Entity ID from the product |
-| Name ID format | EmailAddress |
-| Application username | Email |
+| Signed answer | Always. The application must refuse unsigned ones. If both sides support it, sign the response **and** the assertion |
+| Signing method | SHA-256. SHA-1 is only for old applications |
+| Signed requests | Optional. It proves that the request came from your application. It does **not** protect the answer. In Entra ID it also stops sign-ins that start from My Apps, and the **Test** button |
+| Encrypted assertion | Optional. The connection is already encrypted. Useful if the answer holds personal data |
+| Local sign-in | Turn it off for normal users. Keep one emergency account, with its password in the vault and an alert when it's used |
+| Updates | Keep the application's SAML code up to date. See [Changes to Know About](release-notes.md) |
 
-### 3. Attribute Statements
+## Signing Certificate
 
-| Name | Value |
+An Entra ID signing certificate lasts three years by default. Entra ID sends an email 60, 30 and 7 days before the end, but only to the addresses on its list. Add a shared mailbox there. Follow [Replace the Signing Certificate](operations/index.md#replace-the-signing-certificate).
+
+## Common Problems
+
+| What you see | Likely cause |
 |---|---|
-| `displayName` | `user.displayName` |
-| `mail` | `user.email` |
-| `firstName` | `user.firstName` |
-| `lastName` | `user.lastName` |
+| Invalid signature | The IdP has a new certificate and the application still has the old one |
+| `AADSTS50011` | The ACS URL isn't in the Reply URL list |
+| `AADSTS50105` | The user isn't assigned to the application |
+| `AADSTS700016` | The Entity ID doesn't match, or it's the wrong tenant |
+| Wrong audience | The application's Entity ID is different on the two sides |
+| User not found | The NameID isn't what the application expects |
+| No role after sign-in | No groups were sent. See [Groups](#groups) |
+| "Not yet valid" or "expired" | The clock on the application server is wrong |
+| Sign-in goes round in a loop | The application doesn't keep its session. Check its cookies, public URL and load balancer |
 
-**Group Attribute Statement:**
+The steps are in [Fix a Failed Sign-in](operations/index.md#fix-a-failed-sign-in).
 
-| Name | Filter |
-|---|---|
-| `groups` | Matches regex: `.*` (or restrict to specific groups) |
+## Set Up Your Product
 
-### 4. Finish and Assign
+- [Jira](../../itsm/jira/security/authentication/index.md)
+- [Confluence](../../itsm/confluence/security/authentication/index.md)
+- [ServiceNow](../../itsm/servicenow/security/authentication/index.md)
+- [ONTAP System Manager](../../storage/products/netapp/ontap/security/authentication.md)
+- [CyberArk](../products/cyberark/security/authentication/index.md)
+- [VMware Cloud Foundation](../../virtualization/vmware/products/vmware-cloud-foundation/security/authentication.md)
 
-Download the IdP metadata or certificate from the **Sign On** tab, import into the product. Assign Okta groups in the **Assignments** tab.
+## See also
 
----
-
-## Security Requirements
-
-All SAML integrations must meet these minimum standards before production use.
-
-| Requirement | Standard | Reason |
-|---|---|---|
-| Sign AuthnRequests | Required | Prevents assertion injection from other SPs |
-| Sign Assertions | Required | Integrity — confirms assertion is from trusted IdP |
-| Encrypt Assertions | Recommended | Confidentiality — prevents assertion interception |
-| Signature algorithm | RSA-SHA256 minimum | SHA-1 is deprecated and broken |
-| Certificate expiry monitoring | Alert at 60 days | SAML breaks instantly when signing cert expires |
-| Enforce SSO (disable local login) | Required for admin accounts | Prevents SSO bypass via local credentials |
-| Session timeout alignment | Match IdP session (typically 8h) | Prevents session mismatch issues |
-
----
-
-## Certificate Lifecycle
-
-SAML signing certificates expire — this is the most common cause of sudden SAML outages.
-
-```bash
-# Check the IdP certificate expiry (from the downloaded cert file)
-openssl x509 -noout -dates -in idp-signing.crt
-
-# Check an SP signing certificate (if the SP uses one)
-openssl x509 -noout -dates -in sp-signing.crt
-```
-
-**Rotation procedure:**
-1. Get new certificate from IdP (for IdP cert rotation) or generate new SP cert
-2. Add the new certificate alongside the existing one in both SP and IdP config
-3. Test with a non-admin user account
-4. Remove the old certificate after confirming all sessions use the new cert
-5. Update the monitoring alert with the new expiry date
-
----
-
-## Common Issues
-
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| `Signature validation failed` | IdP cert in product is stale / expired | Re-download and update the IdP certificate |
-| `Invalid ACS URL` | ACS URL in IdP doesn't match SP exactly | Confirm URL including trailing slash; must be exact match |
-| `Audience restriction failed` | Entity ID mismatch between SP and IdP | Ensure SP Entity ID configured in IdP matches exactly |
-| `Name ID not found` | Attribute claim not mapping to a valid user | Confirm Name ID format and attribute value; check user exists in SP |
-| `Groups not syncing` | Group claim missing or sending Object IDs | Configure group name claim in Azure AD; or map Object IDs in product |
-| `413 Request Entity Too Large` | Too many group claims in assertion | Restrict group claim to groups assigned to the application |
-| Login loop (redirect bouncing) | SP doesn't recognise valid session after assertion | Clear browser cookies; check SP session configuration |
-| `Clock skew` error | Server time drift > 5 minutes | Sync NTP on SP server; SAML assertions have short validity windows |
-
----
-
-## Product-Specific SAML Pages
-
-Each product documents its exact ACS URL, Entity ID format, and any quirks:
-
-- [Jira — Authentication](../../itsm/jira/security/authentication/index.md)
-- [Confluence — Authentication](../../itsm/confluence/security/authentication/index.md)
-- [ServiceNow — Authentication](../../itsm/servicenow/security/authentication/index.md)
-- [vCenter — Authentication](../../virtualization/vmware/products/vcenter/security/authentication.md)
-- [VCF — Authentication](../../virtualization/vmware/products/vmware-cloud-foundation/security/authentication//)
-- [ONTAP System Manager — Authentication](../../storage/products/netapp/ontap/security/authentication.md)
-- [CyberArk — Authentication](../../security/products/cyberark/security/authentication/index.md)
-
----
-
-## Related Pages
-
-- [Standard LDAP Integration](../ldap-integration/index.md)
-- [MFA](../mfa/index.md)
-- [Active Directory](../../compute/windows-server/active-directory/index.md)
+- [SAML Configuration Procedures](operations/index.md)
+- [Multi-Factor Authentication](../mfa/index.md)
+- [LDAP Integration](../ldap-integration/index.md)
+- [Microsoft: group claims](https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-fed-group-claims)

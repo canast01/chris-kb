@@ -148,21 +148,25 @@ If certificate expiry causes a login or service failure:
 
 ---
 
-## SAML Federation (External IdP)
+## Identity Provider Federation
 
-vCenter can act as a SAML service provider for an external IdP such as ADFS, Okta, or Azure AD. This enables MFA enforcement at the IdP level without requiring MFA on every VCSA individually.
+vCenter can send users to an outside identity provider to sign in. vCenter then never sees the password, and the provider can require MFA. It uses **OpenID Connect**, not SAML.
 
-Configure at **Administration → Single Sign On → Configuration → Identity Provider → Set up SAML Service Provider**.
+| Provider | Needs |
+|---|---|
+| AD FS | vSphere 7.0 or later |
+| Okta | vSphere 8.0 Update 1 or later |
+| Microsoft Entra ID | vSphere 8.0 Update 2 or later |
+| PingFederate | vSphere 8.0 Update 3 or later |
 
-### ADFS Configuration (High Level)
+- **Only one** outside provider at a time, plus the local `vsphere.local` domain
+- **AD FS** needs an Application Group with OpenID Connect, not a Relying Party Trust for SAML
+- **Okta, Entra ID and PingFederate** also need a SCIM application, which copies users and groups to vCenter
+- **VMware Cloud Foundation 9.0** single sign-on is a separate feature. It accepts SAML 2.0 as well
 
-1. Export the vCenter SAML metadata from **SSO → Configuration → SAML Service Provider → Download Service Provider Metadata**
-2. In ADFS: Add a new Relying Party Trust using the metadata file
-3. Add claim rules: `UPN → NameID`, `Token-Groups (unqualified names) → Group`
-4. In vCenter: Set the IdP metadata URL (your ADFS federation metadata endpoint)
-5. Test login: users should be redirected to ADFS login page and returned to vSphere Client with their AD group memberships
+Follow [Broadcom's guide for your provider](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on-authentication/configuring-vcenter-server-identity-provider-federation-authentication.html). Before you switch, read [MFA for vCenter](../../../../../security/mfa/operations/index.md#mfa-for-vcenter).
 
-After federation is configured, grant permissions to AD groups (not individual users) in vCenter. The group SID comparison is done via the SAML assertion attributes.
+After that, give permissions to groups, not to single users.
 
 ---
 
@@ -233,7 +237,7 @@ AD account lockouts caused by vCenter (e.g. cached wrong password in identity so
 ## Related Reference
 
 - [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+- [MFA for vCenter](../../../../../security/mfa/operations/index.md#mfa-for-vcenter) — which providers work, and what to check before you switch
 
 ## See also
 

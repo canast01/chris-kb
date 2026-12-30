@@ -3,58 +3,90 @@ tags:
   - saml-configuration
   - faq
   - operations
-description: "Common questions about SAML Configuration operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about SAML token lifetime, missing groups, InResponseTo errors, slow sign-in, and what happens when someone leaves."
 ---
-# SAML Configuration — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# SAML Configuration — FAQ
 
 <div class="kb-summary">
-Common questions about SAML Configuration operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about SAML single sign-on.
+
+*Applies to: SAML 2.0 with Microsoft Entra ID (formerly Azure AD) or Okta*
 </div>
-![SAML Configuration — Frequently Asked Questions](../../../assets/security-saml-configuration-operations-faq.svg)
 
-## General
+## Where to Start
 
-**Q: How do I verify the SAML metadata version and validity?**
-A: Check `validUntil` attribute in IdP metadata XML. Download fresh metadata from your IdP (e.g., Azure AD: `https://login.microsoftonline.com/<tenantid>/federationmetadata/2007-06/federationmetadata.xml`). Verify SP metadata is current in the IdP.
+```d2
+direction: down
+a: "Where does it stop?" {shape: diamond}
+b: "On the Microsoft or Okta page"
+c: "On the application's page"
+d: "Signed in, but no role"
+e: "Read the sign-in log of the IdP"
+f: "Read the application's log.\nCheck certificate, URLs and clock"
+g: "Check the groups"
+a -> b
+a -> c
+a -> d
+b -> e
+c -> f
+d -> g
+```
 
-**Q: How do I check the current SAML Configuration version?**
-A: `curl -s <idp-metadata-url> | grep validUntil`
+## Sessions
 
-## Configuration
+### How long is a SAML answer valid?
 
-**Q: What is the default SAML assertion lifetime and when should it change?**
-A: Default is typically 1 hour (3600 seconds) for the assertion validity period. Reduce to 5-15 minutes for high-security applications. Extend to 8 hours for low-sensitivity internal apps where user experience is the priority.
+In Entra ID, one hour by default. That is how long the application may **accept** it, not how long the user stays signed in. The application sets its own session length.
 
-**Q: How do I enable SAML attribute mapping for role-based access?**
-A: In the IdP, configure claim rules to include group membership in the SAML assertion (e.g., `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups`). In the SP, map the group claim to the application's role attribute. Test with a SAML tracer.
+So don't make it longer to give users a longer session. Change the session length in the application, or use **Sign-in frequency** in Conditional Access.
 
-## Operations
+### Someone left the company. Is disabling the account enough?
 
-**Q: How do I rotate SAML signing certificates without breaking SSO?**
-A: Add the new certificate to the IdP as a secondary signing cert. Update the SP's metadata with both certificates. Verify SSO works with both. Remove the old certificate from the IdP after the SP's certificate cache has expired (usually 24-48 hours).
+Not always. They can't start a **new** sign-in, but an open session in the application can continue. SAML also doesn't delete the account in the application, and API tokens may still work. End the sessions and disable the account there too. If the application supports SCIM, it can do this automatically.
 
-**Q: What is the correct procedure to add a new SP to an existing SAML IdP?**
-A: Obtain the SP's metadata XML. Add as an Enterprise Application (Azure AD) or SAML SP (ADFS/Okta). Configure ACS URL, Entity ID, and attribute mapping. Test with SAML tracer (Chrome extension). Verify NameID format matches SP expectations.
+## Problems
 
-## Troubleshooting
+### What does "InResponseTo" in an error mean?
 
-**Q: SAML SSO fails with 'Response has wrong InResponseTo'. What does it mean?**
-A: The SP received a SAML response for a different request (replay or session mismatch). Usually caused by load balancers breaking sticky sessions. Ensure session affinity is configured, or the SP uses a distributed session store. Check clock skew (must be <5 minutes).
+The application got an answer to a question it doesn't remember asking. Common causes:
 
-**Q: SAML SSO login takes >5 seconds — where do I start?**
-A: Check IdP response time. Verify SP-to-IdP network latency. Review SAML assertion size (large group claims inflate assertion and parsing time). Check if SP is doing synchronous LDAP lookup on each SSO event.
+- The user saved the **IdP's** sign-in page as a bookmark, or used the Back button
+- There are several application servers, and the answer reached a different one. Share the sessions between them, or keep each user on the same server
+- The browser blocked the application's cookie
 
-## Backup and Recovery
+Don't turn the check off. It protects against stolen answers being used again.
 
-**Q: How often should I back up SAML configuration?**
-A: Export SP metadata and IdP configuration weekly. Store in version control. Include claim rules, attribute mappings, and certificate thumbprints. Before rotating certificates, always back up the current IdP/SP configuration.
+### A user signs in but has no role. Why?
 
-**Q: Can I restore a broken SAML integration without affecting other SP integrations?**
-A: Yes — each SP integration is independent in Azure AD/Okta/ADFS. Remove the broken app registration and re-add it using the backed-up SP metadata. Other SP integrations are not affected.
+Probably no groups were sent. In Entra ID, that happens if the user is in more than 150 groups, or only in a nested group. See [Groups](../index.md#groups).
 
-## See Also
+### Single sign-on is slow. Where do I look?
 
-- [SAML Configuration Operations](index.md)
-- [SAML Configuration Troubleshooting](../../troubleshooting/index.md)
+Use the browser's network view (F12) to see which step takes the time:
+
+- **At the IdP:** often the MFA prompt
+- **At the ACS URL:** the application. It may be looking up the user in LDAP or another service
+
+## Changes
+
+### How do I add another application?
+
+Create a new one in the IdP for each application. Don't share one, because each needs its own Entity ID, groups and certificate dates. Follow [the setup steps](index.md#set-up-microsoft-entra-id).
+
+### How do I replace the signing certificate without an outage?
+
+Add the new certificate to the **application** first, then make it active in the IdP. See [Replace the Signing Certificate](index.md#replace-the-signing-certificate).
+
+### What should I back up?
+
+After each change, save the metadata of both sides, the list of claims and the assigned groups. Metadata has no private keys. If your application signs or decrypts, its private key belongs in the vault.
+
+### Does fixing one application affect the others?
+
+Normally not. In Entra ID, each application has its own signing certificate and settings. Before you change anything, check that you have the right application open. A **Conditional Access** change can affect all of them.
+
+## See also
+
+- [SAML Configuration](../index.md)
+- [SAML Configuration Procedures](index.md)
+- [Microsoft: token lifetimes](https://learn.microsoft.com/entra/identity-platform/configurable-token-lifetimes)

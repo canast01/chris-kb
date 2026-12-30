@@ -2,163 +2,222 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups..."
+  - access-review
+description: "Export Active Directory and Linux access, review admin groups, disable unused accounts safely, and keep proof."
 ---
-# Access Review — Procedures
+# Access Review: Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for conducting, documenting, and remediating periodic access reviews across AD, service accounts, and privileged groups.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+How to run an access review: export the access, get decisions, remove what is not needed and prove it.
+
+*Applies to: Active Directory on Windows Server 2016 and later, and Linux servers*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** an account allowed to read Active Directory, on a computer with the Active Directory PowerShell module. Changes need more rights
+- **Safe steps:** exports only read. Disabling, moving or removing accounts needs an approved change
+- **Way back:** check that the Active Directory Recycle Bin is on **before** you delete anything. It is off by default, and it can't bring back objects deleted before it was turned on
+- **Emergency account:** make sure it works, and that nobody removes it by mistake
 
----
+```powershell
+# Is the Recycle Bin on? An empty EnabledScopes means no.
+Get-ADOptionalFeature -Filter 'Name -like "Recycle Bin*"' | Select-Object Name, EnabledScopes
+```
 
-## Run Quarterly Access Review
+Create one folder for the review, on a location that only the review team can read:
 
-Initiate a formal access review cycle to confirm that all user accounts hold only the access required for their current role.
+```powershell
+$dir = 'D:\AccessReview\2026-Q4'
+New-Item -ItemType Directory -Path $dir
+```
 
-1. Open the Identity Governance tool (e.g., SailPoint, Saviynt, or AD-based script) and create a new campaign scoped to all Active Directory users.
-2. Set the review period to 90 days and assign managers as reviewers for their direct reports.
-3. Export the current access snapshot: `Get-ADUser -Filter * -Properties MemberOf | Select-Object Name,SamAccountName,MemberOf | Export-Csv C:\AccessReview\users-$(Get-Date -Format yyyyMMdd).csv`.
-4. Send the reviewer task list via email with a 10-business-day deadline.
-5. Track completion percentage daily in the governance dashboard; chase non-respondents at the 5-day mark.
-6. Close the campaign and capture the final approval log for audit evidence.
+## The Order of Work
 
----
+```d2
+direction: down
+a: "1. Export users and groups.\nThis only reads"
+b: "2. Reviewers decide:\nadmin groups, service accounts,\nunused accounts, Linux"
+c: "Is there an approved change?" {shape: diamond}
+d: "3. Disable or remove the access"
+e: "Wait. Change nothing"
+f: "4. Export again and compare"
+g: "5. Store the proof"
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+d -> f
+f -> g
+```
 
-## Export AD Group Membership Report
+## Export the Users
 
-Generate a full report of AD group memberships to support certification and audit activities.
+```powershell
+Get-ADUser -Filter * -Properties LastLogonDate, PasswordLastSet, whenCreated, Description, MemberOf |
+  Select-Object Name, SamAccountName, Enabled, LastLogonDate, PasswordLastSet, whenCreated, Description,
+    @{n='Groups'; e={ ($_.MemberOf | ForEach-Object { ($_ -split '(?<!\\),')[0] -replace '^CN=' }) -join '; ' }} |
+  Export-Csv "$dir\users.csv" -NoTypeInformation -Encoding UTF8
+```
 
-1. Run the following PowerShell on a domain controller or a machine with RSAT installed:
-   ```powershell
-   Get-ADGroup -Filter * -SearchBase "OU=Security Groups,DC=corp,DC=local" |
-     ForEach-Object {
-       $g = $_.Name
-       Get-ADGroupMember -Identity $_ -Recursive |
-         Select-Object @{n='Group';e={$g}}, Name, SamAccountName, objectClass
-     } | Export-Csv C:\AccessReview\group-membership-$(Get-Date -Format yyyyMMdd).csv -NoTypeInformation
-   ```
-2. Open the CSV in Excel and apply a pivot table grouped by `Group` to count members per group.
-3. Flag any group with more than 50 members for targeted review.
-4. Compare against the previous quarter's export to identify new additions: `Compare-Object (Import-Csv .\prev.csv) (Import-Csv .\current.csv) -Property SamAccountName`.
-5. Save the report to the shared audit evidence folder under `\\fileserver\Audit\AccessReview\`.
+`MemberOf` shows direct groups only. It leaves out the primary group, which is normally Domain Users, and groups inside other groups.
 
----
+## Export the Groups
 
-## Remove Stale Accounts
+```powershell
+Get-ADGroup -Filter 'GroupCategory -eq "Security"' | ForEach-Object {
+  $g = $_
+  try {
+    Get-ADGroupMember -Identity $g -ErrorAction Stop |
+      Select-Object @{n='Group'; e={$g.SamAccountName}}, Name, SamAccountName, objectClass
+  } catch { Write-Warning "$($g.SamAccountName): $($_.Exception.Message)" }
+} | Export-Csv "$dir\groups.csv" -NoTypeInformation -Encoding UTF8
+```
 
-Disable or delete accounts identified as inactive during the access review to reduce the attack surface.
+Read every warning. A group that failed is **missing from the file**, so review it by hand. This can happen when a group has members from another forest.
 
-1. Identify accounts inactive for more than 90 days:
-   ```powershell
-   $cutoff = (Get-Date).AddDays(-90)
-   Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
-     Select-Object Name,SamAccountName,LastLogonDate | Export-Csv C:\AccessReview\stale-accounts.csv
-   ```
-2. Cross-check the stale list against HR systems to confirm the employees are no longer active.
-3. Disable (do not immediately delete) each confirmed stale account:
-   ```powershell
-   Disable-ADAccount -Identity <SamAccountName>
-   Move-ADObject -Identity <DN> -TargetPath "OU=Disabled Users,DC=corp,DC=local"
-   ```
-4. Set an account expiry 30 days in the future to allow grace-period restoration: `Set-ADAccountExpiration -Identity <SamAccountName> -DateTime (Get-Date).AddDays(30)`.
-5. After the 30-day hold, remove the account if no reinstatement request has been raised: `Remove-ADUser -Identity <SamAccountName> -Confirm:$false`.
-6. Log each removal with the ticket reference in the access review evidence document.
+Compare with the last review. Include the group, or you will miss someone who moved between groups:
 
----
+```powershell
+$old = Import-Csv 'D:\AccessReview\2026-Q3\groups.csv'
+$new = Import-Csv "$dir\groups.csv"
+Compare-Object $old $new -Property Group, SamAccountName | Sort-Object Group
+# =>  added since last time      <=  removed since last time
+```
 
-## Review Service Account Access
+## Review the Admin Groups
 
-Ensure service accounts hold only the minimum permissions needed for their function.
+Look at each group twice. The first command shows groups inside the group. The second shows the people at the end.
 
-1. List all service accounts in their dedicated OU:
-   ```powershell
-   Get-ADUser -Filter * -SearchBase "OU=Service Accounts,DC=corp,DC=local" -Properties Description,MemberOf |
-     Select-Object Name,SamAccountName,Description,MemberOf | Export-Csv C:\AccessReview\service-accounts.csv
-   ```
-2. For each service account, confirm there is a documented owner in the CMDB or service account register.
-3. Review group memberships and remove any group that is not listed in the service account's approved access record.
-4. Verify no service account has interactive logon rights unless explicitly approved: `Get-GPO -All | Get-GPOReport -ReportType XML | Select-String "SeInteractiveLogonRight"`.
-5. Check that each service account password was rotated within the last 365 days; flag exceptions for immediate rotation.
-6. Update the service account register with the review date and any changes made.
+```powershell
+foreach ($g in 'Domain Admins','Enterprise Admins','Schema Admins','Administrators','Account Operators','Backup Operators','Server Operators') {
+  "== $g : direct members";  Get-ADGroupMember $g | Select-Object Name, SamAccountName, objectClass
+  "== $g : everyone inside"; Get-ADGroupMember $g -Recursive | Select-Object Name, SamAccountName, objectClass
+}
+```
 
----
+Enterprise Admins and Schema Admins exist only in the first (root) domain of the forest. Run it there too.
 
-## Review Privileged Group Membership
+1. Compare the names with your approved list.
+2. If someone isn't on the list, **don't remove them yet**. The list could be wrong, the account could be the emergency account, or this could be an attack. Tell the Active Directory and security teams **straight away**, and keep the logs. If it could be an attack, the security team leads.
+3. For any other change, get approval first. Make sure another administrator **and** the emergency account can sign in.
+4. Check that each person uses a separate admin account, not their everyday one.
 
-Validate that membership in high-privilege AD groups (Domain Admins, Schema Admins, Enterprise Admins) is limited to authorised personnel.
+Accounts that were once in a protected admin group keep a mark called `adminCount`. It doesn't prove they are an admin today, but it tells you where to look:
 
-1. Export membership of each tier-0 group:
-   ```powershell
-   foreach ($g in @("Domain Admins","Schema Admins","Enterprise Admins","Administrators")) {
-     Get-ADGroupMember -Identity $g -Recursive |
-       Select-Object @{n='Group';e={$g}}, Name, SamAccountName |
-       Export-Csv "C:\AccessReview\$g-$(Get-Date -Format yyyyMMdd).csv" -NoTypeInformation -Append
-   }
-   ```
-2. Compare current membership against the approved privileged access register.
-3. If anyone isn't on the register, **don't remove them yet**. The register could be wrong, the account could be an emergency or service account, or this could be an attack. Tell the Active Directory and security teams **straight away**, and keep the logs. If it could be an attack, the security team leads the response. For any other change, get approval first. Make sure another administrator **and** the emergency account can sign in.
-4. Confirm that all remaining members have an active PAM justification ticket.
-5. Ensure each privileged account is a dedicated admin account (not the user's daily-use account).
-6. Document the final approved membership list and obtain sign-off from the Security Manager.
+```powershell
+Get-ADUser -Filter 'adminCount -eq 1' -Properties adminCount | Select-Object Name, SamAccountName, Enabled
+```
 
----
+## Review the Service Accounts
 
-## Document Access Review Evidence
+```powershell
+Get-ADUser -Filter * -SearchBase 'OU=Service Accounts,DC=corp,DC=example,DC=com' -Properties PasswordLastSet, PasswordNeverExpires, LastLogonDate, Description, ServicePrincipalNames |
+  Select-Object Name, SamAccountName, Enabled, PasswordLastSet, PasswordNeverExpires, LastLogonDate, Description,
+    @{n='SPNs'; e={ $_.ServicePrincipalNames -join '; ' }} |
+  Export-Csv "$dir\service-accounts.csv" -NoTypeInformation -Encoding UTF8
 
-Compile and store evidence required to demonstrate a completed access review to auditors.
+# Managed service accounts. Windows changes their passwords for you.
+Get-ADServiceAccount -Filter * | Select-Object Name, Enabled
+```
 
-1. Collect the following artefacts into a single evidence package folder named `AR-YYYYQQ`:
-   - Raw group membership export (CSV)
-   - Reviewer sign-off log (PDF or email thread)
-   - List of accounts removed or access changed (CSV)
-   - Exception log with approvals
-2. Create a summary spreadsheet with sheets: `Summary`, `Removals`, `Exceptions`, `Sign-off`.
-3. Hash each file for integrity: `Get-FileHash C:\AccessReview\AR-YYYYQQ\* | Export-Csv C:\AccessReview\AR-YYYYQQ\manifest.csv`.
-4. Upload the evidence package to the GRC platform (e.g., ServiceNow GRC, Archer) linked to the relevant control record.
-5. Retain the package for a minimum of 3 years in the `\\fileserver\Audit\AccessReview\` archive.
+Ask the owner of each one: is it still used, where, and does it need every group it is in? Service accounts can also hide among normal users, so ask application owners what they use.
 
----
+An old password on a service account is a risk, but **don't just change it**. Every service that uses it will stop working until it has the new one. Plan it with the owner.
 
-## Remediate Access Review Findings
+## Find Unused Accounts
 
-Act on findings raised during the review cycle to bring access back into compliance.
+This includes accounts that have **never** signed in, and leaves out accounts that are less than 90 days old:
 
-1. Export all findings from the governance campaign into a remediation tracker spreadsheet with columns: `Finding`, `Account`, `Excess Access`, `Owner`, `Due Date`, `Status`.
-2. Assign each finding to the account owner's manager with a 5-business-day remediation deadline.
-3. For access removals, execute the change via the provisioning tool or directly in AD and record the ticket number.
-4. Re-validate each remediation by re-running the membership report and confirming the excess access no longer appears.
-5. Update the tracker status to `Closed` with the remediation date and evidence reference.
-6. Report the overall remediation rate to the Security team at the end of the cycle.
+```powershell
+$cutoff = (Get-Date).AddDays(-90)
+Get-ADUser -Filter 'Enabled -eq $true' -Properties LastLogonDate, whenCreated, PasswordLastSet, Description |
+  Where-Object { $_.whenCreated -lt $cutoff -and ($null -eq $_.LastLogonDate -or $_.LastLogonDate -lt $cutoff) } |
+  Select-Object Name, SamAccountName, LastLogonDate, PasswordLastSet, whenCreated, Description, @{n='Decision'; e={''}} |
+  Export-Csv "$dir\unused.csv" -NoTypeInformation -Encoding UTF8
+```
 
----
+!!! warning "The list is a question, not an answer"
+    `LastLogonDate` can be up to about 14 days behind. The list can also hold people on long leave, service accounts that run once a year, and the emergency account. Ask the manager or owner about every line.
 
-## Escalate Unresolved Access Issues
+Write `Disable` in the **Decision** column only for accounts that someone approved.
 
-Manage access review findings that are not remediated within the agreed SLA.
+## Disable the Approved Accounts
 
-1. At SLA expiry, flag overdue items in the remediation tracker and generate an escalation report.
-2. Send a formal escalation email to the account owner's department head with the finding details and deadline breach noted.
-3. If the account poses an active risk (e.g., a leaver still with Domain Admin access), disable the account immediately and notify HR: `Disable-ADAccount -Identity <SamAccountName>`.
-4. Raise a risk acceptance ticket in the GRC platform if business justification prevents immediate remediation; require CISO or VP sign-off.
-5. Track each escalation to closure and include it in the quarterly security risk report.
+Save what each account had, so you can put it back:
 
----
+```powershell
+$approved = Import-Csv "$dir\unused.csv" | Where-Object Decision -eq 'Disable'
+$approved | ForEach-Object { Get-ADUser $_.SamAccountName -Properties MemberOf, Description } |
+  Select-Object SamAccountName, DistinguishedName, Description, @{n='MemberOf'; e={ $_.MemberOf -join '|' }} |
+  Export-Csv "$dir\before-disable.csv" -NoTypeInformation -Encoding UTF8
+
+# Practice run. Nothing changes.
+$approved | ForEach-Object { Disable-ADAccount -Identity $_.SamAccountName -WhatIf }
+```
+
+Read the practice run line by line. If every name is right, run the last line again without `-WhatIf`. To undo it:
+
+```powershell
+Enable-ADAccount -Identity <SamAccountName>
+```
+
+Keep the account disabled for the time your policy sets, and only then delete it. Moving accounts to another OU can change the group policy they get and the syncs that include them, so check that first. Don't move every disabled account at once: some are disabled on purpose, such as `krbtgt` and Guest.
+
+## When Someone Has Left and Still Has Access
+
+Treat this as urgent. Tell the security team, then:
+
+1. Disable the account: `Disable-ADAccount -Identity <SamAccountName>`.
+2. **Disabling doesn't sign them out.** A signed-in user stays signed in. End their sessions on servers, VPN and remote desktop.
+3. If the account syncs to Microsoft Entra ID, block it there too and use **Revoke sessions**. Cloud apps can still work until their current token runs out.
+4. Change every shared password and key that the person knew.
+5. Ask the security team to check what the account did since the leaving date.
+
+## Review Linux Accounts
+
+```bash
+# Local accounts that can sign in
+awk -F: '($3>=1000 || $3==0) && $7 !~ /(nologin|false)$/ {print $1, $3, $7}' /etc/passwd
+
+# More than one account with user ID 0 is a serious warning sign
+awk -F: '$3==0 {print $1}' /etc/passwd
+
+# Members of the usual admin groups
+getent group wheel sudo
+
+# What one user can run as root
+sudo -l -U <username>
+
+# SSH keys also give access. List the files that hold them
+sudo find /root /home -name authorized_keys -type f
+```
+
+`/etc/passwd` shows local accounts only. Users from Active Directory or LDAP are controlled by the server's access rules, so check those too, for example `realm list` or the `access_provider` settings in `/etc/sssd/sssd.conf`.
+
+## Store the Proof
+
+1. Run the exports again after the changes, and compare them with the first ones.
+2. Put these together: both exports, the decisions with names and dates, the change tickets, and any approved exceptions with an end date.
+3. Make a list of file fingerprints, so you can show later that nothing changed. Store it somewhere else:
+
+```powershell
+Get-ChildItem $dir -File | Get-FileHash -Algorithm SHA256 | Export-Csv 'D:\AccessReview\2026-Q4-hashes.csv' -NoTypeInformation
+```
+
+How long to keep it is set by your policy, contracts and local law. Ask your compliance team.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The new export no longer shows the removed access
+- [ ] Every line in the lists has a decision and a name
+- [ ] Every group that gave a warning was checked by hand
+- [ ] Admins and the emergency account can still sign in
+- [ ] No application owner has reported a broken service
 
 ## See also
 
-- [Security — Overview](../)
+- [Access Review](../index.md)
+- [Access Review FAQ](faq.md)
+- [Active Directory Procedures](../../../compute/windows-server/active-directory/operations/procedures.md)
+- [Active Directory Backup and Restore](../../../compute/windows-server/active-directory/operations/backup-restore.md)

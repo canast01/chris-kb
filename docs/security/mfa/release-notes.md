@@ -1,51 +1,53 @@
 ---
 tags:
   - security
-description: "Version history and release notes for MFA."
+  - mfa
+description: "Microsoft Entra MFA deadlines: required MFA for Azure and admin portals, the end of the old MFA settings, and the retired MSOnline module."
 ---
-# MFA — Release Notes
-
-*Applies to: All products (Security)*
+# MFA — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for MFA.
-</div>
+The dates when Microsoft started to require MFA, and when old settings and tools stopped.
 
-![Release Notes](../../assets/mfa-release-notes.svg)
+*Applies to: Microsoft Entra ID and Azure, public cloud*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+Microsoft rolls these out step by step, so your tenant can be later than the date shown. The page linked below shows how to check your own.
 
-## Version History
+## The Changes
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Date | What changed | What to do |
+|---|---|---|
+| October 2024 | MFA required for the Azure portal, Entra admin center and Intune admin center | Every administrator needs MFA, **also emergency accounts** |
+| February 2025 | The same for the Microsoft 365 admin center | The same |
+| 2025 | The MSOnline and AzureAD PowerShell modules were retired | Change scripts to Microsoft Graph PowerShell |
+| September 30, 2025 | Methods can no longer be managed in the old MFA and password reset policies | Use the **Authentication methods** policy |
+| October 1, 2025 | MFA required to create, change or delete Azure resources with Azure CLI, Azure PowerShell, the mobile app, Terraform and similar tools, or the REST API. Tenants could ask to wait until July 1, 2026 | Move scripts from user accounts to managed identities or service principals |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q4 | 2024-Q4 | MFA — phishing-resistant FIDO2 policy enforcement | Not yet verified |
-| 2024-Q2 | 2024-Q2 | MFA — conditional access policy update | Not yet verified |
-| 2023-Q4 | 2023-Q4 | MFA — number matching required for push | Not yet verified |
-| 2023-Q2 | 2023-Q2 | MFA — passkey (FIDO2) pilot deployment | Not yet verified |
-| 2022-Q4 | 2022-Q4 | MFA — legacy auth block policy go-live | Not yet verified |
+## Does It Affect My Script?
 
-## Key Terminology
+```d2
+direction: down
+a: "Does the script change\nAzure resources?" {shape: diamond}
+b: "Which account does it use?" {shape: diamond}
+c: "Not affected"
+d: "User account:\nneeds MFA, so the script stops"
+e: "Managed identity or\nservice principal: not affected"
+f: "Move it to a managed identity\nor service principal"
+a -> c: "no, only reads"
+a -> b: yes
+b -> d
+b -> e
+d -> f
+```
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+**Excluding an account in Conditional Access doesn't help here.** Microsoft's rule applies to all user accounts, including those you excluded from your own policies. Managed identities and service principals aren't affected.
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## See also
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [Multi-Factor Authentication](index.md)
+- [MFA Procedures](operations/index.md)
+- [Microsoft: required MFA for Azure and admin portals](https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication)
+- [Microsoft: Authentication methods policy](https://learn.microsoft.com/entra/identity/authentication/concept-authentication-methods-manage)

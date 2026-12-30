@@ -30,15 +30,9 @@ vSAN does not have its own authentication system. All access to vSAN management 
 
 ### Multi-Factor Authentication
 
-vCenter SSO supports SAML-based MFA through external identity providers:
+vSAN has no sign-in of its own. It uses vCenter's, and vCenter gets MFA from an outside identity provider: AD FS, Okta, Microsoft Entra ID or PingFederate. The connection uses OpenID Connect, not SAML.
 
-- **ADFS with MFA policies:** Configure AD FS as a SAML 2.0 identity provider in vCenter SSO.
-- **Okta / Azure AD (Entra ID):** Configure as SAML IdP — supported from vSphere 7.0 U2 onward.
-- **RSA SecurID:** Available as a Smart Card / CAC integration or via ADFS relay.
-
-**Configure external IdP (vSphere 7.0+):**
-
-vSphere Client → vCenter → Administration → Single Sign-On → Configuration → Identity Provider → Change to ADFS / external
+The versions you need and the steps are in [MFA for vCenter](../../../../../security/mfa/operations/index.md#mfa-for-vcenter).
 
 Note: When an external IdP is configured, the vsphere.local domain remains available for break-glass access via the direct SSO login page at `https://vcenter/ui/`.
 

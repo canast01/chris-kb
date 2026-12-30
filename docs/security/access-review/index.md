@@ -1,108 +1,79 @@
 ---
 tags:
   - security
-description: "Periodic access reviews ensure that users and service accounts hold only the permissions required for their current role. Reviews reduce the blast radius..."
+  - access-review
+description: "What an access review checks, who does what, and how often, for Active Directory and Linux accounts."
 ---
-# Access Review Procedure
+# Access Review
 
 <div class="kb-summary">
-Periodic access reviews ensure that users and service accounts hold only the permissions required for their current role. Reviews reduce the blast radius of credential compromise and satisfy audit requirements.
+An access review checks that people and service accounts still need the access they have. This page covers who does what. The steps are in Procedures.
+
+*Applies to: Active Directory on Windows Server 2016 and later, and Linux servers. Your own policy sets the dates and approvers*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Review workflows, AD exports, stale account cleanup, audit evidence</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Export the accounts, get decisions, make the changes and keep proof.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Old sign-in dates, nested groups, missed accounts and proof for auditors.</span></a>
 </div>
 
-## Review Schedule
+## Plan the Review
 
-| Scope | Frequency | Owner |
+- **Agree the scope:** which systems, which accounts and which date the lists were taken
+- **Name the reviewers:** someone who knows why the access is needed. Nobody approves their own access
+- **Protect the lists:** they show who has admin access. Keep them where only the review team can read them
+
+## How a Review Works
+
+```d2
+direction: down
+a: "1. Export accounts and groups"
+b: "2. Send each list to its reviewer"
+c: "Is the access still needed?" {shape: diamond}
+d: "Keep it. Record who approved it"
+e: "Remove it, with an approved change"
+f: "Not sure, or no owner"
+g: "Ask again. Don't delete it yet"
+h: "3. Export again and compare"
+i: "4. Store the proof"
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+c -> f
+f -> g
+g -> c: "owner found"
+d -> h
+e -> h
+h -> i
+```
+
+## How Often
+
+These are common starting points, not rules from a vendor. Your security policy or auditor decides.
+
+| Accounts | Example | Who reviews |
 |---|---|---|
-| Privileged / admin accounts | Quarterly | Security team |
-| Standard user accounts | Semi-annual | IT operations |
-| Service accounts | Quarterly | Application owners |
-| External / contractor accounts | Monthly | IT operations |
-| Shared / generic accounts | Quarterly | Security team |
+| Admin accounts and groups | Every 3 months | Security team and the system owner |
+| Service accounts | Every 3 months | Application owner |
+| Contractors and other outside accounts | Every month | The person who sponsors them |
+| Shared accounts | Every 3 months | The named owner of the account |
+| Normal users | Every 6 months | Line manager |
 
-## Active Directory — Export and Review
-
-```powershell
-# Export all enabled users with last logon and group membership
-Get-ADUser -Filter {Enabled -eq $true} -Properties LastLogonDate, MemberOf |
-  Select-Object Name, SamAccountName, LastLogonDate,
-    @{N='Groups';E={($_.MemberOf | ForEach-Object { (Get-ADGroup $_).Name }) -join '; '}} |
-  Export-Csv C:\access-review\users-$(Get-Date -Format yyyyMMdd).csv -NoTypeInformation
-
-# Find accounts inactive for >90 days
-$cutoff = (Get-Date).AddDays(-90)
-Get-ADUser -Filter {Enabled -eq $true -and LastLogonDate -lt $cutoff} -Properties LastLogonDate |
-  Select-Object Name, SamAccountName, LastLogonDate | Sort-Object LastLogonDate
-```
-
-## Privileged Account Review
-
-```powershell
-# List all Domain Admins
-Get-ADGroupMember -Identity "Domain Admins" | Select-Object Name, SamAccountName, ObjectClass
-
-# List all members of Administrators group
-Get-ADGroupMember -Identity "Administrators" | Select-Object Name, SamAccountName, ObjectClass
-
-# Find accounts with AdminCount=1 (had privileged group at some point)
-Get-ADUser -Filter {AdminCount -eq 1 -and Enabled -eq $true} | Select-Object Name, SamAccountName
-```
-
-## Service Account Review
-
-```powershell
-# Find service accounts (by naming convention or OU)
-Get-ADUser -Filter * -SearchBase "OU=ServiceAccounts,DC=domain,DC=com" -Properties PasswordLastSet, LastLogonDate, Description |
-  Select-Object Name, SamAccountName, PasswordLastSet, LastLogonDate, Description
-```
-
-## Inactive and Stale Account Cleanup
-
-```powershell
-# Disable accounts inactive > 90 days (after review and approval)
-$cutoff = (Get-Date).AddDays(-90)
-Get-ADUser -Filter {Enabled -eq $true -and LastLogonDate -lt $cutoff} -Properties LastLogonDate |
-  Disable-ADAccount -WhatIf   # Remove -WhatIf to execute
-
-# Move disabled accounts to a holding OU before deletion
-Get-ADUser -Filter {Enabled -eq $false} -SearchBase "OU=Users,DC=domain,DC=com" |
-  Move-ADObject -TargetPath "OU=Disabled,DC=domain,DC=com" -WhatIf
-```
-
-## Linux / POSIX Account Review
-
-```bash
-# List all non-system users
-awk -F: '$3 >= 1000 {print $1, $3, $6, $7}' /etc/passwd
-
-# Last login for all users
-lastlog | grep -v "Never logged in" | sort -k4 -r
-
-# Sudoers with unrestricted access
-grep -E "^\w+.*ALL.*ALL" /etc/sudoers /etc/sudoers.d/* 2>/dev/null
-```
-
-## Review Workflow
-
-1. **Export** — generate user/access report from AD and relevant systems
-2. **Distribute** — send lists to line managers and application owners for sign-off
-3. **Collect decisions** — approved / revoke / transfer for each account
-4. **Remediate** — disable or remove accounts per decisions; update group memberships
-5. **Document** — record approvals, changes made, and reviewer sign-off in the ticket
-6. **Verify** — re-run export after changes; confirm no accounts missed
+Don't wait for the next review when someone leaves or changes jobs. Remove that access as part of the leaving process.
 
 ## Checklist
 
-- [ ] Privileged accounts reviewed and approved by security team
-- [ ] Inactive accounts (>90 days) disabled and moved to holding OU
-- [ ] Service accounts confirmed still required; passwords within rotation policy
-- [ ] External/contractor accounts checked against active contractors list
-- [ ] Shared/generic accounts reviewed; owners documented
-- [ ] Evidence of review stored (CSV exports, approval records) for audit
+- [ ] The lists cover every system in scope, and show the date they were taken
+- [ ] Every admin group member is approved by name
+- [ ] Every service account and shared account has an owner
+- [ ] Contractor accounts match the list of current contracts
+- [ ] Unused accounts were checked with an owner before being disabled
+- [ ] A second export proves that the changes were made
+- [ ] The decisions, exports and approvals are stored together
+
+## See also
+
+- [Access Review Procedures](operations/index.md)
+- [Active Directory Access Control](../../compute/windows-server/active-directory/security/access-control.md)
+- [Account Unlock Runbook](../operations/runbooks/account-unlock/index.md)

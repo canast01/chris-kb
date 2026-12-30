@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — Sign-in and access pages corrected
+
+- **vCenter doesn't use SAML or RADIUS for MFA.** It uses OpenID Connect with AD FS, Okta, Microsoft Entra ID or PingFederate. The old steps couldn't work. [MFA for vCenter](security/mfa/operations/index.md#mfa-for-vcenter).
+- **LDAP service accounts:** if you followed the old page, take the account out of the **Read-only Domain Controllers** group. That group isn't for service accounts. [New steps](security/ldap-integration/operations/index.md).
+- **Replacing a SAML certificate:** add the new one to the application first, then make it active. [Procedure](security/saml-configuration/operations/index.md#replace-the-signing-certificate).
+- **Account unlock:** find out what locked the account before you unlock it. [Runbook](security/operations/runbooks/account-unlock/index.md).
+- **Kerberos error codes:** two were wrong. [Authentication failures](security/troubleshooting/authentication-failures/index.md).
+- **Access reviews** have new steps for Active Directory and Linux. [Procedures](security/access-review/operations/index.md).
+- **The made-up version tables are gone.** You now get real changes with dates, for [LDAP](security/ldap-integration/release-notes.md), [MFA](security/mfa/release-notes.md), [SAML](security/saml-configuration/release-notes.md) and [access reviews](security/access-review/release-notes.md).
+- The facts come from the vendors' published documents. Nothing was run on a real system.
+
 ### 2026-12-30 — Storage runbooks corrected
 
 - **Don't use old copies of the FlashArray with Veeam runbook.** Its snapshot commands didn't exist, and one step changed replication instead. If you followed it, check that your snapshots are there. [New version](storage/runbooks/flasharray-veeam-pure-protection.md).

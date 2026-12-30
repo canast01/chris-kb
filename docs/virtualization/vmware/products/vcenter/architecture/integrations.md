@@ -29,9 +29,9 @@ vCenter ships with a local `vsphere.local` SSO domain. The `administrator@vspher
 - Do not use `administrator@vsphere.local` for day-to-day operations
 - Rotate `administrator@vsphere.local` password per policy; document in password vault
 
-### SAML Federation
+### Identity Provider Federation
 
-vCenter can act as a SAML service provider for external IdPs (ADFS, Okta, Azure AD). Configure under **SSO → Configuration → SAML Service Provider**. Useful for MFA enforcement at the IdP level.
+vCenter can send users to an outside identity provider: AD FS, Okta, Microsoft Entra ID or PingFederate. It uses OpenID Connect, not SAML. This is how you get MFA. See [Identity Provider Federation](../security/authentication.md#identity-provider-federation).
 
 ## Monitoring Integration
 

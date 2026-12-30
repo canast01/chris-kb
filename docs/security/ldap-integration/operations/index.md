@@ -2,175 +2,196 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise..."
+description: "Connect applications to Active Directory over LDAPS: test the connection, create the service account, set up vCenter and Aria Operations, and change the password safely."
 ---
 # LDAP Integration — Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for connecting, configuring, and troubleshooting LDAP identity sources across vCenter, Aria Operations, and other enterprise platforms.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+How to connect applications to Active Directory over LDAPS, and how to change the service account password without an outage.
+
+*Applies to: Active Directory on Windows Server 2016 and later, vCenter Server 8.0, and VMware Aria Operations 8.18*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** rights to create accounts in Active Directory, and an administrator account in the application
+- **Keep a way in:** have a working local administrator account in each application before you change its sign-in
+- **Use LDAPS:** plain LDAP on port 389 can show the password on the network
+- **Never put a password in a command.** It stays in the history. The commands here ask for it instead
 
----
+## How It Fits Together
 
-## Test LDAP Connectivity
+```d2
+direction: down
+u: "User signs in to the application"
+a: "Application\n(vCenter, Aria Operations)"
+d1: "Primary domain controller\nLDAPS, port 636"
+d2: "Secondary domain controller\nLDAPS, port 636"
+r: "Role in the application\ngiven to an AD group"
+u -> a: name and password
+a -> d1: "service account finds the user,\nthen the password is checked"
+a -> d2: if the first one is down
+a -> r: group membership decides the role
+```
 
-Verify network and TLS connectivity to the LDAP directory before configuring any application integration.
+## Test the Connection
 
-1. From the application server, test TCP connectivity to the LDAP port:
-   ```bash
-   Test-NetConnection -ComputerName dc01.corp.local -Port 636   # LDAPS
-   Test-NetConnection -ComputerName dc01.corp.local -Port 389   # LDAP
-   ```
-2. Confirm the LDAP server certificate is valid (for LDAPS):
-   ```bash
-   openssl s_client -connect dc01.corp.local:636 -showcerts 2>/dev/null | openssl x509 -noout -dates
-   ```
-3. Perform a bind test using `ldapsearch`:
-   ```bash
-   ldapsearch -H ldaps://dc01.corp.local:636 \
-     -D "CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local" \
-     -w 'P@ssw0rd' -b "DC=corp,DC=local" "(sAMAccountName=testuser)"
-   ```
-4. Confirm the search returns the expected user object; a result of `numEntries: 1` indicates success.
-5. Document the verified endpoint, port, and base DN for use in subsequent configuration steps.
+Do this from the application server, before you set up anything.
 
----
+On Windows:
 
-## Configure LDAP Bind Account
+```powershell
+Test-NetConnection -ComputerName dc01.corp.example.com -Port 636
+```
 
-Create and harden a dedicated service account used by applications to query the directory.
+On Linux:
 
-1. Create the service account in the designated Service Accounts OU:
-   ```powershell
-   New-ADUser -Name "svc-ldap" -SamAccountName "svc-ldap" `
-     -Path "OU=Service Accounts,DC=corp,DC=local" `
-     -AccountPassword (ConvertTo-SecureString "InitialP@ss1!" -AsPlainText -Force) `
-     -PasswordNeverExpires $true -Enabled $true
-   ```
-2. Grant only read access to the directory by adding the account to the built-in `Read-only Domain Controllers` group or delegating read permissions on the target OU:
-   ```powershell
-   # Delegate read on Users OU
-   dsacls "OU=Users,DC=corp,DC=local" /G "corp\svc-ldap:GR"
-   ```
-3. Deny interactive logon rights via GPO: `Computer Configuration > Windows Settings > Security Settings > Local Policies > User Rights Assignment > Deny log on locally`.
-4. Record the account DN and store the password in the enterprise vault (CyberArk, HashiCorp Vault).
-5. Set a calendar reminder to review the account's access annually.
+```bash
+# Which certificate does the domain controller show, and until when is it valid?
+openssl s_client -connect dc01.corp.example.com:636 -servername dc01.corp.example.com </dev/null 2>/dev/null |
+  openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 
----
+# Sign in and look up one user. -W asks for the password
+ldapsearch -x -H ldaps://dc01.corp.example.com:636 \
+  -D "svc-app-ldap@corp.example.com" -W \
+  -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" dn mail
+```
 
-## Add LDAP Identity Source to vCenter
+The server name you use must be in the certificate's Subject Alternative Name. Test the second domain controller in the same way.
 
-Register Active Directory as an LDAP identity source in vCenter SSO so AD users can authenticate.
+## Create the Service Account
 
-1. Log in to vCenter as `administrator@vsphere.local` and navigate to **Administration > Single Sign On > Configuration > Identity Provider**.
-2. Click **Add** and select **Active Directory over LDAP**.
-3. Enter the following parameters:
-   - **Domain name**: `corp.local`
-   - **Domain alias**: `CORP`
-   - **Base DN for users**: `OU=Users,DC=corp,DC=local`
-   - **Base DN for groups**: `OU=Security Groups,DC=corp,DC=local`
-   - **Primary server URL**: `ldaps://dc01.corp.local:636`
-   - **Secondary server URL**: `ldaps://dc02.corp.local:636`
-   - **Username**: `CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local`
-   - **Password**: (from vault)
-4. Click **Test Connection** — confirm success before saving.
-5. Click **OK** to register the identity source.
-6. Navigate to **Administration > Access Control > Global Permissions** and assign the appropriate vCenter role (e.g., Read-Only) to an AD test group; verify the group can log in.
+Use one account for each application. If you share one, a wrong password in one application can lock out all of them.
 
----
+```powershell
+$pw = Read-Host -Prompt 'Password from the vault' -AsSecureString
+New-ADUser -Name 'svc-app-ldap' -SamAccountName 'svc-app-ldap' `
+  -UserPrincipalName 'svc-app-ldap@corp.example.com' `
+  -Path 'OU=Service Accounts,DC=corp,DC=example,DC=com' `
+  -AccountPassword $pw -Enabled $true
+```
 
-## Configure LDAP in Aria Operations
+**Rights:** in a default Active Directory, every signed-in account can already read users and groups, so you normally add nothing. Test with `ldapsearch` first.
 
-Connect VMware Aria Operations to Active Directory via LDAP so AD users can log in directly.
+!!! danger "Don't add it to an admin or domain controller group"
+    Never use groups such as Domain Admins or Read-only Domain Controllers to give read access. The second one is for domain controllers, not for service accounts.
 
-1. Log in to Aria Operations as an administrator and go to **Administration > Access Control > Authentication Sources**.
-2. Click **Add** and select **LDAP**.
-3. Complete the form:
-   - **Host**: `ldaps://dc01.corp.local`
-   - **Port**: `636`
-   - **Use SSL**: Enabled
-   - **Base DN**: `DC=corp,DC=local`
-   - **Bind DN**: `CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local`
-   - **Bind Password**: (from vault)
-   - **User search filter**: `(sAMAccountName={0})`
-   - **Group search filter**: `(objectClass=group)`
-4. Click **Test** to validate the bind and user search; confirm a test AD username is found.
-5. Click **Save**.
-6. Assign an Aria Operations role to an AD group under **Administration > Access Control > User Groups**.
-7. Log out and log back in as an AD user to confirm end-to-end authentication.
+Only if your directory is locked down and the test finds nothing, give read rights on the one OU that is needed. This changes permissions, so get the AD team's approval:
 
----
+```powershell
+# /I:T applies it to the OU and everything in it
+# LC = list what is inside, RP = read properties
+dsacls "OU=Staff,DC=corp,DC=example,DC=com" /I:T /G "CORP\svc-app-ldap:LCRP"
+```
 
-## Troubleshoot LDAP Authentication Failures
+Then:
 
-Diagnose and resolve authentication errors reported by users or applications using LDAP.
+1. Use Group Policy to deny this account local and remote desktop sign-in.
+2. Store the password in the vault, and record the owner and the application.
+3. Follow your password policy. If the password expires, the application stops signing people in, so set a reminder well before that date.
 
-1. Reproduce the failure and note the exact error message from the application log or event viewer.
-2. Check the application's LDAP configuration has not drifted (bind account DN, server URL, port):
-   ```bash
-   ldapsearch -H ldaps://dc01.corp.local:636 -D "CN=svc-ldap,OU=Service Accounts,DC=corp,DC=local" \
-     -w 'CurrentPass' -b "DC=corp,DC=local" "(sAMAccountName=failinguser)"
-   ```
-3. On the domain controller, check the Directory Services event log for error 49 (invalid credentials) or 52e (account disabled): `Get-WinEvent -LogName "Directory Service" | Where-Object {$_.Id -in 49,2889}`.
-4. Verify the bind account password has not expired or been locked: `Get-ADUser svc-ldap -Properties PasswordExpired,LockedOut`.
-5. Confirm the LDAP server certificate has not expired (for LDAPS):
-   ```bash
-   openssl s_client -connect dc01.corp.local:636 2>/dev/null | openssl x509 -noout -dates
-   ```
-6. If the certificate has expired, re-enrol it via the CA and re-import it to the application's trust store, then retry the bind.
+## Add Active Directory to vCenter
 
----
+1. Export the certificate of **each** domain controller you will use. vCenter wants the domain controller's own certificate here, not the root CA certificate.
+2. Sign in to the vSphere Client as `administrator@vsphere.local`.
+3. Go to **Administration > Single Sign On > Configuration**. Under **Identity Provider**, open **Identity Sources** and click **Add**.
+4. Choose **Active Directory over LDAP** and fill in:
 
-## Rotate LDAP Bind Account Password
+| Field | Example |
+|---|---|
+| Base DN for users | `OU=Staff,DC=corp,DC=example,DC=com` |
+| Base DN for groups | `OU=Groups,DC=corp,DC=example,DC=com` |
+| Domain name | `corp.example.com` |
+| Domain alias | `CORP` |
+| Username | `svc-vcenter-ldap@corp.example.com` |
+| Primary server URL | `ldaps://dc01.corp.example.com:636` |
+| Secondary server URL | `ldaps://dc02.corp.example.com:636` |
+| Certificates (for LDAPS) | The certificates from step 1 |
 
-Update the LDAP bind account password in Active Directory and all consuming applications without causing an outage.
+5. Click **Add**.
+6. Give a role to an AD **group**, on the smallest part of the inventory that is enough. Avoid global permissions for a test.
+7. Sign in as a member of that group in a private browser window.
 
-1. Retrieve the new password from the enterprise vault or generate a new one meeting complexity requirements.
-2. Update the password in Active Directory:
-   ```powershell
-   Set-ADAccountPassword -Identity svc-ldap `
-     -NewPassword (ConvertTo-SecureString "NewSecureP@ss2!" -AsPlainText -Force) -Reset
-   ```
-3. Update the password in each consuming application before the old password is invalidated:
-   - **vCenter SSO**: Administration > Single Sign On > Configuration > Identity Provider > Edit > update password field.
-   - **Aria Operations**: Administration > Access Control > Authentication Sources > Edit > update bind password.
-   - **Any other app**: follow the relevant configuration UI or API.
-4. Test authentication from each application immediately after the update to confirm no breakage.
-5. Store the new password in the vault and record the rotation date in the service account register.
-6. Set a reminder for the next rotation interval (typically 90 or 180 days per policy).
+If the primary domain controller is down, sign-in can be slow or fail. Broadcom says the second one might not take over automatically, so test it.
 
----
+!!! warning "Watch the certificate dates"
+    When a domain controller gets a new certificate, vCenter still trusts the old one and AD users can't sign in. Plan the change on both sides together. Broadcom's steps are in [KB 371578](https://knowledge.broadcom.com/external/article/371578).
 
-## Validate LDAP Group Sync
+Do you want MFA? LDAP can't do that. See [MFA for vCenter](../../mfa/operations/index.md#mfa-for-vcenter).
 
-Confirm that AD group memberships are accurately reflected in application role assignments after a sync or configuration change.
+## Add Active Directory to Aria Operations
 
-1. In Active Directory, add a test user to the target AD group:
-   ```powershell
-   Add-ADGroupMember -Identity "vCenter-ReadOnly" -Members testuser01
-   ```
-2. In the application (vCenter, Aria Operations, etc.), trigger a manual group sync if available, or wait for the next scheduled sync interval.
-3. Log in as `testuser01` and confirm the correct role and permissions are present.
-4. Remove `testuser01` from the AD group and re-test to confirm access is revoked after the next sync.
-5. Review the application's LDAP sync log for any errors or warnings: in vCenter check `/var/log/vmware/sso/ldap-cache.log`.
-6. Document the validated sync interval and group mapping in the integration runbook.
+1. Go to **Administration > Control Panel > Authentication Sources** and click **Add**.
+2. Set **Source Type** to **Active Directory**.
+3. Choose the **Integration Mode**. **Basic** finds the server from the domain name. With **Advanced**, you enter the host, port and Base DN yourself.
+4. Turn on **Use SSL/TLS** (port 636), and enter the service account and its password.
+5. Click **Test**. Compare the certificate thumbprint with the real one **before** you accept it.
+6. Save. Then go to **Administration > Control Panel > Access Control > User Groups**, choose **Import from source**, and give the group a role.
+7. Sign in as a member of that group.
 
----
+## Change the Service Account Password
+
+If you change the password in Active Directory first, every application still using the old one stops working. It also keeps trying, which can lock the account. The safe way is to use **two accounts** and switch between them:
+
+```d2
+direction: down
+a: "1. Set a new password on account B,\nwhich isn't in use"
+b: "2. Test account B with ldapsearch"
+c: "3. Switch the application to account B"
+d: "4. Test a real sign-in"
+e: "Does it work?" {shape: diamond}
+f: "Switch back to account A.\nIt still works"
+g: "5. Check nothing uses account A,\nthen change its password too"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f: no
+e -> g: yes
+```
+
+To set the password:
+
+```powershell
+$pw = Read-Host -Prompt 'New password from the vault' -AsSecureString
+Set-ADAccountPassword -Identity svc-app-ldap-b -Reset -NewPassword $pw
+```
+
+**Only one account?** Then plan a short outage. List every application that uses it, keep their administrators ready, change Active Directory, then update each application straight away.
+
+## Fix Sign-in Problems
+
+1. Write down the exact error. For LDAP error 49, look up the `data` code in [LDAP Errors](../../troubleshooting/authentication-failures/index.md#ldap-errors). For example, `52e` is a wrong name or password, and `533` is a disabled account.
+2. Check the service account:
+
+```powershell
+Get-ADUser svc-app-ldap -Properties LockedOut, PasswordExpired, PasswordLastSet |
+  Select-Object Enabled, LockedOut, PasswordExpired, PasswordLastSet
+```
+
+3. Run the [connection test](#test-the-connection) again, and look at the certificate dates.
+4. Read the application's log. On vCenter:
+
+| Log | Shows |
+|---|---|
+| `/var/log/vmware/sso/websso.log` | Sign-ins from the browser |
+| `/var/log/vmware/sso/vmware-identity-sts.log` | Sign-ins through the API |
+| `/var/log/vmware/sso/ssoAdminServer.log` | Identity source and certificate problems |
+
+**Which applications still use plain LDAP?** Domain controllers write event 2887 to the Directory Service log once a day if there were any. To see each one (event 2889), Microsoft describes a logging setting called *16 LDAP Interface Events*, set to 2. Set it back to 0 afterwards. New Windows Server 2025 domains refuse such sign-ins by default.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] An AD user in the right group can sign in and has the right role
+- [ ] An AD user who isn't in the group can't get in
+- [ ] Sign-in works with each domain controller
+- [ ] The local administrator account still works
+- [ ] Certificate and password dates have a reminder and an owner
 
 ## See also
 
-- [Security — Overview](../)
+- [LDAP Integration](../index.md)
+- [LDAP Integration FAQ](faq.md)
+- [Authentication Failures](../../troubleshooting/authentication-failures/index.md)
+- [Broadcom: identity source settings](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/active-directory-ldap-server-identity-source-settings.html)
+- [Microsoft: LDAP signing](https://learn.microsoft.com/windows-server/identity/ad-ds/ldap-signing)

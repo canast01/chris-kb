@@ -4,286 +4,246 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP..."
+description: "Find out why a sign-in fails: account state, lockouts, Kerberos and LDAP error codes, clocks, certificates and MFA."
 ---
-# Authentication Failures Troubleshooting
+# Authentication Failures
 
 <div class="kb-summary">
-Authentication Failures Troubleshooting reference covering Overview, Symptom Classification, Diagnostic Flowchart, AD Account Lockout Investigation, LDAP Bind Failure Diagnosis and 4 more sections.
+How to find out why a sign-in fails, and what the Kerberos and LDAP error codes mean.
+
+*Applies to: Active Directory on Windows Server 2016 and later, and applications that sign in with Kerberos, LDAP, certificates or MFA*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Write down:** the exact error, the time, the user, the computer and the application
+- **Ask who is affected:** one user, one computer, one application, one site or everyone
+- **Safe steps:** almost everything here only reads. Steps that change something say so
+- **Many accounts failing or locked at once?** Call the security team first. It may be an attack
 
----
-
-## Overview
-
-Authentication failures span multiple subsystems: Active Directory (Kerberos and NTLM), LDAP bind operations, certificate-based authentication, and MFA. This guide provides structured diagnosis from symptom to root cause with enterprise-grade tooling.
-
----
-
-## Symptom Classification
-
-| Symptom | Likely Subsystem | First Check |
-|---|---|---|
-| "Logon failure: unknown username or bad password" | AD / NTLM | Event 4625 on DC; account lockout status |
-| "The referenced account is currently locked out" | AD lockout | Event 4740; lockout source IP |
-| KRB5KDC_ERR_PREAUTH_FAILED | Kerberos pre-auth | Wrong password or disabled pre-auth |
-| KRB5KRB_AP_ERR_SKEW | Kerberos clock skew | Time difference >5 min between client and KDC |
-| KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN | Kerberos | Account does not exist in target realm |
-| LDAP error 49 (Invalid Credentials) | LDAP bind | Wrong bind DN or password |
-| LDAP error 32 (No Such Object) | LDAP | Bind DN path incorrect |
-| LDAP error 81 (Server Down) | LDAP network | Port 389/636 blocked or service down |
-| SEC_E_CERT_EXPIRED | Certificate auth | Client or server cert expired |
-| CRL check failed / OCSP unreachable | Certificate auth | CRL distribution point not reachable |
-| MFA push not received | MFA | RADIUS proxy or MFA agent issue |
-| "No logon servers available" | AD network | DC unreachable — DNS or firewall |
-
----
-
-## Diagnostic Flowchart
+## Where to Start
 
 ```d2
-direction: right
-
-H: "Identify lockout source\nEvent 4740 on PDC emulator" {shape: rectangle}
-I: "Find rogue process / stale credential\nReset password" {shape: rectangle}
-A: "Authentication Failure Reported" {shape: rectangle}
-C: "Check DNS: nltest /dsgetdc" {shape: rectangle}
-E: "Fix DNS / conditional forwarder" {shape: rectangle}
-F: "Check firewall port 88/389/636" {shape: rectangle}
-K: "Fix NTP / w32tm /resync" {shape: rectangle}
-M: "Run klist / kinit\nCheck SPN with setspn -L" {shape: rectangle}
-O: "Check KDC connectivity\nVerify pre-auth enabled" {shape: rectangle}
-P: "Check service ticket\nSPN misconfiguration?" {shape: rectangle}
-Q: "Test ldp.exe or ldapsearch\nConfirm bind DN and credentials" {shape: rectangle}
-S: "Verify cert chain\nCheck LDAPS port 636" {shape: rectangle}
-T: "Check cert expiry\nopenssl x509 -noout -dates" {shape: rectangle}
-V: "Fix CDP / add OCSP proxy" {shape: rectangle}
-W: "Check EKU — Client Auth OID 1.3.6.1.5.5.7.3.2" {shape: rectangle}
-
-H -> I
+direction: down
+a: "Who can't sign in?" {shape: diamond}
+b: "One user"
+c: "One application or server"
+d: "Everyone at one site"
+e: "Everyone"
+b1: "Check the account:\nlocked, disabled, expired"
+c1: "Check its LDAP account, SPN,\ncertificate and clock"
+d1: "Check DNS, network and\nthe local domain controller"
+e1: "Major incident. Check the domain\ncontrollers, DNS and recent changes"
+a -> b
+a -> c
+a -> d
+a -> e
+b -> b1
+c -> c1
+d -> d1
+e -> e1
 ```
 
-### 3. Clock Skew Detection
-
-Kerberos requires clocks within 5 minutes. Skew >5 min causes KRB5KRB_AP_ERR_SKEW.
-
-```powershell
-# Check domain time sync status
-w32tm /query /status
-
-# Example output:
-# Leap Indicator: 0(no warning)
-# Stratum: 3 (secondary reference - syncd by (S)NTP)
-# Precision: -23 (119.209ns per tick)
-# Root Delay: 0.0151367s
-# Root Dispersion: 0.0397949s
-# Reference Id: 0xC0A8010A (source  dc01.corp.example.com)
-# Last Successful Sync Time: 5/8/2026 8:10:22 AM
-
-# Force resync
-w32tm /resync /force
-
-# Compare time between client and KDC
-w32tm /stripchart /computer:dc01.corp.example.com /samples:5
-```
-
-### 4. SPN Diagnosis
-
-```powershell
-# List SPNs registered for a service account
-setspn -L svc-sql
-
-# Check for duplicate SPNs (common cause of auth failures)
-setspn -X -F
-
-# Example duplicate SPN output:
-# Checking domain DC=corp,DC=example,DC=com
-# Duplicate SPNs found!
-# MSSQLSvc/sql01.corp.example.com:1433 is registered on:
-#   CN=svc-sql,OU=ServiceAccounts,...
-#   CN=sql01$,OU=Servers,...
-```
-
----
-
-## AD Account Lockout Investigation
-
-### Locate Lockout Source
-
-```powershell
-# Check lockout status (run on PDC emulator or target DC)
-Get-ADUser -Identity jsmith -Properties LockedOut, BadLogonCount, BadPasswordTime, LastBadPasswordAttempt |
-    Select-Object Name, LockedOut, BadLogonCount, BadPasswordTime, LastBadPasswordAttempt
-
-# Unlock account
-Unlock-ADAccount -Identity jsmith
-
-# Find the PDC emulator (lockouts are forwarded here)
-(Get-ADDomain).PDCEmulator
-```
-
-### Search Security Event Logs
-
-```powershell
-# Event 4625 = Failed logon
-# Event 4740 = Account locked out
-# Event 4776 = NTLM credential validation attempt
-
-# Search for lockout events on PDC emulator
-Get-WinEvent -ComputerName pdc01 -FilterHashtable @{
-    LogName   = 'Security'
-    Id        = 4740
-    StartTime = (Get-Date).AddHours(-2)
-} | Select-Object TimeCreated, Message | Format-List
-
-# Extract caller workstation from event 4740
-Get-WinEvent -ComputerName pdc01 -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 10 |
-    ForEach-Object {
-        $xml = [xml]$_.ToXml()
-        [PSCustomObject]@{
-            Time      = $_.TimeCreated
-            User      = $xml.Event.EventData.Data | Where-Object Name -eq 'TargetUserName' | Select-Object -Expand '#text'
-            Caller    = $xml.Event.EventData.Data | Where-Object Name -eq 'CallerComputerName' | Select-Object -Expand '#text'
-        }
-    }
-```
-
----
-
-## LDAP Bind Failure Diagnosis
-
-```bash
-# Linux: test anonymous and authenticated bind
-ldapsearch -x -H ldap://dc01.corp.example.com -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)"
-
-# Test authenticated bind
-ldapsearch -x -H ldap://dc01.corp.example.com \
-  -D "CN=svc-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com" \
-  -W -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)"
-
-# Test LDAPS (port 636)
-ldapsearch -x -H ldaps://dc01.corp.example.com:636 \
-  -D "CN=svc-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com" \
-  -W -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)"
-```
-
-### LDAP Result Codes
-
-| Code | Meaning | Fix |
+| What you see | Likely area | Go to |
 |---|---|---|
-| 0 | Success | — |
-| 32 | No Such Object | Verify base DN and bind DN path |
-| 49 | Invalid Credentials | Wrong password or account locked |
-| 52e | Invalid credentials (Windows extended) | Wrong password |
-| 530 | Not permitted to logon at this time | Logon hours restriction |
-| 531 | Not permitted to logon from this workstation | Workstation restriction |
-| 533 | Account disabled | Enable the account |
-| 701 | Account expired | Extend account expiry |
-| 773 | Password must change | Force password reset |
+| Unknown user name or wrong password | Account | [Check the account](#check-the-account) |
+| Account is locked out | Account | [Account Unlock Runbook](../../operations/runbooks/account-unlock/index.md) |
+| No logon servers available | DNS or network | [Check the domain controller](#check-the-domain-controller) |
+| `KRB_AP_ERR_SKEW` | Clock | [Check the clock](#check-the-clock) |
+| `KDC_ERR_S_PRINCIPAL_UNKNOWN` or `KRB_AP_ERR_MODIFIED` | Service name (SPN) | [Check the service name](#check-the-service-name) |
+| `KDC_ERR_ETYPE_NOSUPP` | Encryption type | [RC4 is blocked](#rc4-is-blocked) |
+| LDAP error 49 | LDAP account | [LDAP errors](#ldap-errors) |
+| Certificate expired or can't be checked | Certificate | [Certificates](#certificates) |
+| MFA prompt doesn't arrive | MFA service or phone | [MFA](../../mfa/index.md) |
 
----
+## Check the Account
 
-## Certificate-Based Authentication Failures
+```powershell
+Get-ADUser -Identity <username> -Properties LockedOut, Enabled, PasswordExpired, PasswordLastSet, AccountExpirationDate, LastBadPasswordAttempt |
+  Select-Object SamAccountName, LockedOut, Enabled, PasswordExpired, PasswordLastSet, AccountExpirationDate, LastBadPasswordAttempt
+```
+
+These events in the Security log tell you more:
+
+| Event | Where | Meaning |
+|---|---|---|
+| 4625 | The computer the user tried to sign in to | A sign-in failed. The Status and Sub Status codes say why |
+| 4771 | Domain controller | Kerberos sign-in failed. Shows the client's IP address |
+| 4776 | Domain controller | An NTLM password check. Shows the workstation name |
+| 4740 | Domain controller | An account was locked. The [unlock runbook](../../operations/runbooks/account-unlock/index.md) has a script that lists the caller |
+
+## Check the Domain Controller
+
+Run these on the computer that can't sign in:
+
+```powershell
+nltest /dsgetdc:corp.example.com
+Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.corp.example.com
+Test-NetConnection dc01.corp.example.com -Port 88
+Test-NetConnection dc01.corp.example.com -Port 389
+```
+
+The computer must use the company DNS servers, not a public one. The full list of ports is in [Active Directory Ports](../../../compute/windows-server/active-directory/architecture/ports.md).
+
+## Check the Clock
+
+By default, Kerberos fails when two clocks differ by more than 5 minutes.
+
+```powershell
+w32tm /query /source
+w32tm /stripchart /computer:dc01.corp.example.com /samples:5 /dataonly
+```
+
+If the clock is wrong, find out **why** first. `w32tm /resync` then corrects it, and that is a change: a clock jump can upset databases and clusters, so ask the application owner first.
+
+By default, time flows like this:
+
+```d2
+direction: down
+a: "Outside time source"
+b: "Domain controller with the PDC emulator role,\nin the forest root domain"
+c: "Other domain controllers"
+d: "Servers and PCs in the domain"
+a -> b
+b -> c
+c -> d
+```
+
+Give each virtual machine one time source. For domain controllers, Microsoft advises against also taking time from the virtualization host.
+
+## Check the Service Name
+
+Kerberos finds a service by its name, called an SPN. It must belong to exactly one account.
+
+```powershell
+setspn -L <service-account>
+setspn -Q HTTP/app01.corp.example.com
+setspn -X
+klist
+```
+
+`setspn -X` looks for duplicates. If it finds one, ask the owners of **both** accounts before you remove anything: removing the wrong one stops that service.
+
+## Kerberos Error Codes
+
+These are the codes in events 4768, 4769 and 4771.
+
+| Code | Name | Meaning | Look at |
+|---|---|---|---|
+| `0x6` | `KDC_ERR_C_PRINCIPAL_UNKNOWN` | The user doesn't exist here | Spelling, or the wrong domain |
+| `0x7` | `KDC_ERR_S_PRINCIPAL_UNKNOWN` | The service name isn't known | Missing SPN |
+| `0xD` | `KDC_ERR_BADOPTION` | The request asked for something not allowed | Often harmless. Matters when delegation fails |
+| `0xE` | `KDC_ERR_ETYPE_NOSUPP` | No encryption type in common | RC4 and AES settings |
+| `0x12` | `KDC_ERR_CLIENT_REVOKED` | The account can't be used | Locked, disabled or expired |
+| `0x17` | `KDC_ERR_KEY_EXPIRED` | The password has expired | Change the password |
+| `0x18` | `KDC_ERR_PREAUTH_FAILED` | Wrong password | Typing, or an old saved password |
+| `0x19` | `KDC_ERR_PREAUTH_REQUIRED` | Normal first step | Nothing. Ignore it |
+| `0x20` | `KRB_AP_ERR_TKT_EXPIRED` | The ticket is too old | Normal at times. A new ticket is requested |
+| `0x25` | `KRB_AP_ERR_SKEW` | The clocks differ too much | Time on both computers |
+| `0x29` | `KRB_AP_ERR_MODIFIED` | The service couldn't read the ticket | SPN on the wrong account, or DNS pointing to the wrong server |
+
+## RC4 Is Blocked
+
+Did an older system stop signing in during 2026? Microsoft changed Kerberos in Windows updates for CVE-2026-20833:
+
+| Date | What changed on domain controllers |
+|---|---|
+| January 2026 | New warnings in the log |
+| April 2026 | AES became the default. You could still go back |
+| July 2026 | The way back was removed |
+
+Accounts without an encryption setting now need AES. Old appliances, old Linux systems and service accounts with very old passwords can fail.
+
+1. Look for `0xE` in event 4769 on the domain controllers.
+2. Check the account and when its password was set:
+
+```powershell
+Get-ADUser <service-account> -Properties msDS-SupportedEncryptionTypes, PasswordLastSet |
+  Select-Object SamAccountName, msDS-SupportedEncryptionTypes, PasswordLastSet
+```
+
+3. The right fix is to make the application use AES. That can mean a software update, a new keytab file or a password change, so plan it with the owner.
+4. Allowing RC4 again on one account is a last resort that weakens security. Get the security team's approval, and set an end date.
+
+## LDAP Errors
+
+Test with the application's own LDAP account. `-W` asks for the password, so it doesn't show in the history or the process list:
 
 ```bash
-# Check certificate expiry dates
-openssl x509 -in /etc/ssl/certs/client.crt -noout -dates
-# Output:
-# notBefore=May  8 00:00:00 2025 GMT
-# notAfter=May  8 23:59:59 2026 GMT
-
-# Verify the full certificate chain
-openssl verify -CAfile /etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/client.crt
-
-# Check CRL distribution point from certificate
-openssl x509 -in /etc/ssl/certs/client.crt -noout -text | grep -A3 "CRL Distribution"
-
-# Test OCSP manually
-openssl ocsp -issuer issuer.crt -cert client.crt \
-  -url http://ocsp.corp.example.com -text
-
-# Check Extended Key Usage (must include Client Authentication)
-openssl x509 -in client.crt -noout -text | grep -A2 "Extended Key Usage"
-# Expected: TLS Web Client Authentication
+ldapsearch -x -H ldaps://dc01.corp.example.com:636 \
+  -D "svc-app-ldap@corp.example.com" -W \
+  -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" dn
 ```
+
+| Result | Meaning |
+|---|---|
+| 0 | It worked. If no user is listed, the search base or filter is wrong |
+| 1, "a successful bind must be completed" | You searched without signing in. Active Directory doesn't allow that by default |
+| 8, strong authentication required | The domain controller wants signing or LDAPS |
+| 32 | The search base doesn't exist |
+| 49 | Sign-in refused. The `data` code in the message says why |
+| Can't contact LDAP server | Network, port or certificate. Check the certificate too, not only the port |
+
+The `data` code after error 49 is a Windows error number:
+
+| Code | Meaning |
+|---|---|
+| `525` | The user doesn't exist |
+| `52e` | Wrong user name or password |
+| `530` | Not allowed to sign in at this time |
+| `531` | Not allowed to sign in from this computer |
+| `532` | The password has expired |
+| `533` | The account is disabled |
+| `701` | The account has expired |
+| `773` | The user must change the password first |
+| `775` | The account is locked |
+
+## Certificates
+
+```bash
+# Who is it for, who issued it, and when does it end?
+openssl x509 -in client.crt -noout -subject -issuer -dates
+
+# Is it allowed for signing in? Look for "TLS Web Client Authentication"
+openssl x509 -in client.crt -noout -ext extendedKeyUsage
+
+# Does the chain check out?
+openssl verify -CAfile root-ca.pem -untrusted intermediate.pem client.crt
+
+# What does a domain controller show on the LDAPS port?
+openssl s_client -connect dc01.corp.example.com:636 -servername dc01.corp.example.com </dev/null 2>/dev/null |
+  openssl x509 -noout -subject -issuer -dates
+```
+
+On Windows, this checks the chain **and** whether the revocation lists can be reached:
 
 ```powershell
-# Windows: check certificate store
-Get-ChildItem Cert:\LocalMachine\My | Where-Object {$_.NotAfter -lt (Get-Date).AddDays(30)} |
-    Select-Object Subject, NotAfter, Thumbprint
-
-# Check NTAuth store (required for smart card / certificate logon to AD)
-certutil -viewstore -enterprise NTAuth
+certutil -verify -urlfetch client.cer
 ```
 
----
+If the revocation list can't be reached, fix the path to it. Don't turn the check off: that would also accept certificates that were cancelled.
 
-## Kerberos Error Code Reference
+## When to Ask for Help
 
-| Error Code | Hex | Meaning | Common Cause |
-|---|---|---|---|
-| KDC_ERR_NONE | 0x0 | No error | — |
-| KDC_ERR_C_PRINCIPAL_UNKNOWN | 0x6 | Client not found in Kerberos DB | Account doesn't exist or wrong realm |
-| KDC_ERR_PREAUTH_FAILED | 0x18 | Pre-auth failed | Wrong password |
-| KRB_AP_ERR_SKEW | 0x25 | Clock skew too large | >5 min time difference |
-| KRB_AP_ERR_TKT_EXPIRED | 0x20 | Ticket expired | Clock issue or ticket TTL exceeded |
-| KDC_ERR_BADOPTION | 0x11 | KDC cannot accommodate requested option | Constrained delegation misconfiguration |
-| KDC_ERR_ETYPE_NOTSUPP | 0x1B | Encryption type not supported | RC4 disabled; client doesn't support AES |
-| KDC_ERR_WRONG_REALM | 0x44 | Wrong realm | Cross-forest trust misconfiguration |
+Call the Active Directory or identity team when:
 
----
+- domain controllers can't be reached from more than one site
+- many accounts are locked, or many failures come from one address. Call the security team as well
+- sign-ins broke for many people after a Windows update or a certificate change
+- the certificate authority is down, or its revocation list has expired
 
-## Escalation Criteria
+Give them the exact error, the times, the event numbers with their codes, and what changed recently.
 
-Escalate to Active Directory / Identity team when:
+## Verify
 
-- Domain Controller is unreachable from multiple sites simultaneously
-- Mass lockouts affecting >10 accounts within 15 minutes (potential credential stuffing)
-- Kerberos encryption type changes (RC4 disabled) causing widespread failures
-- Certificate Authority is offline or CRL is expired
-- SPN conflicts cannot be resolved without schema-level investigation
-- Federated identity (ADFS / Azure AD) trust failures affecting external access
-- Smart card / PIV authentication failure affecting regulated users (compliance impact)
-
----
-
-## Quick Reference: Time Sync Verification Chain
-
-```text
-Authoritative NTP (Stratum 1)
-        ↓
-PDC Emulator DC (Stratum 2) ← All DCs sync here
-        ↓
-Domain Members / Servers (Stratum 3)
-        ↓
-VMs (sync from ESXi host OR domain — not both)
-```
-
-```powershell
-# Verify which NTP server a machine is using
-w32tm /query /peers
-
-# Identify PDC emulator in domain
-netdom query fsmo | findstr "PDC"
-```
-
----
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- [ ] The same user can sign in to the same application, more than once
+- [ ] No new failure events for that user on the domain controllers
+- [ ] Anything you changed for testing is back to normal
+- [ ] The ticket shows the cause, not only the fix
 
 ## See also
 
-- [Security — Known Issues](../known-issues.md)
-- [Security — Troubleshooting Overview](../)
+- [Account Unlock Runbook](../../operations/runbooks/account-unlock/index.md)
+- [Active Directory Diagnostics](../../../compute/windows-server/active-directory/troubleshooting/diagnostics.md)
+- [Security Known Issues](../known-issues.md)
+- [Security Troubleshooting](../index.md)
