@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering NetBackup Security Architecture, Firewall Ports.">
+        <meta name="description" content="A checklist to protect NetBackup against attackers: locked backups, separate network, multifactor, roles, patches and malware scans.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Hardening", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering NetBackup Security Architecture, Firewall Ports.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Hardening", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A checklist to protect NetBackup against attackers: locked backups, separate network, multifactor, roles, patches and malware scans.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering NetBackup Security Architecture, Firewall Ports." />
+<meta property="og:description" content="A checklist to protect NetBackup against attackers: locked backups, separate network, multifactor, roles, patches and malware scans." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering NetBackup Security Architecture, Firewall Ports." />
+<meta property="twitter:description" content="A checklist to protect NetBackup against attackers: locked backups, separate network, multifactor, roles, patches and malware scans." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/hardening/index.png" />
 </head>
   
@@ -7655,69 +7655,94 @@
 
 <h1 id="netbackup-hardening">NetBackup — Hardening<a class="headerlink" href="#netbackup-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Hardening reference covering NetBackup Security Architecture, Firewall Ports.</p>
-<p><em>Applies to: NetBackup 11.x</em></p>
+<p>A list to make it hard for an attacker to destroy your backups.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Hardening diagram: NetBackup Security Architecture, Firewall Ports" src="kroki-generated-4cc9eace-3513-3be9-a51c-c03a9065d72b.svg" /></p>
+<p><img alt="NetBackup — Hardening diagram: Attacker with admin rights, Wants to delete the backups, Locked storage says no, Second person says no" src="kroki-generated-8f42d932-ef5e-373e-aa53-eee156426297.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the Administrator role, and root on the servers</li>
+<li><strong>Changes:</strong> <strong>some settings can stop backups or lock people out.</strong> Do one at a time, and check the jobs after it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="netbackup-security-architecture">NetBackup Security Architecture<a class="headerlink" href="#netbackup-security-architecture" title="Permanent link">&para;</a></h2>
-<p>Forward to SIEM: export NetBackup audit records (for example with <code>nbauditreport</code>) and ship them with your log forwarder. See the <a href="https://docs.cohesity.com/docs/netbackup/11.2.0.1/21733320-173772184-0">Security and Encryption Guide</a>.</p>
-<h2 id="firewall-ports">Firewall Ports<a class="headerlink" href="#firewall-ports" title="Permanent link">&para;</a></h2>
+<h2 id="the-five-most-important">The Five Most Important<a class="headerlink" href="#the-five-most-important" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>One copy is locked</strong> (WORM), so nobody can delete it before its time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Multifactor</strong> for everybody who can sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Two people</strong> must agree before backups are deleted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>One copy is in another place</strong>, with other passwords</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>The recovery package and passphrases are outside</strong> the backup system</li>
+</ul>
+<h2 id="see-your-risk">See Your Risk<a class="headerlink" href="#see-your-risk" title="Permanent link">&para;</a></h2>
+<p>The <strong>Dashboard</strong> has a score for the security configuration. A high score means that many settings are still open. Click it, and work through the list. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v166435732-174078201">Security configuration risk</a>.</p>
+<h2 id="locked-storage">Locked Storage<a class="headerlink" href="#locked-storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Purpose</th>
+<th>Mode</th>
+<th>Who can remove the lock?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Primary</td>
-<td>Media, Clients</td>
-<td>1556 (13724 with Resilient Network)</td>
-<td>PBX (vnetd)</td>
+<td>Compliance</td>
+<td>Nobody, before the time is over</td>
 </tr>
 <tr>
-<td>Clients</td>
-<td>Primary</td>
-<td>1556 (13724 with Resilient Network)</td>
-<td>PBX (vnetd)</td>
-</tr>
-<tr>
-<td>OpsCenter</td>
-<td>Master</td>
-<td>1556</td>
-<td>Reporting</td>
-</tr>
-<tr>
-<td>Admin workstation</td>
-<td>Primary (web UI / API)</td>
-<td>443</td>
-<td>NBWMC</td>
-</tr>
-<tr>
-<td>Java console host</td>
-<td>Primary</td>
-<td>1556, 13724</td>
-<td>PBX, vnetd</td>
+<td>Enterprise</td>
+<td>People with special rights can</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p><strong>Start with a short time</strong>, such as 7 days, on a test policy. <strong>In compliance mode, a mistake stays</strong>: with too long a time, the storage fills up and you can't clean it. Look at <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v143250065-173135000">WORM storage</a>.</p>
+<p><code>bpexpdate</code> with <code>-try_expire_worm_copy</code> can remove the entry from the <strong>catalog</strong>, but not the locked data. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v143394540-174078201">details</a>.</p>
+<h2 id="servers">Servers<a class="headerlink" href="#servers" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The servers do nothing else. No mail, no browser</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The services run as a <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v149824635-174078201">service user</a>, not as root</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign-in as administrator only through a jump server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The accounts are <strong>not</strong> in the same AD that you must restore after an attack</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The firewall opens only the <a href="../../architecture/ports/">needed ports</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The management ports of the hardware (iDRAC, iLO) are in their own network</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Antivirus runs, with the exclusions that <a href="https://support.cohesity.com/s/article/article-100004864">Cohesity lists</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The time comes from your time server</li>
+</ul>
+<h2 id="netbackup">NetBackup<a class="headerlink" href="#netbackup" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AD groups with <a href="../access-control/">small roles</a>, few administrators</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../access-control/#two-people-for-dangerous-steps">Multiperson authorization</a> is on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate level is <em>High</em> or <em>Very high</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Data on the network: <a href="../encryption/#on-the-network">Enforced</a>, or <em>Preferred on</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage is encrypted, and <a href="../encryption/#dont-lose-the-keys">the keys are safe</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sessions end after some minutes, accounts lock after wrong tries</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No old hosts: remove clients and servers that no longer exist</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit records go to your log system</li>
+</ul>
+<h2 id="find-an-attack">Find an Attack<a class="headerlink" href="#find-an-attack" title="Permanent link">&para;</a></h2>
+<p><strong>Anomaly detection</strong> looks for backups that are suddenly much bigger, or that deduplicate badly. Both can be a sign of ransomware. Look at <strong>Detection and reporting &gt; Anomaly detection</strong>. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v149894961-174078201">Backup anomalies</a>.</p>
+<p><strong>Malware detection</strong> scans backups with a scanner on another host. Set it up under <strong>Detection and reporting &gt; Malware detection &gt; Malware detection settings</strong>.</p>
+<p><strong>Send alerts to people</strong>, not only to the dashboard.</p>
+<h2 id="updates">Updates<a class="headerlink" href="#updates" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at the <a href="https://github.com/cohesity/SecAdvisory">security advisories</a> each month</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Read <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v13460930-174078201">NetBackup security vulnerabilities</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Install fixes for critical problems within days, first on the primary server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update the operating system each month</li>
+</ul>
+<h2 id="a-separate-copy">A Separate Copy<a class="headerlink" href="#a-separate-copy" title="Permanent link">&para;</a></h2>
+<p>An <strong>isolated recovery environment</strong> is a second place with locked storage. Its network connection is closed, except for short times when it fetches copies itself. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v155628796-173135000">the guide</a>.</p>
+<h2 id="prove-it">Prove It<a class="headerlink" href="#prove-it" title="Permanent link">&para;</a></h2>
+<p>Once a year, on a test system: <strong>sign in as administrator, and try to delete a locked backup.</strong> Write down what happened. Then restore a system without your normal AD.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Netbackup — Authentication</a></li>
-<li><a href="../access-control/">Netbackup — Access Control</a></li>
-<li><a href="../encryption/">Netbackup — Encryption</a></li>
+<li><a href="../../operations/backup-restore/#restore-after-an-attack">Restore after an attack</a></li>
+<li><a href="../../architecture/design-standards/">Design Standards</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -7741,7 +7766,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

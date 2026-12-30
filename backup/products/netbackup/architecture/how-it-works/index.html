@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines.">
+        <meta name="description" content="How NetBackup works: primary server, media server, client, catalog, policies, deduplication and what happens during a backup and a restore.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — How It Works", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines.", "dateModified": "2026-11-29", "datePublished": "2026-05-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — How It Works", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How NetBackup works: primary server, media server, client, catalog, policies, deduplication and what happens during a backup and a restore.", "dateModified": "2026-12-30", "datePublished": "2026-05-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines." />
+<meta property="og:description" content="How NetBackup works: primary server, media server, client, catalog, policies, deduplication and what happens during a backup and a restore." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines." />
+<meta property="twitter:description" content="How NetBackup works: primary server, media server, client, catalog, policies, deduplication and what happens during a backup and a restore." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/how-it-works/index.png" />
 </head>
   
@@ -7578,7 +7578,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup Standards</span>
+      <span class="kb-topnav__title">NetBackup — Design Standards</span>
     </a>
     
 
@@ -7589,7 +7589,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NetBackup Integration</span>
+      <span class="kb-topnav__title">NetBackup — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7623,52 +7623,167 @@
 
 <h1 id="netbackup-how-it-works">NetBackup — How It Works<a class="headerlink" href="#netbackup-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines.</p>
-<p><em>Applies to: NetBackup 11.x</em></p>
+<p>What the parts of NetBackup do, and what happens during a backup.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>NetBackup operates on a three-tier architecture: a centralized Primary Server (formerly Master Server) coordinates all operations via policy scheduling, catalog management, and resource arbitration. Media Servers handle data movement — reading from clients and writing to storage units. The Catalog is the operational heartbeat of the entire deployment, storing all image metadata, policies, and media inventory.</p>
-<h2 id="three-tier-topology">Three-Tier Topology<a class="headerlink" href="#three-tier-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Three-Tier Topology diagram: Clients · BU agent · bpbkar · Windows · Linux · NAS" src="kroki-generated-e30086b1-5ad3-3e80-a23b-70d8c43dfb22.svg" /></p>
-<p>Store the DR file off-host (NAS/object storage) and the passphrase in a secure vault — both are required for catalog recovery.</p>
-<h2 id="domain-sizing-guidelines">Domain Sizing Guidelines<a class="headerlink" href="#domain-sizing-guidelines" title="Permanent link">&para;</a></h2>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
+<p><img alt="The Parts diagram: Primary server policies, jobs, catalog, Media server moves the data, Client your server, Storage disk, cloud, tape, starts the job, talks to" src="kroki-generated-f9fe75a9-9cc0-308c-9e41-b45a9eb9d075.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <table>
 <thead>
 <tr>
-<th>Environment Scale</th>
-<th>Primary Server vCPU</th>
-<th>RAM</th>
-<th>Catalog Disk</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Small (&lt;500 clients)</td>
-<td>8 vCPU</td>
-<td>32 GB</td>
-<td>500 GB</td>
+<td><strong>Primary server</strong></td>
+<td>The brain. It keeps the policies, starts the jobs, and holds the catalog. Older texts call it <em>master server</em></td>
 </tr>
 <tr>
-<td>Medium (500–2000 clients)</td>
-<td>16 vCPU</td>
-<td>64 GB</td>
-<td>2 TB</td>
+<td><strong>Media server</strong></td>
+<td>Takes the data from clients and writes it to storage. You can have several</td>
 </tr>
 <tr>
-<td>Large (&gt;2000 clients)</td>
-<td>32 vCPU</td>
-<td>128 GB</td>
-<td>5–10 TB</td>
+<td><strong>Client</strong></td>
+<td>A machine that you protect, with NetBackup software on it</td>
+</tr>
+<tr>
+<td><strong>Catalog</strong></td>
+<td>The list of all backups: what, when, and where. <strong>Without it, a restore is very hard</strong></td>
+</tr>
+<tr>
+<td><strong>Web UI</strong></td>
+<td>Where you manage everything: <code>https://primary.example.com/webui/login</code></td>
 </tr>
 </tbody>
 </table>
-<p>Catalog disk should be on SSD/NVMe — IOPS under load are significantly higher than sequential throughput figures suggest.</p>
-<hr />
+<h2 id="words-you-need">Words You Need<a class="headerlink" href="#words-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Policy</strong></td>
+<td>What to back up, when, how long to keep it, and where. For one or many clients</td>
+</tr>
+<tr>
+<td><strong>Protection plan</strong></td>
+<td>A ready package of schedule and storage. Owners of machines or databases can pick one themselves</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>One backup of one client</td>
+</tr>
+<tr>
+<td><strong>Storage unit</strong></td>
+<td>The target that you pick in a policy</td>
+</tr>
+<tr>
+<td><strong>MSDP</strong></td>
+<td>Storage that saves each block of data only once (deduplication)</td>
+</tr>
+<tr>
+<td><strong>SLP</strong> (storage lifecycle policy)</td>
+<td>The plan for copies: first here, then there, each with its own keep time</td>
+</tr>
+<tr>
+<td><strong>AIR</strong> (Auto Image Replication)</td>
+<td>Copies backups to another NetBackup domain, for example at a second site</td>
+</tr>
+<tr>
+<td><strong>Status code</strong></td>
+<td>The result of a job. 0 is good, 1 is partly good, anything else is a problem</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-happens-during-a-backup">What Happens During a Backup<a class="headerlink" href="#what-happens-during-a-backup" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The time in the policy comes. The primary server starts a job</li>
+<li>It picks a media server and storage</li>
+<li>The media server connects to the client</li>
+<li>The client reads its files and sends the data</li>
+<li>The media server writes the data. With MSDP, it stores only blocks that it doesn't have yet</li>
+<li>The primary server writes the result into the catalog</li>
+</ol>
+<p>For VMware, no software is needed inside the machine. A <strong>backup host</strong> asks vCenter for a snapshot, reads the disks, and deletes the snapshot. See <a href="../integrations/">Integrations</a>.</p>
+<h2 id="the-programs-behind-it">The Programs Behind It<a class="headerlink" href="#the-programs-behind-it" title="Permanent link">&para;</a></h2>
+<p>You see these names in logs:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Runs on</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nbpem</code></td>
+<td>Primary</td>
+<td>Decides which job is due</td>
+</tr>
+<tr>
+<td><code>nbjm</code></td>
+<td>Primary</td>
+<td>Starts and watches jobs</td>
+</tr>
+<tr>
+<td><code>nbrb</code></td>
+<td>Primary</td>
+<td>Hands out storage and drives</td>
+</tr>
+<tr>
+<td><code>bpdbm</code></td>
+<td>Primary</td>
+<td>Looks after the catalog</td>
+</tr>
+<tr>
+<td><code>bprd</code></td>
+<td>Primary</td>
+<td>Takes requests, such as a restore</td>
+</tr>
+<tr>
+<td><code>bpbrm</code>, <code>bptm</code></td>
+<td>Media</td>
+<td>Runs one job, and writes the data</td>
+</tr>
+<tr>
+<td><code>bpcd</code>, <code>bpbkar</code></td>
+<td>Client</td>
+<td>Takes the connection, and reads the files</td>
+</tr>
+<tr>
+<td><code>spoold</code>, <code>spad</code></td>
+<td>MSDP server</td>
+<td>Deduplication</td>
+</tr>
+<tr>
+<td>PBX</td>
+<td>All</td>
+<td>The door for all connections: port 1556</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-a-backup-is-really-gone">When a Backup Is Really Gone<a class="headerlink" href="#when-a-backup-is-really-gone" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When its keep time ends, NetBackup removes the backup from the catalog</li>
+<li>MSDP frees the space <strong>later</strong>, not at once. Only blocks that no other backup needs are removed. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v95642965-173135000">how MSDP removes data</a></li>
+<li><strong>Never delete files on the storage by hand.</strong> You would break other backups</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Netbackup — Design Standards</a></li>
-<li><a href="../integrations/">Netbackup — Integrations</a></li>
-<li><a href="../../deploy/">Netbackup — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
 </ul>
 
 
@@ -7692,7 +7807,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -7729,7 +7844,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup Standards</span>
+      <span class="kb-topnav__title">NetBackup — Design Standards</span>
     </a>
     
 
@@ -7740,7 +7855,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NetBackup Integration</span>
+      <span class="kb-topnav__title">NetBackup — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7749,7 +7864,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: NetBackup Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7759,7 +7874,7 @@
     </a>
 
     
-    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: NetBackup Integration">
+    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: NetBackup — Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7787,7 +7902,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7797,20 +7912,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                NetBackup Standards
+                NetBackup — Design Standards
               </div>
             </div>
           </a>
         
         
           
-          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup Integration">
+          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup — Integrations">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NetBackup Integration
+                NetBackup — Integrations
               </div>
             </div>
             <div class="md-footer__button md-icon">

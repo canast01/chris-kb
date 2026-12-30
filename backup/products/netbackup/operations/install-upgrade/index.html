@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle.">
+        <meta name="description" content="Upgrade to NetBackup 11.3 in the right order: Snapshot Manager, primary, media servers, clients. With checks before and after.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NetBackup — Install & Upgrade - Chris KB</title>
+        <title>NetBackup — Install and Upgrade - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Install and Upgrade", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade to NetBackup 11.3 in the right order: Snapshot Manager, primary, media servers, clients. With checks before and after.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NetBackup — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle." />
+<meta property="og:title" content="NetBackup — Install and Upgrade - Chris KB" />
+<meta property="og:description" content="Upgrade to NetBackup 11.3 in the right order: Snapshot Manager, primary, media servers, clients. With checks before and after." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NetBackup — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle." />
+<meta property="twitter:title" content="NetBackup — Install and Upgrade - Chris KB" />
+<meta property="twitter:description" content="Upgrade to NetBackup 11.3 in the right order: Snapshot Manager, primary, media servers, clients. With checks before and after." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/install-upgrade/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#netbackup-install-upgrade" class="md-skip">
+        <a href="#netbackup-install-and-upgrade" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NetBackup — Install &amp; Upgrade
+              NetBackup — Install and Upgrade
             
           </span>
         </div>
@@ -3303,7 +3303,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Frequently Asked Questions
+    NetBackup — FAQ
   
 
     
@@ -7801,85 +7801,109 @@
   
 
 
-<h1 id="netbackup-install-upgrade">NetBackup — Install &amp; Upgrade<a class="headerlink" href="#netbackup-install-upgrade" title="Permanent link">&para;</a></h1>
+<h1 id="netbackup-install-and-upgrade">NetBackup — Install and Upgrade<a class="headerlink" href="#netbackup-install-and-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Install &amp; Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle.</p>
-<p><em>Applies to: NetBackup 11.x</em></p>
+<p>How to upgrade without losing backups.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Install &amp; Upgrade diagram: Plan, Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle, Verify, Validate" src="kroki-generated-97ef9186-8559-3114-847d-bcdbd1c1b08c.svg" /></p>
+<p><img alt="NetBackup — Install and Upgrade diagram: Snapshot Manager, Primary server, Media servers, Clients" src="kroki-generated-0af657a5-c3b0-3d49-9561-a6e91b28b216.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root or a Windows administrator on each server, and a Cohesity account</li>
+<li><strong>Changes:</strong> <strong>an upgrade stops all backups and restores.</strong> Agree on a change window</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="release-cadence">Release Cadence<a class="headerlink" href="#release-cadence" title="Permanent link">&para;</a></h2>
-<p>Cohesity (formerly Veritas) publishes GA and end-of-support-life (EOSL) dates for each NetBackup release in the SORT EOSL matrix. In the matrix, feature releases (for example 11.1, 11.2) have EOSL three years after GA, while maintenance releases such as 11.1.0.2 and 11.0.0.1 have later EOSL dates.</p>
+<p>For a new installation, see <a href="../../deploy/">Deploy</a>.</p>
+<h2 id="the-order">The Order<a class="headerlink" href="#the-order" title="Permanent link">&para;</a></h2>
+<p><strong>Snapshot Manager, then the primary server, then media servers, then clients.</strong> Never a client or media server before the primary.</p>
+<p>You don't have to do all in one night. Older media servers and clients work with a newer primary. Check your versions in <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v13831909-173933763">the compatibility table</a>.</p>
+<h2 id="two-things-that-stop-the-upgrade">Two Things That Stop the Upgrade<a class="headerlink" href="#two-things-that-stop-the-upgrade" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Version</th>
-<th>GA</th>
-<th>EOSL</th>
+<th>Check</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>11.2.0.1</td>
-<td>2026-09-08</td>
-<td>To be determined</td>
+<td>Is <strong>NBAC</strong> set up?</td>
+<td>11.3 doesn't support it. <strong>The upgrade fails.</strong> Move to <a href="../../security/access-control/">roles</a> first</td>
 </tr>
 <tr>
-<td>11.2</td>
-<td>2026-05-28</td>
-<td>2029-05-28</td>
-</tr>
-<tr>
-<td>11.1.0.2</td>
-<td>2026-02-23</td>
-<td>2031-11-24</td>
-</tr>
-<tr>
-<td>11.0.0.1</td>
-<td>2025-08-12</td>
-<td>2031-03-18</td>
-</tr>
-<tr>
-<td>10.5.0.1</td>
-<td>2025-01-22</td>
-<td>2030-09-30</td>
+<td>Do you still use the <strong>Java Administration Console</strong>?</td>
+<td>It's gone. Learn the web UI before the upgrade, and remove the old console after it</td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://sort.veritas.com/cohesity/eosl/show_matrix">SORT EOSL matrix</a> (product "NetBackup - Enterprise Server"). Full list: <a href="../../release-notes/">Release Notes</a>.</p>
-<h2 id="upgrade-order">Upgrade Order<a class="headerlink" href="#upgrade-order" title="Permanent link">&para;</a></h2>
-<h3 id="upgrade-dependency-chain">Upgrade Dependency Chain<a class="headerlink" href="#upgrade-dependency-chain" title="Permanent link">&para;</a></h3>
-<h2 id="migration-physical-master-to-appliance">Migration: Physical Master to Appliance<a class="headerlink" href="#migration-physical-master-to-appliance" title="Permanent link">&para;</a></h2>
-<p>Migrating from physical NetBackup installation to a NetBackup appliance requires catalog migration — do NOT upgrade and migrate in the same maintenance window:</p>
-<ol>
-<li>Deploy appliance with matching NetBackup version</li>
-<li>Migrate the catalog: take a catalog backup (<code>bpbackupdb -p &lt;catalog-policy&gt; -s &lt;schedule&gt;</code>) and recover it on the new primary with <code>bprecover</code>, following the vendor's catalog recovery procedure</li>
-<li>Redirect media servers to new master</li>
-<li>Decommission old master only after 24-48 hours validation</li>
-</ol>
-<h2 id="license-lifecycle">License Lifecycle<a class="headerlink" href="#license-lifecycle" title="Permanent link">&para;</a></h2>
-<p>Track license types:
-- <strong>APTARE/IT Analytics licenses</strong>: annual subscription
-- <strong>Capacity-based licensing</strong>: TB under management; audit monthly
-- <strong>Cohesity support contract</strong>: align renewal with SORT lifecycle dates</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
+<h2 id="weeks-before">Weeks Before<a class="headerlink" href="#weeks-before" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Read the <a href="https://docs.cohesity.com/docs/netbackup/11.3/103228346-174078045-0">release notes</a> and the <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0">upgrade guide</a>. If you come from an old version, read the notes of each release between</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Make a checklist for your platform on <a href="https://sort.veritas.com/netbackup">SORT</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check operating systems, databases and vSphere in the <a href="https://support.cohesity.com/s/article/article-100040093">compatibility lists</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List your hotfixes. Is each one part of 11.3?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Get the license file and the software. Compare the checksum</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run the <a href="https://support.cohesity.com/s/article/article-100055151">database check</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> On Linux: the database must not be on <code>btrfs</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Free disk space: <strong>twice the size</strong> of the folder <code>/usr/openv/db/data</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v149824635-174078201">service user</a> that isn't root. The change to it can take long</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Do the whole upgrade once on a test system</li>
 </ul>
-<hr />
+<h2 id="on-the-day">On the Day<a class="headerlink" href="#on-the-day" title="Permanent link">&para;</a></h2>
+<p><strong>Primary server:</strong></p>
+<ol>
+<li>Run a catalog backup. <strong>It must end with status 0.</strong> Copy its recovery files to a safe place, and check the passphrase</li>
+<li>Stop new jobs: deactivate the policies. Wait for running jobs</li>
+<li>Pause antivirus, or exclude the NetBackup folders</li>
+<li>Close all NetBackup windows</li>
+<li>
+<p>Stop NetBackup:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/bp.kill_all
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-x
+</code></pre></div>
+</li>
+<li>
+<p>In the folder with the new software, run <code>./install</code>. On Windows, start the installer. It first checks the server. <strong>Stop if it reports a problem</strong></p>
+</li>
+<li>Look for a <a href="https://sort.veritas.com/netbackup">maintenance release</a> of 11.3, and install it too</li>
+<li>Start NetBackup if it isn't running: <code>bp.start_all</code></li>
+<li>Do the <a href="#check-it">checks</a> below</li>
+<li>Run a new catalog backup</li>
+<li>Activate the policies</li>
+</ol>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v125240272-173933763">before</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v85637145-173933763">Linux</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v125240219-173933763">after</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Catalog backup during a mixed time</p>
+<p>While media servers have different versions, send the catalog backup to a media server <strong>with the version of the primary</strong>. Don't choose <em>Any Available</em>.</p>
+</div>
+<p><strong>Each media server:</strong> deactivate it, wait for its jobs, stop NetBackup, run <code>./install</code>, start, activate. One after the other. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v87445559-173933763">Upgrade media servers</a>.</p>
+<p><strong>Clients:</strong> use <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v132503706-173916263">VxUpdate</a>, your software distribution, or <code>./install</code>. Start with ten that aren't important. Talk to the owners of databases first. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/125240132-173933763-0/v137339349-173933763">About client upgrades</a>.</p>
+<h2 id="check-it">Check It<a class="headerlink" href="#check-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cat<span class="w"> </span>/usr/openv/netbackup/bin/version
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-x
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>/usr/openv/db/bin/nbdb_ping
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>/usr/openv/netbackup/bin/admincmd/nbdevquery<span class="w"> </span>-listdv<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The web UI opens, and people can sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One backup of each kind works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One restore works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One copy to the second site works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Scripts with the REST API still work</li>
+</ul>
+<h2 id="going-back">Going Back<a class="headerlink" href="#going-back" title="Permanent link">&para;</a></h2>
+<p><strong>There's no button to go back.</strong> You install the old version again, and recover the catalog from the backup of step 1. Backups that were made after the upgrade are then missing from the catalog. So decide early: if the checks fail and support can't help within your time window, go back <strong>before</strong> new backups run.</p>
+<p>A snapshot of a virtual primary server helps only if it was made while NetBackup was <strong>stopped</strong>. Delete it soon.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Netbackup — Deploy</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
+<li><a href="../backup-restore/#recover-the-catalog">Recover the catalog</a></li>
+<li><a href="../../troubleshooting/known-issues/">Known Issues</a></li>
 </ul>
 
 
@@ -7903,7 +7927,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

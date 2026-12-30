@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log...">
+        <meta name="description" content="NetBackup 11.3 commands for jobs, errors, policies, backups, restores, storage, tape, copies, certificates, logs and services.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NetBackup CLI Reference - Chris KB</title>
+        <title>NetBackup — CLI Reference - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup 11.3 commands for jobs, errors, policies, backups, restores, storage, tape, copies, certificates, logs and services.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NetBackup CLI Reference - Chris KB" />
-<meta property="og:description" content="NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log..." />
+<meta property="og:title" content="NetBackup — CLI Reference - Chris KB" />
+<meta property="og:description" content="NetBackup 11.3 commands for jobs, errors, policies, backups, restores, storage, tape, copies, certificates, logs and services." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NetBackup CLI Reference - Chris KB" />
-<meta property="twitter:description" content="NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog & Media, Client & Policy Management, Error & Log..." />
+<meta property="twitter:title" content="NetBackup — CLI Reference - Chris KB" />
+<meta property="twitter:description" content="NetBackup 11.3 commands for jobs, errors, policies, backups, restores, storage, tape, copies, certificates, logs and services." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/cli-reference/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NetBackup CLI Reference
+              NetBackup — CLI Reference
             
           </span>
         </div>
@@ -3303,7 +3303,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Frequently Asked Questions
+    NetBackup — FAQ
   
 
     
@@ -7758,7 +7758,7 @@
     
     <a href="../backup-restore/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup — Backup &amp; Restore</span>
+      <span class="kb-topnav__title">NetBackup — Backup and Restore</span>
     </a>
     
 
@@ -7801,162 +7801,315 @@
   
 
 
-<h1 id="netbackup-cli-reference">NetBackup CLI Reference<a class="headerlink" href="#netbackup-cli-reference" title="Permanent link">&para;</a></h1>
+<h1 id="netbackup-cli-reference">NetBackup — CLI Reference<a class="headerlink" href="#netbackup-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup CLI Reference reference covering Master → Media → Client Topology, Restore Operations, Catalog &amp; Media, Client &amp; Policy Management, Error &amp; Log Analysis.</p>
-<p><em>Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)</em></p>
+<p>The commands that you need most, with links to the official pages.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
+</div>
+<p><img alt="NetBackup — CLI Reference diagram: bin/ backup, restore, logs, bin/admincmd/ policies, jobs, storage, volmgr/bin/ tape, pdde/pdcr/bin/ deduplication" src="kroki-generated-d2fc228f-2b6e-3903-bce7-dc449a5e8018.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root or a Windows administrator on the host. Some commands also need a web sign-in</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="master-media-client-topology">Master → Media → Client Topology<a class="headerlink" href="#master-media-client-topology" title="Permanent link">&para;</a></h2>
-<p>Understanding the three-tier topology is essential before using the CLI — commands execute at the correct tier.</p>
-<p><img alt="Master → Media → Client Topology" src="../../../../../assets/backup-netbackup-operations-cli-reference-mermaid-svg.svg" /></p>
-<p>Run restores from the CLI. Always verify client name, backup time, and policy before executing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Restore files for a client</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>bprestore<span class="w"> </span>-C<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-t<span class="w"> </span>&lt;policy_type&gt;<span class="w"> </span>-L<span class="w"> </span>/tmp/restore.log<span class="w"> </span>&lt;file_path&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List backup images (restore points) for a client</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>bpimagelist<span class="w"> </span>-U<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Browse backups for a client</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>bplist<span class="w"> </span>-C<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-t<span class="w"> </span>&lt;type&gt;<span class="w"> </span>-R<span class="w"> </span>/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14663383-172138819
-</code></pre></div>
-<hr />
-<h2 id="catalog-media">Catalog &amp; Media<a class="headerlink" href="#catalog-media" title="Permanent link">&para;</a></h2>
-<p>Manage media, catalog verification, and storage unit health.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all storage units</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bpstulist
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List storage unit detail</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>bpstulist<span class="w"> </span>-label<span class="w"> </span>&lt;stu_name&gt;<span class="w"> </span>-U
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List media volumes</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>vmquery<span class="w"> </span>-b<span class="w"> </span>-m<span class="w"> </span>&lt;media_id&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># List all tape drives</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>tpconfig<span class="w"> </span>-d
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Run a hot catalog backup (catalog policy and schedule)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>bpbackupdb<span class="w"> </span>-p<span class="w"> </span>&lt;catalog_policy&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;schedule&gt;
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Check catalog consistency (level 0 is the default)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674451-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14672070-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="where-the-commands-are">Where the Commands Are<a class="headerlink" href="#where-the-commands-are" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Folder (Linux)</th>
+<th>What's in it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vmquery: Media ID not found</code></td>
-<td>Verify the media ID exists and is not expired by listing all media with <code>vmquery -a -b</code> first.</td>
+<td><code>/usr/openv/netbackup/bin/</code></td>
+<td>Backup, restore, logs, services, certificates</td>
+</tr>
+<tr>
+<td><code>/usr/openv/netbackup/bin/admincmd/</code></td>
+<td>Policies, jobs, images, storage</td>
+</tr>
+<tr>
+<td><code>/usr/openv/netbackup/bin/support/</code></td>
+<td>Tools for support cases</td>
+</tr>
+<tr>
+<td><code>/usr/openv/volmgr/bin/</code></td>
+<td>Tape drives and media</td>
+</tr>
+<tr>
+<td><code>/usr/openv/pdde/pdcr/bin/</code></td>
+<td>Deduplication, on the MSDP server</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="client-policy-management">Client &amp; Policy Management<a class="headerlink" href="#client-policy-management" title="Permanent link">&para;</a></h2>
-<p>Inspect and manage client records and policy assignments.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all clients in the client database</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bpclient<span class="w"> </span>-All<span class="w"> </span>-L
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show detail for a specific client</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>bpclient<span class="w"> </span>-client<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-L
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Test bpcd connectivity to a client</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Report connection times from this host to &lt;host&gt;</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>bptestnetconn<span class="w"> </span>-v<span class="w"> </span>-c<span class="w"> </span>-H<span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># List NetBackup servers known to EMM</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>nbemmcmd<span class="w"> </span>-listhosts<span class="w"> </span>-nbservers
+<p>To save typing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/openv/netbackup/bin:/usr/openv/netbackup/bin/admincmd:/usr/openv/netbackup/bin/support:/usr/openv/volmgr/bin:/usr/openv/pdde/pdcr/bin
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v18589574-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v32448751-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>Sign in first</strong> for commands about certificates and security: <code>bpnbat -login -logintype WEB</code>.</p>
+<h2 id="jobs-and-errors">Jobs and Errors<a class="headerlink" href="#jobs-and-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Command</th>
+<th>What it shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bptestbpcd</code> cannot connect</td>
-<td>Confirm the client's NetBackup services are running (<code>bpps -x</code> on the client) and that the firewall allows PBX 1556 (and vnetd 13724 where Resilient Network is used) from the primary and media servers.</td>
+<td><code>bpdbjobs -summary -U</code></td>
+<td>How many jobs run, wait and failed</td>
+</tr>
+<tr>
+<td><code>bpdbjobs -report -jobid &lt;id&gt; -all_columns</code></td>
+<td>Everything about one job</td>
+</tr>
+<tr>
+<td><code>bperror -backstat -hoursago 24 -U</code></td>
+<td>Results of the last day</td>
+</tr>
+<tr>
+<td><code>bperror -problems -hoursago 24 -U</code></td>
+<td>Warnings and errors</td>
+</tr>
+<tr>
+<td><code>bperror -disk -hoursago 24 -U</code></td>
+<td>Storage messages</td>
+</tr>
+<tr>
+<td><code>bperror -S 58 -r</code></td>
+<td>What a code means, and what to do</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="error-log-analysis">Error &amp; Log Analysis<a class="headerlink" href="#error-log-analysis" title="Permanent link">&para;</a></h2>
-<p>Decode errors and review logs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Backup status report for the last 24 hours</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Look up an error code (message and recommended action)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>bperror<span class="w"> </span>-S<span class="w"> </span>&lt;exit_status&gt;<span class="w"> </span>-r
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># View unified logs for nbpem (originator 116) from the last 24 hours</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>vxlogview<span class="w"> </span>-o<span class="w"> </span><span class="m">116</span><span class="w"> </span>-t<span class="w"> </span><span class="m">24</span>:00:00
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Tail a legacy debug log (file name format: &lt;user&gt;.&lt;mmddyy&gt;_&lt;nnnnn&gt;.log)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>tail<span class="w"> </span>-f<span class="w"> </span>/usr/openv/netbackup/logs/bprd/root.&lt;mmddyy&gt;_&lt;nnnnn&gt;.log
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14675155-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14660746-173888470">bpdbjobs</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14661397-173888470">bperror</a>.</p>
+<h2 id="policies-and-clients">Policies and Clients<a class="headerlink" href="#policies-and-clients" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Command</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vxlogview</code> returns no entries</td>
-<td>Check the originator ID in the Logging Reference Guide (for example 116 = nbpem, 117 = nbjm, 118 = nbrb, 111 = nbemm); <code>-i</code> only works for services.</td>
+<td><code>bppllist -allpolicies -U</code></td>
+<td>All policies</td>
 </tr>
 <tr>
-<td><code>tail: cannot open ... No such file or directory</code></td>
-<td>Legacy log directories exist only if created (<code>mklogdir</code>, or <code>mkdir /usr/openv/netbackup/logs/bprd</code>); list the directory to find the current <code>&lt;user&gt;.&lt;mmddyy&gt;_&lt;nnnnn&gt;.log</code> file.</td>
+<td><code>bpplinfo &lt;policy&gt; -U</code></td>
+<td>Settings of one policy</td>
+</tr>
+<tr>
+<td><code>bpplsched &lt;policy&gt; -U</code></td>
+<td>Its schedules</td>
+</tr>
+<tr>
+<td><code>bpplclients -allunique -U</code></td>
+<td>All clients in policies</td>
+</tr>
+<tr>
+<td><code>bpplinclude &lt;policy&gt; -L</code></td>
+<td>What it backs up</td>
+</tr>
+<tr>
+<td><code>bpplinfo &lt;policy&gt; -modify -inactive</code></td>
+<td><strong>Changes:</strong> turns the policy off</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
-</ul>
-<hr />
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14664839-173888470">bpplinfo</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14664482-173888470">bpplclients</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14665154-173888470">bpplsched</a>.</p>
+<h2 id="backups-and-restores">Backups and Restores<a class="headerlink" href="#backups-and-restores" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bpimagelist -U -client &lt;client&gt; -hoursago 48</code></td>
+<td>Backups of one client</td>
+</tr>
+<tr>
+<td><code>bplist -C &lt;client&gt; -t &lt;type&gt; -l -R &lt;path&gt;</code></td>
+<td>Files in the backups</td>
+</tr>
+<tr>
+<td><code>bpbackup -i -p &lt;policy&gt; -s &lt;schedule&gt; -h &lt;client&gt;</code></td>
+<td><strong>Starts</strong> a backup</td>
+</tr>
+<tr>
+<td><code>bprestore …</code></td>
+<td><strong>Writes files.</strong> See <a href="../backup-restore/#restore-files">Backup and Restore</a></td>
+</tr>
+<tr>
+<td><code>bpverify -pt Standard -hoursago 24 -p</code></td>
+<td>With <code>-p</code>: lists what it would check</td>
+</tr>
+<tr>
+<td><code>bpexpdate …</code></td>
+<td><strong>Deletes backups.</strong> Use the web UI, it's safer</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14662243-173888470">bpimagelist</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14663383-173888470">bplist</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14666184-173888470">bprestore</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14668047-173888470">bpverify</a>.</p>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bpstulist -U</code></td>
+<td>Storage units</td>
+</tr>
+<tr>
+<td><code>nbdevquery -listdp -U</code></td>
+<td>Disk pools</td>
+</tr>
+<tr>
+<td><code>nbdevquery -listdv -stype PureDisk -U</code></td>
+<td>MSDP volumes, up or down</td>
+</tr>
+<tr>
+<td><code>nbdevconfig -changestate -stype PureDisk -dp &lt;pool&gt; -dv PureDiskVolume -state UP</code></td>
+<td><strong>Changes:</strong> sets the volume up</td>
+</tr>
+<tr>
+<td><code>crcontrol --dsstat</code></td>
+<td>Space on the MSDP server</td>
+</tr>
+<tr>
+<td><code>crcontrol --processqueueinfo</code></td>
+<td>Is the clean-up running?</td>
+</tr>
+<tr>
+<td><code>nbstlutil report</code></td>
+<td>Copies that wait</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14669537-173888470">nbdevquery</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14669270-173888470">nbdevconfig</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14671124-173888470">nbstlutil</a>.</p>
+<h2 id="tape">Tape<a class="headerlink" href="#tape" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tpconfig -d</code></td>
+<td>Drives and robots</td>
+</tr>
+<tr>
+<td><code>vmquery -a -b</code></td>
+<td>All tapes, short</td>
+</tr>
+<tr>
+<td><code>vmquery -m &lt;media_id&gt;</code></td>
+<td>One tape</td>
+</tr>
+<tr>
+<td><code>/usr/openv/netbackup/bin/goodies/available_media</code></td>
+<td>Free, full and frozen tapes</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14672070-173888470">tpconfig</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14674451-173888470">vmquery</a>.</p>
+<h2 id="hosts-network-and-certificates">Hosts, Network and Certificates<a class="headerlink" href="#hosts-network-and-certificates" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nbemmcmd -listhosts</code></td>
+<td>All servers that the database knows</td>
+</tr>
+<tr>
+<td><code>bptestbpcd -client &lt;client&gt; -verbose</code></td>
+<td>Test the connection to a client</td>
+</tr>
+<tr>
+<td><code>bpclntcmd -hn &lt;host&gt;</code></td>
+<td>How this host resolves a name</td>
+</tr>
+<tr>
+<td><code>bpclntcmd -pn</code></td>
+<td>On a client: which name does the primary see?</td>
+</tr>
+<tr>
+<td><code>nbcertcmd -listCertDetails</code></td>
+<td>Certificate of this host</td>
+</tr>
+<tr>
+<td><code>nbcertcmd -hostSelfCheck</code></td>
+<td>Is my certificate revoked?</td>
+</tr>
+<tr>
+<td><code>nbcertcmd -checkClockSkew</code></td>
+<td>Is the time right?</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14667804-173888470">bptestbpcd</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14660333-173888470">bpclntcmd</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v119989639-173888470">nbcertcmd</a>.</p>
+<h2 id="services-database-and-logs">Services, Database and Logs<a class="headerlink" href="#services-database-and-logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bpps -x</code></td>
+<td>Running NetBackup programs</td>
+</tr>
+<tr>
+<td><code>/usr/openv/db/bin/nbdb_ping</code></td>
+<td>Is the database alive?</td>
+</tr>
+<tr>
+<td><code>bpdbm -consistency 0</code></td>
+<td>Quick check of the catalog. 2 is the deepest, and slow</td>
+</tr>
+<tr>
+<td><code>vxlogview -o nbpem -t 00:20:00</code></td>
+<td>Log of one program, last 20 minutes</td>
+</tr>
+<tr>
+<td><code>nbsu</code></td>
+<td>Collects facts for support</td>
+</tr>
+<tr>
+<td><code>nbauditreport -sdate "&lt;MM/DD/YY&gt;"</code></td>
+<td>Who changed what</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14675155-173888470">vxlogview</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v48052827-173888470">nbsu</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v38711607-173888470">nbauditreport</a>. All commands: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0">Commands Reference Guide</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Netbackup — Procedures</a></li>
-<li><a href="../scripts/">Netbackup — Scripts</a></li>
-<li><a href="../health-checks/">Netbackup — Health Checks</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="../procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7980,7 +8133,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -8017,7 +8170,7 @@
     
     <a href="../backup-restore/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup — Backup &amp; Restore</span>
+      <span class="kb-topnav__title">NetBackup — Backup and Restore</span>
     </a>
     
 
@@ -8037,7 +8190,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../backup-restore/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Backup &amp; Restore">
+    <a href="../backup-restore/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Backup and Restore">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8075,7 +8228,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../backup-restore/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Backup &amp;amp; Restore">
+          <a href="../backup-restore/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Backup and Restore">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8085,7 +8238,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                NetBackup — Backup &amp; Restore
+                NetBackup — Backup and Restore
               </div>
             </div>
           </a>

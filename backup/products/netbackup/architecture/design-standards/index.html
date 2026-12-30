@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup Standards reference covering Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard.">
+        <meta name="description" content="Rules for a safe NetBackup design: three copies, server sizes, MSDP memory, storage lifecycle policies, catalog protection and names.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NetBackup Standards - Chris KB</title>
+        <title>NetBackup — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup Standards", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup Standards reference covering Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Design Standards", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for a safe NetBackup design: three copies, server sizes, MSDP memory, storage lifecycle policies, catalog protection and names.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NetBackup Standards - Chris KB" />
-<meta property="og:description" content="NetBackup Standards reference covering Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard." />
+<meta property="og:title" content="NetBackup — Design Standards - Chris KB" />
+<meta property="og:description" content="Rules for a safe NetBackup design: three copies, server sizes, MSDP memory, storage lifecycle policies, catalog protection and names." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NetBackup Standards - Chris KB" />
-<meta property="twitter:description" content="NetBackup Standards reference covering Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard." />
+<meta property="twitter:title" content="NetBackup — Design Standards - Chris KB" />
+<meta property="twitter:description" content="Rules for a safe NetBackup design: three copies, server sizes, MSDP memory, storage lifecycle policies, catalog protection and names." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#netbackup-standards" class="md-skip">
+        <a href="#netbackup-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NetBackup Standards
+              NetBackup — Design Standards
             
           </span>
         </div>
@@ -7621,142 +7621,154 @@
   
 
 
-<h1 id="netbackup-standards">NetBackup Standards<a class="headerlink" href="#netbackup-standards" title="Permanent link">&para;</a></h1>
+<h1 id="netbackup-design-standards">NetBackup — Design Standards<a class="headerlink" href="#netbackup-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup Standards reference covering Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard.</p>
-<p><em>Applies to: NetBackup 11.x</em></p>
+<p>Rules for a design that survives a failure, and an attack.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup Standards diagram: Naming Conventions, Retention Schedule, Backup Policy to Job Flow, Encryption Standard, Test Restore Standard" src="kroki-generated-1e8a968a-563f-3e1d-bb61-1a141cbc5036.svg" /></p>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<h2 id="the-target">The Target<a class="headerlink" href="#the-target" title="Permanent link">&para;</a></h2>
+<p><img alt="The Target diagram: Clients, MSDP first copy, Second site or cloud, Locked copy WORM, backup, copy" src="kroki-generated-6d43cbe8-ffe1-3e24-8fae-5bd0a87fbc38.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<p><strong>Keep three copies, on two kinds of storage, one of them away from the site, and one that nobody can change.</strong> This is a general rule, not a NetBackup limit.</p>
+<h2 id="sizes">Sizes<a class="headerlink" href="#sizes" title="Permanent link">&para;</a></h2>
+<p>What Cohesity <a href="https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/v146051743-174078332">recommends for one primary server</a>:</p>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Convention</th>
+<th>What</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalog</td>
+<td>Under 4 TB, on SSD if you can</td>
+</tr>
+<tr>
+<td>Media servers</td>
+<td>50 or fewer</td>
+</tr>
+<tr>
+<td>Tape drives, libraries and disk pools together</td>
+<td>1,500 or fewer</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td>One per second and client at most</td>
+</tr>
+</tbody>
+</table>
+<p>What an <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v25295647-173135000">MSDP server</a> needs:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>At least 4 cores with 2.2 GHz. Better 8. For 64 TB, 8 are required</td>
+</tr>
+<tr>
+<td>Memory, 8 to 32 TB of storage</td>
+<td>1 GB for each TB</td>
+</tr>
+<tr>
+<td>Memory, more than 32 TB</td>
+<td>More than 32 GB</td>
+</tr>
+<tr>
+<td>Memory for <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v165999635-174078201">instant access</a></td>
+<td>At least 16 GB, and 500 MB more for each machine that runs from backup</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One server for all?</strong> Primary and MSDP on one machine is meant for small sites with fewer than 100 jobs a day.</p>
+<h2 id="copies">Copies<a class="headerlink" href="#copies" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use a <strong>storage lifecycle policy (SLP)</strong> to make copies. Don't build copies with scripts</li>
+<li>For a second site with its own NetBackup, use <strong>Auto Image Replication</strong>. <a href="https://docs.cohesity.com/docs/netbackup/11.3/39129704-174078323-0/v66816821-174078323">Cohesity recommends it</a> over copying the live catalog</li>
+<li>For a copy that attackers can't reach, look at an <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v156688908-173135000">isolated recovery environment</a></li>
+<li>Keep the locked copy at least as long as you need to notice an attack. Many attacks stay hidden for weeks</li>
+</ul>
+<h2 id="the-catalog">The Catalog<a class="headerlink" href="#the-catalog" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Back it up <strong>every day</strong>, to storage other than the catalog's own disk</li>
+<li>Save the recovery file to a network share. <strong>Never only on the primary server</strong></li>
+<li>Keep the passphrase outside NetBackup</li>
+<li>With media servers of different versions: write the catalog backup to a media server with <strong>the same version as the primary</strong></li>
+</ul>
+<p>Steps: <a href="../../deploy/#6-protect-the-catalog">Protect the catalog</a>.</p>
+<h2 id="policies">Policies<a class="headerlink" href="#policies" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One policy for one kind of data and one keep time</td>
+<td>Easy to understand and to change</td>
+</tr>
+<tr>
+<td>Pick virtual machines by a query, not by hand</td>
+<td>New machines are protected without extra work</td>
+</tr>
+<tr>
+<td>Don't start everything at the same time</td>
+<td>A crowd of jobs waits for storage</td>
+</tr>
+<tr>
+<td>Set a limit of jobs for each media server</td>
+<td>New in 11.3. Protects a small server</td>
+</tr>
+<tr>
+<td>Test a restore of each important system twice a year</td>
+<td>Only a restore proves a backup</td>
+</tr>
+</tbody>
+</table>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>Use names that show kind, site and keep time. An example, change it as you like:</p>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Pattern</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Policy</td>
-<td><code>&lt;app&gt;-&lt;os&gt;-&lt;frequency&gt;</code></td>
-<td><code>oracle-linux-daily</code>, <code>mssql-win-weekly</code></td>
+<td><code>&lt;kind&gt;_&lt;what&gt;_&lt;keep&gt;</code></td>
+<td><code>vmw_prod_30d</code></td>
 </tr>
 <tr>
-<td>Schedule</td>
-<td><code>&lt;type&gt;-&lt;retention&gt;</code></td>
-<td><code>full-14d</code>, <code>incr-7d</code>, <code>weekly-8w</code></td>
+<td>Storage unit</td>
+<td><code>&lt;site&gt;_&lt;type&gt;_&lt;number&gt;</code></td>
+<td><code>ath_msdp_01</code></td>
 </tr>
 <tr>
-<td>Storage Unit</td>
-<td><code>&lt;site&gt;-&lt;type&gt;-&lt;tier&gt;</code></td>
-<td><code>dc1-ostdd-primary</code>, <code>dc2-cloud-archive</code></td>
-</tr>
-<tr>
-<td>Media Server</td>
-<td><code>&lt;site&gt;-nbumedia-&lt;seq&gt;</code></td>
-<td><code>dc1-nbumedia-01</code></td>
-</tr>
-<tr>
-<td>Client Group</td>
-<td><code>&lt;env&gt;-&lt;os&gt;-&lt;tier&gt;</code></td>
-<td><code>prod-linux-db</code>, <code>prod-windows-app</code></td>
+<td>SLP</td>
+<td><code>slp_&lt;keep&gt;_&lt;copies&gt;</code></td>
+<td><code>slp_30d_2copies</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="retention-schedule">Retention Schedule<a class="headerlink" href="#retention-schedule" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>Schedule Type</th>
-<th>Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Daily</td>
-<td>Incremental</td>
-<td>14 days</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td>Full</td>
-<td>8 weeks</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>Full</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>Yearly</td>
-<td>Full</td>
-<td>7 years</td>
-</tr>
-</tbody>
-</table>
-<p>Compliance requirements may extend yearly retention to 10 years for regulated data.</p>
-<h2 id="backup-policy-to-job-flow">Backup Policy to Job Flow<a class="headerlink" href="#backup-policy-to-job-flow" title="Permanent link">&para;</a></h2>
-<h2 id="encryption-standard">Encryption Standard<a class="headerlink" href="#encryption-standard" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Data Classification</th>
-<th>Policy</th>
-<th>Algorithm</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PII / Regulated</td>
-<td>Mandatory</td>
-<td>AES-256</td>
-</tr>
-<tr>
-<td>Business-sensitive</td>
-<td>Required</td>
-<td>AES-256</td>
-</tr>
-<tr>
-<td>Internal</td>
-<td>Optional</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<p>Key management: store encryption key files in CyberArk or an offline vault. Loss of key = unrecoverable backup data.</p>
-<h2 id="test-restore-standard">Test Restore Standard<a class="headerlink" href="#test-restore-standard" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Restore Type</th>
-<th>Frequency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>File-level restore test (non-critical VM)</td>
-<td>Monthly</td>
-</tr>
-<tr>
-<td>Full VM restore test</td>
-<td>Quarterly</td>
-</tr>
-<tr>
-<td>Database restore test (Oracle/MSSQL)</td>
-<td>Quarterly</td>
-</tr>
-<tr>
-<td>Catalog recovery test</td>
-<td>Annually</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><strong>Use the full DNS name of each server from the start.</strong> NetBackup ties certificates and backups to it. A change later is a lot of work.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Netbackup — Deploy</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/encryption/">Encryption</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -7780,7 +7792,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

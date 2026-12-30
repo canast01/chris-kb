@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup support escalation: how to collect the nbsu log bundle, open a Cohesity support case, set severity, and follow the escalation path for unresolved...">
+        <meta name="description" content="When and how to open a Cohesity support case for NetBackup, what to collect, and a template for the text.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Escalation", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup support escalation: how to collect the nbsu log bundle, open a Cohesity support case, set severity, and follow the escalation path for unresolved...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Escalation", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "When and how to open a Cohesity support case for NetBackup, what to collect, and a template for the text.", "dateModified": "2026-12-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Escalation - Chris KB" />
-<meta property="og:description" content="NetBackup support escalation: how to collect the nbsu log bundle, open a Cohesity support case, set severity, and follow the escalation path for unresolved..." />
+<meta property="og:description" content="When and how to open a Cohesity support case for NetBackup, what to collect, and a template for the text." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Escalation - Chris KB" />
-<meta property="twitter:description" content="NetBackup support escalation: how to collect the nbsu log bundle, open a Cohesity support case, set severity, and follow the escalation path for unresolved..." />
+<meta property="twitter:description" content="When and how to open a Cohesity support case for NetBackup, what to collect, and a template for the text." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/escalation/index.png" />
 </head>
   
@@ -3439,7 +3439,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Known Issues and Error Codes
+    NetBackup — Known Issues
   
 
     
@@ -7623,376 +7623,109 @@
 
 <h1 id="netbackup-escalation">NetBackup — Escalation<a class="headerlink" href="#netbackup-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup support escalation: how to collect the nbsu log bundle, open a Cohesity support case, set severity, and follow the escalation path for unresolved backup failures, catalog issues, and media errors.</p>
-<p><em>Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)</em></p>
+<p>When to ask Cohesity for help, and what to send.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Escalation diagram: On-Call Engineer, NetBackup System, Vendor Support" src="kroki-generated-08773ac4-6888-335b-a899-344156495bc0.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
+<p><img alt="NetBackup — Escalation diagram: Save evidence, Open a case, Send the files, Write down the fix" src="kroki-generated-1eb107df-e0e3-31c3-932d-8d2db76ec4cc.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> NetBackup admin account on the master server; root/Administrator on master and affected media servers</li>
-<li><strong>Gather first:</strong> exact error code from the failed job (bpdbjobs output), affected policy name, and storage unit</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single client, a single policy, all jobs, or all media servers</li>
-<li><strong>Do not retry:</strong> if a catalog backup has failed, do not attempt another until you understand why — a broken catalog can compound into total data loss</li>
-<li><strong>Logging:</strong> increase log verbosity to 5 for the relevant process before reproducing (<code>bp.conf: VERBOSE = 5</code>)</li>
+<li><strong>Access:</strong> an account at <a href="https://support.cohesity.com/">Cohesity support</a>, linked to your contract</li>
+<li><strong>Changes:</strong> collecting files only reads. <strong>Don't change much before you have saved the evidence</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="severity-levels">Severity Levels<a class="headerlink" href="#severity-levels" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>S1 — Critical</td>
-<td>Master server down; catalog corrupted; production data loss risk; no workaround</td>
-<td>Per your Cohesity support contract</td>
-</tr>
-<tr>
-<td>S2 — High</td>
-<td>All backup jobs failing; MSDP pool full blocking backups; key policy group missing window</td>
-<td>Per your Cohesity support contract</td>
-</tr>
-<tr>
-<td>S3 — Medium</td>
-<td>Single policy failing; intermittent job errors; dedup ratio degraded</td>
-<td>Per your Cohesity support contract</td>
-</tr>
-<tr>
-<td>S4 — Low</td>
-<td>Performance tuning question; documentation request; non-critical feature behaviour</td>
-<td>Per your Cohesity support contract</td>
-</tr>
-</tbody>
-</table>
-<h2 id="pre-escalation-triage-checklist">Pre-Escalation Triage Checklist<a class="headerlink" href="#pre-escalation-triage-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NetBackup master service running</td>
-<td><code>bpps -x</code> (Linux) / <code>bpps.exe -x</code> (Windows)</td>
-<td><code>bprd</code>, <code>bpdbm</code>, <code>bpjobd</code> listed as running</td>
-</tr>
-<tr>
-<td>Disk pool space adequate</td>
-<td><code>nbdevquery -listdv -stype PureDisk -U</code></td>
-<td>Storage unit shows &lt; 80% full</td>
-</tr>
-<tr>
-<td>Catalog backup current</td>
-<td><code>bpimagelist -hoursago 24 -policy &lt;catalog-policy&gt; -U</code></td>
-<td>Successful catalog backup within last 24 hours</td>
-</tr>
-<tr>
-<td>Media server names resolve</td>
-<td><code>bpclntcmd -hn &lt;media-server&gt;</code></td>
-<td>Returns the host name and IP address without error</td>
-</tr>
-<tr>
-<td>Tape robot responding (if applicable)</td>
-<td><code>tpconfig -d</code></td>
-<td>Robot inventory returns without <code>TapeAlert</code> errors</td>
-</tr>
-<tr>
-<td>Policy and schedule active</td>
-<td><code>bppllist &lt;policy-name&gt; -L</code></td>
-<td>Policy shows <code>Active</code> status</td>
-</tr>
-<tr>
-<td>Catalog consistency</td>
-<td><code>bpdbm -consistency 0</code></td>
-<td>No inconsistencies reported</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<p>Run all the following on the master server as root/Administrator before opening the SR.</p>
-<h3 id="1-get-netbackup-version">1. Get NetBackup version<a class="headerlink" href="#1-get-netbackup-version" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Version, platform and install path of a host (run on the primary server)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>bpgetconfig<span class="w"> </span>-g<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>-L
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661899-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpgetconfig: command not found</code></td>
-<td>Use the full path <code>/usr/openv/netbackup/bin/admincmd/bpgetconfig</code>.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="when-to-call-at-once">When to Call at Once<a class="headerlink" href="#when-to-call-at-once" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The primary server doesn't start, or the database is damaged</li>
+<li>You can't restore, and somebody needs the data <strong>now</strong></li>
+<li>Many backups are gone, and nobody knows why. <strong>Call your security team first</strong></li>
+<li>You think about recovering the catalog</li>
+<li>An MSDP pool reports damaged data</li>
+</ul>
+<p><strong>Phone is faster than the web</strong> for these. You find the number for your country in the support portal. Have it on paper.</p>
+<div class="admonition danger">
+<p class="admonition-title">Before support answers: don't</p>
+<ul>
+<li>Don't delete files on the storage or in the catalog</li>
+<li>Don't restore an old snapshot of the primary server</li>
+<li>Don't install again</li>
+</ul>
 </div>
-<h3 id="2-collect-failing-job-details">2. Collect failing job details<a class="headerlink" href="#2-collect-failing-job-details" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Backup status report for the last 48 hours</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">48</span><span class="w"> </span>-U
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Full record for a specific job ID</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>bpdbjobs<span class="w"> </span>-report<span class="w"> </span>-jobid<span class="w"> </span>&lt;jobid&gt;<span class="w"> </span>-most_columns
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Error log entries for the job</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>bperror<span class="w"> </span>-jobid<span class="w"> </span>&lt;jobid&gt;<span class="w"> </span>-U
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Get policy and storage unit configuration</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>bppllist<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-L<span class="w"> </span>&gt;<span class="w"> </span>/tmp/policy-config.txt
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>bpstulist<span class="w"> </span>-label<span class="w"> </span>&lt;stu-name&gt;<span class="w"> </span>-U<span class="w"> </span>&gt;<span class="w"> </span>/tmp/stu-config.txt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665087-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpdbjobs: command not found</code></td>
-<td>Run it on a NetBackup server with the full path <code>/usr/openv/netbackup/bin/admincmd/bpdbjobs</code>.</td>
-</tr>
-<tr>
-<td><code>bppllist: policy &lt;policy-name&gt; does not exist</code></td>
-<td>Verify the policy name is correct by running <code>bppllist</code> to list all available policies, then use the exact policy name from the output.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="3-run-the-nbsu-support-utility">3. Run the nbsu support utility<a class="headerlink" href="#3-run-the-nbsu-support-utility" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Run nbsu on the primary server — the primary artifact for Cohesity support</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Writes NBSU_&lt;hostname&gt;_&lt;role&gt;_&lt;mmddyyyy&gt;_&lt;timestamp&gt;.tgz to the nbsu directory</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>/usr/openv/netbackup/bin/support/nbsu
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Confirm bundle location</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/usr/openv/netbackup/bin/support/NBSU_*.tgz
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># On Windows (output is a .cab file in the same directory)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">"&lt;install_path&gt;\NetBackup\bin\support\nbsu.exe"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v48052827-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>nbsu cannot write its output</td>
-<td>Free space in the nbsu directory, or write the bundle elsewhere with <code>nbsu -altdir &lt;path&gt;</code>.</td>
-</tr>
-<tr>
-<td>NetBackup services not running</td>
-<td>Start the NetBackup services and confirm them with <code>bpps -x</code> before running nbsu.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="4-collect-key-log-files-manually-if-nbsu-fails">4. Collect key log files manually (if nbsu fails)<a class="headerlink" href="#4-collect-key-log-files-manually-if-nbsu-fails" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Most recent bpbrm legacy debug log (file names: &lt;user&gt;.&lt;mmddyy&gt;_&lt;nnnnn&gt;.log)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ls<span class="w"> </span>-t<span class="w"> </span>/usr/openv/netbackup/logs/bpbrm/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Catalog consistency</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/catalog-check.txt<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Device and robot configuration</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>tpconfig<span class="w"> </span>-d<span class="w"> </span>&gt;<span class="w"> </span>/tmp/tpconfig.txt<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>vmquery<span class="w"> </span>-a<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50<span class="w"> </span>&gt;<span class="w"> </span>/tmp/media-status.txt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601393-173772185 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14672070-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674451-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: cannot access '/usr/openv/netbackup/logs/bpbrm/'</code></td>
-<td>The legacy log directory does not exist; create it (<code>mklogdir</code> or <code>mkdir</code>) and reproduce the problem.</td>
-</tr>
-<tr>
-<td><code>bpdbm: command not found</code></td>
-<td>Run it on the primary server with the full path <code>/usr/openv/netbackup/bin/bpdbm</code>.</td>
-</tr>
-<tr>
-<td><code>vmquery: command not found</code></td>
-<td>Use the full path <code>/usr/openv/volmgr/bin/vmquery</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>NetBackup version: 11.2.0.1
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Master server: nbu-master.example.com (Linux RHEL 8.6)
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Media servers: nbu-media-01.example.com, nbu-media-02.example.com
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Storage: MSDP pool on PowerStore 1000T, 50 TB allocated
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Issue first observed: 2026-06-15 02:00 UTC (scheduled backup window)
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Last known good backup: 2026-06-14 02:30 UTC
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>Error observed:
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  Job ID 45231 — Policy: PROD_DB — Status: 58 (can't connect to client)
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>  Job ID 45232 — Policy: PROD_FS — Status: 96 (unable to allocate new media)
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>Steps already taken:
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  - Verified network connectivity to affected clients
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  - Checked media server is reachable
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  - Did NOT restart nbwmc or bprd
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>Blast radius:
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>  - All backup jobs for PROD_DB policy failing
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>  - Other policies appear unaffected
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-a-cohesity-support-case">How to Open a Cohesity Support Case<a class="headerlink" href="#how-to-open-a-cohesity-support-case" title="Permanent link">&para;</a></h2>
-<p>NetBackup is now a Cohesity product; open cases through the Cohesity support portal at <a href="https://support.cohesity.com">support.cohesity.com</a>.</p>
+<h2 id="collect-this">Collect This<a class="headerlink" href="#collect-this" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Sign in to the support portal with your Cohesity support account.</li>
-<li>Open a new case for <strong>NetBackup</strong>.</li>
-<li>Enter the exact version string (from <code>bpgetconfig -g &lt;primary-server&gt; -L</code>).</li>
-<li>Set the severity:</li>
-<li><strong>S1</strong>: Primary server down; catalog inaccessible; data loss risk; production backup completely halted</li>
-<li><strong>S2</strong>: Major backup jobs failing; backup window being missed; workaround not available</li>
-<li><strong>S3</strong>: Single policy failing; performance degraded; workaround available</li>
-<li><strong>S4</strong>: Configuration question, feature request, documentation</li>
-<li>In the <strong>Summary</strong> field: <code>NetBackup 11.2.0.1 — All PROD_DB backup jobs failing with status 58 since 2026-06-15 02:00 UTC</code>.</li>
-<li>In the <strong>Description</strong>, paste:</li>
-<li>Version and OS</li>
-<li>Policy name, storage unit type, and client OS</li>
-<li>Job IDs and exact status codes</li>
-<li>Timeline (from step 5 above)</li>
-<li>What you have already tried</li>
-<li>Upload attachments:</li>
-<li><code>NBSU_&lt;host&gt;_&lt;role&gt;_&lt;date&gt;_&lt;time&gt;.tgz</code> — the nbsu support bundle</li>
-<li><code>bpdbjobs</code> report output</li>
-<li>Any manual log files collected</li>
-<li>Submit the case and record the case number.</li>
+<li><strong>Versions.</strong> <code>cat /usr/openv/netbackup/bin/version</code> on each host in the problem, and your hotfixes</li>
+<li><strong>The job:</strong> its number and all its details, as text</li>
+<li><strong>A time:</strong> when did it begin, with the time zone?</li>
+<li><strong>nbsu</strong> from the primary server, the media server and the client:</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<p><img alt="NetBackup — Escalation — Diagram" src="../../../../../assets/backup-netbackup-troubleshooting-escalation-diagram.svg" /></p>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/support/nbsu
+</code></pre></div>
+<ol>
+<li><strong>Debug logs</strong> for the time of the problem. See <a href="../diagnostics/#4-logs">Logs</a></li>
+</ol>
+<p><strong>Easier:</strong> once you have a case number, use <strong>Help &gt; Log collection &gt; Add record</strong> in the web UI. Choose the hosts and the time. NetBackup collects the files, and can send them to the case. In the Activity monitor, there's <strong>Collect logs</strong> for one job. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v168540330-174078192">Collect logs</a>.</p>
+<h2 id="text-for-the-case">Text for the Case<a class="headerlink" href="#text-for-the-case" title="Permanent link">&para;</a></h2>
+<div class="highlight"><span class="filename">Copy and fill in</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Product and version:   NetBackup 11.3, primary on &lt;OS&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>What doesn't work:     &lt;one sentence&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Status code:           &lt;code and message&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Since when:            &lt;date, time, time zone&gt;
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>How many:              &lt;one client / one media server / all&gt;
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Did it work before:    &lt;yes, until ...&gt;
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>What changed:          &lt;patch, password, firewall, name&gt;
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Effect on business:    &lt;no backup for ... / restore of ... is blocked&gt;
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>What we tried:         &lt;steps and results&gt;
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Files:                 nbsu, job details, logs from &lt;time&gt; to &lt;time&gt;
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Contact:               &lt;name, phone, when&gt;
+</code></pre></div>
+<p><strong>Say what the effect is.</strong> "Payroll can't be restored, and it's due tomorrow" gets a better answer than "urgent".</p>
+<h2 id="if-it-takes-too-long">If It Takes Too Long<a class="headerlink" href="#if-it-takes-too-long" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ask in the case for an <strong>escalation</strong> to a manager</li>
+<li>Call, and repeat the effect on your business</li>
+<li>Talk to your account team at Cohesity</li>
+</ol>
+<h2 id="if-its-not-netbackup">If It's Not NetBackup<a class="headerlink" href="#if-its-not-netbackup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
+<th>Problem</th>
+<th>Who else</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Restart <code>nbwmc</code> or <code>bprd</code> mid-investigation</td>
-<td>Clears in-memory job state; support loses visibility into what the daemons were doing</td>
-<td>Wait for Cohesity support guidance on when it is safe to restart daemons</td>
+<td>Snapshot fails also by hand in vSphere</td>
+<td>VMware by Broadcom</td>
 </tr>
 <tr>
-<td>Run <code>bpimport</code> or <code>bpexpdate</code> to "clean up" failed jobs before opening a case</td>
-<td>Modifies catalog state permanently; removes data support needs to diagnose</td>
-<td>Open the case first; run cleanup only after SR guidance</td>
+<td>Tape drive or library</td>
+<td>Its maker</td>
 </tr>
 <tr>
-<td>Delete expired images manually from the MSDP pool</td>
-<td>Can corrupt the dedup fingerprint database</td>
-<td>Use <code>nbdelete</code> with Cohesity support guidance; never remove files from the MSDP disk directory</td>
+<td>Database tool reports the error</td>
+<td>Your database team</td>
 </tr>
 <tr>
-<td>Increase <code>VERBOSE</code> to 5 globally in <code>bp.conf</code> and leave it permanently</td>
-<td>Generates gigabytes of logs per hour; can fill disk and crash the master server</td>
-<td>Enable verbose logging for the specific process and time window; revert after capturing</td>
-</tr>
-<tr>
-<td>Restore from an unchecked backup image without <code>bpverify</code></td>
-<td>A corrupted image will appear to restore successfully but produce garbled data</td>
-<td>Run <code>bpverify -backupid &lt;backup-id&gt;</code> to confirm image integrity before relying on it for recovery</td>
+<td>Appliance hardware</td>
+<td>Cohesity, as a hardware case</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Current daemon status — check for secrets first, then use the secure upload</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>bpps<span class="w"> </span>-x<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Backup status report for the last 24 hours</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Catalog size and consistency</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>du<span class="w"> </span>-sh<span class="w"> </span>/usr/openv/netbackup/db/
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># MSDP disk volume state and capacity</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>nbdevquery<span class="w"> </span>-listdv<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Media server name resolution (for each media server)</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>bpclntcmd<span class="w"> </span>-hn<span class="w"> </span>&lt;media-server&gt;
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># bpcd processes on this host</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>bpps<span class="w"> </span>-a<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bpcd
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># Backup status for the last 6 hours, grouped by status code</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-by_statcode<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">6</span><span class="w"> </span>-U
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665732-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660333-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpdbjobs: Database connection failed</code></td>
-<td>Check that bpdbm is up with <code>bpdbm -alive</code> and that the catalog file system has free space.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Write down the cause and the fix, with the case number</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Set the log levels back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Delete the collected files. They hold details about your network</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Can a check find it earlier next time? Add it to the <a href="../../operations/health-checks/">health checks</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">NetBackup — Diagnostics</a></li>
-<li><a href="../common-issues/">NetBackup — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the failing policy runs successfully with <code>bpdbjobs -report</code> showing status 0</li>
-<li>Run <code>bpimagelist -hoursago 24 -policy &lt;catalog-policy&gt; -U</code> to verify a catalog backup completed after the fix</li>
-<li>Check that MSDP pool utilisation is within expected bounds (<code>nbdevquery -listdv -stype PureDisk -U</code>)</li>
-<li>Monitor backup windows for 2 full cycles (typically 48 hours) before closing the SR</li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
 </ul>
 
 
@@ -8016,7 +7749,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

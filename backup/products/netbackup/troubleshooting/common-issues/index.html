@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="NetBackup status codes 1, 13, 41, 58, 59, 84, 96, 129, 156, 196, 2074, 5940 and more: what they mean and what to do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup status codes 1, 13, 41, 58, 59, 84, 96, 129, 156, 196, 2074, 5940 and more: what they mean and what to do.", "dateModified": "2026-12-30", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="NetBackup status codes 1, 13, 41, 58, 59, 84, 96, 129, 156, 196, 2074, 5940 and more: what they mean and what to do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="NetBackup status codes 1, 13, 41, 58, 59, 84, 96, 129, 156, 196, 2074, 5940 and more: what they mean and what to do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -3439,7 +3439,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Known Issues and Error Codes
+    NetBackup — Known Issues
   
 
     
@@ -7578,7 +7578,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cohesity NetBackup — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NetBackup — Known Issues</span>
     </a>
     
 
@@ -7622,136 +7622,271 @@
 
 
 <h1 id="netbackup-common-issues">NetBackup — Common Issues<a class="headerlink" href="#netbackup-common-issues" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check NetBackup processes (including bpcd) on the client</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>bpps<span class="w"> </span>-x<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bpcd
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test connectivity from primary/media server to the client PBX port</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;client-hostname&gt;<span class="w"> </span><span class="m">1556</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Test bpcd connectivity with NetBackup itself (run on the primary or media server)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client-hostname&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Review legacy bpcd / bpbrm debug logs (directories must exist; names are &lt;user&gt;.&lt;mmddyy&gt;_&lt;nnnnn&gt;.log)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ls<span class="w"> </span>-lt<span class="w"> </span>/usr/openv/netbackup/logs/bpcd/<span class="w"> </span>/usr/openv/netbackup/logs/bpbrm/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665732-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819 and https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789636-171082245 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601393-173772185
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpcd</code> not in the process list</td>
-<td>Restart the NetBackup client services on the client and verify the NetBackup installation is complete.</td>
-</tr>
-<tr>
-<td><code>nc: connect ... failed: Connection refused</code></td>
-<td>Verify PBX port 1556 (and vnetd 13724 if Resilient Network is used) is open between the servers and the client, and that PBX is running on the client.</td>
-</tr>
-<tr>
-<td><code>ls: cannot access '/usr/openv/netbackup/logs/bpcd/'</code></td>
-<td>Legacy debug log directories are not created by default; create them with <code>mklogdir</code> (or <code>mkdir</code>) and reproduce the problem.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>The most common status codes, and what to do.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check catalog backup images written in the last 24 hours</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-U
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check catalog consistency (0 = quick, 2 = most in-depth)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpdbm</code> not responding</td>
-<td>Check that bpdbm is up with <code>bpdbm -alive</code>.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="NetBackup — Common Issues diagram: Failed job, Job details: last lines, Status code, This page" src="kroki-generated-43a7bbf8-5206-3bf0-9413-f60203ec9ab6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that expired backups and started a clean-up removed</p>
-<p>The old block mixed checks with commands that tried to expire a backup, then run a clean-up for <strong>all clients</strong>. The clean-up could also affect backups that had <strong>already expired</strong>. <strong>If someone used it, contact the backup team and NetBackup support straight away.</strong> Say which backups may be affected, and when it ran. Ask whether to pause other clean-up jobs. <strong>Don't expire, import, overwrite or clean up anything else</strong> unless support tells you to. Keep the logs. If storage is full, ask the backup team, data owners and support how to add or free up space safely <strong>before you remove any backups</strong>. Check copies, legal holds and how long each backup must be kept. Test a restore in a safe, separate place. This is general safety guidance. It wasn't checked against a NetBackup guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all storage units</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bpstulist<span class="w"> </span>-U
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check disk pool usage (MSDP)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662057-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpstulist: command not found</code></td>
-<td>Run it on a NetBackup server with the full path <code>/usr/openv/netbackup/bin/admincmd/bpstulist</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check MSDP storage usage (run on the MSDP storage server)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check the disk pool state and capacity from the primary server</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819
-</code></pre></div>
-<p><img alt="NetBackup — Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a role that may see jobs. Root on the hosts, for tests</li>
+<li><strong>Changes:</strong> most steps only look. <strong>Steps that change something say so</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="start-here">Start Here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Activity monitor &gt; Jobs</strong>, open the job, <strong>Details</strong>. Read the last 20 lines</li>
+<li>Look at the <strong>child</strong> job. The parent often only says that something failed</li>
+<li>Did it ever work? What changed: password, firewall, name, version?</li>
+<li>Does one client fail, or all on one media server, or all?</li>
+<li>Let NetBackup explain the code:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/admincmd/bperror<span class="w"> </span>-S<span class="w"> </span>&lt;code&gt;<span class="w"> </span>-r
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Who fails</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One client</td>
+<td>The client, its network, its certificate</td>
+</tr>
+<tr>
+<td>All clients of one media server</td>
+<td>The media server and its storage</td>
+</tr>
+<tr>
+<td>Everything</td>
+<td>The primary server: services, disk space, database</td>
+</tr>
+</tbody>
+</table>
+<h2 id="codes-on-this-page">Codes on This Page<a class="headerlink" href="#codes-on-this-page" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Short meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#status-1-partly-successful">1</a></td>
+<td>Some files are missing</td>
+</tr>
+<tr>
+<td><a href="#status-6-the-backup-failed">6</a></td>
+<td>The backup failed, often a database</td>
+</tr>
+<tr>
+<td><a href="#status-13-and-41-waiting-for-the-client">13, 41</a></td>
+<td>Waited too long for the client</td>
+</tr>
+<tr>
+<td><a href="#status-25-58-and-59-no-connection">25, 58, 59</a></td>
+<td>No connection to the client</td>
+</tr>
+<tr>
+<td><a href="#status-84-write-error">84</a></td>
+<td>Write error on the storage</td>
+</tr>
+<tr>
+<td><a href="#status-96-no-free-tape">96</a></td>
+<td>No free tape</td>
+</tr>
+<tr>
+<td><a href="#status-129-disk-is-full">129</a></td>
+<td>Disk is full</td>
+</tr>
+<tr>
+<td><a href="#status-156-and-4287-snapshot-problem">156, 4287</a></td>
+<td>Snapshot problem</td>
+</tr>
+<tr>
+<td><a href="#status-196-the-start-window-is-over">196</a></td>
+<td>The start window is over</td>
+</tr>
+<tr>
+<td><a href="#status-213-no-storage-unit">213</a></td>
+<td>No storage unit</td>
+</tr>
+<tr>
+<td><a href="#status-2074-disk-volume-is-down">2074, 2106</a></td>
+<td>Storage is down</td>
+</tr>
+<tr>
+<td><a href="#certificates-5940-5962-and-7654">5940, 5962, 7654</a></td>
+<td>Certificates</td>
+</tr>
+</tbody>
+</table>
+<h2 id="status-1-partly-successful">Status 1: Partly Successful<a class="headerlink" href="#status-1-partly-successful" title="Permanent link">&para;</a></h2>
+<p>The backup is there, but <strong>some files are missing from it</strong>. Often another program had them open.</p>
+<ol>
+<li>In the job details, look for lines with <code>WRN</code> or <code>ERR</code>. They name the files</li>
+<li>Does somebody need these files? Then fix it: use snapshots, or a backup agent for the database</li>
+<li>If nobody needs them, such as temporary files, add them to the exclude list</li>
+</ol>
+<p><strong>Don't just ignore status 1.</strong> Important files can be missing for months. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15096680-173888468">Status 1</a>.</p>
+<h2 id="status-6-the-backup-failed">Status 6: The Backup Failed<a class="headerlink" href="#status-6-the-backup-failed" title="Permanent link">&para;</a></h2>
+<p>A general message. The real reason is somewhere else:</p>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>For databases: look at the log of the database tool, such as the RMAN output</li>
+<li>For VMware and cloud: look at the lines above the error in the job details</li>
 </ul>
-<hr />
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15096798-173888468">Status 6</a>.</p>
+<h2 id="status-13-and-41-waiting-for-the-client">Status 13 and 41: Waiting for the Client<a class="headerlink" href="#status-13-and-41-waiting-for-the-client" title="Permanent link">&para;</a></h2>
+<p><strong>Meaning:</strong> 13 is <em>file read failed</em>. 41 is <em>network connection timed out</em>. Often the server waited, and nothing came.</p>
+<ol>
+<li>Is the client very busy, or does it have millions of small files?</li>
+<li>Does a firewall close quiet connections?</li>
+<li>Look at the client's system log for disk errors</li>
+<li><strong>Change:</strong> raise the <strong>Client read timeout</strong> in <strong>Hosts &gt; Host properties &gt; Timeouts</strong>. The default is 300 seconds. Do it for the media server or client with the problem</li>
+</ol>
+<p>A longer time hides a slow disk or a bad network. Look for the cause too. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15096911-173888468">Status 13</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15097395-173888468">Status 41</a>.</p>
+<h2 id="status-25-58-and-59-no-connection">Status 25, 58 and 59: No Connection<a class="headerlink" href="#status-25-58-and-59-no-connection" title="Permanent link">&para;</a></h2>
+<p><strong>Meaning:</strong> 25 <em>cannot connect on socket</em>, 58 <em>can't connect to client</em>, 59 <em>access to the client was not allowed</em>.</p>
+<ol>
+<li>Is the client running?</li>
+<li>
+<p>Test from the primary server <strong>and</strong> from the media server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-verbose
+</code></pre></div>
+</li>
+<li>
+<p>Do the names work, in both directions? This is the most common reason for 25:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/netbackup/bin/bpclntcmd<span class="w"> </span>-hn<span class="w"> </span>&lt;client&gt;
+</code></pre></div>
+<p>On the client: <code>bpclntcmd -pn</code></p>
+</li>
+<li>
+<p>Is port 1556 open, in both directions?</p>
+</li>
+<li>Does NetBackup run on the client? <code>bpps -x</code></li>
+<li>For 59: the client doesn't know this server. On the client, add a <code>SERVER = &lt;name&gt;</code> line in <code>/usr/openv/netbackup/bp.conf</code>. <strong>Each media server that backs it up must be there</strong></li>
+<li>Is the certificate good? See <a href="#certificates-5940-5962-and-7654">below</a></li>
+</ol>
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15097174-173888468">Status 25</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15097801-173888468">58</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15097809-173888468">59</a>.</p>
+<h2 id="status-84-write-error">Status 84: Write Error<a class="headerlink" href="#status-84-write-error" title="Permanent link">&para;</a></h2>
+<p><strong>On MSDP:</strong></p>
+<ol>
+<li>Is the pool full, or is the volume down?</li>
+<li>Are ports 10082 and 10102 open between the media servers?</li>
+<li>Look at the storage messages: <code>bperror -disk -hoursago 24 -U</code></li>
+</ol>
+<p><strong>On tape:</strong> clean the drive. If one tape fails in several drives, the tape is bad. If all tapes fail in one drive, the drive is bad.</p>
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15098227-173888468">Status 84</a>.</p>
+<h2 id="status-96-no-free-tape">Status 96: No Free Tape<a class="headerlink" href="#status-96-no-free-tape" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/usr/openv/netbackup/bin/goodies/available_media
+</code></pre></div>
+<ol>
+<li>Look for tapes that are frozen, full, or in the wrong pool</li>
+<li>Put new tapes in, and run an inventory of the library</li>
+<li>Make a <strong>scratch pool</strong>. NetBackup then takes tapes from it by itself</li>
+</ol>
+<p><strong>Don't expire old tapes just to get space</strong> without asking their owner. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15098482-173888468">Status 96</a>.</p>
+<h2 id="status-129-disk-is-full">Status 129: Disk Is Full<a class="headerlink" href="#status-129-disk-is-full" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../operations/procedures/#storage">A pool is filling up</a>. On MSDP, space comes back only after the queue has run. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15098829-173888468">Status 129</a>.</p>
+<h2 id="status-156-and-4287-snapshot-problem">Status 156 and 4287: Snapshot Problem<a class="headerlink" href="#status-156-and-4287-snapshot-problem" title="Permanent link">&para;</a></h2>
+<p><strong>VMware:</strong></p>
+<ol>
+<li>Does another backup of the same machine run now? Only one at a time works</li>
+<li>Does the machine have old snapshots? NetBackup's own begin with <code>NBU_SNAPSHOT</code>. <strong>Remove them in vSphere</strong> only when no backup runs</li>
+<li>Has the datastore free space?</li>
+<li>Try a snapshot by hand in vSphere, with <em>quiesce</em>. If that fails, the problem is in the machine or VMware Tools</li>
+<li>Does the account for vCenter still work?</li>
+</ol>
+<p><strong>Windows:</strong> run <code>vssadmin list writers</code>. A writer with an error needs its service, or the whole server, restarted.</p>
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/166027891-174067130-0/v37089113-174067130">Status 156</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v114942769-173888468">Status 4287</a>.</p>
+<h2 id="status-196-the-start-window-is-over">Status 196: The Start Window Is Over<a class="headerlink" href="#status-196-the-start-window-is-over" title="Permanent link">&para;</a></h2>
+<p>The job waited so long that its window closed. <strong>It never started.</strong></p>
+<ol>
+<li>Need the backup now? Start it by hand. A manual backup ignores the window</li>
+<li>Find out why it waited: too many jobs, storage full, or a drive that was down</li>
+<li>Make the window longer, or spread the jobs over the night</li>
+</ol>
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15099768-173888468">Status 196</a>.</p>
+<h2 id="status-213-no-storage-unit">Status 213: No Storage Unit<a class="headerlink" href="#status-213-no-storage-unit" title="Permanent link">&para;</a></h2>
+<p>NetBackup found no storage that it may use now.</p>
+<ol>
+<li>Is the media server <strong>deactivated</strong>, after some maintenance?</li>
+<li>Is the storage up?</li>
+<li>Is <em>Maximum concurrent jobs</em> set to 0?</li>
+<li>Is the storage unit <em>On demand only</em>, but the policy doesn't name it?</li>
+</ol>
+<p>See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v15100108-173888468">Status 213</a>.</p>
+<h2 id="status-2074-disk-volume-is-down">Status 2074: Disk Volume Is Down<a class="headerlink" href="#status-2074-disk-volume-is-down" title="Permanent link">&para;</a></h2>
+<p>NetBackup has marked the volume as down. <strong>Status 2106</strong> is the same for a whole storage server.</p>
+<ol>
+<li>Why? <code>bperror -disk -hoursago 24 -U</code></li>
+<li>
+<p>On the MSDP server: do the services run, and is there free space?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-x
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>df<span class="w"> </span>-h
+</code></pre></div>
+</li>
+<li>
+<p>Fix the cause</p>
+</li>
+<li>
+<p>Wait some minutes, and look again. <strong>Change:</strong> if it's still down:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-changestate<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-dp<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>-dv<span class="w"> </span>PureDiskVolume<span class="w"> </span>-state<span class="w"> </span>UP
+</code></pre></div>
+</li>
+</ol>
+<p><strong>Don't just set it up</strong> without step 1. It goes down again. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v36157065-173888468">Status 2074</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v53067057-173888468">Status 2106</a>.</p>
+<h2 id="certificates-5940-5962-and-7654">Certificates: 5940, 5962 and 7654<a class="headerlink" href="#certificates-5940-5962-and-7654" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v121738331-173888468">5940</a></td>
+<td>A reissue token is needed</td>
+<td>Make one, then ask for the certificate. See <a href="../../security/authentication/#certificates-between-hosts">the steps</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v122370930-173888468">5962</a></td>
+<td>The host has a new name</td>
+<td>Revoke the old certificate, make a reissue token, ask for a new one</td>
+</tr>
+<tr>
+<td><a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0/v127121581-173888468">7654</a></td>
+<td>The list of revoked certificates isn't valid</td>
+<td>On this host: <code>nbcertcmd -getCRL</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Also check the clock.</strong> If a host's time is wrong, its certificate isn't valid: <code>nbcertcmd -checkClockSkew</code></p>
+<h2 id="the-web-ui-doesnt-open">The Web UI Doesn't Open<a class="headerlink" href="#the-web-ui-doesnt-open" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the primary server: <code>bpps -x</code>. Is <code>nbwmc</code> there?</li>
+<li>Is the disk full? <code>df -h /usr/openv</code></li>
+<li>Does the database answer? <code>/usr/openv/db/bin/nbdb_ping</code></li>
+<li>Did it start some minutes ago? The web server needs time</li>
+</ol>
+<h2 id="not-here">Not Here?<a class="headerlink" href="#not-here" title="Permanent link">&para;</a></h2>
+<p>Look in the <a href="https://docs.cohesity.com/docs/netbackup/11.3/44037985-173888468-0">Status Codes guide</a>, then in <a href="../diagnostics/">Diagnostics</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Netbackup — Diagnostics</a></li>
-<li><a href="../escalation/">Netbackup — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Netbackup — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7775,7 +7910,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -7812,7 +7947,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Cohesity NetBackup — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NetBackup — Known Issues</span>
     </a>
     
 
@@ -7832,7 +7967,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: Cohesity NetBackup — Known Issues and Error Codes">
+    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7870,7 +8005,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cohesity NetBackup — Known Issues and Error Codes">
+          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7880,7 +8015,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Cohesity NetBackup — Known Issues and Error Codes
+                NetBackup — Known Issues
               </div>
             </div>
           </a>

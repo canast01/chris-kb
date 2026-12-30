@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client...">
+        <meta name="description" content="Find the cause of a NetBackup problem: job details, connection tests, waiting jobs, logs, log levels, nbsu and vxlogview.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of a NetBackup problem: job details, connection tests, waiting jobs, logs, log levels, nbsu and vxlogview.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Diagnostics - Chris KB" />
-<meta property="og:description" content="NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client..." />
+<meta property="og:description" content="Find the cause of a NetBackup problem: job details, connection tests, waiting jobs, logs, log levels, nbsu and vxlogview." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client..." />
+<meta property="twitter:description" content="Find the cause of a NetBackup problem: job details, connection tests, waiting jobs, logs, log levels, nbsu and vxlogview." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -3439,7 +3439,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Known Issues and Error Codes
+    NetBackup — Known Issues
   
 
     
@@ -7623,349 +7623,172 @@
 
 <h1 id="netbackup-diagnostics">NetBackup — Diagnostics<a class="headerlink" href="#netbackup-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage unit capacity with bpstulist and nbdevquery, verify policy and client config, increase verbose logging with bpsetconfig, check catalog consistency, and generate the nbsu bundle for Cohesity support cases.</p>
-<p><em>Applies to: NetBackup 11.x on Linux primary/media servers (commands checked against the 11.2 Commands Reference Guide)</em></p>
+<p>How to find the cause when the status code isn't enough.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="NetBackup — Diagnostics diagram: 1. Job details, 2. Connection test, 3. Services, disk, database, 4. Logs, 5. Support" src="kroki-generated-8b77b50d-92f2-3fc0-a734-87521708ba52.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
 </div>
-<p><img alt="NetBackup — Diagnostics diagram: Step 1 — Check failed jobs, Step 2 — Check storage unit and pool capacity, Step 3 — Check policy and client configuration" src="kroki-generated-4c6937da-b362-3b08-9a93-3f324cc9dc31.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> NetBackup admin role on the master server; root or sudo on Linux master/media servers</li>
-<li><strong>Gather first:</strong> the failed job ID (from Admin Console or <code>bpdbjobs</code>), the exit code, the policy name, and the affected client hostname</li>
-<li><strong>Scope:</strong> confirm whether the failure affects one client, one policy, one media server, or all backups</li>
-<li><strong>Exit codes:</strong> NetBackup exit codes are specific — always look up the exact code with <code>bperror -S &lt;code&gt; -r</code> or the NetBackup Status Codes Reference Guide before drawing conclusions</li>
+<li><strong>Access:</strong> root on the hosts</li>
+<li><strong>Changes:</strong> tests only read. <strong>Higher log levels fill the disk.</strong> Set them back afterwards</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="step-1-check-failed-jobs">Step 1 — Check failed jobs<a class="headerlink" href="#step-1-check-failed-jobs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Backup status report for the last 24 hours (non-zero status = failure or partial)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/openv/netbackup/bin/admincmd/bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Get the full record for a specific job</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-report<span class="w"> </span>-jobid<span class="w"> </span>&lt;job-id&gt;<span class="w"> </span>-all_columns
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Look up a status code: message, explanation and recommended action</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>/usr/openv/netbackup/bin/admincmd/bperror<span class="w"> </span>-S<span class="w"> </span>&lt;status-code&gt;<span class="w"> </span>-r
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Common status codes (NetBackup Status Codes Reference Guide):</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 0    = the requested operation was successfully completed</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 1    = the requested operation was partially successful</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 13   = file read failed</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># 58   = can't connect to client</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 96   = unable to allocate new media for backup, storage unit has none available</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 196  = client backup was not attempted because backup window closed</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 213  = no storage units available for use</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Jobs database report (includes state of active and queued jobs)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-report
+<h2 id="1-the-job">1. The Job<a class="headerlink" href="#1-the-job" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-report<span class="w"> </span>-jobid<span class="w"> </span>&lt;job_id&gt;<span class="w"> </span>-all_columns
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/openv/netbackup/bin/admincmd/bperror<span class="w"> </span>-U<span class="w"> </span>-jobid<span class="w"> </span>&lt;job_id&gt;<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/44037985-173488551-0/v15099768-173488551
+<p>Or read the details in the web UI. <strong>Read from the first error down</strong>, not only the last line.</p>
+<h2 id="2-the-connection">2. The Connection<a class="headerlink" href="#2-the-connection" title="Permanent link">&para;</a></h2>
+<p>From the primary <strong>and</strong> from the media server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-verbose
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/bptestnetconn<span class="w"> </span>-a<span class="w"> </span>-H<span class="w"> </span>&lt;client&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>/usr/openv/netbackup/bin/bpclntcmd<span class="w"> </span>-hn<span class="w"> </span>&lt;client&gt;
 </code></pre></div>
+<p>On the client: <code>bpclntcmd -pn</code>. It shows which name the primary server sees. If it differs from the name in the policy, there's your problem.</p>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14667804-173888470">bptestbpcd</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v32448751-173888470">bptestnetconn</a>.</p>
+<h2 id="3-the-primary-server">3. The Primary Server<a class="headerlink" href="#3-the-primary-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-x
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/openv/db/bin/nbdb_ping
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>df<span class="w"> </span>-h<span class="w"> </span>/usr/openv
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-listhosts
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>/usr/openv/netbackup/bin/bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+<p>The last one checks the catalog. Level 0 is quick. <strong>Level 2 can take hours</strong>, so run it when no backups run.</p>
+<h2 id="a-job-waits">A Job Waits<a class="headerlink" href="#a-job-waits" title="Permanent link">&para;</a></h2>
+<p>Open the job details. The reason is in the text. Common ones:</p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>What to look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Limit of jobs for the storage unit</td>
+<td><em>Maximum concurrent jobs</em></td>
+</tr>
+<tr>
+<td>Limit of jobs for the policy or client</td>
+<td>Settings of the policy, and of the client</td>
+</tr>
+<tr>
+<td>No drive is free</td>
+<td>Tape drives that are down, and long jobs</td>
+</tr>
+<tr>
+<td>The media server isn't active</td>
+<td>Somebody deactivated it</td>
+</tr>
+<tr>
+<td>The disk pool is down</td>
+<td><a href="../common-issues/#status-2074-disk-volume-is-down">Status 2074</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nothing starts at all?</strong> Check that the policies are active, and that <code>nbpem</code> and <code>nbjm</code> run.</p>
+<h2 id="a-job-is-slow">A Job Is Slow<a class="headerlink" href="#a-job-is-slow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Compare it with an old, fast job of the same policy</li>
+<li>
+<p>Look in the job details, in the <code>bptm</code> line about <strong>waiting for buffers</strong>. As a rule of thumb:</p>
+<table>
+<thead>
+<tr>
+<th>It waited for</th>
+<th>The slow part is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>full buffer</em></td>
+<td>The <strong>source</strong>: client, its disk, or the network</td>
+</tr>
+<tr>
+<td><em>empty buffer</em></td>
+<td>The <strong>storage</strong></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Is it a full backup, while you expected an incremental one? For VMware, a crash of the ESXi host resets the change list. The next backup reads everything</p>
+</li>
+<li>Is the deduplication clean-up running? <code>crcontrol --processqueueinfo</code> shows <em>Busy</em></li>
+</ol>
+<h2 id="4-logs">4. Logs<a class="headerlink" href="#4-logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Where</th>
+<th>How to read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unified (<code>nbpem</code>, <code>nbjm</code>, <code>nbemm</code> and others)</td>
+<td><code>/usr/openv/logs</code></td>
+<td>Only with <code>vxlogview</code></td>
+</tr>
+<tr>
+<td>Legacy (<code>bpcd</code>, <code>bpbkar</code>, <code>bptm</code>, <code>bpbrm</code> and others)</td>
+<td><code>/usr/openv/netbackup/logs/&lt;name&gt;</code></td>
+<td>Any editor. <strong>The folder must exist first</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Unified:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/usr/openv/netbackup/bin/vxlogview<span class="w"> </span>-p<span class="w"> </span><span class="m">51216</span><span class="w"> </span>-o<span class="w"> </span>nbpem<span class="w"> </span>-t<span class="w"> </span><span class="m">00</span>:20:00
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/usr/openv/netbackup/bin/vxlogview<span class="w"> </span>-p<span class="w"> </span><span class="m">51216</span><span class="w"> </span>-o<span class="w"> </span>nbjm<span class="w"> </span>-b<span class="w"> </span><span class="s2">"&lt;MM/DD/YY HH:MM:SS&gt;"</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"&lt;MM/DD/YY HH:MM:SS&gt;"</span>
+</code></pre></div>
+<p><strong>Legacy.</strong> Which folder on which host?</p>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Folders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client</td>
+<td><code>bpcd</code>, <code>bpbkar</code></td>
+</tr>
+<tr>
+<td>Media server</td>
+<td><code>bpcd</code>, <code>bpbrm</code>, <code>bptm</code></td>
+</tr>
+<tr>
+<td>Primary server</td>
+<td><code>bprd</code>, <code>bpdbm</code>, <code>bpjobd</code></td>
+</tr>
+</tbody>
+</table>
+<p>Make the folders:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/usr/openv/netbackup/logs/mklogdir<span class="w"> </span>-create
+</code></pre></div>
+<p>This makes a folder for each program. <strong>From now on, they all write logs.</strong> For one problem, make only the folders you need, by hand.</p>
+<p><strong>Higher level:</strong> <strong>Hosts &gt; Host properties</strong>, the host, <strong>Edit &gt; Logging</strong>. Go up, repeat the problem <strong>once</strong>, then go back at once. More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v40600920-174078192">Log levels</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v40147442-174078192">Logging properties</a>.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Cannot connect to database</code></td>
-<td>Check that bpdbm is up with <code>/usr/openv/netbackup/bin/bpdbm -alive</code> and check connectivity to the primary server.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Watch the disk</p>
+<p>Level 5 can write many gigabytes per hour. If <code>/usr/openv</code> is full, NetBackup stops. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/86063237-174078192-0/v105294016-174078192">Log size</a>.</p>
 </div>
-<hr />
-<h2 id="step-2-check-storage-unit-and-pool-capacity">Step 2 — Check storage unit and pool capacity<a class="headerlink" href="#step-2-check-storage-unit-and-pool-capacity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all storage units in full format</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/openv/netbackup/bin/admincmd/bpstulist<span class="w"> </span>-U
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check MSDP disk pool capacity and usage</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>/usr/openv/netbackup/bin/admincmd/nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># MSDP storage usage (run on the MSDP storage server)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># List tape media in a volume pool</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>/usr/openv/volmgr/bin/vmquery<span class="w"> </span>-b<span class="w"> </span>-pn<span class="w"> </span>&lt;volume-pool-name&gt;
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Check tape drive and robot configuration</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>/usr/openv/volmgr/bin/tpconfig<span class="w"> </span>-d
+<h2 id="5-collect-facts">5. Collect Facts<a class="headerlink" href="#5-collect-facts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/usr/openv/netbackup/bin/support/nbsu
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674451-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14672070-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>crcontrol</code> cannot reach the deduplication engine</td>
-<td>Run it on the MSDP storage server and confirm the MSDP storage path is mounted.</td>
-</tr>
-<tr>
-<td><code>vmquery</code>: pool not found</td>
-<td>Replace <code>&lt;volume-pool-name&gt;</code> with an actual volume pool name (list pools with <code>vmpool -listall</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-3-check-policy-and-client-configuration">Step 3 — Check policy and client configuration<a class="headerlink" href="#step-3-check-policy-and-client-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all policies with schedule and client detail</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/openv/netbackup/bin/admincmd/bppllist<span class="w"> </span>-allpolicies<span class="w"> </span>-L
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># List the schedules of a policy (backup windows, frequency, type)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>/usr/openv/netbackup/bin/admincmd/bpplsched<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-L
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># List backed-up files for a client</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>/usr/openv/netbackup/bin/bplist<span class="w"> </span>-C<span class="w"> </span>&lt;client-hostname&gt;<span class="w"> </span>-t<span class="w"> </span><span class="m">0</span><span class="w"> </span>-l<span class="w"> </span>-R<span class="w"> </span>/
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># -t 0 = Standard policy type (13 = MS-Windows); -l = long listing</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># List the clients in a policy</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>/usr/openv/netbackup/bin/admincmd/bpplclients<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-L
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Show one policy in long format (attributes, clients, schedules)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>/usr/openv/netbackup/bin/admincmd/bppllist<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-L
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665087-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665154-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14663383-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14664482-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bplist</code> returns no files for the client</td>
-<td>Confirm the client name matches the policy client name and that the <code>-t</code> policy type is correct; add the client to a policy with <code>bpplclients &lt;policy&gt; -add</code>.</td>
-</tr>
-<tr>
-<td><code>Error: NetBackup master server is not running</code></td>
-<td>Start the NetBackup services on the primary server and confirm them with <code>bpps -x</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-4-check-media-server-status-and-catalog">Step 4 — Check media server status and catalog<a class="headerlink" href="#step-4-check-media-server-status-and-catalog" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List all hosts registered in EMM</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-listhosts<span class="w"> </span>-verbose
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># List the NetBackup servers (primary and media) known to EMM</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-listhosts<span class="w"> </span>-nbservers
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Update a media server's EMM record (machine type media)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-updatehost<span class="w"> </span>-machinename<span class="w"> </span>&lt;media-server&gt;<span class="w"> </span>-machinetype<span class="w"> </span>media
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Check catalog consistency</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>/usr/openv/netbackup/bin/bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Check catalog disk usage</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>du<span class="w"> </span>-sh<span class="w"> </span>/usr/openv/netbackup/db/
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Test network connectivity to media server</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">10</span><span class="w"> </span>&lt;media-server&gt;
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>traceroute<span class="w"> </span>&lt;media-server&gt;
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Verify PBX port 1556 is listening on primary and media servers</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">1556</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Host &lt;media-server&gt; is not registered in EMM</code></td>
-<td>Add it with <code>nbemmcmd -addhost -machinename &lt;media-server&gt; -machinetype media -masterserver &lt;primary-server&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-5-read-vxul-logs">Step 5 — Read VxUL logs<a class="headerlink" href="#step-5-read-vxul-logs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Unified logging (VxUL) log location</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ls<span class="w"> </span>/usr/openv/logs/
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Query unified logs by originator ID (OID) for the last 24 hours</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># OID 116 = nbpem (policy execution manager)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>vxlogview<span class="w"> </span>-o<span class="w"> </span><span class="m">116</span><span class="w"> </span>-t<span class="w"> </span><span class="m">24</span>:00:00<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># OID 117 = nbjm (job manager)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>vxlogview<span class="w"> </span>-o<span class="w"> </span><span class="m">117</span><span class="w"> </span>-t<span class="w"> </span><span class="m">24</span>:00:00<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># OID 118 = nbrb (resource broker)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>vxlogview<span class="w"> </span>-o<span class="w"> </span><span class="m">118</span><span class="w"> </span>-t<span class="w"> </span><span class="m">24</span>:00:00<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># OID 226 = nbstserv (storage lifecycle services)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>vxlogview<span class="w"> </span>-o<span class="w"> </span><span class="m">226</span><span class="w"> </span>-t<span class="w"> </span><span class="m">24</span>:00:00<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Legacy log directories (create them to enable legacy debug logging)</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/openv/netbackup/logs/bpcd<span class="w">     </span><span class="c1"># client daemon</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/openv/netbackup/logs/bpbrm<span class="w">    </span><span class="c1"># backup/restore manager</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/openv/netbackup/logs/bprd<span class="w">     </span><span class="c1"># request daemon</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/openv/netbackup/logs/bpdm<span class="w">     </span><span class="c1"># disk manager</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14675155-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40600850-173772185 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601235-173772185
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vxlogview: command not found</code></td>
-<td>Use the full path <code>/usr/openv/netbackup/bin/vxlogview</code>.</td>
-</tr>
-<tr>
-<td><code>No such file or directory: /usr/openv/logs/</code></td>
-<td>Confirm NetBackup is installed in the default location (<code>/usr/openv</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-6-increase-verbose-logging-temporarily">Step 6 — Increase verbose logging temporarily<a class="headerlink" href="#step-6-increase-verbose-logging-temporarily" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Set verbose level to 3 (moderate) on master server</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/usr/openv/netbackup/bin/admincmd/bpsetconfig<span class="w"> </span>-h<span class="w"> </span>&lt;master-server&gt;<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="s">VERBOSE = 3</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="s">EOF</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Higher values write more detail and large logs; use briefly</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># After reproducing the issue, revert to default</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>/usr/openv/netbackup/bin/admincmd/bpsetconfig<span class="w"> </span>-h<span class="w"> </span>&lt;master-server&gt;<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="s">VERBOSE = 0</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="s">EOF</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Set on a specific media server</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>/usr/openv/netbackup/bin/admincmd/bpsetconfig<span class="w"> </span>-h<span class="w"> </span>&lt;media-server&gt;<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="s">VERBOSE = 3</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="s">EOF</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666895-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601415-173772185
-</code></pre></div>
-<hr />
-<h2 id="step-7-generate-nbsu-bundle-for-a-cohesity-support-case">Step 7 — Generate nbsu bundle for a Cohesity support case<a class="headerlink" href="#step-7-generate-nbsu-bundle-for-a-cohesity-support-case" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Generate the NetBackup Support Utility bundle on the primary server</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/usr/openv/netbackup/bin/support/nbsu
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Output: NBSU_&lt;hostname&gt;_&lt;role&gt;_&lt;mmddyyyy&gt;_&lt;timestamp&gt;.tgz in the nbsu directory</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># (use -altdir &lt;path&gt; to write it elsewhere)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Include job detail for the failing job in the case</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-report<span class="w"> </span>-jobid<span class="w"> </span>&lt;job-id&gt;<span class="w"> </span>-all_columns<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>&gt;<span class="w"> </span>/tmp/job_&lt;job-id&gt;_report.txt
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Include storage unit status</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>/usr/openv/netbackup/bin/admincmd/bpstulist<span class="w"> </span>-U<span class="w"> </span>&gt;<span class="w"> </span>/tmp/stu_status.txt
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>/usr/openv/netbackup/bin/admincmd/nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/stu_status.txt
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Upload to the Cohesity support case with:</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># - the NBSU .tgz file</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># - Job ID, exit code, and time window of the issue</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># - Policy name, client name, and storage unit name</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v48052827-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>nbsu: Permission denied</code></td>
-<td>Run nbsu as root (or Administrator on Windows).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Path / Command</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VxUL (nbpem / nbjm)</td>
-<td><code>vxlogview -o 116 -t 24:00:00</code> / <code>vxlogview -o 117 -t 24:00:00</code></td>
-<td>Policy scheduling and job manager errors</td>
-</tr>
-<tr>
-<td>Legacy logs</td>
-<td><code>/usr/openv/netbackup/logs/&lt;daemon&gt;/</code></td>
-<td>Pre-VxUL daemon logs</td>
-</tr>
-<tr>
-<td>Catalog</td>
-<td><code>/usr/openv/netbackup/db/</code> (PostgreSQL)</td>
-<td>Catalog inconsistency and size issues</td>
-</tr>
-<tr>
-<td>bpdbjobs job report</td>
-<td><code>bpdbjobs -report -jobid &lt;id&gt; -all_columns</code></td>
-<td>Full job record with exit code</td>
-</tr>
-<tr>
-<td>MSDP usage</td>
-<td><code>/usr/openv/pdde/pdcr/bin/crcontrol --dsstat</code></td>
-<td>MSDP storage usage</td>
-</tr>
-<tr>
-<td>Windows Event Log</td>
-<td>Get-EventLog Application source NetBackup</td>
-<td>Windows NBU errors</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><code>nbsu</code> only reads. It writes one <code>.tgz</code> file. Or use <strong>Help &gt; Log collection</strong> in the web UI: it collects from several hosts. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/15179611-174078183-0/v35823955-174078183">nbsu</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/15179611-174078183-0/v109287746-174078183">Log collection</a>.</p>
+<p><strong>The files hold host names, addresses and user names.</strong> Send them only to Cohesity.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">NetBackup — Common Issues</a></li>
-<li><a href="../escalation/">NetBackup — Escalation</a></li>
-<li><a href="../../operations/health-checks/">NetBackup — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>bperror -backstat -hoursago 24 -U</code> shows no new failures for the affected policy/client</li>
-<li><code>nbdevquery -listdp -U</code> shows the affected disk pools below their high water mark</li>
-<li>Trigger a manual backup of the affected policy: confirm it completes with exit code 0</li>
-<li><code>vxlogview -o 117 -t 01:00:00</code> shows no new job manager errors in the last hour</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/cli-reference/">CLI Reference</a></li>
 </ul>
 
 
@@ -7989,7 +7812,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.">
+        <meta name="description" content="Daily, weekly and monthly checks for NetBackup: failed jobs, catalog backup, disk pools, copies, certificates and restore tests.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily, weekly and monthly checks for NetBackup: failed jobs, catalog backup, disk pools, copies, certificates and restore tests.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation." />
+<meta property="og:description" content="Daily, weekly and monthly checks for NetBackup: failed jobs, catalog backup, disk pools, copies, certificates and restore tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation." />
+<meta property="twitter:description" content="Daily, weekly and monthly checks for NetBackup: failed jobs, catalog backup, disk pools, copies, certificates and restore tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/health-checks/index.png" />
 </head>
   
@@ -3303,7 +3303,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Frequently Asked Questions
+    NetBackup — FAQ
   
 
     
@@ -7758,7 +7758,7 @@
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup CLI Reference</span>
+      <span class="kb-topnav__title">NetBackup — CLI Reference</span>
     </a>
     
 
@@ -7769,7 +7769,7 @@
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NetBackup — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">NetBackup — Install and Upgrade</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7803,153 +7803,139 @@
 
 <h1 id="netbackup-health-checks">NetBackup — Health Checks<a class="headerlink" href="#netbackup-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.</p>
-<p><em>Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)</em></p>
+<p>What to check each day, each week and each month.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Health Checks diagram: Begin Checks, Run This Routine, Daily Check Flow, Daily Checklist, Job Monitoring, Validation, Verify, Generate Report" src="kroki-generated-21e45d49-15bf-3087-b263-030720282bcf.svg" /></p>
+<p><img alt="NetBackup — Health Checks diagram: Each day 5 minutes, Each week, Each month, Twice a year: real restore" src="kroki-generated-10462f3c-1235-398c-b3cd-1ea3afd7a4fd.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a role that may read jobs and storage. Root on the primary and MSDP server for the commands</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run these commands on the NetBackup Primary Server each morning for a complete health snapshot.</p>
+<p>On the primary server, each morning:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">B</span><span class="o">=</span>/usr/openv/netbackup/bin
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$B</span>/bpps<span class="w"> </span>-x<span class="w">                                             </span><span class="c1"># services</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/usr/openv/db/bin/nbdb_ping<span class="w">                            </span><span class="c1"># database</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$B</span>/admincmd/bpdbjobs<span class="w"> </span>-summary<span class="w"> </span>-U<span class="w">                       </span><span class="c1"># jobs</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$B</span>/admincmd/bperror<span class="w"> </span>-backstat<span class="w"> </span>-by_statcode<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">$B</span>/admincmd/bperror<span class="w"> </span>-problems<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">$B</span>/admincmd/nbdevquery<span class="w"> </span>-listdv<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U<span class="w">      </span><span class="c1"># MSDP volumes</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">$B</span>/admincmd/bpimagelist<span class="w"> </span>-U<span class="w"> </span>-pt<span class="w"> </span>NBU-Catalog<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bpps</code></td>
+<td>A long list with <code>nbpem</code>, <code>nbjm</code>, <code>bpdbm</code> and <code>pbx_exchange</code></td>
+<td>One of them is missing</td>
+</tr>
+<tr>
+<td><code>nbdb_ping</code></td>
+<td>The database is alive</td>
+<td>Anything else</td>
+</tr>
+<tr>
+<td><code>bperror -backstat</code></td>
+<td>Only status 0, and a few 1</td>
+<td>Other codes. See <a href="../../troubleshooting/common-issues/">Common Issues</a></td>
+</tr>
+<tr>
+<td><code>nbdevquery</code></td>
+<td>Status <code>UP</code></td>
+<td><code>DOWN</code></td>
+</tr>
+<tr>
+<td><code>bpimagelist</code></td>
+<td>One catalog backup</td>
+<td>An empty list</td>
+</tr>
+</tbody>
+</table>
+<p>You don't want to type this? The <a href="../scripts/#check-everything">script</a> checks most of it with the REST API.</p>
+<h2 id="each-day-in-the-web-ui">Each Day, in the Web UI<a class="headerlink" href="#each-day-in-the-web-ui" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>NBU services status</strong> — confirm all NetBackup daemons/services are running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bpps<span class="w"> </span>-x
-</code></pre></div></li>
-<li><strong>Job activity summary</strong> — review active and queued job counts:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bpdbjobs<span class="w"> </span>-summary
-</code></pre></div></li>
-<li><strong>Backup status (last 24 h)</strong> — review the backup status report for non-zero status codes:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
-</code></pre></div></li>
-<li><strong>Media server connectivity</strong> — test connectivity to each media server (repeat per host):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bptestbpcd<span class="w"> </span>-host<span class="w"> </span>&lt;media-server&gt;
-</code></pre></div></li>
-<li><strong>Storage unit configuration</strong> — list all storage units:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bpstulist<span class="w"> </span>-U
-</code></pre></div></li>
-<li><strong>MSDP pool status</strong> — check dedup pool free space:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-U
-</code></pre></div></li>
-<li><strong>Client connectivity sample</strong> — spot-check critical clients (repeat per host):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;
-</code></pre></div></li>
-<li><strong>Catalog backup recency</strong> — confirm the catalog policy wrote an image in the last 24 h:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-U
-</code></pre></div></li>
-<li><strong>Policy compliance</strong> — verify a critical policy wrote backup images in the last 24 h:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;critical-policy&gt;<span class="w"> </span>-U
-</code></pre></div></li>
-<li><strong>License check</strong> — confirm licensing status in the NetBackup web UI.</li>
+<li><strong>Dashboard:</strong> failed jobs, anomalies, malware, security risk</li>
+<li><strong>Activity monitor &gt; Jobs:</strong> filter for failed jobs. Look for jobs that run much longer than usual</li>
+<li><strong>Catalog backup:</strong> did it work, and did the email arrive?</li>
+<li><strong>Storage &gt; Disk storage:</strong> all pools are up, and less than 80% full. The 80% is a rule of thumb</li>
 </ol>
-<h2 id="daily-check-flow">Daily Check Flow<a class="headerlink" href="#daily-check-flow" title="Permanent link">&para;</a></h2>
-<h2 id="daily-checklist">Daily Checklist<a class="headerlink" href="#daily-checklist" title="Permanent link">&para;</a></h2>
-<p>Run these checks each morning to confirm a healthy NetBackup environment.</p>
+<p><strong>Anomalies show 0?</strong> That's good, or the detection isn't running. Check once that it's on. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v149894961-173916263">View backup anomalies</a>.</p>
+<h2 id="each-week">Each Week<a class="headerlink" href="#each-week" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>bpdbjobs -summary</code> — review totals; zero failed is the target</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>bperror -backstat -hoursago 24 -U</code> — investigate each non-zero status</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm catalog backup job completed successfully</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>nbdevquery -listdp -U</code> — check used vs available capacity on all disk pools</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>nbemmcmd -listhosts</code> — verify all media servers are registered and reachable</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> OpsCenter / Admin Console — review any active alerts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List clients <a href="../scripts/#find-old-backups">without a new backup</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at policies that are deactivated. Is there still a reason?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at copies that wait: <code>nbstlutil report</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> On each MSDP server, look at the space and the queue:</li>
 </ul>
-<p><strong>Weekly</strong></p>
-<ul>
-<li>Verify tape media inventory if tape library in use (<code>tpconfig -d</code>, <code>vmquery -a -b</code>)</li>
-<li>Review policy schedule calendar for upcoming full backup windows</li>
-<li>Confirm deduplication ratio on OST storage units (Data Domain DDOS UI)</li>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--processqueueinfo
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Compare the client list with your list of servers. <strong>A server that nobody added has no failed job</strong></li>
 </ul>
-<h2 id="job-monitoring">Job Monitoring<a class="headerlink" href="#job-monitoring" title="Permanent link">&para;</a></h2>
-<p>Use this section for practical NetBackup job monitoring notes, checks, troubleshooting, commands, change notes, and field references.</p>
-<h3 id="common-checks">Common checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
+<h2 id="each-month">Each Month<a class="headerlink" href="#each-month" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restore a file from each kind of policy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify some backups: <strong>Catalog &gt; Verify</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look for hotfixes and <a href="https://github.com/cohesity/SecAdvisory">security advisories</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at certificates: <code>nbcertcmd -listAllDomainCertificates</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at who has the Administrator role</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at API keys that will expire soon</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Open the recovery package with <a href="../../deploy/#6-protect-the-catalog">the passphrase test</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at how fast the storage grows. When will it be full?</li>
 </ul>
-<h3 id="incident-notes">Incident notes<a class="headerlink" href="#incident-notes" title="Permanent link">&para;</a></h3>
-<p>Capture:</p>
-<ul>
-<li>Symptom</li>
-<li>Start time</li>
-<li>Impact</li>
-<li>System or service name</li>
-<li>Error message</li>
-<li>What changed</li>
-<li>What was checked</li>
-<li>Next action</li>
+<h2 id="twice-a-year">Twice a Year<a class="headerlink" href="#twice-a-year" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restore a whole important system in a closed network, and measure the time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Recover the catalog on a test server that can't reach the real one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check that an administrator really can't delete a locked backup</li>
 </ul>
-<h3 id="change-notes">Change notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<h3 id="useful-commands">Useful commands<a class="headerlink" href="#useful-commands" title="Permanent link">&para;</a></h3>
-<p>Add tested commands here.</p>
-<h3 id="known-issues">Known issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h3>
-<p>Add known issues here as they come up.</p>
-<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<p>Use this section for practical NetBackup Validation notes, checks, troubleshooting, commands, change notes, and field references.</p>
-<h3 id="common-checks_1">Common checks<a class="headerlink" href="#common-checks_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="incident-notes_1">Incident notes<a class="headerlink" href="#incident-notes_1" title="Permanent link">&para;</a></h3>
-<p>Capture:</p>
-<ul>
-<li>Symptom</li>
-<li>Start time</li>
-<li>Impact</li>
-<li>System or service name</li>
-<li>Error message</li>
-<li>What changed</li>
-<li>What was checked</li>
-<li>Next action</li>
-</ul>
-<h3 id="change-notes_1">Change notes<a class="headerlink" href="#change-notes_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<h3 id="useful-commands_1">Useful commands<a class="headerlink" href="#useful-commands_1" title="Permanent link">&para;</a></h3>
-<p>Add tested commands here.</p>
-<h3 id="known-issues_1">Known issues<a class="headerlink" href="#known-issues_1" title="Permanent link">&para;</a></h3>
-<p>Add known issues here as they come up.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>No jobs in <code>Failed</code> or <code>Incomplete</code> state in Activity Monitor</li>
-<li>Catalog backup completed within the last 24 hours</li>
-<li>Media server disk pool utilisation is below 85%</li>
-<li>Client connectivity test passes for all protected servers</li>
-</ul>
-<hr />
+<h2 id="when-something-is-wrong">When Something Is Wrong<a class="headerlink" href="#when-something-is-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A status code</td>
+<td><a href="../../troubleshooting/common-issues/">Common Issues</a></td>
+</tr>
+<tr>
+<td>A service that doesn't start</td>
+<td><a href="../../troubleshooting/diagnostics/">Diagnostics</a></td>
+</tr>
+<tr>
+<td>A full pool</td>
+<td><a href="../procedures/#storage">Storage</a></td>
+</tr>
+<tr>
+<td>Many deleted or strange backups</td>
+<td><a href="../backup-restore/#restore-after-an-attack">After an attack</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Netbackup — Procedures</a></li>
-<li><a href="../cli-reference/">Netbackup — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Netbackup — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../../troubleshooting/escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7973,7 +7959,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -8010,7 +7996,7 @@
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup CLI Reference</span>
+      <span class="kb-topnav__title">NetBackup — CLI Reference</span>
     </a>
     
 
@@ -8021,7 +8007,7 @@
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NetBackup — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">NetBackup — Install and Upgrade</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8030,7 +8016,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: NetBackup CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: NetBackup — CLI Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8040,7 +8026,7 @@
     </a>
 
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: NetBackup — Install &amp; Upgrade">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: NetBackup — Install and Upgrade">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8068,7 +8054,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — CLI Reference">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8078,20 +8064,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                NetBackup CLI Reference
+                NetBackup — CLI Reference
               </div>
             </div>
           </a>
         
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup — Install &amp;amp; Upgrade">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup — Install and Upgrade">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NetBackup — Install &amp; Upgrade
+                NetBackup — Install and Upgrade
               </div>
             </div>
             <div class="md-footer__button md-icon">

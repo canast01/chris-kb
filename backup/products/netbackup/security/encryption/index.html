@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management.">
+        <meta name="description" content="Encrypt NetBackup data on the network and on storage, choose a key server, and protect the keys and passphrases.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Encryption", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Encryption", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt NetBackup data on the network and on storage, choose a key server, and protect the keys and passphrases.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Encryption - Chris KB" />
-<meta property="og:description" content="NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management." />
+<meta property="og:description" content="Encrypt NetBackup data on the network and on storage, choose a key server, and protect the keys and passphrases." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Encryption - Chris KB" />
-<meta property="twitter:description" content="NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management." />
+<meta property="twitter:description" content="Encrypt NetBackup data on the network and on storage, choose a key server, and protect the keys and passphrases." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/encryption/index.png" />
 </head>
   
@@ -7655,51 +7655,144 @@
 
 <h1 id="netbackup-encryption">NetBackup — Encryption<a class="headerlink" href="#netbackup-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management.</p>
-<p><em>Applies to: NetBackup 11.x</em></p>
+<p>Protect the data on the network and on the storage. And never lose the keys.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
+<p><img alt="NetBackup — Encryption diagram: Client, Media server, Storage (encrypted), Key server, encrypted network (DTE), writes, keys" src="kroki-generated-00114b2f-9cba-3ed1-9b4e-71a6beedb1f9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a role for security, and root on the primary server</li>
+<li><strong>Changes:</strong> <strong>a lost key means lost backups.</strong> Read <a href="#dont-lose-the-keys">Don't lose the keys</a> first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
+</ul>
+<h2 id="on-the-network">On the Network<a class="headerlink" href="#on-the-network" title="Permanent link">&para;</a></h2>
+<p>NetBackup always protects its control messages. For the <strong>backup data</strong>, there's a global setting:</p>
 <table>
 <thead>
 <tr>
-<th>Encryption Mode</th>
-<th>Location</th>
-<th>CPU Impact</th>
+<th>Mode</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Client-side</td>
-<td>Client host</td>
-<td>High (on production server)</td>
+<td>Preferred off</td>
+<td>Encrypted only if a client asks for it</td>
 </tr>
 <tr>
-<td>Media server-side</td>
-<td>Media server</td>
-<td>Low (off client)</td>
+<td><strong>Preferred on</strong></td>
+<td>Encrypted, unless a client has it off. <strong>Default for new installations</strong></td>
 </tr>
 <tr>
-<td>Storage-level</td>
-<td>Array/appliance</td>
-<td>None (hardware)</td>
+<td>Enforced</td>
+<td>Always. Jobs fail for clients with it off, and for hosts older than 9.1</td>
 </tr>
 </tbody>
 </table>
-<p>Mandate client-side or media-server-side encryption for all policies covering PII or regulated data.</p>
-<p><img alt="NetBackup — Encryption diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<p>An upgraded system may still have <em>Preferred off</em>. Look:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/admincmd/nbseccmd<span class="w"> </span>-getsecurityconfig<span class="w"> </span>-dteglobalmode
+</code></pre></div>
+<p>Change it in <strong>Settings &gt; Global security &gt; Secure communication</strong>, or with <code>-setsecurityconfig -dteglobalmode 0|1|2</code>.</p>
+<p><strong>How to get to Enforced:</strong></p>
+<ol>
+<li>Set <em>Preferred on</em>. Look at the speed and at the CPU of the media servers</li>
+<li>Upgrade hosts older than 9.1</li>
+<li>Find clients that have it off: on the client, <code>nbgetconfig DTE_CLIENT_MODE</code></li>
+<li>Set <em>Enforced</em>, and watch the jobs for a week</li>
+</ol>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v152881323-174078201">Global setting</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v147628584-174078201">setting for one client</a>.</p>
+<h2 id="on-the-storage">On the Storage<a class="headerlink" href="#on-the-storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSDP</td>
+<td>Turn on encryption for the pool, best on the day you make it. With a key server, the keys are safer</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Encryption with a key server</td>
+</tr>
+<tr>
+<td>Tape</td>
+<td>The drive encrypts. The name of the volume pool starts with <code>ENCR_</code></td>
+</tr>
+<tr>
+<td>Everything, already on the client</td>
+<td>Client encryption. <strong>Deduplication then hardly works</strong>, and it needs CPU on the client</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v146051229-174078201">Destinations for encryption</a>.</p>
+<h2 id="the-key-server">The Key Server<a class="headerlink" href="#the-key-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NetBackup's own KMS</td>
+<td>Easy. It runs on the primary server</td>
+</tr>
+<tr>
+<td>External KMS</td>
+<td>You already have a key server with KMIP. <strong>The keys aren't on the backup server</strong></td>
+</tr>
+<tr>
+<td>Cloud KMS</td>
+<td>Storage in the same cloud</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Set up NetBackup's own:</strong> <strong>Security &gt; KMS &gt; Configure &gt; NetBackup KMS</strong>. Choose <strong>your own passphrases</strong> for HMK and KPK, and write them into your vault. With random ones, nobody can type them in again later. Then add a key group for the storage. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v172898557-173916263">Configure</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v172898559-173916263">key groups</a>.</p>
+<p><strong>Look at the keys:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/admincmd/nbkmsutil<span class="w"> </span>-listkgs
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/admincmd/nbkmsutil<span class="w"> </span>-listkeys<span class="w"> </span>-kgname<span class="w"> </span>&lt;group&gt;
+</code></pre></div>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/15263389-173888470-0/v14670672-173888470">nbkmsutil</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v141200074-174078201">external KMS</a>.</p>
+<h2 id="dont-lose-the-keys">Don't Lose the Keys<a class="headerlink" href="#dont-lose-the-keys" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">The catalog backup doesn't have the KMS keys by default</p>
+<p>If the primary server is lost, you can recover the catalog and still can't read one encrypted backup.</p>
+</div>
+<p>Choose at least one:</p>
+<ol>
+<li><strong>Put them in the recovery package.</strong> On the primary server, set <code>KMS_CONFIG_IN_CATALOG_BKUP = 1</code>, and run a catalog backup. The package is protected by its passphrase. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v125243863-174078201">Recovery packages</a></li>
+<li>
+<p><strong>Export them</strong>, and keep the file and its passphrase in two different safe places:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/netbackup/bin/admincmd/nbkmsutil<span class="w"> </span>-export<span class="w"> </span>-path<span class="w"> </span>&lt;file&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>Use an external key server</strong> with its own backup</p>
+</li>
+</ol>
+<p><strong>In your vault, outside the backup system:</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Passphrase of the recovery package. Old ones too, as long as you keep old packages</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Passphrases for HMK and KPK</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Passphrase of each key export</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Keys for client encryption, if you use it</li>
 </ul>
-<hr />
-<hr />
+<p><strong>Test it once a year:</strong> recover the catalog on a test server, then restore from an <strong>encrypted</strong> backup.</p>
+<p><strong>Never delete a key</strong> while a backup still needs it. Make a new key, and leave the old one there.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Netbackup — Hardening</a></li>
-<li><a href="../authentication/">Netbackup — Authentication</a></li>
-<li><a href="../access-control/">Netbackup — Access Control</a></li>
+<li><a href="../../operations/backup-restore/#recover-the-catalog">Recover the catalog</a></li>
+<li><a href="../hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7723,7 +7816,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

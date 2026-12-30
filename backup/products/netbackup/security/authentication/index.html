@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Sign-in to NetBackup: AD and LDAP, single sign-on, multifactor, API keys, session limits, and the certificates between hosts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Authentication", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Authentication", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign-in to NetBackup: AD and LDAP, single sign-on, multifactor, API keys, session limits, and the certificates between hosts.", "dateModified": "2026-12-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Authentication - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Sign-in to NetBackup: AD and LDAP, single sign-on, multifactor, API keys, session limits, and the certificates between hosts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Authentication - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Sign-in to NetBackup: AD and LDAP, single sign-on, multifactor, API keys, session limits, and the certificates between hosts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/security/authentication/index.png" />
 </head>
   
@@ -7654,65 +7654,123 @@
 
 
 <h1 id="netbackup-authentication">NetBackup — Authentication<a class="headerlink" href="#netbackup-authentication" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show the NetBackup CA certificate details</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nbcertcmd<span class="w"> </span>-listCACertDetails
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Re-issue this host's NetBackup host ID certificate (if expired or lost)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nbcertcmd<span class="w"> </span>-getCertificate<span class="w"> </span>-server<span class="w"> </span>&lt;primary_server&gt;<span class="w"> </span>-force
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show this host's certificate details, including expiry</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nbcertcmd<span class="w"> </span>-listCertDetails
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v119989639-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<div class="kb-summary">
+<p>How people, scripts and hosts prove who they are.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
+</div>
+<p><img alt="NetBackup — Authentication diagram: People, Scripts, Hosts, Primary server, password + code, or single sign-on, API key, certificate" src="kroki-generated-8d9f2b24-8ed9-3004-8922-2c55ce194200.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a NetBackup role for security. Root on the hosts, for certificates</li>
+<li><strong>Changes:</strong> <strong>a mistake can lock people out.</strong> Keep one administrator signed in while you test</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
+</ul>
+<h2 id="people-ad-or-ldap">People: AD or LDAP<a class="headerlink" href="#people-ad-or-ldap" title="Permanent link">&para;</a></h2>
+<p>NetBackup knows the users of the primary server's operating system. For company users, add your AD or LDAP domain first. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v134302600-173916263">Add AD or LDAP domains</a>.</p>
+<p>Then give a <strong>group</strong> a <a href="../access-control/">role</a>. Without a role, people can't do anything.</p>
+<h2 id="multifactor">Multifactor<a class="headerlink" href="#multifactor" title="Permanent link">&para;</a></h2>
+<p>A second step at sign-in: a code from an app on the phone. <strong>Turn it on for everybody.</strong></p>
+<ol>
+<li>First, ask people to set it up for themselves: profile icon, <strong>Configure multifactor authentication</strong>. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v162562653-174078201">the steps</a></li>
+<li><strong>Settings &gt; Global security &gt; Security controls</strong></li>
+<li><strong>Enforce multifactor authentication</strong>, and confirm</li>
+</ol>
+<p>It isn't for people who sign in with SAML or a smart card, nor for API keys. With SAML, turn on the second step in your identity provider. More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v162562656-174078201">Enforce multifactor</a>.</p>
+<h2 id="single-sign-on">Single Sign-On<a class="headerlink" href="#single-sign-on" title="Permanent link">&para;</a></h2>
+<p>NetBackup can use a SAML 2.0 identity provider. It needs your AD or LDAP behind it. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v141689691-174078201">Single sign-on</a>.</p>
+<p><strong>Keep one local administrator</strong> for the day when the identity provider is down. Store its password in a vault.</p>
+<h2 id="scripts-api-keys">Scripts: API Keys<a class="headerlink" href="#scripts-api-keys" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One user has <strong>one</strong> key at a time. So give each script its own user</li>
+<li>The key can do what its user can do. Give this user a small role</li>
+<li>You see the key only once. Put it in a vault, not in the script</li>
+<li>When it has expired: <strong>Reissue</strong>. The old key is then useless</li>
+</ul>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v145672982-173916263">Your own key</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v136359337-173916263">keys for others</a>, and our <a href="../../operations/scripts/">scripts</a>.</p>
+<h2 id="sessions-and-locked-accounts">Sessions and Locked Accounts<a class="headerlink" href="#sessions-and-locked-accounts" title="Permanent link">&para;</a></h2>
+<p><strong>Hosts &gt; Host properties</strong>, primary server, <strong>Edit primary server &gt; User account settings</strong>:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Setting</th>
+<th>A good start (our advice)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>nbcertcmd: command not found</code></td>
-<td>Use the full path <code>/usr/openv/netbackup/bin/nbcertcmd</code>.</td>
+<td>Session idle timeout</td>
+<td>15 minutes</td>
 </tr>
 <tr>
-<td><code>Error: Unable to connect to master server &lt;master_server&gt;</code></td>
-<td>Verify the master server hostname/IP is correct, the NetBackup daemons are running, and network connectivity exists on port 1556 (PBX) and 443.</td>
+<td>Maximum concurrent sessions</td>
+<td>3</td>
 </tr>
 <tr>
-<td>Host already has a valid certificate</td>
-<td><code>-force</code> replaces an existing certificate; omit it unless you intend to replace the certificate (use <code>nbcertcmd -renewCertificate</code> to renew).</td>
+<td>User account lockout</td>
+<td>After 5 wrong tries</td>
+</tr>
+<tr>
+<td>Sign-in banner</td>
+<td>The text from your legal team</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On each NetBackup host: configure the external certificate paths first</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># (see the NetBackup Security and Encryption Guide), then enroll with the primary server</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>nbcertcmd<span class="w"> </span>-enrollCertificate<span class="w"> </span>-server<span class="w"> </span>&lt;primary_server&gt;
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify the external certificate details</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>nbcertcmd<span class="w"> </span>-listCertDetails<span class="w"> </span>-ECA
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v114673881-173916263">User account settings</a>.</p>
+<h2 id="certificates-between-hosts">Certificates Between Hosts<a class="headerlink" href="#certificates-between-hosts" title="Permanent link">&para;</a></h2>
+<p>Each NetBackup host has a certificate from the primary server. Without it, backups fail.</p>
+<p><strong>Look at it,</strong> on the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-listCertDetails
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-hostSelfCheck
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v119989639-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/21733320-173772184-0
+<p><strong>A new host:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-getCACertificate
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-getCertificate
 </code></pre></div>
-<p><img alt="NetBackup — Authentication diagram: User / Service, NetBackup, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-203e96a7-86b4-3b1d-9069-a8cee150da6a.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<hr />
+<p>The first command shows a <strong>fingerprint</strong>. Compare it with <strong>Security &gt; Certificates &gt; Certificate Authority</strong> in the web UI. If it isn't the same, stop.</p>
+<p><strong>Does it ask for a token?</strong> Make one in <strong>Security &gt; Tokens &gt; Add</strong>. Give it one use and a short life. Then run <code>nbcertcmd -getCertificate -token</code>, and type the token when it asks.</p>
+<p><strong>The host lost its certificate, or it has expired or was revoked:</strong> a normal token isn't enough. You need a <strong>reissue token</strong>:</p>
+<ol>
+<li><strong>Security &gt; Certificates</strong>, menu of the host, <strong>Generate reissue token</strong></li>
+<li>On the host:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-getCertificate<span class="w"> </span>-token<span class="w"> </span>-force
+</code></pre></div>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v121744015-174078201">Deploy certificates</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v120724185-174078201">reissue tokens</a>.</p>
+<p><strong>When does a host need a token?</strong> The security level decides:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Who needs a token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Very high</td>
+<td>Every new host</td>
+</tr>
+<tr>
+<td>High (default)</td>
+<td>New hosts that the primary doesn't know yet</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Nobody. <strong>Not for production</strong></td>
+</tr>
+</tbody>
+</table>
+<p>You find it in <strong>Settings &gt; Global security &gt; Secure communication</strong>. More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v120724179-174078201">Security levels</a>.</p>
+<p><strong>Certificates from your own CA</strong> are possible too. See the <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0">Security and Encryption Guide</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Netbackup — Access Control</a></li>
-<li><a href="../hardening/">Netbackup — Hardening</a></li>
-<li><a href="../encryption/">Netbackup — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7736,7 +7794,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     

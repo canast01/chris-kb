@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...">
+        <meta name="description" content="Network ports for NetBackup 11.3: PBX 1556, web UI 443, deduplication 10082 and 10102, VMware 443 and 902, and how to test them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network ports for NetBackup 11.3: PBX 1556, web UI 443, deduplication 10082 and 10102, VMware 443 and 902, and how to test them.", "dateModified": "2026-12-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
+<meta property="og:description" content="Network ports for NetBackup 11.3: PBX 1556, web UI 443, deduplication 10082 and 10102, VMware 443 and 902, and how to test them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
+<meta property="twitter:description" content="Network ports for NetBackup 11.3: PBX 1556, web UI 443, deduplication 10082 and 10102, VMware 443 and 902, and how to test them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/ports.png" />
 </head>
   
@@ -3173,10 +3173,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-admin-to-netbackup-primary-server" class="md-nav__link">
+  <a href="#the-short-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Admin to NetBackup Primary Server
+        The Short Version
       
     </span>
   </a>
@@ -3184,10 +3184,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#primary-server-to-media-servers" class="md-nav__link">
+  <a href="#all-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Primary Server to Media Servers
+        All Ports
       
     </span>
   </a>
@@ -3195,10 +3195,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#primary-server-to-clients" class="md-nav__link">
+  <a href="#universal-shares" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Primary Server to Clients
+        Universal Shares
       
     </span>
   </a>
@@ -3206,10 +3206,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#client-to-primary-server-and-media-servers" class="md-nav__link">
+  <a href="#your-networks-own-services" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Client to Primary Server and Media Servers
+        Your Network's Own Services
       
     </span>
   </a>
@@ -3217,10 +3217,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#media-server-to-netbackup-storage-disk-pools-ost-tape" class="md-nav__link">
+  <a href="#fixed-source-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Media Server to NetBackup Storage (Disk Pools, OST, Tape)
+        Fixed Source Ports
       
     </span>
   </a>
@@ -3228,65 +3228,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmware-backup-vsa-vadp-proxy" class="md-nav__link">
+  <a href="#test-the-connection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VMware Backup — VSA (VADP Proxy)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#opscenter-reporting-and-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OpsCenter (Reporting and Management)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#netbackup-auto-image-replication-air" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NetBackup Auto Image Replication (AIR)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#outbound-netbackup-primary-media-to-external" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Outbound — NetBackup Primary / Media to External
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Test the Connection
       
     </span>
   </a>
@@ -7747,7 +7692,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NetBackup Standards</span>
+      <span class="kb-topnav__title">NetBackup — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7757,20 +7702,6 @@
                   
 
   <nav class="md-tags" >
-    
-      
-      
-      
-      
-        <span class="md-tag">backup</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">firewall</span>
-      
     
       
       
@@ -7802,416 +7733,170 @@
 
 <h1 id="netbackup-ports-and-network-requirements">NetBackup — Ports and Network Requirements<a class="headerlink" href="#netbackup-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Cohesity NetBackup (formerly Veritas NetBackup). Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API, OpsCenter, and VSA proxy for VMware.</p>
-<p><em>Applies to: NetBackup 11.x (ports checked against the 11.1 Network Ports Reference Guide)</em></p>
+<p>Which ports NetBackup needs, and how to test them.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Ports and Network Requirements" src="../../../../../assets/backup-netbackup-architecture-ports.svg" /></p>
+<p><img alt="NetBackup — Ports and Network Requirements diagram: Browser, Primary server, Media server and MSDP, Client, vCenter and ESXi, 1556, both ways" src="kroki-generated-4a938ea1-313d-33c6-8585-710bacdf8e08.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>NetBackup components connect through port 1556 (VERITAS_PBX — Private Branch Exchange); vnetd (13724) is used only with the Resilient Network feature or back-level hosts (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789546-171082245">default ports</a>)</li>
-<li>The web UI and REST API use NBWMC on 443 (13731 only for smart card authentication) — <a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v145994452-171082245">web UI ports</a></li>
-<li>Clients must be able to reach the Primary Server and Media Server on 1556 for backup and restore operations</li>
-<li>For VMware backups, the backup host needs 443 to vCenter and 902 to ESXi hosts for HotAdd/NBD/NBDSSL transport (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789778-171082245">VMware ports</a>)</li>
+<li><strong>Access:</strong> a shell on one NetBackup host for the tests</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="inbound-admin-to-netbackup-primary-server">Inbound — Admin to NetBackup Primary Server<a class="headerlink" href="#inbound-admin-to-netbackup-primary-server" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin browsers</td>
-<td>NetBackup Web Console UI (HTTPS)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>REST API clients, automation</td>
-<td>NetBackup REST API (NBWMC web service)</td>
-</tr>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>Admin console (Java), NetBackup components</td>
-<td>VERITAS_PBX — NetBackup communication (vnetd 13724 for Resilient Network)</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — Primary Server OS access</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="primary-server-to-media-servers">Primary Server to Media Servers<a class="headerlink" href="#primary-server-to-media-servers" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>Primary Server</td>
-<td>Media Server</td>
-<td>Job dispatch, device management, catalog queries</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="primary-server-to-clients">Primary Server to Clients<a class="headerlink" href="#primary-server-to-clients" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>Primary Server</td>
-<td>NetBackup Client</td>
-<td>Job initiation, policy delivery, restore control</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="client-to-primary-server-and-media-servers">Client to Primary Server and Media Servers<a class="headerlink" href="#client-to-primary-server-and-media-servers" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>NetBackup Client</td>
-<td>Primary Server</td>
-<td>Backup job reporting, restore requests</td>
-</tr>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>NetBackup Client</td>
-<td>Media Server</td>
-<td>Data stream — client pushes backup data to media server</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="media-server-to-netbackup-storage-disk-pools-ost-tape">Media Server to NetBackup Storage (Disk Pools, OST, Tape)<a class="headerlink" href="#media-server-to-netbackup-storage-disk-pools-ost-tape" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2049, 2052, 111 (TCP); 111 (UDP)</td>
-<td>TCP/UDP</td>
-<td>Media Server</td>
-<td>Dell Data Domain (DD Boost)</td>
-<td>OST storage server: nfs, mountd, portmapper</td>
-</tr>
-<tr>
-<td>2051</td>
-<td>TCP</td>
-<td>Media Server</td>
-<td>Dell Data Domain</td>
-<td>Optimized duplication (replication)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Media Server</td>
-<td>Cloud storage (AWS S3, Azure Blob)</td>
-<td>Cloud storage unit for backup copy or long-term retention</td>
-</tr>
-<tr>
-<td>2049</td>
-<td>TCP</td>
-<td>Media Server</td>
-<td>NFS-based disk library</td>
-<td>NFS disk unit</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Media Server</td>
-<td>SMB-based disk library</td>
-<td>SMB disk unit</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vmware-backup-vsa-vadp-proxy">VMware Backup — VSA (VADP Proxy)<a class="headerlink" href="#vmware-backup-vsa-vadp-proxy" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>NetBackup Media Server / VADP proxy</td>
-<td>vCenter Server</td>
-<td>vCenter API — VADP, VM inventory, CBT, snapshot operations</td>
-</tr>
-<tr>
-<td>902</td>
-<td>TCP</td>
-<td>NetBackup Media Server / VADP proxy</td>
-<td>ESXi hosts</td>
-<td>HotAdd / NBD / NBDSSL transport, and restores through an ESXi host</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="opscenter-reporting-and-management">OpsCenter (Reporting and Management)<a class="headerlink" href="#opscenter-reporting-and-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin browsers</td>
-<td>OpsCenter web console (HTTPS)</td>
-</tr>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>OpsCenter Server</td>
-<td>Primary Server</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="netbackup-auto-image-replication-air">NetBackup Auto Image Replication (AIR)<a class="headerlink" href="#netbackup-auto-image-replication-air" title="Permanent link">&para;</a></h2>
-<p>For cross-domain or cross-site backup image replication:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>Between the source and target NetBackup domains</td>
-<td>AIR — PBX</td>
-</tr>
-<tr>
-<td>10082, 10102</td>
-<td>TCP</td>
-<td>Between the source and target MSDP servers</td>
-<td>AIR optimized duplication — spoold and spad (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789758-171082245">deduplication ports</a>)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-netbackup-primary-media-to-external">Outbound — NetBackup Primary / Media to External<a class="headerlink" href="#outbound-netbackup-primary-media-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>*.veritas.com, flex.flexnetoperations.com</td>
-<td>License validation, ELA telemetry, APTARE IT Analytics</td>
-</tr>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Email job notifications</td>
-</tr>
-<tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>Log forwarding</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP server</td>
-<td>Time synchronisation</td>
-</tr>
-<tr>
-<td>389/636</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAP/LDAPS — admin user authentication</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<h2 id="the-short-version">The Short Version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
+<p><strong>Open TCP 1556 in both directions between all NetBackup hosts.</strong> Add 443 for the web UI and API. Add 10082 and 10102 for deduplication.</p>
+<h2 id="all-ports">All Ports<a class="headerlink" href="#all-ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Port (TCP)</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Admin browsers</td>
-<td>Primary Server</td>
-<td>443, 1556</td>
-<td>Web Console and operational port</td>
+<td>Browser, scripts</td>
+<td>Primary</td>
+<td>443</td>
+<td>Web UI and REST API</td>
 </tr>
 <tr>
-<td>Primary Server</td>
-<td>Media Servers</td>
+<td>Browser</td>
+<td>Primary</td>
+<td>13731</td>
+<td>Only for sign-in with a smart card</td>
+</tr>
+<tr>
+<td>Primary</td>
+<td>Media, clients</td>
 <td>1556</td>
-<td>All inter-component traffic</td>
+<td>Start and watch jobs</td>
 </tr>
 <tr>
-<td>Primary Server</td>
+<td>Media, clients</td>
+<td>Primary</td>
+<td>1556</td>
+<td>Results, requests, restores</td>
+</tr>
+<tr>
+<td>Media</td>
+<td>Clients and other media servers</td>
+<td>1556</td>
+<td>Backup data and control</td>
+</tr>
+<tr>
 <td>Clients</td>
+<td>Media</td>
 <td>1556</td>
-<td>Job initiation</td>
+<td>Backup data</td>
 </tr>
 <tr>
-<td>Clients</td>
-<td>Primary / Media</td>
-<td>1556</td>
-<td>Data and status reporting</td>
+<td>Media, clients with their own deduplication</td>
+<td>MSDP server</td>
+<td>10082, 10102</td>
+<td>Deduplication (<code>spoold</code>, <code>spad</code>)</td>
 </tr>
 <tr>
-<td>Media Server</td>
-<td>VADP proxy</td>
-<td>443 (vCenter), 902 (ESXi)</td>
-<td>VMware backup</td>
+<td>MSDP server</td>
+<td>MSDP server at the other site</td>
+<td>10082, 10102</td>
+<td>Copies</td>
 </tr>
 <tr>
-<td>Media Server</td>
-<td>Data Domain</td>
-<td>2049, 2052, 111 (TCP/UDP), 2051</td>
-<td>OST / DD Boost and optimized duplication</td>
+<td>Primary and MSDP server</td>
+<td>Other NetBackup domain</td>
+<td>1556, 10082, 10102</td>
+<td>Auto Image Replication</td>
 </tr>
 <tr>
-<td>Media Server</td>
+<td>MSDP server</td>
 <td>Cloud storage</td>
 <td>443</td>
-<td>Cloud storage unit</td>
+<td>Copies in the cloud</td>
 </tr>
 <tr>
-<td>OpsCenter</td>
-<td>Primary Server</td>
-<td>1556</td>
-<td>Reporting data</td>
+<td>Backup host</td>
+<td>vCenter</td>
+<td>443</td>
+<td>Machines and snapshots</td>
+</tr>
+<tr>
+<td>Backup host</td>
+<td>ESXi</td>
+<td>902</td>
+<td>HotAdd, NBD, NBDSSL, and restores straight to ESXi</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From admin workstation — test the REST API (GET /ping needs no authentication)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;primary-server&gt;/netbackup/ping
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From client — test PBX port to Primary Server</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;primary-server&gt;<span class="w"> </span><span class="m">1556</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># From client — test PBX port to Media Server</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;media-server&gt;<span class="w"> </span><span class="m">1556</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From Media Server — test vCenter port</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From Media Server — test ESXi port</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;esxi-ip&gt;<span class="w"> </span><span class="m">902</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># From Media Server — test Data Domain mountd port</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;data-domain-ip&gt;<span class="w"> </span><span class="m">2052</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># From Primary Server CLI — test bpcd connectivity to a client</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client-hostname&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/getting-started/ and https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/gateway/ and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Port <strong>13724</strong> (<code>vnetd</code>) is needed only for the Resilient Network feature and for very old hosts.</p>
+<p>Sources: <a href="https://docs.cohesity.com/docs/netbackup/11.3/80731497-174078359-0/v124789605-174078359">media server</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/80731497-174078359-0/v124789636-174078359">client</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/80731497-174078359-0/v124789758-174078359">deduplication</a>, <a href="https://docs.cohesity.com/docs/netbackup/11.3/80731497-174078359-0/v145994452-174078359">web UI</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/80731497-174078359-0/v124789778-174078359">VMware</a> ports.</p>
+<p>An isolated recovery environment opens 1556, 10082 and 10102 <strong>only on the side of the source domain</strong>.</p>
+<h2 id="universal-shares">Universal Shares<a class="headerlink" href="#universal-shares" title="Permanent link">&para;</a></h2>
+<p>If machines mount a universal share from the MSDP server, they also need NFS (2049, 111, 20048) or SMB (445) to it.</p>
+<h2 id="your-networks-own-services">Your Network's Own Services<a class="headerlink" href="#your-networks-own-services" title="Permanent link">&para;</a></h2>
+<p>These are normal services, not NetBackup ports. Check the numbers in your network:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Service</th>
+<th>Usual port</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection to &lt;primary-server&gt; 1556 port [tcp/*] failed: Connection refused</code></td>
-<td>Verify PBX (<code>pbx_exchange</code>) is running on the primary server with <code>bpps -x</code> and restart NetBackup services if needed.</td>
+<td>DNS</td>
+<td>53</td>
 </tr>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Time (NTP)</td>
+<td>UDP 123</td>
+</tr>
+<tr>
+<td>Active Directory over TLS</td>
+<td>636</td>
+</tr>
+<tr>
+<td>Mail server</td>
+<td>25 or 587</td>
+</tr>
+<tr>
+<td>Dell Data Domain with DD Boost</td>
+<td>See <a href="../../../../../storage/products/dell/data-domain/architecture/ports/">Data Domain ports</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="fixed-source-ports">Fixed Source Ports<a class="headerlink" href="#fixed-source-ports" title="Permanent link">&para;</a></h2>
+<p>Since 11.3 you can also limit the <strong>source</strong> ports: <strong>Hosts &gt; Host properties &gt; Port ranges &gt; Client port window</strong>. Restart NetBackup and PBX after it. Pick a wide range, or jobs run out of ports. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v174152007-173916263">the steps</a>.</p>
+<h2 id="test-the-connection">Test the Connection<a class="headerlink" href="#test-the-connection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From a client or media server</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>primary.example.com<span class="w"> </span><span class="m">1556</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># From a client to the media server</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;media_server&gt;<span class="w"> </span><span class="m">1556</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># The web service answers without a sign-in</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://primary.example.com/netbackup/ping
+</code></pre></div>
+<p><strong>You should see</strong> <code>succeeded</code> or <code>Connected</code> for each port, and <code>200</code> for the last command.</p>
+<p>Then test NetBackup itself, from the primary or a media server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-verbose
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/bpclntcmd<span class="w"> </span>-hn<span class="w"> </span>&lt;client&gt;
+</code></pre></div>
+<p>The first command connects to the client's service. The second shows how this host resolves the name.</p>
+<div class="admonition warning">
+<p class="admonition-title">If curl shows a certificate error</p>
+<p>Don't skip the check with <code>-k</code>. Test that the name is right, then get the CA certificate from the backup team and use <code>--cacert &lt;ca_file&gt;</code>.</p>
 </div>
-<p><strong><code>bptestbpcd</code> fails</strong> — Confirm the client hostname resolves (<code>bpclntcmd -hn &lt;client-hostname&gt;</code>) and matches the name in the NetBackup configuration.</p>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">NetBackup — Architecture</a></li>
-<li><a href="../../deploy/">NetBackup — Deploy</a></li>
-<li><a href="../../operations/">NetBackup — Operations</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 <li><a href="../../../veeam/architecture/ports/">Veeam — Ports</a></li>
-<li><a href="../../../../../storage/products/dell/data-domain/architecture/ports/">Dell Data Domain — Ports</a></li>
 </ul>
 
 
@@ -8235,7 +7920,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -8283,7 +7968,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NetBackup Standards</span>
+      <span class="kb-topnav__title">NetBackup — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8302,7 +7987,7 @@
     </a>
 
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: NetBackup Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: NetBackup — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8347,13 +8032,13 @@
         
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup — Design Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NetBackup Standards
+                NetBackup — Design Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

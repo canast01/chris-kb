@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Install NetBackup 11.3: primary server, media server, MSDP storage, client, first policy, first restore and catalog protection.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>NetBackup — Deploy - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Deploy", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install NetBackup 11.3: primary server, media server, MSDP storage, client, first policy, first restore and catalog protection.", "dateModified": "2026-12-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="NetBackup — Deploy - Chris KB" />
+<meta property="og:description" content="Install NetBackup 11.3: primary server, media server, MSDP storage, client, first policy, first restore and catalog protection." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="NetBackup — Deploy - Chris KB" />
+<meta property="twitter:description" content="Install NetBackup 11.3: primary server, media server, MSDP storage, client, first policy, first restore and catalog protection." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#netbackup-deploy" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              NetBackup — Deploy
             
           </span>
         </div>
@@ -7333,7 +7333,7 @@
     
     <a href="../architecture/integrations/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup Integration</span>
+      <span class="kb-topnav__title">NetBackup — Integrations</span>
     </a>
     
 
@@ -7344,7 +7344,7 @@
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Cohesity NetBackup — Learning Path</span>
+      <span class="kb-topnav__title">NetBackup — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7376,523 +7376,152 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Install the Primary Server, Install Media Servers, Configure Storage Units, Configure MSDP (Media Server Dedup Pool)" src="kroki-generated-34a8bfdc-426d-351c-bef3-8010f080336d.svg" /></p>
+<h1 id="netbackup-deploy">NetBackup — Deploy<a class="headerlink" href="#netbackup-deploy" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>From an empty server to the first tested restore.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
+</div>
+<p><img alt="NetBackup — Deploy diagram: 1. Plan, 2. Primary server, 3. Media server and storage, 4. Client, 5. First backup and restore, 6. Protect the catalog" src="kroki-generated-f48f705f-7630-38dd-9b19-cf87289ee411.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> root or a Windows administrator on each server, and a Cohesity account for the download</li>
+<li><strong>Changes:</strong> <strong>this installs software and starts services.</strong> Use new servers, or agree on a change window</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h1 id="netbackup-initial-deployment">NetBackup — Initial Deployment<a class="headerlink" href="#netbackup-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Cohesity NetBackup (formerly Veritas NetBackup) from bare metal through a fully
-operational backup environment — Primary Server, Media Servers, storage units,
-deduplication pool, client onboarding, and policy creation.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<h3 id="hardware-and-os">Hardware and OS<a class="headerlink" href="#hardware-and-os" title="Permanent link">&para;</a></h3>
-<p><strong>Primary Server (Master Server)</strong></p>
-<ul>
-<li>RHEL 8/9 or Windows Server 2019/2022, 64-bit</li>
-<li>Minimum 8 vCPU, 32 GB RAM; 64 GB recommended for large environments</li>
-<li>500 GB+ for the NetBackup catalog (grows with job history and image metadata)</li>
-<li>Separate fast volume for catalog recommended (SSD/NVMe)</li>
-</ul>
-<p><strong>Media Server</strong></p>
-<ul>
-<li>RHEL 8/9 or Windows Server 2019/2022, 64-bit</li>
-<li>8 vCPU, 16 GB RAM; sized by concurrent stream count</li>
-<li>Storage for MSDP dedup pool (separate high-throughput volume)</li>
-</ul>
-<h3 id="network-requirements">Network Requirements<a class="headerlink" href="#network-requirements" title="Permanent link">&para;</a></h3>
-<ul>
-<li>All hosts must be FQDN-resolvable in both forward and reverse DNS</li>
-<li>Primary and Media Servers must resolve each other by FQDN</li>
-<li>Clients must resolve the Primary Server by FQDN</li>
-</ul>
-<h3 id="network-ports">Network Ports<a class="headerlink" href="#network-ports" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>VERITAS_PBX (Private Branch Exchange — default for NetBackup communications)</td>
-</tr>
-<tr>
-<td>13724</td>
-<td>TCP</td>
-<td>vnetd (NetBackup Network service; Resilient Network and back-level hosts)</td>
-</tr>
-<tr>
-<td>13782</td>
-<td>TCP</td>
-<td>bpcd (registered port of the NetBackup client daemon)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>NetBackup web UI and REST API (NBWMC, HTTPS)</td>
-</tr>
-<tr>
-<td>10082</td>
-<td>TCP</td>
-<td>MSDP Deduplication Engine (spoold)</td>
-</tr>
-<tr>
-<td>10102</td>
-<td>TCP</td>
-<td>MSDP Deduplication Manager (spad)</td>
-</tr>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>Media Server to Primary Server</td>
-</tr>
-</tbody>
-</table>
-<p>Ensure port 1556 is open bidirectionally between all NetBackup hosts. Port reference: <a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789546-171082245">NetBackup Network Ports Reference Guide</a>.</p>
-<h3 id="service-account">Service Account<a class="headerlink" href="#service-account" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Linux</strong>: NetBackup services run as <code>root</code> by default; a non-root service
-  user can be configured post-install but requires additional setup.</li>
-<li><strong>Windows</strong>: A local or domain service account with Local Administrator rights;
-  the installer assigns required privileges.</li>
-</ul>
-<h3 id="pre-install-checklist">Pre-Install Checklist<a class="headerlink" href="#pre-install-checklist" title="Permanent link">&para;</a></h3>
+<h2 id="1-plan">1. Plan<a class="headerlink" href="#1-plan" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hostname set to FQDN on all servers (<code>hostnamectl set-hostname &lt;fqdn&gt;</code>)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>/etc/hosts</code> entries for Primary and Media Servers (belt-and-suspenders for DNS)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP synchronized on all servers</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SELinux set to <code>permissive</code> or configured with NetBackup policy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sufficient <code>/tmp</code> space (10 GB+) for installer extraction</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Your operating systems are in the <a href="https://support.cohesity.com/s/article/article-100040093">compatibility lists</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../architecture/design-standards/#sizes">server sizes</a> are right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each server has a full DNS name that works <strong>forwards and backwards</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All servers have the same time (NTP)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../architecture/ports/">ports</a> are open</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You have the license file. The evaluation license stops all services after 60 days</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Antivirus leaves the NetBackup folders alone</li>
 </ul>
-<hr />
-<h2 id="install-the-primary-server">Install the Primary Server<a class="headerlink" href="#install-the-primary-server" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-download-the-package">Step 1 — Download the Package<a class="headerlink" href="#step-1-download-the-package" title="Permanent link">&para;</a></h3>
+<p><strong>Choose the name of the primary server with care.</strong> You can't simply change it later.</p>
+<h2 id="2-install-the-primary-server">2. Install the Primary Server<a class="headerlink" href="#2-install-the-primary-server" title="Permanent link">&para;</a></h2>
+<p>Download NetBackup from <a href="https://my.cohesity.com/">my.cohesity.com</a>. Check the checksum that the site shows.</p>
+<p><strong>Linux:</strong> first make the accounts. One runs the web server, and one runs the services. Neither is an administrator:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>groupadd<span class="w"> </span>nbwebgrp
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>useradd<span class="w"> </span>-g<span class="w"> </span>nbwebgrp<span class="w"> </span>-c<span class="w"> </span><span class="s1">'NetBackup Web Services account'</span><span class="w"> </span>-d<span class="w"> </span>/usr/openv/wmc<span class="w"> </span>nbwebsvc
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>useradd<span class="w"> </span>-c<span class="w"> </span><span class="s1">'NetBackup Services account'</span><span class="w"> </span>-d<span class="w"> </span>/usr/openv/<span class="w"> </span>nbsvc
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>nbwebgrp<span class="w"> </span>nbsvc
+</code></pre></div>
+<p><code>nbsvc</code> is an example name. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/v124311418-174078332">web server account</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/21733320-174078201-0/v149824635-174078201">service user</a>.</p>
+<p>Then, as root in the folder with the files:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./install
+</code></pre></div>
 <ol>
-<li>Download the NetBackup server package for your platform (Linux or Windows) and the current release (11.2.0.1 at the time of writing) from your Cohesity download entitlement.</li>
-<li>Check the platform and prerequisite requirements in the <a href="https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0">NetBackup Installation Guide</a>.</li>
-<li>Transfer to the Primary Server.</li>
+<li>Read and accept the terms. The installer then checks the server. <strong>Fix what it reports, then start again</strong></li>
+<li>Answer that this host is a primary server</li>
+<li>Answer <strong>No</strong> to disaster recovery. That's only for rebuilding a lost server</li>
+<li>Give the license file and the full DNS name</li>
+<li>Give the service user that you made above. If you choose <code>root</code> instead, the database needs its own user</li>
 </ol>
-<h3 id="step-2-linux-installation">Step 2 — Linux Installation<a class="headerlink" href="#step-2-linux-installation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Extract the downloaded ESD image (file name varies by release and platform)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>&lt;NetBackup_server_package&gt;.tar.gz
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>&lt;extracted_directory&gt;/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run the installer</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./install
+<p><strong>Windows:</strong> start the installer as administrator, and choose the primary server.</p>
+<p>The result is in <code>/usr/openv/pack/install.history</code>. More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/v13834345-174078332">install the primary server</a>. Without questions: <a href="https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/v136704386-174078332">silent installation</a>.</p>
+<p><strong>Check it:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-x
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tar: &lt;NetBackup_server_package&gt;.tar.gz: No such file or directory</code></td>
-<td>Verify the tarball exists in the current directory with <code>ls -la</code> and check the exact filename matches.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>At the interactive prompts:</p>
-<ul>
-<li>Select <strong>1</strong> → NetBackup Primary Server</li>
-<li>Confirm the FQDN when prompted for the master server name</li>
-<li>Accept the default install path (<code>/usr/openv</code>) or specify a custom path</li>
-<li>Enter the license key when prompted (or apply later via the web UI)</li>
-</ul>
-<h3 id="step-3-windows-installation">Step 3 — Windows Installation<a class="headerlink" href="#step-3-windows-installation" title="Permanent link">&para;</a></h3>
+<p>Then open <code>https://primary.example.com/webui/login</code>, and sign in as <code>root</code> or as the Windows administrator. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v132544019-173916263">First sign-in</a>.</p>
+<p><strong>Do these three things now:</strong></p>
 <ol>
-<li>Run <code>setup.exe</code> as local administrator.</li>
-<li>Select <strong>Custom</strong> installation.</li>
-<li>Choose <strong>NetBackup Primary Server</strong>.</li>
-<li>Enter the server FQDN when prompted.</li>
-<li>Accept the default install directory or change to a data volume.</li>
-<li>Complete the wizard and wait for installation to finish.</li>
+<li><strong>Security &gt; RBAC:</strong> give your backup team a role. Don't share the root account</li>
+<li><strong>Settings &gt; Global security:</strong> turn on multifactor authentication</li>
+<li>Set the passphrase for disaster recovery, see <a href="#6-protect-the-catalog">step 6</a></li>
 </ol>
-<h3 id="step-4-verify-services-linux">Step 4 — Verify Services (Linux)<a class="headerlink" href="#step-4-verify-services-linux" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check all NetBackup daemons are running</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/openv/netbackup/bin/bpps<span class="w"> </span>-a
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Key daemons to verify:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># bpdbm   — database manager</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># bprd    — request daemon</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># bpcd    — client daemon (runs on primary too)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># nbpem   — policy execution manager</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># nbstserv — storage lifecycle services</span>
+<h2 id="3-media-server-and-storage">3. Media Server and Storage<a class="headerlink" href="#3-media-server-and-storage" title="Permanent link">&para;</a></h2>
+<p><strong>Add the server:</strong></p>
+<ol>
+<li>On the primary, open <strong>Hosts &gt; Host properties</strong>, choose the primary server, <strong>Edit primary server &gt; Servers &gt; Media servers &gt; Add</strong>. Enter the full name</li>
+<li>Tell the device database about it. Set <code>&lt;version&gt;</code> to its NetBackup version:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-addhost<span class="w"> </span>-machinename<span class="w"> </span>&lt;media_server&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-machinetype<span class="w"> </span>media<span class="w"> </span>-masterserver<span class="w"> </span>primary.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-netbackupversion<span class="w"> </span>&lt;version&gt;<span class="w"> </span>-operatingsystem<span class="w"> </span>linux
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665732-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>No matching processes found</code></td>
-<td>Verify NetBackup is installed in <code>/usr/openv/netbackup</code> and start the NetBackup services.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="step-5-access-the-web-ui">Step 5 — Access the Web UI<a class="headerlink" href="#step-5-access-the-web-ui" title="Permanent link">&para;</a></h3>
-<p>Browse to <code>https://&lt;primary-server-fqdn&gt;/webui</code> and log in as the local admin
-or domain account. The web UI is the primary management interface.</p>
-<hr />
-<h2 id="install-media-servers">Install Media Servers<a class="headerlink" href="#install-media-servers" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-run-the-installer-on-the-media-server">Step 1 — Run the Installer on the Media Server<a class="headerlink" href="#step-1-run-the-installer-on-the-media-server" title="Permanent link">&para;</a></h3>
-<p>Follow the same download and extraction steps as for the Primary Server.</p>
-<p>On Linux:</p>
+<ol>
+<li>If your security level asks for it, make a token: <strong>Security &gt; Tokens &gt; Add</strong></li>
+<li>On the new server, run <code>./install</code>. Say that it's a media server. Compare the <strong>CA fingerprint</strong> with the one on the primary (<strong>Security &gt; Certificates &gt; Certificate Authority</strong>). Enter the token</li>
+</ol>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v12945346-173916263">Add a media server</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/27801100-174078332-0/id-SF890399007-174078332">install it</a>.</p>
+<p><strong>Add deduplication storage (MSDP):</strong></p>
+<ol>
+<li><strong>Storage &gt; Disk storage &gt; Storage servers &gt; Add &gt; Media Server Deduplication Pool</strong></li>
+<li>Choose the media server, and give the storage path. Use an own disk for it</li>
+<li>Turn on encryption. If you want to use KMS keys, <a href="../security/encryption/">set up KMS first</a></li>
+<li>At the end, choose <strong>Create disk pool</strong>, and then <strong>Create storage unit</strong></li>
+<li>Set a limit for <strong>Maximum concurrent jobs</strong>. Start low, and raise it</li>
+</ol>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v140867724-173135000">MSDP storage server</a> and <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v140872207-173916263">storage units</a>.</p>
+<h2 id="4-install-a-client">4. Install a Client<a class="headerlink" href="#4-install-a-client" title="Permanent link">&para;</a></h2>
+<p><strong>Linux or UNIX,</strong> in the folder with the client files:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>./install
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Select: 2 — NetBackup Media Server</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Enter the Primary Server FQDN when prompted</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
+<p><strong>Windows:</strong> start the installer, and choose the client. For many machines, use your software distribution, or <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v132503706-173916263">VxUpdate</a> for later updates.</p>
+<p>VMware machines that you back up through vCenter need no client. See <a href="../architecture/integrations/#vmware">Integrations</a>.</p>
+<p><strong>Check it.</strong> On the client:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/usr/openv/netbackup/bin/nbcertcmd<span class="w"> </span>-listCertDetails
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Validating connection to nbmaster.corp.example.com... FAILED</code></td>
-<td>Verify the Primary Server FQDN is correct, reachable on the network, and that PBX port 1556 is open between the two hosts.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>On Windows, choose <strong>NetBackup Media Server</strong> in the setup wizard and enter
-the Primary Server hostname.</p>
-<h3 id="step-2-authorize-the-media-server-on-the-primary">Step 2 — Authorize the Media Server on the Primary<a class="headerlink" href="#step-2-authorize-the-media-server-on-the-primary" title="Permanent link">&para;</a></h3>
-<p>After the Media Server installation completes, it must be authorized on the
-Primary Server before it can be used.</p>
-<p>Via web UI: <strong>Hosts</strong> → <strong>Host Properties</strong> → the Media Server appears in a
-pending state → click <strong>Approve</strong>.</p>
-<p>Via CLI:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run on the Primary Server</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/openv/netbackup/bin/admincmd/nbemmcmd<span class="w"> </span>-addhost<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-machinename<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-machinetype<span class="w"> </span>media<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-masterserver<span class="w"> </span>&lt;primary-server-fqdn&gt;
+<p>On the primary:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-verbose
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>nbemmcmd: host already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="step-3-verify-connectivity">Step 3 — Verify Connectivity<a class="headerlink" href="#step-3-verify-connectivity" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From the Primary Server, test connection to the Media Server</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-host<span class="w"> </span>&lt;media-server-fqdn&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bptestbpcd: bpcd is not running on host &lt;media-server-fqdn&gt;</code></td>
-<td>Start the NetBackup services on the Media Server and confirm them with <code>bpps -x</code>.</td>
-</tr>
-<tr>
-<td>Non-zero exit status</td>
-<td>Check firewall rules allow PBX port 1556 (and vnetd 13724 if Resilient Network is used) between Primary and Media Server, and verify NetBackup is properly installed on the Media Server.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="configure-storage-units">Configure Storage Units<a class="headerlink" href="#configure-storage-units" title="Permanent link">&para;</a></h2>
-<p>Storage units define how and where NetBackup writes backup data.</p>
-<h3 id="step-1-open-storage-configuration">Step 1 — Open Storage Configuration<a class="headerlink" href="#step-1-open-storage-configuration" title="Permanent link">&para;</a></h3>
-<p>Web UI → <strong>Storage</strong> → <strong>Storage Units</strong> → <strong>+ Add</strong>.</p>
-<h3 id="step-2-basicdisk-storage-unit">Step 2 — BasicDisk Storage Unit<a class="headerlink" href="#step-2-basicdisk-storage-unit" title="Permanent link">&para;</a></h3>
+<p>No certificate? See <a href="../security/authentication/#certificates-between-hosts">Authentication</a>.</p>
+<h2 id="5-first-backup-and-restore">5. First Backup and Restore<a class="headerlink" href="#5-first-backup-and-restore" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Storage unit type</strong>: Disk</li>
-<li><strong>Disk type</strong>: BasicDisk</li>
-<li><strong>Media server</strong>: select the Media Server that owns this path</li>
-<li><strong>Absolute pathname</strong>: enter the local path (e.g. <code>/mnt/backup</code>) or
-   Windows path (<code>D:\NetBackupData</code>)</li>
-<li>Set <strong>Maximum concurrent write drives</strong> (typically 4–8 per storage unit)</li>
-<li>Set <strong>On demand only</strong> if this unit should only be used when explicitly
-   selected by a policy</li>
+<li><strong>Protection &gt; Policies &gt; Add</strong></li>
+<li>Give a name. Choose the type: <strong>Standard</strong> for Linux, <strong>MS-Windows</strong> for Windows</li>
+<li>Choose your storage unit</li>
+<li><strong>Schedules:</strong> add a full backup each week, and a differential one each day. Set the keep time and the start window</li>
+<li><strong>Clients:</strong> add the test client</li>
+<li><strong>Backup selections:</strong> add a small folder first</li>
+<li><strong>Create</strong></li>
+<li>Select the policy, and choose <strong>Manual backup</strong></li>
+<li>Watch the job in <strong>Activity monitor</strong>. <strong>You should see</strong> status 0</li>
 </ol>
-<h3 id="step-3-verify-free-space">Step 3 — Verify Free Space<a class="headerlink" href="#step-3-verify-free-space" title="Permanent link">&para;</a></h3>
-<p>Ensure the target path has sufficient free space before proceeding. NetBackup
-will fail jobs when disk utilization exceeds the high-water mark (default 98%).</p>
-<p>Adjust the high-water mark under the storage unit <strong>Advanced</strong> settings to 85–90%
-to give operational headroom.</p>
-<hr />
-<h2 id="configure-msdp-media-server-dedup-pool">Configure MSDP (Media Server Dedup Pool)<a class="headerlink" href="#configure-msdp-media-server-dedup-pool" title="Permanent link">&para;</a></h2>
-<p>MSDP provides inline deduplication and is the recommended storage type for
-disk-based backups.</p>
-<h3 id="step-1-create-the-msdp-storage-server">Step 1 — Create the MSDP Storage Server<a class="headerlink" href="#step-1-create-the-msdp-storage-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Run on the Primary Server</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-creatests<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-storage_server<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-media_server<span class="w"> </span>&lt;media-server-fqdn&gt;
+<p><strong>Now restore it.</strong> A backup that you never restored is only a hope:</p>
+<ol>
+<li><strong>Recovery &gt; Regular recovery &gt; Start recovery</strong></li>
+<li>Choose the client, the policy type and one file</li>
+<li>Restore to a <strong>different folder</strong>. Leave <em>Allow overwrite</em> off</li>
+<li>Compare the file with the original</li>
+</ol>
+<h2 id="6-protect-the-catalog">6. Protect the Catalog<a class="headerlink" href="#6-protect-the-catalog" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set the passphrase: <strong>Settings &gt; Global security &gt; Disaster recovery</strong>. <strong>Without it, catalog backups fail.</strong> Store it outside NetBackup, for example in the safe of your password tool</li>
+<li><strong>Protection &gt; Policies &gt; Add</strong>, type <strong>NBU-Catalog</strong></li>
+<li>Choose storage that isn't on the primary server</li>
+<li><strong>Schedules:</strong> one full backup each day</li>
+<li><strong>Disaster recovery:</strong> enter a folder on a <strong>network share</strong>, and an email address of your team</li>
+<li>Create the policy, and start it by hand</li>
+<li>Look into the folder. There's a recovery file and a package with the ending <code>.drpkg</code></li>
+</ol>
+<p><strong>Test the passphrase:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>/usr/openv/netbackup/bin/admincmd/nbhostidentity<span class="w"> </span>-testpassphrase<span class="w"> </span>-infile<span class="w"> </span>&lt;path_to_file.drpkg&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669270-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Storage server already exists</code></td>
-<td>Verify the media server FQDN is correct and not already registered; use <code>nbdevquery -liststs -U</code> to check existing storage servers.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot connect to media server &lt;media-server-fqdn&gt;</code></td>
-<td>Confirm the media server hostname resolves correctly and NetBackup services are running on it with <code>nslookup &lt;media-server-fqdn&gt;</code> and <code>bpps -x</code> on the media server.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Keys aren't in the catalog backup</p>
+<p>If you use NetBackup's own key server (KMS), its keys are <strong>not</strong> part of the catalog backup by default. Without the keys, encrypted backups can't be read. See <a href="../security/encryption/#dont-lose-the-keys">Encryption</a>.</p>
 </div>
-<p>Or via web UI: <strong>Storage</strong> → <strong>Storage Servers</strong> → <strong>+ Add</strong> →
-select <strong>Media Server Deduplication Pool</strong>.</p>
-<h3 id="step-2-create-the-dedup-pool">Step 2 — Create the Dedup Pool<a class="headerlink" href="#step-2-create-the-dedup-pool" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Discover the disk volume of the MSDP storage server into a file</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-previewdv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-storage_server<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>&gt;<span class="w"> </span>/tmp/msdp_dvlist
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Create the disk pool from that volume list</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-createdp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>-dp<span class="w"> </span>MSDP-Pool-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span>-storage_servers<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>-dvlist<span class="w"> </span>/tmp/msdp_dvlist
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669270-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Disk pool MSDP-Pool-01 already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The <code>/mnt/msdp</code> path should be a dedicated high-throughput volume. Do not share
-this volume with other data.</p>
-<h3 id="step-3-set-catalog-backup-location">Step 3 — Set Catalog Backup Location<a class="headerlink" href="#step-3-set-catalog-backup-location" title="Permanent link">&para;</a></h3>
-<p>The MSDP catalog (dedup metadata) must be protected by a catalog backup policy.
-Configure the catalog backup path under:</p>
-<p>Web UI → <strong>Primary Server</strong> → <strong>NetBackup Catalog</strong> → set the catalog backup path
-to a separate volume or remote NFS share.</p>
-<h3 id="step-4-create-msdp-storage-unit">Step 4 — Create MSDP Storage Unit<a class="headerlink" href="#step-4-create-msdp-storage-unit" title="Permanent link">&para;</a></h3>
-<p>Web UI → <strong>Storage</strong> → <strong>Storage Units</strong> → <strong>+ Add</strong>:</p>
-<ul>
-<li>Type: <strong>Disk</strong></li>
-<li>Disk type: <strong>PureDisk (MSDP)</strong></li>
-<li>Storage server: select the MSDP storage server created above</li>
-<li>Disk pool: select <code>MSDP-Pool-01</code></li>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v159503377-173916263">Configuring catalog backups</a>.</p>
+<h2 id="done-when">Done When<a class="headerlink" href="#done-when" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A backup ended with status 0, and you restored a file from it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The catalog backup works, and its files are on a share</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two people know where the passphrase is</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nobody works with <code>root</code> in the web UI</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../operations/health-checks/">Daily checks</a> are set up</li>
 </ul>
-<hr />
-<h2 id="add-clients">Add Clients<a class="headerlink" href="#add-clients" title="Permanent link">&para;</a></h2>
-<p>Clients are the hosts being backed up.</p>
-<h3 id="step-1-add-a-client-via-web-ui">Step 1 — Add a Client via Web UI<a class="headerlink" href="#step-1-add-a-client-via-web-ui" title="Permanent link">&para;</a></h3>
-<p>Web UI → <strong>Hosts</strong> → <strong>Add Client</strong> → enter the hostname, OS, and policy type.</p>
-<p>For VMware: Web UI → <strong>Virtual Machines</strong> → <strong>Add VMware Server</strong> → enter
-vCenter credentials.</p>
-<h3 id="step-2-push-client-software-windows-linux">Step 2 — Push Client Software (Windows / Linux)<a class="headerlink" href="#step-2-push-client-software-windows-linux" title="Permanent link">&para;</a></h3>
-<p>From the Primary Server web UI:</p>
-<ol>
-<li>Go to <strong>Hosts</strong> → <strong>Add Client</strong>.</li>
-<li>Enter the target hostname.</li>
-<li>Select <strong>Push installation</strong> and provide credentials.</li>
-<li>NetBackup transfers and installs the client software remotely.</li>
-</ol>
-<h3 id="step-3-manual-client-installation-linux">Step 3 — Manual Client Installation (Linux)<a class="headerlink" href="#step-3-manual-client-installation-linux" title="Permanent link">&para;</a></h3>
-<p>If the Primary Server cannot reach the client directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># On the client, run the installer from a copied package</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>./install
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Select: 4 — NetBackup Client</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Enter the Primary Server FQDN</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
-</code></pre></div>
-<p>After install, verify the client is visible under <strong>Hosts</strong> in the web UI.</p>
-<hr />
-<h2 id="create-backup-policies">Create Backup Policies<a class="headerlink" href="#create-backup-policies" title="Permanent link">&para;</a></h2>
-<p>Policies define what is backed up, how, and when.</p>
-<h3 id="step-1-open-policy-wizard">Step 1 — Open Policy Wizard<a class="headerlink" href="#step-1-open-policy-wizard" title="Permanent link">&para;</a></h3>
-<p>Web UI → <strong>Protection</strong> → <strong>Policies</strong> → <strong>+ Add Policy</strong>.</p>
-<h3 id="step-2-policy-type">Step 2 — Policy Type<a class="headerlink" href="#step-2-policy-type" title="Permanent link">&para;</a></h3>
-<p>Select the policy type that matches the workload:</p>
-<table>
-<thead>
-<tr>
-<th>Policy Type</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Standard</td>
-<td>UNIX/Linux file system</td>
-</tr>
-<tr>
-<td>MS-Windows</td>
-<td>Windows file system</td>
-</tr>
-<tr>
-<td>VMware</td>
-<td>Agentless VMware VM backup</td>
-</tr>
-<tr>
-<td>Oracle</td>
-<td>Oracle DB backup via RMAN</td>
-</tr>
-<tr>
-<td>MS-SQL-Server</td>
-<td>SQL Server backup</td>
-</tr>
-<tr>
-<td>NDMP</td>
-<td>NAS/filer backup</td>
-</tr>
-</tbody>
-</table>
-<h3 id="step-3-clients-tab">Step 3 — Clients Tab<a class="headerlink" href="#step-3-clients-tab" title="Permanent link">&para;</a></h3>
-<p>Add the hostnames of the clients to protect. For VMware policies, add the
-vCenter or ESXi host and filter by VM name, folder, tag, or datastore.</p>
-<h3 id="step-4-backup-selections-tab">Step 4 — Backup Selections Tab<a class="headerlink" href="#step-4-backup-selections-tab" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Standard / MS-Windows</strong>: add file paths or use directives (e.g. <code>ALL_LOCAL_DRIVES</code>)</li>
-<li><strong>VMware</strong>: the selection defaults to all VMs under the added vCenter; refine with
-  queries (e.g. tag = <code>backup:daily</code>)</li>
-</ul>
-<h3 id="step-5-schedules-tab">Step 5 — Schedules Tab<a class="headerlink" href="#step-5-schedules-tab" title="Permanent link">&para;</a></h3>
-<p>Add at least two schedule entries:</p>
-<ol>
-<li><strong>Full</strong> — Type: Full, Frequency: Weekly, Window: Sunday 20:00–06:00</li>
-<li><strong>Incremental</strong> — Type: Differential Incremental, Frequency: Daily,
-   Window: Mon–Sat 22:00–06:00</li>
-</ol>
-<p>Set <strong>Retention</strong> on each schedule:
-- Full: 4 weeks (or longer per compliance requirements)
-- Incremental: 2 weeks</p>
-<h3 id="step-6-storage">Step 6 — Storage<a class="headerlink" href="#step-6-storage" title="Permanent link">&para;</a></h3>
-<p>Assign the MSDP storage unit (or BasicDisk as a fallback) to the policy.</p>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-run-a-manual-backup">Step 1 — Run a Manual Backup<a class="headerlink" href="#step-1-run-a-manual-backup" title="Permanent link">&para;</a></h3>
-<p>Web UI → <strong>Protection</strong> → <strong>Policies</strong> → select the policy →
-<strong>Actions</strong> → <strong>Manual Backup</strong>.</p>
-<p>Select <strong>Full</strong> for the first run. Monitor the job in
-<strong>Activity Monitor</strong> → <strong>Jobs</strong>.</p>
-<p>A successful job completes with <strong>Status: 0 (the requested operation was
-successfully completed)</strong>.</p>
-<h3 id="step-2-review-job-details">Step 2 — Review Job Details<a class="headerlink" href="#step-2-review-job-details" title="Permanent link">&para;</a></h3>
-<p>Click the completed job → <strong>Details</strong> → review:</p>
-<ul>
-<li>Data protected (KB/MB/GB)</li>
-<li>Deduplication ratio (on MSDP jobs)</li>
-<li>Any skipped or missed files</li>
-<li>Total elapsed time</li>
-</ul>
-<h3 id="step-3-test-a-restore">Step 3 — Test a Restore<a class="headerlink" href="#step-3-test-a-restore" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Web UI → <strong>Recovery</strong> → <strong>NetBackup Catalog</strong> → search for the client.</li>
-<li>Browse the backup image and select a test file or directory.</li>
-<li>Restore to an alternate path.</li>
-<li>Verify the restored file is accessible and uncorrupted.</li>
-</ol>
-<h3 id="step-4-verify-catalog-backup">Step 4 — Verify Catalog Backup<a class="headerlink" href="#step-4-verify-catalog-backup" title="Permanent link">&para;</a></h3>
-<p>The NetBackup catalog must be protected by a catalog backup policy. Confirm
-the catalog backup policy exists and ran successfully:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Start a hot catalog backup with the catalog policy and schedule</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>/usr/openv/netbackup/bin/admincmd/bpbackupdb<span class="w"> </span>-p<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;schedule&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819
-</code></pre></div>
-<p>A failed catalog backup is a critical risk; the catalog is required for all restores.</p>
-<h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
-<p>Record the following for the operations runbook:</p>
-<ul>
-<li>Primary Server FQDN and IP</li>
-<li>Media Server FQDNs and storage unit paths</li>
-<li>MSDP pool path and capacity</li>
-<li>Policy names, types, schedules, and retention settings</li>
-<li>Client list with OS types</li>
-<li>Catalog backup path and schedule</li>
-<li>Web UI admin account and password vault location</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Netbackup — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Netbackup — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Netbackup — How It Works</a></li>
+<li><a href="../architecture/design-standards/">Design Standards</a></li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7916,7 +7545,7 @@ the catalog backup policy exists and ran successfully:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -7953,7 +7582,7 @@ the catalog backup policy exists and ran successfully:</p>
     
     <a href="../architecture/integrations/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup Integration</span>
+      <span class="kb-topnav__title">NetBackup — Integrations</span>
     </a>
     
 
@@ -7964,7 +7593,7 @@ the catalog backup policy exists and ran successfully:</p>
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Cohesity NetBackup — Learning Path</span>
+      <span class="kb-topnav__title">NetBackup — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7973,7 +7602,7 @@ the catalog backup policy exists and ran successfully:</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../architecture/integrations/" class="kb-mobile-nav__btn" title="Previous: NetBackup Integration">
+    <a href="../architecture/integrations/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7983,7 +7612,7 @@ the catalog backup policy exists and ran successfully:</p>
     </a>
 
     
-    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Cohesity NetBackup — Learning Path">
+    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: NetBackup — Learning Path">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8011,7 +7640,7 @@ the catalog backup policy exists and ran successfully:</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../architecture/integrations/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup Integration">
+          <a href="../architecture/integrations/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Integrations">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8021,20 +7650,20 @@ the catalog backup policy exists and ran successfully:</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                NetBackup Integration
+                NetBackup — Integrations
               </div>
             </div>
           </a>
         
         
           
-          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Cohesity NetBackup — Learning Path">
+          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: NetBackup — Learning Path">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Cohesity NetBackup — Learning Path
+                NetBackup — Learning Path
               </div>
             </div>
             <div class="md-footer__button md-icon">

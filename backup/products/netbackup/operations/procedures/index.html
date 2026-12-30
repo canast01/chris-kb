@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance.">
+        <meta name="description" content="Common NetBackup tasks: policies, clients, jobs, storage, copies, holds, media servers, services, passwords and planned maintenance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Procedures", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Procedures", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common NetBackup tasks: policies, clients, jobs, storage, copies, holds, media servers, services, passwords and planned maintenance.", "dateModified": "2026-12-30", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Procedures - Chris KB" />
-<meta property="og:description" content="NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance." />
+<meta property="og:description" content="Common NetBackup tasks: policies, clients, jobs, storage, copies, holds, media servers, services, passwords and planned maintenance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Procedures - Chris KB" />
-<meta property="twitter:description" content="NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance." />
+<meta property="twitter:description" content="Common NetBackup tasks: policies, clients, jobs, storage, copies, holds, media servers, services, passwords and planned maintenance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/operations/procedures/index.png" />
 </head>
   
@@ -3303,7 +3303,7 @@
   <span class="md-ellipsis">
     
   
-    Cohesity NetBackup — Frequently Asked Questions
+    NetBackup — FAQ
   
 
     
@@ -7758,7 +7758,7 @@
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">NetBackup — Install and Upgrade</span>
     </a>
     
 
@@ -7803,262 +7803,220 @@
 
 <h1 id="netbackup-procedures">NetBackup — Procedures<a class="headerlink" href="#netbackup-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance.</p>
-<p><em>Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)</em></p>
+<p>How to do the common tasks, one by one.</p>
+<p><em>Applies to: NetBackup 11.3 · 11.x where a page says so</em></p>
 </div>
-<p><img alt="NetBackup — Procedures diagram: Backup Policies, Run an Ad-Hoc Backup, Restore Files (bprestore), Check Job Status, Expire a Backup Image" src="kroki-generated-54c9c940-9f27-3947-b1c8-be7c39f5aab4.svg" /></p>
+<p><img alt="NetBackup — Procedures diagram: Look at the state, Change one thing, Test it, Write it down" src="kroki-generated-b7516da2-1a48-3cca-9edf-238371871185.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Cohesity's NetBackup 11.3 guides, release notes and API files, read in December 2026. <strong>Nothing was run on a real NetBackup server.</strong> Scripts marked <strong>tested</strong> ran against a small stand-in server. Try everything on a test system first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Backup admin role on backup server; target system credentials</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a NetBackup role with the right to change the thing. Root for the services</li>
+<li><strong>Changes:</strong> <strong>most tasks here change something.</strong> A task that can lose data has its own warning</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>primary.example.com</code>, with your own values</li>
+<li><strong>Paths:</strong> commands are for Linux. On Windows, <code>/usr/openv/netbackup/bin/</code> is <code>install_path\NetBackup\bin\</code></li>
 </ul>
-<hr />
-<h2 id="backup-policies">Backup Policies<a class="headerlink" href="#backup-policies" title="Permanent link">&para;</a></h2>
-<p>Use this section for practical NetBackup Policies notes, checks, troubleshooting, commands, change notes, and field references.</p>
-<h3 id="common-checks">Common checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="incident-notes">Incident notes<a class="headerlink" href="#incident-notes" title="Permanent link">&para;</a></h3>
-<p>Capture:</p>
-<ul>
-<li>Symptom</li>
-<li>Start time</li>
-<li>Impact</li>
-<li>System or service name</li>
-<li>Error message</li>
-<li>What changed</li>
-<li>What was checked</li>
-<li>Next action</li>
-</ul>
-<h3 id="change-notes">Change notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<h3 id="useful-commands">Useful commands<a class="headerlink" href="#useful-commands" title="Permanent link">&para;</a></h3>
-<p>Add tested commands here.</p>
-<h3 id="known-issues">Known issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h3>
-<p>Add known issues here as they come up.</p>
-<h2 id="run-an-ad-hoc-backup">Run an Ad-Hoc Backup<a class="headerlink" href="#run-an-ad-hoc-backup" title="Permanent link">&para;</a></h2>
-<p><code>bpbackup -i -p &lt;policy&gt; -h &lt;client&gt; -s &lt;schedule&gt;</code> starts an immediate manual backup of a client in a policy (or use <strong>Backup now</strong> for the policy in the web UI).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bpbackup<span class="w"> </span>-i<span class="w"> </span>-p<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>-h<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;schedule&gt;
+<h2 id="policies">Policies<a class="headerlink" href="#policies" title="Permanent link">&para;</a></h2>
+<p><strong>Make one:</strong> <strong>Protection &gt; Policies &gt; Add</strong>. The steps are in <a href="../../deploy/#5-first-backup-and-restore">Deploy</a>.</p>
+<p><strong>Pause one:</strong> select it, then <strong>Deactivate</strong>. Now neither the schedule nor a manual backup works. <strong>Activate</strong> turns it on again. Write down why you paused it, or it stays off for months.</p>
+<p><strong>Look at one from the command line:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/openv/netbackup/bin/admincmd/bppllist<span class="w"> </span>-allpolicies<span class="w"> </span>-U
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/openv/netbackup/bin/admincmd/bpplinfo<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>-U
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/usr/openv/netbackup/bin/admincmd/bpplclients<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>-U
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>/usr/openv/netbackup/bin/admincmd/bpplsched<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>-U
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659534-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="clients">Clients<a class="headerlink" href="#clients" title="Permanent link">&para;</a></h2>
+<p><strong>Add a client:</strong> install the software, check the connection, then add the name to a policy. Start one manual backup.</p>
+<p><strong>Remove a client:</strong></p>
+<ol>
+<li>Take it out of all policies</li>
+<li>Decide with its owner how long the old backups must stay</li>
+<li>Remove the software</li>
+<li>Keep the entry until the last backup has expired. You need it for a restore</li>
+</ol>
+<p><strong>Give a client a new name:</strong> its old backups stay under the old name. Plan it with <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0">Cohesity's guide</a>.</p>
+<h2 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h2>
+<p>In the <strong>Activity monitor</strong>, select the job:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Button</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bpbackup: cannot connect to master server</code></td>
-<td>Ensure the NetBackup primary server is running and reachable; check network connectivity and verify the <code>SERVER</code> entries in <code>/usr/openv/netbackup/bp.conf</code>.</td>
+<td>Cancel</td>
+<td>Stops the job. Its child jobs stop too</td>
+</tr>
+<tr>
+<td>Suspend, Resume</td>
+<td>Only for jobs with checkpoints</td>
+</tr>
+<tr>
+<td>Restart</td>
+<td>Starts it again, as a new job</td>
+</tr>
+<tr>
+<td>Collect logs</td>
+<td>Gathers logs for Cohesity support</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="restore-files-bprestore">Restore Files (bprestore)<a class="headerlink" href="#restore-files-bprestore" title="Permanent link">&para;</a></h2>
-<p><code>bprestore -C &lt;client&gt; -p &lt;policy&gt; -s &lt;start-date&gt; -e &lt;end-date&gt; &lt;file-list&gt;</code> — restores to the original path (<code>-s</code>/<code>-e</code> bound the backup date range).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bprestore<span class="w"> </span>-C<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;start-date&gt;<span class="w"> </span>-e<span class="w"> </span>&lt;end-date&gt;<span class="w"> </span>&lt;file-list&gt;
+<p>From the command line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-summary<span class="w"> </span>-U
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/openv/netbackup/bin/admincmd/bpdbjobs<span class="w"> </span>-cancel<span class="w"> </span>&lt;job_id&gt;<span class="w"> </span>-reason<span class="w"> </span><span class="s2">"&lt;why&gt;"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819
+<p>The first line reads. <strong>The second stops a job.</strong></p>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
+<p><strong>Add storage:</strong> see <a href="../../deploy/#3-media-server-and-storage">Deploy</a>.</p>
+<p><strong>A disk pool is down:</strong> find out why <strong>before</strong> you set it up again. See <a href="../../troubleshooting/common-issues/#status-2074-disk-volume-is-down">Common Issues</a>.</p>
+<p><strong>A pool is filling up:</strong></p>
+<ol>
+<li>
+<p>Look at the real use on the MSDP server. <code>df</code> shows wrong numbers for deduplication</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
 </code></pre></div>
-<h2 id="check-job-status">Check Job Status<a class="headerlink" href="#check-job-status" title="Permanent link">&para;</a></h2>
-<p><code>bpdbjobs -summary</code> for counts; <code>bpdbjobs -report -jobid &lt;id&gt; -all_columns</code> for detail; <code>bperror -backstat -hoursago 24</code> for errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bpdbjobs<span class="w"> </span>-summary
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bpdbjobs<span class="w"> </span>-report<span class="w"> </span>-jobid<span class="w"> </span>&lt;id&gt;<span class="w"> </span>-all_columns
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span>
+</li>
+<li>
+<p>Look for copies that hang. Backups wait for their copy, and don't expire:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/usr/openv/netbackup/bin/admincmd/nbstlutil<span class="w"> </span>report
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Status 12 (<code>file open failed</code>)</td>
-<td>Verify file permissions on the backup source and ensure the NetBackup client process has read access to all backup paths.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="expire-a-backup-image">Expire a Backup Image<a class="headerlink" href="#expire-a-backup-image" title="Permanent link">&para;</a></h2>
+</li>
+<li>
+<p>Look for old holds: <code>nbholdutil -list -U</code></p>
+</li>
+<li>Shorten the keep time for <strong>new</strong> backups, or add storage</li>
+<li>Expire old backups only when their owner agrees</li>
+</ol>
+<p>Space comes back <strong>later</strong>, after the queue runs. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/25074086-173135000-0/v35829123-173135000">Storage full conditions</a>.</p>
+<h2 id="expire-a-backup">Expire a Backup<a class="headerlink" href="#expire-a-backup" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Expiring a backup could mean you lose it</p>
-<p><strong>Don't expire backups just to free up space.</strong> With the backup team, data owner <strong>and a second person</strong>, check the exact backup ID and every copy. Check legal holds, how long it must be kept and whether other backups depend on it. Test a restore from another copy in a safe, separate place. Get approval, and follow the NetBackup guide for your version. <strong>If the wrong backup was expired, contact the backup team and NetBackup support immediately.</strong> Ask whether to pause clean-up jobs. Don't expire, import, overwrite or clean up anything else unless support tells you to. This is general safety guidance. It wasn't checked against a NetBackup guide.</p>
+<p class="admonition-title">The backup is gone after this</p>
+<p>Get a written yes from the owner of the data. Check that no law or court needs it.</p>
 </div>
-<p><code>bpexpdate -backupid &lt;id&gt; -d 0</code> — marks image expired; storage reclaimed at next image cleanup.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>bpexpdate<span class="w"> </span>-backupid<span class="w"> </span>&lt;id&gt;<span class="w"> </span>-d<span class="w"> </span><span class="m">0</span>
+<p><strong>Catalog</strong>, search for the backup, select it, then <strong>Expire</strong>. With <a href="../../security/access-control/#two-people-for-dangerous-steps">multiperson authorization</a>, a second person must agree.</p>
+<p><strong>Never delete the files on the storage by hand.</strong> A backup on WORM storage can't be deleted before its time.</p>
+<h2 id="keep-a-backup-longer">Keep a Backup Longer<a class="headerlink" href="#keep-a-backup-longer" title="Permanent link">&para;</a></h2>
+<p>A <strong>hold</strong> stops a backup from expiring, for example for a court case or after an attack:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/usr/openv/netbackup/bin/admincmd/nbholdutil<span class="w"> </span>-create<span class="w"> </span>-holdname<span class="w"> </span>&lt;<span class="k">case</span>&gt;<span class="w"> </span>-backupid<span class="w"> </span>&lt;backup_id&gt;<span class="w"> </span>-allcopy
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/openv/netbackup/bin/admincmd/nbholdutil<span class="w"> </span>-list<span class="w"> </span>-U
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>Watch the space.</strong> Held backups fill the storage. When the case is over, remove the hold with <code>-delete -holdname &lt;case&gt;</code>.</p>
+<h2 id="copies">Copies<a class="headerlink" href="#copies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bpexpdate: invalid backup ID format</code></td>
-<td>Verify the backup ID exists and is in the correct format by running <code>bpimagelist -backupid &lt;id&gt;</code> first.</td>
+<td>See what waits</td>
+<td><code>nbstlutil report</code></td>
+</tr>
+<tr>
+<td>Pause the copies of one plan</td>
+<td><code>nbstlutil inactive -lifecycle &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Go on</td>
+<td><code>nbstlutil active -lifecycle &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Copy one backup by hand</td>
+<td><strong>Catalog &gt; Duplicate</strong></td>
+</tr>
+<tr>
+<td>Check that a backup can be read</td>
+<td><strong>Catalog &gt; Verify</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="import-a-backup-from-tape-catalog-recovery">Import a Backup from Tape (Catalog Recovery)<a class="headerlink" href="#import-a-backup-from-tape-catalog-recovery" title="Permanent link">&para;</a></h2>
-<p>Phase 1: <code>bpimport -create_db_info -id &lt;media_id&gt;</code> reads the media and creates catalog information; Phase 2: <code>bpimport -Bidfile &lt;bidfile&gt;</code> imports the selected images.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Phase 1 - read the media and build catalog information</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>bpimport<span class="w"> </span>-create_db_info<span class="w"> </span>-id<span class="w"> </span>&lt;media_id&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Phase 2 - import the images listed in a backup ID file</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>bpimport<span class="w"> </span>-Bidfile<span class="w"> </span>&lt;bidfile&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662768-172138819
-</code></pre></div>
-<h2 id="manage-tape-media">Manage Tape Media<a class="headerlink" href="#manage-tape-media" title="Permanent link">&para;</a></h2>
-<p><code>vmupdate -rt tld -rn &lt;robot_number&gt;</code> — inventory a robot and update the volume configuration; <code>vmchange -p &lt;pool_number&gt; -m &lt;media_id&gt;</code> — move media to another volume pool.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Inventory a TLD robot and update the volume configuration</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vmupdate<span class="w"> </span>-rt<span class="w"> </span>tld<span class="w"> </span>-rn<span class="w"> </span>&lt;robot_number&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Move media to another volume pool (pool index from vmpool -listall)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vmchange<span class="w"> </span>-p<span class="w"> </span>&lt;pool_number&gt;<span class="w"> </span>-m<span class="w"> </span>&lt;media_id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674674-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14673657-172138819
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Don't use <code>nbstlutil cancel</code> to save time</p>
+<p>NetBackup then counts the backup as done, and <strong>never makes the missing copy</strong>. See <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v42387195-173916263">the command</a>.</p>
+</div>
+<h2 id="media-servers">Media Servers<a class="headerlink" href="#media-servers" title="Permanent link">&para;</a></h2>
+<p><strong>Before maintenance:</strong></p>
+<ol>
+<li><strong>Storage &gt; Media servers</strong>, menu of the server, <strong>Deactivate</strong></li>
+<li>Choose <strong>Allow jobs to complete</strong>. New jobs go to other servers</li>
+<li>Wait until its status shows that it's off</li>
+<li>Do the work, then <strong>Activate</strong></li>
+</ol>
+<p>More: <a href="https://docs.cohesity.com/docs/netbackup/11.3/150157642-173916263-0/v174160435-173916263">Deactivate a media server</a>.</p>
+<h2 id="services">Services<a class="headerlink" href="#services" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">This stops all jobs on the server</p>
+<p>On the primary server, it stops all backups and restores. Look for running jobs first.</p>
+</div>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>Linux</th>
+<th>Windows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vmupdate</code> cannot reach the robot</td>
-<td>Confirm the robot number and type with <code>tpconfig -d</code> and that the robot is up.</td>
+<td>Stop</td>
+<td><code>/usr/openv/netbackup/bin/bp.kill_all</code></td>
+<td><code>install_path\NetBackup\bin\bpdown</code></td>
+</tr>
+<tr>
+<td>Start</td>
+<td><code>/usr/openv/netbackup/bin/bp.start_all</code></td>
+<td><code>install_path\NetBackup\bin\bpup</code></td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>/usr/openv/netbackup/bin/bpps -x</code></td>
+<td><code>install_path\NetBackup\bin\bpps</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="configure-a-new-policy">Configure a New Policy<a class="headerlink" href="#configure-a-new-policy" title="Permanent link">&para;</a></h2>
-<p><code>bppolicynew &lt;policy-name&gt;</code> → <code>bpplclients &lt;policy-name&gt; -add &lt;client&gt; &lt;hardware&gt; &lt;os&gt;</code> → <code>bpplsched &lt;policy-name&gt; -add &lt;sched_label&gt; -st &lt;FULL|INCR|CINC&gt;</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>bppolicynew<span class="w"> </span>&lt;policy-name&gt;
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>bpplclients<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-add<span class="w"> </span>&lt;client&gt;<span class="w"> </span>&lt;hardware&gt;<span class="w"> </span>&lt;os&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>bpplsched<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>-add<span class="w"> </span>&lt;sched_label&gt;<span class="w"> </span>-st<span class="w"> </span>FULL
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665633-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14664482-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665154-172138819
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bppolicynew: policy &lt;policy-name&gt; already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>bpplsched: invalid schedule type &lt;sched-type&gt;</code></td>
-<td>Use a valid <code>-st</code> value: <code>FULL</code>, <code>INCR</code> (differential incremental), <code>CINC</code> (cumulative incremental), <code>TLOG</code>, <code>UBAK</code> or <code>UARC</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="check-msdp-dedup-pool-health">Check MSDP Dedup Pool Health<a class="headerlink" href="#check-msdp-dedup-pool-health" title="Permanent link">&para;</a></h2>
-<p><code>nbdevquery -listdp -U</code> — check disk pool capacity and usage; <code>/usr/openv/pdde/pdcr/bin/crcontrol --dsstat</code> — MSDP storage usage detail (run on the MSDP storage server).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-U
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>/usr/openv/pdde/pdcr/bin/crcontrol<span class="w"> </span>--dsstat
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>crcontrol</code> cannot connect to the deduplication engine</td>
-<td>Run it on the MSDP storage server and confirm the deduplication services (<code>spoold</code>, <code>spad</code>) are running with <code>bpps -x</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="collect-debug-logs-for-support">Collect Debug Logs for Support<a class="headerlink" href="#collect-debug-logs-for-support" title="Permanent link">&para;</a></h2>
-<p><code>vxlogcfg -a --prodid 51216 --orgid Default -s DebugLevel=1 DiagnosticLevel=6</code> — raise unified logging levels; <code>tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/</code> — collect legacy logs (prefer <code>nbsu</code> for support cases).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>vxlogcfg<span class="w"> </span>-a<span class="w"> </span>--prodid<span class="w"> </span><span class="m">51216</span><span class="w"> </span>--orgid<span class="w"> </span>Default<span class="w"> </span>-s<span class="w"> </span><span class="nv">DebugLevel</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">DiagnosticLevel</span><span class="o">=</span><span class="m">6</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>tar<span class="w"> </span>czf<span class="w"> </span>/tmp/nbu-logs.tgz<span class="w"> </span>/usr/openv/netbackup/logs/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601087-173772185
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vxlogcfg: command not found</code></td>
-<td>Use the full path <code>/usr/openv/netbackup/bin/vxlogcfg</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Job status:</strong> confirm backup job completed with status Success (not Warning)</li>
-<li><strong>Recovery test:</strong> test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule</li>
-<li><strong>Retention:</strong> verify old recovery points are expiring per the configured retention policy</li>
+<h2 id="planned-work-on-the-primary-server">Planned Work on the Primary Server<a class="headerlink" href="#planned-work-on-the-primary-server" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last catalog backup worked, and its files are on the share</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No restore is running</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Tell the owners that no backups run in this time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Deactivate the policies, or work outside the start windows</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Stop the services, do the work, start them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign in to the web UI, start one manual backup, activate the policies</li>
 </ul>
-<hr />
+<h2 id="passwords-and-keys">Passwords and Keys<a class="headerlink" href="#passwords-and-keys" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vCenter</td>
+<td><strong>Workloads &gt; VMware &gt; VMware servers</strong>, edit the server. Do it right after the change in vCenter</td>
+</tr>
+<tr>
+<td>Your API key</td>
+<td>Profile icon, <strong>View my API key details &gt; Reissue</strong>. Update your scripts at once</td>
+</tr>
+<tr>
+<td>Passphrase for disaster recovery</td>
+<td><strong>Settings &gt; Global security &gt; Disaster recovery</strong>. Then run a catalog backup. <strong>Keep the old passphrase</strong> as long as you keep old packages</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Netbackup — Health Checks</a></li>
-<li><a href="../cli-reference/">Netbackup — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Netbackup — Common Issues</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../health-checks/">Health Checks</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
 </ul>
 
 
@@ -8082,7 +8040,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 30, 2026 04:08:12 UTC"><span class="timeago" datetime="2026-12-30T04:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 30, 2026 04:08:12 UTC">2026-12-30</span>
   </span>
 
     
@@ -8119,7 +8077,7 @@
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NetBackup — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">NetBackup — Install and Upgrade</span>
     </a>
     
 
@@ -8139,7 +8097,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Install &amp; Upgrade">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: NetBackup — Install and Upgrade">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8177,7 +8135,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Install &amp;amp; Upgrade">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NetBackup — Install and Upgrade">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8187,7 +8145,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                NetBackup — Install &amp; Upgrade
+                NetBackup — Install and Upgrade
               </div>
             </div>
           </a>
