@@ -19,6 +19,10 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Phones show design updates right away
+
+- After an update, some phones kept showing the old design. The site now tells them when there's a new one.
+
 ### 2026-12-31 — New Commvault pages, and a certification map
 
 - **Check your SQL Server log backups.** An incremental schedule in a plan doesn't back up the logs. [Schedules](backup/products/commvault/operations/plans/index.md#schedules).

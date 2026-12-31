@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 76 checks.
+KB site audit — 77 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1886,6 +1886,23 @@ _filler76 = {_f for _f in os.listdir(ASSETS) if _f.endswith('.svg') and re.searc
     r'(?s)Identify Version.*Running Current|Interactions.*Understood', open(os.path.join(ASSETS, _f), encoding='utf-8', errors='ignore').read())}
 for _f in sorted(_filler76):
     warn(issues, f'assets/{_f}: filler diagram; draw what the page explains, or leave it out')
+
+
+# ── Check 77: style files whose link never changes ───────────────────────────
+# Found 2026-12-31 from phone screenshots: a fix was live for five hours, but the phone still
+# showed the old design, because stylesheets/extra.css had the same link before and after.
+issues = check(77, 'Style file links change when the file changes')
+_yml77 = open(os.path.join(REPO, 'mkdocs.yml'), encoding='utf-8').read()
+_hook77 = os.path.join(REPO, 'hooks', 'asset_version.py')
+if not re.search(r'(?m)^\s+- hooks/asset_version\.py\s*$', _yml77) or not os.path.isfile(_hook77):
+    warn(issues, 'hooks/asset_version.py is missing or not listed in mkdocs.yml: phones can keep an old design')
+else:
+    import runpy as _runpy77
+    _css77 = re.findall(r'(?m)^extra_css:\n((?:[ \t]+- .*\n)+)', _yml77)
+    _list77 = re.findall(r'- (\S+)', _css77[0]) if _css77 else []
+    for _p in _runpy77.run_path(_hook77)['on_config']({'docs_dir': DOCS, 'extra_css': _list77})['extra_css']:
+        if '://' not in _p and not re.search(r'\?v=[0-9a-f]{10}$', _p):
+            warn(issues, f'{_p}: the link has no version (is the file missing?)')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────
