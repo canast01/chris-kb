@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint.">
+        <meta name="description" content="OpenAI API notes: keys, usage tiers, rate limit headers, counting tokens, retries and prices, with tested parameters.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenAI API Notes", "url": "https://chrisanastasiadis.com/cloud/ai/openai/api-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenAI API Notes", "url": "https://chrisanastasiadis.com/cloud/ai/openai/api-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "OpenAI API notes: keys, usage tiers, rate limit headers, counting tokens, retries and prices, with tested parameters.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenAI API Notes - Chris KB" />
-<meta property="og:description" content="Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint." />
+<meta property="og:description" content="OpenAI API notes: keys, usage tiers, rate limit headers, counting tokens, retries and prices, with tested parameters." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/openai/api-notes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/openai/api-notes/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenAI API Notes - Chris KB" />
-<meta property="twitter:description" content="Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint." />
+<meta property="twitter:description" content="OpenAI API notes: keys, usage tiers, rate limit headers, counting tokens, retries and prices, with tested parameters." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/openai/api-notes/index.png" />
 </head>
   
@@ -7197,7 +7197,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">OpenAI</span>
+      <span class="kb-topnav__title">OpenAI API</span>
     </a>
     
 
@@ -7230,6 +7230,13 @@
       
       
       
+        <span class="md-tag">cloud</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">openai</span>
       
     
@@ -7242,231 +7249,112 @@
 
 <h1 id="openai-api-notes">OpenAI API Notes<a class="headerlink" href="#openai-api-notes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint.</p>
-<p><em>Applies to: OpenAI API</em></p>
+<p>Keys, limits, tokens and retries, in short.</p>
+<p><em>Applies to: OpenAI API, checked on 2026-12-31</em></p>
 </div>
-<p><img alt="OpenAI API Notes diagram: Authentication, Rate Limits, Token Counting, Error Codes, Retry with Exponential Backoff, Choosing the Right Model" src="kroki-generated-f4af6ee5-3296-3755-b56b-cb3b83d5d551.svg" /></p>
-<h2 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Set API key in environment (never hardcode)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span><span class="s2">"sk-..."</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test authentication</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>https://api.openai.com/v1/models<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$OPENAI_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data[].id'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
+<div class="admonition danger">
+<p class="admonition-title">gpt-4o and gpt-4.1 stop on 14 January 2027</p>
+<p><code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> leave the OpenAI API on that day. Requests that name them will fail. OpenAI names <strong><code>gpt-6-luna</code></strong> as the replacement. <a href="https://developers.openai.com/api/docs/deprecations">OpenAI's list</a>. Azure has its own dates: version 2024-05-13 of <code>gpt-4o</code> ends on the same day, and the others in April 2027. <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule">Microsoft's list</a>.</p>
+</div>
+<p><img alt="OpenAI API Notes diagram: Send a request, Error?, 429 for speed, 500 or 503, Wait, then again, 400, 401, 404, or 429 for money, Stop, and fix it, Done" src="kroki-generated-50fe53a7-2701-3d7c-b37f-3f8a758f31d4.svg" /></p>
+<h2 id="key">Key<a class="headerlink" href="#key" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>OPENAI_API_KEY<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>OPENAI_API_KEY<span class="w">   </span><span class="c1"># typed, not saved in the history</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://api.openai.com/v1/models<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$OPENAI_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.data[].id'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">])</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># For org-scoped billing</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">],</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">organization</span><span class="o">=</span><span class="s2">"org-xxxxxxxxxxxx"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
-</code></pre></div>
-<p>Use project API keys (prefixed <code>sk-proj-</code>) for new integrations — they scope access to a specific project and support finer-grained permissions.</p>
-<h2 id="rate-limits">Rate Limits<a class="headerlink" href="#rate-limits" title="Permanent link">&para;</a></h2>
-<p>OpenAI enforces rate limits in tokens per minute (TPM) and requests per minute (RPM) per model. Limits vary by tier.</p>
+<p>This also shows which models your key can use. Make <strong>one project for each application</strong>, with its own key.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>Limits count requests (RPM) and tokens (TPM) for each minute. They depend on the model and on your tier.</p>
 <table>
 <thead>
 <tr>
 <th>Tier</th>
-<th>RPM (GPT-4o)</th>
-<th>TPM (GPT-4o)</th>
-<th>Notes</th>
+<th>Total credit bought</th>
+<th>OpenAI's limit for each month</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Free</td>
-<td>3</td>
-<td>40,000</td>
-<td>Development only</td>
+<td>Build</td>
+<td>$5</td>
+<td>$500</td>
 </tr>
 <tr>
-<td>Tier 1</td>
-<td>500</td>
-<td>200,000</td>
-<td>$5+ spent</td>
+<td>Launch</td>
+<td>$100</td>
+<td>$5,000</td>
 </tr>
 <tr>
-<td>Tier 2</td>
-<td>5,000</td>
-<td>2,000,000</td>
-<td>$50+ spent</td>
-</tr>
-<tr>
-<td>Tier 3</td>
-<td>5,000</td>
-<td>5,000,000</td>
-<td>$100+ spent</td>
-</tr>
-<tr>
-<td>Tier 4</td>
-<td>10,000</td>
-<td>10,000,000</td>
-<td>$250+ spent</td>
-</tr>
-<tr>
-<td>Tier 5</td>
-<td>10,000</td>
-<td>30,000,000</td>
-<td>$1,000+ spent</td>
+<td>Grow</td>
+<td>$500</td>
+<td>$200,000</td>
 </tr>
 </tbody>
 </table>
-<p>Rate limit info is returned in response headers:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-i<span class="w"> </span>https://api.openai.com/v1/chat/completions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$OPENAI_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hi"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"x-ratelimit"</span>
-</code></pre></div>
-<h2 id="token-counting">Token Counting<a class="headerlink" href="#token-counting" title="Permanent link">&para;</a></h2>
-<p>Estimate token counts before sending requests to avoid <code>context_length_exceeded</code> errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tiktoken</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">count_tokens</span><span class="p">(</span><span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gpt-4o"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">enc</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">tokens</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">tokens</span> <span class="o">+=</span> <span class="mi">4</span>  <span class="c1"># per-message overhead</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">msg</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>            <span class="n">tokens</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"name"</span><span class="p">:</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>                <span class="n">tokens</span> <span class="o">-=</span> <span class="mi">1</span>  <span class="c1"># name field saves one token</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">tokens</span> <span class="o">+=</span> <span class="mi">2</span>  <span class="c1"># reply primer</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">return</span> <span class="n">tokens</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a helpful assistant."</span><span class="p">},</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"What is the capital of France?"</span><span class="p">}</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">]</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">messages</span><span class="p">))</span>  <span class="c1"># ~28 tokens</span>
-</code></pre></div>
-<h2 id="error-codes">Error Codes<a class="headerlink" href="#error-codes" title="Permanent link">&para;</a></h2>
+<p>Your real limits are in the dashboard under <em>Limits</em>, and in the headers of each answer:</p>
 <table>
 <thead>
 <tr>
-<th>HTTP Status</th>
-<th>Error Type</th>
+<th>Header</th>
 <th>Meaning</th>
-<th>Action</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>400</td>
-<td><code>invalid_request_error</code></td>
-<td>Bad request body</td>
-<td>Fix the request</td>
+<td><code>Retry-After</code></td>
+<td>How long to wait</td>
 </tr>
 <tr>
-<td>401</td>
-<td><code>authentication_error</code></td>
-<td>Invalid API key</td>
-<td>Check key, not expired</td>
+<td><code>x-ratelimit-remaining-requests</code></td>
+<td>Requests that you have left</td>
 </tr>
 <tr>
-<td>403</td>
-<td><code>permission_error</code></td>
-<td>Org/project restriction</td>
-<td>Check API key scope</td>
-</tr>
-<tr>
-<td>429</td>
-<td><code>rate_limit_error</code></td>
-<td>TPM or RPM exceeded</td>
-<td>Retry with backoff</td>
-</tr>
-<tr>
-<td>500</td>
-<td><code>api_error</code></td>
-<td>OpenAI server error</td>
-<td>Retry with backoff</td>
-</tr>
-<tr>
-<td>503</td>
-<td><code>api_unavailable</code></td>
-<td>Service unavailable</td>
-<td>Retry later</td>
+<td><code>x-ratelimit-remaining-tokens</code></td>
+<td>Tokens that you have left</td>
 </tr>
 </tbody>
 </table>
-<h2 id="retry-with-exponential-backoff">Retry with Exponential Backoff<a class="headerlink" href="#retry-with-exponential-backoff" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span><span class="p">,</span> <span class="n">RateLimitError</span><span class="p">,</span> <span class="n">APIError</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">call_with_retry</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-4o"</span><span class="p">,</span> <span class="n">max_retries</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>            <span class="k">return</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>                <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>                <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>            <span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="k">except</span> <span class="n">RateLimitError</span><span class="p">:</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>            <span class="n">wait</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rate limited. Waiting </span><span class="si">{</span><span class="n">wait</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s (attempt </span><span class="si">{</span><span class="n">attempt</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="k">except</span> <span class="n">APIError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>            <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>            <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>                <span class="k">raise</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Max retries exceeded"</span><span class="p">)</span>
+<h2 id="count-tokens-first">Count tokens first<a class="headerlink" href="#count-tokens-first" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">count</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">responses</span><span class="o">.</span><span class="n">input_tokens</span><span class="o">.</span><span class="n">count</span><span class="p">(</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">input</span><span class="o">=</span><span class="n">text</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">count</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="choosing-the-right-model">Choosing the Right Model<a class="headerlink" href="#choosing-the-right-model" title="Permanent link">&para;</a></h2>
+<p>This asks OpenAI, so it fits the model that you use. The text goes to OpenAI too.</p>
+<h2 id="retries">Retries<a class="headerlink" href="#retries" title="Permanent link">&para;</a></h2>
+<p>The Python package already tries again by itself after a connection error, 429 and 500 or higher. You only set how often:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">max_retries</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">60.0</span><span class="p">)</span>  <span class="c1"># seconds</span>
+</code></pre></div>
+<p><strong>Don't build a second loop around it.</strong> The retries would multiply. And don't repeat a 429 that's about money or a spending limit, because waiting doesn't help.</p>
+<h2 id="prices">Prices<a class="headerlink" href="#prices" title="Permanent link">&para;</a></h2>
+<p>For one million tokens, on 2026-12-31:</p>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Context</th>
-<th>Best For</th>
-<th>Cost (input/output per 1M)</th>
+<th><code>gpt-6-luna</code></th>
+<th>Price</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>gpt-4o</td>
-<td>128K</td>
-<td>Complex reasoning, vision</td>
-<td>$2.50 / $10.00</td>
+<td>Input</td>
+<td>$0.10</td>
 </tr>
 <tr>
-<td>gpt-4o-mini</td>
-<td>128K</td>
-<td>Simple tasks, high volume</td>
-<td>$0.15 / $0.60</td>
+<td>Input from the cache</td>
+<td>$0.01</td>
 </tr>
 <tr>
-<td>o1</td>
-<td>200K</td>
-<td>Deep reasoning, math</td>
-<td>$15.00 / $60.00</td>
-</tr>
-<tr>
-<td>o3-mini</td>
-<td>200K</td>
-<td>Fast reasoning tasks</td>
-<td>$1.10 / $4.40</td>
-</tr>
-<tr>
-<td>text-embedding-3-large</td>
-<td>8K</td>
-<td>Embeddings (3072 dims)</td>
-<td>$0.13</td>
-</tr>
-<tr>
-<td>text-embedding-3-small</td>
-<td>8K</td>
-<td>Embeddings (1536 dims)</td>
-<td>$0.02</td>
+<td>Output</td>
+<td>$0.50</td>
 </tr>
 </tbody>
 </table>
+<p>It takes up to 922,000 input tokens. Above 272,000, the whole request costs more. Batches cost half. <a href="https://developers.openai.com/api/docs/pricing">All prices</a>.</p>
+<p>Sources: <a href="https://developers.openai.com/api/docs/guides/rate-limits">rate limits</a>, <a href="https://developers.openai.com/api/docs/guides/token-counting">token counting</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6-luna">gpt-6-luna</a>.</p>
 
 
 
@@ -7489,7 +7377,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:33:58 UTC"><span class="timeago" datetime="2026-12-31T14:33:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:33:58 UTC">2026-12-31</span>
   </span>
 
     
@@ -7526,7 +7414,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">OpenAI</span>
+      <span class="kb-topnav__title">OpenAI API</span>
     </a>
     
 
@@ -7546,7 +7434,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: OpenAI">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: OpenAI API">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7578,7 +7466,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: OpenAI">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: OpenAI API">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7588,7 +7476,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                OpenAI
+                OpenAI API
               </div>
             </div>
           </a>
