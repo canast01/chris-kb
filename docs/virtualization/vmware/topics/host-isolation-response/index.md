@@ -1,111 +1,96 @@
 ---
 tags:
   - vmware
-description: "vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running."
+description: "What vSphere HA does with VMs when a host loses its network but still runs, which setting to choose with vSAN or shared storage, and how to check it."
 ---
-
 # Host Isolation Response
 
 <div class="kb-summary">
-vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running.
+A host has lost its network but still runs. What happens to its VMs?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
+## When is a host isolated?
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-isolation_response_options: "Isolation Response Options" {shape: rectangle}
-recommended_configuration: "Recommended Configuration" {shape: rectangle}
-datastore_heartbeating: "Datastore Heartbeating" {shape: rectangle}
-splitbrain_risk: "Split-Brain Risk" {shape: rectangle}
-pervm_override: "Per-VM Override" {shape: rectangle}
-troubleshooting_isolation_events: "Troubleshooting Isolation Events" {shape: rectangle}
-
-isolation_response_options -> recommended_configuration: uses
-recommended_configuration -> datastore_heartbeating: uses
-datastore_heartbeating -> splitbrain_risk: uses
-splitbrain_risk -> pervm_override: uses
-pervm_override -> troubleshooting_isolation_events: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Host hears no\nother HA host"
+b: "Can it ping its\nisolation address?"
+n: "Not isolated.\nIt does nothing"
+y: "Isolated: it runs\nthe response"
+a -> b
+b -> n: "yes"
+b -> y: "no"
 ```
 
-## Isolation Response Options
+The isolation address is normally the **gateway of the management network**. If your gateway doesn't answer ping, set another address.
 
-| Setting | Behaviour | When to Use |
+## Which setting?
+
+| Your storage | Setting | Why |
 |---|---|---|
-| Leave Powered On (default) | VMs keep running on the isolated host | Shared storage; HA can restart on another host if datastore heartbeat confirms isolation |
-| Power Off | VMs are immediately powered off; HA restarts on other hosts | When guest OS can tolerate abrupt power-off; fastest VM restart |
-| Shut Down | VMware Tools sends a graceful shutdown; HA restarts on other hosts | Guest-OS-sensitive workloads; slower than power-off |
-| Disabled | No action taken; VMs stay running indefinitely | Not recommended — risk of split-brain |
+| **vSAN** | **Power off and restart VMs** | An isolated host can't reach its storage either. The VMs can't write any more |
+| Storage over the **same network** (NFS, iSCSI) | Power off and restart VMs | Usually the storage is gone too |
+| Storage over **Fibre Channel** | Disabled, or *Shut down and restart VMs* | The VM can still write. Often only the management network has failed |
 
-## Recommended Configuration
+- **Disabled:** the VMs stay where they are. HA doesn't restart them while they run.
+- **Shut down** needs VMware Tools. After 300 seconds HA switches the VM off hard.
+- The setting also needs **Host Monitoring** to be on.
 
-**Leave Powered On** is the correct default for most environments with shared storage:
+Broadcom's own pages **don't agree on the default**. Don't trust it, look at your cluster.
 
-1. The isolated host checks datastore heartbeat — if VMs are still accessible, they stay running.
-2. If a peer host detects the VMs are inaccessible (no datastore heartbeat from isolated host), HA restarts them.
-3. Reduces unnecessary downtime from transient network glitches.
+## Look and change
 
-```powershell
-# Check current isolation response setting
-Get-Cluster | Get-View | ForEach-Object {
-    [PSCustomObject]@{
-        Cluster           = $_.Name
-        IsolationResponse = $_.Configuration.DasConfig.DefaultVmSettings.IsolationResponse
-    }
-}
-
-# Set isolation response via PowerCLI
-$spec = New-Object VMware.Vim.ClusterConfigSpecEx
-$spec.DasConfig = New-Object VMware.Vim.ClusterDasConfigInfo
-$spec.DasConfig.DefaultVmSettings = New-Object VMware.Vim.ClusterDasVmSettings
-$spec.DasConfig.DefaultVmSettings.IsolationResponse = "none"   # none = Leave Powered On
-(Get-Cluster "ClusterName" | Get-View).ReconfigureComputeResource($spec, $true)
-```
-
-## Datastore Heartbeating
-
-HA uses datastore heartbeats to distinguish true host failure from network isolation:
+vSphere Client: cluster > **Configure > vSphere Availability > Edit > Failures and responses > Response for Host Isolation**.
 
 ```powershell
-# Check heartbeat datastores configured
-Get-Cluster | Get-View | Select-Object -ExpandProperty Configuration |
-    Select-Object -ExpandProperty DasConfig |
-    Select-Object HeartbeatDatastore, HBDatastoreCandidatePolicy
+Get-Cluster | Select-Object Name, HAEnabled, HAIsolationResponse
 
-# Minimum 2 heartbeat datastores recommended
-# vCenter auto-selects unless overridden
+# VMs with their own setting
+Get-VM | Where-Object HAIsolationResponse -ne 'AsSpecifiedByCluster' |
+  Select-Object Name, HAIsolationResponse
 ```
-
-## Split-Brain Risk
-
-If isolation response is set to Shut Down or Power Off:
-
-- Ensure shared storage is not accessible from the isolated host during isolation — otherwise the VM may be running on both the isolated host and the HA-restarted copy.
-- Datastores with SCSI reservations or VMFS locking prevent split-brain; NFS datastores without file locking are higher risk.
-
-## Per-VM Override
-
-Isolation response can be overridden per VM for mixed workloads:
 
 ```powershell
-# Set isolation response for a specific VM
-$vm = Get-VM "db-prod-01"
-$spec = New-Object VMware.Vim.VirtualMachineConfigSpec
-$haOverride = New-Object VMware.Vim.ClusterDasVmConfigSpec
-$haOverride.Info = New-Object VMware.Vim.ClusterDasVmConfigInfo
-$haOverride.Info.Key = ($vm | Get-View).MoRef
-$haOverride.Info.DasSettings = New-Object VMware.Vim.ClusterDasVmSettings
-$haOverride.Info.DasSettings.IsolationResponse = "shutdown"
+# vSAN cluster: change it, first only as a test
+Set-Cluster -Cluster <cluster> -HAIsolationResponse PowerOff -WhatIf
 ```
 
-## Troubleshooting Isolation Events
+`DoNothing` in PowerCLI is *Disabled* in the vSphere Client.
+
+## With vSAN: set your own addresses
+
+HA talks over the **vSAN network** when vSAN is on. So the ping must test that network too. Under **Advanced Options**:
+
+| Option | Value |
+|---|---|
+| `das.isolationaddress0` | An address in the vSAN network that always answers |
+| `das.isolationaddress1` | A second one. In a stretched cluster: one in each site |
+| `das.usedefaultisolationaddress` | `false` |
+
+## Heartbeat over storage
+
+HA also writes a sign of life to **two datastores**. So it can see: *the host is alive, only the network is gone*.
+
+**A vSAN datastore can't be used for this.** With vSAN alone there is no heartbeat over storage. That's normal, and a reason more to set the addresses above.
+
+## Find out what happened
 
 ```powershell
-# Check HA events for isolation activity
-Get-VIEvent -Types Warning,Error -MaxSamples 500 |
-    Where-Object { $_.FullFormattedMessage -match "isolated\|isolation" } |
-    Select-Object CreatedTime, Host, FullFormattedMessage
+Get-VIEvent -Start (Get-Date).AddDays(-1) -MaxSamples 5000 |
+  Where-Object FullFormattedMessage -match 'isolat' |
+  Select-Object CreatedTime, FullFormattedMessage
 ```
 
-Log location on host: `/var/log/fdm.log` — search for `isolation` events with timestamps.
+On the host: `grep -i isolat /var/log/fdm.log`
+
+Sources: [responses to host problems](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html), [datastore heartbeat](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/datastore-heartbeating.html), [vSAN design guide](https://www.vmware.com/docs/vmware-vsan-design-guide), [Set-Cluster](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-cluster)
+
+## See also
+
+- [HA admission control](../ha-admission-control/index.md)
+- [A VM is gone after a host failure](../scenarios/vm-inaccessible-ha-failover.md)

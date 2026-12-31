@@ -1,162 +1,103 @@
 ---
 tags:
   - vmware
-description: "A failure domain is the blast radius of a single fault: the set of hosts, storage, or network paths that share a common point of failure. Correctly..."
+description: "What fails together: hosts, racks, power and switches. How many hosts each vSAN policy needs, how to set fault domains, and how to keep VMs apart."
 ---
 # Cluster Failure Domains
 
 <div class="kb-summary">
-A failure domain is the blast radius of a single fault: the set of hosts, storage, or network paths that share a common point of failure. Correctly mapping and configuring failure domains is the foundation of vSAN resilience, HA placement, and maintenance safety.
+Which parts fail together, and how to spread your VMs and data over them.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere and vSAN 7, 8 and 9*
 </div>
 
----
+## What fails together?
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-failure_domain_taxonomy: "Failure Domain Taxonomy" {shape: rectangle}
-vsan_ftt_and_raid_policy_mapping: "vSAN FTT and RAID Policy Mapping" {shape: rectangle}
-vsan_fault_domain_configuration: "vSAN Fault Domain Configuration" {shape: rectangle}
-vmhost_affinity_and_antiaffinity_rul: "VM-Host Affinity and Anti-Affinity Rules" {shape: rectangle}
-failure_domain_verification_table: "Failure Domain Verification Table" {shape: rectangle}
-
-failure_domain_taxonomy -> vsan_ftt_and_raid_policy_mapping: uses
-vsan_ftt_and_raid_policy_mapping -> vsan_fault_domain_configuration: uses
-vsan_fault_domain_configuration -> vmhost_affinity_and_antiaffinity_rul: uses
-vmhost_affinity_and_antiaffinity_rul -> failure_domain_verification_table: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "Site"
+r: "Rack: power\nand switches"
+h: "Host"
+d: "Disk or card"
+s -> r -> h -> d
 ```
 
-## Failure Domain Taxonomy
+| This fails | You lose | What helps |
+|---|---|---|
+| Disk or card | Part of the storage of one host | vSAN policy that allows one failure |
+| Host | Its VMs, for some minutes | HA, and room on the other hosts |
+| Switch | Paths of all hosts on it | Two network ports on **two switches** |
+| Rack or power line | All hosts in it | Hosts in several racks, vSAN fault domains |
+| Site | Everything there | Stretched cluster or replication |
 
-| Domain Level | What It Covers | Impact of Single Failure | Mitigation |
-|---|---|---|---|
-| **Host** | One ESXi server (CPU, RAM, local NICs) | All VMs on that host lose compute | HA restart; vSAN FTT ≥ 1 |
-| **Rack** | All hosts sharing a physical rack | Multiple hosts lose power/top-of-rack switching | Spread hosts across racks; vSAN rack-aware fault domains |
-| **Power feed** | All hosts on one PDU or UPS string | Full PDU failure takes down the rack's feed | Dual-corded hosts; A/B feed distribution across racks |
-| **Network switch** | All ports on one ToR or aggregation switch | Management, vSAN, and vMotion paths affected | NIC teaming across separate switches; separate vSAN VMkernel on redundant switch |
-| **Storage controller** | One HBA or NVMe controller inside a host | Disk group goes offline for that host | Dual disk groups per host where possible; vSAN deduplication/RAID-5/6 for capacity tier |
-| **Availability zone** | An entire datacenter or building | Full site outage | Stretched cluster (2 sites + witness); or cross-site replication via SRM/Zerto |
+## How many hosts does vSAN need?
 
----
+| Policy | Failures | At least | Better | Raw space for 100 GB |
+|---|---|---|---|---|
+| Mirror (RAID-1) | 1 | 3 | 4 | 200 GB |
+| Mirror (RAID-1) | 2 | 5 | 6 | 300 GB |
+| RAID-5, vSAN OSA | 1 | 4 | 5 | 133 GB |
+| RAID-5, vSAN ESA small | 1 | 3 | 4 | 150 GB |
+| RAID-5, vSAN ESA large | 1 | 6 | 6 | 125 GB |
+| RAID-6 | 2 | 6 | 7 | 150 GB |
 
-## vSAN FTT and RAID Policy Mapping
+**One host more than the minimum** is the good number. Without it vSAN can't repair itself after a failure.
 
-Choose a storage policy based on how many simultaneous failure domains you can tolerate.
+With fault domains the same numbers count for **racks**, not for hosts.
 
-| Policy | FTT | RAID | Min Hosts Required | Capacity Overhead | Typical Use Case |
-|---|---|---|---|---|---|
-| RAID-1 mirror | 1 | RAID-1 | 3 | 2× (50% usable) | Small clusters (3–4 nodes), low-latency workloads |
-| RAID-5 erasure coding | 1 | RAID-5 | 4 | 1.33× (75% usable) | All-flash 4+ node clusters, capacity-sensitive |
-| RAID-1 mirror | 2 | RAID-1 | 5 | 3× (33% usable) | Mission-critical VMs requiring two simultaneous host failures |
-| RAID-6 erasure coding | 2 | RAID-6 | 6 | 1.5× (67% usable) | All-flash 6+ node clusters, maximum capacity efficiency at FTT=2 |
+## Fault domains: racks
 
-> **Note:** Erasure coding (RAID-5/6) requires all-flash disk groups. Mixed (hybrid) configurations must use RAID-1.
+Without them vSAN can put both copies of your data in the **same rack**. With them it doesn't.
 
-Set the policy per VM:
+- At least 3 fault domains, better 4.
+- The same number of similar hosts in each.
+- A host without a fault domain counts as its own.
 
 ```powershell
-# View current storage policies
-Get-SpbmStoragePolicy | Select-Object Name, Description
+# look
+Get-VsanFaultDomain -Cluster <cluster> | Select-Object Name, VMHost
 
-# Assign a policy to a VM
-Get-VM "prod-db-01" | Set-SpbmEntityConfiguration -StoragePolicy (Get-SpbmStoragePolicy "vSAN FTT=2 RAID-6")
+# create: once for each rack
+New-VsanFaultDomain -Name 'Rack-A' -VMHost (Get-VMHost esx01, esx02) -WhatIf
 ```
 
----
+On a host: `esxcli vsan faultdomain get`
 
-## vSAN Fault Domain Configuration
+!!! warning "vSAN may copy a lot of data afterwards"
+    Change this in a quiet time, and wait until *Resyncing objects* is empty before the next change.
 
-Rack-aware fault domains tell vSAN to treat all hosts in a rack as a single failure boundary, preventing both copies of an object landing in the same rack.
+## Keep VMs apart
 
-### View current fault domain assignment
-
-```bash
-# From ESXi host SSH
-esxcli vsan fault domain list
-```
+Two domain controllers on one host are no protection. A DRS rule keeps them apart:
 
 ```powershell
-# PowerCLI
-Get-VsanFaultDomainConfiguration -Cluster <ClusterName>
+New-DrsRule -Cluster <cluster> -Name 'DC-apart' -KeepTogether $false -VM (Get-VM dc01, dc02) -WhatIf
+
+# all rules
+Get-Cluster | Get-DrsRule | Select-Object Name, Enabled, KeepTogether
 ```
 
-### Create or update fault domains
+To keep VMs in one rack or site, make a VM group and a host group, and use **should run on**:
 
 ```powershell
-# Create fault domains per rack
-New-VsanFaultDomain -Cluster "Prod-Cluster" -Name "Rack-A" -VMHost @("esxi-01", "esxi-02", "esxi-03")
-New-VsanFaultDomain -Cluster "Prod-Cluster" -Name "Rack-B" -VMHost @("esxi-04", "esxi-05", "esxi-06")
+New-DrsVMHostRule -Name 'App-in-Rack-A' -Cluster <cluster> -VMGroup 'App-VMs' -VMHostGroup 'Rack-A' -Type ShouldRunOn -WhatIf
 ```
 
-After configuration, confirm each host shows its fault domain:
+**Be careful with *MustRunOn*.** HA obeys it too. If these hosts fail, the VMs **don't start anywhere**.
 
-```powershell
-Get-VMHost | Select-Object Name, @{N="FaultDomain"; E={ (Get-VsanView -Id $_.ExtensionData.ConfigManager.VsanSystem).GetRuntimeStats().FaultDomainName }}
-```
+## Check
 
----
+- [ ] No two copies of an important service on the same host or rack
+- [ ] Each host has two power lines and two switches
+- [ ] One host or fault domain more than the policy needs
+- [ ] HA keeps room for the same number of failures as vSAN
 
-## VM-Host Affinity and Anti-Affinity Rules
+Sources: [vSAN fault domains](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/designing-and-sizing-a-virtual-san-cluster/designing-and-sizing-virtual-san-fault-domains.html), [fault domains with ESA](https://blogs.vmware.com/cloud-foundation/2023/06/08/using-fault-domains-in-vsan-esa/), [vSAN design guide](https://www.vmware.com/docs/vmware-vsan-design-guide), [New-VsanFaultDomain](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.storage/commands/new-vsanfaultdomain)
 
-DRS rules enforce placement across failure domains. Anti-affinity rules are critical for HA pairs (e.g., primary/secondary databases, paired application tiers).
+## See also
 
-### Why configure affinity rules
-
-- **Anti-affinity (VM-VM):** Prevents two VMs from running on the same host. Use for active/passive pairs.
-- **Anti-affinity (VM-Host):** Prevents specific VMs from running on specific hosts (e.g., keep licensing VMs off hosts under maintenance rotation).
-- **Affinity (VM-Host):** Pins VMs to a host group — use for NUMA-sensitive or hardware-licensed workloads.
-
-### Create a VM anti-affinity rule (keep VMs apart)
-
-```powershell
-# Create VM anti-affinity rule: prod-db-01 and prod-db-02 must not share a host
-New-DrsRule -Cluster "Prod-Cluster" -Name "AntiAffinity-DB-Pair" `
-    -KeepTogether $false `
-    -VM (Get-VM "prod-db-01", "prod-db-02") `
-    -Enabled $true
-```
-
-### Create a VM-Host affinity rule (pin VMs to a host group)
-
-```powershell
-# Step 1: Create host group
-New-DrsClusterGroup -Cluster "Prod-Cluster" -Name "Rack-A-Hosts" `
-    -VMHost (Get-VMHost "esxi-01", "esxi-02", "esxi-03")
-
-# Step 2: Create VM group
-New-DrsClusterGroup -Cluster "Prod-Cluster" -Name "Licensing-VMs" `
-    -VM (Get-VM "license-server-01")
-
-# Step 3: Create VM-Host rule
-New-DrsVMHostRule -Cluster "Prod-Cluster" -Name "License-Pinned-RackA" `
-    -VMGroup "Licensing-VMs" -VMHostGroup "Rack-A-Hosts" `
-    -Type MustRunOn -Enabled $true
-```
-
-### List and audit all DRS rules
-
-```powershell
-# All DRS rules in all clusters
-Get-DrsRule | Select-Object Name, Cluster, Enabled, KeepTogether, Type
-
-# VM-Host rules specifically
-Get-DrsVMHostRule | Select-Object Name, Cluster, VMGroup, VMHostGroup, Type, Enabled
-```
-
----
-
-## Failure Domain Verification Table
-
-After configuring failure domains, confirm each layer is correctly set up.
-
-| Domain | Verification Method | Command / Check | Pass Criteria |
-|---|---|---|---|
-| vSAN fault domains | Check all hosts assigned | `esxcli vsan fault domain list` | Each host shows a named fault domain; no host in `None` |
-| Fault domain count | Minimum fault domains for policy | `Get-VsanFaultDomainConfiguration` | FTT=1 needs ≥ 3 domains; FTT=2 needs ≥ 5 domains |
-| Object placement | Objects span domains | `esxcli vsan debug object list` | Component owners are in different fault domains |
-| Network uplink diversity | NIC team split across switches | vSphere → Host → Configure → Virtual Switches | Each VMNIC on a separate physical switch |
-| Power feed diversity | Hosts on separate PDUs | Physical audit or DCIM tool | No two hosts in same fault domain share a PDU |
-| DRS anti-affinity rules | Critical VM pairs are split | `Get-DrsRule \| Where-Object { $_.KeepTogether -eq $false }` | At least one rule per HA-sensitive VM pair |
-| HA host failures to tolerate | HA setting matches FTT | `(Get-Cluster <name>).HAFailoverLevel` | Matches vSAN FTT setting |
+- [HA admission control](../ha-admission-control/index.md)
+- [Host isolation](../host-isolation-response/index.md)

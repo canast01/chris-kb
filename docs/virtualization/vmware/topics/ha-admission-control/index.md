@@ -1,113 +1,95 @@
 ---
 tags:
   - vmware
-description: "HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission..."
+description: "HA admission control in plain words: how much space to keep free for a failed host, the three methods, and why a green cluster can still be too full."
 ---
 # HA Admission Control
 
 <div class="kb-summary">
-HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission Control and Overcommit and 3 more sections.
+Keep enough room free, so that all VMs can start again when a host fails.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
+## What it does
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-purpose: "Purpose" {shape: rectangle}
-admission_control_policies: "Admission Control Policies" {shape: rectangle}
-checking_admission_control_status: "Checking Admission Control Status" {shape: rectangle}
-configure_admission_control: "Configure Admission Control" {shape: rectangle}
-admission_control_and_overcommit: "Admission Control and Overcommit" {shape: rectangle}
-risk_indicators: "Risk Indicators" {shape: rectangle}
-
-purpose -> admission_control_policies: uses
-admission_control_policies -> checking_admission_control_status: uses
-checking_admission_control_status -> configure_admission_control: uses
-configure_admission_control -> admission_control_and_overcommit: uses
-admission_control_and_overcommit -> risk_indicators: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Someone starts a VM"
+b: "Is there still room\nfor a failed host?"
+y: "VM starts"
+n: "vCenter says no"
+a -> b
+b -> y: "yes"
+b -> n: "no"
 ```
 
-## Purpose
+It only stops **you** from filling the cluster. When a host fails, HA starts as many VMs as it can, also without this rule.
 
-Admission control reserves cluster capacity so that in the event of a host failure, vSphere HA can restart all VMs from the failed host on remaining hosts. Without it, a cluster at 100% utilisation cannot restart failed VMs.
+## The big trap
 
-## Admission Control Policies
+Admission control counts **reservations**, not real use. A VM without a reservation counts as **32 MHz and 0 MB**, plus a little memory for the VM itself.
 
-| Policy | How It Works | Best For |
+So a cluster can be **green and still much too full**. The VMs start after a failure, but they are slow.
+
+**What helps:**
+
+1. Set **Performance degradation VMs tolerate** to a low value, for example 0% or 25%. The default is 100%, and that means *never warn*.
+2. Watch the real use. With 4 equal hosts, keep it **under 75%**, so that 3 hosts can carry everything.
+
+| Equal hosts | Room for one failed host | Use at most |
 |---|---|---|
-| **Host failures tolerated** | Reserves capacity equivalent to N hosts worth of CPU and memory | Homogeneous clusters |
-| **Cluster resource percentage** | Reserves X% of total cluster CPU and memory | Heterogeneous clusters |
-| **Dedicated failover hosts** | Designated hosts sit idle, used only for failover | Compliance environments requiring dedicated DR capacity |
+| 3 | 33% | 67% |
+| 4 | 25% | 75% |
+| 8 | 13% | 87% |
 
-## Checking Admission Control Status
+## Three methods
+
+| Method | How | When |
+|---|---|---|
+| **Cluster resource percentage** | Keeps a part of CPU and memory free. vCenter calculates it from the number of hosts that may fail | **Normal choice** |
+| Slot policy | Divides hosts into equal pieces, as big as the largest reservation | Only if all VMs are similar. One big reservation spoils it |
+| Dedicated failover hosts | Hosts stay empty and wait | If a rule demands it |
+
+## Look
+
+vSphere Client: cluster > **Configure > vSphere Availability > Edit > Admission Control**.
 
 ```powershell
-# HA configuration including admission control policy
-Get-Cluster | Select-Object Name, HAEnabled,
-    @{N="FailoverLevel";E={$_.ExtensionData.Configuration.DasConfig.AdmissionControlPolicy.FailoverLevel}},
-    @{N="AdmissionControlEnabled";E={$_.ExtensionData.Configuration.DasConfig.AdmissionControlEnabled}}
+Get-Cluster | Select-Object Name, HAEnabled, HAAdmissionControlEnabled, HAFailoverLevel
 
-# Cluster current failover capacity
+# real use of each cluster in percent
 Get-Cluster | ForEach-Object {
-    $view = $_.ExtensionData
-    [PSCustomObject]@{
-        Cluster     = $_.Name
-        FailoverCPU = $view.Summary.AdmissionControlInfo.CurrentFailoverResourcesUsed.Cpu
-        FailoverMem = $view.Summary.AdmissionControlInfo.CurrentFailoverResourcesUsed.Memory
-    }
+  $h = $_ | Get-VMHost | Where-Object ConnectionState -eq 'Connected'
+  [pscustomobject]@{
+    Cluster = $_.Name; Hosts = $h.Count
+    CpuPct = [math]::Round(100*($h|Measure-Object CpuUsageMhz -Sum).Sum/($h|Measure-Object CpuTotalMhz -Sum).Sum)
+    MemPct = [math]::Round(100*($h|Measure-Object MemoryUsageGB -Sum).Sum/($h|Measure-Object MemoryTotalGB -Sum).Sum)
+  }
 }
+
+# VMs with reservations: these take the space
+Get-VM | Get-VMResourceConfiguration |
+  Where-Object { $_.CpuReservationMhz -gt 0 -or $_.MemReservationGB -gt 0 } |
+  Select-Object VM, CpuReservationMhz, MemReservationGB
 ```
 
-## Configure Admission Control
+## A VM doesn't start: "Insufficient resources"
 
-```powershell
-# Set to tolerate 1 host failure (percentage policy)
-Set-Cluster -Cluster "<cluster_name>" -HAAdmissionControlEnabled:$true -HAFailoverLevel 1
+1. Is a host missing, or in maintenance mode? Bring it back.
+2. Look for a VM with a very large reservation.
+3. Then add a host, or move VMs away.
 
-# Disable admission control (not recommended for production)
-Set-Cluster -Cluster "<cluster_name>" -HAAdmissionControlEnabled:$false
-```
+**Don't switch admission control off to get the VM started.** If you must, write down who switches it on again, and when.
 
-## Admission Control and Overcommit
+More steps: [HA admission control breach](../scenarios/ha-admission-control-breach.md).
 
-Admission control uses *reservation* values where set, or a default 32 MHz / 0 MB where no reservations exist. VMs with large reservations can cause admission control to block VM power-ons even when physical resources are available.
+Sources: [admission control](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control.html), [percentage](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control/cluster-resources-percentage-admission-control.html), [slots](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control/slot-policy-admission-control.html)
 
-```powershell
-# Find VMs with CPU reservations
-Get-VM | Where-Object { $_.VMResourceConfiguration.CpuReservationMhz -gt 0 } |
-    Select-Object Name, @{N="CpuResMHz";E={$_.VMResourceConfiguration.CpuReservationMhz}}
+## See also
 
-# Find VMs with memory reservations
-Get-VM | Where-Object { $_.VMResourceConfiguration.MemReservationMB -gt 0 } |
-    Select-Object Name, @{N="MemResMB";E={$_.VMResourceConfiguration.MemReservationMB}}
-```
-
-## Risk Indicators
-
-| Warning | Meaning |
-|---|---|
-| "Insufficient failover resources" | Cluster is too full — HA cannot guarantee restarts |
-| Admission control disabled | Any host failure may leave VMs unrecoverable |
-| All hosts at DRS imbalance level 4–5 | Pre-failure utilisation too high |
-| Host in maintenance with no headroom | Remaining hosts cannot absorb a second failure |
-
-## HA Heartbeat Datastores
-
-HA uses datastore heartbeats to distinguish host isolation from host failure (avoiding false restarts).
-
-```powershell
-# Heartbeat datastores configured on a cluster
-$cluster = Get-Cluster "<cluster_name>"
-$cluster.ExtensionData.Configuration.DasConfig.HeartbeatDatastore
-```
-
-Ensure at least 2 heartbeat datastores are configured — ideally on different storage arrays.
-
-## Operational Checklist
-
-- [ ] Admission control enabled and policy matches cluster design
-- [ ] Failover capacity available (no "Insufficient failover resources" warning)
-- [ ] HA heartbeat datastores ≥ 2
-- [ ] No hosts in unexpected maintenance mode reducing capacity
-- [ ] VM reservations reviewed — excessive reservations inflate required failover capacity
+- [How HA works inside](../../internals/ha-deep-dive/index.md)
+- [Host isolation](../host-isolation-response/index.md)

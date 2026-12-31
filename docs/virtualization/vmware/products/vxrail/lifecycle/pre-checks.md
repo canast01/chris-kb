@@ -1,92 +1,71 @@
 ---
 tags:
   - vxrail
-description: "VxRail Pre-Change Health Validation reference covering VxRail Manager, vCenter Health, vSAN Health, Hardware Health, Infrastructure and 1 more sections."
+description: "Check a VxRail cluster before an update or a repair: VxRail Manager, vCenter, vSAN, hardware, DNS, time and backups, with clear reasons to stop."
 ---
-# VxRail Pre-Change Health Validation
+# VxRail — Checks Before a Change
 
 <div class="kb-summary">
-VxRail Pre-Change Health Validation reference covering VxRail Manager, vCenter Health, vSAN Health, Hardware Health, Infrastructure and 1 more sections.
+Fifteen minutes before each update or repair. One "no" means: stop.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0*
 </div>
 
-Pre-Upgrade Checklist Flow
-```text
-┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│  VxRail Manager         vCenter               vSAN                                                    │
-│  ─────────────          ───────────────        ─────                                                  │
-│  UI reachable?    →     hosts Connected?  →   Skyline green?                                          │
-│  services healthy?      no critical alarms    no resync?                                              │
-│  no pending jobs?       DRS/HA healthy        capacity OK?                                            │
-│  cert valid?            recent tasks clean    disk groups OK?                                         │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-                               │
-```
-```text
-                               │
-┌────────────────────────────────────────────────── ▼ ──────────────────────────────────────────────────┐
-│  Infrastructure + Backup                                                                              │
-│  DNS forward/reverse working for all nodes and vCenter                                                │
-│  NTP synchronized · vCenter backup current                                                            │
-│  critical VM backups done · rollback plan documented                                                  │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+## Before you begin
+
+Do this **on the same day**, shortly before the change. Yesterday's check doesn't count.
+
+## The checks
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-vxrail_manager: "VxRail Manager" {shape: rectangle}
-vcenter_health: "vCenter Health" {shape: rectangle}
-vsan_health: "vSAN Health" {shape: rectangle}
-hardware_health: "Hardware Health" {shape: rectangle}
-infrastructure: "Infrastructure" {shape: rectangle}
-backup_and_recovery_readiness: "Backup and Recovery Readiness" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> vxrail_manager
-vxrail_manager -> vcenter_health
-vcenter_health -> vsan_health
-vsan_health -> hardware_health
-hardware_health -> infrastructure
-infrastructure -> backup_and_recovery_readiness
-backup_and_recovery_readiness -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "VxRail Manager"
+b: "vCenter and hosts"
+c: "vSAN: no resync"
+d: "Hardware"
+e: "DNS, time, backup"
+g: "All good: start"
+a -> b -> c -> d -> e -> g
 ```
 
-## VxRail Manager
+| Part | Must be true |
+|---|---|
+| **VxRail Manager** | Page opens, health is green, no failed or running job, passwords work |
+| **vCenter** | All hosts *Connected*, none in maintenance mode, no red alarm |
+| **DRS** | On and *fully automated*, so that hosts can empty themselves |
+| **vSAN** | Skyline Health green, all objects healthy, **no resync** |
+| **Space** | One node can be missing, for VMs **and** for data |
+| **Hardware** | No warning in VxRail Manager or iDRAC |
+| **DNS and time** | Names work in both directions, all clocks agree |
+| **Backup** | VxRail Manager, vCenter and important VMs, from today |
 
-- VxRail Manager VM is powered on and reachable
-- VxRail Manager health shows green
-- No pending upgrade tasks or failed jobs
+On one host, only reading:
 
-## vCenter Health
+```bash
+esxcli vsan health cluster list                 # all tests green?
+esxcli vsan debug resync summary get            # must be 0
+esxcli vsan debug object health summary get     # only "healthy" has objects
+```
 
-- All ESXi hosts are Connected
-- No critical alarms in vCenter
-- Recent tasks show no unexpected failures
+## Stop if
 
-## vSAN Health
+- vSAN is copying data, or an object isn't healthy
+- A VM can't move: a CD image is connected, or it's tied to one host
+- There is no backup from today
+- The Update Advisor Report is **red**
 
-- vSAN Skyline Health is green — no critical issues
-- No active resync (or resync is at an acceptable level)
-- Disk groups are healthy
-- vSAN capacity is within safe limits
+Dell also checks the hosts before the update. A host that stays in maintenance mode **stops the update**.
 
-## Hardware Health
+## Between the nodes
 
-- No critical hardware alerts in iDRAC for any node
-- Firmware is consistent across nodes
-- No disk or memory warnings
+After each node: wait until vSAN has finished copying and is green. **Then** the next one.
 
-## Infrastructure
+Sources: Dell's VxRail 8.0.x Administration Guide, [Dell: prepare an upgrade](https://www.dell.com/support/kbdoc/000200768), [Dell: maintenance mode check](https://www.dell.com/support/kbdoc/en-us/000043141/vxrail-node-healthcheck-fails-for-test-maintmode). Nothing here was run on a real system.
 
-- DNS forward and reverse resolution working for all nodes
-- NTP synchronized across vCenter and ESXi hosts
-- Admin access confirmed for both vCenter and VxRail Manager
+## See also
 
-## Backup and Recovery Readiness
-
-- vCenter file-based backup is current
-- Rollback or recovery plan documented
-- Dell support contact is available if needed
+- [Plan the update](upgrade-planning.md)
+- [Check after the update](post-upgrade-validation.md)

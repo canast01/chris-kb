@@ -1,111 +1,85 @@
 ---
 tags:
+  - compatibility
+  - interoperability
   - reference
   - vmware
-  - interoperability
-  - compatibility
-description: "Interoperability reference for VMware product combinations. Use this page before planning upgrades or deploying new products to confirm component..."
+search:
+  boost: 1.5
+description: "How to check that VMware versions work together: the matrix, the version list of VCF 5.2.5 and 9.1.2, and the rules that stop most mistakes."
 ---
-# VMware Interoperability and Compatibility Matrix
+# VMware Compatibility
 
 <div class="kb-summary">
-Interoperability reference for VMware product combinations. Use this page before planning upgrades or deploying new products to confirm component compatibility. The authoritative source is the [VMware Product Interoperability Matrix](https://interopmatrix.vmware.com/) — always verify before purchasing or deploying.
+Do these versions work together? How to find out in five minutes.
 
-*Applies to: vSphere 7.x / 8.x, NSX 4.x, VCF 5.x, Aria Suite 8.x*
+*Applies to: vSphere 8 and 9, NSX 4 and 9, VCF 5.2 and 9.1*
 </div>
-
-```d2
-direction: down
-
-vsphere_80_component_compatibility: "vSphere 8.0 — Component Compatibility" {shape: rectangle}
-vsphere_70_component_compatibility: "vSphere 7.0 — Component Compatibility" {shape: rectangle}
-vcf_5x_bom_bill_of_materials: "VCF 5.x BOM (Bill of Materials)" {shape: rectangle}
-nsx_interoperability: "NSX Interoperability" {shape: rectangle}
-hardware_compatibility_hcl: "Hardware Compatibility (HCL)" {shape: rectangle}
-key_interoperability_rules: "Key Interoperability Rules" {shape: rectangle}
-
-vsphere_80_component_compatibility -> vsphere_70_component_compatibility: uses
-vsphere_70_component_compatibility -> vcf_5x_bom_bill_of_materials: uses
-vcf_5x_bom_bill_of_materials -> nsx_interoperability: uses
-nsx_interoperability -> hardware_compatibility_hcl: uses
-hardware_compatibility_hcl -> key_interoperability_rules: uses
-```
 
 ## Before you begin
 
-- **Always verify on the official tool:** [interopmatrix.vmware.com](https://interopmatrix.vmware.com/) — the matrix below is a reference snapshot and may not reflect latest patches.
-- When upgrading one component, check all dependent products in the matrix before proceeding.
-- VCF bundles validated component versions — use VCF BOM for VCF deployments rather than mixing versions independently.
+Write down the **exact build** of vCenter, ESXi, NSX and your other products. "Version 8" is not enough.
 
-## Component Compatibility by Version
+```powershell
+Connect-VIServer <vcenter>
+$global:DefaultVIServer | Select-Object Name, Version, Build
+Get-VMHost | Group-Object Version, Build | Select-Object Name, Count
+```
 
-=== "vSphere 8.0"
+## Check it
 
-    | Component | Min Supported Version | Notes |
-    |---|---|---|
-    | NSX-T / NSX | NSX-T 3.2.x / NSX 4.x | NSX 4.x is current; 3.2 supported on vSphere 8.0 |
-    | vSAN | 8.0 (same build as vSphere) | vSAN version always matches vSphere version |
-    | SRM | 8.6+ | SRM 8.5 and earlier not supported on vSphere 8.0 |
-    | vSphere Replication | 8.6+ | Must match or exceed SRM version |
-    | Aria Operations | 8.12+ | 8.10 and earlier not supported on vSphere 8.0 |
-    | Aria Automation | 8.12+ | Requires vCenter 8.0 plug-in compatibility |
-    | Horizon | 8 (2206+) | Horizon 7.x not compatible with vSphere 8.0 |
-    | VCF | 5.0+ | VCF 4.x uses vSphere 7.0; not compatible with 8.0 SDDC |
-    | Tanzu (TKG) | TKG 2.x | TKG 1.x not supported on vSphere 8.0 Supervisor |
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Exact versions\nwritten down"
+b: "VCF or VxRail?"
+c: "Take the versions\nfrom the release"
+d: "Check each pair\nin the matrix"
+e: "Check hardware\nand backup"
+a -> b
+b -> c: "yes"
+b -> d: "no"
+c -> e
+d -> e
+```
 
-=== "vSphere 7.0"
-
-    | Component | Supported Versions | Notes |
-    |---|---|---|
-    | NSX-T | 3.0 – 3.2, NSX 4.x | NSX 4.x backward-compatible with vSphere 7.0 |
-    | vSAN | 7.0 (same build) | |
-    | SRM | 8.3 – 8.8 | |
-    | Aria Operations | 8.6 – 8.16 | |
-    | Aria Automation | 8.6 – 8.16 | |
-    | VCF | 4.3 – 4.5 | |
-
-## VCF 5.x BOM (Bill of Materials)
-
-VCF 5.x bundles specific validated versions — mixing outside the BOM is unsupported:
-
-| Component | VCF 5.2 BOM Version |
+| What | Where |
 |---|---|
-| ESXi | 8.0 U3 |
-| vCenter | 8.0 U3 |
-| NSX | 4.2.x |
-| vSAN | 8.0 U3 (auto — same as vSphere) |
-| Aria Automation | 8.16.x |
-| Aria Operations | 8.16.x |
-| Aria Ops for Logs | 8.16.x |
+| VMware products with each other | [Interoperability Matrix](https://interopmatrix.broadcom.com/) |
+| From one version to the next | The same page, tab *Upgrade Path* |
+| Servers, cards, vSAN disks | [Compatibility Guide](https://compatibilityguide.broadcom.com/) |
 
-> For the exact build numbers, consult the [VCF Release Notes](https://docs.vmware.com/en/VMware-Cloud-Foundation/) for your version.
+There's no big table of versions here on purpose. It would be old after the next patch.
 
-## NSX Interoperability
+## Rules that stop most mistakes
 
-| NSX Version | vSphere Min | vSphere Max | VCF |
-|---|---|---|---|
-| NSX 4.2 | vSphere 7.0 U3 | vSphere 8.0 U3 | VCF 5.2 |
-| NSX 4.1 | vSphere 7.0 U2 | vSphere 8.0 U2 | VCF 5.1 |
-| NSX-T 3.2 | vSphere 6.7 U3 | vSphere 8.0 U1 | VCF 4.5 |
-
-## Hardware Compatibility (HCL)
-
-- **ESXi HCL:** [vmware.com/resources/compatibility](https://www.vmware.com/resources/compatibility/search.php)
-- **vSAN HCL:** [Separate HCL tool](https://www.vmware.com/resources/compatibility/search.php?deviceCategory=vsan) — required for vSAN support
-- **NSX HCL:** NIC models must be on NSX HCL for VDS uplinks
-
-## Key Interoperability Rules
-
-| Rule | Detail |
+| Rule | Why |
 |---|---|
-| vSAN version = vSphere version | Always identical build; cannot mix |
-| NSX Manager ≥ ESXi version | NSX must be at same or higher than ESXi when upgrading |
-| SRM requires paired vSphere versions | Both sites must run compatible vSphere versions |
-| Aria Suite Lifecycle manages upgrades | Use LCM for all Aria product upgrades to maintain compatibility |
-| VCF BOM is authoritative for VCF | Never upgrade individual components outside VCF LCM |
+| vCenter is the same version as the hosts, or newer | An older vCenter can't manage newer hosts |
+| vSAN has the version of the host | It's part of ESX. You can't choose it |
+| Both sites fit together | Site recovery needs matching versions on **both** sides |
+| VCF: only versions from its list | Other mixes are not tested |
+| Backup first | It must support the **new** version before you start |
+| New version must be newer **by date** | [See the example](../lifecycle/index.md#upgrade-paths) |
+
+## Version lists of VCF
+
+| | VCF 5.2.5 | VCF 9.1.2 |
+|---|---|---|
+| Date | November 19, 2026 | November 24, 2026 |
+| vCenter | 8.0 Update 3m | 9.1.2.0 |
+| ESXi / ESX | 8.0 Update 3m | 9.1.2.0 |
+| vSAN | In ESXi | 9.1.2.0 |
+| NSX | 4.2.5 | 9.1.2.0 |
+| Operations and automation | Aria Suite Lifecycle 8.18.0 Patch 10 | VCF Operations and VCF Automation 9.1.2.0 |
+
+There can be newer patches for single parts. The release notes show them.
+
+Sources: [VCF 5.2.5](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vcf-release-notes/vmware-cloud-foundation-525-release-notes.html), [VCF 9.1.2](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-2-0-release-notes.html). Read on December 31, 2026.
 
 ## See also
 
-- [VMware Product Lifecycle and EOL](../lifecycle/)
-- [VMware Upgrade Readiness](../upgrade-readiness/)
-- [VCF — Architecture](../../products/vmware-cloud-foundation/architecture/how-it-works/)
+- [Versions and end dates](../lifecycle/index.md)
+- [Full compatibility check before an upgrade](../upgrade-readiness/compatibility-review.md)

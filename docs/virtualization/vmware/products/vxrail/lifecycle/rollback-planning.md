@@ -1,82 +1,83 @@
 ---
 tags:
   - vxrail
-description: "VxRail Node Replacement Checklist reference covering Confirm the Issue, Capture Current Node Details, Validate Cluster Health Before Replacement..."
+description: "What to do when a VxRail update stops half way, why there is no simple way back, and a checklist for replacing a node."
 ---
-# VxRail Node Replacement Checklist
-
+# VxRail — Failed Update and Node Replacement
 
 <div class="kb-summary">
-VxRail Node Replacement Checklist reference covering Confirm the Issue, Capture Current Node Details, Validate Cluster Health Before Replacement, Maintenance Mode, Dell Replacement Workflow and 2 more sections.
+An update has stopped, or a node must be replaced.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0*
 </div>
-![VxRail Node Replacement Checklist](../../../../../assets/virtualization-vmware-vxrail-lifecycle-rollback-planning.svg)
 
+## Before you begin
 
-Rollback Decision Tree
+Get a support case with Dell open **first**. For a node, also create the steps for your model in Dell **SolVe Online**. Dell warns of data loss without them.
 
+## An update has stopped
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-confirm_the_issue: "Confirm the Issue" {shape: rectangle}
-capture_current_node_details: "Capture Current Node Details" {shape: rectangle}
-validate_cluster_health_before_repla: "Validate Cluster Health Before Replacement" {shape: rectangle}
-maintenance_mode: "Maintenance Mode" {shape: rectangle}
-dell_replacement_workflow: "Dell Replacement Workflow" {shape: rectangle}
-validate_node_rejoin: "Validate Node Rejoin" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> confirm_the_issue
-confirm_the_issue -> capture_current_node_details
-capture_current_node_details -> validate_cluster_health_before_repla
-validate_cluster_health_before_repla -> maintenance_mode
-maintenance_mode -> dell_replacement_workflow
-dell_replacement_workflow -> validate_node_rejoin
-validate_node_rejoin -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Update stopped"
+b: "Are the VMs running?"
+c: "Don't start\nanything again"
+d: "Collect logs,\nopen a Dell case"
+e: "Repair the cause,\ncontinue the update"
+h: "First help the VMs:\nstart them elsewhere"
+a -> b
+b -> c: "yes"
+b -> h: "no"
+h -> d
+c -> d -> e
 ```
 
-## Confirm the Issue
+**Plan to go forward, not back.** I found no Dell description of a simple way back to the old version. A backup restores VxRail Manager or vCenter, **not the whole cluster**.
 
-- Confirm the failed node or part with Dell support
-- Review the Dell support case for replacement guidance
-- Confirm replacement hardware part numbers
+- A mix of old and new nodes runs for some time. That's normal during an update.
+- **Don't** restart the update again and again.
+- **Don't** update a single host by hand.
+- **Don't** delete VxRail Manager.
 
-## Capture Current Node Details
+## Replace a node
 
-- Hostname and IP address
-- Serial number
-- Model
-- Current firmware version
-- Cluster assignment
+**Before**
 
-## Validate Cluster Health Before Replacement
+- [ ] Dell has confirmed that the **node** is the problem
+- [ ] Name, addresses, serial number and version are written down
+- [ ] vSAN is healthy, with no resync
+- [ ] The other nodes have room for all VMs **and** the data
 
-- Confirm cluster is healthy enough to tolerate node removal
-- Confirm vSAN can maintain data availability without this node (check FTT policy)
-- Confirm no active vSAN resyncs that would be disrupted
+**Take it out**
 
-## Maintenance Mode
+1. Choose the right option for maintenance mode:
 
-- Place the node into maintenance mode with the correct evacuation option
-- Wait for vSAN to evacuate or ensure data accessibility before proceeding
+    | Option | When |
+    |---|---|
+    | **Full data migration** | The node doesn't come back. Needs enough hosts and space |
+    | Ensure accessibility | Only for a short restart |
 
-## Dell Replacement Workflow
+2. Wait until vSAN has finished.
+3. Follow Dell's SolVe steps to remove the node.
 
-- Follow Dell's guided replacement steps from the support case
-- Confirm firmware on replacement hardware before insertion
-- Do not skip Dell iDRAC or Lifecycle Controller steps
+**Put the new one in**
 
-## Validate Node Rejoin
+1. The new node needs a version that fits your cluster. Dell tells you which.
+2. Add it with **VxRail Manager**, not by hand in vCenter.
+3. Wait until vSAN has finished copying.
 
-- Confirm the replacement node appears in VxRail Manager
-- Confirm it joins the vSAN cluster and disk groups are healthy
-- Monitor vSAN rebalancing until complete
+**After**
 
-## Confirm vSAN Object Health
+- [ ] The node is green in VxRail Manager
+- [ ] All vSAN objects are healthy
+- [ ] VxRail Manager has a new backup
 
-- Run vSAN Skyline Health after rebalancing completes
-- Confirm all objects are Healthy or Compliant
-- Confirm cluster capacity is back to normal
+Sources: Dell's VxRail 8.0.x Administration Guide, from Dell Support. Nothing here was run on a real system.
+
+## See also
+
+- [Update problems](../troubleshooting/lcm-failures.md)
+- [Get help from Dell](../troubleshooting/escalation.md)

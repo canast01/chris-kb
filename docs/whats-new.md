@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — VMware licences and end dates: corrected from Broadcom
+
+- **[End dates](virtualization/vmware/reference/lifecycle/index.md):** support for vSphere 8, NSX 4, VCF 5.2 and Aria 8.18 ends on October 11, 2027. **VCF 9.0 ends even earlier**, so go to 9.1.1 or newer.
+- **[Licences](virtualization/vmware/reference/licensing/index.md):** vSphere Foundation has all of vSAN. Version 9 needs a report every 180 days. The two old pages contradicted each other.
+- **[HA](virtualization/vmware/topics/ha-admission-control/index.md), [host isolation](virtualization/vmware/topics/host-isolation-response/index.md) and [failure domains](virtualization/vmware/topics/cluster-failure-domains/index.md):** new in plain words, without the commands that didn't exist.
+- **[Data governance](security/data-protection/data-governance/index.md)** has all its steps again.
+
 ### 2026-12-31 — Section overviews: start with what you need
 
 - **18 overview pages are new.** [Security](security/index.md), [Networking](networking/index.md), [Backup](backup/index.md) and [VMware](virtualization/vmware/index.md) now start with the problem, not with a list of products.

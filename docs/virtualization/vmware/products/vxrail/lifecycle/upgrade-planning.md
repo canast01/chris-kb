@@ -1,110 +1,60 @@
 ---
 tags:
   - vxrail
+description: "Plan a VxRail update: choose the version, read the Update Advisor Report, check time and capacity, and prepare backups and people."
 ---
 # VxRail — Upgrade Planning
 
-*Applies to: Dell VxRail 7.x / 8.x*
-![VxRail — Upgrade Planning](../../../../../assets/virtualization-vmware-vxrail-lifecycle-upgrade-planning.svg)
+<div class="kb-summary">
+Plan the update before you book a date.
 
+*Applies to: Dell VxRail 8.0*
+</div>
 
+## Before you begin
 
+You need access to VxRail Manager, vCenter and [Dell Support](https://www.dell.com/support), and a linked support account.
+
+## The plan
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-phase_1_planning: "Phase 1: Planning" {shape: rectangle}
-phase_2_preupgrade_health_checks: "Phase 2: Pre-Upgrade Health Checks" {shape: rectangle}
-phase_3_preupgrade_support_bundle: "Phase 3: Pre-Upgrade Support Bundle" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> phase_1_planning
-phase_1_planning -> phase_2_preupgrade_health_checks
-phase_2_preupgrade_health_checks -> phase_3_preupgrade_support_bundle
-phase_3_preupgrade_support_bundle -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Write down\nwhat runs now"
+b: "Choose the version,\nread its notes"
+c: "Read the Update\nAdvisor Report"
+d: "Anything red?"
+f: "Fix it first"
+e: "Book the date"
+a -> b -> c -> d
+d -> f: "yes"
+f -> c
+d -> e: "no"
 ```
 
-## Phase 1: Planning
+**1. What runs now?** VxRail version, node models, open alarms and open Dell cases.
 
-### Capture Current State
+**2. Which version?** Read Dell's release notes: known problems, special steps, and which version you can come from. **Some 17G nodes need TPM steps first.**
 
-Document:
+**3. What does the report say?** The **Update Advisor Report** in VxRail Manager shows if the cluster is ready, how long it will take, the last backup, and links for each problem. Without internet, load two small files from Dell first. See [Bundles](bundle-management.md).
 
-- VxRail cluster name and version
-- VxRail Manager version
-- vCenter version
-- ESXi version and vSAN version
-- Node models and serial numbers
-- Firmware bundle and driver versions
-- Current alarms and open support cases
+**4. Is there room?** The nodes restart **one after the other**. The rest must carry all VMs in that time.
 
-### Confirm Target Version
+**5. Other products?** Backup, NSX and site recovery must support the new version. See [Compatibility](../../../reference/interoperability/index.md).
 
-- Target VxRail version and upgrade path
-- Internet-connected or offline upgrade method
-- Expected upgrade duration
-- Known issues for the target version
-- Required Dell support engagement if any
+## Before you book
 
-### Review Release Notes
+- [ ] Report is green, or each problem has an owner
+- [ ] Backup of **VxRail Manager** and **vCenter** is planned for the same day
+- [ ] The time from the report fits, with reserve
+- [ ] Application owners and the backup team know it
+- [ ] Someone can open a Dell case during the work
 
-Check:
+Sources: Dell's VxRail 8.0.x Administration Guide and Release Notes, from Dell Support. Nothing here was run on a real system.
 
-- Fixed and known issues
-- Firmware and driver changes
-- vCenter compatibility
-- Required pre-checks
-- Upgrade limitations
+## See also
 
----
-
-## Phase 2: Pre-Upgrade Health Checks
-
-### VxRail Manager
-
-- UI loads and communicates with vCenter
-- Services healthy, certificate valid
-- Enough disk space
-- No failed prior upgrade tasks
-
-### vCenter
-
-- Login works, services healthy
-- All hosts Connected, no unexpected maintenance mode
-- HA and DRS healthy, no critical alarms
-
-### vSAN Skyline Health
-
-- Green — no failed disks, no inaccessible or degraded objects
-- No unexpected resync, capacity within safe limits
-
-### Hardware (Each Node)
-
-- iDRAC reachable
-- PSU, memory, CPU, fans, NICs, and disks healthy
-- No predictive failures
-- Firmware inventory available
-
-### DNS, NTP, and Backup
-
-- Forward and reverse DNS working for all nodes and vCenter
-- NTP synchronized across all nodes
-- vCenter backup completed
-- Critical VM backups completed
-- Backup team aware of maintenance
-
----
-
-## Phase 3: Pre-Upgrade Support Bundle
-
-Collect before starting:
-
-- VxRail Manager support bundle
-- vCenter, ESXi, vSAN, and iDRAC logs if issues exist
-
-Save with standard name:
-
-```text
-vxrail-support-bundle-CLUSTERNAME-YYYY-MM-DD.zip
-```
+- [Check before the update](pre-checks.md)
+- [Run the update](../operations/install-upgrade.md)
