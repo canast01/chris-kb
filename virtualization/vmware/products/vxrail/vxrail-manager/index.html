@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs.">
+        <meta name="description" content="VxRail Manager: check the service, follow updates, collect logs, fix the connection to Dell and look after certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Manager", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/vxrail-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Manager", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/vxrail-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail Manager: check the service, follow updates, collect logs, fix the connection to Dell and look after certificates.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail Manager - Chris KB" />
-<meta property="og:description" content="VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs." />
+<meta property="og:description" content="VxRail Manager: check the service, follow updates, collect logs, fix the connection to Dell and look after certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/vxrail-manager/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/vxrail-manager/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail Manager - Chris KB" />
-<meta property="twitter:description" content="VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs." />
+<meta property="twitter:description" content="VxRail Manager: check the service, follow updates, collect logs, fix the connection to Dell and look after certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/vxrail-manager/index.png" />
 </head>
   
@@ -9871,42 +9871,51 @@
 
 <h1 id="vxrail-manager">VxRail Manager<a class="headerlink" href="#vxrail-manager" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs.</p>
-<p><em>Applies to: VxRail 7.x · 8.x</em></p>
+<p>Look after VxRail Manager itself, and collect data for Dell.</p>
+<p><em>Applies to: Dell VxRail 8.0</em></p>
 </div>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="service-health/">
   <strong>Service Health</strong>
-  <span>VxRail Manager service status, UI access, alerts, and management plane checks.</span>
+  <span>Does it run? Page, API and restore.</span>
 </a>
 
 <a class="kb-card" href="lifecycle-jobs/">
-  <strong>Lifecycle Jobs</strong>
-  <span>Lifecycle task review, bundle status, failed jobs, and retry planning.</span>
+  <strong>Update Jobs</strong>
+  <span>Follow a running update.</span>
 </a>
 
 <a class="kb-card" href="support-bundles/">
   <strong>Support Bundles</strong>
-  <span>Support bundle creation, evidence capture, case attachment, and collection issues.</span>
-</a>
-
-<a class="kb-card" href="connectivity/">
-  <strong>Connectivity</strong>
-  <span>Connectivity to vCenter, hosts, Dell services, DNS, NTP, and support endpoints.</span>
-</a>
-
-<a class="kb-card" href="certificates/">
-  <strong>Certificates</strong>
-  <span>Certificate status, expiration review, renewal planning, and service impact.</span>
+  <span>Collect data for a Dell case.</span>
 </a>
 
 <a class="kb-card" href="logs/">
   <strong>Logs</strong>
-  <span>Useful VxRail Manager logs, collection patterns, timestamps, and case evidence.</span>
+  <span>Which logs there are.</span>
+</a>
+
+<a class="kb-card" href="connectivity/">
+  <strong>Connection to Dell</strong>
+  <span>Account, heartbeat and API.</span>
+</a>
+
+<a class="kb-card" href="certificates/">
+  <strong>Certificates</strong>
+  <span>Renew and import.</span>
 </a>
 
 </div>
+
+<h2 id="if-vxrail-manager-is-down">If VxRail Manager is down<a class="headerlink" href="#if-vxrail-manager-is-down" title="Permanent link">&para;</a></h2>
+<p>Your VMs <strong>keep running</strong>. You can't start updates, and Dell gets no messages from the cluster. Check these in order:</p>
+<ol>
+<li>Is the VM switched on in vCenter?</li>
+<li>Are DNS and the clock right?</li>
+<li>Has the certificate expired?</li>
+<li>Then collect logs and open a case with Dell. <strong>Don't delete the VM.</strong></li>
+</ol>
 
 
 
@@ -9929,7 +9938,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:52:06 UTC"><span class="timeago" datetime="2026-12-31T22:52:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:52:06 UTC">2026-12-31</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail hardware notes for nodes, disks, NICs, power, cooling, iDRAC, and firmware inventory.">
+        <meta name="description" content="VxRail hardware: node health, disk replacement, network cards, power, iDRAC and firmware versions, and what to check before you pull a disk.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Hardware", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/hardware/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail hardware notes for nodes, disks, NICs, power, cooling, iDRAC, and firmware inventory.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Hardware", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/hardware/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail hardware: node health, disk replacement, network cards, power, iDRAC and firmware versions, and what to check before you pull a disk.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail Hardware - Chris KB" />
-<meta property="og:description" content="VxRail hardware notes for nodes, disks, NICs, power, cooling, iDRAC, and firmware inventory." />
+<meta property="og:description" content="VxRail hardware: node health, disk replacement, network cards, power, iDRAC and firmware versions, and what to check before you pull a disk." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/hardware/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/hardware/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail Hardware - Chris KB" />
-<meta property="twitter:description" content="VxRail hardware notes for nodes, disks, NICs, power, cooling, iDRAC, and firmware inventory." />
+<meta property="twitter:description" content="VxRail hardware: node health, disk replacement, network cards, power, iDRAC and firmware versions, and what to check before you pull a disk." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/hardware/index.png" />
 </head>
   
@@ -9871,41 +9871,48 @@
 
 <h1 id="vxrail-hardware">VxRail Hardware<a class="headerlink" href="#vxrail-hardware" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VxRail hardware notes for nodes, disks, NICs, power, cooling, iDRAC, and firmware inventory.</p>
-<p><em>Applies to: VxRail 7.x · 8.x</em></p>
+<p>Check and replace hardware in VxRail nodes.</p>
+<p><em>Applies to: Dell VxRail 8.0</em></p>
 </div>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="node-health/">
   <strong>Node Health</strong>
-  <span>Node hardware status, sensors, alerts, and serviceability checks.</span>
+  <span>See the state of each node.</span>
 </a>
 
 <a class="kb-card" href="disk-replacement/">
   <strong>Disk Replacement</strong>
-  <span>Disk fault workflow, vSAN impact, replacement validation, and vendor handoff.</span>
+  <span>One disk at a time, with SolVe.</span>
 </a>
 
 <a class="kb-card" href="nic-health/">
-  <strong>NIC Health</strong>
-  <span>Physical NIC state, link status, uplinks, redundancy, and troubleshooting.</span>
+  <strong>Network Cards</strong>
+  <span>Links, state and distributed switch.</span>
 </a>
 
 <a class="kb-card" href="power-cooling/">
   <strong>Power and Cooling</strong>
-  <span>Power supply, thermal, fan, and environmental alert review.</span>
+  <span>Power supplies, fans and events.</span>
 </a>
 
 <a class="kb-card" href="idrac/">
   <strong>iDRAC</strong>
-  <span>iDRAC access, hardware inventory, logs, alerts, and support evidence.</span>
+  <span>Users, passwords and logs.</span>
 </a>
 
 <a class="kb-card" href="firmware-inventory/">
-  <strong>Firmware Inventory</strong>
-  <span>Firmware versions, drift review, lifecycle alignment, and upgrade notes.</span>
+  <strong>Firmware Versions</strong>
+  <span>Which version runs where?</span>
 </a>
 
+</div>
+
+<h2 id="before-you-replace-a-part">Before you replace a part<a class="headerlink" href="#before-you-replace-a-part" title="Permanent link">&para;</a></h2>
+<p><img alt="Before you replace a part diagram: Dell confirms the broken part, Is vSAN healthy, no resync?, Wait, Get the steps from Dell SolVe, Replace ONE part" src="kroki-generated-73a0764a-235d-3b4e-8d21-c93aa051da83.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Don't pull a second disk</p>
+<p>While vSAN repairs itself, a second missing disk or node can mean <strong>lost data</strong>.</p>
 </div>
 
 
@@ -9929,7 +9936,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:52:06 UTC"><span class="timeago" datetime="2026-12-31T22:52:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:52:06 UTC">2026-12-31</span>
   </span>
 
     

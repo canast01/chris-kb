@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Local AI: run open models with Ollama on your own computer or server, and choose, install and watch NVIDIA GPUs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Local AI &amp; GPU Workloads", "url": "https://chrisanastasiadis.com/compute/local-ai/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-06-09"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Local AI &amp; GPU Workloads", "url": "https://chrisanastasiadis.com/compute/local-ai/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Local AI: run open models with Ollama on your own computer or server, and choose, install and watch NVIDIA GPUs.", "dateModified": "2026-12-31", "datePublished": "2026-06-09"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Local AI &amp; GPU Workloads - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Local AI: run open models with Ollama on your own computer or server, and choose, install and watch NVIDIA GPUs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Local AI &amp; GPU Workloads - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Local AI: run open models with Ollama on your own computer or server, and choose, install and watch NVIDIA GPUs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/index.png" />
 </head>
   
@@ -6778,6 +6778,24 @@
   
                   
 
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">ai</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
+  </nav>
+
 
   
   
@@ -6785,21 +6803,29 @@
 
 <h1 id="local-ai-gpu-workloads">Local AI &amp; GPU Workloads<a class="headerlink" href="#local-ai-gpu-workloads" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>On-premises AI/ML compute — GPU hardware management, driver configuration, and running large language models locally with Ollama. Covers sizing, performance, and operational procedures for GPU-accelerated infrastructure.</p>
-<p><em>Applies to: Local AI</em></p>
+<p>Run AI models on your own hardware. No data leaves your network.</p>
+<p><em>Applies to: Ollama and NVIDIA data centre GPUs</em></p>
 </div>
 <div class="kb-grid kb-grid-2">
 
 <a class="kb-card" href="ollama/">
-  <strong>Ollama (Local LLMs)</strong>
-  <span>Run LLMs locally on-prem using Ollama — model management, GPU acceleration, CLI reference, and API integration.</span>
+  <strong>Ollama</strong>
+  <span>Run open models: setup, commands and fixes.</span>
 </a>
 
 <a class="kb-card" href="gpu/">
   <strong>GPU Workloads</strong>
-  <span>GPU instance types, driver management, CUDA toolkits, performance tuning, and workload scheduling for AI/ML.</span>
+  <span>Choose a card, install the driver, find problems.</span>
 </a>
 
+</div>
+
+<h2 id="does-the-model-fit">Does the model fit?<a class="headerlink" href="#does-the-model-fit" title="Permanent link">&para;</a></h2>
+<p><img alt="Does the model fit? diagram: Does the model fit in the GPU memory?, Fast, Partly on the processor: slow, Take a smaller model, or a smaller version (Q4), yes" src="kroki-generated-02a39990-6a9b-34e7-8fcb-7bb0bfba243d.svg" /></p>
+<p><strong>Rule of thumb:</strong> a model with 8 billion parameters in Q4 needs about 5 GB. Long texts need more. <code>ollama ps</code> shows how much runs on the GPU.</p>
+<div class="admonition warning">
+<p class="admonition-title">Ollama has no login</p>
+<p>Everybody who reaches the port can use it. Keep it on the local computer, or put a server with a login in front.</p>
 </div>
 
 
@@ -6823,7 +6849,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 18:29:13 UTC"><span class="timeago" datetime="2026-06-28T18:29:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 18:29:13 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:52:06 UTC"><span class="timeago" datetime="2026-12-31T22:52:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:52:06 UTC">2026-12-31</span>
   </span>
 
     
