@@ -1,139 +1,84 @@
 ---
 tags:
-  - azure
+  - cloud
   - ai
-description: "Azure OpenAI model availability varies by region and subscription tier. Some models require explicit access approval. This page covers checking..."
+  - azure
+description: "Azure OpenAI model access: which models your region has, how quota works, how to ask for more, and when you need a form."
 ---
 # Azure OpenAI Model Access
 
 <div class="kb-summary">
-Azure OpenAI model availability varies by region and subscription tier. Some models require explicit access approval. This page covers checking availability, requesting quota, and managing rate limits.
+Which models you can use, how much, and until when.
 
-*Applies to: Azure OpenAI*
+*Applies to: Azure OpenAI (Microsoft Foundry), checked on 2026-12-31*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-model_availability_by_region: "Model Availability by Region" {shape: rectangle}
-requesting_access_for_gated_models: "Requesting Access for Gated Models" {shape: rectangle}
-quota_and_rate_limits: "Quota and Rate Limits" {shape: rectangle}
-rate_limit_headers: "Rate Limit Headers" {shape: rectangle}
-multiregion_strategy: "Multi-Region Strategy" {shape: rectangle}
-common_access_issues: "Common Access Issues" {shape: rectangle}
-
-model_availability_by_region -> requesting_access_for_gated_models: uses
-requesting_access_for_gated_models -> quota_and_rate_limits: uses
-quota_and_rate_limits -> rate_limit_headers: uses
-rate_limit_headers -> multiregion_strategy: uses
-multiregion_strategy -> common_access_issues: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+r: "Is the model in\nyour region?"
+q: "Enough quota?"
+e: "How long does\nit still live?"
+d: "Create the deployment"
+r -> q -> e -> d
 ```
 
-## Model Availability by Region
-
-Not all models are available in all regions. Use the Azure portal or CLI to list available models for your resource's region.
+## Which models are there?
 
 ```bash
-# List models available in a region
-az cognitiveservices account list-models \
-  --name my-aoai-resource \
-  --resource-group my-rg \
+az cognitiveservices model list --location swedencentral \
+  --query "[?kind=='OpenAI'].{model:model.name, version:model.version, types:join(', ', model.skus[].name)}" \
   --output table
-
-# Or via REST
-curl -s \
-  "https://management.azure.com/subscriptions/SUB_ID/providers/Microsoft.CognitiveServices/locations/eastus/models?api-version=2023-05-01" \
-  -H "Authorization: Bearer $(az account get-access-token --query accessToken -o tsv)" \
-  | jq '.value[] | select(.kind=="OpenAI") | {name:.model.name, version:.model.version, capacity:.model.maxCapacity}'
 ```
 
-Key models and typical regional availability (as of early 2026):
+This is better than any list on a web page, because it changes often.
 
-| Model | Generally Available Regions |
-|---|---|
-| gpt-4o (2024-11-20) | eastus, eastus2, swedencentral, westus, westus3 |
-| gpt-4o-mini | eastus, eastus2, swedencentral, westeurope |
-| o1 | eastus2, swedencentral |
-| o3-mini | eastus, eastus2, swedencentral |
-| text-embedding-3-large | Most regions |
+## Do you need permission?
 
-## Requesting Access for Gated Models
+Normally not. You need a form from Microsoft only for:
 
-Some models (e.g., o1, GPT-4o fine-tuning) require a request form. Submit via the Azure OpenAI Limited Access portal. Access is typically granted within 1–5 business days.
+- models that Microsoft calls *Limited Access*
+- turning content filters partly or fully **off**
+- changing the abuse monitoring
 
-For standard models, access is automatic once you have an Azure OpenAI resource in a supported region.
+You can make the filters stricter or a bit less strict without a form.
 
-## Quota and Rate Limits
+!!! note "Changes on 15 January 2027"
+    For models that come out on or after this day, Microsoft no longer offers modified abuse monitoring. It stays for older models, if you already have the approval.
 
-Quota is expressed in Tokens Per Minute (TPM) per model per region, shared across all Standard deployments of that model in the region.
+## Quota
+
+Quota is the number of tokens a minute (TPM) that your **subscription** may use, for each region, model and type. All deployments share it.
 
 ```bash
-# Check current quota usage
-az cognitiveservices usage list \
-  --location eastus \
-  --query "[?contains(name.value,'OpenAI')]" \
-  --output table
-
-# Request a quota increase via REST
-curl -X PUT \
-  "https://management.azure.com/subscriptions/SUB_ID/providers/Microsoft.CognitiveServices/locations/eastus/commitmentPlans/gpt-4o-quota?api-version=2023-05-01" \
-  -H "Authorization: Bearer $(az account get-access-token --query accessToken -o tsv)" \
-  -H "Content-Type: application/json" \
-  -d '{"properties":{"hostingModel":"Web","planType":"ProvisionedManaged","current":{"tier":"T1","count":1}}}'
+az cognitiveservices usage list --location swedencentral --output table
 ```
 
-## Rate Limit Headers
+**Ask for more:** Foundry portal → *Manage* → *Quota* → *Request quota*. Microsoft can say no, above all when you don't use what you have.
 
-The API returns rate limit info in response headers. Log these to detect approaching limits before 429s occur.
+A second resource in the same region **doesn't** give you more. It shares the same quota.
+
+## See what's left
 
 ```python
-from openai import AzureOpenAI
-import os
-
-client = AzureOpenAI(
-    azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
-    api_key=os.environ["AZURE_OPENAI_API_KEY"],
-    api_version="2024-02-01"
-)
-
-# Access raw HTTP response to read headers
-with client.chat.completions.with_raw_response.create(
-    model="gpt4o-prod",
-    messages=[{"role": "user", "content": "Hello"}]
-) as response:
-    print("Remaining requests:", response.headers.get("x-ratelimit-remaining-requests"))
-    print("Remaining tokens:", response.headers.get("x-ratelimit-remaining-tokens"))
-    print("Reset time:", response.headers.get("x-ratelimit-reset-requests"))
-    completion = response.parse()
+raw = client.responses.with_raw_response.create(
+    model="<deployment>", input="Hi", store=False)
+for name in ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens"):
+    print(name, raw.headers.get(name))
+print(raw.parse().output_text)
 ```
 
-## Multi-Region Strategy
+## If one region fails
 
-Distribute load across regions to increase effective quota and improve resilience.
+- *Global* and *Data Zone* types already spread the work. But **your resource is still in one region**
+- For more safety, have a second resource in another region, with the same deployment names
+- Use a gateway, such as Azure API Management, that changes over when one fails. Choosing one at random isn't enough
+- Test it twice a year
 
-```python
-import random
-from openai import AzureOpenAI
+## End dates
 
-ENDPOINTS = [
-    {"endpoint": "https://aoai-eastus.openai.azure.com", "key": "KEY_EASTUS"},
-    {"endpoint": "https://aoai-swedencentral.openai.azure.com", "key": "KEY_SWEDEN"},
-]
+Microsoft tells you at least **60 days** before a normal model ends, and 15 days for a preview. The e-mail goes to the owners of the subscription. **Check that somebody reads it.** [All dates](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule).
 
-def get_client():
-    ep = random.choice(ENDPOINTS)
-    return AzureOpenAI(
-        azure_endpoint=ep["endpoint"],
-        api_key=ep["key"],
-        api_version="2024-02-01"
-    )
-```
-
-## Common Access Issues
-
-| Error | Meaning | Resolution |
-|---|---|---|
-| `ResourceNotFound` | Model not deployed | Create deployment in the resource |
-| `PermissionDenied` | No access to model family | Submit access request form |
-| `QuotaExceeded` | Regional TPM limit reached | Request quota increase or add region |
-| `ModelVersionRetired` | Using old API version | Update to a supported model version |
+Sources: [quota](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota), [limited access](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/limited-access), [how models end](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements), [second region](https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/business-continuity-disaster-recovery).

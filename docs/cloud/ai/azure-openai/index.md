@@ -1,144 +1,108 @@
+---
+tags:
+  - cloud
+  - ai
+  - azure
+description: "Azure OpenAI overview: end dates for gpt-4o, a first request with the v1 API and Entra ID, deployment types and where data goes."
+---
 # Azure OpenAI
 
 <div class="kb-summary">
-Azure OpenAI Service hosts GPT-4o and other models within Azure regions with private endpoints, Entra ID auth, and regional data residency. Models must be explicitly deployed before use; coverage includes deployment quota, Standard vs PTU capacity, network isolation, content filtering, and monitoring.
+OpenAI models that run in Microsoft Azure, with Azure sign-in, networks and bills.
 
-*Applies to: Azure OpenAI*
+*Applies to: Azure OpenAI (Microsoft Foundry), checked on 2026-12-31*
 </div>
 
-<div class="kb-grid kb-grid-5">
+!!! danger "gpt-4o and gpt-4.1 end in 2027"
+    `gpt-4o` version **2024-05-13 ends on 14 January 2027**. `gpt-4o` 2024-08-06 and 2024-11-20, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` end on **14 April 2027**. [Microsoft's list](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule).
+
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="deployments/">
   <strong>Deployments</strong>
-  <span>Creating and managing model deployments — Standard vs Provisioned Throughput Units (PTU), quota allocation, and deployment versioning.</span>
+  <span>Types, capacity, and how to change the model.</span>
 </a>
 
 <a class="kb-card" href="model-access/">
   <strong>Model Access</strong>
-  <span>Requesting model access per region, supported model versions, availability by geography, and capacity planning.</span>
+  <span>Regions, quota and end dates.</span>
 </a>
 
 <a class="kb-card" href="networking/">
   <strong>Networking</strong>
-  <span>Private Endpoint configuration, VNet integration, disabling public network access, and DNS resolution for private endpoints.</span>
+  <span>Private endpoints and DNS.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Entra ID managed identity auth, API key rotation, content filtering policy, prompt shield, and RBAC role assignments.</span>
+  <span>Sign-in, roles and content filters.</span>
 </a>
 
 <a class="kb-card" href="monitoring/">
   <strong>Monitoring</strong>
-  <span>Azure Monitor diagnostic settings, Log Analytics queries for token usage and latency, alerting on error rates and quota exhaustion.</span>
+  <span>Tokens, errors and speed.</span>
 </a>
 
 </div>
 
-## Quick Reference
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Your application"
+e: "Entra ID"
+r: "Azure OpenAI resource"
+d: "Deployment\n(a name that you choose)"
+m: "Model and version"
+a -> e: "1. get a token"
+a -> r: "2. send the request"
+r -> d -> m
+```
 
-### Deployment Types
+**You call the name of the deployment, and not the name of the model.**
 
-| Type | Capacity | Billing | Best For |
-|---|---|---|---|
-| Standard | Shared pool, auto-scaled | Per token | Variable workloads, dev/test |
-| Provisioned (PTU) | Dedicated throughput units | Reserved hourly | Latency-sensitive, high-volume production |
+## First request
 
-### Key Configuration Values
+Without a key, using Entra ID. Your account or managed identity needs the role *Cognitive Services OpenAI User*:
 
-| Parameter | Value / Notes |
-|---|---|
-| Base endpoint | `https://{resource-name}.openai.azure.com/` |
-| API version (stable) | `2024-02-01` |
-| Auth — API key | `api-key: {key}` header |
-| Auth — Entra ID | Bearer token from `DefaultAzureCredential` |
-| Deployment name | Set at resource creation; used in URL path |
-| Quota unit | TPM (tokens per minute) per deployment |
+```python
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
 
-### Content Filter Categories
+token = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://ai.azure.com/.default")
 
-| Category | Severities | Default Action |
-|---|---|---|
-| Violence | Low / Medium / High | Block at High |
-| Sexual | Low / Medium / High | Block at High |
-| Self-harm | Low / Medium / High | Block at High |
-| Hate / Fairness | Low / Medium / High | Block at High |
-| Prompt Shield | Jailbreak / Indirect attack | Block |
+client = OpenAI(
+    base_url="https://<resource>.openai.azure.com/openai/v1/",
+    api_key=token,
+)
+r = client.responses.create(
+    model="<deployment>",
+    input="What is a VLAN?",
+    store=False,
+)
+print(r.output_text)
+```
 
-## Common Operations
+With the **v1 API**, you use the normal `OpenAI` client, and you don't need a dated `api-version` any more.
+
+## Which version do you use now?
 
 ```bash
-# Set environment variables
-export AZURE_OPENAI_ENDPOINT="https://my-resource.openai.azure.com/"
-export AZURE_OPENAI_API_KEY="..."
-export AZURE_OPENAI_DEPLOYMENT="gpt-4o"
-export OPENAI_API_VERSION="2024-02-01"
-
-# Chat completion via REST
-curl "${AZURE_OPENAI_ENDPOINT}openai/deployments/${AZURE_OPENAI_DEPLOYMENT}/chat/completions?api-version=${OPENAI_API_VERSION}" \
-  -H "api-key: ${AZURE_OPENAI_API_KEY}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "messages": [{"role": "user", "content": "Explain PTU deployments."}]
-  }'
-
-# List deployments via Azure CLI
 az cognitiveservices account deployment list \
-  --name my-resource \
-  --resource-group my-rg \
+  --name <resource> --resource-group <group> \
+  --query "[].{name:name, model:properties.model.name, version:properties.model.version, type:sku.name, upgrade:properties.versionUpgradeOption}" \
   --output table
-
-# Check quota usage
-az cognitiveservices account list-usage \
-  --name my-resource \
-  --resource-group my-rg
 ```
 
-```python
-from openai import AzureOpenAI
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+Compare the result with the end dates. [How to change the model](deployments/index.md#change-the-model).
 
-# Option 1: API key auth
-client = AzureOpenAI(
-    azure_endpoint="https://my-resource.openai.azure.com/",
-    api_key="...",
-    api_version="2024-02-01"
-)
+## Good to know
 
-# Option 2: Managed identity (preferred for production)
-token_provider = get_bearer_token_provider(
-    DefaultAzureCredential(),
-    "https://cognitiveservices.azure.com/.default"
-)
-client = AzureOpenAI(
-    azure_endpoint="https://my-resource.openai.azure.com/",
-    azure_ad_token_provider=token_provider,
-    api_version="2024-02-01"
-)
+- **Where is the text processed?** With a *Global* type, it can be anywhere in the world. See [the types](deployments/index.md#which-type)
+- **Cost:** *Standard* bills tokens. *Provisioned* bills every hour, even when nobody uses it
+- **Abuse:** Microsoft checks for abuse, and text that was flagged can be reviewed
+- A network without public access needs a private endpoint **and** the right DNS
 
-response = client.chat.completions.create(
-    model="gpt-4o",          # deployment name, not model name
-    messages=[{"role": "user", "content": "Hello"}]
-)
-print(response.choices[0].message.content)
-```
-
-```python
-# Log Analytics — KQL query for token usage over 1 hour
-# Run in Azure Monitor > Logs against your Log Analytics workspace
-AzureDiagnostics
-| where ResourceType == "OPENAI"
-| where TimeGenerated > ago(1h)
-| summarize TotalTokens = sum(toint(promptTokens_d) + toint(completionTokens_d))
-    by bin(TimeGenerated, 5m), deploymentId_s
-| order by TimeGenerated desc
-```
-
-## Key Considerations
-
-- **Deployment ≠ model:** You deploy a model version to a named deployment. API calls reference the deployment name, not the model name. Changing the underlying model version requires creating a new deployment or updating the existing one.
-- **PTU vs Standard:** Standard is billed per token and scales automatically but can be rate-limited under burst load. PTU (Provisioned Throughput Units) gives consistent latency and throughput but requires capacity reservation — right-size carefully as PTU is billed hourly regardless of usage.
-- **Network isolation:** For production, disable public network access and use Private Endpoints. Ensure DNS resolution is configured so workloads resolve the private endpoint IP, not the public Azure IP.
-- **Managed identity over API keys:** Use `DefaultAzureCredential` with a managed identity assigned the `Cognitive Services OpenAI User` role. This eliminates key rotation overhead and reduces the risk of credential leakage.
-- **Content filtering:** Default filters block high-severity content. Customising filters (e.g., lowering thresholds for certain categories) requires an approved use-case request to Microsoft. Enable Prompt Shield to detect jailbreak and indirect injection attempts.
-- **Monitoring gaps:** Azure Monitor captures token counts and latency but not the full prompt/response content by default. Enable diagnostic logging to Log Analytics and build alerts on `4xx` error rates and TPM quota consumption to catch quota exhaustion before it impacts production.
+Sources: [v1 API](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle), [end dates](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule), [abuse monitoring](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring).

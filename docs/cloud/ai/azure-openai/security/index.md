@@ -66,22 +66,22 @@ Prefer managed identity over API keys — no secrets to rotate or leak.
 
 ```python
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from openai import AzureOpenAI
+from openai import OpenAI
 
 credential = DefaultAzureCredential()
 token_provider = get_bearer_token_provider(
-    credential, "https://cognitiveservices.azure.com/.default"
+    credential, "https://ai.azure.com/.default"
 )
 
-client = AzureOpenAI(
-    azure_endpoint="https://my-aoai-resource.openai.azure.com",
-    azure_ad_token_provider=token_provider,
-    api_version="2024-02-01"
+client = OpenAI(
+    base_url="https://my-aoai-resource.openai.azure.com/openai/v1/",
+    api_key=token_provider,
 )
 
-response = client.chat.completions.create(
-    model="gpt4o-prod",
-    messages=[{"role": "user", "content": "Hello"}]
+response = client.responses.create(
+    model="summaries-prod",  # the name of your deployment
+    input="Hello",
+    store=False,
 )
 ```
 

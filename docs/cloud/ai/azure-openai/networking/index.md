@@ -149,11 +149,11 @@ nslookup my-aoai-resource.openai.azure.com
 
 # Test from inside the VNet
 curl -s \
-  "https://my-aoai-resource.openai.azure.com/openai/deployments?api-version=2024-02-01" \
+  "https://my-aoai-resource.openai.azure.com/openai/v1/models" \
   -H "api-key: $AZURE_OPENAI_API_KEY" | jq '.data[].id'
 
 # From outside the VNet (should fail with private endpoint + public disabled)
-curl -v "https://my-aoai-resource.openai.azure.com/openai/models?api-version=2024-02-01" \
+curl -v "https://my-aoai-resource.openai.azure.com/openai/v1/models" \
   -H "api-key: $AZURE_OPENAI_API_KEY"
 # Expected: connection refused or 403 PublicAccessDisabled
 ```

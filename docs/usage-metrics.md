@@ -27,7 +27,7 @@ section_page_counts -> health_checks: uses
 | Pages with SVG diagrams | 438 |
 | Pages with Mermaid diagrams | 502 |
 | Pages with kb-summary | 2,815 |
-| Pages with tags | 2,821 |
+| Pages with tags | 2,822 |
 | Audit score | 54 / 55 |
 
 ## Section page counts

@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Azure OpenAI: end dates and the v1 API
+
+- **`gpt-4o` version 2024-05-13 ends on Azure on 14 January 2027.** The other `gpt-4o` and `gpt-4.1` versions end on 14 April 2027. [How to change the model](cloud/ai/azure-openai/deployments/index.md#change-the-model).
+- **Removed a wrong command:** it was described as a quota request, but it sets up a paid commitment. [Quota](cloud/ai/azure-openai/model-access/index.md#quota).
+- **Where is your text processed?** [Global, data zone or region](cloud/ai/azure-openai/deployments/index.md#which-type).
+- The examples use the v1 API and Entra ID, without a key. [First request](cloud/ai/azure-openai/index.md#first-request).
+- Nothing was run on a real Azure subscription.
+
 ### 2026-12-31 — OpenAI pages: gpt-4o stops on 14 January 2027
 
 - **`gpt-4o`, `gpt-4o-mini` and `gpt-4.1` leave the OpenAI API on 14 January 2027.** All examples now use `gpt-6-luna`. [How to move](cloud/ai/openai/index.md#move-away-from-gpt-4o).

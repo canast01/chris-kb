@@ -18,7 +18,7 @@ Generated: 2026-12-31
 | Pages with full-width ASCII diagram | 19 |
 | Pages with SVG diagrams | 438 |
 | Pages with Mermaid diagrams | 502 |
-| Pages with tags | 2,821 |
+| Pages with tags | 2,822 |
 | Audit score | 54 / 55 |
 | MkDocs strict build warnings | 0 |
 
