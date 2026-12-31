@@ -19,6 +19,18 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — Security operations pages corrected
+
+- **Security incidents:** the old page told you to turn off all network cards with PowerShell, and its NSX rule blocked only one direction. [How to isolate a system now](security/incident-handling/operations/procedures/index.md#isolate).
+- **Restoring after an attack:** use a backup from before the attacker got in, and change passwords **before** you turn accounts on again. [Restore](security/incident-handling/operations/procedures/index.md#restore).
+- **Reporting deadlines:** PCI DSS has no 24-hour rule. The card brands set their own. [Who must be told, and when](security/incident-handling/index.md#who-must-be-told-and-when).
+- **ISO 27001 numbers** were from the withdrawn 2013 edition, and the CIS list was version 7. [Current editions](security/compliance-standards/index.md).
+- **One table for fixing deadlines** replaces several that disagreed. [How fast to fix](security/vulnerability-management/index.md#how-fast-to-fix).
+- **Commands that don't exist** were removed from the update, scan and firewall steps. [Patch procedures](security/patch-compliance/operations/index.md).
+- **Coming up:** Microsoft Sentinel leaves the Azure portal after 31 March 2027. [Details](security/security-monitoring/release-notes.md).
+- **Six made-up version tables are gone.** You now get real changes with dates.
+- The facts come from published documents. Nothing was run on a real production system.
+
 ### 2026-12-30 — New NetBackup pages, and an exam map
 
 - **Check what anomaly detection watches.** On a new installation, VMware and database backups may be left out. [Check it](backup/products/netbackup/security/detection-isolation/index.md#check-what-is-watched).

@@ -2,190 +2,190 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports. FAQFrequently..."
+description: "Review security alerts, handle a suspicious sign-in or password spraying, improve and add alert rules, and report, with Sentinel and Splunk examples."
 ---
 # Security Monitoring — Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+How to go through alerts, react to suspicious sign-ins, and make alert rules better.
+
+*Applies to: Microsoft Sentinel, Microsoft Entra ID, Active Directory and Splunk Enterprise*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Know who decides.** Blocking an account or a server can stop a business service. Agree beforehand who may do it at night
+- **Have a second way to talk.** If mail may be compromised, use the phone
+- **Don't clean up first.** Deleting files or restarting a server can destroy evidence
+- **Field names:** in Splunk they depend on your add-ons. Change the examples to match
 
----
+## Review Alerts Every Day
 
-## Daily SIEM Alert Review
+```d2
+direction: down
+a: "Did all sources send logs?" {shape: diamond}
+b: "Fix that first"
+c: "Open the most serious alert"
+d: "Known, and proven harmless?" {shape: diamond}
+e: "Close it with the reason"
+f: "Investigate"
+g: "Signs of an attack?" {shape: diamond}
+h: "Start incident handling"
+a -> b: no
+b -> c
+a -> c: yes
+c -> d
+d -> e: yes
+d -> f: no
+f -> g
+g -> h: yes
+g -> e: no
+```
 
-Perform the morning triage of overnight SIEM alerts to identify threats requiring analyst investigation.
+In Sentinel, this shows computers that sent logs in the last week but not in the last day:
 
-1. Log in to the SIEM platform (Splunk, Microsoft Sentinel, Elastic SIEM, or IBM QRadar) and open the alert queue.
-2. Filter alerts to the last 24 hours and sort by severity (Critical first).
-3. For each Critical or High alert, open the event and review: source IP, destination, username, process name, and alert rule triggered.
-4. In Splunk, run a quick context search on the source IP:
-   ```splunk
-   index=firewall OR index=proxy src_ip=<alerting_ip> earliest=-24h | stats count by action, dest_ip, url | sort -count
-   ```
-5. Classify each alert as: **True Positive** (escalate to investigation), **False Positive** (close with note), or **Needs Tuning** (flag for rule adjustment).
-6. Escalate all True Positives to the incident response workflow and assign to an analyst.
-7. Log the daily triage summary in the monitoring shift log, including: alerts received, true positives, false positives, and open investigations.
+```kql
+Heartbeat
+| where TimeGenerated > ago(7d)
+| summarize LastSeen = max(TimeGenerated) by Computer
+| where LastSeen < ago(1d)
+```
 
----
+## Investigate an Alert
 
-## Investigate a Security Alert
+1. **What** happened, on which system, with which account, and when?
+2. Is it normal for this account? Compare it with the last 30 days.
+3. What happened **just before and just after**?
+4. Has the same address, file or account been seen elsewhere?
+5. Ask the person or the system owner. Use a phone number you already have, not one from the message.
+6. Write down what you see, with times and time zone.
 
-Conduct a structured investigation of a promoted alert to determine scope, impact, and required response.
+**Not sure?** Pass it on. A false alarm costs less than a missed attack.
 
-1. Open the incident ticket created from the alert and review the initial SIEM alert details.
-2. Gather additional context from supporting data sources:
-   ```splunk
-   # Splunk — all events for the involved user in the last 7 days
-   index=* user=<username> earliest=-7d | stats count by index, sourcetype, action | sort -count
-   ```
-3. Pull the full authentication history for the involved account from AD or Entra ID sign-in logs.
-4. Check endpoint telemetry (Microsoft Defender, CrowdStrike, or Carbon Black) for the affected host: look for unusual processes, network connections, and file writes.
-5. Determine the attack technique by mapping observed indicators to the MITRE ATT&CK framework.
-6. Assess the blast radius: identify all systems the account or compromised host communicated with during the incident window.
-7. Document findings in the incident ticket: timeline, affected assets, attacker techniques, and recommended containment actions.
-8. Escalate to Tier 3 or the IR team if the investigation reveals lateral movement, data exfiltration, or ransomware indicators.
+## A Suspicious Sign-In
 
----
+1. Look at the account's sign-ins:
 
-## Tune an Overactive Alert Rule
+```kql
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where UserPrincipalName =~ "user@example.com"
+| project TimeGenerated, ResultType, Location, IPAddress, AppDisplayName, ClientAppUsed, DeviceDetail
+| order by TimeGenerated desc
+```
 
-Reduce false positive rate for a noisy detection rule without reducing its ability to detect genuine threats.
+2. Call the person. Was it them? VPNs and phones can show the wrong country.
+3. **It wasn't them, or you can't reach them and it looks bad?** Block the account first, then end its sessions:
 
-1. Identify the noisy rule from the false positive classification log or alert volume metrics in the SIEM dashboard.
-2. Pull 30 days of alert data for the rule and categorise triggers by source:
-   ```splunk
-   index=siem_alerts rule_name="<NoisyRule>" earliest=-30d |
-     stats count by src_ip, user, action | sort -count
-   ```
-3. Identify the dominant false positive pattern (e.g., a specific backup service, monitoring IP, or scheduled task).
-4. Add an exclusion to the rule logic to suppress known-good sources without removing the core detection logic:
-   - In Sentinel: update the KQL query with `| where AccountName !in ("svc-backup", "svc-monitoring")`.
-   - In Splunk: add `NOT src_ip IN (10.0.1.10, 10.0.1.11)` to the search filter.
-5. Run the updated rule against historical data to confirm the false positive rate drops and genuine test cases still trigger.
-6. Document the tuning change (reason, pattern suppressed, date) in the SIEM rule change log.
-7. Monitor the rule for 2 weeks post-change to confirm the improvement holds.
+```powershell
+# Cloud account
+Connect-MgGraph -Scopes 'User.EnableDisableAccount.All','User.RevokeSessions.All'
+Update-MgUser -UserId 'user@example.com' -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId 'user@example.com'
 
----
+# Account from your own Active Directory: block it there too
+Disable-ADAccount -Identity '<user name>'
+```
 
-## Add a New Threat Detection Rule
+!!! warning "This stops the person's work"
+    Don't use it on a service account or an emergency account without asking its owner. Access that is already open can go on for a while, often up to an hour.
 
-Create and deploy a new detection rule based on a threat intelligence feed, incident findings, or a new MITRE technique.
+4. Look for what an attacker leaves behind: new MFA methods, mail forwarding rules, new app permissions and new devices. **Remove these before you turn the account on again.**
+5. Set a new, random password and give it to the person by phone or face to face. Never use one from a document. For an account in your own Active Directory, Microsoft recommends changing it **twice**.
+6. Did they get in? Start [Incident Handling](../../incident-handling/index.md).
 
-1. Identify the threat or technique to detect; reference the MITRE ATT&CK technique ID (e.g., T1078 — Valid Accounts).
-2. Determine which data source contains the relevant events (e.g., Windows Security event log, firewall logs, EDR telemetry).
-3. Write the detection query against historical data to test its coverage:
-   ```kql
-   // Sentinel KQL — detect logins from unusual countries
-   SigninLogs
-   | where TimeGenerated > ago(7d)
-   | where Location !in ("GB", "US", "IE")
-   | where ResultType == 0
-   | project TimeGenerated, UserPrincipalName, Location, IPAddress, AppDisplayName
-   ```
-4. Tune the query to eliminate known false positives (exclude known travel IPs, service accounts, etc.).
-5. Set the alert severity, MITRE technique tags, and response playbook link in the rule metadata.
-6. Deploy the rule in **alert-only** (not blocking) mode and monitor for 7 days before enabling automated response actions.
-7. Document the new rule in the detection engineering register: rule ID, technique, data source, tuning history, and owner.
+## Many Failed Sign-Ins
 
----
+| What you see | Probably |
+|---|---|
+| One address, many accounts, a few tries each | Password spraying |
+| One account, very many tries | Password guessing, or an old password saved somewhere |
+| Failures from your own server | A service or task with an old password, or a compromised server |
 
-## Respond to a Suspicious Login Alert
+```kql
+// Wrong password for many accounts from one address
+SigninLogs
+| where TimeGenerated > ago(1h)
+| where ResultType == "50126"
+| summarize Accounts = dcount(UserPrincipalName), Tries = count() by IPAddress
+| where Accounts > 10
+| order by Accounts desc
+```
 
-Investigate and contain an alert triggered by a login event with anomalous characteristics.
+```text
+index=wineventlog EventCode=4625 earliest=-1h
+| stats dc(user) as accounts count by src_ip
+| where accounts > 10
+| sort - accounts
+```
 
-1. Open the alert and note the key details: account name, source IP, geolocation, device, and time.
-2. Check the user's recent login history for context:
-   ```kql
-   // Sentinel — last 30 logins for the user
-   SigninLogs
-   | where UserPrincipalName == "<user@corp.local>"
-   | where TimeGenerated > ago(30d)
-   | project TimeGenerated, Location, IPAddress, DeviceDetail, ResultDescription
-   | order by TimeGenerated desc
-   ```
-3. If the login is from an unusual country or IP and occurred outside business hours, attempt to contact the user via phone to verify whether they initiated the login.
-4. If unable to reach the user or if they deny the login, immediately revoke all active sessions and reset the account password:
-   ```powershell
-   # Revoke Entra ID sessions
-   Revoke-MgUserSignInSession -UserId <ObjectId>
-   # Reset AD password
-   Set-ADAccountPassword -Identity <SamAccountName> -Reset -NewPassword (ConvertTo-SecureString "TempP@ss1!" -AsPlainText -Force)
-   ```
-5. Enable risk-based Conditional Access for the account (if not already active) to force MFA re-enrolment.
-6. Review all actions taken by the account during the suspicious session period; check for mail forwarding rules, file access, and lateral movement.
-7. Document the investigation and outcome in the incident ticket; escalate to a full IR if compromise is confirmed.
+**If it's spraying:**
 
----
+1. **Did any sign-in from that address work?** That matters most. Look for `ResultType` `"0"`. Also look for `"50074"` and `"50076"`: the password can be right, and only MFA stopped the attacker.
+2. Block those accounts and change their passwords, as above.
+3. Block the address: on the firewall for your own systems, or with a Conditional Access named location for Microsoft Entra ID. Attackers change addresses, and an address can belong to a shared VPN, so this alone isn't enough.
+4. Check that MFA is required, and that old sign-in methods without MFA are blocked.
 
-## Review Failed Authentication Trends
+**Don't lock all the accounts that were tried.** That does the attacker's work and stops your users.
 
-Analyse failed authentication patterns across the environment to detect brute-force, password spray, or credential stuffing activity.
+## Improve a Noisy Rule
 
-1. In the SIEM, query the Security event log for Event ID 4625 (failed logon) over the last 7 days:
-   ```splunk
-   index=wineventlog EventCode=4625 earliest=-7d |
-     stats count by Account_Name, src_ip, Logon_Type |
-     where count > 50 | sort -count
-   ```
-2. In Entra ID sign-in logs, filter for `ResultType != 0` over the last 7 days, group by IP and user:
-   ```kql
-   SigninLogs
-   | where TimeGenerated > ago(7d) and ResultType != 0
-   | summarize FailCount=count() by IPAddress, UserPrincipalName
-   | where FailCount > 20
-   | order by FailCount desc
-   ```
-3. Identify IPs with high failure counts across many different usernames — this is characteristic of password spray; block at the perimeter firewall: `Set-NetFirewallRule -DisplayName "Block-Spray-IP" -RemoteAddress <IP> -Action Block`.
-4. Identify accounts with high failure counts from a single IP — this may be a targeted brute force; lock the account and alert the user.
-5. Check whether failures are targeting valid accounts only (suggests enumerated credential list) versus random usernames (suggests generic spray).
-6. Report the trend analysis to the Security team with recommendations (e.g., geo-blocking, rate limiting, account lockout policy tightening).
+1. Look at 30 days of its alerts. Which account, server or program causes most of them?
+2. **Fix the cause** if you can, such as a task with an old password.
+3. If it's really harmless, make a **narrow** exception: this account **and** this server **and** this action. An exception for a whole account or network gives an attacker a place to hide.
+4. Test that the rule still finds the bad case.
+5. Record who, why, and when to look at it again.
 
----
+## Add a Rule
 
-## Export Alert Data for Reporting
+1. Start with one question, for example "Was a new account made an admin within an hour?"
+2. Check that you collect the events it needs.
+3. Try the search on old data:
 
-Extract SIEM alert data for inclusion in the monthly security operations report.
+```kql
+SecurityEvent
+| where TimeGenerated > ago(7d) and EventID == 4720
+| project Created = TimeGenerated, NewUser = TargetUserName, TargetSid
+| join kind=inner (
+    SecurityEvent
+    | where TimeGenerated > ago(7d) and EventID in (4728, 4732, 4756)
+    | project Added = TimeGenerated, GroupName = TargetUserName, MemberSid, AddedBy = SubjectUserName
+  ) on $left.TargetSid == $right.MemberSid
+| where Added between (Created .. (Created + 1h))
+```
 
-1. In Splunk, run the monthly alert summary query and export to CSV:
-   ```splunk
-   index=siem_alerts earliest=-30d
-   | stats count by rule_name, severity, disposition
-   | sort severity, -count
-   | outputcsv /tmp/monthly-alerts-$(date +%Y%m).csv
-   ```
-2. In Microsoft Sentinel, export the incidents table:
-   ```kql
-   SecurityIncident
-   | where CreatedTime > ago(30d)
-   | project IncidentName, Severity, Status, Owner, CreatedTime, ClosedTime
-   | order by Severity asc, CreatedTime desc
-   ```
-   Copy the query output to Excel for the report.
-3. Calculate key metrics:
-   - Total alerts by severity
-   - True positive rate: `True Positives / Total Alerts * 100`
-   - Mean time to detect (MTTD) and mean time to respond (MTTR)
-   - Top 5 triggered rules by volume
-4. Produce a trend comparison against the previous month to show whether alert volume and true positive rates are improving.
-5. Insert the metrics and charts into the monthly Security Operations report template and distribute to the Security Manager and CISO.
+4. Make a test event in a **test** system, and check that the alert arrives.
+5. Run it without automatic actions for a week or two.
+6. Write down what to do when it fires. An alert without a next step is noise.
 
----
+## Report Every Month
+
+Sentinel adds a new row each time an incident changes. Without `arg_max`, you count the same incident many times:
+
+```kql
+SecurityIncident
+| where TimeGenerated > ago(30d)
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| where CreatedTime > ago(30d)
+| summarize Incidents = count() by Severity, Status, Classification
+```
+
+In Splunk, use **Export** above the search results. The `outputcsv` command writes only to a folder on the Splunk server, and Splunk Cloud Platform doesn't have it.
+
+Show how long it took to notice and to react, which sources were missing, and which rules were changed. The number of alerts alone says little.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] All important sources sent logs in the last day
+- [ ] No serious alert is open without an owner
+- [ ] A test event creates an alert, and someone sees it
+- [ ] Every exception has a reason and a date
 
 ## See also
 
-- [Security — Overview](../)
+- [Security Monitoring](../index.md)
+- [Security Monitoring FAQ](faq.md)
+- [Microsoft: password spray investigation](https://learn.microsoft.com/security/zero-trust/security-operations-playbook-password-spray)
+- [Microsoft: revoke user access](https://learn.microsoft.com/entra/identity/users/users-revoke-access)
+- [Microsoft: Sentinel incident metrics](https://learn.microsoft.com/azure/sentinel/manage-soc-with-incident-metrics)
+- [Splunk: outputcsv](https://docs.splunk.com/Documentation/Splunk/latest/SearchReference/Outputcsv)

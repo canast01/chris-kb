@@ -2,183 +2,195 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and..."
+description: "Audit server settings, open ports, firewall rules, admin accounts, certificates and changed files with read-only commands, then track findings."
 ---
 # Security Audit — Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and tracking findings to closure.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+How to collect audit evidence without changing anything, and follow findings until they are fixed.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware ESXi 8, PAN-OS 10.1 and later, and Wazuh 4*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Permission in writing**, with the systems and dates, before you scan or collect anything
+- **Read-only accounts** where the product has them
+- **A protected folder** for the results. Lists of admins and weak points are useful to an attacker
+- **Don't fix things during the audit.** Record them, then fix them with a normal change
 
----
+## The Order of Work
 
-## Conduct Infrastructure Security Audit
+```d2
+direction: down
+a: "Servers and hypervisors"
+b: "Open ports and firewall rules"
+c: "Admin accounts"
+d: "Certificates"
+e: "Changed files"
+f: "Report"
+x: "Signs of a real attack?" {shape: diamond}
+y: "Stop. Start incident handling"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> x
+x -> y: yes
+x -> f: no
+```
 
-Perform a structured technical audit of the infrastructure estate to identify security weaknesses and configuration drift.
+You can find signs of an attack at any step, not only at the end.
 
-1. Define the audit scope: list all in-scope systems (servers, network devices, hypervisors, storage) using the CMDB and confirm with the asset owner.
-2. Run a CIS Benchmark assessment against each system category (see Compliance Standards — Procedures for the CIS-CAT process).
-3. Perform a network port scan against in-scope hosts to identify unexpected open services:
-   ```bash
-   nmap -sV -p 1-65535 -oN /tmp/portscan-$(date +%Y%m%d).txt 10.0.0.0/24
-   ```
-4. Review security configuration baselines for hypervisors:
-   - vCenter: **Menu > Security > vSphere Security Configuration Guide** compliance check.
-   - ESXi: `esxcli system settings advanced list | grep -i ssh` — confirm SSH is disabled on all production hosts.
-5. Collect output from each check into the audit working paper, noting the finding, evidence, and risk rating.
-6. Compile the draft audit report with findings classified by severity (Critical/High/Medium/Low/Informational).
-7. Hold a findings walkthrough with the system owners before issuing the final report.
+## Check Servers
 
----
+**Linux:**
 
-## Review Firewall Rule Effectiveness
+```bash
+# The SSH settings that are really used, including extra files
+sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|maxauthtries) '
 
-Audit existing firewall rules to remove stale, overly permissive, or undocumented entries.
+# Are the firewall and audit services running?
+systemctl is-active firewalld ufw nftables auditd
 
-1. Export the current firewall rule set from each firewall (Palo Alto, Fortinet, NSX-T, etc.):
-   ```bash
-   # Palo Alto via CLI
-   show security policies zone-lookup from trust to untrust | match "allow"
-   ```
-2. For each rule, confirm it is linked to an approved change ticket; flag any rule with no ticket reference.
-3. Identify rules with `Any` as the source or destination — these should be replaced with specific IP ranges or groups.
-4. Check for rules that have had zero hits in the last 90 days (using the firewall's traffic statistics or SIEM data); these are candidates for removal:
-   ```bash
-   # Palo Alto hit count
-   show rule-hit-count vsys vsys1 security pre-rulebase security rules <rule-name>
-   ```
-5. For each overly permissive or stale rule, raise a change request to restrict or remove it, and get sign-off from the network security team.
-6. After changes are implemented, run a re-scan of the affected network segments to confirm the rule changes are effective.
-7. Document the final approved rule set and schedule the next review in 6 months.
+# Programs that run with the rights of their owner or group
+sudo find / -xdev -type f -perm /6000 2>/dev/null | sort
+```
 
----
+Only one of the three firewall services is normally active. `-xdev` stays on one file system, so repeat the last command for others, such as `/var`. It reads the whole disk: run it at a quiet time.
 
-## Audit Privileged Access Accounts
+**Windows:**
 
-Review all accounts with elevated rights to ensure they are still required, properly controlled, and within policy.
+```powershell
+auditpol /get /category:*
+Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol
+Get-NetFirewallProfile | Select-Object Name, Enabled
+Get-LocalGroupMember -Group 'Administrators'
+```
 
-1. Export all members of privileged groups:
-   ```powershell
-   foreach ($g in @("Domain Admins","Administrators","Backup Operators","Schema Admins")) {
-     Get-ADGroupMember -Identity $g -Recursive |
-       Select-Object @{n='Group';e={$g}}, Name, SamAccountName |
-       Export-Csv "C:\Audit\$g.csv" -NoTypeInformation
-   }
-   ```
-2. Cross-reference the exported list against the approved Privileged Access Register; flag any account not in the register.
-3. Confirm that each privileged account is a dedicated admin account (not a shared account or a primary daily-use account).
-4. Check that all privileged accounts require MFA: query the Entra ID authentication methods report filtered to admin role members.
-5. Verify that CyberArk or another PAM solution is managing credentials for all Tier 0 and Tier 1 accounts; manually managed credentials are a finding.
-6. For each finding, raise a remediation task with a 14-day deadline and track to closure.
+**VMware ESXi,** with PowerCLI. This shows whether SSH is running, and whether it starts by itself:
 
----
+```powershell
+Get-VMHost | Get-VMHostService | Where-Object Key -eq 'TSM-SSH' |
+  Select-Object VMHost, Running, Policy
+```
 
-## Review Certificate Expiry
+For a full check, use the CIS Benchmark for the product and version. For ESXi, use the security configuration guide from Broadcom.
 
-Identify TLS/SSL certificates approaching expiry to prevent service outages caused by expired certificates.
+## Check Open Ports
 
-1. Scan all known HTTPS endpoints for certificate expiry:
-   ```bash
-   for host in vcenter.corp.local aria.corp.local idm.corp.local; do
-     echo -n "$host: "
-     openssl s_client -connect $host:443 -servername $host 2>/dev/null | \
-       openssl x509 -noout -enddate
-   done
-   ```
-2. For certificates managed by Venafi or ADCS, run the platform's expiry report:
-   ```powershell
-   # ADCS — certificates expiring within 60 days
-   Get-CATemplate | ForEach-Object {
-     certutil -view -restrict "NotAfter<=$(Get-Date).AddDays(60).ToString('MM/dd/yyyy')" -out "Subject,NotAfter,Revocation Date"
-   }
-   ```
-3. Flag any certificate expiring within 60 days as a medium finding; within 30 days as high; within 7 days as critical.
-4. For each expiring certificate, initiate the renewal process via Venafi auto-enrolment or submit a manual CSR to the issuing CA.
-5. After renewal, verify the new certificate is deployed and the old certificate is revoked if necessary.
-6. Update the certificate inventory in the asset register with the new expiry dates.
+!!! warning "A port scan can disturb fragile devices"
+    Old storage controllers, printers, medical and industrial systems can stop working. Leave them out, and tell the network and security teams before you start.
 
----
+1. Put only the approved addresses in a file, one on each line.
+2. Try it with two or three systems first.
+3. Then scan the rest slowly, at a quiet time:
 
-## Check for Unauthorised Changes (FIM)
+```bash
+nmap -sT -T2 --top-ports 1000 -iL approved-hosts.txt -oN portscan.txt
+```
 
-Use File Integrity Monitoring to detect unexpected changes to critical system files and configurations.
+4. Compare the open ports with what each server should offer. Ask the owner about every port you can't explain.
 
-1. In the FIM tool (OSSEC, Tripwire, Microsoft Defender for Endpoint, or Wazuh), run an on-demand scan of the monitored directories:
-   ```bash
-   # Wazuh — trigger FIM scan
-   /var/ossec/bin/agent_control -r -u <agent_id>
-   ```
-2. Review the FIM alert dashboard for new or modified files in critical paths: `/etc/`, `/boot/`, `C:\Windows\System32\`, and application configuration directories.
-3. For each detected change, determine whether it corresponds to an approved change ticket:
-   - If an approved ticket exists, acknowledge the alert and mark it as expected.
-   - If no ticket exists, raise an incident and investigate the source of the change.
-4. Pull the modified file content and compare it against the known-good baseline:
-   ```bash
-   diff /var/ossec/queue/fim/db/<agent_id>.db.bak /var/ossec/queue/fim/db/<agent_id>.db
-   ```
-5. Escalate any unauthorised changes to the incident response team if the modification affects a sensitive file (SSH config, sudoers, PAM, firewall ruleset).
-6. Document all findings and outcomes in the audit working paper.
+This doesn't check all ports or UDP. For a regular, deeper check use a [vulnerability scan](../../vulnerability-management/operations/index.md).
 
----
+## Check Firewall Rules
 
-## Generate Audit Report
+Look for:
 
-Compile all audit findings into a formal report for distribution to management and control owners.
+- **Any** as source, destination or service
+- Rules without a change number, an owner or a description
+- Temporary rules that are still there
+- Rules that nobody uses
 
-1. Collate all findings from the audit working papers into a master findings list with: finding ID, title, severity, affected system, root cause, and recommendation.
-2. Assign each finding a risk rating based on the organisation's risk matrix (Likelihood × Impact).
-3. Write an executive summary (1 page) covering: audit objective, scope, overall risk posture, number of findings by severity, and top 3 critical risks.
-4. For each finding, document: observation, evidence references, risk, and recommended remediation with a suggested timeline.
-5. Send the draft report to system owners for factual accuracy review; allow 5 business days for responses.
-6. Incorporate factual corrections, finalise the report, and obtain the CISO's sign-off.
-7. Distribute the final report to the appropriate stakeholders and store in `\\fileserver\Audit\Reports\`.
+On Palo Alto firewalls, this shows how often each rule was used, and when last:
 
----
+```text
+show rule-hit-count vsys vsys-name vsys1 rule-base security rules all
+```
 
-## Respond to Audit Findings
+In the web page, **Policies > Security > Policy Optimizer > Rule Usage** can list the unused rules for a time you choose.
 
-Process findings raised by internal or external auditors and drive them to closure within the agreed timeframe.
+!!! warning "Not used doesn't mean not needed"
+    A rule for a yearly job, disaster recovery or a cluster failover can have no hits for months. The counter also starts again when someone resets it or renames the rule. Ask the owner. Then **disable** the rule first, wait, and delete it later.
 
-1. Log each finding in the GRC platform with: finding ID, severity, audit reference, assigned owner, and SLA date.
-2. For each Critical and High finding, schedule a dedicated remediation meeting with the system owner within 5 business days.
-3. Implement the remediation action and collect evidence of completion (screenshot, log export, configuration export).
-4. Submit the evidence to the audit team or GRC platform for verification; update the finding status to `Pending Verification`.
-5. Once verified, update the status to `Closed` with the closure date and evidence reference.
-6. Produce a monthly remediation status report showing: total findings, closed, in progress, overdue, and average days to close.
+## Check Admin Accounts
 
----
+This only reads. It shows who has the rights now, also through other groups:
 
-## Track Remediation to Closure
+```powershell
+$groups = 'Domain Admins','Enterprise Admins','Schema Admins','Administrators','Backup Operators'
+foreach ($g in $groups) {
+  Get-ADGroupMember -Identity $g -Recursive |
+    Select-Object @{n='Group'; e={ $g }}, Name, SamAccountName, objectClass
+}
+```
 
-Monitor the lifecycle of all open audit findings to ensure none exceed their agreed remediation SLA.
+*Enterprise Admins* and *Schema Admins* exist only in the first domain of the forest. Run it there, or expect an error for them.
 
-1. Maintain a remediation tracker in the GRC platform or a shared spreadsheet with columns: Finding ID, Severity, Owner, Due Date, Status, Last Update.
-2. Run a weekly automated status report query to identify findings approaching or past their SLA:
-   ```powershell
-   $findings = Import-Csv C:\Audit\remediation-tracker.csv
-   $findings | Where-Object {[datetime]$_.DueDate -lt (Get-Date) -and $_.Status -ne "Closed"} |
-     Select-Object FindingID,Severity,Owner,DueDate | Format-Table
-   ```
-3. Send weekly status reminders to owners of in-progress findings.
-4. Escalate overdue Critical/High findings to the CISO with a daily status update until closed.
-5. Present a closure rate trend to the Security steering committee monthly (target: 90% of Critical findings closed within SLA).
+For each account, ask: who owns it, is it still needed, is it a separate admin account, and does it use MFA? The next steps are in [Access Review Procedures](../../access-review/operations/index.md).
 
----
+## Check Certificates
+
+```bash
+# Shows the end date, and says if it ends within 30 days
+for h in vcenter.example.com portal.example.com; do
+  echo "== $h"
+  openssl s_client -connect "$h:443" -servername "$h" </dev/null 2>/dev/null |
+    openssl x509 -noout -subject -enddate -checkend 2592000
+done
+```
+
+On a Windows certificate authority, this lists what ends in the next 60 days:
+
+```powershell
+certutil -view -restrict "NotAfter>=now,NotAfter<=now+60:00,Disposition=20" -out "RequestID,CommonName,NotAfter" csv
+```
+
+A list from the certificate authority doesn't tell you where a certificate is **used**. Also look for certificates from other sources, including self-signed ones.
+
+## Check Changed Files
+
+A file integrity tool shows which important files changed. In Wazuh 4:
+
+1. Open **File Integrity Monitoring** and choose the server.
+2. Look at **Events** for changes in places like `/etc`, `/boot` or `C:\Windows\System32`.
+3. Compare each change with your change records and update times.
+4. Do you need a new scan now? On the Wazuh server:
+
+```bash
+sudo /var/ossec/bin/agent_control -r -u <agent-id>
+```
+
+A change that nobody can explain, for example in `sudoers`, SSH or sign-in settings, isn't only a finding. Follow [Incident Handling](../../incident-handling/index.md), and don't change the server first.
+
+## Write the Report
+
+1. One page for managers: what was checked, the biggest risks, and what you need from them.
+2. For each finding: systems, proof, risk, fix, owner and date.
+3. **What you didn't check**, and why.
+4. Let the system owners check the facts. They can correct facts, but not remove a finding because it looks bad.
+5. Send it only to the people who need it.
+
+## Follow the Findings
+
+- Use a ticket for each finding, with limited access
+- Agree dates with [How Fast to Fix](../../vulnerability-management/index.md#how-fast-to-fix)
+- Close it only after **someone else** has checked the fix
+- If the date passes, go to the manager named in your policy
+- Accepting a risk needs a name, a reason and an end date
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Every system on the list was checked, or is named as not checked
+- [ ] Each finding has proof, an owner and a date
+- [ ] The results are in the protected folder, and copies elsewhere are deleted
+- [ ] Temporary accounts and firewall openings for the audit are removed
 
 ## See also
 
-- [Security — Overview](../)
+- [Security Audit](../index.md)
+- [Security Audit FAQ](faq.md)
+- [Palo Alto Networks: view policy rule usage](https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/view-policy-rule-usage)
+- [Microsoft: certutil](https://learn.microsoft.com/windows-server/administration/windows-commands/certutil)
+- [Wazuh: file integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/interpreting-fim-module-analysis.html)

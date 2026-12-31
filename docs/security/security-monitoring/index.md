@@ -1,120 +1,109 @@
 ---
 tags:
   - security
-description: "Security Monitoring reference covering Daily Review Checklist, Key Windows Security Events, Linux Security Monitoring, Correlation Rules (SIEM Examples)..."
+  - security-monitoring
+search:
+  boost: 1.5
+description: "Which logs to collect, which Windows and Linux events matter, and what to look at every day to notice an attack early."
 ---
 # Security Monitoring
 
 <div class="kb-summary">
-Security Monitoring reference covering Daily Review Checklist, Key Windows Security Events, Linux Security Monitoring, Correlation Rules (SIEM Examples), Threat Detection Sources and 1 more sections.
+Security monitoring means collecting the right logs, and noticing when something is wrong. The steps are in Procedures.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, Microsoft Sentinel and Splunk*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Daily review checklist, SIEM correlation rules, alerting thresholds, threat detection</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Daily review, suspicious sign-ins, password spraying, and better alert rules.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Too many alerts, missing logs, blocking addresses and backups of rules.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>Microsoft Sentinel leaves the Azure portal in March 2027.</span></a>
 </div>
 
-## Daily Review Checklist
+## From Log to Action
 
-| Check | Tool | Expected |
+```d2
+direction: down
+a: "Servers, firewalls, cloud\nand security tools"
+b: "Central log system (SIEM)"
+c: "Rule finds something unusual"
+d: "Can it be explained?" {shape: diamond}
+e: "Close it, with the reason.\nImprove the rule if it keeps happening"
+f: "Incident handling"
+a -> b: send logs
+b -> c
+c -> d
+d -> e: yes
+d -> f: no, or not sure
+```
+
+## Look at These Every Day
+
+- Open alerts, the most serious first
+- **Sources that stopped sending logs.** No alerts can also mean no data
+- New admin accounts and changes to admin groups
+- Admin sign-ins at unusual times or from unusual places
+- Security software that was turned off or can't clean something
+
+## Windows Events
+
+| Event | Log | Meaning |
 |---|---|---|
-| SIEM alert queue | Splunk / Graylog / Sentinel | No unacknowledged High/Critical |
-| Failed login spikes | SIEM / AD event log | No unusual spike pattern |
-| Privileged account activity | CyberArk / AD event log 4648 | All activity matches known change windows |
-| New admin accounts created | AD event log 4720 | Only approved accounts |
-| Firewall deny logs | Firewall / SIEM | No unexpected internal→external attempts |
-| EDR / AV alert queue | CrowdStrike / Defender | No active threats unacknowledged |
+| 4624 / 4625 | Security | Sign-in worked / failed |
+| 4648 | Security | Someone used other credentials, for example with *Run as*. Often normal |
+| 4720 | Security | User account created |
+| 4728, 4732, 4756 | Security | Someone was added to a global, local or universal group |
+| 4740 | Security | Account locked |
+| 4771 / 4776 | Security, on domain controllers | Kerberos sign-in failed / NTLM password check, good or bad |
+| 4698 | Security | Scheduled task created |
+| 4697 | Security | Service installed |
+| 7045 | **System** | Service installed |
+| 1102 | Security | **The security log was cleared.** Always look into this |
+| 4719 | Security | **The audit settings were changed.** Always look into this |
 
-## Key Windows Security Events
-
-| Event ID | Description | Why It Matters |
-|---|---|---|
-| 4624 | Successful logon | Baseline; flag off-hours or remote logons |
-| 4625 | Failed logon | Brute force detection |
-| 4648 | Explicit credential logon | Pass-the-hash / lateral movement |
-| 4720 | User account created | Persistence mechanism |
-| 4728 | Added to global security group | Privilege escalation |
-| 4740 | Account locked out | Brute force or stale credential |
-| 4776 | NTLM auth attempt | Downgrade attack detection |
-| 7045 | New service installed | Malware persistence |
-| 4698 | Scheduled task created | Persistence |
-| 4663 | Object access | File/folder auditing (if enabled) |
+Some of these are recorded only if the audit policy asks for them. Check with `auditpol /get /category:*`.
 
 ```powershell
-# Pull recent high-priority security events
-Get-WinEvent -FilterHashtable @{
-  LogName = 'Security'
-  Id      = @(4720, 4728, 7045, 4698)
-  StartTime = (Get-Date).AddHours(-24)
-} | Select-Object TimeCreated, Id, Message | Format-List
+# Last 24 hours on this server. Run as administrator
+$since = (Get-Date).AddHours(-24)
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=1102,4719,4720,4728,4732,4756,4698; StartTime=$since } |
+  Select-Object TimeCreated, Id, Message
+Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7045; StartTime=$since } |
+  Select-Object TimeCreated, Id, Message
 ```
 
-## Linux Security Monitoring
+"No events were found" is an error message here, but it can be good news.
+
+## Linux
 
 ```bash
-# Failed SSH attempts in last hour
-grep "Failed password" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head -10
+# Failed SSH passwords in the last hour, by address
+sudo journalctl -u ssh -u sshd --since "1 hour ago" |
+  grep 'Failed password' | grep -oE 'from [0-9a-fA-F.:]+' | sort | uniq -c | sort -rn | head
 
-# Successful root logins
-grep "session opened for user root" /var/log/auth.log | tail -20
+# Commands run with sudo today
+sudo journalctl _COMM=sudo --since today | grep COMMAND
 
-# New users created
-grep "useradd\|adduser" /var/log/auth.log | tail -20
-
-# Sudo usage
-grep "sudo:" /var/log/auth.log | grep -v "pam_unix" | tail -30
-
-# Check auditd rules
-auditctl -l
+# New users, if auditd is running
+sudo ausearch -m ADD_USER -ts this-week -i
 ```
 
-## Correlation Rules (SIEM Examples)
+## Which Logs First?
 
-**Brute force detection:**
-```bash
-# >10 failed logons from same source in 5 minutes
-index=security EventCode=4625
-| stats count by src_ip, user
-| where count > 10
-```
+1. Domain controllers and cloud sign-ins
+2. Security software on servers and computers
+3. Firewalls, VPN and other systems reachable from the internet
+4. vCenter, backup and storage systems. Attackers go there to stop you from recovering
+5. DNS and web traffic
 
-**Lateral movement — new admin account:**
-```bash
-# Account created then added to privileged group within 60 minutes
-index=security (EventCode=4720 OR EventCode=4728)
-| transaction user maxspan=60m
-| where eventcount > 1
-```
+**Send logs to another system right away.** An attacker with admin rights can delete them on the server. Set the same time source everywhere, or events won't line up.
 
-**Off-hours privileged access:**
-```text
-index=security EventCode=4648
-| eval hour=strftime(_time,"%H")
-| where hour < 6 OR hour > 20
-| table _time, user, src_ip, dest
-```
+## When to Alert
 
-## Threat Detection Sources
+There is no number that is right for everyone. Measure what is normal for two to four weeks, then choose. These need **no** limit, because one is enough: a cleared security log, a new member of *Domain Admins*, and any use of an emergency account.
 
-| Source | What It Monitors |
-|---|---|
-| Windows Event Log | Logon events, privilege use, object access |
-| Linux auditd | Syscall-level audit, file access, exec |
-| Firewall deny logs | Blocked traffic, port scans |
-| EDR / AV | Process-level threat detection, behavioural |
-| DNS logs | C2 domain queries, DNS tunnelling |
-| Netflow | Lateral movement, data exfiltration volume |
-| AD audit log | Group changes, password resets, account creation |
+## See also
 
-## Alerting Thresholds
-
-| Metric | Warning | Critical |
-|---|---|---|
-| Failed logins per host / 5 min | >5 | >20 |
-| New admin account created | Any | — |
-| External connection from server (unexpected) | Any | — |
-| AV/EDR detection | Any | Active threat (not quarantined) |
-| Privileged account used outside change window | Any | — |
+- [Security Monitoring Procedures](operations/index.md)
+- [Incident Handling](../incident-handling/index.md)
+- [Microsoft: events to monitor](https://learn.microsoft.com/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor)

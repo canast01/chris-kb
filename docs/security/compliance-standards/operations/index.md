@@ -2,150 +2,178 @@
 tags:
   - operations
   - security
-description: "Step-by-step procedures for assessing controls against CIS, ISO 27001, NIST, and PCI-DSS frameworks, collecting audit evidence, and managing control gaps..."
+description: "Check settings with CIS-CAT, map controls to standards, collect audit proof, manage exceptions, close gaps safely, and prepare for an external audit."
 ---
 # Compliance Standards — Procedures
 
 <div class="kb-summary">
-Step-by-step procedures for assessing controls against CIS, ISO 27001, NIST, and PCI-DSS frameworks, collecting audit evidence, and managing control gaps to closure.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+Check your settings against a standard, collect proof, close gaps and get through an audit.
+
+*Applies to: ISO/IEC 27001:2022, PCI DSS 4.0.1, NIST CSF 2.0, NIST SP 800-53 Rev. 5, CIS Controls 8.1 and SOC 2. Examples use CIS-CAT Pro Assessor 4, Windows, Linux and Ansible*
 </div>
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Know the scope.** Which systems, places and period does the audit cover?
+- **Reading is safe, fixing isn't.** Hardening settings can stop services. Test them, and use a change
+- **Proof is sensitive.** It shows your weak points and can contain personal data. Store it where few people can read it
+- **Don't change proof.** If something is wrong, add a note
 
----
+```d2
+direction: down
+a: "What does the standard ask?"
+b: "Do we do it, and can we prove it?" {shape: diamond}
+c: "Save the proof"
+d: "Can we fix it?" {shape: diamond}
+e: "Test, change, check again"
+f: "Exception with an owner,\nother protection and an end date"
+a -> b
+b -> c: yes
+b -> d: no
+d -> e: yes
+e -> c
+d -> f: not now
+```
 
-## Run CIS Benchmark Assessment
+## Check Settings with CIS-CAT
 
-Evaluate infrastructure against the CIS Benchmark for the relevant OS or platform to produce a scored compliance baseline.
+CIS-CAT **Pro** needs a CIS SecureSuite membership. The free **Lite** version covers only a few systems, such as Windows 10 and 11, Chrome and Ubuntu.
 
-1. Download the CIS-CAT Pro Assessor tool and the appropriate benchmark profile (e.g., CIS Microsoft Windows Server 2022 Benchmark Level 1).
-2. Run the assessor against the target host:
-   ```bash
-   ./Assessor-CLI.sh -b benchmarks/CIS_Microsoft_Windows_Server_2022_Benchmark_v2.0.0-xccdf.xml \
-     -p "Level 1 - Member Server" --nts -rd /reports
-   ```
-3. Review the HTML report; note the overall score and any `FAIL` findings.
-4. Export the findings CSV and import it into the GRC platform linked to the relevant control set.
-5. Prioritise Level 1 failures for immediate remediation; log Level 2 failures as improvement items.
-6. Schedule a re-assessment within 30 days of applying remediations to confirm the score improvement.
+1. Start with a test server. The check only reads, but it uses some CPU.
+2. Run it and choose the benchmark and profile from the list:
 
----
+```powershell
+# Windows, as administrator, in the Assessor folder
+.\Assessor-CLI.bat -i
+```
 
-## Map Controls to Frameworks (ISO/NIST/PCI)
+```bash
+# Linux, in the Assessor folder
+sudo ./Assessor-CLI.sh -i
+```
 
-Cross-reference internal controls against multiple regulatory frameworks to identify coverage and gaps.
+3. Choose the benchmark for **your** version, and the right role. A domain controller and a member server have different profiles. **Level 1** is meant for most systems. **Level 2** is stricter and breaks more.
+4. Later, you can run it without questions. `-bi` writes a list of the benchmarks and profiles you have. Copy the names from there, because the file names change with every version:
 
-1. Open the control register in the GRC platform (ServiceNow GRC, Archer, or a spreadsheet).
-2. For each internal control, apply framework tags using the mapping reference:
-   - ISO 27001:2022 Annex A control number (e.g., A.8.2)
-   - NIST SP 800-53 rev 5 control ID (e.g., AC-2)
-   - PCI-DSS v4.0 requirement number (e.g., 8.2.1)
-3. Identify controls where coverage is missing for one framework but present for another — these are framework-specific gaps.
-4. For each gap, create a remediation task assigned to the control owner with a target closure date.
-5. Generate a coverage heatmap (Compliant / Partial / Gap) per framework for the monthly compliance dashboard.
-6. Review the mapping at least annually or when a new framework version is published.
+```bash
+sudo ./Assessor-CLI.sh -bi
+sudo ./Assessor-CLI.sh -b "benchmarks/<file from the list>" -p "<profile from the list>" -html -rd /root/cis-reports
+```
 
----
+5. Go through the failed items. Some don't fit your servers. Write down why, and record an exception.
 
-## Collect Evidence for Audit
+A score of 100% isn't the goal. A setting you don't use, with a written reason, is fine.
 
-Gather and organise the artefacts required to demonstrate control effectiveness to internal or external auditors.
+## Map Controls to Standards
 
-1. For each in-scope control, identify the required evidence type: screenshot, log export, policy document, configuration file, or signed record.
-2. Collect automated evidence from tooling where available:
-   ```powershell
-   # Example: export Windows event logs for logon events
-   Get-WinEvent -LogName Security -FilterXPath "*[System[EventID=4624]]" |
-     Select-Object TimeCreated,Id,Message | Export-Csv C:\Audit\logon-events.csv
-   ```
-3. Label every artefact with: control ID, collection date, system name, and collector name.
-4. Store artefacts in the GRC platform evidence repository or in `\\fileserver\Audit\<Framework>\<Year>\<ControlID>\`.
-5. Obtain a manager attestation signature for any manually collected evidence.
-6. Compile the final evidence package index listing all artefacts, their control mapping, and retention date.
+1. Make one list of what you do, such as "MFA for all admins".
+2. Next to each, write the numbers from each standard, **with the edition**. A control number without an edition is easily misread.
+3. Use official mappings where they exist. CIS and NIST publish them for free.
+4. A mapping shows that controls are **similar**, not equal. Read the full text before you tell an auditor that one covers the other.
+5. Mark what has no control yet. Those are your gaps.
 
----
+## Collect Proof
 
-## Track Control Exceptions
+1. Ask what the auditor needs: which systems, which period, how many examples.
+2. Export settings from the system itself. Include the system name and the date:
 
-Manage situations where a control cannot be fully implemented and a formal exception must be recorded.
+```powershell
+# Windows: audit settings and local admins
+$out = 'E:\Audit'
+New-Item -ItemType Directory -Force $out | Out-Null
+hostname | Out-File "$out\system.txt"
+Get-Date -Format o | Out-File "$out\system.txt" -Append
+auditpol /get /category:* | Out-File "$out\audit-policy.txt"
+Get-LocalGroupMember -SID 'S-1-5-32-544' | Export-Csv "$out\local-admins.csv" -NoTypeInformation
+Get-FileHash "$out\*" -Algorithm SHA256
+```
 
-1. Raise an exception request in the GRC platform with: control ID, reason for exception, risk owner, compensating control, and requested exception period.
-2. Assess the residual risk using the organisation's risk matrix (Likelihood × Impact).
-3. Route the exception for approval: control owner → Security Manager → CISO (for High/Critical risk exceptions).
-4. If approved, link the exception record to the control in the control register and set a review date no more than 12 months away.
-5. Implement any agreed compensating controls and document them in the exception record.
-6. Review all open exceptions quarterly; close or renew before the expiry date.
+```bash
+# Linux: SSH settings and sudo rules
+mkdir -p ~/audit && cd ~/audit
+{ hostname; date --iso-8601=seconds; } > system.txt
+sudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|kbdinteractive' > ssh.txt
+sudo grep -rhvE '^[[:space:]]*(#|$)' /etc/sudoers /etc/sudoers.d > sudo-rules.txt
+sha256sum -- *
+```
 
----
+`Get-LocalGroupMember` doesn't work on a domain controller. Export the group from Active Directory there.
 
-## Close a Control Gap
+3. **Give a sample, not everything.** Exporting all sign-in events takes hours and hands over personal data that nobody asked for.
+4. Name each file with the control, system and date. Remove passwords and keys.
+5. Collect during the year. Next month's proof can't be made today, and last month's often can't either.
 
-Remediate a control gap identified during assessment or audit and update the control register accordingly.
+## Manage an Exception
 
-1. Open the gap record in the GRC platform and review the gap description, affected systems, and closure criteria.
-2. Agree on a remediation plan with the control owner, including implementation steps and target date.
-3. Implement the remediation (e.g., apply GPO, update firewall rule, deploy configuration via Ansible):
-   ```bash
-   ansible-playbook -i inventory/prod site.yml --tags cis-hardening --limit webservers
-   ```
-4. Collect post-remediation evidence demonstrating the control is now effective.
-5. Submit the evidence to the assessor or auditor for validation.
-6. Update the control status in the register to `Implemented` and attach the evidence reference; close the gap record.
+Write down:
 
----
+- Which rule isn't followed, on which systems, and why
+- What could happen
+- What protects you instead
+- Who accepts the risk. This is the **business owner**, not the admin
+- The end date
 
-## Prepare for External Audit
+Look at open exceptions every three months. Don't let one renew itself.
 
-Organise the team and documentation ahead of a scheduled external audit engagement.
+An exception inside your company doesn't always count for the auditor. PCI DSS has its own form for *compensating controls*. Ask your assessor first.
 
-1. Confirm the audit scope, timeframe, and auditor contact with the audit firm at least 4 weeks in advance.
-2. Assemble the audit readiness team: control owners, IT leads, and a compliance coordinator.
-3. Run a pre-audit internal assessment: re-execute CIS assessments and review the evidence repository for completeness.
-4. Prepare the following artefact bundles: policy documents, risk register, previous audit findings and closure evidence, and the current control register.
-5. Schedule a kick-off call with the auditors; confirm the interview schedule and evidence request list.
-6. Create a shared document portal (SharePoint, Confluence) where auditors can access artefacts without accessing production systems directly.
-7. Brief all staff who will be interviewed on their area of responsibility and the audit process.
+## Close a Gap
 
----
+1. Agree on what "done" looks like.
+2. Test the change on a test system, and plan how to undo it.
+3. With Ansible, look first at what would change:
 
-## Respond to Audit Findings
+```bash
+ansible-playbook -i inventory/prod site.yml --tags cis-hardening --limit web01 --check --diff
+```
 
-Process and remediate findings issued by internal or external auditors within the agreed response window.
+`--check` doesn't change anything, but some tasks can't be checked this way and are skipped. `--diff` can show passwords.
 
-1. Receive the audit finding report and log each finding in the GRC platform with: finding ID, severity (Critical/High/Medium/Low), control reference, and auditor description.
-2. For each finding, assign a remediation owner and a target date aligned to the agreed SLA (Critical: 30 days, High: 60 days, Medium: 90 days).
-3. Draft a formal management response for each finding, acknowledging the gap and stating the remediation action.
-4. Implement the remediation and collect evidence of completion.
-5. Submit the management response and evidence to the auditor for acceptance.
-6. Track open findings in the GRC dashboard; escalate any finding approaching SLA breach to the CISO.
+4. In an approved change, run it on **one** server without `--check`. Test the service.
+5. Continue in small groups. For SSH, sign-in and firewall settings, keep a second way in, such as the console.
+6. Check again, save the proof, and close the gap.
 
----
+How fast? Use [one table of deadlines](../../vulnerability-management/index.md#how-fast-to-fix) for all findings.
 
-## Maintain Control Register
+## Prepare for an External Audit
 
-Keep the organisation's control register current to ensure it accurately reflects the implemented security posture.
+1. **Three months before:** confirm scope, dates and the edition of the standard. Check your proof for holes.
+2. **Two months before:** do your own check. Close what you can, and write down the rest honestly.
+3. **One month before:** collect policies, system lists, risk list, last year's findings and how they were closed.
+4. Give auditors a separate place for files, and an account that can only read, with an end date.
+5. Tell the team: answer what is asked, show what you really do, and say "I'll find out" if you don't know.
+6. Afterwards, remove the auditors' access.
 
-1. Open the control register spreadsheet or GRC module and review the last-updated date for each control.
-2. For controls older than 6 months, contact the control owner to confirm the implementation status is still accurate.
-3. Add new controls arising from regulatory changes, new systems, or audit recommendations, including: control ID, description, framework mapping, owner, implementation status, and evidence link.
-4. Archive retired controls with a closure date and reason; do not delete them, as they may be referenced in historical audits.
-5. Publish the updated register to the internal compliance portal after each quarterly review.
-6. Present the register summary (total controls, compliant %, gap count) to the Security steering committee quarterly.
+## Respond to Findings
 
----
+1. Read it carefully. If a fact is wrong, say so with proof, right away.
+2. Name an owner and a date for each one.
+3. Fix the **cause**. If one server missed its updates, ask why nobody noticed.
+4. Check other systems for the same problem.
+5. Send proof, and wait until the auditor confirms before you close it.
+
+Never create or change proof afterwards to answer a finding. That's worse than the finding.
+
+## Keep the Control List Current
+
+- Review it at least once a year, and after a big change
+- Each control has one owner who still works there
+- Don't delete old controls. Mark them with an end date
+- Test links to the proof
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Every control in scope has an owner, proof and a date
+- [ ] Numbers belong to the current edition
+- [ ] No exception is past its end date
+- [ ] Few people can read the proof, and it contains no passwords
+- [ ] Hardened systems were tested by their owners
 
 ## See also
 
-- [Security — Overview](../)
+- [Compliance Standards](../index.md)
+- [Compliance FAQ](faq.md)
+- [Security Audit Procedures](../../security-audit/operations/index.md)
+- [CIS-CAT Pro command line](https://ciscat-assessor.docs.cisecurity.org/en/latest/CLI/)
+- [CIS-CAT Lite](https://learn.cisecurity.org/cis-cat-lite)
+- [Ansible: check mode and diff](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html)

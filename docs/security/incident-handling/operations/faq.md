@@ -3,58 +3,87 @@ tags:
   - incident-handling
   - faq
   - operations
-description: "Common questions about Incident Handling operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about turning off a server, deleted logs, ransomware, backups, automatic reactions, and practising for security incidents."
 ---
-# Incident Handling — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# Incident Handling — FAQ
 
 <div class="kb-summary">
-Common questions about Incident Handling operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about security incidents.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware vSphere 8 and 9, and NSX*
 </div>
-![Incident Handling — Frequently Asked Questions](../../../assets/security-incident-handling-operations-faq.svg)
 
-## General
+## In the First Hour
 
-**Q: How do I check the current incident handling process version?**
-A: Check your incident response plan (IRP) document version in your GRC tool or document management system. ISO 27001 requires annual review of the IRP. Verify last review date is within 12 months.
+### Should I turn the server off?
 
-**Q: How do I check the current Incident Handling version?**
-A: `Check GRC tool → Policies → Incident Response Plan → Version history`
+```d2
+direction: down
+a: "Affected server"
+b: "Can you disconnect it\nfrom the network?" {shape: diamond}
+c: "Disconnect it.\nLeave it running"
+d: "Is it encrypting files\nor spreading?" {shape: diamond}
+e: "Turn it off.\nMemory is lost, but the damage stops"
+f: "Leave it on and\nask the security team"
+a -> b
+b -> c: yes
+b -> d: no
+d -> e: yes
+d -> f: no
+```
 
-## Configuration
+### Can I run a virus scan first?
 
-**Q: What is the default incident severity classification?**
-A: P1 (Critical): service down, data breach active. P2 (High): significant degradation or potential breach. P3 (Medium): limited impact, workaround available. P4 (Low): cosmetic or informational. Adjust definitions per organisation risk tolerance.
+Ask the security team. A scan changes files and can delete evidence. A scan without findings doesn't prove that the server is clean.
 
-**Q: How do I enable automated incident triage with SOAR?**
-A: Integrate your SIEM (Splunk, Microsoft Sentinel) with a SOAR platform (Palo Alto XSOAR, Splunk SOAR). Configure playbooks to auto-triage common alert types (failed logins, malware detection) and create incidents in ServiceNow automatically.
+### Can I sign in and have a look?
 
-## Operations
+Not with a domain admin account. The attacker may be waiting to steal exactly that. Look in the security software and the central logs first.
 
-**Q: How do I update the incident response plan without disrupting active incident handling?**
-A: Update the IRP in draft status. Review with the incident response team. Publish the new version. Brief all responders on changes. Run a tabletop exercise within 30 days to validate the updated procedures.
+### An alert shows unusual admin activity. What now?
 
-**Q: What is the correct procedure to add a new system to the incident scope?**
-A: Add the system to your CMDB with security classification. Configure logging to the SIEM. Create detection rules for expected threat scenarios. Brief the incident response team on the system's architecture and blast radius.
+Call the admin on a number you already have. If it wasn't them, or you can't reach them and it looks bad, follow [A Suspicious Sign-In](../../security-monitoring/operations/index.md#a-suspicious-sign-in).
 
-## Troubleshooting
+### Someone clicked a link in a fake mail. Is that an incident?
 
-**Q: SIEM shows a 'High Severity Alert' for unusual admin activity. What does it mean?**
-A: An admin account accessed systems outside normal patterns. Immediately verify with the account owner. If unconfirmed: disable the account, preserve logs, and invoke the incident response plan for potential credential compromise.
+Yes, a small one, until you know more. Did they type a password? Block the account's sessions and change the password. Did they open a file? Isolate the computer. Then find out who else got the mail. Thank the person for telling you.
 
-**Q: Incident resolution times are exceeding SLA — where do I start?**
-A: Review MTTR metrics per incident type. Identify bottlenecks (escalation delays, missing runbooks, tool access). Create or improve runbooks for the top 5 most common incident types. Conduct post-incident reviews for all P1/P2.
+## Logs and Evidence
 
-## Backup and Recovery
+### The logs on the server were deleted. Is everything lost?
 
-**Q: How often should I test the incident response plan?**
-A: Tabletop exercise quarterly. Full technical drill (simulated incident) annually. Test communication trees (call lists, out-of-band comms) semi-annually. Document results and update the IRP based on findings.
+No. Look in the central log system, the security software, the firewall, DNS, the domain controllers and backups of the server. Don't work on the server itself: experts can sometimes recover deleted logs from an untouched disk.
 
-**Q: Can I recover deleted security logs needed for an incident investigation?**
-A: Logs should be shipped to an immutable SIEM/log storage (Splunk, Elastic, S3 with Object Lock) where deletion is prevented. If local logs are deleted, check your log forwarding pipeline — well-architected environments retain logs independently of source systems.
+### How long do I keep evidence?
 
-## See Also
+Until legal says you can delete it. A court case or an insurance claim can take years.
 
-- [Incident Handling Operations](index.md)
-- [Incident Handling Troubleshooting](../../troubleshooting/index.md)
+## Ransomware
+
+### Can we just restore the backup?
+
+Not yet. First isolate, find out how they got in and since when, and close that way. Otherwise it happens again, and they may encrypt the backups too.
+
+### Should we pay?
+
+That's a decision for management and legal, with the police and your insurance. Paying doesn't guarantee that you get your data back, or that stolen data is deleted. In some cases it's against the law. Check [No More Ransom](https://www.nomoreransom.org/) for a free tool that can decrypt the files.
+
+## Being Prepared
+
+### How often do we practise?
+
+At least once a year. PCI DSS asks for a test of the plan at least every 12 months. A discussion around a table takes two hours. Also test the technical parts: isolating a server, using an emergency account, and restoring a server from a backup.
+
+### Can a tool react automatically?
+
+Yes, but begin with small, reversible actions, such as isolating one normal computer. Leave domain controllers, storage and service accounts to people. A wrong automatic reaction can be an outage of its own.
+
+### When do we update the plan?
+
+After every real incident and every practice, when people or systems change, and at least once a year.
+
+## See also
+
+- [Incident Handling](../index.md)
+- [Incident Handling Procedures](procedures/index.md)
+- [Security Monitoring FAQ](../../security-monitoring/operations/faq.md)

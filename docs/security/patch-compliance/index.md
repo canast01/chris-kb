@@ -1,116 +1,76 @@
 ---
 tags:
   - security
-description: "Patch Compliance Monitoring reference covering Patch Classification, Windows Patch Compliance, Linux Patch Compliance, SCCM / Endpoint Manager (Windows..."
+  - patch-compliance
+search:
+  boost: 1.5
+description: "How to know which servers are missing security updates, how fast to install them, and what to do about servers you can't patch."
 ---
-# Patch Compliance Monitoring
+# Patch Compliance
 
 <div class="kb-summary">
-Patch Compliance Monitoring reference covering Patch Classification, Windows Patch Compliance, Linux Patch Compliance, SCCM / Endpoint Manager (Windows fleet), Patch Reporting and 2 more sections.
+Patch compliance means knowing which servers are missing updates, and installing those updates in time. The steps are in Procedures.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, and Ubuntu LTS*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Patch scanning, SLA tracking, WSUS/SCCM management, exception handling</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Find missing updates, test, approve, install, undo, and handle exceptions.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Wrong reports, silent servers, clusters, automatic updates and evidence.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>The future of WSUS, and the new US rule for deadlines.</span></a>
 </div>
 
-## Patch Classification
+## The Monthly Cycle
 
-| Severity | Definition | Deployment SLA |
-|---|---|---|
-| Critical | Remote code execution, active exploitation | 15 days |
-| Important | Privilege escalation, data exposure | 30 days |
-| Moderate | Requires unusual conditions or local access | 90 days |
-| Low | Minimal impact | Next scheduled window |
-
-## Windows Patch Compliance
-
-```powershell
-# List installed hotfixes sorted by date
-Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 20
-
-# List missing updates (requires Windows Update module)
-$session = New-Object -ComObject Microsoft.Update.Session
-$searcher = $session.CreateUpdateSearcher()
-$missing = $searcher.Search("IsInstalled=0 and Type='Software'")
-$missing.Updates | Select-Object Title, MsrcSeverity | Sort-Object MsrcSeverity
-
-# WSUS — get patch compliance per computer
-# Run on WSUS server (requires UpdateServices module)
-$wsus = Get-WsusServer -Name wsus01 -PortNumber 8530
-$computers = Get-WsusComputer -UpdateServer $wsus -All
-$computers | Select-Object FullDomainName, LastSyncTime, @{N='NotInstalled';E={$_.GetUpdateInstallationSummary().NotInstalled}} |
-  Sort-Object NotInstalled -Descending | Select-Object -First 20
+```d2
+direction: down
+a: "1. New updates are released"
+b: "Is it being used in attacks,\nor very serious?" {shape: diamond}
+c: "Emergency change:\nshort test, then install"
+d: "2. Install on test servers"
+e: "Any problems?" {shape: diamond}
+f: "Hold the update. Look for a fix,\nand record an exception"
+g: "3. Install in production,\none group at a time"
+h: "4. Check: installed, restarted,\nservice works"
+a -> b
+b -> c: yes
+b -> d: no
+d -> e
+e -> f: yes
+e -> g: no
+c -> h
+g -> h
 ```
 
-## Linux Patch Compliance
+Microsoft releases its monthly security updates on the second Tuesday of the month. Linux updates come at any time, so check those at least every week.
 
-```bash
-# RHEL/CentOS — list available security updates
-yum updateinfo list security available 2>/dev/null
+## How Fast?
 
-# Count critical updates
-yum updateinfo summary security 2>/dev/null | grep "Critical"
+Your security policy decides. There is one table with examples and outside rules, so that the pages can't disagree: [How Fast to Fix](../vulnerability-management/index.md#how-fast-to-fix).
 
-# Ubuntu/Debian — list upgradable security packages
-apt list --upgradable 2>/dev/null | grep -i security
+## Good Numbers to Follow
 
-# Confirm last update date
-rpm -qa --last | head -10          # RHEL
-grep "install" /var/log/dpkg.log | tail -10  # Debian
-
-# Check kernel version vs latest available
-uname -r
-rpm -q kernel | sort -V | tail    # RHEL — latest installed kernel
-```
-
-## SCCM / Endpoint Manager (Windows fleet)
-
-```powershell
-# Query SCCM database for patch compliance (run on SCCM server)
-$query = "SELECT SMS_R_System.Name, SMS_UpdateComplianceStatus.Status FROM SMS_R_System
-          INNER JOIN SMS_UpdateComplianceStatus ON SMS_R_System.ResourceID = SMS_UpdateComplianceStatus.MachineID
-          WHERE SMS_UpdateComplianceStatus.ArticleID = '<KB-number>'"
-```
-
-## Patch Reporting
-
-| Metric | Target |
+| Number | Why it matters |
 |---|---|
-| Critical patches applied within 15 days | >95% of hosts |
-| High patches applied within 30 days | >90% of hosts |
-| Systems with no patches >90 days | 0 |
-| Unapproved exceptions | Must have documented business justification + compensating control |
+| Servers with all updates that are past their deadline | This is the real compliance number |
+| Servers that **haven't reported** for 7 days | They can look fine and be missing everything |
+| Servers waiting for a restart | The update doesn't protect you until the restart |
+| Open exceptions, and how many have ended | Old exceptions are forgotten risk |
 
-## Compliance Checks by Tool
+**Compare the list with your server inventory.** A server that isn't in the patch tool is missing from the report, so the percentage looks better than it is.
 
-**Qualys / Tenable patch compliance:**
-```bash
-# Query Tenable.io for patch compliance data
-curl -s -H "X-ApiKey: accessKey=<ak>;secretKey=<sk>" \
-  "https://cloud.tenable.com/workbenches/assets/vulnerabilities" \
-  | jq '.vulnerabilities[] | select(.plugin_family=="Windows : Microsoft Bulletins") | {name,severity,count}'
-```
+## Tools
 
-**Azure Update Manager:**
-```bash
-# List VMs with missing critical updates
-az maintenance configuration list -o table
+| Tool | Good for | Know this |
+|---|---|---|
+| WSUS | Windows, on your own network | Supported, but Microsoft no longer develops it. See [Changes to Know About](release-notes.md) |
+| Microsoft Configuration Manager | Large Windows environments, with maintenance windows | Uses WSUS underneath |
+| Azure Update Manager | Windows and Linux in Azure. Servers elsewhere need Azure Arc | Cloud service |
+| `dnf`, `apt` | Linux | Use Ansible, Red Hat Satellite or similar for many servers |
+| Vulnerability scanner | A second opinion | It also finds what the patch tool misses |
 
-# Check update status for a VM
-az maintenance update list -g <rg> --resource-name <vm-name> --resource-type VirtualMachines \
-  --provider-name Microsoft.Compute \
-  --query '[?properties.maintenanceScope==`InGuestPatch`]'
-```
+## See also
 
-## Exception Handling
-
-When a patch cannot be applied within the SLA:
-1. Document the exception with system name, patch, and reason
-2. Identify compensating controls (WAF rule, network segmentation, IDS signature)
-3. Set review date (maximum 30-day extension for non-critical systems)
-4. Obtain security team and management sign-off
-5. Track in vulnerability management system
+- [Patch Compliance Procedures](operations/index.md)
+- [Vulnerability Management](../vulnerability-management/index.md)
+- [Microsoft: WSUS overview](https://learn.microsoft.com/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus)

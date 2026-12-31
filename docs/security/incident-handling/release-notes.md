@@ -1,51 +1,51 @@
 ---
 tags:
   - security
-description: "Version history and release notes for Incident Handling."
+  - release-notes
+description: "NIST SP 800-61 Rev. 3 replaced the old incident guide, and reporting rules such as NIS2, the Cyber Resilience Act and CIRCIA are changing."
 ---
-# Incident Handling — Release Notes
-
-*Applies to: All products (Security)*
+# Incident Handling — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for Incident Handling.
-</div>
+Changes in guidance and reporting rules that affect your incident plan. Checked in December 2026.
 
-![Release Notes](../../assets/incident-handling-release-notes.svg)
+*Applies to: Incident plans in the EU and the US*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+Find out with legal which rules apply to you. This page helps you ask. It isn't legal advice.
 
-## Version History
+## What Changed
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```d2
+direction: down
+a: "A rule or guide changes"
+b: "Does it apply to us?\nAsk legal" {shape: diamond}
+c: "Update the plan and\nthe contact list"
+d: "Practise it once"
+e: "Note why not"
+a -> b
+b -> c: yes
+c -> d
+b -> e: no
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q4 | 2024-Q4 | IR — NIST SP 800-61r3 alignment update | Not yet verified |
-| 2024-Q2 | 2024-Q2 | IR — playbook automation (SOAR integration) | Not yet verified |
-| 2023-Q4 | 2023-Q4 | IR — severity classification update | Not yet verified |
-| 2023-Q2 | 2023-Q2 | IR — tabletop exercise framework revision | Not yet verified |
-| 2022-Q4 | 2022-Q4 | IR — evidence handling chain-of-custody update | Not yet verified |
+| Date | What changed | What to do |
+|---|---|---|
+| 3 April 2025 | NIST published SP 800-61 **Rev. 3** and withdrew Rev. 2 from 2012. The four phases are gone. It now follows the six functions of the Cybersecurity Framework 2.0 | Change references to Rev. 2. You may keep your own steps: NIST says to use the model that suits you |
+| 11 September 2026 | The EU Cyber Resilience Act's reporting duty began for makers of products with digital parts: first warning within 24 hours | Only if you make or sell such products: ask legal |
+| Not final yet | The US rule for critical infrastructure (CIRCIA): 72 hours for an incident, 24 hours for a ransom payment. In mid-December 2026 the final text was still under review | If you may be covered, watch CISA's site |
+| Proposal only | The EU Commission proposed 96 hours instead of 72 for GDPR, for high-risk cases only | **Keep using 72 hours** |
 
-## Key Terminology
+## Verify
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+- [ ] The plan names NIST SP 800-61 Rev. 3, if it names NIST at all
+- [ ] Legal has confirmed the list of rules and deadlines this year
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## See also
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [Who Must Be Told, and When](index.md#who-must-be-told-and-when)
+- [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [CISA: CIRCIA](https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing/cyber-incident-reporting-critical-infrastructure-act-2022-circia)
+- [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)

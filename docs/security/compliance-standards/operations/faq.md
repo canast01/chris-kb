@@ -3,58 +3,97 @@ tags:
   - compliance-standards
   - faq
   - operations
-description: "Common questions about Compliance Standards operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about which standards apply, how often to audit, how long to keep proof, missing proof, new systems and automatic checks."
 ---
-# Compliance Standards — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# Compliance Standards — FAQ
 
 <div class="kb-summary">
-Common questions about Compliance Standards operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about security standards and audits.
+
+*Applies to: ISO/IEC 27001:2022, PCI DSS 4.0.1, NIST CSF 2.0, NIST SP 800-53 Rev. 5, CIS Controls 8.1 and SOC 2*
 </div>
-![Compliance Standards — Frequently Asked Questions](../../../assets/security-compliance-standards-operations-faq.svg)
 
-## General
+## Basics
 
-**Q: How do I determine which compliance frameworks apply to my organisation?**
-A: Review regulatory requirements by industry (PCI-DSS for payments, HIPAA for healthcare, SOX for public companies) and geography (GDPR for EU data). Map against your data classification and system inventory.
+### Which standards apply to us?
 
-**Q: How do I check the current Compliance Standards version?**
-A: `Review GRC platform → Frameworks → Active`
+```d2
+direction: down
+a: "Do you handle payment cards?" {shape: diamond}
+b: "PCI DSS"
+c: "Does a law cover you?\nAsk legal" {shape: diamond}
+d: "GDPR, NIS2, DORA, HIPAA ..."
+e: "Do customers ask for proof?" {shape: diamond}
+f: "ISO 27001 certificate\nor SOC 2 report"
+g: "Start with CIS Controls,\nImplementation Group 1"
+a -> b: yes
+a -> c: next
+c -> d: yes
+c -> e: next
+e -> f: yes
+e -> g: no
+```
 
-## Configuration
+More than one can apply.
 
-**Q: What is the default control review frequency under ISO 27001?**
-A: ISO 27001 requires annual internal audits at minimum. Critical controls (access management, incident response) should be reviewed quarterly. Some controls (patch management, backup verification) need monthly evidence collection.
+### ISO 27001 or SOC 2?
 
-**Q: How do I enable continuous compliance monitoring?**
-A: Deploy a CSPM tool (Prisma Cloud, AWS Security Hub, Azure Defender for Cloud) for cloud controls. For on-premises, use a vulnerability scanner (Tenable, Qualys) with scheduled scans mapped to compliance controls in your GRC tool.
+ISO 27001 gives a **certificate** for how you manage security. SOC 2 gives a **report** by an accountant. Type 1 looks at one day, and Type 2 shows whether the controls worked over a period. Ask your customers which one they want.
 
-## Operations
+### Our documents say A.9 and A.12. Is that wrong?
 
-**Q: How do I transition from a manual compliance programme to a GRC platform?**
-A: Start with control inventory in the GRC tool. Map evidence sources. Automate evidence collection for technical controls first. Migrate risk register and audit findings. Train control owners on evidence upload process.
+Those numbers are from ISO 27001:2013. Certificates for that edition ended by 31 October 2025. Change them to the 2022 numbers in [this table](../index.md#iso-270012022-for-infrastructure).
 
-**Q: What is the correct procedure to add a new system to the compliance scope?**
-A: Classify the system by data type and regulatory relevance. Assign a system owner. Add to the CMDB and GRC asset inventory. Identify applicable controls. Schedule initial baseline assessment within 30 days of go-live.
+## How Often?
 
-## Troubleshooting
+### How often does ISO 27001 want an internal audit?
 
-**Q: GRC tool shows a control with 'Evidence Overdue'. What does it mean?**
-A: The scheduled evidence collection date has passed without submission. Escalate to the control owner immediately. Late evidence is an audit finding. Investigate whether the control activity is occurring — the gap may indicate a real deficiency.
+"At planned intervals". The standard gives no number. Most do one a year, and look at risky areas more often. Follow what your own plan says, because the auditor checks exactly that.
 
-**Q: Compliance programme is generating too many low-quality findings — where do I start?**
-A: Tune risk thresholds in your GRC tool to suppress accepted risks. Consolidate duplicate findings from overlapping frameworks (map ISO 27001 to SOC 2 controls). Focus remediation effort on high-risk, high-impact findings first.
+### Do we have to check every control each month?
 
-## Backup and Recovery
+No. Choose by risk. Things that change daily, such as admin accounts, need more attention than a policy.
 
-**Q: How long should I retain compliance evidence?**
-A: PCI-DSS: 12 months online, 12 months offline. SOX: 7 years. ISO 27001: duration of certification + 3 years. GDPR: as long as processing continues plus applicable statute of limitations. Store in tamper-evident repository.
+## Proof
 
-**Q: Can I retroactively collect compliance evidence after an audit period?**
-A: No — evidence must be contemporaneous (collected at the time of the control activity). Retroactive collection is not acceptable to auditors. If evidence was not collected, the control is considered not operating effectively for that period.
+### How long do we keep proof?
 
-## See Also
+There is no single answer. Ask legal and your auditor.
 
-- [Compliance Standards Operations](index.md)
-- [Compliance Standards Troubleshooting](../../troubleshooting/index.md)
+| Rule | What it says |
+|---|---|
+| PCI DSS 10.5.1 | **Logs** for 12 months, with the last three ready to use |
+| ISO 27001 | No fixed time. You set it. Keeping proof for the three-year certificate cycle is practical |
+| US seven-year rule (17 CFR 210.2-06) | Applies to the **accountants** who audit listed companies. Your own time can come from other rules |
+| HIPAA Security Rule | Required documents for six years |
+| GDPR | Personal data no longer than needed |
+
+### We forgot to collect proof. Can we do it now?
+
+You can still get **real** old records: logs, tickets, mails and backup reports with their original dates. That's fine, so tell the auditor when you exported them. You can't do a review today and date it last March. If a check wasn't done, say so, do it now, and explain how you'll stop it from happening again.
+
+### A control says "evidence overdue". Is it serious?
+
+First find out if only the **file** is missing, or if the **work** wasn't done. The second is the real problem.
+
+## Work
+
+### There are too many findings. Where do we start?
+
+Combine findings with the same cause. Then fix what attackers can reach and what protects important data. Don't hide accepted risks: keep them visible with an end date.
+
+### A new server arrives. What do we do?
+
+Decide which data it will hold, name an owner, add it to the inventory, harden it, connect it to logs, backup, updates and scans, and check it **before** it goes live. A new system can also change the scope of PCI DSS.
+
+### Can a tool check this all the time?
+
+Partly. For cloud systems, Microsoft Defender for Cloud and AWS Security Hub compare settings with standards. For your own servers, use a scanner or CIS-CAT. No tool can see whether people follow a process, and a green dashboard isn't a certificate.
+
+## See also
+
+- [Compliance Standards](../index.md)
+- [Compliance Procedures](index.md)
+- [Security Audit FAQ](../../security-audit/operations/faq.md)
+- [17 CFR 210.2-06](https://www.ecfr.gov/current/title-17/section-210.2-06)
+- [Microsoft: regulatory compliance dashboard](https://learn.microsoft.com/azure/defender-for-cloud/regulatory-compliance-dashboard)

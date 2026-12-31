@@ -24,7 +24,7 @@ section_page_counts -> health_checks: uses
 | Total markdown pages | 2,864 |
 | Sections | 11 |
 | Pages with full-width ASCII diagrams | 19 |
-| Pages with SVG diagrams | 571 |
+| Pages with SVG diagrams | 559 |
 | Pages with Mermaid diagrams | 502 |
 | Pages with kb-summary | 2,828 |
 | Pages with tags | 2,839 |

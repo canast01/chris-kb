@@ -3,58 +3,81 @@ tags:
   - security-monitoring
   - faq
   - operations
-description: "Common questions about Security Monitoring operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about too many alerts, missing logs, blocking addresses, account lockouts, log retention, and backing up alert rules."
 ---
-# Security Monitoring — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# Security Monitoring — FAQ
 
 <div class="kb-summary">
-Common questions about Security Monitoring operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about security monitoring.
+
+*Applies to: Any SIEM. Examples use Microsoft Sentinel and Splunk*
 </div>
-![Security Monitoring — Frequently Asked Questions](../../../assets/security-security-monitoring-operations-faq.svg)
 
-## General
+## Alerts
 
-**Q: How do I check the version and coverage of security monitoring tools?**
-A: Check SIEM version in admin console. Verify EDR agent coverage: target 100% of managed endpoints. Review log source inventory in SIEM — identify gaps. Check detection rule last-updated dates (stale rules miss new TTPs).
+### There are thousands of open alerts. Where do I start?
 
-**Q: How do I check the current Security Monitoring version?**
-A: `SIEM admin console → System Health → Version`
+```d2
+direction: down
+a: "Thousands of alerts"
+b: "Look at the serious ones\nfrom the last days first"
+c: "Which few rules make\nmost of the rest?"
+d: "Can the cause be fixed?" {shape: diamond}
+e: "Fix it"
+f: "Make a narrow exception,\nor change the rule"
+a -> b
+b -> c
+c -> d
+d -> e: yes
+d -> f: no
+```
 
-## Configuration
+Don't close old alerts all at once without looking at the serious ones. One of them may be real.
 
-**Q: What is the default alert severity threshold and when should it change?**
-A: Most SIEMs default to alerting on Medium and above. Tune to High/Critical only during initial deployment to reduce noise. Once tuned, lower threshold back to Medium. Never suppress Low severity silently — log them for trend analysis.
+### Why did we get no alert?
 
-**Q: How do I enable threat intelligence feed integration in the SIEM?**
-A: Most SIEMs support TAXII/STIX feeds. Configure in SIEM → Threat Intelligence → Add Feed. Use feeds from CISA, ISAC, or commercial providers (Recorded Future, CrowdStrike). Correlate IOCs against log data in detection rules.
+Check in this order: did the server record the event, did it reach the SIEM, is the rule on, does the rule match the event, and did the message reach a person?
 
-## Operations
+### Should I hide low alerts?
 
-**Q: How do I upgrade detection rules to cover new MITRE ATT&CK techniques?**
-A: Map current rules to ATT&CK framework. Identify coverage gaps. Source new rules from Sigma project or SIEM vendor content packs. Test in a staging SIEM before production deployment. Review for false positive rate before enabling.
+Don't send messages for them, but keep the data. During an investigation, small events show what happened before the big one.
 
-**Q: What is the correct procedure to add a new monitored asset?**
-A: Install log forwarding agent (Splunk UF, Elastic Agent, Azure Monitor Agent). Configure to forward relevant log sources (security, application, system). Create asset entry in SIEM asset inventory. Verify log ingestion within 24 hours.
+## Reacting
 
-## Troubleshooting
+### Can I block the address and be done?
 
-**Q: SIEM shows a spike in 'Logon Failure' events from a single source. What does it mean?**
-A: Potential brute-force or password spray attack in progress. Immediately check the source IP — if external, block at the firewall. If internal, investigate the source host for malware. Lock the targeted accounts if attack is ongoing.
+No. First check whether a sign-in from it worked. Attackers have many addresses.
 
-**Q: SIEM alert queue has thousands of unreviewed alerts — where do I start?**
-A: Triage by severity (Critical first). Identify top alert-generating rules and tune false positives. Implement automated enrichment/disposition for known-benign patterns. Consider SOAR for auto-closing low-confidence, high-volume alerts.
+### An account is locked again and again. Is it an attack?
 
-## Backup and Recovery
+Often it's an old password on a phone, in a service or in a scheduled task. Event 4740 on the domain controllers names the computer. See [Account Unlock](../../operations/runbooks/account-unlock/index.md).
 
-**Q: How often should I back up SIEM detection rules and dashboards?**
-A: Export to Git after every rule change. Automate via SIEM API on a weekly schedule. Rules-as-code approach (Sigma, Terraform) provides version history automatically. Test re-import from backup quarterly.
+## Logs
 
-**Q: Can I restore accidentally deleted detection rules without a full SIEM restore?**
-A: Yes — from Git: `git checkout HEAD~1 -- rules/`. For Splunk, restore from `$SPLUNK_HOME/etc/apps/` backup. For Sentinel, redeploy ARM template. This is why rules-as-code is essential for any production SIEM.
+### How do I add a server?
 
-## See Also
+Install the agent or set up forwarding, choose which logs to send, and add it to the inventory. Then make a test event, such as a failed sign-in, and find it in the SIEM.
 
-- [Security Monitoring Operations](index.md)
-- [Security Monitoring Troubleshooting](../../troubleshooting/index.md)
+### How long do I keep logs?
+
+Your rules decide. PCI DSS asks for at least 12 months, with three months ready to use. Attackers can be inside for months before anyone notices, so short retention hurts investigations.
+
+### A clock on one server is wrong. Does it matter?
+
+Yes. You can't put events in the right order. Fix the time source, and note the difference in your investigation.
+
+## Rules
+
+### How do I back up alert rules?
+
+Export them and keep them in version control, such as Git, after each change. Test that you can import them again. Remove passwords and keys from the export first.
+
+### Where do I get new rules?
+
+From your SIEM vendor, or from the open [Sigma rules](https://github.com/SigmaHQ/sigma). Test each one with your own data before you turn it on. MITRE ATT&CK helps you see which kinds of attack you can't detect yet.
+
+## See also
+
+- [Security Monitoring](../index.md)
+- [Security Monitoring Procedures](index.md)
+- [Incident Handling FAQ](../../incident-handling/operations/faq.md)

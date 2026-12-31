@@ -3,58 +3,76 @@ tags:
   - security-audit
   - faq
   - operations
-description: "Common questions about Security Audit operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about audit evidence, repeat findings, disagreeing with an auditor, sampling, and how long to keep audit records and logs."
 ---
-# Security Audit — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# Security Audit — FAQ
 
 <div class="kb-summary">
-Common questions about Security Audit operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about security audits.
+
+*Applies to: Internal and external audits*
 </div>
-![Security Audit — Frequently Asked Questions](../../../assets/security-security-audit-operations-faq.svg)
 
-## General
+## What Do I Do with a Finding?
 
-**Q: How do I determine which security audit was most recently completed?**
-A: Check your GRC tool audit log or audit register. For ISO 27001, the last surveillance audit date is on the certificate. Internal audit schedule should be in the GRC tool under Audit Management → Audit Calendar.
+```d2
+direction: down
+a: "You get a finding"
+b: "Are the facts right?" {shape: diamond}
+c: "Send proof before\nthe report is final"
+d: "Can you fix it in time?" {shape: diamond}
+e: "Fix it, and keep proof"
+f: "Lower the risk. Ask the risk owner\nto accept it until a date"
+a -> b
+b -> c: no
+b -> d: yes
+d -> e: yes
+d -> f: no
+```
 
-**Q: How do I check the current Security Audit version?**
-A: `GRC tool → Audit Management → Completed Audits`
+## Findings
 
-## Configuration
+### Can I disagree with a finding?
 
-**Q: What is the standard security audit frequency?**
-A: ISO 27001: annual external surveillance + 3-year recertification. SOC 2: annual Type II audit (12-month observation period). Internal audits: quarterly for high-risk areas, annual for standard controls. Penetration testing: annual minimum, after significant changes.
+Yes. Send your proof while the report is still a draft. If you still disagree, ask for your answer to be added to the report.
 
-**Q: How do I enable continuous audit evidence collection?**
-A: Integrate your SIEM, vulnerability scanner, and ITSM tool with your GRC platform via API. Configure automated evidence collection for technical controls (patch compliance, access reviews, firewall rules). Reduces manual evidence gathering by 60-70%.
+### What is a repeat finding?
 
-## Operations
+The same problem as last time. It usually means that one server was fixed, but not the reason. Look for the cause: a template, a missing step, or nobody responsible.
 
-**Q: How do I expand the audit scope to include a newly acquired business unit?**
-A: Conduct a gap assessment of the new unit's controls against your existing framework. Assign control owners. Include the unit in the next internal audit cycle. Notify your external auditor of scope change before the next audit engagement starts.
+### Can we fix it while the auditor is still here?
 
-**Q: What is the correct procedure to track a new audit finding?**
-A: Log in GRC tool: finding description, severity, affected control, root cause, remediation owner, and target date. Link to evidence. Track remediation progress weekly for critical findings. Close only when evidence of remediation is accepted by the audit team.
+Yes, with a normal change. Tell the auditor, and keep the proof from **before** the fix. Never change or delete records to make them look better.
 
-## Troubleshooting
+## Evidence
 
-**Q: External auditor raises a 'Repeat Finding'. What does it mean?**
-A: The same deficiency was identified in a previous audit and not fully remediated. Repeat findings are serious — they indicate inadequate remediation or systemic process weakness. Root cause analysis is mandatory; escalate to CISO.
+### How many servers does the auditor look at?
 
-**Q: Audit preparation is consuming too much team time — where do I start?**
-A: Implement continuous control monitoring (CCM) to pre-collect evidence. Create an audit request portal in ServiceNow/Jira for auditors. Standardise evidence formats. Designate a single audit coordinator per business unit.
+Often a sample. Let the auditor choose it, from a full list that you can prove is complete.
 
-## Backup and Recovery
+### How do I spend less time on collecting evidence?
 
-**Q: How long should I retain audit records?**
-A: Audit reports: indefinitely (legal record). Evidence: per framework requirement (SOX: 7 years, PCI-DSS: 12 months online + 12 months offline). Store in an audit repository with access controls and tamper protection.
+Collect the same reports on a schedule, with the date and the source. Keep one list that shows which report proves which rule. Name one contact person for the auditor.
 
-**Q: Can I dispute an audit finding if I believe the evidence is incorrect?**
-A: Yes — submit a formal management response with counter-evidence during the draft report review period. Auditors must consider management responses before issuing the final report. Document the dispute in your GRC tool regardless of outcome.
+### What must I not send?
 
-## See Also
+Passwords, private keys, or personal data that nobody asked for. Remove them from configuration files first, and use the agreed way to send files.
 
-- [Security Audit Operations](index.md)
-- [Security Audit Troubleshooting](../../troubleshooting/index.md)
+## Records
+
+### How long do I keep logs and reports?
+
+It depends on your laws, contracts and policy, so ask your compliance team. Two examples for **logs**:
+
+| Rule | Logs |
+|---|---|
+| PCI DSS 10.5.1 | At least 12 months, with the last three months ready to use |
+| CIS Controls 8.10 | At least 90 days |
+
+Audit **reports** can have other rules.
+
+## See also
+
+- [Security Audit](../index.md)
+- [Security Audit Procedures](index.md)
+- [Compliance Standards](../../compliance-standards/index.md)

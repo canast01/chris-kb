@@ -1,63 +1,75 @@
 ---
 tags:
   - security
-description: "Security Incident Handling reference covering Severity Classification, Phase 1 — Identify and Triage, Phase 2 — Contain, Phase 3 — Investigate, Phase 4 —..."
+  - incident-handling
+search:
+  boost: 1.5
+description: "What to do first in a security incident, how serious it is, how to isolate a computer safely, who to tell, and the legal reporting deadlines."
 ---
 # Security Incident Handling
 
 <div class="kb-summary">
-Security Incident Handling reference covering Severity Classification, Phase 1 — Identify and Triage, Phase 2 — Contain, Phase 3 — Investigate, Phase 4 — Eradicate and Recover and 3 more sections.
+What to do when you think someone has broken in: who to call, what not to touch, and who must be told. The steps are in Procedures.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware vSphere 8 and 9, and NSX*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Incident lifecycle, containment, eradication, recovery procedures</div>
-  </a>
+!!! danger "Is it happening now?"
+    1. **Call the security team by phone.** Don't use mail or chat that the attacker may be reading.
+    2. **Don't turn the computer off, restart it or clean it up**, unless the security team tells you to.
+    3. **Is it spreading, or is data being encrypted?** Ask to have the computer disconnected from the network right away.
+    4. Write down what you saw, and when.
+
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/procedures/"><strong>Procedures</strong><span>Declare, isolate, save evidence, remove the attacker, restore and learn.</span></a>
+<a class="kb-card" href="operations/"><strong>Be Ready</strong><span>What to prepare before an incident happens.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Turning a server off, deleted logs, backups, ransom and practice.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>New NIST guidance and new reporting rules.</span></a>
 </div>
 
-## Severity Classification
+## The Whole Path
 
-| Severity | Definition | Example | Response Time |
+```d2
+direction: down
+a: "Something looks wrong"
+b: "Call the security team,\ngive it a level"
+c: "Is it spreading?" {shape: diamond}
+d: "Isolate now"
+e: "Save evidence,\nthen isolate"
+f: "Find every system and\naccount that is affected"
+g: "Remove the attacker\nand close the way in"
+h: "Restore and watch closely"
+i: "Learn from it"
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+d -> f: then save evidence
+e -> f
+f -> g
+g -> h
+h -> i
+```
+
+The path isn't a straight line. If you find another affected system, go back to isolating.
+
+## How Serious Is It?
+
+These levels are an example. Use the ones in your own plan.
+
+| Level | Meaning | Examples | Start |
 |---|---|---|---|
-| P1 — Critical | Active breach, ransomware, data exfiltration in progress | Ransomware spreading, admin credential stolen | Immediate (call on-call now) |
-| P2 — High | Confirmed compromise with limited scope, or high-confidence threat | Single workstation infected, phishing link clicked | 1 hour |
-| P3 — Medium | Suspicious activity, potential threat, no confirmed impact | Anomalous login from foreign IP, port scan | Business day |
-| P4 — Low | Informational security event, policy violation | Password policy violation, USB insertion | Within 1 week |
+| **P1 Critical** | An attack is going on, or important data or admin accounts are in the wrong hands | Ransomware, a stolen domain admin account | Now, day or night |
+| **P2 High** | A break-in is confirmed or likely, but limited | One infected computer, a password typed into a fake site | Within an hour |
+| **P3 Medium** | Suspicious, with no sign of harm yet | An odd sign-in that nobody can explain | The same working day |
+| **P4 Low** | A rule was broken, with no attack | An unapproved USB stick | Within a week |
 
-## Phase 1 — Identify and Triage
+**Not sure? Choose the higher level.** You can lower it later.
 
-```bash
-# Check for active suspicious processes (Linux)
-ps aux | grep -E "nc|ncat|nmap|metasploit|mimikatz|powersploit"
-
-# Recent logins from unusual IPs
-last -n 50
-grep "Failed password\|Accepted password" /var/log/auth.log | tail -50
-
-# Windows — check for active remote sessions
-query session /server:<hostname>
-Get-EventLog -LogName Security -InstanceId 4624,4625 -Newest 50
-```
-
-## Phase 2 — Contain
-
-**Network isolation (do not power off — preserve forensic state):**
-
-```powershell
-# Windows — disable NIC (keeps system running but disconnected)
-Get-NetAdapter | Disable-NetAdapter -Confirm:$false
-
-# Or block at firewall / network switch level
-# Contact network team to port-isolate the switch port
-```
-
+## Isolate a Computer During an Attack
 
 !!! danger "Linux isolation commands removed"
-    The old block allowed one management address, then dropped other **IPv4** traffic. This could also block traffic **inside the computer** and stop evidence collection. **It didn't change IPv6 rules**, so it might not have isolated the computer. **If someone used it, let the security team lead straight away.** Don't remove the rules, restart the computer, or assume it's isolated. Keep the logs and any working session. If people or services are affected, include the incident in your outage response.
-
-**To isolate a computer during an attack:**
+    An older version of this page had Linux firewall commands. They allowed one management address, then dropped other **IPv4** traffic. This could also block traffic **inside the computer** and stop evidence collection. **It didn't change IPv6 rules**, so it might not have isolated the computer. **If someone used it, let the security team lead straight away.** Don't remove the rules, restart the computer, or assume it's isolated. Keep the logs and any working session. If people or services are affected, include the incident in your outage response.
 
 1. **Contact the security team straight away.** Don't wait for this page if the attack could spread. Let the team choose the fastest approved way to contain it.
 2. Use an approved, tested security or network tool. Cover IPv4, IPv6, every network connection, and VPN and cloud access.
@@ -67,80 +79,40 @@ Get-NetAdapter | Disable-NetAdapter -Confirm:$false
 
 This is general safety guidance. Your approved incident plan and the security team's instructions come first.
 
-**CyberArk — rotate or suspend compromised accounts immediately:**
-1. CyberArk PVWA → Accounts → locate account → Change password (immediate rotation)
-2. For suspected account compromise: suspend account in AD and rotate all credentials
+An older version also turned off every network card with PowerShell. **Don't do that over the network:** it cuts off your own session and the security software too. Ways that keep control are in [Procedures](operations/procedures/index.md#isolate).
 
-## Phase 3 — Investigate
+## Who to Call
 
-**Windows event IDs to review:**
+Fill this in **before** you need it, print it, and keep a copy that works when your network doesn't.
 
-| Event ID | Meaning |
+| Who | When |
 |---|---|
-| 4624 | Successful logon |
-| 4625 | Failed logon |
-| 4648 | Logon with explicit credentials |
-| 4720 | User account created |
-| 4728 | Member added to security-enabled global group |
-| 4740 | User account locked out |
-| 7045 | New service installed |
+| Security lead | Every P1 and P2 |
+| Management | Every P1 |
+| Legal and data protection | Personal, customer or card data may be affected |
+| Communications | Before anyone outside is told |
+| Cyber insurance | Early. Many policies want to be told before you hire help |
+| Outside incident response company | You can't handle it alone |
+| Police or national cyber security center | As your plan and the law say |
 
-```powershell
-# Pull security events from last 4 hours
-Get-WinEvent -FilterHashtable @{LogName='Security'; StartTime=(Get-Date).AddHours(-4)} |
-  Where-Object {$_.Id -in @(4624,4625,4648,4720,4728,7045)} |
-  Select-Object TimeCreated, Id, Message | Format-List
-```
+## Who Must Be Told, and When
 
-**Linux — audit log:**
-```bash
-# Recent sudo usage
-grep sudo /var/log/auth.log | tail -50
+One incident can fall under several rules. **Legal decides.** Your job is to tell them early, because some clocks start when you become aware. Checked in December 2026.
 
-# File access audit (if auditd running)
-ausearch -k <audit-key> -ts recent
-
-# Network connections at time of incident
-ss -tnp
-netstat -anp | grep ESTABLISHED
-```
-
-## Phase 4 — Eradicate and Recover
-
-- Remove malicious files, scheduled tasks, persistence mechanisms
-- Re-image if full compromise suspected (do not trust a compromised OS)
-- Restore from known-good backup (verify backup pre-dates compromise)
-- Apply patches that were exploited
-- Reset all passwords for affected accounts and service accounts
-
-## Phase 5 — Post-Incident
-
-```markdown
-Incident Report (template):
-- Date/time detected:
-- Date/time contained:
-- Systems affected:
-- Data at risk / confirmed exfiltrated:
-- Root cause:
-- Attack vector:
-- Timeline:
-- Actions taken:
-- Lessons learned:
-- Remediation items (with owners and due dates):
-```
-
-## Escalation Contacts
-
-| Role | Contact | When to Escalate |
+| Rule | Who it's for | Deadline |
 |---|---|---|
-| Security Lead | _fill in_ | Any P1/P2 |
-| CISO | _fill in_ | P1 — confirmed breach |
-| Legal / Compliance | _fill in_ | Any data exfiltration risk |
-| PR / Comms | _fill in_ | External disclosure required |
-| Vendor TAC | _fill in_ | Platform-specific technical response |
+| GDPR, Article 33 | Personal data of people under EU law | To the authority without undue delay, where feasible within **72 hours** of becoming aware, unless a risk to people is unlikely |
+| NIS2, Article 23 | Essential and important entities in the EU | First warning within **24 hours**, notification within **72 hours**, final report within one month after that |
+| DORA | EU financial companies | **4 hours** after it's classed as major, and no later than **24 hours** after becoming aware |
+| Card brands | Payment card data | Set by the brands, **not** by PCI DSS. Visa: within **3 calendar days**. Call your bank (acquirer) at once |
+| SEC Form 8-K, Item 1.05 | Companies listed in the US | **Four business days** after deciding that it's material |
 
-## Key Notification Requirements
+National laws and contracts can add shorter deadlines.
 
-- **GDPR**: 72 hours from awareness of personal data breach to supervisory authority
-- **PCI-DSS**: Notify card brands within 24 hours of suspected cardholder data compromise
-- **Internal SLA**: Management notified within 1 hour of P1 identification
+## See also
+
+- [Incident Handling Procedures](operations/procedures/index.md)
+- [Security Monitoring](../security-monitoring/index.md)
+- [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [CISA: I've been hit by ransomware](https://www.cisa.gov/stopransomware/ive-been-hit-ransomware)
+- [Visa: What To Do If Compromised](https://usa.visa.com/dam/VCOM/download/merchants/cisp-what-to-do-if-compromised.pdf)

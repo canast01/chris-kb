@@ -1,51 +1,53 @@
 ---
 tags:
   - security
-description: "Version history and release notes for Compliance Standards."
+  - release-notes
+description: "Current editions of ISO 27001, PCI DSS, NIST CSF, NIST SP 800-53 and CIS Controls, and the dates when older editions stopped counting."
 ---
-# Compliance Standards — Release Notes
-
-*Applies to: All products (Security)*
+# Compliance Standards — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for Compliance Standards.
-</div>
+Which editions are current, and which old ones to stop using. Checked in December 2026.
 
-![Release Notes](../../assets/compliance-standards-release-notes.svg)
+*Applies to: ISO/IEC 27001:2022, PCI DSS 4.0.1, NIST CSF 2.0, NIST SP 800-53 Rev. 5, CIS Controls 8.1 and SOC 2*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+Ask your auditor which edition the next audit uses. Then compare it with the edition named in your documents.
 
-## Version History
+## What Changed
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```d2
+direction: down
+a: "Your documents name an edition"
+b: "Is it current?" {shape: diamond}
+c: "Nothing to do"
+d: "Compare old and new"
+e: "Change numbers,\nclose new gaps"
+a -> b
+b -> c: yes
+b -> d: no
+d -> e
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q4 | 2024-Q4 | Compliance — ISO 27001:2022 transition complete | Not yet verified |
-| 2024-Q2 | 2024-Q2 | Compliance — NIST CSF 2.0 mapping update | Not yet verified |
-| 2023-Q4 | 2023-Q4 | Compliance — CIS Controls v8.1 adoption | Not yet verified |
-| 2023-Q2 | 2023-Q2 | Compliance — SOC 2 Type II evidence collection | Not yet verified |
-| 2022-Q4 | 2022-Q4 | Compliance — GDPR annual review cycle | Not yet verified |
+| Date | What changed | What to do |
+|---|---|---|
+| 27 August 2025 | NIST SP 800-53 got release 5.2.0, with changes about software updates | Update your control list if you use it |
+| 31 October 2025 | Certificates for ISO/IEC 27001:**2013** stopped being valid | Use the 2022 edition and its numbers |
+| 31 March 2025 | The last new rules of PCI DSS 4 became required, such as MFA for all access into the CDE, automatic log reviews and scans with a sign-in | Check that each one is really in place |
+| 31 December 2024 | PCI DSS 4.0 was retired | Use 4.0.1 |
+| June 2024 | CIS Controls 8.1 came out. Still 18 controls | Stop using the list with 20 controls from version 7 |
+| February 2024 | NIST Cybersecurity Framework 2.0 added a sixth function, **Govern** | Add it if your documents list only five |
 
-## Key Terminology
+## Verify
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+- [ ] Every document names the edition it uses
+- [ ] No ISO 27001 control number starts with A.9 to A.18
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## See also
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [Compliance Standards](index.md)
+- [PCI SSC: PCI DSS 4.0.1](https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1)
+- [NIST: SP 800-53 release 5.2.0](https://csrc.nist.gov/news/2025/nist-releases-revision-to-sp-800-53-controls)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)

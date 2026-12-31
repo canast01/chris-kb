@@ -2,379 +2,235 @@
 tags:
   - operations
   - security
-description: "Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for..."
+search:
+  boost: 1.5
+description: "Handle a security incident step by step: declare it, isolate systems, save evidence, block accounts, remove the attacker, restore, and review."
 ---
-# Incident Handling — Standard Procedures
+# Incident Handling — Procedures
 
 <div class="kb-summary">
-Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for any security, infrastructure, or availability incident.
+Handle a security incident from the first call to the review. For an outage without an attacker, use your normal outage process.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware vSphere 8 and 9, and NSX*
 </div>
-
----
-
-```d2
-direction: right
-
-declare_an_incident: "Declare an Incident" {shape: rectangle}
-assemble_the_incident_response_team: "Assemble the Incident Response Team" {shape: rectangle}
-isolate_affected_systems: "Isolate Affected Systems" {shape: rectangle}
-preserve_evidence: "Preserve Evidence" {shape: rectangle}
-contain_the_threat: "Contain the Threat" {shape: rectangle}
-eradicate_the_root_cause: "Eradicate the Root Cause" {shape: rectangle}
-
-declare_an_incident -> assemble_the_incident_response_team
-assemble_the_incident_response_team -> isolate_affected_systems
-isolate_affected_systems -> preserve_evidence
-preserve_evidence -> contain_the_threat
-contain_the_threat -> eradicate_the_root_cause
-```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **The security lead decides.** These steps help you do what they ask. They don't replace your incident plan
+- **Use a clean computer and a clean admin account.** If you sign in to an affected server with a powerful account, the attacker may steal it
+- **Talk outside the affected systems**, for example by phone
+- **Write everything down**, with the time and time zone: what you saw, what you did, who decided
 
----
+```d2
+direction: down
+a: "Declare it, name one leader"
+b: "Isolate"
+c: "Save evidence"
+d: "Block accounts"
+e: "Look for more affected systems"
+f: "Found more?" {shape: diamond}
+g: "Remove the attacker,\nclose the way in"
+h: "Restore, change passwords,\nwatch closely"
+i: "Review"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
+f -> b: yes
+f -> g: no
+g -> h
+h -> i
+```
 
-## Declare an Incident
+## Declare the Incident
 
-An incident is formally declared when an event meets severity criteria. Early declaration ensures timely escalation and resource mobilisation.
+1. Choose a level from the [table](../../index.md#how-serious-is-it). In doubt, take the higher one.
+2. Name **one** person who leads. Others: a technical lead, someone who writes the log, and someone who talks to management.
+3. Open a call or a chat on a system that isn't affected.
+4. Open a ticket with little detail and **few readers**. The attacker may read tickets too.
+5. Tell legal early if personal, customer or card data may be affected. See [the deadlines](../../index.md#who-must-be-told-and-when).
 
-**Severity criteria:**
-
-| Priority | Definition | Examples |
-|----------|------------|---------|
-| P1 | Critical — production down, data breach, active intrusion | Ransomware, complete service outage, confirmed data exfiltration |
-| P2 | High — significant degradation, potential breach, key system impaired | Failed authentication flood, partial outage, suspected compromise |
-| P3 | Medium — limited impact, no immediate data risk, workaround available | Single system anomaly, suspicious process on non-critical host |
-
-**Steps:**
-
-1. Confirm the event meets P1/P2/P3 criteria above. If uncertain, treat as the higher severity.
-
-2. Create an incident ticket in the ticketing system with:
-   - Incident priority (P1/P2/P3)
-   - One-line description of the observed symptom
-   - Affected systems or services
-   - Time first observed
-
-3. Send initial notification using the communication template:
 ```text
-   INCIDENT DECLARED — <Priority>
-   Time: <HH:MM UTC>
-   Summary: <one sentence>
-   Affected: <system/service>
-   IC: <name>
-   Bridge: <call link or channel>
-   Next update in: 30 minutes
-   ```
+SECURITY INCIDENT - P1
+Time: 14:05 UTC
+What we know: files on FILE01 are being encrypted
+Leader: <name>, <phone>
+Call: <number>
+Don't use company mail or chat for this. Don't restart anything.
+Next update: 14:35 UTC
+```
 
-4. Open the incident bridge (Slack channel, conference call, or Teams channel) and pin the ticket link.
+## Isolate
 
-5. Log the declaration time in the incident timeline.
+**Which comes first, isolating or evidence?** If the attack is spreading, isolate first. If it's quiet, the security lead may want memory saved first, or may want to disconnect all affected systems at the same moment, so that the attacker isn't warned.
 
----
+!!! warning "This stops the service"
+    Tell the owner. Be extra careful with domain controllers, DNS, storage and hypervisors: many other systems stop with them.
 
-## Assemble the Incident Response Team
+| Method | How | Good to know |
+|---|---|---|
+| Security software | For example, in Microsoft Defender: open the device, then **Isolate device** | Often the best choice: the server stays connected to Defender, so you can still investigate |
+| Virtual machine | vSphere Client: **Edit Settings**, open each network adapter, clear **Connected** and **Connect At Power On** | Do it for **every** adapter. The VM keeps running, and its memory stays |
+| NSX | Put the VM in a quarantine group used by a prepared policy | See below |
+| Network switch | The network team turns off the port or moves it to a quarantine VLAN | Never do this to an ESXi host's port to isolate one VM: it hits all VMs on the host |
+| Cable | Pull it, and turn off Wi-Fi | Works when nothing else does |
 
-Assign roles immediately after declaration to ensure clear ownership throughout the incident.
+**For NSX, prepare this before an incident:** a group that contains VMs with a quarantine tag, and a policy in the **Emergency** category with **two** drop rules:
 
-**Core roles:**
+- From the quarantine group to any
+- From any to the quarantine group
 
-| Role | Responsibility |
-|------|----------------|
-| Incident Commander (IC) | Owns the incident end-to-end; drives decisions; communicates status |
-| Technical Lead | Leads investigation and remediation; coordinates technical responders |
-| Communications Lead | Manages stakeholder updates, executive notifications, and external comms |
-| Executive Sponsor | Available for P1 escalations; authorises emergency change or spend |
+One rule alone leaves the other direction open. If you need access for evidence, put a narrow allow rule above them. Check that the VM isn't on the firewall's exclusion list, and that connections that were already open have stopped.
 
-**Steps:**
+**Many systems at once?** CISA advises taking the network offline at the switch. **Turn a computer off only if you can't disconnect it.** What was in memory is then lost.
 
-1. IC pages the on-call Technical Lead via the alerting system (PagerDuty or equivalent).
+**Check it:** from another system, try to reach the isolated one with IPv4 and IPv6. Look in the firewall log for traffic from its address.
 
-2. For P1: simultaneously notify the Communications Lead and Executive Sponsor via phone or high-priority page.
+**Protect your backups now.** Disconnect the backup server from the affected network if you can, pause jobs that delete old copies, and check that nobody has deleted anything.
 
-3. Announce role assignments in the incident bridge at the start of the call:
-```text
-   IC: <name> | Tech Lead: <name> | Comms: <name> | Exec: <name>
-   ```
+## Save Evidence
 
-4. Technical Lead recruits additional SMEs (network, storage, security, application) as the scope becomes clear.
+Take first what disappears first: memory, then connections and processes, then disks, then logs that are stored elsewhere.
 
-5. Document the team roster and join time in the incident ticket.
+**Never save evidence on the affected disk.** That can overwrite deleted files. Use a separate drive or a protected share. In the examples it's `E:\` and `/mnt/evidence`.
 
-6. Maintain a contact list in the format:
-```text
-   <Role> | <Name> | <Phone> | <Pager/Slack handle> | <Time paged>
-   ```
+**A virtual machine: use a snapshot with memory.** You don't have to sign in to the VM, so the attacker sees less.
 
----
+1. Check free space on the datastore. The snapshot needs about as much as the VM's memory, and it grows afterwards.
+2. In the vSphere Client, open the VM's **Snapshots** tab, then **Take Snapshot**. Select **the virtual machine's memory**. Don't use quiescing. The VM pauses for a moment.
+3. Copy the snapshot's `.vmsn` and `.vmem` files **and** the disks to the evidence storage.
+4. Never revert to this snapshot on the original VM. A snapshot isn't a backup: remove it when the security lead agrees.
 
-## Isolate Affected Systems
+**A physical Linux server:** run a tested copy of AVML from the evidence drive.
 
-Immediately isolate compromised or suspected systems to prevent lateral movement before full investigation begins.
+```bash
+sudo /mnt/evidence/avml acquire /mnt/evidence/host01.lime
+```
 
-1. **vCenter network isolation** — disconnect the VM's NIC without powering it off (preserves memory for forensics):
-   - vCenter → select VM → Edit Settings → Network Adapter → uncheck **Connected** → OK.
+It doesn't work if the kernel's *lockdown* feature is on. Older versions don't have the word `acquire`. Every tool you run changes the memory a little, so write down what you ran.
 
-2. **NSX Distributed Firewall (DFW) block** — add an emergency deny rule for the affected VM:
-   - NSX Manager → Security → Distributed Firewall → add a rule at the top:
-     - Source: affected VM's security group
-     - Destination: Any
-     - Action: Drop
-     - Apply immediately.
+**Processes, connections and logs:**
 
-3. **VLAN reassignment** — move the port to a quarantine VLAN if DFW is not available:
-   - vCenter → Host → Networking → locate the VM's port group → reassign to `VLAN-QUARANTINE`.
-   - Or on the physical switch: `switchport access vlan <quarantine-vlan>` on the relevant port.
+```powershell
+# Windows. Run as administrator. E: is the evidence drive
+Get-Date -Format o | Out-File E:\time.txt
+Get-CimInstance Win32_Process |
+  Select-Object ProcessId, ParentProcessId, Name, CreationDate, CommandLine |
+  Export-Csv E:\processes.csv -NoTypeInformation
+Get-NetTCPConnection | Export-Csv E:\connections.csv -NoTypeInformation
+wevtutil epl Security E:\Security.evtx
+wevtutil epl System E:\System.evtx
+Get-FileHash E:\* -Algorithm SHA256 | Export-Csv "$HOME\hashes.csv" -NoTypeInformation
+```
 
-4. **Firewall perimeter block** — if the affected IP may have initiated outbound connections, add a deny rule at the perimeter firewall for the affected IP.
+```bash
+# Linux. /mnt/evidence is a separate drive
+sudo -i
+cd /mnt/evidence
+date --iso-8601=seconds > time.txt
+ps -eo pid,ppid,user,lstart,cmd > processes.txt
+ss -tunap > connections.txt
+journalctl --no-pager -o export > journal.export
+tar -cpf varlog.tar /var/log
+sha256sum * > /root/evidence-hashes.txt
+```
 
-5. Confirm isolation by verifying no traffic is flowing from the isolated IP (check firewall logs or NetFlow).
+A compromised server can lie: attackers sometimes replace tools or hide processes. Compare with the security software and the firewall.
 
-6. Log the isolation action in the incident ticket: system name, IP, method used, and time isolated.
+**For every item, record** who took it, when, from where, its SHA-256 hash, and who had it since. Work on a copy, never on the original.
 
----
+**In the cloud or with an EDR tool,** use its own function. Defender has **Collect investigation package**.
 
-## Preserve Evidence
+## Block Accounts
 
-Collect volatile and persistent evidence before any remediation step that could alter or destroy it.
+1. Block the account and end its sessions. The commands are in [A Suspicious Sign-In](../../../security-monitoring/operations/index.md#a-suspicious-sign-in).
+2. **Service account?** Ask the owner what stops when you block it. If it must stay on, change its password and limit where it can sign in.
+3. Change every password, key and token that was stored on or typed into the affected system. In CyberArk, use **Change** for accounts it manages.
+4. Signing a user out of Windows with `logoff` isn't enough. It doesn't end cloud sessions or make a stolen password useless.
+5. **Was a domain controller or a domain admin account affected?** Treat the whole domain as affected, and get expert help. The plan will include changing the `krbtgt` password **twice**. Wait at least 10 hours between the two, or longer if your ticket lifetime is longer. All users and computers can notice this, so don't do it on your own.
 
-1. **VM memory dump** — take a memory snapshot before any reboot or shutdown:
-   - In vCenter: right-click VM → **Snapshot** → **Take Snapshot** → check **Quiesce guest file system** off, check **Include virtual machine's memory** on.
-   - On Linux using `avml`:
-     ```bash
-     avml /evidence/<hostname>-memory-$(date +%Y%m%d%H%M).lime
-     ```
+## Find Everything That Is Affected
 
-2. **Disk image** — clone the VM disk before remediation:
-   - In vCenter: right-click VM → **Clone** → **Clone to Virtual Machine** → name it `<hostname>-evidence-<date>`.
+Do this **before** you remove anything. If you clean one server while the attacker still sits on another, they come back.
 
-3. **Log collection** — export relevant logs before log rotation:
-   ```powershell
-   # Windows: export Security and System event logs
-   wevtutil epl Security C:\evidence\Security-<hostname>-<date>.evtx
-   wevtutil epl System C:\evidence\System-<hostname>-<date>.evtx
-   ```
-   ```bash
-   # Linux: copy auth, syslog, and application logs
-   cp /var/log/auth.log /evidence/
-   cp /var/log/syslog /evidence/
-   journalctl > /evidence/journal-<hostname>-$(date +%Y%m%d).log
-   ```
+1. Take the signs you have found: addresses, file hashes, account names, program names.
+2. Search for them in **all** logs and in the security software, not only on this server.
+3. Look at where the affected accounts signed in.
+4. Look for ways to come back:
 
-4. **Network capture** — if the threat is active, start a packet capture on the affected segment.
+```powershell
+# New services, tasks, users and admins since a date
+$since = Get-Date '2026-12-01'
+Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7045; StartTime=$since } |
+  Select-Object TimeCreated, Id, Message
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4697,4698,4720,4728,4732,4756,1102; StartTime=$since } |
+  Select-Object TimeCreated, Id, Message
+```
 
-5. Hash all collected evidence files (SHA-256) and record the hashes in the incident ticket:
-   ```powershell
-   Get-FileHash <evidence-file> -Algorithm SHA256
-   ```
+```bash
+# Files changed since a date, users with full rights, and SSH keys
+sudo find /etc/systemd/system /etc/cron* /var/spool/cron -type f -newermt 2026-12-01 -ls
+awk -F: '$3 == 0' /etc/passwd
+sudo find /root /home -name authorized_keys -exec ls -l {} +
+```
 
-6. Write-protect or place evidence in a read-only network share accessible only to the IR team.
+An empty result proves little. Logs can be deleted and file dates can be changed. A *cleared* log (event 1102) is itself a warning.
 
-7. Document chain of custody: who collected each item, when, and where it is stored.
+5. Find **how** they got in. Until you know, assume they can do it again.
 
----
+## Remove the Attacker
 
-## Contain the Threat
+1. Agree on a time, and do it on all affected systems together.
+2. **Rebuild** affected servers from a clean installation. Cleaning is only for harmless cases that you fully understand. A virus scan without findings doesn't prove that a server is clean.
+3. Close the way in: install the update, turn off the exposed service, or fix the setting.
+4. Remove accounts, keys, app permissions and rules that the attacker made.
+5. Block their addresses and domains. This helps for a while only, because they change.
 
-Stop the threat from spreading while preserving the ability to investigate. Containment actions depend on the threat type.
+Keep the evidence. Don't delete the old disks until the security lead **and** legal agree.
 
-1. **Lock compromised accounts** — disable any accounts known or suspected to be compromised:
-   ```powershell
-   Disable-ADAccount -Identity <username>
-   ```
+## Restore
 
-2. **Revoke active sessions** — force log-off active sessions on affected systems:
-   ```powershell
-   # On Windows, force log off a user session
-   query session /server:<server>
-   logoff <SessionID> /server:<server>
-   ```
+1. Find out when the attacker **first** got in. That's often weeks before anyone noticed.
+2. Choose a backup from before that date. **A backup from later can bring the attacker back.** If you need newer data, restore only the data to a newly built server, and scan it.
+3. Restore into a separate network first. Scan, install updates, and check settings.
+4. Give it **new** passwords, keys and certificates.
+5. Reconnect in steps, most important first. Remove the isolation for one system at a time.
+6. Let the owner test the service.
+7. Turn accounts on again only with a new password and checked MFA methods.
+8. **Watch closely for weeks, not minutes.** Add alerts for the signs you found.
 
-3. **Revoke tokens** — if OAuth/OIDC tokens are compromised, invalidate them via the identity provider (Entra ID, Okta, etc.).
+`sfc /scannow` checks Windows system files. It doesn't show that a server is free of attackers.
 
-4. **Disable compromised service accounts** in Active Directory:
-   ```powershell
-   Disable-ADAccount -Identity <service-account-name>
-   ```
+## Review
 
-5. **Rotate compromised secrets** — change passwords for any credentials that may have been exposed; update in CyberArk immediately.
+Meet within about two weeks, while people remember. Ask what happened, not who is to blame.
 
-6. **Block malicious IPs or domains** — add block entries to the perimeter firewall and DNS sinkhole.
+- When did it start, when did we notice, and when did we stop it?
+- What helped, and what slowed us down?
+- What would have stopped it, or shown it sooner?
+- Which steps, phone numbers or permissions were wrong?
 
-7. **Disable affected services** temporarily if they are the attack vector:
-   ```powershell
-   Stop-Service <ServiceName>
-   Set-Service <ServiceName> -StartupType Disabled
-   ```
+Give every action an owner and a date, and check that it gets done.
 
-8. Document each containment action with the exact command, operator, and timestamp.
-
----
-
-## Eradicate the Root Cause
-
-Remove the threat from the environment after containment. Do not proceed to recovery until eradication is confirmed.
-
-1. **Malware scan** — run a full AV/EDR scan on the affected system and all systems with which it communicated:
-   ```powershell
-   # Windows Defender full scan example
-   Start-MpScan -ScanType FullScan
-   ```
-
-2. **Identify backdoors** — review scheduled tasks, startup items, registry run keys, and local user accounts added during the incident window:
-   ```powershell
-   Get-ScheduledTask | Where-Object { $_.Date -gt "<incident-start>" }
-   Get-LocalUser | Where-Object { $_.CreateDate -gt "<incident-start>" }
-   ```
-
-3. **Remove malicious artefacts** — delete identified malware files, unauthorised user accounts, and malicious scheduled tasks.
-
-4. **Apply the security patch or configuration fix** that closes the exploited vulnerability. Test in a non-production environment first if time permits.
-
-5. **Verify clean state** — re-run AV/EDR scan after remediation and confirm no detections.
-
-6. **Check lateral movement scope** — review authentication logs and EDR telemetry to confirm no other systems were compromised; eradicate from those as well.
-
-7. Document every artefact removed with its file path, hash, and deletion time.
-
----
-
-## Restore Systems
-
-Bring systems back to service from a known-good state only after eradication is confirmed.
-
-1. **Select restore method** based on the level of compromise:
-   - Full rebuild from golden image (preferred for confirmed compromise).
-   - Restore from a backup taken before the incident window (confirm the backup pre-dates the intrusion).
-
-2. **Restore from backup:**
-   ```cmd
-   # Windows Server Backup restore example
-   wbadmin start recovery -version:<backup-version> -itemType:Volume -items:<drive-letter>: -recoveryTarget:<target>
-   ```
-   Or restore the VM from a pre-incident snapshot in vCenter.
-
-3. **Verify file integrity** after restore:
-   ```powershell
-   sfc /scannow
-   ```
-
-4. **Apply current patches** before reconnecting to the network — patch the system to current levels.
-
-5. **Reconnect in a controlled sequence:**
-   - Re-enable the VM NIC in vCenter.
-   - Remove the emergency NSX DFW block rule.
-   - Monitor traffic from the restored system for 30 minutes before declaring it clean.
-
-6. **Validate application functionality** — run smoke tests or ask the application owner to confirm normal operation.
-
-7. **Re-enable accounts and services** that were disabled during containment once the system is confirmed clean.
-
-8. Log the restore completion time and validation result in the incident ticket.
-
----
-
-## Conduct Post-Incident Review
-
-Hold a post-incident review (PIR) within 5 business days of incident closure to understand what happened and prevent recurrence.
-
-1. Circulate the incident ticket and timeline to all participants before the meeting.
-
-2. **Reconstruct the timeline** in chronological order:
-   - Initial indicator of compromise (IOC) or alert.
-   - Each action taken by the attacker (if applicable).
-   - Each action taken by the IR team.
-   - Resolution and restoration.
-
-3. **Apply the 5-Whys methodology** to reach the root cause:
-   - Why did the incident occur?
-   - Why was that condition allowed to exist?
-   - Repeat until the systemic cause is identified (typically 5 levels deep).
-
-4. **Identify contributing factors:**
-   - Detection gap (would better monitoring have caught this earlier?)
-   - Response gap (did the team have the right tools and access?)
-   - Prevention gap (could a control have prevented the incident?)
-
-5. **Document lessons learned** — at minimum record:
-   - What went well.
-   - What could have been done faster or better.
-   - Specific action items with owners and due dates.
-
-6. Assign each action item to an owner with a 30/60/90-day target and track in the ticketing system.
-
----
-
-## Write the Incident Report
-
-Produce a written incident report within 5 business days of closure. The report is the permanent record of the incident.
-
-**Required sections:**
-
-1. **Executive Summary** — 1 paragraph, non-technical: what happened, impact, and outcome. Written for C-level readers.
-
-2. **Timeline** — chronological table of all key events:
-   | Time (UTC) | Event | Actor |
-   |------------|-------|-------|
-   | 08:14      | Alert fired in SIEM | Automated |
-   | 08:22      | IC declared P2 incident | J. Smith |
-
-3. **Impact Assessment** — systems affected, data involved, users impacted, duration of outage or degradation.
-
-4. **Root Cause** — the technical root cause identified during the PIR, written in plain language.
-
-5. **Actions Taken** — bullet list of every containment, eradication, and recovery action with timestamps.
-
-6. **Recommendations** — specific, actionable items to prevent recurrence. Each recommendation should reference the gap it closes.
-
-7. **Appendices** — evidence hashes, raw log excerpts, network diagrams, or screenshots relevant to the incident.
-
-Store the report in the incident ticket and in the designated IR documentation repository. Distribute to stakeholders as appropriate for the severity level.
-
----
-
-## Update the Runbook
-
-Feed findings from each incident back into runbooks and contact lists so the next response is faster.
-
-1. Identify which runbook(s) would have guided responders during the incident.
-
-2. Review each relevant runbook section against what actually happened:
-   - Were the commands accurate?
-   - Were the contact details current?
-   - Were any steps missing that the team had to improvise?
-
-3. Open a change ticket for each runbook that needs updating.
-
-4. Update the runbook content:
-   - Add any new commands or procedures discovered during the incident.
-   - Correct inaccurate steps.
-   - Add a new sub-section if a scenario was not previously covered.
-
-5. Update the contact list with any personnel changes discovered during on-call paging.
-
-6. Review escalation paths and vendor support contacts — update phone numbers and portal URLs if stale.
-
-7. Commit the runbook changes and request a peer review from another team member before merging.
-
-8. Record the runbook update in the incident ticket as a closed action item.
-
-9. Schedule a tabletop exercise within 90 days if the incident revealed a significant gap that requires team practice.
-
----
+**The report** has a short summary without technical words, a timeline in UTC, what was affected, the cause, what you did, and what will change. It describes your weak points, so **store it where few people can read it**. Ask legal before you send it to anyone outside.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Isolation was tested from another system, with IPv4 and IPv6
+- [ ] Evidence is stored elsewhere, with hashes and a record of who had it
+- [ ] You know how the attacker got in, and that way is closed
+- [ ] All affected accounts have new passwords, and their sessions were ended
+- [ ] Legal has confirmed that everyone who must be told was told in time
+- [ ] The new alerts have been quiet for the agreed time
 
 ## See also
 
-- [Incident Handling — Overview](../../)
-- [Security Operations — Event Correlation](../../../operations/event-correlation/)
-- [Security — Authentication Failures](../../../troubleshooting/authentication-failures/)
+- [Incident Handling](../../index.md)
+- [Incident Handling FAQ](../faq.md)
+- [Authentication Failures](../../../troubleshooting/authentication-failures/index.md)
+- [Microsoft: response actions on a device](https://learn.microsoft.com/defender-endpoint/respond-machine-alerts)
+- [Microsoft: reset the krbtgt password](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password)
+- [Broadcom: snapshots to memory dumps](https://knowledge.broadcom.com/external/article/181598/converting-a-vmware-virtual-machine-snap.html)
+- [AVML](https://github.com/microsoft/avml)
+- [RFC 3227: evidence collection](https://www.rfc-editor.org/info/rfc3227)

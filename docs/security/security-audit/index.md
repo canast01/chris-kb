@@ -1,150 +1,88 @@
 ---
 tags:
   - security
-description: "Security Audit Procedure reference covering Audit Types, Scope Definition, Configuration Audit Checks, Patch Compliance Check, Vulnerability Scan Review..."
+  - security-audit
+search:
+  boost: 1.5
+description: "What to check in an infrastructure security audit, how often, what counts as evidence, and how findings are followed until they are fixed."
 ---
-# Security Audit Procedure
+# Security Audit
 
 <div class="kb-summary">
-Security Audit Procedure reference covering Audit Types, Scope Definition, Configuration Audit Checks, Patch Compliance Check, Vulnerability Scan Review and 3 more sections.
+A security audit compares how systems are set up with how they should be, and follows each problem until it is fixed. The steps are in Procedures.
+
+*Applies to: Internal audits of Windows, Linux, VMware and network systems*
 </div>
 
-<div class="kb-grid">
-  <a class="kb-card" href="operations/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">Operations</div>
-    <div class="kb-card-desc">Audit types, configuration checks, evidence collection, findings documentation</div>
-  </a>
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="operations/"><strong>Procedures</strong><span>Check servers, firewall rules, admin accounts, certificates and changed files.</span></a>
+<a class="kb-card" href="operations/faq/"><strong>FAQ</strong><span>Evidence, repeat findings, disagreements and how long to keep records.</span></a>
+<a class="kb-card" href="release-notes/"><strong>Changes to Know About</strong><span>ISO 27001, PCI DSS, CIS Controls and shorter certificate lifetimes.</span></a>
 </div>
 
-## Audit Types
+## How an Audit Works
 
-| Type | Frequency | Scope |
-|---|---|---|
-| Internal configuration audit | Quarterly | Server hardening, patch levels, access controls |
-| Access review audit | Quarterly / semi-annual | User and service account permissions |
-| Vulnerability scan review | Monthly | Open findings from scan tools |
-| Log audit | Monthly | Audit log completeness and retention |
-| Backup / DR audit | Semi-annual | Backup job success, restore test records |
-| External / penetration test | Annual | Infrastructure and application scope |
-
-## Scope Definition
-
-Before starting, document:
-- **In scope:** specific systems, environments, or controls being reviewed
-- **Out of scope:** explicitly excluded systems
-- **Reference standard:** ISO 27001 Annex A / CIS Controls / PCI-DSS Requirement X
-- **Reviewer:** internal or third-party auditor
-
-## Configuration Audit Checks
-
-**Linux server hardening:**
-```bash
-# SSH hardening
-grep -E "^PermitRootLogin|^PasswordAuthentication|^Protocol|^MaxAuthTries" /etc/ssh/sshd_config
-
-# Password policy
-cat /etc/security/pwquality.conf
-grep -E "^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_MIN_LEN" /etc/login.defs
-
-# Firewall active
-systemctl is-active firewalld || systemctl is-active ufw
-
-# Auditd running
-systemctl is-active auditd
-
-# SUID/SGID files (unexpected ones are a finding)
-find / -perm /6000 -type f -not -path "/proc/*" 2>/dev/null | sort
+```d2
+direction: down
+a: "1. Agree what to check,\nand against which standard"
+b: "2. Collect evidence, read-only"
+c: "Does it match the standard?" {shape: diamond}
+d: "Record it as passed"
+e: "3. Write a finding,\nwith an owner and a date"
+f: "4. Owner fixes it, or the risk\nis accepted with an end date"
+g: "5. Check again. Is it fixed?" {shape: diamond}
+h: "Close the finding"
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+e -> f
+f -> g
+g -> h: yes
+g -> f: no
 ```
 
-**Windows server hardening:**
-```powershell
-# Audit policy settings
-auditpol /get /category:*
+## Before the First Check
 
-# Password policy
-Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, PasswordHistoryCount, MaxPasswordAge, LockoutThreshold
+Write down:
 
-# SMBv1 disabled
-Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol
+- **What is included, and what isn't:** systems, sites and dates
+- **The standard:** for example your own build standard, CIS Benchmarks, ISO 27001 or PCI DSS
+- **Who checks:** not the person who runs the system
+- **Who gets the results:** they show weak points, so keep the list short
 
-# RDP settings
-Get-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections
+## What to Check, and How Often
 
-# Local administrators group membership
-Get-LocalGroupMember -Group "Administrators"
-```
+Your policy, contracts and auditors decide. These are examples:
 
-## Patch Compliance Check
+| Check | Example |
+|---|---|
+| Admin accounts and access | Every three months. See [Access Review](../access-review/index.md) |
+| Server and network settings | Every three months, and after big changes |
+| Open vulnerabilities and missing updates | Every month. See [How Fast to Fix](../vulnerability-management/index.md#how-fast-to-fix) |
+| Logs: are they complete and kept long enough? | Every month |
+| Backups: was a restore really tested? | Twice a year |
+| Penetration test, by outside experts | Every year |
 
-```bash
-# RHEL/CentOS — list available security updates
-yum check-update --security 2>/dev/null | grep -v "^$"
+## Good Evidence
 
-# Ubuntu/Debian
-apt list --upgradable 2>/dev/null | grep -i security
-```
+| Weak | Better |
+|---|---|
+| "MFA is on" | An export of the policy, its exceptions, and the date |
+| A screenshot without a date | Command output with the server name, date and who ran it |
+| One server that is correct | A sample chosen by the auditor, or all servers |
+| The rule is written down | Proof that it was followed, such as change records |
 
-```powershell
-# Windows — missing updates
-Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10
+## A Finding Needs
 
-# Or query WSUS/Windows Update
-(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().Search("IsInstalled=0 and Type='Software' and IsHidden=0").Updates |
-  Select-Object Title, MsrcSeverity
-```
+- What is wrong, and on which systems
+- The rule it breaks
+- The proof
+- What could happen
+- The fix, an owner and a date
 
-## Vulnerability Scan Review
+## See also
 
-```bash
-CA=/path/to/scanner-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Example: pull Nessus / Tenable findings via API (requires API key)
-curl --cacert "$CA" -X GET "https://<scanner>/scans/<scan_id>/hosts" \
-  -H "X-ApiKey: accessKey=<ak>;secretKey=<sk>" | jq '.hosts[] | {hostname,score,critical,high}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON` | Verify the API key credentials are correct and the scan_id exists by testing with `curl --cacert "$CA" -H "X-ApiKey: ..." https://<scanner>/scans` first. |
-
-Review cadence:
-- **Critical findings** — remediate within 15 days
-- **High findings** — remediate within 30 days
-- **Medium findings** — remediate within 90 days
-
-## Audit Evidence Collection
-
-| Control | Evidence | Command / Location |
-|---|---|---|
-| SSH root login disabled | sshd_config export | `grep PermitRootLogin /etc/ssh/sshd_config` |
-| MFA enforced | Azure AD Conditional Access policy export | Azure Portal → Entra ID → Security → Conditional Access |
-| Privileged access audited | Event log exports (4624, 4728) | Windows Event Log → Security |
-| Encryption at rest | Storage config screenshot / export | Array vendor console |
-| Patch levels | Patch scan report | Vulnerability scanner |
-
-## Findings Documentation
-
-```markdown
-Finding ID:      AUDIT-2026-001
-Severity:        High
-Control:         CIS Control 4 — Controlled Use of Admin Privileges
-Description:     Three user accounts have Domain Admin rights with no documented business justification.
-Evidence:        Get-ADGroupMember output — see attachment
-Risk:            Excessive privilege increases blast radius of credential compromise
-Remediation:     Remove unjustified Domain Admin memberships; document approval for remaining
-Owner:           IT Operations
-Due Date:        2026-06-01
-Status:          Open
-```
-
-## Audit Close-Out Checklist
-
-- [ ] All in-scope systems reviewed
-- [ ] Findings documented with severity, evidence, and owner
-- [ ] Critical and High findings acknowledged by system owners
-- [ ] Remediation timeline agreed and tracked in ITSM
-- [ ] Audit report drafted and reviewed
-- [ ] Exceptions documented with risk acceptance sign-off
-- [ ] Report distributed to management and stored in audit archive
+- [Security Audit Procedures](operations/index.md)
+- [Compliance Standards](../compliance-standards/index.md)
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)

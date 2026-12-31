@@ -1,51 +1,51 @@
 ---
 tags:
   - security
-description: "Version history and release notes for Security Monitoring."
+  - security-monitoring
+description: "Microsoft Sentinel leaves the Azure portal after March 31, 2027 and moves to the Defender portal. How to prepare your team and automation."
 ---
-# Security Monitoring — Release Notes
-
-*Applies to: All products (Security)*
+# Security Monitoring — Changes to Know About
 
 <div class="kb-summary">
-Version history and release notes for Security Monitoring.
-</div>
+Security monitoring is a process, so it has no versions. This page lists changes to the tools that affect your work.
 
-![Release Notes](../../assets/security-monitoring-release-notes.svg)
+*Applies to: Microsoft Sentinel and Wazuh*
+</div>
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+This isn't a full list. Check the linked pages before you plan a change.
 
-## Version History
+## The Changes
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Date | What changed | What to do |
+|---|---|---|
+| March 31, 2025 | PCI DSS 10.4.1.1 requires **automated** log reviews | Reading logs by hand is no longer enough for these systems |
+| March 31, 2027 | Microsoft Sentinel is no longer supported in the **Azure portal**. It will be only in the **Microsoft Defender portal** | Plan the move now. An earlier date, July 2026, was moved |
+| Wazuh 5 | Some parts changed from version 4, including the names of events and parts of the API | Test your scripts and rules before you upgrade |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q4 | 2024-Q4 | Security Monitoring — SIEM rule library v4 | Not yet verified |
-| 2024-Q2 | 2024-Q2 | Security Monitoring — UEBA baseline update | Not yet verified |
-| 2023-Q4 | 2023-Q4 | Security Monitoring — cloud-native detection rules | Not yet verified |
-| 2023-Q2 | 2023-Q2 | Security Monitoring — XDR integration GA | Not yet verified |
-| 2022-Q4 | 2022-Q4 | Security Monitoring — SOC playbook automation | Not yet verified |
+Moving to the Defender portal doesn't move your data to another workspace.
 
-## Key Terminology
+## Prepare for the Sentinel Move
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+```d2
+direction: down
+a: "Do you still work with Sentinel\nin the Azure portal?" {shape: diamond}
+b: "Nothing to move"
+c: "Check who has access\nin the Defender portal"
+d: "Test automation rules, playbooks\nand scripts with test incidents"
+e: "Update your instructions and links"
+f: "Train the team, then switch"
+a -> b: no
+a -> c: yes
+c -> d
+d -> e
+e -> f
+```
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## See also
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- [Security Monitoring](index.md)
+- [Security Monitoring Procedures](operations/index.md)
+- [Microsoft: move Sentinel to the Defender portal](https://learn.microsoft.com/azure/sentinel/move-to-defender)
+- [Wazuh documentation](https://documentation.wazuh.com/current/index.html)

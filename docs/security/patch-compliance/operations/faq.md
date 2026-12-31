@@ -3,58 +3,81 @@ tags:
   - patch-compliance
   - faq
   - operations
-description: "Common questions about Patch Compliance operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about wrong patch reports, servers that stop reporting, clusters, automatic updates, undoing an update, and evidence for auditors."
 ---
-# Patch Compliance — Frequently Asked Questions
-
-*Applies to: All products (Security)*
+# Patch Compliance — FAQ
 
 <div class="kb-summary">
-Common questions about Patch Compliance operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about patching.
+
+*Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, and Ubuntu LTS*
 </div>
-![Patch Compliance — Frequently Asked Questions](../../../assets/security-patch-compliance-operations-faq.svg)
 
-## General
+## Which Report Is Right?
 
-**Q: How do I determine the current patch compliance status across my fleet?**
-A: Run a compliance report from WSUS, SCCM, Ansible, or your vulnerability scanner (Tenable, Qualys). Target: critical patches applied within 72 hours, high within 7 days, medium within 30 days per standard patching SLAs.
+```d2
+direction: down
+a: "The patch tool says OK.\nThe scanner says missing"
+b: "Is a restart waiting?" {shape: diamond}
+c: "Restart, then scan again"
+d: "Does the patch tool know\nthis product?" {shape: diamond}
+e: "Add the product,\nor patch it another way"
+f: "Compare the version on the server\nwith the vendor's page"
+a -> b
+b -> c: yes
+b -> d: no
+d -> e: no
+d -> f: yes
+```
 
-**Q: How do I check the current Patch Compliance version?**
-A: `SCCM: Run 'Compliance 1 - Overall Compliance' report`
+## Reports
 
-## Configuration
+### A server shows 0% or no data. What does it mean?
 
-**Q: What is the recommended default patch deployment schedule?**
-A: Weekly Patch Tuesday cycle for Windows. Monthly patching window for Linux. Emergency patch process (24-48 hours) for critical/exploited CVEs. Use deployment rings: dev → test → prod with 1-week gap between rings.
+It probably isn't reporting. Is it on, does its agent run, and does it point to the right update server? Until you know, count it as **not patched**.
 
-**Q: How do I enable automatic patching for critical security updates?**
-A: WSUS/SCCM: create an ADR (Automatic Deployment Rule) for Critical severity, auto-approve and deploy to test collection, then prod 7 days later. For Linux: configure `unattended-upgrades` (Ubuntu) or `dnf-automatic` (RHEL) for security-only updates.
+### The scanner finds an old version on Red Hat, but the server is up to date. Why?
 
-## Operations
+Red Hat often adds the fix to the older version and keeps the version number. Look for the CVE number:
 
-**Q: How do I patch a fleet of 500+ servers without disrupting production?**
-A: Group servers into maintenance windows by role (e.g., web tier Monday, app tier Tuesday, DB tier Wednesday). Use SCCM deployment rings. Exclude clustered nodes from simultaneous patching — patch one node at a time, verify, proceed.
+```bash
+rpm -q --changelog <package> | grep CVE-2026-12345
+```
 
-**Q: What is the correct procedure to add a new server to the patching programme?**
-A: Enrol in WSUS/SCCM. Assign to the correct collection (based on OS and role). Include in the appropriate maintenance window. Run an initial compliance scan to establish baseline. Schedule first patch cycle within 30 days.
+A scan **with a sign-in** makes this mistake less often than a scan from outside.
 
-## Troubleshooting
+### Is `Get-HotFix` a full list?
 
-**Q: Patch compliance report shows a server at 0% compliance for 30+ days. What does it mean?**
-A: The server is either offline, not enrolled in patch management, or has a broken patch agent. Verify the server is reachable, the SCCM/WSUS agent is running, and the server is assigned to a collection. Investigate immediately for security risk.
+No. It leaves out updates installed by Windows Installer and those for other products.
 
-**Q: Patch deployment is taking too long and missing maintenance windows — where do I start?**
-A: Check SCCM distribution point reachability from target servers. Verify content pre-staged to branch DPs. Review client settings — download bandwidth limits may be too restrictive. Check SMSTS.log on clients for failure details.
+## Installing
 
-## Backup and Recovery
+### Can I install critical updates automatically?
 
-**Q: How long should I retain patch compliance records?**
-A: Retain compliance reports for 12 months for standard audits, 3 years for SOX/PCI-DSS. Export SCCM compliance reports monthly. Store in your GRC tool with evidence timestamps. Provide to auditors on request.
+Yes, in steps: test group first, production later. On Ubuntu, automatic security updates are normally on already, and automatic restarts are off. On Red Hat, use `dnf-automatic` and set `upgrade_type = security`.
 
-**Q: Can I roll back a problematic patch without rebuilding the server?**
-A: For Windows: `wusa /uninstall /kb:<KB_number>` or via Programs and Features. For SCCM: create a task sequence with the uninstall step. For Linux: `yum history undo <transaction_id>` or `apt-get remove --purge`. Test rollback in dev first.
+In WSUS, don't include the **Upgrades** classification in an automatic rule. It can move computers to a new version of Windows.
 
-## See Also
+### How do I patch many servers without an outage?
 
-- [Patch Compliance Operations](index.md)
-- [Patch Compliance Troubleshooting](../../troubleshooting/index.md)
+Make groups, so that two servers with the same job are never in the same group. Patch one node of a cluster at a time. Stop after each group and check.
+
+### Do I need to restart?
+
+If the tool says so, yes. Until then, the old code can still be running.
+
+## After
+
+### Can I remove a bad update?
+
+Usually. See [Undo a Bad Update](index.md#undo-a-bad-update). Plan another protection for the time without it.
+
+### How long do I keep the reports?
+
+It depends on your auditor, your contracts and the law. Ask your compliance team, and write the answer in your policy.
+
+## See also
+
+- [Patch Compliance](../index.md)
+- [Patch Compliance Procedures](index.md)
+- [Vulnerability Management FAQ](../../vulnerability-management/operations/faq.md)
