@@ -8645,12 +8645,6 @@ A: Use <a href="../backup-restore/">Backup &amp; Restore</a>. Don't break or rev
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
-          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
-  Back to top
-</button>
-        
       </main>
       
         <footer class="md-footer">
@@ -8719,7 +8713,7 @@ A: Use <a href="../backup-restore/">Backup &amp; Restore</a>. Don't break or rev
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["navigation.instant", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.indexes", "navigation.sections", "navigation.path", "navigation.prune", "navigation.top", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tooltips"], "search": "../../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["navigation.instant", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.indexes", "navigation.sections", "navigation.path", "navigation.prune", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tooltips"], "search": "../../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
   <script>
@@ -8766,6 +8760,11 @@ A: Use <a href="../backup-restore/">Backup &amp; Restore</a>. Don't break or rev
     // the article instead. Re-run on every instant-navigation page swap.
     if (window.document$) {
       document$.subscribe(function () {
+        // Phone menu: don't open an empty panel for a section without pages below it
+        document.querySelectorAll('.md-nav--primary .md-nav__toggle:checked').forEach(function (toggle) {
+          var nav = toggle.parentNode.querySelector('nav.md-nav');
+          if (nav && !nav.querySelector('.md-nav__item')) toggle.checked = false;
+        });
         var hero = document.querySelector('.md-content .hero');
         var skip = document.querySelector('.md-skip');
         var article = document.querySelector('article.md-content__inner');
@@ -8968,7 +8967,8 @@ A: Use <a href="../backup-restore/">Backup &amp; Restore</a>. Don't break or rev
       var btn = document.createElement('a');
       btn.className = 'kb-back-top';
       btn.href = '#';
-      btn.textContent = '↑ Top';
+      btn.setAttribute('aria-label', 'Back to top');
+      btn.innerHTML = '<span aria-hidden="true">↑</span><span class="kb-back-top__text">&nbsp;Top</span>';
       btn.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
       document.body.appendChild(btn);
       window.addEventListener('scroll', function () {
