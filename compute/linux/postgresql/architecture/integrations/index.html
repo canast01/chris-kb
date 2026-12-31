@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL integration points — application connectors (JDBC, psycopg2, asyncpg), PgBouncer, monitoring exporters, logical replication targets, and backup...">
+        <meta name="description" content="Connect apps and tools to PostgreSQL: drivers, TLS, PgBouncer, monitoring, logical replication and backup tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Integrations", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL integration points — application connectors (JDBC, psycopg2, asyncpg), PgBouncer, monitoring exporters, logical replication targets, and backup...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Integrations", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect apps and tools to PostgreSQL: drivers, TLS, PgBouncer, monitoring, logical replication and backup tools.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Integrations - Chris KB" />
-<meta property="og:description" content="PostgreSQL integration points — application connectors (JDBC, psycopg2, asyncpg), PgBouncer, monitoring exporters, logical replication targets, and backup..." />
+<meta property="og:description" content="Connect apps and tools to PostgreSQL: drivers, TLS, PgBouncer, monitoring, logical replication and backup tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Integrations - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL integration points — application connectors (JDBC, psycopg2, asyncpg), PgBouncer, monitoring exporters, logical replication targets, and backup..." />
+<meta property="twitter:description" content="Connect apps and tools to PostgreSQL: drivers, TLS, PgBouncer, monitoring, logical replication and backup tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/integrations.png" />
 </head>
   
@@ -2650,10 +2650,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#application-connectors" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Connectors
+        Before you begin
       
     </span>
   </a>
@@ -2661,10 +2661,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pgbouncer-integration" class="md-nav__link">
+  <a href="#drivers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PgBouncer Integration
+        Drivers
       
     </span>
   </a>
@@ -2672,10 +2672,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring-integration" class="md-nav__link">
+  <a href="#pgbouncer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring Integration
+        PgBouncer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring
       
     </span>
   </a>
@@ -2686,7 +2697,7 @@
   <a href="#logical-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Logical Replication
+        Logical replication
       
     </span>
   </a>
@@ -2697,7 +2708,18 @@
   <a href="#backup-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Tools
+        Backup tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8017,6 +8039,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">postgresql</span>
+      
+    
   </nav>
 
 
@@ -8026,138 +8055,181 @@
 
 <h1 id="postgresql-integrations">PostgreSQL — Integrations<a class="headerlink" href="#postgresql-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL integration points — application connectors (JDBC, psycopg2, asyncpg), PgBouncer, monitoring exporters, logical replication targets, and backup tools.</p>
-<p><em>Applies to: PostgreSQL 15.x / 16.x</em></p>
+<p>How apps, connection pools, monitoring, other databases and backup tools connect to PostgreSQL.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on Linux</em></p>
 </div>
-<p><img alt="PostgreSQL — Integrations" src="../../../../../assets/compute-linux-postgresql-architecture-integrations.svg" /></p>
-<h2 id="application-connectors">Application Connectors<a class="headerlink" href="#application-connectors" title="Permanent link">&para;</a></h2>
+<p><img alt="PostgreSQL — Integrations diagram: Apps, PgBouncer, PostgreSQL, Monitoring, Another database, port 6432, port 5432, pgmonitor role" src="kroki-generated-e10637d0-04b4-3892-ac78-217617293ac9.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give each app its own role, with only the rights it needs. Never the <code>postgres</code> superuser.</li>
+<li><strong>Don't put passwords in code or on the command line.</strong> Use a secret store, or <code>~/.pgpass</code> with mode <code>0600</code>.</li>
+</ul>
+<h2 id="drivers">Drivers<a class="headerlink" href="#drivers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Language</th>
-<th>Library</th>
-<th>Notes</th>
+<th>Driver</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Python</td>
-<td><code>psycopg2</code> / <code>psycopg3</code></td>
-<td>Synchronous; use <code>psycopg2.pool.ThreadedConnectionPool</code></td>
-</tr>
-<tr>
-<td>Python async</td>
-<td><code>asyncpg</code></td>
-<td>Async; fastest; recommended for FastAPI/asyncio apps</td>
+<td><code>psycopg</code> (version 3), or <code>asyncpg</code> for async apps</td>
 </tr>
 <tr>
 <td>Java</td>
-<td><code>postgresql-jdbc</code></td>
-<td>Connection URL: <code>jdbc:postgresql://host/db</code></td>
+<td>PostgreSQL JDBC driver</td>
 </tr>
 <tr>
 <td>Node.js</td>
-<td><code>pg</code> / <code>node-postgres</code></td>
-<td>Use <code>Pool</code> class; avoid single <code>Client</code> in production</td>
+<td><code>pg</code></td>
 </tr>
 <tr>
 <td>Go</td>
 <td><code>pgx</code></td>
-<td>Preferred over <code>lib/pq</code>; supports batch queries</td>
 </tr>
 <tr>
 <td>.NET</td>
 <td><code>Npgsql</code></td>
-<td>ADO.NET provider; supports async</td>
 </tr>
 </tbody>
 </table>
-<h2 id="pgbouncer-integration">PgBouncer Integration<a class="headerlink" href="#pgbouncer-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/pgbouncer/pgbouncer.ini</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">[databases]</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">app_prod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">host=127.0.0.1 port=5432 dbname=app_prod</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">[pgbouncer]</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">listen_port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6432</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="na">pool_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">transaction</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="na">max_client_conn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1000</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="na">default_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">25</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="na">auth_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">scram-sha-256</span>
+<p><strong>Set the TLS mode yourself.</strong> The usual default, <code>prefer</code>, connects <strong>without</strong> encryption if the server doesn't offer it, and never checks the server's name. For drivers that use <code>libpq</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>host=db01.example.com dbname=app user=app sslmode=verify-full sslrootcert=/etc/ssl/certs/company-ca.pem
 </code></pre></div>
-<h2 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h2>
+<p>Other drivers have their own names for this setting, so check their documentation.</p>
+<h2 id="pgbouncer">PgBouncer<a class="headerlink" href="#pgbouncer" title="Permanent link">&para;</a></h2>
+<p>PgBouncer shares a few database connections between many clients.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">; /etc/pgbouncer/pgbouncer.ini</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">[databases]</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">host=127.0.0.1 port=5432 dbname=app</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">[pgbouncer]</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="na">listen_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10.0.0.10</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="na">listen_port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6432</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="na">auth_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">scram-sha-256</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="na">auth_file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/etc/pgbouncer/userlist.txt</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="na">pool_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">transaction</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="na">max_client_conn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1000</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="na">default_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20</span>
+</code></pre></div>
+<p><code>default_pool_size</code> counts for <strong>each user and database pair</strong>. Add them all up and stay below <code>max_connections</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Pool mode</th>
+<th>A database connection is given back</th>
+<th>Know this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session</code></td>
+<td>When the client disconnects</td>
+<td>Everything works, but it saves less</td>
+</tr>
+<tr>
+<td><code>transaction</code></td>
+<td>After each transaction</td>
+<td><strong>Some features break:</strong> <code>SET</code>, <code>LISTEN</code>, <code>PREPARE</code> in SQL, and session advisory locks</td>
+</tr>
+</tbody>
+</table>
+<p>Test the app in <code>transaction</code> mode before production.</p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">monitor</span><span class="w"> </span><span class="n">LOGIN</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="n">pg_monitor</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">monitor</span><span class="p">;</span>
+</code></pre></div>
+<p>Set the password with <code>\password monitor</code> in <code>psql</code>, so it isn't saved in the history or the server log as plain text.</p>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Method</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Prometheus</td>
-<td><code>postgres_exporter</code> on port 9187; scrape <code>/metrics</code></td>
+<td><code>postgres_exporter</code>, port 9187 by default. Limit who can reach it</td>
 </tr>
 <tr>
 <td>pgBadger</td>
-<td>Log analyser; parses PostgreSQL log files</td>
+<td>Reads the PostgreSQL log files and makes a report</td>
 </tr>
 <tr>
-<td>Datadog</td>
-<td><code>postgres</code> integration via DD agent</td>
-</tr>
-<tr>
-<td>AWS CloudWatch</td>
-<td>RDS PostgreSQL publishes metrics natively</td>
+<td><code>pg_stat_statements</code></td>
+<td>An extension that shows the most expensive queries. Needs a restart to turn on</td>
 </tr>
 </tbody>
 </table>
-<p>Key metrics: <code>pg_stat_activity</code> (connections), replication lag, <code>pg_database_size</code>, dead tuples (bloat)</p>
-<h2 id="logical-replication">Logical Replication<a class="headerlink" href="#logical-replication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Publish a table to downstream consumers</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">PUBLICATION</span><span class="w"> </span><span class="n">my_pub</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="n">customers</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Subscribe from downstream DB</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SUBSCRIPTION</span><span class="w"> </span><span class="n">my_sub</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="k">CONNECTION</span><span class="w"> </span><span class="s1">'host=primary dbname=app_prod user=repl'</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="n">PUBLICATION</span><span class="w"> </span><span class="n">my_pub</span><span class="p">;</span>
+<p>Watch at least: replication delay, disk space of <code>pg_wal</code>, failed archiving, connections, long transactions and <code>age(datfrozenxid)</code>.</p>
+<h2 id="logical-replication">Logical replication<a class="headerlink" href="#logical-replication" title="Permanent link">&para;</a></h2>
+<p>It copies chosen tables to another PostgreSQL server. The source needs <code>wal_level = logical</code>, which needs a <strong>restart</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- on the source</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">PUBLICATION</span><span class="w"> </span><span class="n">app_pub</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="n">customers</span><span class="p">;</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">-- on the target, where the same tables must already exist</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SUBSCRIPTION</span><span class="w"> </span><span class="n">app_sub</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="k">CONNECTION</span><span class="w"> </span><span class="s1">'host=db01.example.com dbname=app user=repl sslmode=verify-full'</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="n">PUBLICATION</span><span class="w"> </span><span class="n">app_pub</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="backup-tools">Backup Tools<a class="headerlink" href="#backup-tools" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>New columns and tables aren't copied.</strong> Add a new column on the target first, then on the source.</li>
+<li><code>UPDATE</code> and <code>DELETE</code> need a primary key, or another replica identity.</li>
+<li>The <code>repl</code> role needs <code>REPLICATION</code>, and <code>SELECT</code> on the tables for the first copy.</li>
+<li><strong>If you stop using a target, remove its slot on the source.</strong> Otherwise the log grows until the disk is full.</li>
+<li>Sequences have their own limits. Read <a href="https://www.postgresql.org/docs/current/logical-replication-restrictions.html">the restrictions</a> before you switch an app to the target.</li>
+</ul>
+<h2 id="backup-tools">Backup tools<a class="headerlink" href="#backup-tools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Type</th>
-<th>Notes</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>pg_basebackup</code></td>
-<td>Physical base backup</td>
-<td>Streaming; supports <code>--checkpoint=fast</code></td>
+<td>Copies the whole server. Incremental from version 17</td>
+</tr>
+<tr>
+<td>pgBackRest</td>
+<td>Full, differential and incremental backups, the WAL archive, and checks</td>
+</tr>
+<tr>
+<td>Barman</td>
+<td>A central server that backs up many PostgreSQL servers</td>
 </tr>
 <tr>
 <td><code>pg_dump</code> / <code>pg_restore</code></td>
-<td>Logical</td>
-<td>Portable; table/schema selective</td>
-</tr>
-<tr>
-<td><code>pgBackRest</code></td>
-<td>Physical + WAL</td>
-<td>Incremental; compression; S3 target; PITR</td>
-</tr>
-<tr>
-<td><code>Barman</code></td>
-<td>Physical + WAL</td>
-<td>Central backup server; retention policies</td>
+<td>One database. For moving data, or getting one table back</td>
 </tr>
 </tbody>
 </table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From the app's own server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>psql<span class="w"> </span><span class="s2">"host=db01.example.com dbname=app user=app sslmode=verify-full"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();"</span>
+</code></pre></div>
+<p>It works when <code>ssl</code> is <code>t</code>. Through PgBouncer, this shows the connection between PgBouncer and PostgreSQL, <strong>not</strong> the app's own.</p>
+<p>Nothing here was run on a production server.</p>
+<p>Sources: <a href="https://www.postgresql.org/docs/current/libpq-ssl.html">TLS in libpq</a>,
+<a href="https://www.pgbouncer.org/config.html">PgBouncer settings</a>,
+<a href="https://www.pgbouncer.org/features.html">PgBouncer pool modes</a>,
+<a href="https://www.postgresql.org/docs/current/predefined-roles.html">monitoring roles</a>,
+<a href="https://www.postgresql.org/docs/current/logical-replication.html">logical replication</a>,
+<a href="https://www.postgresql.org/docs/current/app-pgbasebackup.html">pg_basebackup</a>,
+<a href="https://pgbackrest.org/">pgBackRest</a>,
+<a href="https://github.com/prometheus-community/postgres_exporter">postgres_exporter</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Postgresql — How It Works</a></li>
-<li><a href="../design-standards/">Postgresql — Design Standards</a></li>
+<li><a href="../how-it-works/">PostgreSQL — How It Works</a></li>
+<li><a href="../design-standards/">PostgreSQL — Design Standards</a></li>
+<li><a href="../../security/authentication/">PostgreSQL — Authentication</a></li>
 </ul>
 
 
@@ -8181,7 +8253,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

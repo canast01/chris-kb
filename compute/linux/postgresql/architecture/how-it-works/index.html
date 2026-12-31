@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autovacuum, streaming replication, and query planner internals.">
+        <meta name="description" content="How PostgreSQL works: processes, memory, the write-ahead log, old row versions, vacuum and streaming replication.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autovacuum, streaming replication, and query planner internals.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How PostgreSQL works: processes, memory, the write-ahead log, old row versions, vacuum and streaming replication.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — How It Works - Chris KB" />
-<meta property="og:description" content="PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autovacuum, streaming replication, and query planner internals." />
+<meta property="og:description" content="How PostgreSQL works: processes, memory, the write-ahead log, old row versions, vacuum and streaming replication." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — How It Works - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autovacuum, streaming replication, and query planner internals." />
+<meta property="twitter:description" content="How PostgreSQL works: processes, memory, the write-ahead log, old row versions, vacuum and streaming replication." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/how-it-works.png" />
 </head>
   
@@ -2622,10 +2622,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#process-model" class="md-nav__link">
+  <a href="#processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Process Model
+        Processes
       
     </span>
   </a>
@@ -2633,10 +2633,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#shared-buffer-cache" class="md-nav__link">
+  <a href="#what-happens-to-a-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shared Buffer Cache
+        What happens to a change
       
     </span>
   </a>
@@ -2644,10 +2644,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wal-write-ahead-log" class="md-nav__link">
+  <a href="#old-row-versions-and-vacuum" class="md-nav__link">
     <span class="md-ellipsis">
       
-        WAL (Write-Ahead Log)
+        Old row versions and vacuum
       
     </span>
   </a>
@@ -2655,21 +2655,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mvcc-and-autovacuum" class="md-nav__link">
+  <a href="#streaming-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MVCC and Autovacuum
+        Streaming replication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Streaming replication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replication-slots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replication slots
       
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#key-configuration-parameters" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Configuration Parameters
+        Verify
       
     </span>
   </a>
@@ -8017,6 +8034,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">postgresql</span>
+      
+    
   </nav>
 
 
@@ -8026,118 +8050,131 @@
 
 <h1 id="postgresql-how-it-works">PostgreSQL — How It Works<a class="headerlink" href="#postgresql-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autovacuum, streaming replication, and query planner internals.</p>
-<p><em>Applies to: PostgreSQL 15.x / 16.x</em></p>
+<p>How PostgreSQL handles a change, cleans up old rows and keeps a standby up to date.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on Linux</em></p>
 </div>
-<p><img alt="PostgreSQL — How It Works diagram: Primary (pgwal writer), WAL Sender Process, Network (TCP 5432), WAL Receiver Process, Standby (pgwal apply)" src="kroki-generated-a7dd8325-214d-30d2-b363-6b2163adaad4.svg" /></p>
-<h2 id="process-model">Process Model<a class="headerlink" href="#process-model" title="Permanent link">&para;</a></h2>
-<p>PostgreSQL uses a multi-process model (not multi-threaded):</p>
+<p><img alt="PostgreSQL — How It Works diagram: App, Backend process (one for each connection), Write-ahead log on disk, Data files on disk, Standby, 1. change" src="kroki-generated-f28a4baa-d815-3224-ac5d-229366ea5256.svg" /></p>
+<h2 id="processes">Processes<a class="headerlink" href="#processes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Process</th>
-<th>Role</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>postgres</code> (postmaster)</td>
-<td>Listener; spawns backend for each connection</td>
+<td><code>postgres</code> (the main one)</td>
+<td>Listens, and starts a new process for each connection</td>
 </tr>
 <tr>
 <td>Backend</td>
-<td>One per client connection; handles queries</td>
-</tr>
-<tr>
-<td><code>autovacuum</code></td>
-<td>Cleans dead tuples; updates stats; runs on schedule</td>
-</tr>
-<tr>
-<td><code>walwriter</code></td>
-<td>Flushes WAL buffers to disk</td>
-</tr>
-<tr>
-<td><code>bgwriter</code></td>
-<td>Writes dirty shared buffer pages to disk</td>
+<td>Serves <strong>one</strong> client connection</td>
 </tr>
 <tr>
 <td><code>checkpointer</code></td>
-<td>Periodic checkpoint: flush all dirty pages, advance WAL recovery point</td>
+<td>Writes all changed pages to the data files from time to time</td>
 </tr>
 <tr>
-<td><code>wal sender</code></td>
-<td>Sends WAL to streaming replicas</td>
+<td><code>background writer</code></td>
+<td>Writes some changed pages early, so backends wait less</td>
 </tr>
 <tr>
-<td><code>wal receiver</code></td>
-<td>Receives WAL on replica</td>
+<td><code>walwriter</code></td>
+<td>Writes the log to disk</td>
+</tr>
+<tr>
+<td><code>autovacuum</code></td>
+<td>Cleans up old row versions and updates statistics</td>
+</tr>
+<tr>
+<td><code>walsender</code> / <code>walreceiver</code></td>
+<td>Send and receive the log for replication</td>
 </tr>
 </tbody>
 </table>
-<h2 id="shared-buffer-cache">Shared Buffer Cache<a class="headerlink" href="#shared-buffer-cache" title="Permanent link">&para;</a></h2>
-<p><code>shared_buffers</code> is the in-memory page cache. Set to 25% of RAM (OS page cache handles the rest via <code>effective_cache_size</code>). Access path:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Query → shared_buffers (hit?) → OS page cache → disk
+<p>One process for each connection uses memory and time. That's why busy systems use a <a href="../integrations/#pgbouncer">connection pool</a>.</p>
+<h2 id="what-happens-to-a-change">What happens to a change<a class="headerlink" href="#what-happens-to-a-change" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The backend changes the page in shared memory (<code>shared_buffers</code>).</li>
+<li>It writes the change to the <strong>write-ahead log (WAL)</strong>. At <code>COMMIT</code>, the log goes to disk, and then the app gets its answer.</li>
+<li>A checkpoint writes the changed pages to the data files later.</li>
+</ol>
+<p>After a crash, PostgreSQL reads the log from the last checkpoint and repeats the changes. This runs by itself at startup. <strong>Don't stop it.</strong></p>
+<h2 id="old-row-versions-and-vacuum">Old row versions and vacuum<a class="headerlink" href="#old-row-versions-and-vacuum" title="Permanent link">&para;</a></h2>
+<p>An <code>UPDATE</code> doesn't change a row in place. It writes a <strong>new version</strong> and leaves the old one for transactions that still need it. <code>VACUUM</code> removes old versions later.</p>
+<ul>
+<li><code>VACUUM</code> lets PostgreSQL <strong>use the space again</strong>. It usually doesn't make the file smaller.</li>
+<li><code>VACUUM FULL</code> makes the file smaller, but it <strong>locks the table completely</strong> and needs free space for a copy.</li>
+<li>One old open transaction can stop the cleanup of all newer dead rows.</li>
+<li><strong>Never turn autovacuum off.</strong> It also protects you from <em>transaction ID wraparound</em>. If that protection fails, PostgreSQL stops accepting changes to protect your data.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- tables with the most dead rows</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">relname</span><span class="p">,</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="p">,</span><span class="w"> </span><span class="n">n_live_tup</span><span class="p">,</span><span class="w"> </span><span class="n">last_autovacuum</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_user_tables</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">-- how close each database is to a forced vacuum</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">datname</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">(</span><span class="n">datfrozenxid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">xid_age</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">       </span><span class="n">current_setting</span><span class="p">(</span><span class="s1">'autovacuum_freeze_max_age'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">forced_at</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_database</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="wal-write-ahead-log">WAL (Write-Ahead Log)<a class="headerlink" href="#wal-write-ahead-log" title="Permanent link">&para;</a></h2>
-<p>All changes are written to WAL before data files:
-- WAL files in <code>pg_wal/</code> — each 16 MB by default
-- <code>wal_level</code>: <code>minimal</code> / <code>replica</code> / <code>logical</code> — must be <code>replica</code> for streaming
-- <code>archive_mode=on</code> + <code>archive_command</code> → PITR</p>
-<h2 id="mvcc-and-autovacuum">MVCC and Autovacuum<a class="headerlink" href="#mvcc-and-autovacuum" title="Permanent link">&para;</a></h2>
-<p>PostgreSQL uses MVCC: old row versions remain until vacuumed. Dead tuples accumulate and cause table bloat. <code>autovacuum</code> reclaims space and updates planner statistics.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Check table bloat / dead tuples</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">relname</span><span class="p">,</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="p">,</span><span class="w"> </span><span class="n">n_live_tup</span><span class="p">,</span><span class="w"> </span><span class="n">last_autovacuum</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_user_tables</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="key-configuration-parameters">Key Configuration Parameters<a class="headerlink" href="#key-configuration-parameters" title="Permanent link">&para;</a></h2>
+<h2 id="streaming-replication">Streaming replication<a class="headerlink" href="#streaming-replication" title="Permanent link">&para;</a></h2>
+<p>The primary sends its log to the standby, and the standby repeats the changes. <strong>It's asynchronous by default</strong>, so a failover can lose the last commits.</p>
+<p>It becomes synchronous only when <code>synchronous_standby_names</code> has a value. Then <code>synchronous_commit</code> decides how long a commit waits:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Notes</th>
+<th><code>synchronous_commit</code></th>
+<th>The commit waits until</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>shared_buffers</code></td>
-<td>128MB</td>
-<td>Set to 25% of RAM</td>
+<td><code>on</code> (default)</td>
+<td>The standby has the log safely on disk</td>
 </tr>
 <tr>
-<td><code>effective_cache_size</code></td>
-<td>4GB</td>
-<td>Hint to planner; set to 75% of RAM</td>
+<td><code>remote_apply</code></td>
+<td>The standby has also applied it, so queries there can see it</td>
 </tr>
 <tr>
-<td><code>work_mem</code></td>
-<td>4MB</td>
-<td>Per-sort/hash; multiply by max_connections for total</td>
+<td><code>remote_write</code></td>
+<td>The standby has written it, but maybe not to disk</td>
 </tr>
 <tr>
-<td><code>maintenance_work_mem</code></td>
-<td>64MB</td>
-<td>For VACUUM, CREATE INDEX; set to 1–2 GB</td>
+<td><code>local</code></td>
+<td>Only the primary has it on disk</td>
 </tr>
 <tr>
-<td><code>max_connections</code></td>
-<td>100</td>
-<td>Each connection ~5–10 MB RAM</td>
-</tr>
-<tr>
-<td><code>wal_level</code></td>
-<td>replica</td>
-<td>Must be <code>replica</code> for streaming replication</td>
+<td><code>off</code></td>
+<td><strong>It doesn't wait at all.</strong> A crash can lose the last commits</td>
 </tr>
 </tbody>
 </table>
+<p><strong>With only one synchronous standby, writes stop when that standby is down.</strong> Use at least two, or accept asynchronous.</p>
+<h3 id="replication-slots">Replication slots<a class="headerlink" href="#replication-slots" title="Permanent link">&para;</a></h3>
+<p>A slot makes the primary keep the log until the standby has read it. If the standby is gone, <strong>the log grows until the disk is full</strong>. Set a limit with <code>max_slot_wal_keep_size</code>. The default is no limit.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">slot_name</span><span class="p">,</span><span class="w"> </span><span class="n">active</span><span class="p">,</span><span class="w"> </span><span class="n">wal_status</span><span class="p">,</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">       </span><span class="n">pg_size_pretty</span><span class="p">(</span><span class="n">pg_wal_lsn_diff</span><span class="p">(</span><span class="n">pg_current_wal_lsn</span><span class="p">(),</span><span class="w"> </span><span class="n">restart_lsn</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">kept</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_replication_slots</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>On the primary:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">application_name</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="n">sync_state</span><span class="p">,</span><span class="w"> </span><span class="n">replay_lag</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_replication</span><span class="p">;</span>
+</code></pre></div>
+<p>It works when each standby shows <code>streaming</code>, and <code>sync_state</code> is what you planned. An empty result means no standby is connected.</p>
+<p>Nothing here was run on a production server.</p>
+<p>Sources: <a href="https://www.postgresql.org/docs/current/wal-intro.html">write-ahead log</a>,
+<a href="https://www.postgresql.org/docs/current/routine-vacuuming.html">vacuum</a>,
+<a href="https://www.postgresql.org/docs/current/warm-standby.html">replication</a>,
+<a href="https://www.postgresql.org/docs/current/runtime-config-wal.html">commit settings</a>,
+<a href="https://www.postgresql.org/docs/current/runtime-config-replication.html">slot limits</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Postgresql — Design Standards</a></li>
-<li><a href="../integrations/">Postgresql — Integrations</a></li>
-<li><a href="../../deploy/">Postgresql — Deploy</a></li>
+<li><a href="../design-standards/">PostgreSQL — Design Standards</a></li>
+<li><a href="../integrations/">PostgreSQL — Integrations</a></li>
+<li><a href="../../troubleshooting/common-issues/">PostgreSQL — Common Issues</a></li>
 </ul>
 
 
@@ -8161,7 +8198,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 10:26:29 UTC"><span class="timeago" datetime="2026-12-31T10:26:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 10:26:29 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

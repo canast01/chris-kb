@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL design standards — HA topology choices, replication sizing, InnoDB tuning baselines, naming conventions, and backup strategy requirements.">
+        <meta name="description" content="Design MySQL: choose high availability, memory, disks, table rules and a backup method.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Design Standards", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL design standards — HA topology choices, replication sizing, InnoDB tuning baselines, naming conventions, and backup strategy requirements.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Design Standards", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design MySQL: choose high availability, memory, disks, table rules and a backup method.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Design Standards - Chris KB" />
-<meta property="og:description" content="MySQL design standards — HA topology choices, replication sizing, InnoDB tuning baselines, naming conventions, and backup strategy requirements." />
+<meta property="og:description" content="Design MySQL: choose high availability, memory, disks, table rules and a backup method." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Design Standards - Chris KB" />
-<meta property="twitter:description" content="MySQL design standards — HA topology choices, replication sizing, InnoDB tuning baselines, naming conventions, and backup strategy requirements." />
+<meta property="twitter:description" content="Design MySQL: choose high availability, memory, disks, table rules and a backup method." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/design-standards.png" />
 </head>
   
@@ -2442,10 +2442,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#high-availability-topologies" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High-Availability Topologies
+        Before you begin
       
     </span>
   </a>
@@ -2453,10 +2453,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#high-availability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
+        High availability
       
     </span>
   </a>
@@ -2464,10 +2464,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#memory-and-important-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        Memory and important settings
       
     </span>
   </a>
@@ -2475,10 +2475,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-strategy-requirements" class="md-nav__link">
+  <a href="#disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Strategy Requirements
+        Disks
       
     </span>
   </a>
@@ -2486,10 +2486,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#schema-design-rules" class="md-nav__link">
+  <a href="#tables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Schema Design Rules
+        Tables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8017,6 +8039,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">mysql</span>
+      
+    
   </nav>
 
 
@@ -8026,126 +8055,157 @@
 
 <h1 id="mysql-mariadb-design-standards">MySQL / MariaDB — Design Standards<a class="headerlink" href="#mysql-mariadb-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL design standards — HA topology choices, replication sizing, InnoDB tuning baselines, naming conventions, and backup strategy requirements.</p>
-<p><em>Applies to: MySQL 8.x · MariaDB 10.x</em></p>
+<p>How to choose high availability, memory, disks, table rules and backup for a new MySQL server.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Design Standards" src="../../../../../assets/compute-linux-mysql-architecture-design-standards.svg" /></p>
-<h2 id="high-availability-topologies">High-Availability Topologies<a class="headerlink" href="#high-availability-topologies" title="Permanent link">&para;</a></h2>
+<p><img alt="MySQL / MariaDB — Design Standards diagram: Who does the failover?, Replication, InnoDB Cluster (3 or more servers), Managed service, a person, software" src="kroki-generated-658a1d6e-20aa-3fd5-937c-cee683af9375.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Agree on these with the application's owner first:</p>
+<ul>
+<li>How much data can you lose, and how long can it be down?</li>
+<li>Is it MySQL or MariaDB, and which versions does the app support?</li>
+<li>Choose an <strong>LTS</strong> version: 8.4 or 9.7.</li>
+</ul>
+<h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Description</th>
-<th>Use case</th>
+<th>Choice</th>
+<th>Failover</th>
+<th>Can you lose commits?</th>
+<th>Know this first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Async replication (1+1)</td>
-<td>Primary + 1 replica; manual failover</td>
-<td>Dev/test; low RPO tolerance</td>
+<td>Asynchronous replication</td>
+<td>By hand</td>
+<td><strong>Yes</strong>, the last ones</td>
+<td>The default. Simple</td>
 </tr>
 <tr>
-<td>Semi-sync (1+1)</td>
-<td>Primary ACKs replica before commit</td>
-<td>Production where data loss is unacceptable</td>
-</tr>
-<tr>
-<td>Group Replication</td>
-<td>Multi-primary or single-primary cluster; auto-failover</td>
-<td>High write availability</td>
+<td>Semisynchronous replication</td>
+<td>By hand</td>
+<td>Less likely</td>
+<td><strong>If no replica answers in time (10 seconds by default), it goes back to asynchronous by itself</strong></td>
 </tr>
 <tr>
 <td>InnoDB Cluster</td>
-<td>Group Replication + MySQL Router + MySQL Shell</td>
-<td>Fully managed HA with automatic routing</td>
-</tr>
-<tr>
-<td>ProxySQL</td>
-<td>Connection proxy; routes read/write split automatically</td>
-<td>Any topology where app must not change on failover</td>
+<td>Automatic</td>
+<td>Not after a commit that most servers have accepted, unless you lose most of the servers</td>
+<td>Three servers or more, InnoDB tables with a primary key, and a fast network</td>
 </tr>
 </tbody>
 </table>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>InnoDB Cluster needs a majority.</strong> With three servers, you can lose one. If two fail, the last one stops accepting changes.</li>
+<li>Run it in <strong>single-primary</strong> mode. It's the default, and most apps expect it.</li>
+<li>Apps connect through <strong>MySQL Router</strong>, which finds the primary.</li>
+<li>For MariaDB, the choice is Galera Cluster. It also needs three servers, InnoDB and primary keys.</li>
+<li><strong>Fence the old primary before you promote a replica by hand.</strong> Two servers that both accept changes are hard to join again.</li>
+</ul>
+<h2 id="memory-and-important-settings">Memory and important settings<a class="headerlink" href="#memory-and-important-settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Resource</th>
-<th>Baseline</th>
+<th>Setting</th>
+<th>Default</th>
+<th>Start with</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>innodb_buffer_pool_size</code></td>
-<td>70–80% of dedicated DB server RAM</td>
+<td>128 MB</td>
+<td>50–75% of memory on a dedicated server</td>
+<td>The most important setting. Leave room for connections and the operating system</td>
 </tr>
 <tr>
-<td>CPU</td>
-<td>4+ cores; InnoDB scales well to 16 cores</td>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td>1</td>
+<td><strong>Keep 1</strong></td>
+<td>Other values can lose about a second of commits in a crash</td>
 </tr>
 <tr>
-<td>Storage</td>
-<td>IOPS-optimised disk; SSD required for production</td>
+<td><code>sync_binlog</code></td>
+<td>1</td>
+<td><strong>Keep 1</strong></td>
+<td>Other values can lose binary log entries, and replicas then differ</td>
 </tr>
 <tr>
-<td>Log volume</td>
-<td>Separate mount for <code>/var/lib/mysql</code>; avoid sharing with OS</td>
+<td><code>max_connections</code></td>
+<td>151</td>
+<td>What the app really needs</td>
+<td>Every connection uses memory. Use a pool in the app</td>
 </tr>
 </tbody>
 </table>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<p>Measure with your own work, then change one setting at a time.</p>
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Schema names: lowercase, underscores — <code>app_prod</code>, <code>reporting_dw</code></li>
-<li>Tables: lowercase singular nouns — <code>user</code>, <code>order_line</code></li>
-<li>Indexes: <code>idx_&lt;table&gt;_&lt;columns&gt;</code> — <code>idx_user_email</code></li>
-<li>Users: <code>&lt;app&gt;_rw</code> (read-write), <code>&lt;app&gt;_ro</code> (read-only), <code>&lt;app&gt;_admin</code></li>
+<li>Use fast storage (SSD) that <strong>really</strong> writes to disk when asked.</li>
+<li>Give <code>/var/lib/mysql</code> its own volume, so a full disk elsewhere doesn't stop the database.</li>
+<li>Plan space for the binary logs. They're kept for <strong>30 days</strong> by default (<code>binlog_expire_logs_seconds</code>).</li>
 </ul>
-<h2 id="backup-strategy-requirements">Backup Strategy Requirements<a class="headerlink" href="#backup-strategy-requirements" title="Permanent link">&para;</a></h2>
+<h2 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every table needs a primary key.</strong> Replication is slow without one, and InnoDB Cluster refuses changes to such tables.</li>
+<li>Use the character set <code>utf8mb4</code>. The old <code>utf8</code> in MySQL can't store all characters, such as emoji.</li>
+<li><code>TIMESTAMP</code> ends in <strong>January 2038</strong> and changes with the time zone. <code>DATETIME</code> does neither, so write down which time zone you store. UTC is the simplest.</li>
+<li>Choose one naming style, for example lowercase with underscores. On Linux, <strong>table names are case-sensitive</strong> by default.</li>
+</ul>
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
 <th>Method</th>
-<th>RTO</th>
-<th>RPO</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Daily full</td>
-<td><code>mysqldump</code> or Percona XtraBackup</td>
-<td>Hours</td>
-<td>24 h</td>
+<td><code>mysqldump --single-transaction</code></td>
+<td>Small databases, and moving data. Restores slowly</td>
 </tr>
 <tr>
-<td>Hourly logical</td>
-<td>Binlog backup</td>
-<td>Minutes</td>
-<td>1 h</td>
+<td>Percona XtraBackup</td>
+<td>Large MySQL databases. Use the XtraBackup version that matches your MySQL version</td>
 </tr>
 <tr>
-<td>Point-in-time</td>
-<td>Binlog + full restore</td>
-<td>Variable</td>
-<td>Seconds</td>
+<td>Binary logs, copied to another place</td>
+<td>Going back to an exact time, <strong>together with</strong> a full backup</td>
 </tr>
 </tbody>
 </table>
-<p>Always test restores quarterly. Store backups off the DB host.</p>
-<h2 id="schema-design-rules">Schema Design Rules<a class="headerlink" href="#schema-design-rules" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Every table must have a primary key (use <code>AUTO_INCREMENT BIGINT UNSIGNED</code>)</li>
-<li>Avoid <code>TEXT</code>/<code>BLOB</code> in frequently joined tables; store in separate table or object storage</li>
-<li>Use <code>DATETIME</code> not <code>TIMESTAMP</code> for dates beyond 2038</li>
-<li>Enable <code>innodb_strict_mode</code> to catch row size violations at DDL time</li>
-</ul>
+<p>How often you copy the binary logs decides how much you can lose. Keep a copy away from the server, and <strong>test a restore</strong> on a schedule.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="k">version</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">innodb_buffer_pool_size</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">buffer_pool_gb</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">       </span><span class="o">@@</span><span class="n">innodb_flush_log_at_trx_commit</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">sync_binlog</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">gtid_mode</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">max_connections</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- tables without a primary key: this must return nothing</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">table_schema</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="k">table_name</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span><span class="w"> </span><span class="n">t</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">table_constraints</span><span class="w"> </span><span class="k">c</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">table_schema</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="k">table_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="k">table_name</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">constraint_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PRIMARY KEY'</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">table_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASE TABLE'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="k">constraint_name</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">table_schema</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'mysql'</span><span class="p">,</span><span class="s1">'sys'</span><span class="p">,</span><span class="s1">'performance_schema'</span><span class="p">,</span><span class="s1">'information_schema'</span><span class="p">);</span>
+</code></pre></div>
+<p>Then <strong>test a failover and a restore</strong> before production. Nothing here was run on a production server.</p>
+<p>Sources: <a href="https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html">semisynchronous replication</a>,
+<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-requirements.html">Group Replication requirements</a>,
+<a href="https://dev.mysql.com/doc/mysql-shell/8.4/en/mysql-innodb-cluster.html">InnoDB Cluster</a>,
+<a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html">InnoDB settings</a>,
+<a href="https://dev.mysql.com/doc/refman/8.4/en/datetime.html">date and time types</a>,
+<a href="https://mariadb.com/kb/en/mariadb-galera-cluster-known-limitations/">Galera limits</a>,
+<a href="https://docs.percona.com/percona-xtrabackup/8.4/">Percona XtraBackup</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Mysql — How It Works</a></li>
-<li><a href="../integrations/">Mysql — Integrations</a></li>
-<li><a href="../../deploy/">Mysql — Deploy</a></li>
+<li><a href="../how-it-works/">MySQL — How It Works</a></li>
+<li><a href="../integrations/">MySQL — Integrations</a></li>
+<li><a href="../../operations/backup-restore/">MySQL — Backup and Restore</a></li>
 </ul>
 
 
@@ -8169,7 +8229,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

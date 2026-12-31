@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn PostgreSQL administration in five stages: how it works, build one, run it, secure it and fix it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Learning Path", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Learning Path", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn PostgreSQL administration in five stages: how it works, build one, run it, secure it and fix it.", "dateModified": "2026-12-31", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn PostgreSQL administration in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn PostgreSQL administration in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/learning-path/index.png" />
 </head>
   
@@ -7787,6 +7787,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">postgresql</span>
+      
+    
   </nav>
 
 
@@ -7796,87 +7803,70 @@
 
 <h1 id="postgresql-learning-path">PostgreSQL — Learning Path<a class="headerlink" href="#postgresql-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: PostgreSQL 15.x / 16.x</em></p>
+<p>The order to read the PostgreSQL pages in, and what you should be able to do after each stage.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on Linux</em></p>
 </div>
-<p><img alt="PostgreSQL — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | WAL, MVCC, streaming replication, autovacuum | 4–5 h |
-| 2 — Deployment | Installation, postgresql.conf baseline, streaming replica | 2–3 h |
-| 3 — Operations | Health checks, VACUUM, backup cadence, CLI | ongoing |
-| 4 — Security | Role model, pg_hba.conf, TLS, pg_audit | 2–3 h |
-| 5 — Troubleshooting | EXPLAIN ANALYZE, bloat, replication slot buildup | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand PostgreSQL's process model, WAL-based durability, MVCC implementation, and how streaming replication builds on WAL before designing a production cluster.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="PostgreSQL — Learning Path diagram: 1. How it works, 2. Build one, 3. Run it, 4. Secure it, 5. Fix it" src="kroki-generated-1c4ca1b3-1e9d-3c47-a590-bf5a604ac44f.svg" /></p>
+<p><strong>Use a test server.</strong> PostgreSQL is free, so a small virtual machine is enough. Don't practice on a production server.</p>
+<h2 id="stage-1-how-it-works">Stage 1: how it works<a class="headerlink" href="#stage-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a>, <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — postmaster process tree (one backend process per connection), shared buffers cache, WAL writer, background writer, checkpointer, autovacuum launcher/workers, MVCC dead-tuple model (updated rows leave old versions visible to concurrent transactions), and the checkpoint mechanism that limits recovery time after a crash</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — tablespace design for separating indexes from table data onto different volumes, table partitioning strategy (range, list, hash), index type selection (B-tree for most, GIN for JSONB and full-text, GiST for geometric, BRIN for time-series), and streaming replication topology (primary + sync standby + async standby)</li>
-<li><a href="../architecture/integrations/">Integrations</a> — PgBouncer connection pooling (transaction mode for web apps, session mode for long-running connections), <code>pg_basebackup</code> for initial replica seeding and physical backup, Patroni for automatic HA failover with etcd/Consul/ZooKeeper as DCS, and Prometheus <code>postgres_exporter</code> for metrics</li>
+<li>A change goes to the <strong>write-ahead log</strong> before the data files.</li>
+<li>An <code>UPDATE</code> leaves an old row version behind. Vacuum cleans it up.</li>
+<li>Streaming replication is <strong>asynchronous</strong> unless you set <code>synchronous_standby_names</code>.</li>
+<li>A replication slot that nobody reads can fill the disk.</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
+<p><strong>You're ready when</strong> you can explain why a table grows although its number of rows stays the same.</p>
+<h2 id="stage-2-build-one">Stage 2: build one<a class="headerlink" href="#stage-2-build-one" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li>PostgreSQL uses MVCC — <code>UPDATE</code> does not modify the row in place; it inserts a new version and marks the old one dead. VACUUM must reclaim dead tuple space; failure to run VACUUM causes table bloat and eventually transaction ID wraparound</li>
-<li><code>shared_buffers</code> should be 25% of RAM (PostgreSQL manages its own cache in addition to OS page cache)</li>
-<li>Streaming replication streams WAL from primary to standby — the standby continuously applies WAL and is always slightly behind the primary</li>
-<li>A replication slot that is not consumed causes WAL to accumulate on the primary until disk is full — monitor <code>pg_replication_slots.active</code> and WAL directory size</li>
+<li>Choose a version with years of support left. <strong>Version 14 is out of support.</strong></li>
+<li>Turning on <code>archive_mode</code> needs a restart, so do it at the start.</li>
+<li>A <strong>minor</strong> update (17.4 to 17.5) keeps the data files. A <strong>major</strong> upgrade (16 to 17) needs <code>pg_upgrade</code>, a dump and restore, or logical replication.</li>
 </ul>
-<p><strong>Why first</strong>: PostgreSQL's VACUUM behaviour and WAL configuration have major performance and availability implications. Understanding them before tuning prevents table bloat, replication issues, and transaction ID wraparound emergencies.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Install PostgreSQL with a secure baseline, configure WAL archiving, and establish streaming replication before accepting application traffic.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You're ready when</strong> you have a primary and a standby, and you can see the standby in <code>pg_stat_replication</code>.</p>
+<h2 id="stage-3-run-it">Stage 3: run it<a class="headerlink" href="#stage-3-run-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/backup-restore/">Backup and Restore</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/cli-reference/">CLI Reference</a>, <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — PGDG repository installation, <code>initdb -D /var/lib/postgresql/16/main</code>, <code>postgresql.conf</code> baseline (<code>shared_buffers</code>, <code>wal_level = replica</code>, <code>max_wal_senders</code>, <code>archive_mode</code>, <code>archive_command</code>), <code>pg_hba.conf</code> initial host entries, and streaming replica seeding with <code>pg_basebackup -R</code></li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — minor version upgrade (stop → upgrade package → start; data directory is compatible), major version upgrade via <code>pg_upgrade -b oldbin -B newbin -d olddata -D newdata</code>, and extension upgrade with <code>ALTER EXTENSION name UPDATE</code></li>
+<li>To go back to a point in time you need a base backup <strong>and</strong> the WAL archive. <code>pg_dump</code> can't do it.</li>
+<li>Look for transactions that stay open for hours. They stop the cleanup of old rows.</li>
+<li><strong>Only a real restore proves a backup.</strong></li>
 </ul>
-<p><strong>Deployment principles</strong>:</p>
+<p><strong>You're ready when</strong> you have restored a server to an exact time on another machine.</p>
+<h2 id="stage-4-secure-it">Stage 4: secure it<a class="headerlink" href="#stage-4-secure-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/authentication/">Authentication</a>, <a href="../security/access-control/">Access Control</a>, <a href="../security/encryption/">Encryption</a>, <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li>Separate WAL (<code>pg_wal</code>) onto its own volume — WAL writes are sequential and should not compete with random I/O from table reads</li>
-<li>Enable <code>archive_mode = on</code> from day one — you cannot enable WAL archiving without a restart, and you need archives for PITR</li>
-<li>Test replica promotion before you need it — run <code>pg_ctl promote</code> on a standby in a lab environment and verify application reconnection</li>
+<li>In <code>pg_hba.conf</code>, <strong>the first line that matches decides</strong>. Later lines aren't read.</li>
+<li>Use <code>scram-sha-256</code>. MD5 is deprecated.</li>
+<li>Apps never connect as <code>postgres</code>.</li>
+<li>For audit logs, the extension is called <code>pgaudit</code>, without an underscore.</li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Maintain PostgreSQL health — monitoring replication lag, autovacuum progress, bloat, and query performance on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>You're ready when</strong> you can read a <code>pg_hba.conf</code> and say who can connect from where.</p>
+<h2 id="stage-5-fix-it">Stage 5: fix it<a class="headerlink" href="#stage-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a>, <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; <code>pg_stat_replication</code> for lag and standby state, <code>pg_stat_user_tables.n_dead_tup</code> for bloat, <code>pg_stat_activity</code> for blocking queries and long transactions, <code>max_connections</code> headroom, and WAL directory and archive destination disk usage</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>psql</code>, <code>pg_dump --format=custom</code>, <code>pg_restore</code>, <code>pg_basebackup</code>, <code>pg_ctl status/reload/restart</code>, <code>vacuumdb --analyze --verbose</code>, <code>reindexdb</code>, and <code>pgbench -i -s 100</code> for load testing</li>
-<li><a href="../operations/procedures/">Procedures</a> — standby promotion to primary, adding a replica with <code>pg_basebackup -R</code>, manual <code>VACUUM FREEZE</code> on a bloated table, tablespace move for a table or index, and PITR restore from WAL archive</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — <code>pg_dump</code> logical backup schedule per database, WAL archiving to S3 with <code>pgBackRest</code> or <code>WAL-G</code>, <code>pg_basebackup</code> weekly physical backup, PITR restore procedure and recovery target validation, and monthly restore test on a spare host</li>
-<li><a href="../operations/scripts/">Scripts</a> — table bloat detection query (<code>pgstattuple</code>), replication lag alerting, autovacuum per-table tuning (<code>ALTER TABLE t SET (autovacuum_vacuum_scale_factor = 0.01)</code>), and connection pooler health check script</li>
+<li><strong>Never delete files in <code>pg_wal</code> by hand.</strong></li>
+<li><code>EXPLAIN ANALYZE</code> <strong>runs</strong> the query. For an <code>UPDATE</code> or <code>DELETE</code>, put it between <code>BEGIN</code> and <code>ROLLBACK</code>.</li>
+<li>Find who blocks whom with <code>pg_blocking_pids()</code>. Use <code>pg_cancel_backend()</code> before <code>pg_terminate_backend()</code>, and never <code>kill -9</code>.</li>
 </ul>
-<p><strong>Daily rhythm</strong>: Replication lag → bloated tables → blocking queries → WAL archive lag → connection count headroom.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce role-based database access, protect data at rest and in transit, and audit all privileged operations end to end.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — PostgreSQL role model (<code>CREATE ROLE</code>, <code>GRANT</code>, <code>REVOKE</code>, role inheritance), row-level security (<code>CREATE POLICY</code>), schema privilege separation (public schema lockdown), and <code>pg_hba.conf</code> authentication rules (client IP → auth method)</li>
-<li><a href="../security/authentication/">Authentication</a> — <code>scram-sha-256</code> as the password authentication method (replace <code>md5</code> everywhere), SSL client certificate authentication for service accounts, LDAP <code>ldapsimpleauth</code>/<code>ldapbind</code> configuration in <code>pg_hba.conf</code>, and RADIUS for centralised auth</li>
-<li><a href="../security/encryption/">Encryption</a> — <code>ssl = on</code> in <code>postgresql.conf</code> with a valid TLS certificate, <code>hostssl</code> entries in <code>pg_hba.conf</code> to require TLS for connections, <code>pgcrypto</code> extension for application-layer column encryption, and OS-level LUKS encryption for the data directory</li>
-<li><a href="../security/hardening">Hardening</a>] — superuser account restrictions (never connect as <code>postgres</code> from applications), <code>pg_audit</code> extension for statement and object audit logging, connection restrictions in <code>pg_hba.conf</code> (reject before allow), and <code>shared_preload_libraries = 'pg_audit'</code> for audit log persistence</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose slow queries, replication issues, table bloat, and crash recovery without data loss.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — autovacuum not keeping up (table bloat grows, transaction ID wrapped), replication slot accumulating WAL (consumer offline), long-running transaction blocking autovacuum, <code>max_connections</code> exhausted (PgBouncer misconfigured), transaction ID wraparound warning in logs, and <code>ERROR: could not write to file "pg_wal"</code> (WAL disk full)</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>EXPLAIN (ANALYZE, BUFFERS)</code> plan reading (look for Seq Scan on large tables, high Buffers Hit miss), <code>pg_stat_activity</code> blocking query chain with <code>pg_blocking_pids()</code>, <code>pg_locks</code> deadlock analysis, <code>pg_stat_bgwriter</code> for checkpoint tuning, and <code>WAL-G wal-fetch</code> for archive troubleshooting</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — PostgreSQL mailing list (pgsql-general) and community Slack for configuration questions, EDB/Crunchy Data/Percona commercial support for production subscriptions, and data recovery specialists for corrupt cluster files (<code>pg_filedump</code> for data file inspection)</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand MVCC, autovacuum, WAL, and what normal <code>pg_stat_*</code> values look like on a healthy cluster at your workload level.</p>
-<hr />
+<p><strong>You're ready when</strong> you can find the session that blocks others, and explain a slow query from its plan.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Postgresql — Deploy</a></li>
-<li><a href="../../operations/procedures/">Postgresql — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Postgresql — Common Issues</a></li>
+<li><a href="../../learning-path/">Linux — Learning Path</a></li>
+<li><a href="../release-notes/">PostgreSQL — Release Notes</a></li>
 </ul>
+<p>Sources: <a href="https://www.postgresql.org/support/versioning/">supported versions</a>,
+<a href="https://www.postgresql.org/docs/current/upgrading.html">upgrading</a>,
+<a href="https://www.postgresql.org/docs/current/continuous-archiving.html">WAL archive</a>,
+<a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">pg_hba.conf</a>,
+<a href="https://www.postgresql.org/docs/current/auth-password.html">passwords</a>,
+<a href="https://www.postgresql.org/docs/current/sql-explain.html">EXPLAIN</a>,
+<a href="https://github.com/pgaudit/pgaudit">pgaudit</a></p>
 
 
 
@@ -7899,7 +7889,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

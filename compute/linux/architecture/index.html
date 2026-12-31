@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Linux server infrastructure running RHEL and Ubuntu — systemd service management, LVM2 storage with dm-multipath, LACP bonded networking, SELinux/AppArmor...">
+        <meta name="description" content="Linux server architecture: kernel, storage and network layers, design standards, integrations and ports.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Architecture", "url": "https://chrisanastasiadis.com/compute/linux/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux server infrastructure running RHEL and Ubuntu — systemd service management, LVM2 storage with dm-multipath, LACP bonded networking, SELinux/AppArmor...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Architecture", "url": "https://chrisanastasiadis.com/compute/linux/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux server architecture: kernel, storage and network layers, design standards, integrations and ports.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Architecture - Chris KB" />
-<meta property="og:description" content="Linux server infrastructure running RHEL and Ubuntu — systemd service management, LVM2 storage with dm-multipath, LACP bonded networking, SELinux/AppArmor..." />
+<meta property="og:description" content="Linux server architecture: kernel, storage and network layers, design standards, integrations and ports." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Architecture - Chris KB" />
-<meta property="twitter:description" content="Linux server infrastructure running RHEL and Ubuntu — systemd service management, LVM2 storage with dm-multipath, LACP bonded networking, SELinux/AppArmor..." />
+<meta property="twitter:description" content="Linux server architecture: kernel, storage and network layers, design standards, integrations and ports." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/index.png" />
 </head>
   
@@ -7546,86 +7546,38 @@
 
 <h1 id="linux-architecture">Linux — Architecture<a class="headerlink" href="#linux-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Linux server infrastructure running RHEL and Ubuntu — systemd service management, LVM2 storage with dm-multipath, LACP bonded networking, SELinux/AppArmor security enforcement, and Ansible-driven automation.</p>
-<p><em>Applies to: RHEL 8.x / 9.x · Ubuntu 22.04 / 24.04</em></p>
+<p>How a Linux server is put together, and how to plan one.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Linux — Architecture — Diagram" src="../../../assets/compute-linux-architecture-diagram.svg" />
-<img alt="Linux Architecture" src="../../../assets/linux-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Kernel subsystem architecture, server roles, LVM storage stack, network stack, and key CLI reference.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">SAN/NFS storage connectivity, Ansible automation, monitoring (Prometheus/Grafana), and AD/LDAP auth.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Disk layout standards, VLAN and bonding design, package repository policy, and hardening baseline.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>The kernel, storage and network layers.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Names, time, logs, packages and SSH.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Active Directory, storage, monitoring and backup.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports for management, monitoring and updates.</span>
+</a>
+
 </div>
 
-<h2 id="server-roles">Server Roles<a class="headerlink" href="#server-roles" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Typical OS</th>
-<th>vCPU</th>
-<th>RAM</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Application server</td>
-<td>RHEL 8/9, Ubuntu 22.04</td>
-<td>4–16</td>
-<td>8–64 GB</td>
-<td>Primary workload host</td>
-</tr>
-<tr>
-<td>Automation node (Ansible)</td>
-<td>RHEL 9</td>
-<td>4</td>
-<td>8 GB</td>
-<td>Control plane; no inbound access</td>
-</tr>
-<tr>
-<td>Monitoring server</td>
-<td>Ubuntu 22.04</td>
-<td>8</td>
-<td>16 GB</td>
-<td>Prometheus, Grafana, exporters</td>
-</tr>
-<tr>
-<td>NFS/SMB file host</td>
-<td>RHEL 9</td>
-<td>4</td>
-<td>16 GB</td>
-<td>Shared storage; LVM on SAN-backed LUNs</td>
-</tr>
-<tr>
-<td>Container host</td>
-<td>RHEL 9</td>
-<td>8–32</td>
-<td>16–128 GB</td>
-<td>Podman/Docker workloads</td>
-</tr>
-<tr>
-<td>Backup proxy</td>
-<td>RHEL 9</td>
-<td>8</td>
-<td>16 GB</td>
-<td>Veeam proxy or NetBackup media server</td>
-</tr>
-</tbody>
-</table>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
+<h2 id="the-layers">The layers<a class="headerlink" href="#the-layers" title="Permanent link">&para;</a></h2>
+<p><img alt="The layers diagram: Apps and containers, systemd (starts and watches services), Linux kernel, Storage: file system, LVM, multipath" src="kroki-generated-3005c092-cc75-3f4d-bdf7-3cbc9b398454.svg" /></p>
+<h2 id="sizes">Sizes<a class="headerlink" href="#sizes" title="Permanent link">&para;</a></h2>
+<p>There's no correct size for "a Linux server". Start with what the app's vendor asks for, measure, and then change it. On a virtual machine it's easy to add processors and memory later, so <strong>start small</strong>.</p>
+<p>For a new server, choose a version with years of support left. See <a href="../#support-dates">Support dates</a>.</p>
 
 
 
@@ -7648,7 +7600,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL/MariaDB security: CREATE USER, GRANT, FLUSH PRIVILEGES, TLS connection enforcement, password policies, and audit log plugin configuration.">
+        <meta name="description" content="Secure MySQL: accounts and roles, sign-in methods, TLS, encryption, hardening and audit records.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Security", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL/MariaDB security: CREATE USER, GRANT, FLUSH PRIVILEGES, TLS connection enforcement, password policies, and audit log plugin configuration.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Security", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Secure MySQL: accounts and roles, sign-in methods, TLS, encryption, hardening and audit records.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Security - Chris KB" />
-<meta property="og:description" content="MySQL/MariaDB security: CREATE USER, GRANT, FLUSH PRIVILEGES, TLS connection enforcement, password policies, and audit log plugin configuration." />
+<meta property="og:description" content="Secure MySQL: accounts and roles, sign-in methods, TLS, encryption, hardening and audit records." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Security - Chris KB" />
-<meta property="twitter:description" content="MySQL/MariaDB security: CREATE USER, GRANT, FLUSH PRIVILEGES, TLS connection enforcement, password policies, and audit log plugin configuration." />
+<meta property="twitter:description" content="Secure MySQL: accounts and roles, sign-in methods, TLS, encryption, hardening and audit records." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/index.png" />
 </head>
   
@@ -7901,6 +7901,13 @@
       
       
       
+        <span class="md-tag">mysql</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7913,14 +7920,36 @@
 
 <h1 id="mysql-mariadb-security">MySQL / MariaDB — Security<a class="headerlink" href="#mysql-mariadb-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL/MariaDB security: <code>CREATE USER</code>, <code>GRANT</code>, <code>FLUSH PRIVILEGES</code>, TLS connection enforcement, password policies, and audit log plugin configuration.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Control who can connect, what they can do, and how data is protected on the network and on disk.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<div class="kb-grid kb-grid-4">
-  <a class="kb-card" href="access-control/">Access Control</a>
-  <a class="kb-card" href="authentication/">Authentication</a>
-  <a class="kb-card" href="encryption/">Encryption</a>
-  <a class="kb-card" href="hardening/">Hardening</a>
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="access-control/">
+  <strong>Access Control</strong>
+  <span>Accounts, roles and the rights to be careful with.</span>
+</a>
+
+<a class="kb-card" href="authentication/">
+  <strong>Authentication</strong>
+  <span>Sign-in methods, password rules and lockouts.</span>
+</a>
+
+<a class="kb-card" href="encryption/">
+  <strong>Encryption</strong>
+  <span>TLS, encrypted tables and protected backups.</span>
+</a>
+
+<a class="kb-card" href="hardening/">
+  <strong>Hardening</strong>
+  <span>Limit the network, clean up accounts and record who does what.</span>
+</a>
+
+</div>
+
+<div class="admonition note">
+<p class="admonition-title">FLUSH PRIVILEGES is rarely needed</p>
+<p><code>CREATE USER</code>, <code>GRANT</code> and <code>REVOKE</code> work at once. You need <code>FLUSH PRIVILEGES</code> only if someone changed the system tables directly, and <strong>nobody should do that</strong>.</p>
 </div>
 
 
@@ -7944,7 +7973,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

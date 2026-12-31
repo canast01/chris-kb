@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL integration points — application connectors (JDBC, ODBC, Python, PHP), ProxySQL, Percona Monitoring, replication to replica sets, and backup tool...">
+        <meta name="description" content="Connect apps and tools to MySQL: drivers, TLS, ProxySQL, monitoring and backup tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Integrations", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL integration points — application connectors (JDBC, ODBC, Python, PHP), ProxySQL, Percona Monitoring, replication to replica sets, and backup tool...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Integrations", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect apps and tools to MySQL: drivers, TLS, ProxySQL, monitoring and backup tools.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Integrations - Chris KB" />
-<meta property="og:description" content="MySQL integration points — application connectors (JDBC, ODBC, Python, PHP), ProxySQL, Percona Monitoring, replication to replica sets, and backup tool..." />
+<meta property="og:description" content="Connect apps and tools to MySQL: drivers, TLS, ProxySQL, monitoring and backup tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Integrations - Chris KB" />
-<meta property="twitter:description" content="MySQL integration points — application connectors (JDBC, ODBC, Python, PHP), ProxySQL, Percona Monitoring, replication to replica sets, and backup tool..." />
+<meta property="twitter:description" content="Connect apps and tools to MySQL: drivers, TLS, ProxySQL, monitoring and backup tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/integrations.png" />
 </head>
   
@@ -2498,10 +2498,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#application-connectors" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Connectors
+        Before you begin
       
     </span>
   </a>
@@ -2509,10 +2509,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#proxysql-integration" class="md-nav__link">
+  <a href="#drivers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ProxySQL Integration
+        Drivers
       
     </span>
   </a>
@@ -2520,10 +2520,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring-integration" class="md-nav__link">
+  <a href="#proxysql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring Integration
+        ProxySQL
       
     </span>
   </a>
@@ -2531,10 +2531,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-tool-integration" class="md-nav__link">
+  <a href="#monitoring" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Tool Integration
+        Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8006,6 +8028,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">mysql</span>
+      
+    
   </nav>
 
 
@@ -8015,121 +8044,154 @@
 
 <h1 id="mysql-mariadb-integrations">MySQL / MariaDB — Integrations<a class="headerlink" href="#mysql-mariadb-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL integration points — application connectors (JDBC, ODBC, Python, PHP), ProxySQL, Percona Monitoring, replication to replica sets, and backup tool integration.</p>
-<p><em>Applies to: MySQL 8.x · MariaDB 10.x</em></p>
+<p>How apps, proxies, monitoring and backup tools connect to MySQL.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Integrations" src="../../../../../assets/compute-linux-mysql-architecture-integrations.svg" /></p>
-<h2 id="application-connectors">Application Connectors<a class="headerlink" href="#application-connectors" title="Permanent link">&para;</a></h2>
+<p><img alt="MySQL / MariaDB — Integrations diagram: Apps, ProxySQL or MySQL Router, Primary, Replica, Monitoring, changes, and most reads, chosen reads, replication" src="kroki-generated-6bf93b57-2799-3f72-80cb-c2f95888721b.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give each app its own account, with only the rights it needs. Never <code>root</code>.</li>
+<li><strong>Don't put passwords in code, in a connection URL or on the command line.</strong> Use a secret store.</li>
+</ul>
+<h2 id="drivers">Drivers<a class="headerlink" href="#drivers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Language</th>
-<th>Connector</th>
-<th>Notes</th>
+<th>Driver</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Java</td>
-<td><code>mysql-connector-j</code></td>
-<td>Use <code>autoReconnect=false</code>; handle <code>SQLTransientConnectionException</code></td>
+<td>MySQL Connector/J</td>
 </tr>
 <tr>
 <td>Python</td>
 <td><code>mysql-connector-python</code> or <code>PyMySQL</code></td>
-<td>Use connection pooling; <code>mysql.connector.pooling.MySQLConnectionPool</code></td>
 </tr>
 <tr>
 <td>PHP</td>
-<td><code>mysqli</code> or PDO with <code>pdo_mysql</code></td>
-<td>Prefer PDO for portability</td>
+<td>PDO with <code>pdo_mysql</code>, or <code>mysqli</code></td>
 </tr>
 <tr>
 <td>.NET</td>
-<td><code>MySql.Data</code> (Oracle) or <code>MySqlConnector</code></td>
-<td>Use <code>MySqlConnector</code> for async support</td>
+<td><code>MySqlConnector</code>, or Oracle's <code>MySql.Data</code></td>
 </tr>
 <tr>
 <td>Go</td>
-<td><code>go-sql-driver/mysql</code></td>
-<td>Set <code>parseTime=true</code> in DSN</td>
+<td><code>go-sql-driver/mysql</code>. Set <code>parseTime=true</code> to get dates as time values</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Connection string pattern:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mysql://&lt;user&gt;:&lt;password&gt;@&lt;host&gt;:&lt;port&gt;/&lt;database&gt;?charset=utf8mb4
-</code></pre></div></p>
-<h2 id="proxysql-integration">ProxySQL Integration<a class="headerlink" href="#proxysql-integration" title="Permanent link">&para;</a></h2>
-<p>ProxySQL sits between application and MySQL:
-- Routes <code>SELECT</code> to read replicas, <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> to primary
-- Handles failover transparently without app changes
-- Connection multiplexing reduces per-connection overhead</p>
-<p>Key tables: <code>mysql_servers</code>, <code>mysql_replication_hostgroups</code>, <code>mysql_query_rules</code></p>
-<h2 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Set the TLS mode yourself.</strong> In Connector/J the default is <code>PREFERRED</code>, which connects <strong>without</strong> encryption if the server doesn't offer it. Use <code>sslMode=VERIFY_IDENTITY</code> to encrypt and check the server's name. Other drivers have their own names for this.</li>
+<li>Use a connection pool, and let it check connections before use. MySQL closes a connection after 8 idle hours by default (<code>wait_timeout</code>).</li>
+<li>Make the app <strong>try again</strong> after a failover or a deadlock.</li>
+</ul>
+<h2 id="proxysql">ProxySQL<a class="headerlink" href="#proxysql" title="Permanent link">&para;</a></h2>
+<p>ProxySQL sits between apps and MySQL. It shares connections and can send some reads to replicas.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't send every SELECT to the replicas</p>
+<p>The simple rule "all <code>SELECT</code> to replicas" is all over the internet. ProxySQL's own guide says <strong>do not use it in production</strong>. A replica can be behind, so an app may not see what it just saved.</p>
+</div>
+<p>The safe way, from the same guide:</p>
+<ol>
+<li>Send <strong>everything</strong> to the primary first.</li>
+<li>Look at <code>stats_mysql_query_digest</code> to find the most expensive reads.</li>
+<li>Ask the app's owner which of them may be a little old.</li>
+<li>Add a rule for <strong>only those</strong> queries.</li>
+</ol>
+<p><strong>ProxySQL doesn't choose or promote a new primary.</strong> It watches <code>read_only</code> on each server and follows it. You, or another tool, do the failover.</p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Integration</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Prometheus</td>
-<td><code>mysqld_exporter</code> — exposes <code>/metrics</code>; scrape port 9104</td>
+<td><code>mysqld_exporter</code>, port 9104 by default. Limit who can reach it</td>
 </tr>
 <tr>
-<td>Percona PMM</td>
-<td>Agent installed on DB host; connects to PMM Server</td>
+<td>Percona Monitoring and Management</td>
+<td>An agent on the server, and a central PMM server</td>
 </tr>
 <tr>
-<td>Nagios/Icinga</td>
-<td><code>check_mysql</code> / <code>check_mysql_query</code> plugins</td>
-</tr>
-<tr>
-<td>Datadog</td>
-<td>MySQL integration via DD agent; auto-discovers metrics</td>
+<td>Datadog, Zabbix and others</td>
+<td>Their own MySQL integration, with a read-only account</td>
 </tr>
 </tbody>
 </table>
-<p>Key metrics to export: <code>Threads_connected</code>, <code>Queries</code>, <code>Innodb_buffer_pool_read_requests</code>, <code>Slave_SQL_Running_State</code></p>
-<h2 id="backup-tool-integration">Backup Tool Integration<a class="headerlink" href="#backup-tool-integration" title="Permanent link">&para;</a></h2>
+<p>An account for <code>mysqld_exporter</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'exporter'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;password&gt;'</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">MAX_USER_CONNECTIONS</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="n">PROCESS</span><span class="p">,</span><span class="w"> </span><span class="n">REPLICATION</span><span class="w"> </span><span class="n">CLIENT</span><span class="p">,</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'exporter'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+</code></pre></div>
+<p>This account can <strong>read all data</strong>, so protect its password.</p>
+<p>Watch at least: replication delay and errors, connections, disk space, slow queries and the age of the last good backup.</p>
+<h2 id="backup-tools">Backup tools<a class="headerlink" href="#backup-tools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
 <th>Type</th>
-<th>Notes</th>
+<th>Know this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mysqldump</code></td>
 <td>Logical</td>
-<td>Portable; slow for large DBs; use <code>--single-transaction</code> for InnoDB</td>
+<td>Use <code>--single-transaction</code> for InnoDB. Restores slowly</td>
 </tr>
 <tr>
 <td>Percona XtraBackup</td>
-<td>Physical hot backup</td>
-<td>No table locks; incremental supported; faster restore</td>
+<td>Physical</td>
+<td>For MySQL and Percona Server. <strong>Not for current MariaDB</strong></td>
+</tr>
+<tr>
+<td><code>mariadb-backup</code></td>
+<td>Physical</td>
+<td>For MariaDB</td>
 </tr>
 <tr>
 <td>MySQL Enterprise Backup</td>
 <td>Physical</td>
-<td>Oracle commercial; streaming to S3 supported</td>
+<td>Needs a paid Oracle subscription</td>
 </tr>
 <tr>
 <td><code>mysqlbinlog</code></td>
-<td>Binlog backup</td>
-<td>Used for PITR; replicate binlogs to backup host continuously</td>
+<td>Binary logs</td>
+<td>Can copy them to another server all the time</td>
 </tr>
 </tbody>
 </table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Test from the app's own server. It asks for the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mysql<span class="w"> </span>-h<span class="w"> </span>db01.example.com<span class="w"> </span>-u<span class="w"> </span>app<span class="w"> </span>-p<span class="w"> </span>--ssl-mode<span class="o">=</span>VERIFY_IDENTITY<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--ssl-ca<span class="o">=</span>/etc/ssl/certs/company-ca.pem<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW SESSION STATUS LIKE 'Ssl_cipher';"</span>
+</code></pre></div>
+<p>It works when <code>Ssl_cipher</code> has a value. An empty value means no encryption.</p>
+<p>In ProxySQL's admin interface, check where queries really go:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">hostgroup</span><span class="p">,</span><span class="w"> </span><span class="n">digest_text</span><span class="p">,</span><span class="w"> </span><span class="n">count_star</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">stats_mysql_query_digest</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">sum_time</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+<p>Nothing here was run on a production server.</p>
+<p>Sources: <a href="https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-security.html">Connector/J security settings</a>,
+<a href="https://proxysql.com/documentation/proxysql-read-write-split-howto/">ProxySQL read/write split</a>,
+<a href="https://github.com/prometheus/mysqld_exporter">mysqld_exporter</a>,
+<a href="https://github.com/go-sql-driver/mysql">Go driver</a>,
+<a href="https://mysqlconnector.net/">MySqlConnector</a>,
+<a href="https://mariadb.com/kb/en/mariabackup-overview/">mariadb-backup</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Mysql — How It Works</a></li>
-<li><a href="../design-standards/">Mysql — Design Standards</a></li>
+<li><a href="../how-it-works/">MySQL — How It Works</a></li>
+<li><a href="../design-standards/">MySQL — Design Standards</a></li>
+<li><a href="../../security/encryption/">MySQL — Encryption</a></li>
 </ul>
 
 
@@ -8153,7 +8215,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

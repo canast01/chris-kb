@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL and MariaDB relational database for Linux — InnoDB, replication, backup, HA.">
+        <meta name="description" content="MySQL on Linux guides: architecture, deployment, operations, security, backup, replication and troubleshooting.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB", "url": "https://chrisanastasiadis.com/compute/linux/mysql/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL and MariaDB relational database for Linux — InnoDB, replication, backup, HA.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB", "url": "https://chrisanastasiadis.com/compute/linux/mysql/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL on Linux guides: architecture, deployment, operations, security, backup, replication and troubleshooting.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB - Chris KB" />
-<meta property="og:description" content="MySQL and MariaDB relational database for Linux — InnoDB, replication, backup, HA." />
+<meta property="og:description" content="MySQL on Linux guides: architecture, deployment, operations, security, backup, replication and troubleshooting." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB - Chris KB" />
-<meta property="twitter:description" content="MySQL and MariaDB relational database for Linux — InnoDB, replication, backup, HA." />
+<meta property="twitter:description" content="MySQL on Linux guides: architecture, deployment, operations, security, backup, replication and troubleshooting." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/index.png" />
 </head>
   
@@ -7748,6 +7748,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">mysql</span>
+      
+    
   </nav>
 
 
@@ -7757,16 +7764,84 @@
 
 <h1 id="mysql-mariadb">MySQL / MariaDB<a class="headerlink" href="#mysql-mariadb" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL and MariaDB relational database for Linux — InnoDB, replication, backup, HA.</p>
-<p><em>Applies to: MySQL 8.x · MariaDB 10.x</em></p>
+<p>Plan, install, run, secure and restore MySQL on Linux, with notes on where MariaDB is different.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<div class="kb-grid kb-grid-5">
-  <a class="kb-card" href="architecture/">Architecture</a>
-  <a class="kb-card" href="deploy/">Deploy</a>
-  <a class="kb-card" href="operations/">Operations</a>
-  <a class="kb-card" href="security/">Security</a>
-  <a class="kb-card" href="troubleshooting/">Troubleshooting</a>
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="architecture/">
+  <strong>Architecture</strong>
+  <span>How it works, design standards, integrations and ports.</span>
+</a>
+
+<a class="kb-card" href="deploy/">
+  <strong>Deploy</strong>
+  <span>Install MySQL and set it up safely.</span>
+</a>
+
+<a class="kb-card" href="operations/">
+  <strong>Operations</strong>
+  <span>Health checks, procedures, upgrades, backup and scripts.</span>
+</a>
+
+<a class="kb-card" href="security/">
+  <strong>Security</strong>
+  <span>Accounts, sign-in, encryption and hardening.</span>
+</a>
+
+<a class="kb-card" href="troubleshooting/">
+  <strong>Troubleshooting</strong>
+  <span>Connections, slow queries, replication and damaged data.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>New to MySQL? The order to read these pages in.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>Versions, terms and upgrade paths.</span>
+</a>
+
 </div>
+
+<h2 id="mysql-and-mariadb-are-two-products">MySQL and MariaDB are two products<a class="headerlink" href="#mysql-and-mariadb-are-two-products" title="Permanent link">&para;</a></h2>
+<p>MariaDB started as a copy of MySQL, but they have grown apart. <strong>Don't assume that a command, setting or backup works on both.</strong> These pages are written for MySQL.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MySQL</th>
+<th>MariaDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transaction IDs (GTID)</td>
+<td>Its own format</td>
+<td>A different format</td>
+</tr>
+<tr>
+<td>Hot backup tool</td>
+<td>Percona XtraBackup</td>
+<td><code>mariadb-backup</code></td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>InnoDB Cluster</td>
+<td>Galera Cluster</td>
+</tr>
+</tbody>
+</table>
+<p>Check which one you have:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">VERSION</span><span class="p">(),</span><span class="w"> </span><span class="o">@@</span><span class="n">version_comment</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">MySQL 8.0 is out of support</p>
+<p>Support for MySQL 8.0 ended in <strong>April 2026</strong>. Plan the move to 8.4 LTS. See <a href="operations/install-upgrade/">Install and Upgrade</a>.</p>
+</div>
+<p>Source: <a href="https://mariadb.com/kb/en/mariadb-vs-mysql-compatibility/">MariaDB and MySQL differences</a></p>
 
 
 
@@ -7789,7 +7864,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     

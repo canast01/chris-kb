@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL design standards — HA patterns (streaming + Patroni), connection pooling, sizing guidelines, schema conventions, and backup requirements.">
+        <meta name="description" content="Design PostgreSQL: choose high availability, connection limits, memory settings, disks and a backup method.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Design Standards", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL design standards — HA patterns (streaming + Patroni), connection pooling, sizing guidelines, schema conventions, and backup requirements.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Design Standards", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design PostgreSQL: choose high availability, connection limits, memory settings, disks and a backup method.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Design Standards - Chris KB" />
-<meta property="og:description" content="PostgreSQL design standards — HA patterns (streaming + Patroni), connection pooling, sizing guidelines, schema conventions, and backup requirements." />
+<meta property="og:description" content="Design PostgreSQL: choose high availability, connection limits, memory settings, disks and a backup method." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Design Standards - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL design standards — HA patterns (streaming + Patroni), connection pooling, sizing guidelines, schema conventions, and backup requirements." />
+<meta property="twitter:description" content="Design PostgreSQL: choose high availability, connection limits, memory settings, disks and a backup method." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/design-standards.png" />
 </head>
   
@@ -2594,10 +2594,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#high-availability-topologies" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High-Availability Topologies
+        Before you begin
       
     </span>
   </a>
@@ -2605,10 +2605,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connection-pooling-required-in-production" class="md-nav__link">
+  <a href="#high-availability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connection Pooling (Required in Production)
+        High availability
       
     </span>
   </a>
@@ -2616,10 +2616,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
+        Connections
       
     </span>
   </a>
@@ -2627,10 +2627,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#memory-where-to-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        Memory: where to start
       
     </span>
   </a>
@@ -2638,10 +2638,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-requirements" class="md-nav__link">
+  <a href="#disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Requirements
+        Disks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8017,6 +8039,13 @@
         <span class="md-tag">linux</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">postgresql</span>
+      
+    
   </nav>
 
 
@@ -8026,115 +8055,136 @@
 
 <h1 id="postgresql-design-standards">PostgreSQL — Design Standards<a class="headerlink" href="#postgresql-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL design standards — HA patterns (streaming + Patroni), connection pooling, sizing guidelines, schema conventions, and backup requirements.</p>
-<p><em>Applies to: PostgreSQL 15.x / 16.x</em></p>
+<p>How to choose high availability, connections, memory, disks and backup for a new PostgreSQL server.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on Linux</em></p>
 </div>
-<p><img alt="PostgreSQL — Design Standards" src="../../../../../assets/compute-linux-postgresql-architecture-design-standards.svg" /></p>
-<h2 id="high-availability-topologies">High-Availability Topologies<a class="headerlink" href="#high-availability-topologies" title="Permanent link">&para;</a></h2>
+<p><img alt="PostgreSQL — Design Standards diagram: Who does the failover?, Streaming replication, Patroni with etcd (3 or more nodes), Managed service, a person, software" src="kroki-generated-8dd8912d-eef5-3567-b0ed-a55aa65a219b.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Agree on these with the application's owner first:</p>
+<ul>
+<li>How much data can you lose, and how long can it be down?</li>
+<li>How many connections does the app open at its busiest time?</li>
+<li>Which PostgreSQL versions does the app support? Choose one with <a href="https://www.postgresql.org/support/versioning/">years of support left</a>.</li>
+</ul>
+<h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Description</th>
-<th>Use case</th>
+<th>Choice</th>
+<th>Failover</th>
+<th>Know this first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Streaming replication (1+1)</td>
-<td>Primary + hot standby; manual failover with <code>pg_promote</code></td>
-<td>Simple HA; minimal tooling</td>
+<td>Streaming replication</td>
+<td><strong>By hand</strong></td>
+<td>PostgreSQL itself never fails over on its own</td>
 </tr>
 <tr>
 <td>Patroni</td>
-<td>Streaming + etcd/ZooKeeper; automatic failover; leader election</td>
-<td>Production HA; cloud-native</td>
-</tr>
-<tr>
-<td>Pgpool-II</td>
-<td>Connection proxy; read splitting; failover</td>
-<td>Simpler proxy; less common now</td>
-</tr>
-<tr>
-<td>Citus</td>
-<td>Distributed PostgreSQL; sharding</td>
-<td>Large-scale analytics</td>
+<td>Automatic</td>
+<td>Needs a separate, healthy cluster of etcd, Consul or ZooKeeper, or Kubernetes. Plan three or more nodes for it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="connection-pooling-required-in-production">Connection Pooling (Required in Production)<a class="headerlink" href="#connection-pooling-required-in-production" title="Permanent link">&para;</a></h2>
-<p>PgBouncer between app and PostgreSQL:
-- <code>transaction</code> mode: best performance; connection returned after each transaction
-- <code>session</code> mode: safer; connection held for full client session
-- Typical: 20–100 PgBouncer connections per PostgreSQL max_connections</p>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
+<p><strong>Stop the old primary before you promote a standby.</strong> If both accept changes, you get two different databases, and joining them again means losing one side's changes.</p>
+<p>After a failover, apps must find the new primary. Plan this: a proxy, a virtual IP, or a connection string that lists all servers with <code>target_session_attrs=read-write</code>.</p>
+<h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The default <code>max_connections</code> is 100. <strong>Don't raise it to thousands.</strong> Put PgBouncer in front instead.</li>
+<li>Add up all pools. With 10 app servers and a pool of 20 each, you need 200 connections.</li>
+<li>Keep a few connections free for admins (<code>superuser_reserved_connections</code>).</li>
+</ul>
+<h2 id="memory-where-to-start">Memory: where to start<a class="headerlink" href="#memory-where-to-start" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Resource</th>
-<th>Baseline</th>
+<th>Setting</th>
+<th>Default</th>
+<th>Start with</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>shared_buffers</code></td>
-<td>25% of RAM</td>
+<td>128 MB</td>
+<td>25% of memory on a dedicated server</td>
+<td>PostgreSQL also uses the operating system's cache. Over 40% rarely helps</td>
 </tr>
 <tr>
 <td><code>effective_cache_size</code></td>
-<td>75% of RAM</td>
+<td>4 GB</td>
+<td>About 75% of memory</td>
+<td><strong>Reserves nothing.</strong> It only tells the planner what to expect</td>
 </tr>
 <tr>
 <td><code>work_mem</code></td>
-<td>RAM × 0.25 ÷ max_connections</td>
+<td>4 MB</td>
+<td>Raise it slowly</td>
+<td><strong>Each sort or hash can use this much, in every session.</strong> One query can use it many times</td>
 </tr>
 <tr>
-<td><code>max_connections</code></td>
-<td>100–200; use PgBouncer to serve more app threads</td>
+<td><code>maintenance_work_mem</code></td>
+<td>64 MB</td>
+<td>More, for faster index builds and vacuum</td>
+<td>Each autovacuum worker can use it too, unless <code>autovacuum_work_mem</code> is set</td>
 </tr>
 </tbody>
 </table>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<p>Too much <code>work_mem</code> is a common reason why Linux kills PostgreSQL for lack of memory. Raise it for one report or role instead: <code>ALTER ROLE reporting SET work_mem = '64MB';</code></p>
+<p>These are starting points. Measure with your own work, then change one setting at a time.</p>
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Databases: lowercase, underscores — <code>app_prod</code>, <code>reporting</code></li>
-<li>Schemas: separate per app — <code>app</code>, <code>audit</code>, <code>reporting</code></li>
-<li>Tables: lowercase plural — <code>users</code>, <code>order_lines</code></li>
-<li>Indexes: <code>ix_&lt;table&gt;_&lt;columns&gt;</code> — <code>ix_users_email</code></li>
+<li>Put the data on storage that <strong>really</strong> writes to disk when asked. Never turn <code>fsync</code> off on a server with data you need.</li>
+<li>A separate disk for <code>pg_wal</code> helps on busy systems. Watch its free space, because <strong>PostgreSQL stops when it's full</strong>.</li>
+<li>Turn on data checksums, so damage is found early. They're on by default for new clusters from version 18.</li>
 </ul>
-<h2 id="backup-requirements">Backup Requirements<a class="headerlink" href="#backup-requirements" title="Permanent link">&para;</a></h2>
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
 <th>Method</th>
-<th>RPO</th>
+<th>What it gives you</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Continuous WAL archiving</td>
-<td><code>archive_command</code> → S3/NFS</td>
-<td>Seconds</td>
+<td><code>pg_basebackup</code> or pgBackRest, <strong>plus a WAL archive</strong></td>
+<td>Restore the whole server to any moment</td>
 </tr>
 <tr>
-<td>Daily base backup</td>
-<td><code>pg_basebackup</code></td>
-<td>24 h</td>
-</tr>
-<tr>
-<td>PITR capability</td>
-<td>WAL + base backup together</td>
-<td>Any point</td>
+<td><code>pg_dump</code></td>
+<td>One database, at one moment. Useful for moving data. <strong>It can't be used with a WAL archive</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Test restore to separate instance monthly. <code>pg_restore</code> time must be &lt; RTO.</p>
+<ul>
+<li>The WAL archive decides how much you can lose. A file is sent when it's full, or after <code>archive_timeout</code>.</li>
+<li>The archive command must <strong>fail</strong> if the copy failed, and must <strong>never overwrite</strong> a file. A tool like pgBackRest does this for you.</li>
+<li>Keep a copy away from the server, and <strong>test a restore</strong> on a schedule.</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">setting</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="k">source</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_settings</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'max_connections'</span><span class="p">,</span><span class="s1">'shared_buffers'</span><span class="p">,</span><span class="s1">'effective_cache_size'</span><span class="p">,</span><span class="s1">'work_mem'</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">               </span><span class="s1">'maintenance_work_mem'</span><span class="p">,</span><span class="s1">'fsync'</span><span class="p">,</span><span class="s1">'data_checksums'</span><span class="p">,</span><span class="s1">'archive_mode'</span><span class="p">);</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">-- failed_count must not grow, and last_archived_time must be recent</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">archived_count</span><span class="p">,</span><span class="w"> </span><span class="n">last_archived_time</span><span class="p">,</span><span class="w"> </span><span class="n">failed_count</span><span class="p">,</span><span class="w"> </span><span class="n">last_failed_time</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_archiver</span><span class="p">;</span>
+</code></pre></div>
+<p>Then <strong>test a failover and a restore</strong> before production. Nothing here was run on a production server.</p>
+<p>Sources: <a href="https://www.postgresql.org/docs/current/runtime-config-resource.html">memory settings</a>,
+<a href="https://www.postgresql.org/docs/current/high-availability.html">high availability</a>,
+<a href="https://www.postgresql.org/docs/current/continuous-archiving.html">backup and WAL archive</a>,
+<a href="https://www.postgresql.org/docs/current/checksums.html">checksums</a>,
+<a href="https://patroni.readthedocs.io/en/latest/">Patroni</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Postgresql — How It Works</a></li>
-<li><a href="../integrations/">Postgresql — Integrations</a></li>
-<li><a href="../../deploy/">Postgresql — Deploy</a></li>
+<li><a href="../how-it-works/">PostgreSQL — How It Works</a></li>
+<li><a href="../integrations/">PostgreSQL — Integrations</a></li>
+<li><a href="../../operations/backup-restore/">PostgreSQL — Backup and Restore</a></li>
 </ul>
 
 
@@ -8158,7 +8208,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
   </span>
 
     
