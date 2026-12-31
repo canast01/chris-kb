@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission...">
+        <meta name="description" content="HA admission control in plain words: how much space to keep free for a failed host, the three methods, and why a green cluster can still be too full.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Admission Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/ha-admission-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Admission Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/ha-admission-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "HA admission control in plain words: how much space to keep free for a failed host, the three methods, and why a green cluster can still be too full.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="HA Admission Control - Chris KB" />
-<meta property="og:description" content="HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission..." />
+<meta property="og:description" content="HA admission control in plain words: how much space to keep free for a failed host, the three methods, and why a green cluster can still be too full." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/ha-admission-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/ha-admission-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="HA Admission Control - Chris KB" />
-<meta property="twitter:description" content="HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission..." />
+<meta property="twitter:description" content="HA admission control in plain words: how much space to keep free for a failed host, the three methods, and why a green cluster can still be too full." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/ha-admission-control/index.png" />
 </head>
   
@@ -8151,113 +8151,105 @@
 
 <h1 id="ha-admission-control">HA Admission Control<a class="headerlink" href="#ha-admission-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>HA Admission Control reference covering Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control, Admission Control and Overcommit and 3 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Keep enough room free, so that all VMs can start again when a host fails.</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
-<p><img alt="HA Admission Control diagram: Purpose, Admission Control Policies, Checking Admission Control Status, Configure Admission Control" src="kroki-generated-2c7e47a2-8d2b-3b9b-96b2-f44547df4fd5.svg" /></p>
-<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Admission control reserves cluster capacity so that in the event of a host failure, vSphere HA can restart all VMs from the failed host on remaining hosts. Without it, a cluster at 100% utilisation cannot restart failed VMs.</p>
-<h2 id="admission-control-policies">Admission Control Policies<a class="headerlink" href="#admission-control-policies" title="Permanent link">&para;</a></h2>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<p><img alt="What it does diagram: Someone starts a VM, Is there still room for a failed host?, VM starts, vCenter says no, yes" src="kroki-generated-a558a9f2-4b65-3998-852e-649b30487ba7.svg" /></p>
+<p>It only stops <strong>you</strong> from filling the cluster. When a host fails, HA starts as many VMs as it can, also without this rule.</p>
+<h2 id="the-big-trap">The big trap<a class="headerlink" href="#the-big-trap" title="Permanent link">&para;</a></h2>
+<p>Admission control counts <strong>reservations</strong>, not real use. A VM without a reservation counts as <strong>32 MHz and 0 MB</strong>, plus a little memory for the VM itself.</p>
+<p>So a cluster can be <strong>green and still much too full</strong>. The VMs start after a failure, but they are slow.</p>
+<p><strong>What helps:</strong></p>
+<ol>
+<li>Set <strong>Performance degradation VMs tolerate</strong> to a low value, for example 0% or 25%. The default is 100%, and that means <em>never warn</em>.</li>
+<li>Watch the real use. With 4 equal hosts, keep it <strong>under 75%</strong>, so that 3 hosts can carry everything.</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Policy</th>
-<th>How It Works</th>
-<th>Best For</th>
+<th>Equal hosts</th>
+<th>Room for one failed host</th>
+<th>Use at most</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Host failures tolerated</strong></td>
-<td>Reserves capacity equivalent to N hosts worth of CPU and memory</td>
-<td>Homogeneous clusters</td>
+<td>3</td>
+<td>33%</td>
+<td>67%</td>
 </tr>
+<tr>
+<td>4</td>
+<td>25%</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>13%</td>
+<td>87%</td>
+</tr>
+</tbody>
+</table>
+<h2 id="three-methods">Three methods<a class="headerlink" href="#three-methods" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><strong>Cluster resource percentage</strong></td>
-<td>Reserves X% of total cluster CPU and memory</td>
-<td>Heterogeneous clusters</td>
+<td>Keeps a part of CPU and memory free. vCenter calculates it from the number of hosts that may fail</td>
+<td><strong>Normal choice</strong></td>
 </tr>
 <tr>
-<td><strong>Dedicated failover hosts</strong></td>
-<td>Designated hosts sit idle, used only for failover</td>
-<td>Compliance environments requiring dedicated DR capacity</td>
+<td>Slot policy</td>
+<td>Divides hosts into equal pieces, as big as the largest reservation</td>
+<td>Only if all VMs are similar. One big reservation spoils it</td>
+</tr>
+<tr>
+<td>Dedicated failover hosts</td>
+<td>Hosts stay empty and wait</td>
+<td>If a rule demands it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="checking-admission-control-status">Checking Admission Control Status<a class="headerlink" href="#checking-admission-control-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># HA configuration including admission control policy</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FailoverLevel"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">AdmissionControlPolicy</span><span class="p">.</span><span class="n">FailoverLevel</span><span class="p">}},</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"AdmissionControlEnabled"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">AdmissionControlEnabled</span><span class="p">}}</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Cluster current failover capacity</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="nv">$view</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">Cluster</span>     <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">FailoverCPU</span> <span class="p">=</span> <span class="nv">$view</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">AdmissionControlInfo</span><span class="p">.</span><span class="n">CurrentFailoverResourcesUsed</span><span class="p">.</span><span class="n">Cpu</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">FailoverMem</span> <span class="p">=</span> <span class="nv">$view</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">AdmissionControlInfo</span><span class="p">.</span><span class="n">CurrentFailoverResourcesUsed</span><span class="p">.</span><span class="n">Memory</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="p">}</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">}</span>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<p>vSphere Client: cluster &gt; <strong>Configure &gt; vSphere Availability &gt; Edit &gt; Admission Control</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">HAAdmissionControlEnabled</span><span class="p">,</span> <span class="n">HAFailoverLevel</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># real use of each cluster in percent</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nv">$h</span> <span class="p">=</span> <span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionState</span> <span class="o">-eq</span> <span class="s1">'Connected'</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">Cluster</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Hosts</span> <span class="p">=</span> <span class="nv">$h</span><span class="p">.</span><span class="n">Count</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">CpuPct</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="nv">$h</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">CpuUsageMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">/(</span><span class="nv">$h</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">CpuTotalMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">MemPct</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="nv">$h</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">MemoryUsageGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">/(</span><span class="nv">$h</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">MemoryTotalGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="p">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># VMs with reservations: these take the space</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuReservationMhz</span> <span class="o">-gt</span> <span class="n">0</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemReservationGB</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuReservationMhz</span><span class="p">,</span> <span class="n">MemReservationGB</span>
 </code></pre></div>
-<h2 id="configure-admission-control">Configure Admission Control<a class="headerlink" href="#configure-admission-control" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Set to tolerate 1 host failure (percentage policy)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Set-Cluster</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span> <span class="n">-HAAdmissionControlEnabled</span><span class="p">:</span><span class="nv">$true</span> <span class="n">-HAFailoverLevel</span> <span class="n">1</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Disable admission control (not recommended for production)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Set-Cluster</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span> <span class="n">-HAAdmissionControlEnabled</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<h2 id="admission-control-and-overcommit">Admission Control and Overcommit<a class="headerlink" href="#admission-control-and-overcommit" title="Permanent link">&para;</a></h2>
-<p>Admission control uses <em>reservation</em> values where set, or a default 32 MHz / 0 MB where no reservations exist. VMs with large reservations can cause admission control to block VM power-ons even when physical resources are available.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Find VMs with CPU reservations</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">VMResourceConfiguration</span><span class="p">.</span><span class="n">CpuReservationMhz</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CpuResMHz"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">VMResourceConfiguration</span><span class="p">.</span><span class="n">CpuReservationMhz</span><span class="p">}}</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Find VMs with memory reservations</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">VMResourceConfiguration</span><span class="p">.</span><span class="n">MemReservationMB</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"MemResMB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">VMResourceConfiguration</span><span class="p">.</span><span class="n">MemReservationMB</span><span class="p">}}</span>
-</code></pre></div>
-<h2 id="risk-indicators">Risk Indicators<a class="headerlink" href="#risk-indicators" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Warning</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>"Insufficient failover resources"</td>
-<td>Cluster is too full — HA cannot guarantee restarts</td>
-</tr>
-<tr>
-<td>Admission control disabled</td>
-<td>Any host failure may leave VMs unrecoverable</td>
-</tr>
-<tr>
-<td>All hosts at DRS imbalance level 4–5</td>
-<td>Pre-failure utilisation too high</td>
-</tr>
-<tr>
-<td>Host in maintenance with no headroom</td>
-<td>Remaining hosts cannot absorb a second failure</td>
-</tr>
-</tbody>
-</table>
-<h2 id="ha-heartbeat-datastores">HA Heartbeat Datastores<a class="headerlink" href="#ha-heartbeat-datastores" title="Permanent link">&para;</a></h2>
-<p>HA uses datastore heartbeats to distinguish host isolation from host failure (avoiding false restarts).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Heartbeat datastores configured on a cluster</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$cluster</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">HeartbeatDatastore</span>
-</code></pre></div>
-<p>Ensure at least 2 heartbeat datastores are configured — ideally on different storage arrays.</p>
-<h2 id="operational-checklist">Operational Checklist<a class="headerlink" href="#operational-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Admission control enabled and policy matches cluster design</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Failover capacity available (no "Insufficient failover resources" warning)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA heartbeat datastores ≥ 2</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No hosts in unexpected maintenance mode reducing capacity</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VM reservations reviewed — excessive reservations inflate required failover capacity</li>
+<h2 id="a-vm-doesnt-start-insufficient-resources">A VM doesn't start: "Insufficient resources"<a class="headerlink" href="#a-vm-doesnt-start-insufficient-resources" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is a host missing, or in maintenance mode? Bring it back.</li>
+<li>Look for a VM with a very large reservation.</li>
+<li>Then add a host, or move VMs away.</li>
+</ol>
+<p><strong>Don't switch admission control off to get the VM started.</strong> If you must, write down who switches it on again, and when.</p>
+<p>More steps: <a href="../scenarios/ha-admission-control-breach/">HA admission control breach</a>.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control.html">admission control</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control/cluster-resources-percentage-admission-control.html">percentage</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control/slot-policy-admission-control.html">slots</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../internals/ha-deep-dive/">How HA works inside</a></li>
+<li><a href="../host-isolation-response/">Host isolation</a></li>
 </ul>
 
 
@@ -8281,7 +8273,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:16:54 UTC"><span class="timeago" datetime="2026-12-31T23:16:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:16:54 UTC">2026-12-31</span>
   </span>
 
     

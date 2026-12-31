@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running.">
+        <meta name="description" content="What vSphere HA does with VMs when a host loses its network but still runs, which setting to choose with vSAN or shared storage, and how to check it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Host Isolation Response", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/host-isolation-response/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Host Isolation Response", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/host-isolation-response/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What vSphere HA does with VMs when a host loses its network but still runs, which setting to choose with vSAN or shared storage, and how to check it.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Host Isolation Response - Chris KB" />
-<meta property="og:description" content="vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running." />
+<meta property="og:description" content="What vSphere HA does with VMs when a host loses its network but still runs, which setting to choose with vSAN or shared storage, and how to check it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/host-isolation-response/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/host-isolation-response/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Host Isolation Response - Chris KB" />
-<meta property="twitter:description" content="vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running." />
+<meta property="twitter:description" content="What vSphere HA does with VMs when a host loses its network but still runs, which setting to choose with vSAN or shared storage, and how to check it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/host-isolation-response/index.png" />
 </head>
   
@@ -8151,98 +8151,96 @@
 
 <h1 id="host-isolation-response">Host Isolation Response<a class="headerlink" href="#host-isolation-response" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSphere HA host isolation response determines what happens to VMs on a host that loses all management network connectivity but may still be running.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A host has lost its network but still runs. What happens to its VMs?</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
-<p><img alt="Host Isolation Response diagram: Isolation Response Options, Recommended Configuration, Datastore Heartbeating, Split-Brain Risk, Per-VM Override" src="kroki-generated-dd094b89-9a93-36b0-8072-c862dbd0f771.svg" /></p>
-<h2 id="isolation-response-options">Isolation Response Options<a class="headerlink" href="#isolation-response-options" title="Permanent link">&para;</a></h2>
+<h2 id="when-is-a-host-isolated">When is a host isolated?<a class="headerlink" href="#when-is-a-host-isolated" title="Permanent link">&para;</a></h2>
+<p><img alt="When is a host isolated? diagram: Host hears no other HA host, Can it ping its isolation address?, Not isolated. It does nothing, Isolated: it runs the response" src="kroki-generated-c1140d00-35b5-3a1c-8ef9-01d0993892e1.svg" /></p>
+<p>The isolation address is normally the <strong>gateway of the management network</strong>. If your gateway doesn't answer ping, set another address.</p>
+<h2 id="which-setting">Which setting?<a class="headerlink" href="#which-setting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Your storage</th>
 <th>Setting</th>
-<th>Behaviour</th>
-<th>When to Use</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Leave Powered On (default)</td>
-<td>VMs keep running on the isolated host</td>
-<td>Shared storage; HA can restart on another host if datastore heartbeat confirms isolation</td>
+<td><strong>vSAN</strong></td>
+<td><strong>Power off and restart VMs</strong></td>
+<td>An isolated host can't reach its storage either. The VMs can't write any more</td>
 </tr>
 <tr>
-<td>Power Off</td>
-<td>VMs are immediately powered off; HA restarts on other hosts</td>
-<td>When guest OS can tolerate abrupt power-off; fastest VM restart</td>
+<td>Storage over the <strong>same network</strong> (NFS, iSCSI)</td>
+<td>Power off and restart VMs</td>
+<td>Usually the storage is gone too</td>
 </tr>
 <tr>
-<td>Shut Down</td>
-<td>VMware Tools sends a graceful shutdown; HA restarts on other hosts</td>
-<td>Guest-OS-sensitive workloads; slower than power-off</td>
-</tr>
-<tr>
-<td>Disabled</td>
-<td>No action taken; VMs stay running indefinitely</td>
-<td>Not recommended — risk of split-brain</td>
+<td>Storage over <strong>Fibre Channel</strong></td>
+<td>Disabled, or <em>Shut down and restart VMs</em></td>
+<td>The VM can still write. Often only the management network has failed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="recommended-configuration">Recommended Configuration<a class="headerlink" href="#recommended-configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Leave Powered On</strong> is the correct default for most environments with shared storage:</p>
-<ol>
-<li>The isolated host checks datastore heartbeat — if VMs are still accessible, they stay running.</li>
-<li>If a peer host detects the VMs are inaccessible (no datastore heartbeat from isolated host), HA restarts them.</li>
-<li>Reduces unnecessary downtime from transient network glitches.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check current isolation response setting</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="n">Cluster</span>           <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">IsolationResponse</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">DefaultVmSettings</span><span class="p">.</span><span class="n">IsolationResponse</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="p">}</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Set isolation response via PowerCLI</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nv">$spec</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterConfigSpecEx</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">$spec</span><span class="p">.</span><span class="n">DasConfig</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasConfigInfo</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">$spec</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">DefaultVmSettings</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmSettings</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nv">$spec</span><span class="p">.</span><span class="n">DasConfig</span><span class="p">.</span><span class="n">DefaultVmSettings</span><span class="p">.</span><span class="n">IsolationResponse</span> <span class="p">=</span> <span class="s2">"none"</span>   <span class="c"># none = Leave Powered On</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span> <span class="p">|</span> <span class="nb">Get-View</span><span class="p">).</span><span class="n">ReconfigureComputeResource</span><span class="p">(</span><span class="nv">$spec</span><span class="p">,</span> <span class="nv">$true</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="datastore-heartbeating">Datastore Heartbeating<a class="headerlink" href="#datastore-heartbeating" title="Permanent link">&para;</a></h2>
-<p>HA uses datastore heartbeats to distinguish true host failure from network isolation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check heartbeat datastores configured</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Configuration</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">DasConfig</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nb">Select-Object</span> <span class="n">HeartbeatDatastore</span><span class="p">,</span> <span class="n">HBDatastoreCandidatePolicy</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Minimum 2 heartbeat datastores recommended</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># vCenter auto-selects unless overridden</span>
-</code></pre></div>
-<h2 id="split-brain-risk">Split-Brain Risk<a class="headerlink" href="#split-brain-risk" title="Permanent link">&para;</a></h2>
-<p>If isolation response is set to Shut Down or Power Off:</p>
 <ul>
-<li>Ensure shared storage is not accessible from the isolated host during isolation — otherwise the VM may be running on both the isolated host and the HA-restarted copy.</li>
-<li>Datastores with SCSI reservations or VMFS locking prevent split-brain; NFS datastores without file locking are higher risk.</li>
+<li><strong>Disabled:</strong> the VMs stay where they are. HA doesn't restart them while they run.</li>
+<li><strong>Shut down</strong> needs VMware Tools. After 300 seconds HA switches the VM off hard.</li>
+<li>The setting also needs <strong>Host Monitoring</strong> to be on.</li>
 </ul>
-<h2 id="per-vm-override">Per-VM Override<a class="headerlink" href="#per-vm-override" title="Permanent link">&para;</a></h2>
-<p>Isolation response can be overridden per VM for mixed workloads:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Set isolation response for a specific VM</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"db-prod-01"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$spec</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">VirtualMachineConfigSpec</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">$haOverride</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmConfigSpec</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">$haOverride</span><span class="p">.</span><span class="n">Info</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmConfigInfo</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">$haOverride</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">Key</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$vm</span> <span class="p">|</span> <span class="nb">Get-View</span><span class="p">).</span><span class="n">MoRef</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">$haOverride</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">DasSettings</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmSettings</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">$haOverride</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">DasSettings</span><span class="p">.</span><span class="n">IsolationResponse</span> <span class="p">=</span> <span class="s2">"shutdown"</span>
+<p>Broadcom's own pages <strong>don't agree on the default</strong>. Don't trust it, look at your cluster.</p>
+<h2 id="look-and-change">Look and change<a class="headerlink" href="#look-and-change" title="Permanent link">&para;</a></h2>
+<p>vSphere Client: cluster &gt; <strong>Configure &gt; vSphere Availability &gt; Edit &gt; Failures and responses &gt; Response for Host Isolation</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">HAIsolationResponse</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># VMs with their own setting</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">HAIsolationResponse</span> <span class="o">-ne</span> <span class="s1">'AsSpecifiedByCluster'</span> <span class="p">|</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAIsolationResponse</span>
 </code></pre></div>
-<h2 id="troubleshooting-isolation-events">Troubleshooting Isolation Events<a class="headerlink" href="#troubleshooting-isolation-events" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check HA events for isolation activity</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-Types</span> <span class="n">Warning</span><span class="p">,</span><span class="n">Error</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullFormattedMessage</span> <span class="o">-match</span> <span class="s2">"isolated\|isolation"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">Host</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># vSAN cluster: change it, first only as a test</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Set-Cluster</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span> <span class="n">-HAIsolationResponse</span> <span class="n">PowerOff</span> <span class="n">-WhatIf</span>
 </code></pre></div>
-<p>Log location on host: <code>/var/log/fdm.log</code> — search for <code>isolation</code> events with timestamps.</p>
+<p><code>DoNothing</code> in PowerCLI is <em>Disabled</em> in the vSphere Client.</p>
+<h2 id="with-vsan-set-your-own-addresses">With vSAN: set your own addresses<a class="headerlink" href="#with-vsan-set-your-own-addresses" title="Permanent link">&para;</a></h2>
+<p>HA talks over the <strong>vSAN network</strong> when vSAN is on. So the ping must test that network too. Under <strong>Advanced Options</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>das.isolationaddress0</code></td>
+<td>An address in the vSAN network that always answers</td>
+</tr>
+<tr>
+<td><code>das.isolationaddress1</code></td>
+<td>A second one. In a stretched cluster: one in each site</td>
+</tr>
+<tr>
+<td><code>das.usedefaultisolationaddress</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="heartbeat-over-storage">Heartbeat over storage<a class="headerlink" href="#heartbeat-over-storage" title="Permanent link">&para;</a></h2>
+<p>HA also writes a sign of life to <strong>two datastores</strong>. So it can see: <em>the host is alive, only the network is gone</em>.</p>
+<p><strong>A vSAN datastore can't be used for this.</strong> With vSAN alone there is no heartbeat over storage. That's normal, and a reason more to set the addresses above.</p>
+<h2 id="find-out-what-happened">Find out what happened<a class="headerlink" href="#find-out-what-happened" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">5000</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Where-Object</span> <span class="n">FullFormattedMessage</span> <span class="o">-match</span> <span class="s1">'isolat'</span> <span class="p">|</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+</code></pre></div>
+<p>On the host: <code>grep -i isolat /var/log/fdm.log</code></p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html">responses to host problems</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/datastore-heartbeating.html">datastore heartbeat</a>, <a href="https://www.vmware.com/docs/vmware-vsan-design-guide">vSAN design guide</a>, <a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-cluster">Set-Cluster</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ha-admission-control/">HA admission control</a></li>
+<li><a href="../scenarios/vm-inaccessible-ha-failover/">A VM is gone after a host failure</a></li>
+</ul>
 
 
 
@@ -8265,7 +8263,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:16:54 UTC"><span class="timeago" datetime="2026-12-31T23:16:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:16:54 UTC">2026-12-31</span>
   </span>
 
     
