@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 74 checks.
+KB site audit — 75 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1855,6 +1855,25 @@ if re.search(r'^\.md-typeset table td:first-child\s*\{[^}]*white-space:\s*nowrap
 for _sel74 in re.findall(r'^([^{}@\n]*\b(?:td|table)\b[^{}\n]*)\{[^}]*white-space:\s*nowrap', _css74, re.M):
     if _sel74.strip() not in ('.md-typeset table th', '.md-typeset table td:first-child', '.kb-shortcuts-box table td:first-child'):
         warn(issues, f'stylesheets/extra.css: "{_sel74.strip()}" stops table text from wrapping; add a phone rule and list it in check 74')
+
+
+# ── Check 75: phone layout ───────────────────────────────────────────────────
+# Found 2026-12-30 from phone screenshots: two "back to top" buttons, dark icons on the dark bottom
+# bar, an empty line under titles, and a menu where every submenu was called "Platforms".
+issues = check(75, 'Phone layout (menu headers, bottom bar, title gap, back-to-top button)')
+_tpl75 = open(os.path.join(DOCS, 'overrides', 'main.html'), encoding='utf-8').read()
+_css75 = re.sub(r'/\*.*?\*/', '', open(os.path.join(DOCS, 'stylesheets', 'extra.css'), encoding='utf-8').read(), flags=re.S)
+if 'kb-back-top' in _tpl75 and re.search(r'^\s*- navigation\.top\s*$', open(os.path.join(REPO, 'mkdocs.yml'), encoding='utf-8').read(), re.M):
+    warn(issues, 'mkdocs.yml: navigation.top adds a second back-to-top button')
+for _rx75, _msg75 in [
+    (r'\.md-typeset \.kb-mobile-nav a\.kb-mobile-nav__btn\s*\{[^}]*color:\s*#7dd3fc', 'the bottom bar icons need their own light color, or the link color makes them dark'),
+    (r'\.md-typeset :is\(h1, h2, h3, h4\) \.headerlink\s*\{[^}]*margin-right:\s*-', 'the title link needs a negative right margin on phones, or it leaves an empty line'),
+    (r'\.md-sidebar--primary \.md-nav--primary \.md-nav__title\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*auto;[^}]*padding:[^;}]*2\.2rem;', 'phone menu headers need position: relative, z-index: auto and room for the back arrow'),
+]:
+    if not re.search(_rx75, _css75):
+        warn(issues, f'stylesheets/extra.css: {_msg75}')
+if 'don\'t open an empty panel' not in _tpl75:
+    warn(issues, 'overrides/main.html: the phone menu opens an empty panel for sections without pages below them')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

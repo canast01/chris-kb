@@ -16,7 +16,7 @@
   </div>
 </div>
 
-<img src="assets/kb-landing-overview.svg" alt="Knowledge Base — Platform Overview" style="width:100%;max-width:820px;display:block;margin:1.5rem auto;">
+<img class="kb-hide-on-phone" src="assets/kb-landing-overview.svg" alt="Knowledge Base — Platform Overview" style="width:100%;max-width:820px;display:block;margin:1.5rem auto;">
 
 ## Platforms
 

@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — The site works better on phones
+
+- **The menu shows where you are.** Before, every submenu was called "Platforms", and the back arrow jumped to the top. Now it goes up one level.
+- The icons in the bottom bar are easy to see in light mode, and the gap under page titles is smaller.
+- There's one small "back to top" button instead of two.
+
 ### 2026-12-30 — Tables now work on phones
 
 - **Wide tables were cut off on phones,** and you couldn't scroll to the missing part. Now you can swipe a wide table sideways, and long text in the first column wraps.

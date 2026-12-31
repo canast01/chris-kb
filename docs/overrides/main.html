@@ -163,6 +163,11 @@
     // the article instead. Re-run on every instant-navigation page swap.
     if (window.document$) {
       document$.subscribe(function () {
+        // Phone menu: don't open an empty panel for a section without pages below it
+        document.querySelectorAll('.md-nav--primary .md-nav__toggle:checked').forEach(function (toggle) {
+          var nav = toggle.parentNode.querySelector('nav.md-nav');
+          if (nav && !nav.querySelector('.md-nav__item')) toggle.checked = false;
+        });
         var hero = document.querySelector('.md-content .hero');
         var skip = document.querySelector('.md-skip');
         var article = document.querySelector('article.md-content__inner');
@@ -365,7 +370,8 @@
       var btn = document.createElement('a');
       btn.className = 'kb-back-top';
       btn.href = '#';
-      btn.textContent = '↑ Top';
+      btn.setAttribute('aria-label', 'Back to top');
+      btn.innerHTML = '<span aria-hidden="true">↑</span><span class="kb-back-top__text">&nbsp;Top</span>';
       btn.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
       document.body.appendChild(btn);
       window.addEventListener('scroll', function () {
