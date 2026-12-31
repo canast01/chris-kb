@@ -68,5 +68,5 @@ Host and data ports depend on the array, so use its own page:
 ## See also
 
 - [Dell APEX — Architecture](../how-it-works/)
-- [Dell CloudIQ — Ports](../../cloudiq/architecture/ports.md)
+- [Dell AIOps — Ports](../../dell-aiops/architecture/ports.md)
 - [Dell PowerStore — Ports](../../powerstore/architecture/ports.md)

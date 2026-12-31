@@ -7,9 +7,9 @@ description: "Dell AIOps operations: daily checklist, alert and health issue tri
 # Dell AIOps Operations
 
 <div class="kb-summary">
-Dell AIOps operations: daily checklist, alert and health issue triage, and health score decline.
+What to look at every day, and what to do when a health score drops. The detailed steps are in [Health Checks](health-checks.md) and [Procedures](procedures.md).
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -32,15 +32,18 @@ w -> r -> f -> v
 - **Access:** a Dell AIOps account with the Admin or Standard role
 - **Timing:** reviewing Dell AIOps changes nothing; fixes on the systems themselves follow your change process
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691).
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026).
 
 ---
 
 ## Daily checklist
 
+This is the short version. [Health Checks](health-checks.md) has the full routine, and the checks before and after a change.
+
 | Check | Where | Pass |
 |---|---|---|
 | Health scores | **Monitor > Infrastructure** (Health view) | No system Poor (0 to 70); Fair (71 to 94) systems have an owner |
+| Missing systems | Same view, against **your own list** | Every system is there, with a recent Last Contact Time |
 | Connectivity | Same view; **Connectivity** page | No gray scores (connectivity problem) |
 | New health issues | **Monitor > Health Issues** | Each new issue has a ticket |
 | Capacity | **Capacity Approaching Full** tile on the Home page | Nothing Imminent or Full without a plan |
@@ -70,6 +73,8 @@ Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691).
 
 ## See also
 
+- [Health Checks](health-checks.md)
+- [Procedures](procedures.md)
 - [FAQ](faq.md)
 - [Alerts](../alerts/index.md)
 - [Architecture](../architecture/index.md)

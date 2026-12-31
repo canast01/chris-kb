@@ -69,7 +69,7 @@ These are listed as **open** in 4.3.1.3:
 ## See also
 
 - [Dell PowerStore — Common Issues](../common-issues/)
-- [Dell CloudIQ — Known Issues](../../cloudiq/troubleshooting/known-issues.md)
+- [Dell AIOps — Known Issues](../../dell-aiops/troubleshooting/known-issues.md)
 
 ## Verify resolution
 

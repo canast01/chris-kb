@@ -40,7 +40,7 @@ adm -> gw: "5700: web page"
 |---|---|
 | **The web page is on port 5700** | Port 9443 is for systems, not for people |
 | **The gateway starts the connections to Dell** | You don't need to open a port from the internet |
-| **You need Dell's core and global servers, on 443 and 8443** | See [Ports](../cloudiq/architecture/ports.md) for the list |
+| **You need Dell's core and global servers, on 443 and 8443** | See [Ports](../dell-aiops/architecture/ports.md) for the list |
 | **A web filter must not decrypt this traffic** | The gateway then can't trust the connection to Dell |
 | **One gateway is a single point of failure** | Dell prefers two or more for high availability |
 | **Policy Manager controls remote access** | It can ask you to approve each session, and it keeps an audit log |
@@ -52,5 +52,5 @@ adm -> gw: "5700: web page"
 
 - [Operations](operations/index.md)
 - [FAQ](operations/faq.md)
-- [Ports](../cloudiq/architecture/ports.md)
-- [Deploy the gateway](../cloudiq/deploy/index.md)
+- [Ports](../dell-aiops/architecture/ports.md)
+- [Deploy the gateway](../dell-aiops/deploy/index.md)

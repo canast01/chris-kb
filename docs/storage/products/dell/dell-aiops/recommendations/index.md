@@ -1,14 +1,14 @@
 ---
 tags:
   - dell
-description: "Where Dell AIOps gives advice: recommended remediation for health issues, recommended updates, and Optimize."
+description: "Where Dell AIOps gives advice: fixes for health issues, recommended updates, Optimize, and AI Recommendations, which can make changes."
 ---
 # Dell AIOps: Actionable Recommendations and Implementation Tracking
 
 <div class="kb-summary">
-Where Dell AIOps gives advice: recommended remediation for health issues, recommended updates, and Optimize.
+Where Dell AIOps gives advice: fixes for health issues, recommended updates, Optimize, and AI Recommendations.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -25,8 +25,10 @@ o -> c
 c -> s -> k
 ```
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps has no separate
-"recommendations" list to mark as implemented. Its advice comes in three places:
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026).
+
+!!! warning "This page used to say that Dell AIOps can only give advice"
+    That's no longer true. **AI Recommendations** can change a system after you confirm. See [below](#ai-recommendations).
 
 ## Recommended remediation for health issues
 
@@ -50,12 +52,28 @@ Server and Collector.
 
 The **Optimize** menu lists **Reclaimable Storage** and relevant knowledge base articles.
 
+## AI Recommendations
+
+New in the September 2026 edition of Dell's paper, as part of **Dell Automation Platform**. You ask questions in a chat, and it can carry out three jobs after you confirm:
+
+| Job | What it does | Know this |
+|---|---|---|
+| **Reclaim Storage** | Finds unused volumes and **deletes** the ones you select | "Unused" is only what the tool sees. Check with the owner, and check the backup and any legal hold first |
+| **System Updates** | Installs available updates on the systems you select | Do it in an approved change window |
+| **Cluster Resize** | Adds capacity to Dell Private Cloud clusters on VMware | Check the cost and the change approval |
+
+- The first two are for **PowerStore**. Changes there need an **Authorized Access Account** for each system
+- You see a confirmation first, and a summary afterwards. **You're responsible for checking what it's about to do**
+- Limit who has these rights. Roles can cover all systems or only selected ones
+
+The advice in the last column is general safety guidance.
+
 ## Working through the advice
 
 1. Review **Monitor > Health Issues** weekly, worst score first.
 2. For each issue, read the recommended remediation and plan the fix in your change process.
 3. Check **Manage > System Updates** monthly and plan updates to the recommended versions.
-4. After a fix, check that the issue is gone and the score has recovered.
+4. After a fix, check that the issue is gone **and** check the system itself. A better score alone isn't proof.
 
 ## Common issues
 
@@ -64,3 +82,4 @@ The **Optimize** menu lists **Reclaimable Storage** and relevant knowledge base 
 | Issue still listed after the fix | The system hasn't reported since, or the fix didn't apply | Check on the system, then wait for its next upload |
 | Remediation steps don't match the current UI | Product UI changed | Follow the system's current documentation; ask Dell support if unsure |
 | No health score yet | System added recently (blue dash) | Wait for its first data |
+| The same issue keeps coming back | The cause wasn't fixed, only the symptom | Check the change on the system, then ask Dell |

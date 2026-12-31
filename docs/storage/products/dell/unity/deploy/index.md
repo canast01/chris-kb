@@ -51,7 +51,7 @@ plan -> cab -> ip -> wiz -> net -> pool -> host -> chk
 | **iSCSI addresses** | At least one on each SP |
 | **NAS server addresses** | One or more for each NAS server |
 | **Fibre Channel** | Two separate fabrics |
-| **Remote support** | Decide how it connects to Dell. See [CloudIQ — Deploy](../../cloudiq/deploy/index.md) |
+| **Remote support** | Decide how it connects to Dell. See [Dell AIOps — Deploy](../../dell-aiops/deploy/index.md) |
 
 ## Rack, Cable and Power On
 

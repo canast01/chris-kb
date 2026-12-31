@@ -67,7 +67,7 @@ You turn NDMP on in the NAS server's properties, on the **Protection & Events** 
 
 CloudIQ is now called Dell AIOps. Unity sends its data through Secure Connect Gateway, or straight to Dell. **You set this up on the Unity system**, in its support settings. SupportAssist needs OE **5.3 or later**, and isn't for UnityVSA.
 
-See [CloudIQ — Deploy](../../cloudiq/deploy/index.md).
+See [Dell AIOps — Deploy](../../dell-aiops/deploy/index.md).
 
 ## Active Directory
 

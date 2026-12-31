@@ -8,7 +8,7 @@ description: "What Dell AIOps finds by itself: performance anomalies, competing 
 <div class="kb-summary">
 What Dell AIOps finds by itself: anomalies, competing workloads and capacity predictions.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -28,7 +28,7 @@ p -> i: "latency goes up"
 i -> w
 ```
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The "noisy neighbour" API call and
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026). The "noisy neighbour" API call and
 its output that were here weren't in any Dell document used for this page; the REST API is read-only and its
 endpoints are in Dell's API reference. They were removed.
 
@@ -51,6 +51,38 @@ slowing others. Dell AIOps reports it as a performance impact with the likely st
 - **Monitor > Infrastructure:** choose **Performance** in the drop-down; open a system to see its performance charts
   and anomalies
 - **Optimize:** Reclaimable Storage and related knowledge base articles
+
+## Capacity
+
+The **Capacity Approaching Full** tile on the Home page shows when storage is expected to run out of space:
+
+| Label | Meaning |
+|---|---|
+| **Imminent** | Expected to run out within 24 hours |
+| **Full** | Full now |
+| **Within a week, month or quarter** | Expected to be full in that time |
+
+- It covers pools, clusters, file systems, appliances and subscriptions. Select one to see its trend and forecast
+- **Imminent** works for Unity XT, PowerFlex, PowerVault ME, PowerMax/VMAX, PowerStore, PowerScale and VxRail
+- **You can't set your own capacity limits here.** Capacity problems show up as health issues, so people who subscribe to those emails hear about them
+- If your team wants its own limits, for example act at 70% used and treat 85% as urgent, write them down as team policy and set alerts **on the storage system**
+
+| Problem | Likely cause | What to do |
+|---|---|---|
+| The forecast looks wrong | A big one-off change, such as a migration, bends the trend | Look at a longer period, and leave time for the trend to settle |
+| Used space doesn't match the system's own page | The two pages may count data reduction, snapshots or logical space differently | Compare the same measure on both |
+| A new pool isn't shown | Its data hasn't arrived yet. Capacity updates every hour on most systems | Wait, then check the Last Contact Time |
+| There's no forecast | Not known | **Don't read it as "plenty of space".** Check the system itself |
+
+The likely causes in this table are general storage experience, not from Dell's paper.
+
+## Check a performance anomaly
+
+1. Go to **Monitor > Infrastructure**, choose **Performance**, and open the system
+2. Look at the marked anomaly: which figure moved (latency, IOPS or bandwidth), and when it started
+3. Compare the start time with your change records and scheduled jobs
+4. If nothing explains it, look at the busiest volumes and hosts. Open a Dell case if you still can't tell
+5. Write down what you found. **5-minute detail for a single volume is kept for only 22 days**
 
 ## Common bottlenecks
 

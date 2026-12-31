@@ -1,39 +1,53 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell AIOps."
+description: "What changed in Dell AIOps (formerly CloudIQ), with dates from Dell's own white paper, and which parts you update yourself."
 ---
 # Dell AIOps — Release Notes
 
-*Applies to: Dell AIOps*
-
 <div class="kb-summary">
-Version history and release notes for Dell AIOps.
+What changed in Dell AIOps, with dates, and which parts you update yourself.
+
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
-![Release Notes](../../../../assets/dell-aiops-release-notes.svg)
+```d2
+direction: right
+a: "CloudIQ"
+b: "2024: APEX AIOps\nInfrastructure Observability"
+c: "2025: Dell AIOps"
+d: "2026: AI Recommendations"
+a -> b -> c -> d
+```
 
-## Versions
+## Before you begin
 
-Dell AIOps (formerly CloudIQ, and for a time APEX AIOps) is SaaS. Dell rolls out features continuously, so there are
-no customer-facing version numbers to install or upgrade. The version table that was here (1.0 to 2.4) wasn't in any
-Dell document and has been removed.
+Dell runs the service and adds features all the time, so **there's no version to install**. To see what's new, select the new-features icon on the top menu bar.
 
-To see what's new, click the new-features icon on the top menu bar in the portal (Dell white paper H15691). Dell's
-white paper "Dell AIOps: A Detailed Review" (H15691) also has a revision history that lists when features were added.
+## What changed
 
-Versioned parts you do manage:
+The dates are those of Dell's white paper H15691, so a feature may have arrived a little earlier.
 
-| Part | Where to see its version and updates |
+| Date | What changed | What to do |
+|---|---|---|
+| September 2026 | **AI Recommendations** added. AIOps Assistant removed from the paper | Decide who may use it: [it can change systems](recommendations/index.md#ai-recommendations) |
+| January 2026 | Application Observability removed from the paper | Check with Dell if you used it |
+| October 2025 | Renamed **Dell AIOps**. Converged systems and VxBlock removed | Update your bookmarks and firewall rules to `aiops.dell.com` |
+| August 2024 | Renamed APEX AIOps Infrastructure Observability. SSO groups, ransomware incidents and cybersecurity webhooks added | Consider SSO groups for roles |
+| October 2023 | Single sign-on, carbon footprint, Service Requests and PowerFlex alerts added | Set up single sign-on |
+| July 2022 | REST API and Secure Connect Gateway support added. The Advanced role became DevOps | Nothing now |
+
+The old CloudIQ page listed versions 2022.4 to 2024.4. We couldn't find them in any Dell document, so they were removed.
+
+## Parts you update yourself
+
+| Part | Where to see its version |
 |---|---|
-| Dell AIOps Collector | **Manage > System Updates > Collector** |
-| REST API | Dell's API reference; this site's checked calls use guide version 1.1.0 |
-| Secure connect gateway | Its own documentation and web page |
+| Collector | **Manage > System Updates > Collector** |
+| Gateway | Its own web page. See [Gateway operations](../secure-connect-gateway/operations/index.md) |
+| Scripts that use the REST API | Dell's API reference. This site's checked calls use guide version 1.1.0 |
 
-## Key terminology
+## See also
 
-**SaaS update**
-: A change Dell makes to the service; no action needed from you, but check it doesn't change something you rely on.
-
-**Collector update**
-: A new version of the on-premises vApp; listed in Dell AIOps, applied by you.
+- [Lifecycle](lifecycle/index.md)
+- [Dell AIOps — Overview](index.md)

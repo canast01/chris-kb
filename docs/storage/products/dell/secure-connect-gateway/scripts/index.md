@@ -79,7 +79,7 @@ It was tested against public websites, not a real gateway. If a firewall drops t
 
 ## Check for Missing Systems
 
-The most useful check is comparing **your own list** with what the gateway or CloudIQ shows. Use the script on [CloudIQ — Health Checks](../../cloudiq/operations/health-checks.md#find-missing-systems).
+The most useful check is comparing **your own list** with what the gateway or CloudIQ shows. Use the script on [Dell AIOps — Health Checks](../../dell-aiops/operations/health-checks.md#find-missing-systems).
 
 ## Before You Write Your Own
 
@@ -93,4 +93,4 @@ The most useful check is comparing **your own list** with what the gateway or Cl
 
 - [CLI Reference](../cli-reference/index.md)
 - [Operations](../operations/index.md)
-- [CloudIQ — Scripts](../../cloudiq/operations/scripts.md)
+- [Dell AIOps — Scripts](../../dell-aiops/scripts/index.md)

@@ -8,7 +8,7 @@ description: "Dell AIOps lifecycle: what Dell updates, what you update (Collecto
 <div class="kb-summary">
 Dell AIOps lifecycle: what Dell updates, what you update (Collector, API credentials), and decommissioning a system.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -27,7 +27,7 @@ y -> r: "do"
 y -> s: "do"
 ```
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691) and the Dell AIOps Collector
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026) and the Dell AIOps Collector
 Security Configuration Guide.
 
 ## Platform update model
@@ -46,6 +46,41 @@ what's new, click the new-features icon on the top menu bar. You can also try fe
 | New system connectivity | You | When systems are added |
 | API client credentials | You | Replace before they expire (one year) |
 | Roles and site access review | You | At least yearly |
+
+## Keep the gateway up to date
+
+- Dell AIOps has no version for you to update, but the gateway does. See [Gateway operations](../../secure-connect-gateway/operations/index.md)
+- **Don't update it in the middle of a connection problem.** You'd add a second change, and the cause would be harder to find
+- After an update, check that every system has a new Last Contact Time
+
+## Replace an API key
+
+A key lasts **one year**, and the access tokens made with it last one hour. Your security policy may ask for a shorter time.
+
+1. On the **Integrations** page, API tab, create a new key. A new key works after 5 to 10 minutes
+2. Put the new client ID and secret in your vault
+3. Restart or update the scripts that use it, and check that they really get data
+4. **Only then** delete the old key
+
+Use one key for each tool. If one leaks, you can remove it without breaking the others.
+
+## Contracts
+
+Dell AIOps comes with a valid ProSupport (or higher) contract. **When a system's contract expires, it's removed from the normal views.** The **Contract Expiration** tile on the Home page shows what has expired, and what will expire within a month or a quarter. Renew before the date, so you don't lose sight of a system.
+
+## Back up what is yours
+
+Dell runs the service and looks after its data, so there's nothing to back up in Dell AIOps itself. These parts are yours:
+
+| Part | What to keep |
+|---|---|
+| Gateway | Its settings, and a backup made the way Dell's gateway guide describes. **A snapshot isn't a backup**, and long-lived snapshots slow the virtual machine down |
+| Collector | Its settings: which vCenter and switches it reads, and with which accounts |
+| Reports | A copy of any PDF or CSV you must keep. History in Dell AIOps goes back 2 years at most |
+| Webhooks, tags and roles | A written list, so you can set them up again |
+| API keys | In your vault, never in a file |
+
+Data from the time a system was disconnected may be missing from the charts.
 
 ## API lifecycle
 

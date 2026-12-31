@@ -8,7 +8,7 @@ description: "How data gets into Dell AIOps, and how mail, webhooks and the read
 <div class="kb-summary">
 How data gets into Dell AIOps, and how it reaches your other tools.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -25,8 +25,8 @@ d -> w: "webhook"
 m -> d: "read-only REST API"
 ```
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps was called CloudIQ:
-they are the same product, not two layers.
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026). Dell AIOps used to be called CloudIQ.
+They are the same product.
 
 ## Inbound: how data arrives
 
@@ -44,6 +44,17 @@ SC Series and PowerVault are onboarded on the **Connectivity** page. See [Deploy
 - **REST API:** read-only (inventory, configuration, performance, capacity). OAuth2 client credentials from the
   Integrations page (DevOps role); the token lasts one hour and the credentials one year. See the
   [calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference.md).
+
+## Connect a tool
+
+| Tool | How |
+|---|---|
+| ServiceNow | A webhook to an endpoint you build. [Steps](../architecture/integrations.md) |
+| Slack | A webhook. The Integrations page has a Documentation link with a short guide for ServiceNow and Slack |
+| Splunk, Grafana | A script that reads the REST API and passes the data on |
+| Ansible | Read the REST API in a playbook, for example to check a system before maintenance. **A good score doesn't approve a change** |
+
+A CloudIQ add-on for VMware Aria Operations was described here before. We couldn't confirm the settings, so check Dell's and Broadcom's sites if you need one.
 
 ## Audit log
 

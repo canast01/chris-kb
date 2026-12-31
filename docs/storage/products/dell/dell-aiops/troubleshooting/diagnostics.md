@@ -4,21 +4,21 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Find out why a system is missing or out of date in CloudIQ (Dell AIOps), step by step, from the storage system to the gateway to Dell."
+description: "Find out why a system is missing or out of date in Dell AIOps (formerly CloudIQ), step by step, from the storage system to the gateway to Dell."
 ---
-# CloudIQ — Diagnostics
+# Dell AIOps — Diagnostics
 
 <div class="kb-summary">
-Find out why a system is missing or out of date in CloudIQ, one step at a time.
+Find out why a system is missing or out of date in Dell AIOps, one step at a time.
 
-*Applies to: CloudIQ (Dell AIOps), Secure Connect Gateway 5.x*
+*Applies to: Dell AIOps (formerly CloudIQ), Secure Connect Gateway 5.x*
 </div>
 
-!!! danger "Don't use the gateway commands from old versions of this page"
+!!! danger "Don't use the gateway commands from old CloudIQ pages"
     We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. **Use the gateway's web page instead**, and ask Dell Support before you change anything from a command line.
 
 !!! warning "Check the storage system directly first"
-    While data isn't arriving, **Dell and CloudIQ may not see a real fault**. Sign in to the system itself and read its alerts.
+    While data isn't arriving, **Dell may not see a real fault**. Sign in to the system itself and read its alerts.
 
 ```d2
 direction: down
@@ -41,19 +41,19 @@ on -> case: "still failing"
 
 ## Before you begin
 
-- **Access:** an account on CloudIQ, on the gateway's web page (`https://<gateway>:5700`) and on the storage system
+- **Access:** an account on Dell AIOps, on the gateway's web page (`https://<gateway>:5700`) and on the storage system
 - **Gather first:** the systems affected, their serial numbers, and each one's Last Contact Time
 - **Changes:** ask what changed: firewall, proxy, DNS, address, certificate, password or contract
 
 ## 1. How Many Systems?
 
-In CloudIQ, go to **Monitor > Infrastructure** and compare the list with your own.
+In Dell AIOps, go to **Monitor > Infrastructure** and compare the list with your own. The **Connectivity** page (Admin menu) also shows systems that have **lost connection** or have **Install Base issues**.
 
 | What you see | Look at |
 |---|---|
 | All systems behind one gateway are out of date | The gateway, or its way out to Dell |
 | One system is out of date | That system, or its network path to the gateway |
-| A system isn't there at all | Its contract, the cloud monitoring option, and your account's access |
+| A system isn't there at all | Its contract, the [cloud monitoring option](../deploy/index.md#turn-on-cloud-monitoring), and your own filters |
 | The web page doesn't open | Your network, then Dell's status page |
 
 ## 2. Check the Gateway
@@ -105,7 +105,7 @@ If they work but data still doesn't arrive, ask whether a proxy or firewall is *
 
 ## See also
 
-- [Common Issues](common-issues.md)
-- [Escalation](escalation.md)
+- [Troubleshooting](index.md)
+- [Vendor Support](../vendor-support/index.md)
 - [Ports](../architecture/ports.md)
 - [Health Checks](../operations/health-checks.md)

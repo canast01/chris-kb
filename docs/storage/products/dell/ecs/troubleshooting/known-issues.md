@@ -55,4 +55,4 @@ The full list is in the guide's S3 error codes table. Swift, Atmos, CAS and IAM 
 ## See also
 
 - [Dell ECS — Common Issues](../common-issues/)
-- [Dell CloudIQ — Known Issues](../../cloudiq/troubleshooting/known-issues.md)
+- [Dell AIOps — Known Issues](../../dell-aiops/troubleshooting/known-issues.md)

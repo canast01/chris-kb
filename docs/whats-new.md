@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — CloudIQ is now part of the Dell AIOps section
+
+- **One product, one section.** Dell renamed CloudIQ to Dell AIOps, so the two sets of pages are now [one](storage/products/dell/dell-aiops/index.md). Old links and bookmarks take you to the new page.
+- **Dell AIOps can now change your storage.** AI Recommendations can delete unused volumes and install updates after someone confirms. [Decide who may use it](storage/products/dell/dell-aiops/recommendations/index.md#ai-recommendations).
+- **How long is data kept?** Up to 2 years, but the 5-minute detail for one volume is gone after 22 days. [Details](storage/products/dell/dell-aiops/architecture/how-it-works.md#how-long-data-is-kept).
+- **Turning on monitoring:** the exact setting for each type of system, and the oldest versions that work. [Deploy](storage/products/dell/dell-aiops/deploy/index.md#turn-on-cloud-monitoring).
+- **Removed because we couldn't confirm them:** version numbers, a gateway compatibility table, encryption promises and an Aria Operations add-on.
+- The facts come from Dell's September 2026 white paper. Nothing was run on a real system.
+
 ### 2026-12-30 — Security operations pages corrected
 
 - **Security incidents:** the old page told you to turn off all network cards with PowerShell, and its NSX rule blocked only one direction. [How to isolate a system now](security/incident-handling/operations/procedures/index.md#isolate).
@@ -379,7 +388,7 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 ### 2026-12-28 — Dell gateway, CloudIQ, Unity and PowerMax pages corrected
 
 - **Unconfirmed gateway commands removed:** we couldn't find the old Secure Connect Gateway commands, scripts or API addresses in Dell's guides. The new pages use the gateway's web page, which is on **port 5700**. See [Gateway operations](storage/products/dell/secure-connect-gateway/operations/index.md).
-- **Firewall rules to check:** the gateway needs ports 443 **and 8443** out to Dell, and 9443 in from your systems. See [CloudIQ ports](storage/products/dell/cloudiq/architecture/ports.md).
+- **Firewall rules to check:** the gateway needs ports 443 **and 8443** out to Dell, and 9443 in from your systems. See [Dell AIOps ports](storage/products/dell/dell-aiops/architecture/ports.md).
 - **Unity replication ports added:** the old page left out 5085, and 5086, which is needed from OE 5.5.0. See [Unity ports](storage/products/dell/unity/architecture/ports.md#replication).
 - **Unity first setup corrected:** a new system has no fixed address to browse to. See [Unity deployment](storage/products/dell/unity/deploy/index.md).
 - **Lost VMware storage:** the old advice to remove and re-add the storage adapter was wrong. See [Storage troubleshooting](storage/troubleshooting/index.md).
@@ -406,7 +415,7 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 ### 2026-12-28 — Dell storage: real diagrams on 38 pages
 
 - **SRDF:** sixteen pages all had the same drawing. Each page now has its own, such as [what happens when a link fails](storage/products/dell/srdf-s/architecture/design-standards.md) and [what "Consistent" can hide](storage/products/dell/srdf-a/troubleshooting/known-issues.md). The text and its safety steps are the same.
-- **Learning paths rewritten** in plain English, with a question to check each step: [CloudIQ](storage/products/dell/cloudiq/learning-path/index.md), [PowerMax](storage/products/dell/powermax/learning-path/index.md), [PowerPath](storage/products/dell/powerpath/learning-path/index.md), [RecoverPoint](storage/products/dell/recoverpoint/learning-path/index.md) and [Unity XT](storage/products/dell/unity/learning-path/index.md).
+- **Learning paths rewritten** in plain English, with a question to check each step: [CloudIQ](storage/products/dell/dell-aiops/learning-path/index.md), [PowerMax](storage/products/dell/powermax/learning-path/index.md), [PowerPath](storage/products/dell/powerpath/learning-path/index.md), [RecoverPoint](storage/products/dell/recoverpoint/learning-path/index.md) and [Unity XT](storage/products/dell/unity/learning-path/index.md).
 - **Dell AIOps:** ten pages now show how data, alerts and roles fit together. Start with [alerts](storage/products/dell/dell-aiops/alerts/index.md).
 - **Corrected drawings:** [PowerPath](storage/products/dell/powerpath/architecture/how-it-works.md) and [Unity XT](storage/products/dell/unity/architecture/how-it-works.md) showed separate paths as one long chain.
 - The commands and settings on these pages weren't tested on real systems.

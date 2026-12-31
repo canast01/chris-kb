@@ -2,12 +2,12 @@
 tags:
   - architecture
   - dell
-description: "Dell AIOps is a fully SaaS-delivered AI operations platform. Telemetry flows from arrays through the on-premises Secure Connect Gateway to Dell's cloud AI..."
+description: "How Dell AIOps (formerly CloudIQ) is built: the gateway, the Collector, the cloud service, and the ports they need."
 ---
 # Dell AIOps — Architecture
 
 <div class="kb-summary">
-Dell AIOps is a fully SaaS-delivered AI operations platform. Telemetry flows from arrays through the on-premises Secure Connect Gateway to Dell's cloud AI pipeline, which produces anomaly detection, root cause analysis, and prioritised recommendations.
+Dell AIOps runs in Dell's cloud. Your systems send it health data, mostly through a gateway on your network, and it shows scores, issues and predictions.
 
 *Applies to: Dell AIOps*
 </div>
@@ -15,10 +15,11 @@ Dell AIOps is a fully SaaS-delivered AI operations platform. Telemetry flows fro
 ![Dell AIOps — Architecture — Diagram](../../../../../assets/storage-dell-dell-aiops-architecture-diagram.svg)
 ![Dell AIOps Architecture](../../../../../assets/dell-aiops-architecture-overview.svg)
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>SaaS architecture, AI capabilities, telemetry sources, data flow, and component roles.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>CloudIQ integration, notification channels, and supported Dell platforms.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Deployment standards, naming conventions, and configuration baselines.</span></a>
+<div class="kb-grid kb-grid-4">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>The path of the data, how often it updates, how long it's kept, and health scores.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Sending events to ServiceNow.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>What you need first, and a setup checklist.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Firewall rules for the gateway, the Collector and your browser.</span></a>
 </div>
 
 ---
@@ -32,7 +33,8 @@ Dell AIOps is a fully SaaS-delivered AI operations platform. Telemetry flows fro
 | Dell AIOps Collector (vApp) | Collects VMware, Connectrix and PowerSwitch data |
 | Dell AIOps analytics (Dell Private Cloud) | Health scores, anomaly and impact detection, capacity predictions (Dell white paper H15691) |
 
----
+## See also
 
-## Architecture
+- [Deploy](../deploy/index.md)
+- [Secure Connect Gateway](../../secure-connect-gateway/index.md)
 

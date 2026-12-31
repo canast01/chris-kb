@@ -36,7 +36,7 @@ Firewall port reference for Dell Unity XT storage arrays. Covers Unisphere manag
 | 514 | UDP | Syslog server | Syslog forwarding |
 | 123 | UDP | NTP | Time sync |
 | 25 | TCP | SMTP relay | Alert email |
-| 9443 | TCP | Secure Connect Gateway | Alerts and heartbeats, if you use a gateway. See [CloudIQ — Ports](../../cloudiq/architecture/ports.md) |
+| 9443 | TCP | Secure Connect Gateway | Alerts and heartbeats, if you use a gateway. See [Dell AIOps — Ports](../../dell-aiops/architecture/ports.md) |
 
 ## Data Protocols
 

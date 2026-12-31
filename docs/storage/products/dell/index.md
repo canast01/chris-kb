@@ -19,12 +19,11 @@ Dell enterprise storage portfolio — block, file, object, and data protection p
 <a class="kb-card" href="ecs/"><strong>ECS</strong><span>Object storage platform — S3-compatible, geo-distribution, and compliance retention.</span></a>
 <a class="kb-card" href="powerpath/"><strong>PowerPath</strong><span>Multipathing software — path management, load balancing, and failover for Dell arrays.</span></a>
 <a class="kb-card" href="apex-storage-as-a-service/"><strong>Apex STaaS</strong><span>Storage as a Service — Dell-owned hardware on-premises, consumed and billed as a cloud service.</span></a>
-<a class="kb-card" href="cloudiq/"><strong>CloudIQ</strong><span>SaaS AIOps platform — health scoring, capacity forecasting, and proactive analytics via SCG.</span></a>
 <a class="kb-card" href="cod/"><strong>Capacity on Demand</strong><span>Pre-installed capacity unlocked via license key — no downtime expansion for Dell arrays.</span></a>
 <a class="kb-card" href="fod/"><strong>Features on Demand</strong><span>Software feature licensing — protocols, replication, snapshots, and encryption unlocked via key.</span></a>
-<a class="kb-card" href="secure-connect-gateway/"><strong>Secure Connect Gateway</strong><span>Phone-home proxy — relays telemetry from on-prem arrays to Dell Support and CloudIQ.</span></a>
+<a class="kb-card" href="secure-connect-gateway/"><strong>Secure Connect Gateway</strong><span>Phone-home proxy — relays telemetry from on-prem arrays to Dell Support and Dell AIOps.</span></a>
 <a class="kb-card" href="recoverpoint/"><strong>RecoverPoint</strong><span>Journal-based replication — CDP, CRR, and CLR modes with point-in-time recovery.</span></a>
 <a class="kb-card" href="srdf-a/"><strong>SRDF/A</strong><span>PowerMax asynchronous replication — delta set cycle model and RPO management.</span></a>
 <a class="kb-card" href="srdf-s/"><strong>SRDF/S</strong><span>PowerMax synchronous replication — RPO=0, write commit model, and RTT requirements.</span></a>
-<a class="kb-card" href="dell-aiops/"><strong>Dell AIOps</strong><span>AI-driven anomaly detection, root cause analysis, and proactive recommendations via CloudIQ.</span></a>
+<a class="kb-card" href="dell-aiops/"><strong>Dell AIOps</strong><span>Formerly CloudIQ. Health scores, alerts, storage forecasts and advice for your Dell systems.</span></a>
 </div>

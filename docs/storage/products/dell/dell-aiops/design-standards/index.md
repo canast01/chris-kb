@@ -8,7 +8,7 @@ description: "Suggested team standards for Dell AIOps: tags, response times by h
 <div class="kb-summary">
 Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -28,8 +28,10 @@ f -> c
 ```
 
 These are suggested team standards. The product facts they rely on are from Dell white paper "Dell AIOps: A Detailed
-Review" (H15691). Dell AIOps has no recommendation priorities, sensitivity settings, threshold rules or shared
-notification rules; the standards that relied on them were rewritten.
+Review" (H15691). Dell AIOps has no sensitivity settings, threshold rules or shared notification rules.
+
+!!! danger "Don't use the score alone to decide how urgent a fault is"
+    An old CloudIQ table said a score of 60 to 70 could wait 48 hours. Dell calls that **Poor**. Judge each fault by its alerts, health issues and impact. A serious fault needs action straight away, **whatever the score**.
 
 ## System tagging
 
@@ -40,6 +42,16 @@ Tag every system in **Admin > Tags** so filters and reports work. Suggested keys
 | `site` | `dc1`, `dc2`, `dr` |
 | `environment` | `prod`, `non-prod`, `dev` |
 | `tier` | `tier1`, `tier2`, `tier3` |
+
+## Names
+
+| Thing | Suggestion | Example |
+|---|---|---|
+| System | The same name as in the system's own tool | `lon01-powermax-001` |
+| API key | `svc-aiops-<purpose>` | `svc-aiops-monitoring` |
+| Webhook | `<tool>-<purpose>` | `servicenow-incidents` |
+
+Create API keys for a tool, not for a person. Someone who leaves shouldn't break your monitoring.
 
 ## Response times by health score
 

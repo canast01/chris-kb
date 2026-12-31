@@ -70,7 +70,7 @@ From the storage network, port 9443 on the gateway must be open:
 nc -vz <gateway> 9443
 ```
 
-See [Ports](../../cloudiq/architecture/ports.md) for the full list.
+See [Ports](../../dell-aiops/architecture/ports.md) for the full list.
 
 !!! note "Where these facts come from"
     Dell's *Secure Connect Gateway 5.x* guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.

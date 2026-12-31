@@ -2,84 +2,84 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell AIOps. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Dell AIOps (formerly CloudIQ) step by step: what to read, and a question to check each step."
 ---
-# Dell AIOps (APEX AIOps) — Learning Path
+# Dell AIOps — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell AIOps. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Dell AIOps step by step: what to read, and a question to check that you understand each step.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
+
+Learn this picture first:
 
 ```d2
 direction: right
-
-architecture: "Architecture: data flow, health score" {shape: rectangle}
-deployment: "Deployment: connect systems, roles, notifications" {shape: rectangle}
-operations: "Operations: daily checks, health issues" {shape: rectangle}
-security: "Security: roles, SSO, Collector" {shape: rectangle}
-troubleshooting: "Troubleshooting: connectivity, emails, webhooks" {shape: rectangle}
-
-architecture -> deployment -> operations -> security -> troubleshooting
+s: "Your storage systems"
+g: "Secure connect gateway"
+c: "Dell AIOps" {shape: cloud}
+u: "You: scores, issues, forecasts"
+s -> g: "health data"
+g -> c: "HTTPS"
+c -> u
+u -> s: "you fix it here"
 ```
 
-## Stage 1 — Architecture
+## Step 1: How it works
 
-**Goal**: Understand how Dell systems send data to Dell AIOps and what it does with it.
+**Goal:** explain how the data travels, and what Dell AIOps can't do.
 
-**Read in this order**:
+1. [How It Works](../architecture/how-it-works.md): the path of the data, health scores, and how long data is kept
+2. [Ports](../architecture/ports.md): what the firewall must allow
+3. [Integration](../integration/index.md): emails, webhooks and the REST API
 
-- [How It Works](../architecture/how-it-works/) — secure connect gateway and the Collector, the health score, anomaly and capacity analytics.
-- [Design Standards](../architecture/design-standards/) — prerequisites (ProSupport contract, connectivity, roles) and the operating model.
-- [Integrations](../architecture/integrations/) — webhooks, per-user email and the read-only REST API.
+**Check yourself:** what does a **gray** health score mean?
 
-**Why first**: Dell AIOps is the new name of CloudIQ: one product, not two layers. Knowing where data comes from
-explains most problems.
+## Step 2: Set it up
 
----
+**Goal:** connect a system and see its data.
 
-## Stage 2 — Deployment
+1. [Deploy](../deploy/index.md): the gateway, and how each system connects
+2. [Standards](../design-standards/index.md): names, tags and who gets which alert
+3. [Lifecycle](../lifecycle/index.md): what Dell updates, and what you update
 
-**Read**:
+**Check yourself:** a new system shows no data. Which part do you check first?
 
-- [Deploy](../deploy/) — connecting systems, the Collector, roles, notifications and webhooks.
-- [Lifecycle](../lifecycle/) — what Dell updates, what you update (Collector, API credentials), decommissioning.
+## Step 3: Use it every day
 
----
+**Goal:** find a problem before users do.
 
-## Stage 3 — Operations
+1. [Health Checks](../operations/health-checks.md): the daily routine
+2. [Alerts](../alerts/index.md): kinds of alerts, and who gets them
+3. [Insights](../insights/index.md): performance, and when storage will be full
+4. [Recommendations](../recommendations/index.md): advice, and the feature that can make changes
+5. [Procedures](../operations/procedures.md): common tasks
+6. [Reporting](../reporting/index.md): what to send, and to whom
+7. [CLI Reference](../cli-reference/index.md) and [Scripts](../scripts/index.md): the REST API, and safe checks
 
-**Read in this order**:
+**Check yourself:** where do you clear an alert: in Dell AIOps, or on the storage system?
 
-- [Operations](../operations/) — the daily checklist and health issue triage.
-- [Alerts](../alerts/) — alerts (acknowledged on the system), health issues and the health score.
-- [Insights](../insights/) — performance anomalies and impacts, capacity predictions.
-- [Recommendations](../recommendations/) — recommended remediation and recommended updates.
-- [Reporting](../reporting/) — custom reports and CSV exports.
-- [CLI Reference](../cli-reference/) and [Scripts](../scripts/) — the read-only API and a tested health-check script.
+## Step 4: Make it safe
 
----
+**Goal:** limit who sees what, and protect the keys.
 
-## Stage 4 — Security
+1. [Security](../security/index.md): roles, sign-in, API keys, encryption and the Collector
 
-**Read**:
+**Check yourself:** your health data leaves your site. Who approved that?
 
-- [Security](../security/) — roles, single sign-on, the Audit Log, hosting and the Collector's security settings.
+## Step 5: Fix it
 
----
+**Goal:** find out why data is missing or old.
 
-## Stage 5 — Troubleshooting
+1. [Troubleshooting](../troubleshooting/index.md): first checks
+2. [Known Issues](../troubleshooting/known-issues.md): things that look like a bug, but usually aren't
+3. [Diagnostics](../troubleshooting/diagnostics.md): test the gateway and the connection
+4. [Vendor Support](../vendor-support/index.md): what to send to Dell
 
-**Read**:
-
-- [Troubleshooting](../troubleshooting/) — missing systems, gray scores, Collector problems, emails and webhooks.
-- [Vendor Support](../vendor-support/) — what to collect and how to open a case.
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
-
----
+**Check yourself:** does "no alerts" prove that everything is healthy?
 
 ## See also
 
-- [Dell Aiops — Deploy](../deploy/)
+- [Dell AIOps — Overview](../index.md)
+- [Secure Connect Gateway](../../secure-connect-gateway/index.md)

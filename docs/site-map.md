@@ -69,7 +69,6 @@ security_compliance -> automation_tooling: uses
 | [SRDF/S](storage/products/dell/srdf-s/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
 | [Dell AIOps](storage/products/dell/dell-aiops/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
 | [Apex STaaS](storage/products/dell/apex-storage-as-a-service/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
-| [CloudIQ](storage/products/dell/cloudiq/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
 | [CoD](storage/products/dell/cod/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
 | [FoD](storage/products/dell/fod/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |
 | [Secure Connect Gateway](storage/products/dell/secure-connect-gateway/index.md) | Architecture · Deploy · Operations · Security · Troubleshooting |

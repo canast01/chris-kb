@@ -63,7 +63,7 @@ A: The version 5.x support matrix lists 4 processor cores for up to 50 systems, 
 A: Use Policy Manager. It can ask for your approval before each session, and it keeps an audit log. It must run on a **different server** from the gateway.
 
 **Q: Does adding a system here also add it to CloudIQ (Dell AIOps)?**
-A: Not always. You may also have to turn on the cloud monitoring option **on the storage system**. See [Deploy](../../cloudiq/deploy/index.md).
+A: Not always. You may also have to turn on the cloud monitoring option **on the storage system**. See [Deploy](../../dell-aiops/deploy/index.md).
 
 ## Troubleshooting
 
@@ -88,4 +88,4 @@ A: Your storage keeps working. But **alerts, remote support and cloud data stop*
 
 - [Operations](index.md)
 - [Overview](../index.md)
-- [CloudIQ — FAQ](../../cloudiq/operations/faq.md)
+- [Dell AIOps — FAQ](../../dell-aiops/operations/faq.md)

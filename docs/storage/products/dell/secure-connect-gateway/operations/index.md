@@ -55,7 +55,7 @@ set -> ok
 
 1. **Check the storage system directly first.** It may have a real fault, and Dell may not have been told
 2. Find out what changed: firewall, proxy, DNS, address, certificate or password
-3. **All systems affected:** check the virtual machine, then the ports out to Dell. See [Ports](../../cloudiq/architecture/ports.md)
+3. **All systems affected:** check the virtual machine, then the ports out to Dell. See [Ports](../../dell-aiops/architecture/ports.md)
 4. **One system affected:** check that it can reach the gateway on port 9443. Then check its own support settings
 5. Don't delete the system and add it again as a first step. Ask Dell Support what you'd lose
 6. When it's fixed, send a test alert **from the storage system** and check that it arrives
@@ -79,5 +79,5 @@ set -> ok
 ## See also
 
 - [FAQ](faq.md)
-- [Ports](../../cloudiq/architecture/ports.md)
-- [CloudIQ — Diagnostics](../../cloudiq/troubleshooting/diagnostics.md)
+- [Ports](../../dell-aiops/architecture/ports.md)
+- [Dell AIOps — Diagnostics](../../dell-aiops/troubleshooting/diagnostics.md)

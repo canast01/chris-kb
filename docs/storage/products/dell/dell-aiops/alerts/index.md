@@ -8,7 +8,7 @@ description: "Dell AIOps alerts, health issues, health scores and anomaly detect
 <div class="kb-summary">
 What alerts, health issues, health scores and anomalies mean, and where to act on them.
 
-*Applies to: Dell AIOps*
+*Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
 
 ```d2
@@ -26,7 +26,7 @@ h -> sc
 h -> r
 ```
 
-Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The REST API is read-only, so it
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026). The REST API is read-only, so it
 can't acknowledge or dismiss anything. Earlier versions of this page had API calls to do that, with made-up output;
 they were removed.
 
@@ -79,6 +79,16 @@ PowerSwitch support only Components).
 - **Capacity full prediction:** a daily analysis predicts, within a quarter, when capacity will be full.
 
 The paper doesn't describe dismissing anomalies or training the model, so there are no steps for that here.
+
+## Emails
+
+- Each person chooses their own emails in **Admin > Settings > Notifications**. Dell sends them, so you don't need your own mail server
+- **By default you only hear about issues that lower the score by 30 points or more.** Change the level if you want smaller ones
+- A daily or weekly summary, a daily limit, or the **Sites and Systems** filter can delay or hide an email
+- **Don't make Dell AIOps your only alert.** Set up alerts on the storage systems too. If a system stops sending data, Dell AIOps may not show its new problems
+- Send a test alert from a system, and make sure the right person gets it
+
+For Teams, Slack or ServiceNow, use a [webhook](../integration/index.md).
 
 ## Common alert issues
 

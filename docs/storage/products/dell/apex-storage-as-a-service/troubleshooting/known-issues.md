@@ -42,4 +42,4 @@ the release notes for your exact array, software and SCG versions, or ask Dell.
 
 - [Dell APEX — Common Issues](../common-issues/)
 - [Dell PowerStore — Known Issues](../../powerstore/troubleshooting/known-issues.md)
-- [Dell CloudIQ — Known Issues](../../cloudiq/troubleshooting/known-issues.md)
+- [Dell AIOps — Known Issues](../../dell-aiops/troubleshooting/known-issues.md)
