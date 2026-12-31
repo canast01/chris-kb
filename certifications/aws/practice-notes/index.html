@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist.">
+        <meta name="description" content="AWS practice notes: which service fits which exam question, for compute, storage, databases and messages, with typical trigger words.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Practice Notes", "url": "https://chrisanastasiadis.com/certifications/aws/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Practice Notes", "url": "https://chrisanastasiadis.com/certifications/aws/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS practice notes: which service fits which exam question, for compute, storage, databases and messages, with typical trigger words.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Practice Notes - Chris KB" />
-<meta property="og:description" content="AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist." />
+<meta property="og:description" content="AWS practice notes: which service fits which exam question, for compute, storage, databases and messages, with typical trigger words." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/aws/practice-notes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/aws/practice-notes/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Practice Notes - Chris KB" />
-<meta property="twitter:description" content="AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist." />
+<meta property="twitter:description" content="AWS practice notes: which service fits which exam question, for compute, storage, databases and messages, with typical trigger words." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/aws/practice-notes/index.png" />
 </head>
   
@@ -7053,188 +7053,155 @@
 
 <h1 id="aws-practice-notes">AWS Practice Notes<a class="headerlink" href="#aws-practice-notes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist.</p>
+<p>Read the question, find the key words, and know the service.</p>
+<p><em>Applies to: AWS certifications, checked on 2026-12-31</em></p>
 </div>
-<p><img alt="AWS Practice Notes diagram: Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist" src="kroki-generated-2c992dfc-0e55-3a4d-a49d-80c527a74a66.svg" /></p>
-<h2 id="service-comparison-tables">Service Comparison Tables<a class="headerlink" href="#service-comparison-tables" title="Permanent link">&para;</a></h2>
-<h3 id="compute">Compute<a class="headerlink" href="#compute" title="Permanent link">&para;</a></h3>
+<p><img alt="AWS Practice Notes diagram: Where should the code run?, Lambda, ECS or EKS on Fargate, EC2, short jobs, up to 15 minutes, containers, no servers to manage" src="kroki-generated-598d75a8-b390-3022-af02-68563d3d7052.svg" /></p>
+<h2 id="words-in-the-question">Words in the question<a class="headerlink" href="#words-in-the-question" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Service</th>
-<th>Use Case</th>
-<th>Key Differentiator</th>
+<th>The question says</th>
+<th>Think of</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>EC2</td>
-<td>Full VM control, lift-and-shift</td>
-<td>Choose instance type, AMI, OS</td>
+<td>"Least operational effort"</td>
+<td>A managed or serverless service</td>
 </tr>
 <tr>
-<td>Lambda</td>
-<td>Event-driven, short-duration functions</td>
-<td>No server management; 15-min max</td>
+<td>"Most cost-effective", work can stop at any time</td>
+<td>Spot</td>
 </tr>
 <tr>
-<td>ECS (Fargate)</td>
-<td>Container workloads, serverless containers</td>
-<td>No EC2 nodes to manage</td>
+<td>"Most cost-effective", runs all the time for a year or more</td>
+<td>Savings Plans or Reserved Instances</td>
 </tr>
 <tr>
-<td>EKS</td>
-<td>Kubernetes workloads</td>
-<td>Managed control plane; you manage worker nodes or use Fargate</td>
+<td>"Survives the loss of a zone"</td>
+<td>Load balancer, Auto Scaling, Multi-AZ database</td>
 </tr>
 <tr>
-<td>Elastic Beanstalk</td>
-<td>PaaS for web apps</td>
-<td>Managed platform; less control than EC2</td>
+<td>"Decouple"</td>
+<td>SQS</td>
+</tr>
+<tr>
+<td>"Send one event to many receivers"</td>
+<td>SNS or EventBridge</td>
+</tr>
+<tr>
+<td>"Fast for users in many countries"</td>
+<td>CloudFront</td>
+</tr>
+<tr>
+<td>"Fixed IP addresses for many countries"</td>
+<td>Global Accelerator</td>
+</tr>
+<tr>
+<td>"Steady private connection to the data centre"</td>
+<td>Direct Connect, with a VPN as backup</td>
+</tr>
+<tr>
+<td>"Who did this?"</td>
+<td>CloudTrail</td>
+</tr>
+<tr>
+<td>"Block one IP address"</td>
+<td>Network ACL or WAF, never a security group</td>
 </tr>
 </tbody>
 </table>
-<h3 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h3>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Service</th>
 <th>Type</th>
-<th>Use Case</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>S3</td>
-<td>Object</td>
-<td>Unstructured data, backups, static assets</td>
+<td>Objects</td>
+<td>Files, backups, websites, data lakes</td>
 </tr>
 <tr>
 <td>EBS</td>
-<td>Block</td>
-<td>EC2 boot volumes, databases</td>
+<td>Disk for EC2, in one zone</td>
+<td>System disks, databases</td>
 </tr>
 <tr>
 <td>EFS</td>
-<td>File (NFS)</td>
-<td>Shared file system across multiple EC2 instances</td>
+<td>NFS, for many Linux servers</td>
+<td>Shared files</td>
 </tr>
 <tr>
 <td>FSx for Windows</td>
-<td>File (SMB)</td>
-<td>Windows workloads requiring NTFS/AD integration</td>
+<td>SMB with Active Directory</td>
+<td>Windows shares</td>
+</tr>
+<tr>
+<td>FSx for NetApp ONTAP</td>
+<td>NFS, SMB and iSCSI</td>
+<td>Moving from NetApp</td>
 </tr>
 <tr>
 <td>FSx for Lustre</td>
-<td>HPC File</td>
-<td>High-throughput parallel processing</td>
+<td>Very fast files</td>
+<td>Science, video, AI training</td>
 </tr>
 </tbody>
 </table>
-<h3 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h3>
+<h2 id="databases">Databases<a class="headerlink" href="#databases" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Data</th>
 <th>Service</th>
-<th>Engine</th>
-<th>Best For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Classic tables, known engine</td>
 <td>RDS</td>
-<td>MySQL, PostgreSQL, Oracle, MSSQL, MariaDB</td>
-<td>Managed relational, OLTP</td>
 </tr>
 <tr>
+<td>MySQL or PostgreSQL with more speed and copies</td>
 <td>Aurora</td>
-<td>MySQL/PostgreSQL-compatible</td>
-<td>High performance, global databases</td>
 </tr>
 <tr>
+<td>Key and value, any size, a few milliseconds</td>
 <td>DynamoDB</td>
-<td>NoSQL (key-value + document)</td>
-<td>Low-latency at any scale</td>
 </tr>
 <tr>
-<td>ElastiCache</td>
-<td>Redis / Memcached</td>
-<td>Caching, session store</td>
+<td>Cache in memory</td>
+<td>ElastiCache (Valkey, Redis OSS or Memcached)</td>
 </tr>
 <tr>
+<td>Reports over very much data</td>
 <td>Redshift</td>
-<td>Column-store SQL</td>
-<td>Data warehouse, OLAP</td>
 </tr>
 <tr>
+<td>Relations, such as friends of friends</td>
 <td>Neptune</td>
-<td>Graph</td>
-<td>Social networks, fraud detection</td>
+</tr>
+<tr>
+<td>Ask questions directly on files in S3</td>
+<td>Athena</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-gotchas">Common Gotchas<a class="headerlink" href="#common-gotchas" title="Permanent link">&para;</a></h2>
+<h2 id="pairs">Pairs<a class="headerlink" href="#pairs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>S3 bucket policy vs ACL</strong>: Bucket policies are the recommended approach; ACLs are legacy and disabled by default on new buckets</li>
-<li><strong>Security Group vs NACL</strong>: SGs are stateful (return traffic automatic); NACLs are stateless (explicit allow both directions required)</li>
-<li><strong>ALB vs NLB vs CLB</strong>: ALB = Layer 7 (HTTP/HTTPS, path-based routing); NLB = Layer 4 (TCP/UDP, ultra-low latency, static IP); CLB = legacy</li>
-<li><strong>SQS vs SNS</strong>: SQS is a pull-based queue (consumers poll); SNS is push-based pub/sub (fan-out to subscribers)</li>
-<li><strong>CloudWatch vs CloudTrail</strong>: CloudWatch = metrics, logs, alarms; CloudTrail = API call audit log</li>
+<li><strong>ALB or NLB:</strong> ALB understands HTTP and paths. NLB works with TCP and UDP and has fixed IP addresses.</li>
+<li><strong>SQS or SNS:</strong> receivers <em>fetch</em> messages from SQS. SNS <em>pushes</em> them.</li>
+<li><strong>CloudWatch or CloudTrail:</strong> CloudWatch shows how it runs, CloudTrail shows who changed it.</li>
+<li><strong>S3 bucket policy or ACL:</strong> use the policy. ACLs are switched off in new buckets.</li>
 </ul>
-<h2 id="architecture-patterns">Architecture Patterns<a class="headerlink" href="#architecture-patterns" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Pattern</th>
-<th>Services Involved</th>
-<th>Exam Trigger Words</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Serverless web app</td>
-<td>API Gateway + Lambda + DynamoDB + S3</td>
-<td>"No server management", "scale to zero"</td>
-</tr>
-<tr>
-<td>Highly available web tier</td>
-<td>ALB + Auto Scaling Group + Multi-AZ RDS</td>
-<td>"Fault tolerant", "AZ failure"</td>
-</tr>
-<tr>
-<td>Event-driven processing</td>
-<td>S3 → SQS/SNS → Lambda</td>
-<td>"Decoupled", "async processing"</td>
-</tr>
-<tr>
-<td>Static content delivery</td>
-<td>S3 + CloudFront + Route 53</td>
-<td>"Global", "low latency", "cache"</td>
-</tr>
-<tr>
-<td>Hybrid connectivity</td>
-<td>Direct Connect + VPN backup</td>
-<td>"Consistent bandwidth", "on-premises"</td>
-</tr>
-</tbody>
-</table>
-<h2 id="iam-quick-reference">IAM Quick Reference<a class="headerlink" href="#iam-quick-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Policy types</strong>: Identity-based, Resource-based, SCP (org-level), Permission boundary</li>
-<li><strong>Evaluation order</strong>: Explicit Deny → SCP → Permission boundary → Identity policy → Resource policy</li>
-<li><strong>Roles vs Users</strong>: Roles for applications/services and cross-account; Users for humans (prefer SSO)</li>
-<li><strong>Least privilege</strong>: Start with no permissions; grant minimum required</li>
-</ul>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Memorize compute service decision tree (EC2 / Lambda / ECS / EKS)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know S3 storage class use cases and transition rules</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Understand Security Group vs NACL statefulness</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Practice 5 IAM policy evaluation scenarios</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review ALB vs NLB differences for exam scenarios</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know RDS Multi-AZ vs Read Replica purposes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Practice 3 architecture design questions with cost optimization constraint</li>
-</ul>
+<p>More pairs with tables: <a href="../weak-areas/">Weak Areas</a>.</p>
+<p>Sources: <a href="https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html">choosing compute</a>, <a href="https://docs.aws.amazon.com/decision-guides/latest/storage-on-aws-how-to-choose/choosing-aws-storage-service.html">choosing storage</a>, <a href="https://docs.aws.amazon.com/decision-guides/latest/databases-on-aws-how-to-choose/databases-on-aws-how-to-choose.html">choosing a database</a>.</p>
 
 
 
@@ -7257,7 +7224,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 21:45:04 UTC"><span class="timeago" datetime="2026-12-31T21:45:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 21:45:04 UTC">2026-12-31</span>
   </span>
 
     
