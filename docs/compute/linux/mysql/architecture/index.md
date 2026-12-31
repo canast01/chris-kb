@@ -2,21 +2,39 @@
 tags:
   - architecture
   - linux
-description: "MySQL/MariaDB architecture: primary-replica replication topology, Galera cluster design, InnoDB buffer pool sizing, binary log retention, and storage..."
+  - mysql
+description: "MySQL architecture: the InnoDB engine, the binary log, replication, high availability, drivers and ports."
 ---
 # MySQL / MariaDB — Architecture
 
 <div class="kb-summary">
-MySQL/MariaDB architecture: primary-replica replication topology, Galera cluster design, InnoDB buffer pool sizing, binary log retention, and storage layout.
+How MySQL stores data, stays available and connects to other systems.
 
-*Applies to: MySQL 8.x · MariaDB 10.x*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
-
-![MySQL / MariaDB — Architecture — Diagram](../../../../assets/compute-linux-mysql-architecture-diagram.svg)
-![MySQL Architecture Overview](../../../../assets/mysql-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">How It Works</a>
-  <a class="kb-card" href="design-standards/">Design Standards</a>
-  <a class="kb-card" href="integrations/">Integrations</a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>The InnoDB engine, logs, queries and replication.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>High availability, memory, disks, tables and backup.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Drivers, ProxySQL, monitoring and backup tools.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports for clients, replicas and tools.</span>
+</a>
+
 </div>
+
+**Replication isn't a backup.** A deleted table is deleted on the replicas too. See [Backup and Restore](../operations/backup-restore.md).

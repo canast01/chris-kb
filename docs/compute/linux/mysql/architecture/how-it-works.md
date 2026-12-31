@@ -70,7 +70,7 @@ Replica: relay log → SQL thread applies → committed to replica data files
 ```
 
 - **GTID mode** (`gtid_mode=ON`) identifies transactions globally; simplifies failover
-- **Semi-sync replication** (`rpl_semi_sync_master_enabled`) waits for at least one replica ACK before commit — reduces data loss on failover
+- **Semi-sync replication** (`rpl_semi_sync_source_enabled` in MySQL, `rpl_semi_sync_master_enabled` in MariaDB) waits for at least one replica ACK before commit — reduces data loss on failover
 - **Binlog format**: `ROW` preferred (deterministic); `STATEMENT` smaller but can diverge
 
 ## Key Configuration Parameters

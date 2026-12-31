@@ -2,123 +2,103 @@
 tags:
   - learning-path
   - linux
-description: "Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production."
+  - postgresql
+description: "Learn PostgreSQL administration in five stages: how it works, build one, run it, secure it and fix it."
 ---
 # PostgreSQL — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for PostgreSQL on Linux. Follow these stages in order to build a complete mental model before working with it in production.
+The order to read the PostgreSQL pages in, and what you should be able to do after each stage.
 
-*Applies to: PostgreSQL 15.x / 16.x*
+*Applies to: PostgreSQL 15 to 19 on Linux*
 </div>
 
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. How it works"
+b: "2. Build one"
+c: "3. Run it"
+d: "4. Secure it"
+e: "5. Fix it"
+a -> b -> c -> d -> e
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | WAL, MVCC, streaming replication, autovacuum | 4–5 h |
-| 2 — Deployment | Installation, postgresql.conf baseline, streaming replica | 2–3 h |
-| 3 — Operations | Health checks, VACUUM, backup cadence, CLI | ongoing |
-| 4 — Security | Role model, pg_hba.conf, TLS, pg_audit | 2–3 h |
-| 5 — Troubleshooting | EXPLAIN ANALYZE, bloat, replication slot buildup | as needed |
 
----
+**Use a test server.** PostgreSQL is free, so a small virtual machine is enough. Don't practice on a production server.
 
-## Stage 1 — Architecture
+## Stage 1: how it works
 
-**Goal**: Understand PostgreSQL's process model, WAL-based durability, MVCC implementation, and how streaming replication builds on WAL before designing a production cluster.
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md), [Ports](../architecture/ports.md)
 
-**Read in this order**:
+**Remember:**
 
-- [How It Works](../architecture/how-it-works/) — postmaster process tree (one backend process per connection), shared buffers cache, WAL writer, background writer, checkpointer, autovacuum launcher/workers, MVCC dead-tuple model (updated rows leave old versions visible to concurrent transactions), and the checkpoint mechanism that limits recovery time after a crash
-- [Design Standards](../architecture/design-standards/) — tablespace design for separating indexes from table data onto different volumes, table partitioning strategy (range, list, hash), index type selection (B-tree for most, GIN for JSONB and full-text, GiST for geometric, BRIN for time-series), and streaming replication topology (primary + sync standby + async standby)
-- [Integrations](../architecture/integrations/) — PgBouncer connection pooling (transaction mode for web apps, session mode for long-running connections), `pg_basebackup` for initial replica seeding and physical backup, Patroni for automatic HA failover with etcd/Consul/ZooKeeper as DCS, and Prometheus `postgres_exporter` for metrics
+- A change goes to the **write-ahead log** before the data files.
+- An `UPDATE` leaves an old row version behind. Vacuum cleans it up.
+- Streaming replication is **asynchronous** unless you set `synchronous_standby_names`.
+- A replication slot that nobody reads can fill the disk.
 
-**Key concepts before moving on**:
+**You're ready when** you can explain why a table grows although its number of rows stays the same.
 
-- PostgreSQL uses MVCC — `UPDATE` does not modify the row in place; it inserts a new version and marks the old one dead. VACUUM must reclaim dead tuple space; failure to run VACUUM causes table bloat and eventually transaction ID wraparound
-- `shared_buffers` should be 25% of RAM (PostgreSQL manages its own cache in addition to OS page cache)
-- Streaming replication streams WAL from primary to standby — the standby continuously applies WAL and is always slightly behind the primary
-- A replication slot that is not consumed causes WAL to accumulate on the primary until disk is full — monitor `pg_replication_slots.active` and WAL directory size
+## Stage 2: build one
 
-**Why first**: PostgreSQL's VACUUM behaviour and WAL configuration have major performance and availability implications. Understanding them before tuning prevents table bloat, replication issues, and transaction ID wraparound emergencies.
+**Read:** [Deploy](../deploy/index.md), [Install and Upgrade](../operations/install-upgrade.md)
 
----
+**Remember:**
 
-## Stage 2 — Deployment
+- Choose a version with years of support left. **Version 14 is out of support.**
+- Turning on `archive_mode` needs a restart, so do it at the start.
+- A **minor** update (17.4 to 17.5) keeps the data files. A **major** upgrade (16 to 17) needs `pg_upgrade`, a dump and restore, or logical replication.
 
-**Goal**: Install PostgreSQL with a secure baseline, configure WAL archiving, and establish streaming replication before accepting application traffic.
+**You're ready when** you have a primary and a standby, and you can see the standby in `pg_stat_replication`.
 
-**Read**:
+## Stage 3: run it
 
-- [Deploy](../deploy/) — PGDG repository installation, `initdb -D /var/lib/postgresql/16/main`, `postgresql.conf` baseline (`shared_buffers`, `wal_level = replica`, `max_wal_senders`, `archive_mode`, `archive_command`), `pg_hba.conf` initial host entries, and streaming replica seeding with `pg_basebackup -R`
-- [Install & Upgrade](../operations/install-upgrade/) — minor version upgrade (stop → upgrade package → start; data directory is compatible), major version upgrade via `pg_upgrade -b oldbin -B newbin -d olddata -D newdata`, and extension upgrade with `ALTER EXTENSION name UPDATE`
+**Read:** [Health Checks](../operations/health-checks.md), [Backup and Restore](../operations/backup-restore.md), [Procedures](../operations/procedures.md), [CLI Reference](../operations/cli-reference.md), [Scripts](../operations/scripts.md)
 
-**Deployment principles**:
+**Remember:**
 
-- Separate WAL (`pg_wal`) onto its own volume — WAL writes are sequential and should not compete with random I/O from table reads
-- Enable `archive_mode = on` from day one — you cannot enable WAL archiving without a restart, and you need archives for PITR
-- Test replica promotion before you need it — run `pg_ctl promote` on a standby in a lab environment and verify application reconnection
+- To go back to a point in time you need a base backup **and** the WAL archive. `pg_dump` can't do it.
+- Look for transactions that stay open for hours. They stop the cleanup of old rows.
+- **Only a real restore proves a backup.**
 
----
+**You're ready when** you have restored a server to an exact time on another machine.
 
-## Stage 3 — Operations
+## Stage 4: secure it
 
-**Goal**: Maintain PostgreSQL health — monitoring replication lag, autovacuum progress, bloat, and query performance on every shift.
+**Read:** [Authentication](../security/authentication.md), [Access Control](../security/access-control.md), [Encryption](../security/encryption.md), [Hardening](../security/hardening.md)
 
-**Read in this order**:
+**Remember:**
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; `pg_stat_replication` for lag and standby state, `pg_stat_user_tables.n_dead_tup` for bloat, `pg_stat_activity` for blocking queries and long transactions, `max_connections` headroom, and WAL directory and archive destination disk usage
-- [CLI Reference](../operations/cli-reference/) — `psql`, `pg_dump --format=custom`, `pg_restore`, `pg_basebackup`, `pg_ctl status/reload/restart`, `vacuumdb --analyze --verbose`, `reindexdb`, and `pgbench -i -s 100` for load testing
-- [Procedures](../operations/procedures/) — standby promotion to primary, adding a replica with `pg_basebackup -R`, manual `VACUUM FREEZE` on a bloated table, tablespace move for a table or index, and PITR restore from WAL archive
-- [Backup & Restore](../operations/backup-restore/) — `pg_dump` logical backup schedule per database, WAL archiving to S3 with `pgBackRest` or `WAL-G`, `pg_basebackup` weekly physical backup, PITR restore procedure and recovery target validation, and monthly restore test on a spare host
-- [Scripts](../operations/scripts/) — table bloat detection query (`pgstattuple`), replication lag alerting, autovacuum per-table tuning (`ALTER TABLE t SET (autovacuum_vacuum_scale_factor = 0.01)`), and connection pooler health check script
+- In `pg_hba.conf`, **the first line that matches decides**. Later lines aren't read.
+- Use `scram-sha-256`. MD5 is deprecated.
+- Apps never connect as `postgres`.
+- For audit logs, the extension is called `pgaudit`, without an underscore.
 
-**Daily rhythm**: Replication lag → bloated tables → blocking queries → WAL archive lag → connection count headroom.
+**You're ready when** you can read a `pg_hba.conf` and say who can connect from where.
 
----
+## Stage 5: fix it
 
-## Stage 4 — Security
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md), [Escalation](../troubleshooting/escalation.md)
 
-**Goal**: Enforce role-based database access, protect data at rest and in transit, and audit all privileged operations end to end.
+**Remember:**
 
-**Read**:
+- **Never delete files in `pg_wal` by hand.**
+- `EXPLAIN ANALYZE` **runs** the query. For an `UPDATE` or `DELETE`, put it between `BEGIN` and `ROLLBACK`.
+- Find who blocks whom with `pg_blocking_pids()`. Use `pg_cancel_backend()` before `pg_terminate_backend()`, and never `kill -9`.
 
-- [Access Control](../security/access-control/) — PostgreSQL role model (`CREATE ROLE`, `GRANT`, `REVOKE`, role inheritance), row-level security (`CREATE POLICY`), schema privilege separation (public schema lockdown), and `pg_hba.conf` authentication rules (client IP → auth method)
-- [Authentication](../security/authentication/) — `scram-sha-256` as the password authentication method (replace `md5` everywhere), SSL client certificate authentication for service accounts, LDAP `ldapsimpleauth`/`ldapbind` configuration in `pg_hba.conf`, and RADIUS for centralised auth
-- [Encryption](../security/encryption/) — `ssl = on` in `postgresql.conf` with a valid TLS certificate, `hostssl` entries in `pg_hba.conf` to require TLS for connections, `pgcrypto` extension for application-layer column encryption, and OS-level LUKS encryption for the data directory
-- [Hardening](../security/hardening)] — superuser account restrictions (never connect as `postgres` from applications), `pg_audit` extension for statement and object audit logging, connection restrictions in `pg_hba.conf` (reject before allow), and `shared_preload_libraries = 'pg_audit'` for audit log persistence
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose slow queries, replication issues, table bloat, and crash recovery without data loss.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — autovacuum not keeping up (table bloat grows, transaction ID wrapped), replication slot accumulating WAL (consumer offline), long-running transaction blocking autovacuum, `max_connections` exhausted (PgBouncer misconfigured), transaction ID wraparound warning in logs, and `ERROR: could not write to file "pg_wal"` (WAL disk full)
-- [Diagnostics](../troubleshooting/diagnostics/) — `EXPLAIN (ANALYZE, BUFFERS)` plan reading (look for Seq Scan on large tables, high Buffers Hit miss), `pg_stat_activity` blocking query chain with `pg_blocking_pids()`, `pg_locks` deadlock analysis, `pg_stat_bgwriter` for checkpoint tuning, and `WAL-G wal-fetch` for archive troubleshooting
-- [Escalation](../troubleshooting/escalation/) — PostgreSQL mailing list (pgsql-general) and community Slack for configuration questions, EDB/Crunchy Data/Percona commercial support for production subscriptions, and data recovery specialists for corrupt cluster files (`pg_filedump` for data file inspection)
-
-**Why last**: Troubleshooting makes most sense once you understand MVCC, autovacuum, WAL, and what normal `pg_stat_*` values look like on a healthy cluster at your workload level.
-
----
+**You're ready when** you can find the session that blocks others, and explain a slow query from its plan.
 
 ## See also
 
-- [Postgresql — Deploy](../../deploy/)
-- [Postgresql — Procedures](../../operations/procedures/)
-- [Postgresql — Common Issues](../../troubleshooting/common-issues/)
+- [Linux — Learning Path](../../learning-path/index.md)
+- [PostgreSQL — Release Notes](../release-notes.md)
+
+Sources: [supported versions](https://www.postgresql.org/support/versioning/),
+[upgrading](https://www.postgresql.org/docs/current/upgrading.html),
+[WAL archive](https://www.postgresql.org/docs/current/continuous-archiving.html),
+[pg_hba.conf](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html),
+[passwords](https://www.postgresql.org/docs/current/auth-password.html),
+[EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html),
+[pgaudit](https://github.com/pgaudit/pgaudit)

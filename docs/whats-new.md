@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Linux, PostgreSQL and MySQL pages corrected
+
+- **PostgreSQL 14 and MySQL 8.0 are out of support.** [PostgreSQL](compute/linux/postgresql/index.md) and [MySQL](compute/linux/mysql/index.md) now say so, and where to go next.
+- **PostgreSQL replication can lose the last commits** unless you set it up as synchronous. The old page said the opposite. [How it works](compute/linux/postgresql/architecture/how-it-works.md#streaming-replication).
+- **A forgotten replication slot can fill the disk.** How to see it and limit it. [Slots](compute/linux/postgresql/architecture/how-it-works.md#replication-slots).
+- **Don't send every read to a MySQL replica.** The old page advised it, but ProxySQL's own guide warns against it. [The safe way](compute/linux/mysql/architecture/integrations.md#proxysql).
+- **MySQL and MariaDB are two products.** Where they differ. [Compare](compute/linux/mysql/index.md#mysql-and-mariadb-are-two-products).
+- **Linux error messages:** what each one means and the safe first step. [Look one up](compute/linux/troubleshooting/known-issues.md).
+- **SSH keys:** the old page gave the wrong file permissions. [Fix a key that isn't accepted](compute/linux/troubleshooting/known-issues.md#the-key-isnt-accepted).
+- The facts come from the vendors' documentation. For MySQL, that was through search results. Nothing was run on a real server.
+
 ### 2026-12-31 — Windows Server and SQL Server pages corrected
 
 - **Never put service accounts in Protected Users.** The old learning path said to do it, but their sign-in fails. [New learning path](compute/windows-server/learning-path/index.md).
