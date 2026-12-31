@@ -13,7 +13,6 @@ How It Works reference covering Deployment Model, Core Services, Main Dependenci
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — How It Works](../../../../../assets/virtualization-vmware-vcenter-architecture-how-it-works.svg)
 
 ```d2
 direction: right

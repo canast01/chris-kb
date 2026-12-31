@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell RecoverPoint."
 Version history and release notes for Dell RecoverPoint.
 </div>
 
-![Release Notes](../../../../assets/recoverpoint-release-notes.svg)
-
 ## Version History
 
 | Version | Source |

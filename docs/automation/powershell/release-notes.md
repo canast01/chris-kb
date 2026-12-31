@@ -11,8 +11,6 @@ description: "Version history and release notes for PowerShell."
 Version history and release notes for PowerShell.
 </div>
 
-![Release Notes](../../assets/powershell-release-notes.svg)
-
 ## Version History
 
 Release dates and .NET baselines are from the GitHub release tags and Microsoft's

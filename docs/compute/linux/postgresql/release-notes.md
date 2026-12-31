@@ -11,8 +11,6 @@ description: "Version history and release notes for PostgreSQL."
 Version history and release notes for PostgreSQL.
 </div>
 
-![Release Notes](../../../assets/postgresql-release-notes.svg)
-
 ## Version History
 
 Checked against postgresql.org on 2026-11-29. The latest minor release is in brackets. "Released" is the date of the major version.

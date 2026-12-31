@@ -11,8 +11,6 @@ description: "Version history and release notes for Brocade Fabric OS."
 Version history and release notes for Brocade Fabric OS.
 </div>
 
-![Release Notes](../../../assets/fabric-os-release-notes.svg)
-
 ## Version History
 
 Checked against Broadcom on 2026-11-29. Versions without a verified date were removed.

@@ -11,8 +11,6 @@ description: "Version history and release notes for NetApp ONTAP."
 Version history and release notes for NetApp ONTAP.
 </div>
 
-![Release Notes](../../../../assets/ontap-release-notes.svg)
-
 ## Version History
 
 Release dates are from NetApp's [ONTAP 9 release support](https://docs.netapp.com/us-en/ontap/release-notes/release-support-reference.html) page; summaries are items from each release's *What's new* page.

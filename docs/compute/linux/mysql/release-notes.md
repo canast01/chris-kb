@@ -11,8 +11,6 @@ description: "Version history and release notes for MySQL."
 Version history and release notes for MySQL.
 </div>
 
-![Release Notes](../../../assets/mysql-release-notes.svg)
-
 ## Version History
 
 Checked against MySQL's release notes on 2026-11-29. MySQL 8.0 moved to Oracle Sustaining Support on April 21, 2026. Oracle recommends upgrading to 8.4 LTS or 9.7 LTS ([notice](https://www.mysql.com/support/eol-notice.html)).

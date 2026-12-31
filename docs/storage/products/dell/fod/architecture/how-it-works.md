@@ -12,8 +12,6 @@ How Dell Flex On Demand works: a Dell Financial Services payment model with a fi
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![Flex on Demand — How It Works](../../../../../assets/storage-dell-fod-architecture-how-it-works.svg)
-
 ## Overview
 
 <!-- b1-codfod -->

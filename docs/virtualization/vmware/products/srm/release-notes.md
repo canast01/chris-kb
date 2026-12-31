@@ -12,8 +12,6 @@ description: "Live Site Recovery (formerly SRM) 9.0 release dates and builds, fr
 Live Site Recovery (formerly SRM) 9.0 release dates and builds, from the Broadcom guide.
 </div>
 
-![Release Notes](../../../../assets/srm-release-notes.svg)
-
 ## Version History
 
 These dates and builds are from Broadcom's 9.0 guide. **Newer releases may be out**, and 9.1 is in

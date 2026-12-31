@@ -17,8 +17,6 @@ How It Works reference covering Overview, Architecture, HA and Write Cache Mirro
     September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
     hasn't been checked yet. Check those details in Dell's documentation for your version.
 
-![Unity — How It Works](../../../../../assets/storage-dell-unity-architecture-how-it-works.svg)
-
 ```plantuml
 @startuml
 skinparam sequenceArrowThickness 1.5

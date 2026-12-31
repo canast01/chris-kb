@@ -11,8 +11,6 @@ description: "Version history and release notes for Windows Server."
 Version history and release notes for Windows Server.
 </div>
 
-![Release Notes](../../assets/windows-server-release-notes.svg)
-
 ## Version History
 
 Checked against Microsoft on 2026-11-29.

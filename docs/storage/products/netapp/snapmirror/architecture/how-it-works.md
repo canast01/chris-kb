@@ -11,7 +11,22 @@ How SnapMirror types, policies, snapshots and network connections work.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — How It Works](../../../../../assets/storage-netapp-snapmirror-architecture-how-it-works.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+src: "Source volume"
+base: "First copy (baseline)\nall data the policy selects"
+upd: "Later updates\nonly the changes"
+dst: "Destination volume\nread-only"
+brk: "Break\nmakes the copy writable"
+src -> base -> dst
+src -> upd: "needs a shared\nsnapshot"
+upd -> dst
+dst -> brk: "failover"
+```
 
 ## Overview
 

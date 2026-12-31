@@ -11,7 +11,6 @@ How Data Domain removes duplicate data, stores backups and copies them elsewhere
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — How It Works](../../../../../assets/storage-dell-data-domain-architecture-how-it-works.svg)
 
 ## Overview
 

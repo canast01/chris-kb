@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell Unity."
 Version history and release notes for Dell Unity.
 </div>
 
-![Release Notes](../../../../assets/unity-release-notes.svg)
-
 ## Version History
 
 !!! warning "Unverified version history"

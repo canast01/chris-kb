@@ -11,8 +11,6 @@ description: "Version history and release notes for Pure Storage."
 Version history and release notes for Pure Storage.
 </div>
 
-![Release Notes](../../../assets/pure-release-notes.svg)
-
 ## Version History
 
 !!! warning "Unverified version history"

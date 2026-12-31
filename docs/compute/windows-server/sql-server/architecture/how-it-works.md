@@ -11,7 +11,6 @@ SQL Server architecture — database engine, buffer pool, transaction log, WAL-b
 
 *Applies to: SQL Server 2019 / 2022*
 </div>
-![SQL Server — How It Works](../../../../assets/compute-windows-server-sql-server-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

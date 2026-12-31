@@ -11,8 +11,6 @@ description: "Version history and release notes for NetApp Keystone."
 Version history and release notes for NetApp Keystone.
 </div>
 
-![Release Notes](../../../../assets/keystone-release-notes.svg)
-
 ## Version History
 
 The old table's version numbers, dates and features weren't verified, so they were

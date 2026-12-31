@@ -11,7 +11,6 @@ How It Works reference covering Overview, SAN Fabric Topology, Principal Switch 
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![Brocade Fabric OS — How It Works](../../../../assets/san-brocade-fabric-os-architecture-how-it-works.svg)
 
 ```d2
 direction: right

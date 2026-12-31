@@ -12,11 +12,6 @@ Internal architecture and data-path reference: HA pair design, WAFL filesystem, 
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![NetApp ONTAP — How It Works](../../../../../assets/storage-netapp-ontap-architecture-how-it-works.svg)
-
-
-
-
 
 ## Architecture Overview
 

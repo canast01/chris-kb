@@ -11,8 +11,6 @@ description: "Version history and release notes for NetApp SnapMirror."
 Version history and release notes for NetApp SnapMirror.
 </div>
 
-![Release Notes](../../../../assets/snapmirror-release-notes.svg)
-
 ## Version History
 
 This list covers only some changes, not every release. The old table's unverified dates

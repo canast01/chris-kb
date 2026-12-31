@@ -12,8 +12,6 @@ Capacity on Demand how it works: no Dell document we have describes COD, so this
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Capacity on Demand — How It Works](../../../../../assets/storage-dell-cod-architecture-how-it-works.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

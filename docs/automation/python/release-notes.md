@@ -11,8 +11,6 @@ description: "Version history and release notes for Python."
 Version history and release notes for Python.
 </div>
 
-![Release Notes](../../assets/python-release-notes.svg)
-
 ## Version History
 
 Release dates, support status and end-of-life dates are from the Python Developer's Guide ([Status of Python versions](https://devguide.python.org/versions/)); latest patch releases are from the [python.org release list](https://www.python.org/downloads/). Python has no LTS releases: each feature release gets bugfix releases for two years (18 months for versions before 3.13), then security-only releases until its end of life five years after release.

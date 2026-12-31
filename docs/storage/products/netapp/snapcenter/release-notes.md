@@ -11,8 +11,6 @@ description: "Version history and release notes for NetApp SnapCenter."
 Version history and release notes for NetApp SnapCenter.
 </div>
 
-![Release Notes](../../../../assets/snapcenter-release-notes.svg)
-
 ## Version History
 
 The old table's unverified versions, dates and features were removed. On 29 November 2026,

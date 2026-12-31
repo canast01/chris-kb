@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell PowerStore."
 Version history and release notes for Dell PowerStore.
 </div>
 
-![Release Notes](../../../../assets/powerstore-release-notes.svg)
-
 ## Version History
 
 This is a selection from Dell's [PowerStoreOS matrix](https://www.dell.com/support/kbdoc/en-us/000175213), last changed on 20 November 2026.

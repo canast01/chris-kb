@@ -11,8 +11,6 @@ description: "Version history and release notes for Ceph."
 Version history and release notes for Ceph.
 </div>
 
-![Release Notes](../../../assets/ceph-release-notes.svg)
-
 ## Version History
 
 !!! danger "Security: upgrade to 21.2.2 or 20.2.6. Squid users: 19.2.9, then plan a newer release"

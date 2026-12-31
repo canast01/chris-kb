@@ -13,8 +13,6 @@ description: "Version history and release notes for VMware NSX."
 Version history and release notes for VMware NSX.
 </div>
 
-![Release Notes](../../../../assets/nsx-release-notes.svg)
-
 ## Version History
 
 Versions, release dates and build numbers below are taken from Broadcom KB 317797, *Build numbers and versions of VMware NSX/NSX-T Data Center* (checked 2026-11-25). NSX 9.x is the line delivered with VCF 9; NSX 4.2.x is the line used with VCF 5.x (VCF 5.2 shipped NSX 4.2, per the [VCF 5.2 release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vcf-release-notes/vmware-cloud-foundation-52-release-notes.html)). For the release notes of each build, follow the links in the KB article.

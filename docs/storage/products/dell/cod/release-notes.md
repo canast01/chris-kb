@@ -11,8 +11,6 @@ description: "Dell Capacity on Demand release notes: no checked Dell source; use
 Version history and release notes for Dell COD.
 </div>
 
-![Release Notes](../../../../assets/cod-release-notes.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

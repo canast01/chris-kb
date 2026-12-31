@@ -11,7 +11,6 @@ How It Works reference covering Overview, Deployment Models, Management Flow, Ne
 
 *Applies to: Cisco MDS · Nexus*
 </div>
-![Cisco DCNM — How It Works](../../../../assets/san-cisco-cisco-dcnm-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

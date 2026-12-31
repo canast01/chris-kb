@@ -11,8 +11,6 @@ description: "Dell Flex On Demand release notes: not applicable; see the arrays'
 Version history and release notes for Dell FOD.
 </div>
 
-![Release Notes](../../../../assets/fod-release-notes.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

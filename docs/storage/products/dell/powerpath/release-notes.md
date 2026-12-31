@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell PowerPath."
 Version history and release notes for Dell PowerPath.
 </div>
 
-![Release Notes](../../../../assets/powerpath-release-notes.svg)
-
 ## Version History
 
 Current releases on Dell's support site (checked 2025-11-25): PowerPath for Linux 8.2.1 P01, PowerPath for

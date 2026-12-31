@@ -11,7 +11,6 @@ How Keystone is run, how usage is collected and how billing works.
 
 *Applies to: Keystone STaaS*
 </div>
-![Keystone — How It Works](../../../../../assets/storage-netapp-keystone-architecture-how-it-works.svg)
 
 ## Overview
 

@@ -10,7 +10,6 @@ Where to find official OpenShift release notes, lifecycle dates and update guida
 
 *Applies to: OpenShift Container Platform 4.22*
 </div>
-![Release Notes](../../assets/openshift-release-notes.svg)
 
 ## Version History
 

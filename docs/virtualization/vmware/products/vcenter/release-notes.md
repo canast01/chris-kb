@@ -13,8 +13,6 @@ description: "Version history and release notes for VMware vCenter."
 Version history and release notes for VMware vCenter.
 </div>
 
-![Release Notes](../../../../assets/vcenter-release-notes.svg)
-
 ## Version History
 
 Versions, release dates and builds below are taken from Broadcom [KB 326316](https://knowledge.broadcom.com/external/article/326316/vmware-vcenter-server-versions-and-build.html) (checked 2026-11-25).

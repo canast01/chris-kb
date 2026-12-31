@@ -11,8 +11,6 @@ description: "Where to find release notes for the products used with APEX storag
 Where to find release notes for the products used with APEX storage.
 </div>
 
-![Release Notes](../../../../assets/apex-storage-as-a-service-release-notes.svg)
-
 ## Where to look
 
 APEX storage is a service, so this page doesn't give it a version history. The old

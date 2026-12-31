@@ -11,7 +11,6 @@ Where to find official VCF PowerCLI versions, release information and compatibil
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![Release Notes](../../../../assets/powercli-release-notes.svg)
 
 ## Version History
 

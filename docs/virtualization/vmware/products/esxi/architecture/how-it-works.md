@@ -14,8 +14,6 @@ How It Works reference covering Networking Architecture, VMkernel Adapters (vmk)
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — How It Works](../../../../../assets/virtualization-vmware-esxi-architecture-how-it-works.svg)
-
 
 VMkernel Internals — Resource Stack
 

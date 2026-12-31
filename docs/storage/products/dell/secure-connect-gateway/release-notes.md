@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell Secure Connect Gateway.
 Version history and release notes for Dell Secure Connect Gateway.
 </div>
 
-![Release Notes](../../../../assets/secure-connect-gateway-release-notes.svg)
-
 ## Version History
 
 !!! warning "Unverified version history"

@@ -18,12 +18,6 @@ Internal architecture and data-path reference: Director architecture, Global Cac
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
     your version.
 
-![Dell PowerMax — How It Works](../../../../../assets/storage-dell-powermax-architecture-how-it-works.svg)
-
-
-
-
-
 ```d2
 direction: right
 

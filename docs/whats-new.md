@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Diagrams that said nothing are gone
+
+- 73 pages showed the same generic boxes for every product. We removed them.
+- Four pages got a real diagram that you can read on a phone: [Dell AIOps](storage/products/dell/dell-aiops/architecture/how-it-works.md), [SnapMirror](storage/products/netapp/snapmirror/architecture/how-it-works.md), [PowerCLI](virtualization/vmware/products/powercli/architecture/how-it-works.md) and [vSphere Replication](virtualization/vmware/products/vsphere-replication/architecture/how-it-works.md).
+
 ### 2026-12-30 — The site works better on phones
 
 - **The menu shows where you are.** Before, every submenu was called "Platforms", and the back arrow jumped to the top. Now it goes up one level.

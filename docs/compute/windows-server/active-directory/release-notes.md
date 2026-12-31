@@ -11,8 +11,6 @@ description: "Version history and release notes for Active Directory."
 Version history and release notes for Active Directory.
 </div>
 
-![Release Notes](../../../assets/active-directory-release-notes.svg)
-
 ## Version History
 
 Checked against Microsoft on 2026-11-29. Sources: [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema) and [Windows Server releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info).

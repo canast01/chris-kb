@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 75 checks.
+KB site audit — 76 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -482,6 +482,8 @@ for _path in all_md():
     _abs_rel = os.path.relpath(_path, REPO)
     if _rel in _SKIP_DIAG or _rel.startswith('stats/'):
         continue
+    if _rel.endswith('release-notes.md'):
+        continue  # a version table doesn't need a diagram (2026-12-31)
     if any(_abs_rel.startswith(d) for d in KNOWN_STUB_DIRS):
         continue
     _c = open(_path).read()
@@ -1874,6 +1876,16 @@ for _rx75, _msg75 in [
         warn(issues, f'stylesheets/extra.css: {_msg75}')
 if 'don\'t open an empty panel' not in _tpl75:
     warn(issues, 'overrides/main.html: the phone menu opens an empty panel for sections without pages below them')
+
+
+# ── Check 76: filler diagrams ────────────────────────────────────────────────
+# Found 2026-12-30 from a phone screenshot: 73 pages showed the same generic boxes for every
+# product ("Identify Version ... Running Current", "Components ... Architecture Understood").
+issues = check(76, 'Filler diagrams (same generic boxes on every product)')
+_filler76 = {_f for _f in os.listdir(ASSETS) if _f.endswith('.svg') and re.search(
+    r'(?s)Identify Version.*Running Current|Interactions.*Understood', open(os.path.join(ASSETS, _f), encoding='utf-8', errors='ignore').read())}
+for _f in sorted(_filler76):
+    warn(issues, f'assets/{_f}: filler diagram; draw what the page explains, or leave it out')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

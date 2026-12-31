@@ -11,8 +11,6 @@ description: "Version history and release notes for SQL Server."
 Version history and release notes for SQL Server.
 </div>
 
-![Release Notes](../../../assets/sql-server-release-notes.svg)
-
 ## Version History
 
 Checked against Microsoft on 2026-11-29. "Released" is the date of the update shown, unless noted.

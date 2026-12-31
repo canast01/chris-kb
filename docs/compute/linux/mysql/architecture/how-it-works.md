@@ -11,7 +11,6 @@ MySQL architecture — InnoDB storage engine, buffer pool, query execution pipel
 
 *Applies to: MySQL 8.x · MariaDB 10.x*
 </div>
-![MySQL / MariaDB — How It Works](../../../../assets/compute-linux-mysql-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

@@ -13,8 +13,6 @@ description: "Version history and release notes for VMware ESX 9.x and ESXi 8.x.
 Version history and release notes for VMware ESXi.
 </div>
 
-![Release Notes](../../../../assets/esxi-release-notes.svg)
-
 ## Version History
 
 Versions, builds and dates below were checked on 2026-11-25 against the Broadcom

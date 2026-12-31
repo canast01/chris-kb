@@ -11,8 +11,6 @@ description: "Where to find the right release notes for your SRDF/A setup."
 Where to find the right release notes for your SRDF/A setup.
 </div>
 
-![Release Notes](../../../../assets/srdf-a-release-notes.svg)
-
 ## Version History
 
 SRDF/A is part of PowerMax and Solutions Enabler. **Don't rely on separate SRDF/A versions

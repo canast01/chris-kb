@@ -11,8 +11,6 @@ description: "Version history and release notes for ServiceNow."
 Version history and release notes for ServiceNow.
 </div>
 
-![Release Notes](../../assets/servicenow-release-notes.svg)
-
 ## Version History
 
 Checked against ServiceNow's documentation on 2026-11-29. Releases with unverified dates were removed. Many pages in this section were written for Washington DC or Xanadu, so check the steps against your release. **Check which releases are still supported** before you plan an upgrade.

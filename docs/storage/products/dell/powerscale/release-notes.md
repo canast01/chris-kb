@@ -11,8 +11,6 @@ description: "Dell PowerScale OneFS release notes: the OneFS 9.10 and 9.13 guide
 Version history and release notes for Dell PowerScale.
 </div>
 
-![Release Notes](../../../../assets/powerscale-release-notes.svg)
-
 ## Versions Covered
 
 <!-- b1-ps -->

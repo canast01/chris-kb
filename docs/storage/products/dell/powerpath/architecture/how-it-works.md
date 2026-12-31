@@ -17,8 +17,6 @@ How It Works reference covering Overview, Host-Side MPIO Stack, Path States, Loa
 
     **Never run it automatically at startup.** Find and fix the cause first. Then use it only in an approved change, with Dell's guide for your version.
 
-![PowerPath — How It Works](../../../../../assets/storage-dell-powerpath-architecture-how-it-works.svg)
-
 ```plantuml
 @startuml
 skinparam sequenceArrowThickness 1.5

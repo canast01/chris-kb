@@ -11,7 +11,6 @@ How RecoverPoint copies each write to a journal, and why that lets you go back t
 
 *Applies to: RecoverPoint 5.x*
 </div>
-![RecoverPoint — How It Works](../../../../../assets/storage-dell-recoverpoint-architecture-how-it-works.svg)
 
 ```d2
 direction: down

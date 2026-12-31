@@ -12,8 +12,6 @@ How Dell VPLEX works: it virtualises LUNs from back-end arrays and presents them
 *Applies to: VPLEX*
 </div>
 
-![VPLEX — How It Works](../../../../../assets/storage-dell-vplex-architecture-how-it-works.svg)
-
 ## Overview
 
 From Dell's **GeoSynchrony 6.2 SP2 P1 release notes** (July 2026): VPLEX federates data on different storage arrays.

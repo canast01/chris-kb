@@ -11,7 +11,6 @@ How It Works reference covering Forest and Domain Hierarchy, Core Components, FS
 
 *Applies to: Active Directory (Windows Server 2019 / 2022)*
 </div>
-![Active Directory — How It Works](../../../../assets/compute-windows-server-active-directory-architecture-how-it-.svg)
 
 ```plantuml
 @startuml

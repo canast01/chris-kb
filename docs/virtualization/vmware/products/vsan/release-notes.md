@@ -13,8 +13,6 @@ description: "Version history and release notes for VMware vSAN."
 Version history and release notes for VMware vSAN.
 </div>
 
-![Release Notes](../../../../assets/vsan-release-notes.svg)
-
 ## Version History
 
 vSAN 9.x ships inside VMware Cloud Foundation / vSphere Foundation 9 (vSAN runs in the ESX build), so 9.x rows are VCF releases. vSAN 8.x rows are from Broadcom KB 326465 (vSAN build numbers). vSAN 8.x reaches End of General Support on 2027-10-11 ([Broadcom KB 459135](https://knowledge.broadcom.com/external/article/459135)).

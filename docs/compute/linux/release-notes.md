@@ -11,8 +11,6 @@ description: "Version history and release notes for Linux."
 Version history and release notes for Linux.
 </div>
 
-![Release Notes](../../assets/linux-release-notes.svg)
-
 ## Version History
 
 Checked against Red Hat and Ubuntu on 2026-11-29.

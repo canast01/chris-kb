@@ -11,7 +11,24 @@ How Dell AIOps works: connectivity, the Collector, the proactive health score, a
 
 *Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
-![Dell AIOps — How It Works](../../../../../assets/storage-dell-dell-aiops-architecture-how-it-works.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+sys: "Your Dell systems"
+col: "Collector (optional)\nVMware and SAN switches"
+gw: "Secure connect gateway"
+ai: "Dell AIOps\nscores, issues, forecasts"
+por: "Portal"
+out: "Email, webhooks,\nREST API"
+sys -> gw
+col -> gw
+gw -> ai: "one path for all data"
+ai -> por
+ai -> out
+```
 
 Dell AIOps (formerly CloudIQ, for a time APEX AIOps) is Dell's cloud-based monitoring and analytics application for
 Dell servers, storage, hyperconverged, data protection and network systems, with VMware integration. It is free for

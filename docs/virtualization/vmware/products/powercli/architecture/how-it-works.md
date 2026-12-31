@@ -12,7 +12,24 @@ How VCF PowerCLI modules, connections, objects and tasks work.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — How It Works](../../../../../assets/virtualization-vmware-powercli-architecture-how-it-works.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+scr: "Your script"
+con: "Connect-VIServer\nsave it in a variable"
+cmd: "Command with -Server"
+vc: "vCenter or ESXi"
+obj: "Object\ncan go out of date"
+tsk: "Task (-RunAsync)"
+chk: "Wait-Task, then\ncheck the result"
+scr -> con -> cmd -> vc
+vc -> obj: "reads"
+vc -> tsk: "changes"
+tsk -> chk
+```
 
 ## Module Structure
 

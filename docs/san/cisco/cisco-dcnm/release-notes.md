@@ -11,8 +11,6 @@ description: "Version history and release notes for Cisco DCNM."
 Version history and release notes for Cisco DCNM.
 </div>
 
-![Release Notes](../../../assets/cisco-dcnm-release-notes.svg)
-
 ## Version History
 
 !!! danger "DCNM is no longer supported"

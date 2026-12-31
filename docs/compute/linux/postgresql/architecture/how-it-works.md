@@ -11,7 +11,6 @@ PostgreSQL architecture — process model, shared buffer cache, WAL, MVCC, autov
 
 *Applies to: PostgreSQL 15.x / 16.x*
 </div>
-![PostgreSQL — How It Works](../../../../assets/compute-linux-postgresql-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

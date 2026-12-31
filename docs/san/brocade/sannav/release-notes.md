@@ -11,8 +11,6 @@ description: "Version history and release notes for Brocade SANnav."
 Version history and release notes for Brocade SANnav.
 </div>
 
-![Release Notes](../../../assets/sannav-release-notes.svg)
-
 ## Version History
 
 Checked against Broadcom on 2026-11-29. Versions without a verified date were removed.

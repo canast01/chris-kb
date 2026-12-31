@@ -11,8 +11,6 @@ description: "Version history and release notes for Dell PowerMax."
 Version history and release notes for Dell PowerMax.
 </div>
 
-![Release Notes](../../../../assets/powermax-release-notes.svg)
-
 ## Version History
 
 | Version | Released | Source |

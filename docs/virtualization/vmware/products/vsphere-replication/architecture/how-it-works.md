@@ -12,7 +12,21 @@ How legacy and Enhanced vSphere Replication move changes and create recovery poi
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — How It Works](../../../../../assets/virtualization-vmware-vsphere-replication-architecture-how-i.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+src: "Source ESXi host"
+rs: "Target replication server"
+th: "Target ESXi host"
+st: "Target storage"
+src -> rs: "Legacy\n(before 9.0.3)"
+src -> th: "Enhanced"
+rs -> st
+th -> st
+```
 
 ## Components
 

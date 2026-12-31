@@ -10,7 +10,6 @@ Which DD OS version to run, and when support ends.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Release Notes](../../../../assets/data-domain-release-notes.svg)
 
 ## Current versions
 

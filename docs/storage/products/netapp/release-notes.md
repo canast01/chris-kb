@@ -11,8 +11,6 @@ description: "Version history and release notes for NetApp."
 Version history and release notes for NetApp.
 </div>
 
-![Release Notes](../../../assets/netapp-release-notes.svg)
-
 ## Version History
 
 !!! warning "Unverified version history"

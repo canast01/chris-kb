@@ -11,7 +11,6 @@ How SnapCenter Server, plug-ins, its repository and ONTAP work together.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — How It Works](../../../../../assets/storage-netapp-snapcenter-architecture-how-it-works.svg)
 
 ```d2
 direction: down

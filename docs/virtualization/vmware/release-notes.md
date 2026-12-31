@@ -11,8 +11,6 @@ description: "Version history and release notes for VMware."
 Version history and release notes for VMware.
 </div>
 
-![Release Notes](../../assets/vmware-release-notes.svg)
-
 ## Version History
 
 !!! warning "Unverified version history"

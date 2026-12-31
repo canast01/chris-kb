@@ -11,7 +11,6 @@ How It Works reference covering Overview, Deployment Topology, Supported Hardwar
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![SANnav — How It Works](../../../../assets/san-brocade-sannav-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

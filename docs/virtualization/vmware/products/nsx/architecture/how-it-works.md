@@ -13,7 +13,6 @@ How It Works reference covering API Surfaces, Transport Nodes, Geneve Encapsulat
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![NSX — How It Works](../../../../../assets/virtualization-vmware-nsx-architecture-how-it-works.svg)
 
 ```plantuml
 @startuml

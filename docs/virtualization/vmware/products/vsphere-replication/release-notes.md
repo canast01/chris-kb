@@ -11,7 +11,6 @@ The key changes in vSphere Replication 9.x and the move to Protection and Recove
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![Release Notes](../../../../assets/vsphere-replication-release-notes.svg)
 
 ## Version History
 

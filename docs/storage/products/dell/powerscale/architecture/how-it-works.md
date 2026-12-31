@@ -12,8 +12,6 @@ How Dell PowerScale works, based on Dell's OneFS 9.13 CLI Administration Guide: 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — How It Works](../../../../../assets/storage-dell-powerscale-architecture-how-it-works.svg)
-
 ## Overview
 
 <!-- b1-ps -->

@@ -11,8 +11,6 @@ description: "Dell VPLEX GeoSynchrony release and support status from the 6.2 SP
 Version history and release notes for Dell VPLEX.
 </div>
 
-![Release Notes](../../../../assets/vplex-release-notes.svg)
-
 ## Before you begin
 
 Facts come from Dell's **VPLEX GeoSynchrony 6.2 Service Pack 2 Patch 1 Release Notes** (Rev. A00, July 2026) and

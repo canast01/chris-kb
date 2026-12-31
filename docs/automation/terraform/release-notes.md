@@ -11,8 +11,6 @@ description: "Version history and release notes for Terraform."
 Version history and release notes for Terraform.
 </div>
 
-![Release Notes](../../assets/terraform-release-notes.svg)
-
 ## Version History
 
 Source: [hashicorp/terraform GitHub releases](https://github.com/hashicorp/terraform/releases) (dates are the GitHub release publication dates, UTC). Current release: **1.17.3**.
