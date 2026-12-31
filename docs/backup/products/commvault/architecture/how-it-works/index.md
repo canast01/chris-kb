@@ -111,6 +111,7 @@ So **free space doesn't come at once.** And if new full backups stop, old ones s
 
 ## See also
 
+- [Plans](../../operations/plans/index.md)
 - [Ports](../ports.md)
 - [Design Standards](../design-standards/index.md)
 - [Deploy](../../deploy/index.md)

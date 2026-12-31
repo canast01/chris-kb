@@ -34,5 +34,10 @@ How to protect the backups, so that they are still there after an attack.
   <span>A list of what protects you best, and locked copies.</span>
 </a>
 
+<a class="kb-card" href="cyber-resilience/">
+  <strong>Cyber Resilience</strong>
+  <span>Find infected backups, and practice a recovery in a safe place.</span>
+</a>
+
 </div>
 

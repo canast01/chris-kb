@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — New Commvault pages, and a certification map
+
+- **Check your SQL Server log backups.** An incremental schedule in a plan doesn't back up the logs. [Schedules](backup/products/commvault/operations/plans/index.md#schedules).
+- **A green SLA report can hide a gap.** Failed SQL log backups and new servers don't show. [What it leaves out](backup/products/commvault/operations/plans/index.md#does-the-sla-tell-the-truth).
+- **Before you upgrade to 11.44:** Threat Scan counts servers for the license in a new way. [Look here first](backup/products/commvault/security/cyber-resilience/index.md#set-it-up).
+- **Workloads:** SQL Server, Oracle, Kubernetes, Microsoft 365, Active Directory, Entra ID and Salesforce. What is saved, and what isn't. [Read it](backup/products/commvault/operations/workloads/index.md).
+- **Cyber resilience:** find infected backups, and practice a recovery in a cleanroom. [Read it](backup/products/commvault/security/cyber-resilience/index.md).
+- **Certifications:** the four levels, and the page to read for each course. Commvault publishes no list of exam topics. [Map](backup/products/commvault/learning-path/exam-map.md).
+- The facts come from Commvault's guides. Nothing was run on a real system.
+
 ### 2026-12-31 — Diagrams that said nothing are gone
 
 - 73 pages showed the same generic boxes for every product. We removed them.

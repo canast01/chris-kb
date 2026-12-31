@@ -93,7 +93,7 @@ ESXi must reach the MediaAgent or access node. More: [Live recovery and live mou
 
 1. **Stop.** Take the attacked systems off the network. Call your security team
 2. Protect the backups: check that nobody is changing plans, storage or users. Look at **Monitor > Audit trail**
-3. Find the last clean backup. [Threat Scan](https://documentation.commvault.com/11.44/software/configuring_threat_scan.html) can help. It has its own license
+3. Find the last clean backup. [Threat Scan](https://documentation.commvault.com/11.44/software/configuring_threat_scan.html) can help: [how to use it](../../security/cyber-resilience/index.md#threat-scan). It has its own license
 4. Restore into a network that is cut off
 5. Check there. Change all passwords. Only then go live
 
@@ -160,6 +160,7 @@ More: [Recovery Assistant for Linux](https://documentation.commvault.com/11.44/c
 
 ## See also
 
+- [Workloads](../workloads/index.md)
 - [Procedures](../procedures/index.md)
 - [Common Issues](../../troubleshooting/common-issues/index.md)
 - [Encryption](../../security/encryption/index.md)

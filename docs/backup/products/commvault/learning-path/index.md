@@ -58,6 +58,7 @@ a -> b -> c -> d -> e
 
 ## See also
 
+- [Certification Map](exam-map.md)
 - [Commvault overview](../index.md)
 - [FAQ](../operations/faq.md)
 - [Release Notes](../release-notes.md)

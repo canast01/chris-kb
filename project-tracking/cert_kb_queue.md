@@ -7080,6 +7080,12 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
 - [x] backup/products/commvault
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+  - B2 (2026-12-31): added plans, workloads, cyber resilience, and a certification map. Facts read in
+    Commvault's 11.44 guides, with a source link per section. Not run on a real CommCell. Commvault
+    still publishes no exam objectives; the course portal needs a sign-in, so the map follows the
+    public course catalog. Not covered: Clumio, Storage Accelerator, Arlie, Indexing Advanced, SaaS
+    menus, Google Workspace, SAP HANA, Nutanix, AWS and Azure machines. The 11.44 guides disagree on
+    menu names (Manage > Plans or Policy > Plans; Backup destinations or Storage policies).
 - [x] backup/products/netbackup
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
   - B2 (2026-12-30): added policies and lifecycle policies, jobs and images, tuning, detection,

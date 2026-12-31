@@ -134,6 +134,7 @@ Before each big change: **Manage > Maintenance > DR backup (Daily)**, then **Run
 
 ## See also
 
+- [Plans](../plans/index.md)
 - [Backup and Restore](../backup-restore/index.md)
 - [Health Checks](../health-checks/index.md)
 - [Install and Upgrade](../install-upgrade/index.md)

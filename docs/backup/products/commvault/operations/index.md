@@ -29,6 +29,16 @@ Daily work with Commvault, restores, and care of the servers.
   <span>Servers, jobs, copies, storage and planned work.</span>
 </a>
 
+<a class="kb-card" href="plans/">
+  <strong>Plans</strong>
+  <span>Schedules, logs, retention, and what the SLA hides.</span>
+</a>
+
+<a class="kb-card" href="workloads/">
+  <strong>Workloads</strong>
+  <span>SQL, Oracle, Kubernetes, Microsoft 365, AD, Salesforce.</span>
+</a>
+
 <a class="kb-card" href="install-upgrade/">
   <strong>Install &amp; Upgrade</strong>
   <span>Upgrade to 11.44, in the right order.</span>

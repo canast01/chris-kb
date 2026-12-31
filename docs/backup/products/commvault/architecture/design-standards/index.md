@@ -99,6 +99,7 @@ Short, lower case, always the same order:
 
 ## See also
 
+- [Plans](../../operations/plans/index.md)
 - [How It Works](../how-it-works/index.md)
 - [Hardening](../../security/hardening/index.md)
 - [Backup and Restore](../../operations/backup-restore/index.md)
