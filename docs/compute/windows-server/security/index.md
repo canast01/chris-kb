@@ -2,37 +2,36 @@
 tags:
   - security
   - windows
-description: "Windows Server hardening — security baselines, local admin controls, Windows Firewall, audit policy, and BitLocker configuration."
+description: "Secure Windows Server: sign-in, admin access, encryption, Microsoft baselines, SMB signing and useful logs."
 ---
 # Windows Server — Security
 
 <div class="kb-summary">
-Windows Server hardening — security baselines, local admin controls, Windows Firewall, audit policy, and BitLocker configuration.
+Control who can sign in, protect the data, and close what you do not use.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>Active Directory, local accounts, and authentication configuration.</span>
+  <span>Kerberos and NTLM, Remote Desktop, service accounts and Credential Guard.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC, local groups, file permissions, and GPO-based access.</span>
+  <span>Local administrators, Windows LAPS, folder permissions and limited admin rights.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>BitLocker, TLS, and encrypted communication.</span>
+  <span>BitLocker, encrypted file shares, modern TLS and certificates.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baselines, CIS benchmarks, and compliance.</span>
+  <span>Microsoft baseline, SMBv1 and SMB signing, antivirus and logs.</span>
 </a>
 
 </div>
-

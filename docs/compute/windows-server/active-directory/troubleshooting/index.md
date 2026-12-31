@@ -4,37 +4,36 @@ tags:
   - windows
 search:
   boost: 1.5
-description: "Diagnosing AD replication failures, Kerberos errors, trust issues, SYSVOL sync problems, and LDAP query failures."
+description: "Fix Active Directory problems: replication, DNS, Kerberos, time, account lockouts, trust and Group Policy."
 ---
 # Active Directory — Troubleshooting
 
-
 <div class="kb-summary">
-Diagnosing AD replication failures, Kerberos errors, trust issues, SYSVOL sync problems, and LDAP query failures.
+Find out why sign-in, replication or Group Policy fails, one step at a time.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025 Active Directory*
 </div>
-![Active Directory — Troubleshooting](../../../../assets/compute-windows-server-active-directory-troubleshooting-inde.svg)
-
-
-
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Replication errors, Kerberos failures, time sync, and event log references.</span>
+  <span>Replication, DNS, Kerberos, time, lockouts, trust and Group Policy.</span>
 </a>
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>Diagnostic commands, LDAP diagnostics, and DNS dependency checks.</span>
+  <span>Seven steps, from <code>dcdiag</code> to the data Microsoft needs.</span>
+</a>
+
+<a class="kb-card" href="known-issues/">
+  <strong>Known Issues</strong>
+  <span>Error messages for replication, sign-in, DNS and FSMO roles.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>Microsoft support procedures and data collection for vendor cases.</span>
+  <span>What to collect, and how to open a case with Microsoft.</span>
 </a>
 
 </div>
-

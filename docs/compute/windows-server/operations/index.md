@@ -2,23 +2,56 @@
 tags:
   - operations
   - windows
-description: "Windows Server — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more."
+description: "Daily Windows Server work: health checks, procedures, commands, updates and upgrades, backup, scripts and FAQ."
 ---
 # Windows Server — Operations
 
 <div class="kb-summary">
-Windows Server — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
+Daily work on Windows servers: check, change, update, back up and restore.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Routine checks, service validation, and status verification.</span></a>
-<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Day-to-day operational tasks and how-to guides.</span></a>
-<a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Quick reference for common problems and resolutions.</span></a>
-<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Commands, syntax, and quick reference.</span></a>
-<a class="kb-card" href="install-upgrade/"><strong>Install & Upgrade</strong><span>Installation, upgrade, patching, and decommission.</span></a>
-<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts and reusable code.</span></a>
-<a class="kb-card" href="backup-restore/"><strong>Backup & Restore</strong><span>Backup configuration, restore procedures, and validation.</span></a>
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+
+<a class="kb-card" href="health-checks/">
+  <strong>Health Checks</strong>
+  <span>A routine to run, what good looks like, and what to do if a check fails.</span>
+</a>
+
+<a class="kb-card" href="procedures/">
+  <strong>Procedures</strong>
+  <span>Restart safely, add or grow a disk, change a service, share a folder.</span>
+</a>
+
+<a class="kb-card" href="install-upgrade/">
+  <strong>Install &amp; Upgrade</strong>
+  <span>Supported upgrades, monthly updates, and how to retire a server.</span>
+</a>
+
+<a class="kb-card" href="backup-restore/">
+  <strong>Backup &amp; Restore</strong>
+  <span>Back up a server, then restore files, the system state or everything.</span>
+</a>
+
+<a class="kb-card" href="cli-reference/">
+  <strong>CLI Reference</strong>
+  <span>Commands for services, disks, network, firewall, logs and users.</span>
+</a>
+
+<a class="kb-card" href="scripts/">
+  <strong>Scripts</strong>
+  <span>Health report, expiring certificates and local administrators.</span>
+</a>
+
+<a class="kb-card" href="common-issues/">
+  <strong>Current Issues</strong>
+  <span>Certificate and support end dates, and changes in Windows Server 2025.</span>
+</a>
+
+<a class="kb-card" href="faq/">
+  <strong>FAQ</strong>
+  <span>Short answers to common questions.</span>
+</a>
+
 </div>

@@ -19,6 +19,18 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Windows Server and SQL Server pages corrected
+
+- **Never put service accounts in Protected Users.** The old learning path said to do it, but their sign-in fails. [New learning path](compute/windows-server/learning-path/index.md).
+- **Active Directory ports:** port 9389, which PowerShell needs, was missing. A fixed replication port needs **two** settings, and clients use both ports. [Ports](compute/windows-server/active-directory/architecture/ports.md#fixed-rpc-ports).
+- **Windows Server 2025 can block old LDAP apps**, because new domains require signing. [Find them first](compute/windows-server/active-directory/architecture/ports.md#other-apps-and-linux-to-a-dc).
+- **SQL Server ports:** there's no fixed port for availability groups. 5022 is only the usual example. [Ports](compute/windows-server/sql-server/architecture/ports.md).
+- **New SQL drivers check the certificate.** Why apps fail after a driver update, and the safe fix. [Drivers](compute/windows-server/sql-server/architecture/integrations.md#new-drivers-encrypt-by-default).
+- **SQL error numbers:** what each one means and what to check first. [Look one up](compute/windows-server/sql-server/troubleshooting/known-issues.md).
+- **Performance limits** now come from Microsoft. The old ones had no source. [Limits](compute/windows-server/troubleshooting/diagnostics/index.md#microsofts-limits).
+- **MDT is retired**, and WDS is on its way out. [What to use](compute/windows-server/learning-path/index.md#stage-2-build-one).
+- The facts come from Microsoft's documentation. Nothing was run on a real server.
+
 ### 2026-12-31 — New SnapMirror pages, and an exam map
 
 - **Storage VM recovery:** all steps with commands, there and back. After a failover, servers with LUNs see nothing until you map the LUNs again. [Read it](storage/products/netapp/snapmirror/operations/svm-dr.md).

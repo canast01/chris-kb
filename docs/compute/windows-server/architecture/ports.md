@@ -5,125 +5,131 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update..."
+description: "Firewall ports for Windows Server: remote management, event forwarding, updates, monitoring and backup."
 ---
 # Windows Server — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update, and backup agent access.
+The firewall ports to manage, update, monitor and back up a Windows server.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
-![Windows Server — Ports and Network Requirements](../../../assets/compute-windows-server-architecture-ports.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+ad: "Admin workstation\nor jump host"
+s: "Windows server"
+dc: "Domain controllers"
+up: "WSUS or\nWindows Update"
+ev: "Event collector"
+ad -> s: "5985 / 5986,\n3389"
+s -> dc: "sign-in, DNS,\ntime"
+s -> up: "8530 / 8531\nor 80 / 443"
+s -> ev: "5985 / 5986"
+```
 
 ## Before you begin
 
-- RDP (3389) must only be reachable from jump hosts — never expose directly to the internet
-- WinRM (5985/5986) is the preferred remote management channel for Ansible and PowerShell remoting — use 5986 (HTTPS) in production
-- DCOM/RPC (135 + dynamic ports) is needed for Windows admin tools (Server Manager, remote event logs, registry) — restrict where possible
-- Restrict all management ports to the management source IP range at the Windows Firewall level
+- Allow management ports **only from admin workstations or jump hosts**. Never open Remote Desktop to the internet.
+- Open only what you use. The server's own firewall and the network firewall must both allow it.
 
----
+## Remote management to the server
 
-## Inbound — Remote Management
+| Port | Protocol | Used for |
+|---|---|---|
+| 5985 | TCP | PowerShell remoting and WinRM over HTTP |
+| 5986 | TCP | WinRM over HTTPS. Needs a certificate and a listener |
+| 3389 | TCP, UDP | Remote Desktop |
+| 22 | TCP | OpenSSH, if you use it. Windows Server 2025 has it installed, but you still turn it on |
+| 445 | TCP | File shares, including admin shares |
+| 135 and 49152–65535 | TCP | Older consoles, remote WMI and other RPC tools |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 3389 | TCP | Jump hosts, admin workstations | RDP — Remote Desktop Protocol (graphical management) |
-| 5985 | TCP | Ansible control node, PowerShell remoting source | WinRM HTTP (non-production only) |
-| 5986 | TCP | Ansible control node, PowerShell remoting source | WinRM HTTPS (production — encrypted PS remoting) |
-| 22 | TCP | Jump hosts (if OpenSSH installed) | SSH — optional; enabled via Windows optional feature |
-| 445 | TCP | Management systems, domain controllers | SMB — Group Policy, SYSVOL, admin file shares (ADMIN$) |
-| 135 | TCP | Management workstations | DCOM/RPC endpoint mapper (Windows admin tools) |
-| 49152–65535 | TCP | Management workstations | Dynamic RPC (Server Manager, remote registry, WMI) |
+**Is 5985 safe?** After sign-in, PowerShell remoting encrypts its traffic on **both** ports. In a domain, connect by **computer name**, so Kerberos also proves which server you reached. Use 5986 when Kerberos can't be used, such as with an IP address or a server outside the domain. Don't allow Basic authentication over 5985, because it has no encryption.
 
----
+## Domain, DNS and time
 
-## Inbound — Monitoring Agents
+A domain member needs several ports to its domain controllers. Use the
+[Active Directory port list](../active-directory/architecture/ports.md#clients-and-member-servers-to-a-dc).
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 9182 | TCP | Prometheus scraper | windows_exporter — OS metrics (WMI-based) |
-| 10050 | TCP | Zabbix Server / Proxy | Zabbix agent passive mode |
+## Updates
 
----
+| From the server to | Port | Notes |
+|---|---|---|
+| WSUS server | 8530 / 8531 TCP | HTTP and HTTPS. Older setups can use 80 and 443. **With HTTPS, keep the HTTP port open too** |
+| Windows Update | 80 and 443 TCP | Allow Microsoft's **names**, not IP addresses, because the addresses change |
 
-## Outbound — Monitoring and Event Reporting
+## Event forwarding
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 10051 | TCP | Zabbix Server / Proxy | Zabbix agent active mode |
-| 514 | UDP/TCP | Syslog server | Windows Event Log forwarding |
+| From | To | Port |
+|---|---|---|
+| Server | Windows event collector | 5985 TCP (HTTP) or 5986 TCP (HTTPS), when the server starts the connection |
+| Collector | Server | The same ports, when the collector starts the connection |
 
----
+Windows event forwarding uses WinRM, **not syslog**. Port 514 is only for a separate syslog agent, so use that product's port list.
 
-## Outbound — Domain, Time, and Updates
+## Monitoring and backup
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 123 | UDP | NTP / Domain Controller | W32tm time synchronisation |
-| 53 | TCP/UDP | DNS server | Name resolution |
-| 389/636 | TCP | Active Directory DCs | LDAP/LDAPS — domain authentication |
-| 88 | TCP/UDP | Active Directory DCs | Kerberos |
-| 445 | TCP | Domain Controllers | Group Policy, SYSVOL, NETLOGON |
-| 443 | TCP | WSUS server or windowsupdate.microsoft.com | Windows Update |
-| 8530/8531 | TCP | WSUS server (self-hosted) | WSUS HTTP/HTTPS update delivery |
+| Product | Port | Direction |
+|---|---|---|
+| Prometheus `windows_exporter` | 9182 TCP by default | Prometheus to the server. Its metrics page has no sign-in by default, so limit who can reach it |
+| Backup agents | Different for each product | [Commvault](../../../backup/products/commvault/architecture/ports.md), [NetBackup](../../../backup/products/netbackup/architecture/ports.md), [Veeam](../../../backup/products/veeam/architecture/ports.md) |
 
----
+For any other agent, use the vendor's port list.
 
-## Outbound — Backup Agent
+## Failover clusters
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 8400 | TCP | Commvault CommServe / Media Agent | Commvault backup agent |
-| 1556 | TCP | NetBackup Primary Server | NetBackup client connection |
-| 9392 | TCP | Veeam VBR Server | Veeam agent-based backup |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Jump hosts | Windows Server | 3389 | RDP — restrict to jump host IPs only |
-| Ansible / PS remoting | Windows Server | 5986 | WinRM HTTPS — encrypted PS sessions |
-| Management tools | Windows Server | 135, 49152-65535 | DCOM/RPC — restrict range where possible |
-| Prometheus | Windows Server | 9182 | windows_exporter scrape |
-| Windows Server | NTP | 123 UDP | Time sync |
-| Windows Server | WSUS / WU | 443, 8530 | Patch delivery |
-| Windows Server | AD / DNS | 389, 636, 88, 445 | Domain membership |
-
----
+Cluster nodes need more ports between them. See
+[cluster ports](../sql-server/architecture/ports.md#failover-cluster-nodes).
 
 ## Verify
 
+From the admin workstation:
+
 ```powershell
-# From jump host — test RDP port
-Test-NetConnection -ComputerName <windows-server> -Port 3389
-
-# From Ansible / PS remoting host — test WinRM
-Test-NetConnection -ComputerName <windows-server> -Port 5986
-
-# From Prometheus server — test windows_exporter
-Invoke-WebRequest http://<windows-server>:9182/metrics | Select-Object -First 5
-
-# From Windows Server — test NTP sync
-w32tm /query /status
-
-# From Windows Server — test AD connectivity
-nltest /dsgetdc:corp.local
-
-# From Windows Server — test WSUS
-wuauclt /detectnow
-Get-WindowsUpdateLog | Select-String "AU detected" | Select-Object -Last 5
+$s = 'server01.example.com'
+5985, 3389, 445 | ForEach-Object {
+  $r = Test-NetConnection -ComputerName $s -Port $_ -WarningAction SilentlyContinue
+  '{0,5}  {1}' -f $_, $r.TcpTestSucceeded
+}
+Test-WSMan -ComputerName $s -Authentication Default
 ```
+
+It works when the ports you need show `True` and `Test-WSMan` returns a version.
+
+On the server:
+
+```powershell
+w32tm /query /status
+nltest /dsgetdc:example.com
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess
+```
+
+To make the server look for updates now, use this. `wuauclt /detectnow` was **removed in Windows Server 2016**:
+
+```powershell
+$AutoUpdates = New-Object -ComObject "Microsoft.Update.AutoUpdate"
+$AutoUpdates.DetectNow()
+```
+
+Nothing here was run on a real server.
+
+Sources: [port list for Windows services](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements),
+[Remote Desktop ports](https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds),
+[PowerShell remoting security](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security),
+[event forwarding](https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription),
+[WSUS setup](https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus),
+[WSUS ports](https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports),
+[removed features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server),
+[OpenSSH](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse),
+[windows_exporter](https://github.com/prometheus-community/windows_exporter)
 
 ---
 
 ## See also
 
-- [Windows Server — Architecture](../how-it-works/)
-- [Windows Server — Operations](../../operations/)
 - [Active Directory — Ports](../active-directory/architecture/ports.md)
 - [SQL Server — Ports](../sql-server/architecture/ports.md)
 - [Ansible — Ports](../../../automation/ansible/architecture/ports.md)

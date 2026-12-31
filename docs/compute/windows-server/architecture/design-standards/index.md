@@ -174,7 +174,7 @@ Windows Update is managed via WSUS or Windows Update for Business, not via direc
 (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate").WUServer
 
 # Force update detection
-wuauclt /detectnow
+(New-Object -ComObject "Microsoft.Update.AutoUpdate").DetectNow()
 UsoClient StartScan
 ```
 

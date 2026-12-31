@@ -36,6 +36,11 @@ Windows Server Active Directory forest with multi-site domain controllers, Kerbe
   <span>Sizing guidelines, design standards, and best practices.</span>
 </a>
 
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports for clients, apps, domain controllers and admin tools.</span>
+</a>
+
 </div>
 
 ## FSMO Roles

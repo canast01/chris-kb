@@ -6,146 +6,145 @@ tags:
   - firewall
   - ports
   - identity
-description: "Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos..."
+description: "Firewall ports for Active Directory: clients, apps, domain controllers and admin tools, and how to use fixed RPC ports."
 ---
 # Active Directory — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos. Required for any firewall between clients and domain controllers, or between AD sites.
+The firewall ports that clients, apps, admin tools and other domain controllers (DCs) need to reach a DC.
 
-*Applies to: Windows Server 2019 / 2022 Active Directory*
+*Applies to: Windows Server 2019 / 2022 / 2025 Active Directory*
 </div>
-![Active Directory — Ports and Network Requirements](../../../../assets/compute-windows-server-active-directory-architecture-ports.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+cl: "Clients and\nmember servers"
+ap: "Other apps\nand Linux"
+dc: "Domain controller"
+dc2: "Other domain\ncontrollers"
+cl -> dc: "sign-in, policy,\nRPC"
+ap -> dc: "LDAPS,\nKerberos"
+dc -> dc2: "replication:\n135 and RPC"
+```
 
 ## Before you begin
 
-- Active Directory uses a large dynamic RPC port range (49152–65535) for replication and some admin operations — this is difficult to firewall without restricting the range via GPO
-- Restrict the dynamic RPC range using the registry key `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\TCP/IP Port` (or Group Policy) to narrow the range for inter-site replication firewalls
-- All domain-joined systems need at minimum: 53 (DNS), 88 (Kerberos), 389 (LDAP), 445 (SMB) to reach a DC in their site
-- LDAPS (636) is strongly preferred over LDAP (389) for any non-Windows client or application integration — enable and enforce via Group Policy or CA-signed DC certificates
+- You need the DC addresses, the client networks and a change window for the firewall.
+- Not every port is needed everywhere. Microsoft says so too. Open what your setup uses, and test it.
+- RPC uses port 135 first, then a **dynamic port from 49152 to 65535**. If only 135 is open, sign-in and replication fail in confusing ways.
 
----
+## Clients and member servers to a DC
 
-## Client Authentication — All Domain-Joined Systems
+| Port | Protocol | Used for |
+|---|---|---|
+| 53 | TCP, UDP | DNS, if the DC is the DNS server |
+| 88 | TCP, UDP | Kerberos sign-in |
+| 123 | **UDP** | Time |
+| 135 | TCP | RPC endpoint mapper: tells the client which dynamic port to use |
+| 389 | TCP, **UDP** | LDAP. **UDP is needed to find a DC** |
+| 445 | TCP | SMB: Group Policy files (SYSVOL) and logon scripts |
+| 464 | TCP, UDP | Password change |
+| 49152–65535 | TCP | RPC for Netlogon and account lookups, unless you set [fixed ports](#fixed-rpc-ports) |
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 53 | TCP/UDP | All domain-joined clients | DC (DNS server) | DNS — domain name resolution (required first) |
-| 88 | TCP/UDP | All domain-joined clients | DC (KDC) | Kerberos authentication |
-| 389 | TCP/UDP | All domain-joined clients | DC | LDAP — user and computer object queries |
-| 445 | TCP | All domain-joined clients | DC | SMB — Group Policy application, SYSVOL access, NETLOGON |
-| 135 | TCP | All domain-joined clients | DC | RPC endpoint mapper (Netlogon, trust operations) |
-| 49152–65535 | TCP | All domain-joined clients | DC | Dynamic RPC (Netlogon, RPC-based admin) |
-| 464 | TCP/UDP | All domain-joined clients | DC | Kerberos password change (kpasswd) |
-| 123 | UDP | All clients | DC or NTP server | NTP — Kerberos requires ≤5 min clock skew |
+The Microsoft LDAP client can also ping the DC while it waits for an answer. If ping is blocked, slow requests can time out.
 
----
+## Other apps and Linux to a DC
 
-## Application Integration (LDAP/LDAPS)
+| Port | Protocol | Used for |
+|---|---|---|
+| 636 | TCP | LDAPS |
+| 389 | TCP | LDAP. Use it with StartTLS, or with signing |
+| 3269 | TCP | Global catalog over TLS, for a forest with several domains |
+| 3268 | TCP | Global catalog without TLS |
+| 88 | TCP, UDP | Kerberos |
 
-Non-Windows applications (Linux, vCenter, Nutanix, etc.) that integrate with AD for authentication:
+- LDAPS works when the DC has a suitable certificate. You don't turn it on with Group Policy.
+- **Windows Server 2025 requires LDAP signing by default in new deployments**, and after an upgrade if no signing policy was set. Apps that send a plain password over 389 stop working. Find them before you upgrade: events **2887** and **2889** in the Directory Service log.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 636 | TCP | Application servers | DC | LDAPS — encrypted LDAP (preferred for all non-Windows integrations) |
-| 389 | TCP | Application servers | DC | LDAP (plain-text — only if LDAPS not supported; add firewall encryption) |
-| 3268 | TCP | Application servers | DC | Global Catalog LDAP (multi-domain environments) |
-| 3269 | TCP | Application servers | DC | Global Catalog LDAPS (preferred) |
-| 88 | TCP/UDP | Application servers | DC (KDC) | Kerberos (Linux Kerberos, NFS Kerberos, SMB Kerberos) |
+## DC to DC
 
----
+| Port | Protocol | Used for |
+|---|---|---|
+| 135 | TCP | RPC endpoint mapper |
+| 49152–65535 | TCP | Directory replication and SYSVOL replication (DFSR). **Both use RPC** |
+| 53 | TCP, UDP | DNS |
+| 88 | TCP, UDP | Kerberos |
+| 123 | UDP | Time |
+| 389 | TCP, UDP | LDAP |
+| 445 | TCP | SMB. DFSR itself uses it only when it creates a new, empty replicated folder |
+| 464 | TCP, UDP | Password change |
+| 636, 3268, 3269 | TCP | LDAPS and global catalog, if you use them |
 
-## DNS (Domain Controller as DNS Server)
+The list is the same inside a site and between sites.
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 53 | UDP | All DNS clients | DNS queries (standard — all queries under 512 bytes) |
-| 53 | TCP | DNS resolvers, DCs | DNS queries over 512 bytes, zone transfers |
+## Admin tools to a DC
 
----
+| Port | Protocol | Used for |
+|---|---|---|
+| 9389 | TCP | Active Directory Web Services. **The Active Directory PowerShell module needs it** |
+| 135 and 49152–65535 | TCP | Older consoles and remote WMI |
+| 389 | TCP | Directory consoles |
+| 445 | TCP | Files on the DC |
+| 5985 / 5986 | TCP | PowerShell remoting |
+| 3389 | TCP, UDP | Remote Desktop |
 
-## DC-to-DC Replication (Intra-Site)
+Allow these only from admin workstations or jump hosts.
 
-Intra-site replication is initiated by KCC using RPC over IP.
+## Fixed RPC ports
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 135 | TCP | DC ↔ DC | RPC endpoint mapper (replication setup) |
-| 49152–65535 | TCP | DC ↔ DC | Dynamic RPC — AD replication data |
-| 389 | TCP/UDP | DC ↔ DC | LDAP replication |
-| 445 | TCP | DC ↔ DC | SMB — SYSVOL/NETLOGON DFS replication (DFSR) |
+You can give RPC fixed ports, so the firewall doesn't need the whole range. Set **both** values on **every** DC, with a **different** free port for each:
 
----
+| Registry key under `HKLM\SYSTEM\CurrentControlSet\Services` | Value (DWORD) | To apply it |
+|---|---|---|
+| `NTDS\Parameters` | `TCP/IP Port` | Restart the DC |
+| `Netlogon\Parameters` | `DCTcpipPort` | Restart the Netlogon service |
 
-## DC-to-DC Replication (Inter-Site — Across Firewall)
-
-For inter-site replication through a perimeter or WAN firewall. Restrict the dynamic RPC range to a known set of ports on the DC for manageability.
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 135 | TCP | DC (Site A) ↔ DC (Site B) | RPC endpoint mapper |
-| 49152–65535 | TCP | DC (Site A) ↔ DC (Site B) | Dynamic RPC for replication — restrict range via registry or GPO |
-| 389 | TCP/UDP | DC (Site A) ↔ DC (Site B) | LDAP replication |
-| 445 | TCP | DC (Site A) ↔ DC (Site B) | DFSR (SYSVOL) — DFS replication uses SMB |
-| 53 | TCP/UDP | DC (Site A) ↔ DC (Site B) | DNS zone transfer (if DCs are DNS servers for both sites) |
-
----
-
-## Remote Administration
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 3389 | TCP | Admin workstations | DC | RDP — remote desktop for DC management |
-| 5985 | TCP | Admin workstations | DC | WinRM — PowerShell remoting (HTTP) |
-| 5986 | TCP | Admin workstations | DC | WinRM — PowerShell remoting (HTTPS) |
-| 445 | TCP | Admin workstations | DC | SMB — administrative file share access (SYSVOL, admin$) |
-| 135 | TCP | Admin workstations | DC | DCOM/RPC (Windows admin tools: ADUC, DNS Manager, etc.) |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| All domain clients | DC | 53, 88, 389, 445, 135, 464 | Core auth — all domain-joined systems |
-| All domain clients | DC | 49152-65535 TCP | Dynamic RPC — restrict range in GPO if firewalled |
-| App servers (non-Windows) | DC | 636, 3268/3269 | LDAPS preferred over LDAP |
-| DC ↔ DC (intra-site) | DC ↔ DC | 135, 445, 49152-65535 | Replication — typically same L2 |
-| DC ↔ DC (inter-site) | DC ↔ DC | 135, 445, 389, 49152-65535 | Inter-site firewall; restrict dynamic range |
-| Admin workstations | DC | 3389, 5985, 5986 | Management — restrict to jump hosts |
-
----
+- **Clients use both ports too**, not only other DCs. Open both ports from the client networks.
+- If both values use the same port, event **5809** reports a conflict. The same event can appear after a Netlogon restart with a unique port, and Microsoft says you can ignore it then.
+- DFSR isn't covered by these values. It needs its own fixed port, or the dynamic range.
+- Back up the registry first, change one DC at a time, and check replication before the next one. Keep the dynamic range open until every DC works.
 
 ## Verify
 
+Run this on a client. It only tests the connection:
+
 ```powershell
-# From a domain-joined client — test core AD ports
-Test-NetConnection -ComputerName dc01.corp.local -Port 389
-Test-NetConnection -ComputerName dc01.corp.local -Port 636
-Test-NetConnection -ComputerName dc01.corp.local -Port 88
-Test-NetConnection -ComputerName dc01.corp.local -Port 445
+$dc = 'dc01.example.com'
+53, 88, 135, 389, 445, 464, 636, 9389 | ForEach-Object {
+  $r = Test-NetConnection -ComputerName $dc -Port $_ -WarningAction SilentlyContinue
+  '{0,5}  {1}' -f $_, $r.TcpTestSucceeded
+}
+nltest /dsgetdc:example.com
+Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.example.com
+```
 
-# From a Linux client — test Kerberos and LDAP
-nc -zv dc01.corp.local 88
-nc -zv dc01.corp.local 636
+- `Test-NetConnection` tests **TCP only**. `nltest` finding a DC is the better test for UDP 389.
+- `False` for 636 can also mean the DC has no certificate.
 
-# Test DNS resolution of the domain
-nslookup corp.local <dc-ip>
-nslookup -type=SRV _kerberos._tcp.corp.local <dc-ip>
+On a DC, check replication:
 
-# From a DC — check replication health
+```powershell
 repadmin /replsummary
 repadmin /showrepl
-
-# From a DC — check DNS zone transfer
-dnscmd dc01 /zoneprint corp.local | head -30
 ```
+
+It works when `fails` is 0 for every DC and the last success is recent.
+
+Nothing here was run on a real domain.
+
+Sources: [firewall for domains and trusts](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts),
+[port list for Windows services](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements),
+[fixed RPC ports](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/restrict-ad-rpc-traffic-to-specific-port),
+[LDAP signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)
 
 ---
 
 ## See also
 
-- [Active Directory — Architecture](../how-it-works/)
-- [Active Directory — Deploy](../../deploy/)
-- [Active Directory — Operations](../../operations/)
-- [Active Directory — Security](../../security/)
+- [Active Directory — How It Works](how-it-works.md)
+- [Active Directory — Authentication](../security/authentication.md)
+- [Active Directory — Diagnostics](../troubleshooting/diagnostics.md)
+- [Windows Server — Ports](../../architecture/ports.md)

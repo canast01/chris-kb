@@ -2,47 +2,51 @@
 tags:
   - operations
   - windows
-description: "Active Directory day-to-day operations — user and group management, GPO administration, replication health, and OU structure."
+description: "Daily Active Directory work: health checks, users and groups, Group Policy, domain controllers, upgrades and backup."
 ---
 # Active Directory — Operations
 
 <div class="kb-summary">
-Active Directory day-to-day operations — user and group management, GPO administration, replication health, and OU structure.
+Daily work in Active Directory: check it, change it safely, upgrade it and be able to restore it.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025 Active Directory*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Command reference for AD administration.</span>
-</a>
-
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Daily checks, replication health, and DC status.</span>
+  <span>A routine for replication and domain controllers, plus weekly and monthly checks.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Change readiness, maintenance windows, and group/GPO procedures.</span>
+  <span>Groups, leavers, Group Policy, adding or removing a DC, and FSMO roles.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install &amp; Upgrade</strong>
-  <span>Version matrix, upgrade paths, and lifecycle management.</span>
+  <span>Replace domain controllers, move SYSVOL to DFSR and raise the functional level.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup &amp; Restore</strong>
-  <span>AD backup procedures and authoritative restore workflows.</span>
+  <span>Back up a DC, use the Recycle Bin, and recover a DC or the forest.</span>
+</a>
+
+<a class="kb-card" href="cli-reference/">
+  <strong>CLI Reference</strong>
+  <span>Commands for replication, DC health, trust, time, users and Group Policy.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for AD health, user audit, and operations.</span>
+  <span>Unused accounts, administrators, lockouts and risky settings.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+<a class="kb-card" href="faq/">
+  <strong>FAQ</strong>
+  <span>Short answers to common questions.</span>
+</a>
+
 </div>

@@ -2,45 +2,60 @@
 tags:
   - architecture
   - windows
-description: "Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in..."
+description: "Windows Server architecture: editions, Server Core or Desktop Experience, integrations, design standards and ports."
 ---
 # Windows Server — Architecture
 
 <div class="kb-summary">
-Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in Standard and Datacenter editions with Server Core (recommended) or Desktop Experience installation.
+How Windows Server is built, which edition and installation type to choose, and what it connects to.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
-
-![Windows Server — Architecture — Diagram](../../../assets/compute-windows-server-architecture-diagram.svg)
-![Windows Server Architecture](../../../assets/windows-server-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Edition and installation types, key server roles, critical services, common ports, event log channels, and PowerShell reference.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">Active Directory, Group Policy, SAN/SMB storage connectivity, Hyper-V, and monitoring via WMI/WinRM.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Edition selection criteria, Server Core baseline, patch management policy, and firewall rule standards.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Editions, installation types and server roles.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Domain and DNS, monitoring and backup agents, iSCSI and Fibre Channel.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Build baseline, Group Policy, names, time, updates and local accounts.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports to manage, update, monitor and back up a server.</span>
+</a>
+
 </div>
 
-## Editions
+## Choose an edition
 
-| Version | Edition | Key Differentiator |
+| | Standard | Datacenter |
 |---|---|---|
-| Windows Server 2019/2022/2025 | Standard | Up to 2 Hyper-V VMs per licence |
-| Windows Server 2019/2022/2025 | Datacenter | Unlimited Hyper-V VMs; Storage Spaces Direct, SDN |
-| All | Server Core | No GUI; smaller attack surface; recommended for production |
-| All | Desktop Experience | Full GUI; required for some legacy management tools |
+| Windows virtual machines covered, when all the host's cores are licensed | 2 | Unlimited |
+| Storage Spaces Direct | No | Yes |
+| Network Controller (software-defined networking) | No | Yes |
+| Hyper-V, failover clustering, Active Directory, file server | Yes | Yes |
 
-## Topology
+You can license the same host again with Standard to cover two more virtual machines. With many on one host, Datacenter can cost less. Check your own agreement.
 
+## Choose an installation type
+
+| | Server Core | Desktop Experience |
+|---|---|---|
+| Desktop | No. You use PowerShell, `SConfig` and remote tools | Yes |
+| Choose it when | Microsoft's recommendation, unless you need the desktop | An app or a tool on the server needs it |
+
+**You can't switch between them later.** You must install Windows again. Check that your app, backup and monitoring agents support Server Core first.
+
+Sources: [compare editions](https://learn.microsoft.com/en-us/windows-server/get-started/editions-comparison),
+[Server Core or Desktop Experience](https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience),
+[licensing](https://www.microsoft.com/en-us/windows-server/pricing)

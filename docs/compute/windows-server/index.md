@@ -1,44 +1,61 @@
 ---
 tags:
   - windows
-description: "Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS patch management, and PowerShell remoting for..."
+description: "Windows Server guides: architecture, deployment, daily operations, security, troubleshooting, Active Directory and SQL Server."
 ---
 # Windows Server
 
 <div class="kb-summary">
-Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS patch management, and PowerShell remoting for enterprise server workloads.
+Plan, install, run, secure and fix Windows servers, Active Directory and SQL Server.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>How it works, integrations, and design standards.</span>
+  <span>How it works, design standards, integrations and ports.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>Install a server, name it, update it, join the domain and secure it.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, backup, and scripts.</span>
+  <span>Health checks, procedures, commands, updates, backup and scripts.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
+  <span>Sign-in, access, encryption and hardening.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
+  <span>Find the cause of common problems and collect evidence.</span>
 </a>
 
-<a class="kb-card" href="active-directory/"><strong>Active Directory</strong><span>Domain Services, DNS, FSMO roles, replication, trusts, and group policy.</span></a>
-<a class="kb-card" href="sql-server/"><strong>SQL Server</strong><span>SQL Server installation, AG configuration, backup, monitoring, and performance.</span></a>
+<a class="kb-card" href="active-directory/">
+  <strong>Active Directory</strong>
+  <span>Domains, domain controllers, replication, Group Policy and recovery.</span>
+</a>
+
+<a class="kb-card" href="sql-server/">
+  <strong>SQL Server</strong>
+  <span>Install, back up, secure and fix SQL Server, with availability groups.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>New to Windows Server? The order to read these pages in.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>Versions, terms and upgrade paths.</span>
+</a>
 
 </div>

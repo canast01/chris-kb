@@ -7,131 +7,125 @@ tags:
   - firewall
   - ports
   - database
-description: "Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote..."
+description: "Firewall ports for SQL Server: default and named instances, availability groups, failover clusters, SSIS and mail."
 ---
 # SQL Server — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote access, and SQL Agent mail.
+The firewall ports for SQL Server clients, availability groups, failover clusters and related services.
 
-*Applies to: SQL Server 2019 / 2022*
+*Applies to: SQL Server 2019 / 2022 / 2025 on Windows*
 </div>
-![SQL Server — Ports and Network Requirements](../../../../assets/compute-windows-server-sql-server-architecture-ports.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+app: "Apps and\nadmin tools"
+br: "SQL Server\nBrowser"
+p: "Primary replica"
+s: "Secondary replica"
+app -> br: "UDP 1434:\nwhich port?"
+app -> p: "TCP 1433 or\nyour port"
+p -> s: "endpoint port,\noften 5022"
+```
 
 ## Before you begin
 
-- SQL Server default instance listens on TCP 1433 — this is the standard port for all client connections
-- Named instances use dynamic ports; SQL Browser (UDP 1434) is required to resolve the dynamic port unless a static port is set per instance
-- Always On Availability Groups require TCP 5022 (database mirroring endpoint) to be open between all replicas
-- Block 1433 from internet-facing zones; only allow from known application server and management IP ranges
+- **Find the real ports first.** Only 1433 for a default instance is a default. Named instances and availability groups use ports that someone chose, or that change.
+- Allow SQL Server only from the app servers, admin workstations and backup or monitoring servers that need it.
 
----
+## Clients to SQL Server
 
-## Inbound — Client / Application Connections
+| What | Port | Notes |
+|---|---|---|
+| Default instance | 1433 TCP | |
+| Named instance | A **dynamic** TCP port | It can change when SQL Server starts. **Give it a fixed port** before you write a firewall rule |
+| SQL Server Browser | 1434 **UDP** | Tells clients the port of a named instance. Not needed if clients connect to the port directly |
+| Availability group listener | The port you chose | If it isn't 1433, clients must add the port to the connection string |
+| Dedicated admin connection | 1434 **TCP** for a default instance | For emergencies. **Remote use is off by default.** For a named instance, look in the error log |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 1433 | TCP | Application servers, SSMS admin workstations, Veeam, Commvault, SnapCenter | SQL Server default instance — client connections |
-| 1434 | UDP | Clients requiring named instance resolution | SQL Browser — returns dynamic port for named instances |
+Management Studio, backup and monitoring tools use the same instance port.
 
-For named instances with a static port configured, only 1433 (or the static port) is needed — SQL Browser is optional.
+## Availability groups
 
----
+| Between | Port | Notes |
+|---|---|---|
+| All replicas, both directions | The database mirroring endpoint's TCP port | **There's no fixed default.** Examples and wizards use 5022 |
 
-## Inbound — Remote Management (SSMS, PowerShell)
+Each instance has one such endpoint for all its availability groups. **Clients don't use it.** The secondary replicas also need the [cluster ports](#failover-cluster-nodes) if the group runs on a Windows failover cluster.
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 1433 | TCP | Admin workstations (SSMS, sqlcmd) | Direct SQL connection for management |
-| 135 | TCP | Admin workstations | DCOM/RPC endpoint mapper (remote WMI/DCOM SQL management tools) |
-| 49152–65535 | TCP | Admin workstations | Dynamic RPC (remote server management, SCCM, WMI) |
+## Failover cluster nodes
 
----
+| Port | Protocol | Used for |
+|---|---|---|
+| 3343 | **UDP** | Cluster traffic between nodes |
+| 3343 | TCP | When a node joins |
+| 445 | TCP | When a node joins, and for cluster validation |
+| 135 and 49152–65535 | TCP | RPC |
+| 137 | UDP | Cluster administration |
+| 5985 | TCP | When you set up a cloud witness |
+| Ping (ICMP) | | When a node joins, and for cluster validation |
 
-## Always On Availability Groups (AG)
+## Other SQL Server services
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 5022 | TCP | SQL Server replicas ↔ SQL Server replicas | Database Mirroring Endpoint — AG synchronisation (log shipping) |
-| 1433 | TCP | AG Listener → Clients | Client connections to the AG Listener virtual IP |
-
-If using WSFC (Windows Server Failover Cluster):
-- Also open cluster heartbeat ports between cluster nodes: 3343 UDP (WSFC heartbeat), 445 TCP (SMB cluster communication)
-
----
-
-## SQL Server Replication and Linked Servers
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 1433 | TCP | Distribution agent (SQL Server) | Subscriber SQL Server | Replication data delivery |
-| 1433 | TCP | Publisher SQL Server | Distributor SQL Server | Log reader agent communication |
-
----
-
-## SQL Agent Mail (Database Mail)
-
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 25 | TCP | SMTP relay | Database Mail — SQL Agent job failure notifications |
-
----
-
-## SQL Server Integration Services (SSIS)
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 135 | TCP | SSMS / client | DCOM — SSIS package execution and monitoring |
-| 49152–65535 | TCP | SSMS / client | Dynamic RPC (SSIS service) |
-
----
-
-## Monitoring and Backup
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 1433 | TCP | Aria Operations, Zabbix SQL adapter, monitoring | Performance metrics via SQL queries |
-| 1433 | TCP | Veeam, Commvault, NetBackup, SnapCenter | Application-aware backup (VSS, log backup, AAG backup) |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| App servers | SQL Server | 1433 | Primary data access — restrict to known app server IPs |
-| Admin workstations (SSMS) | SQL Server | 1433 | Management access — restrict to admin IP range |
-| Clients using named instances | SQL Server | 1434 UDP | SQL Browser for instance discovery |
-| SQL Server replicas | SQL Server replicas | 5022 | Always On AG / Mirroring — bidirectional |
-| Monitoring / backup | SQL Server | 1433 | Read-only access for metrics and backups |
-| SQL Agent | SMTP relay | 25 | Database Mail |
-
----
+| Service | Port | Notes |
+|---|---|---|
+| Integration Services (SSIS) | 135 TCP, then dynamic RPC | Only to connect to the service **from another computer** |
+| Analysis Services | 2383 TCP | A named instance also uses 2382 TCP |
+| Reporting Services | 80 or 443 TCP | |
+| Service Broker | Often 4022 TCP | No fixed default |
+| Distributed transactions (MS DTC) | 135 TCP, then dynamic RPC | |
+| Replication | The instance port | Sharing the snapshot folder also needs 445 TCP |
+| Database Mail | Your mail server's port | Often 25 or 587 TCP, **outbound** |
 
 ## Verify
 
-```powershell
-# From app server — test SQL port
-Test-NetConnection -ComputerName <sql-server> -Port 1433
+Ask SQL Server which ports it uses:
 
-# From admin workstation — test SSMS connection
-sqlcmd -S <sql-server> -Q "SELECT @@VERSION"
+```sql
+-- the port of your own connection (NULL if you didn't connect over TCP)
+SELECT local_tcp_port FROM sys.dm_exec_connections WHERE session_id = @@SPID;
 
-# From SQL Server — test AG replica connectivity
-Test-NetConnection -ComputerName <replica-sql-server> -Port 5022
+-- endpoints, including the one for availability groups
+SELECT name, type_desc, port, state_desc FROM sys.tcp_endpoints;
 
-# From SQL Server — check AG health
-Invoke-Sqlcmd -Query "SELECT replica_server_name, synchronization_health_desc FROM sys.dm_hadr_availability_replica_states r JOIN sys.availability_replicas ar ON r.replica_id = ar.replica_id"
-
-# Verify SQL Browser is running (if using named instances)
-Get-Service SQLBrowser
+-- listener ports
+SELECT dns_name, port FROM sys.availability_group_listeners;
 ```
+
+Then test from the computer that needs the connection:
+
+```powershell
+Test-NetConnection -ComputerName sql01.example.com -Port 1433
+Test-NetConnection -ComputerName sql02.example.com -Port 5022   # replica to replica, use your port
+```
+
+`Test-NetConnection` can't test UDP 1434. If a named instance works with `server,port` but not with `server\instance`, check the Browser service and UDP 1434.
+
+On an availability group, check that the replicas are healthy:
+
+```sql
+SELECT ar.replica_server_name, rs.role_desc, rs.connected_state_desc, rs.synchronization_health_desc
+FROM sys.dm_hadr_availability_replica_states AS rs
+JOIN sys.availability_replicas AS ar ON ar.replica_id = rs.replica_id;
+```
+
+It works when every replica shows `CONNECTED` and `HEALTHY`. Run it on the **primary**, because a secondary shows only itself.
+
+Nothing here was run on a real SQL Server.
+
+Sources: [SQL Server firewall ports](https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access),
+[the mirroring endpoint](https://learn.microsoft.com/en-us/sql/database-engine/database-mirroring/the-database-mirroring-endpoint-sql-server),
+[listener ports](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/listeners-client-connectivity-application-failover),
+[cluster ports](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements)
 
 ---
 
 ## See also
 
-- [SQL Server — Architecture](../how-it-works/)
-- [SQL Server — Operations](../../operations/)
+- [SQL Server — How It Works](how-it-works.md)
+- [SQL Server — Common Issues](../troubleshooting/common-issues.md)
 - [Windows Server — Ports](../../architecture/ports.md)
 - [Active Directory — Ports](../../active-directory/architecture/ports.md)
