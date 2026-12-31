@@ -12,7 +12,6 @@ How to protect vSphere Replication accounts, site connections and certificates.
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Authentication](../../../../../assets/virtualization-vmware-vsphere-replication-security-authentic.svg)
 
 ## Before you begin
 

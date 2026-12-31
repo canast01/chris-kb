@@ -13,31 +13,8 @@ Catalog of known Active Directory bugs, error codes, and workarounds covering re
 
 *Applies to: Windows Server 2019 / 2022 Active Directory Domain Services*
 </div>
-![Active Directory — Known Issues and Error Codes](../../../../assets/compute-windows-server-active-directory-troubleshooting-know.svg)
 
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-replication: "Replication" {shape: rectangle}
-authentication: "Authentication" {shape: rectangle}
-dns: "DNS" {shape: rectangle}
-fsmo_roles: "FSMO Roles" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> replication: investigate
-symptom -> authentication: investigate
-symptom -> dns: investigate
-symptom -> fsmo_roles: investigate
-replication -> resolution
-authentication -> resolution
-dns -> resolution
-fsmo_roles -> resolution
-```
 
 ## Before you begin
 

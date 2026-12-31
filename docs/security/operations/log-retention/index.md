@@ -11,16 +11,15 @@ Log Retention Policy reference covering journald Retention, Centralised Log Rete
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-centralised_log_retention_siem_grayl: "Centralised Log Retention (SIEM / Graylog / Splunk)" {shape: rectangle}
-archive_to_object_storage: "Archive to Object Storage" {shape: rectangle}
-validation_checklist: "Validation Checklist" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-centralised_log_retention_siem_grayl -> archive_to_object_storage: uses
-archive_to_object_storage -> validation_checklist: uses
-validation_checklist -> verify: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Servers and devices"
+b: "Central log server:\nsearch and alarms"
+c: "Archive:\ncheap and protected"
+d: "Delete when the\ntime is over"
+a -> b -> c -> d
 ```
 
 ## Before you begin

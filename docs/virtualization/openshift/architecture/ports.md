@@ -15,7 +15,6 @@ The network ports OpenShift 4.22 needs between nodes, for load balancers and for
 
 *Applies to: OpenShift Container Platform 4.22*
 </div>
-![OpenShift — Ports and Network Requirements](../../../assets/virtualization-openshift-architecture-ports.svg)
 
 ## Before you begin
 

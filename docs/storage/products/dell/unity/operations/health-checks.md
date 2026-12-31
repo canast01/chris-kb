@@ -31,8 +31,6 @@ array.
 
 ## Run This Routine
 
-![Daily Checks](../../../../../assets/storage-dell-unity-hc-daily-checks.svg)
-
 ```text
 uemcli <switches> /sys/general show -detail                # 1. system health state
 uemcli <switches> /event/alert/hist show                   # 2. active alerts (the default shows only active ones)
@@ -102,8 +100,6 @@ Example from Dell's guide (`/stor/config/pool show -detail`, selected lines):
 
 ### Alerts
 
-![Alerts and Events](../../../../../assets/storage-dell-unity-hc-alerts-and-events.svg)
-
 ```text
 uemcli <switches> /event/alert/hist show -severity error           # active alerts of severity error and worse
 uemcli <switches> /event/alert/hist show -state Active_Manual      # active alerts that someone must mark inactive
@@ -116,16 +112,12 @@ or deactivating an alert changes the alert record: do it only after the cause is
 
 ### Replication
 
-![Replication Sessions](../../../../../assets/storage-dell-unity-hc-replication-sessions.svg)
-
 For **asynchronous** sessions, `Sync State` is `idle`, `manual` or `auto syncing`. For **synchronous** sessions it is
 `in sync` when the destination is an exact copy; `out of sync`, `inconsistent` or `unknown` need a look. A
 **Degraded/Warning** health state can mean the session was paused or has failed over. **Don't pause, resume, fail over
 or fail back a session to "fix" a check.** Find the cause with the storage team first.
 
 ### `-filter` picks columns, not rows
-
-![System Status Commands](../../../../../assets/storage-dell-unity-hc-system-status-commands.svg)
 
 `-filter` only chooses **which attributes** to show, for example
 `uemcli <switches> /env/disk show -filter "ID,Health state"`. It **doesn't** select rows, so you can't use it to
@@ -146,8 +138,6 @@ After the change, run the routine again and compare the two results.
 
 ## Health Check Summary
 
-![Health Check Summary](../../../../../assets/storage-dell-unity-hc-health-check-summary.svg)
-
 | Check | Command (after `uemcli <switches>`) | Healthy |
 |---|---|---|
 | System health | `/sys/general show -detail` | OK (5) |
@@ -159,8 +149,6 @@ After the change, run the routine again and compare the two results.
 | Replication OK | `/prot/rep/session show` | OK (5); last sync within RPO |
 
 ## Daily Health Check Sequence
-
-![Daily Health Check Sequence](../../../../../assets/storage-dell-unity-hc-daily-health-check-sequence.svg)
 
 ```d2
 direction: down

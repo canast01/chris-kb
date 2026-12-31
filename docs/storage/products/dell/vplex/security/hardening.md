@@ -12,8 +12,6 @@ Hardening Dell VPLEX: separate accounts instead of shared admin and service logi
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Hardening](../../../../../assets/storage-dell-vplex-security-hardening.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

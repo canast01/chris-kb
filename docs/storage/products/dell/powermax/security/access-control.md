@@ -12,8 +12,6 @@ Access control on Dell PowerMax: Solutions Enabler's predefined roles (Monitor, 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Access Control](../../../../../assets/storage-dell-powermax-security-access-control.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

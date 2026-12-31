@@ -14,8 +14,6 @@ Read-only Unity XT diagnostic commands from Dell's Unisphere CLI guide: system h
 *Applies to: Unity XT*
 </div>
 
-![Unity — Diagnostics](../../../../../assets/storage-dell-unity-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 Commands and fields come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026). The

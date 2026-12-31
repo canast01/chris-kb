@@ -13,7 +13,6 @@ ESXi Install & Upgrade reference covering vSphere Update Manager (VUM) — Legac
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi Install & Upgrade](../../../../../assets/virtualization-vmware-esxi-operations-install-upgrade.svg)
 
 ## Before you begin
 

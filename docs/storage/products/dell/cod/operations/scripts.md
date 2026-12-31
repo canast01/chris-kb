@@ -12,8 +12,6 @@ Capacity on Demand scripts: no Dell document we have describes COD, so this page
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Dell COD Scripts](../../../../../assets/storage-dell-cod-operations-scripts.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

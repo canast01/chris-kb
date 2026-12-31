@@ -17,8 +17,6 @@ Network ports for Dell PowerScale (OneFS 9.13), limited to what Dell's OneFS CLI
 *Applies to: OneFS 9.x / PowerScale F-series and H-series*
 </div>
 
-![Dell PowerScale (Isilon) — Ports and Network Requirements](../../../../../assets/storage-dell-powerscale-architecture-ports.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

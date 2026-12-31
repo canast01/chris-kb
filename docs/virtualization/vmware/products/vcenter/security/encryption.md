@@ -13,7 +13,6 @@ Encryption reference covering vSAN Encryption, Certificate Encryption, VM Encryp
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter Security — Encryption](../../../../../assets/virtualization-vmware-vcenter-security-encryption.svg)
 
 ## Before you begin
 

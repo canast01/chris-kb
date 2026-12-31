@@ -12,8 +12,6 @@ Dell Flex On Demand has no authentication settings of its own: it's a payment mo
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Authentication](../../../../../assets/storage-dell-fod-security-authentication.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

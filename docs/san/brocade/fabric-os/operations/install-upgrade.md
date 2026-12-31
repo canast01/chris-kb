@@ -11,7 +11,6 @@ FabricOS install and upgrade: `firmwaredownload` from SCP/FTP, firmware commit p
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![FabricOS — Install & Upgrade](../../../../assets/san-brocade-fabric-os-operations-install-upgrade.svg)
 
 ---
 

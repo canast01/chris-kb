@@ -12,8 +12,6 @@ Backup and restore for Dell Flex On Demand: there's nothing Flex On Demand-speci
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Backup & Restore](../../../../../assets/storage-dell-fod-operations-backup-restore.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

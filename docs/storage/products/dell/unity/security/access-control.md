@@ -12,8 +12,6 @@ Who can do what on Unity XT, with read-only checks from Dell's Unisphere CLI gui
 *Applies to: Unity XT*
 </div>
 
-![Unity — Access Control](../../../../../assets/storage-dell-unity-security-access-control.svg)
-
 ## Before you begin
 
 Commands, roles and options come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September

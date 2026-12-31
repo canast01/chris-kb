@@ -12,8 +12,6 @@ How Dell PowerScale connects to other systems, based on Dell's OneFS 9.13 guides
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Integrations](../../../../../assets/storage-dell-powerscale-architecture-integrations.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

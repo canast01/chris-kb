@@ -11,7 +11,6 @@ How to choose Keystone service levels, name volumes and plan capacity.
 
 *Applies to: Keystone STaaS*
 </div>
-![Keystone — Standards](../../../../../assets/storage-netapp-keystone-architecture-design-standards.svg)
 
 ## Service Level Selection
 

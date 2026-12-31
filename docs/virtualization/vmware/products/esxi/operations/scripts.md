@@ -13,7 +13,6 @@ ESXi Scripts reference covering Storage Path Health Check (Bash / esxcli), ESXi 
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Scripts](../../../../../assets/virtualization-vmware-esxi-operations-scripts.svg)
 
 ESXi Automation Scripts — Tool Selection
 

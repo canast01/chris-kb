@@ -15,7 +15,6 @@ Firewall port reference for NetApp ONTAP clusters. Covers cluster management, da
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![NetApp ONTAP — Ports and Network Requirements](../../../../../assets/storage-netapp-ontap-architecture-ports.svg)
 
 ## Before you begin
 

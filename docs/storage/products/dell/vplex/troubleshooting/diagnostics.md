@@ -14,8 +14,6 @@ How to diagnose Dell VPLEX problems with read-only commands from Dell's GeoSynch
 *Applies to: VPLEX VS2 / VS6*
 </div>
 
-![Dell VPLEX — Diagnostics](../../../../../assets/storage-dell-vplex-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

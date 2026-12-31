@@ -11,14 +11,19 @@ Event Correlation reference covering Correlation Workflow, Building a Correlatio
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-dependency_map_template: "Dependency Map (template)" {shape: rectangle}
-crossplatform_log_locations: "Cross-Platform Log Locations" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-dependency_map_template -> crossplatform_log_locations: uses
-crossplatform_log_locations -> verify: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Collect the logs\nof all systems"
+b: "Bring them to\none time zone"
+c: "Sort by time"
+d: "Find the first\nunusual event"
+e: "Does it explain\nthe later ones?"
+f: "Likely cause:\nprove it"
+a -> b -> c -> d -> e
+e -> f: "yes"
+e -> d: "no"
 ```
 
 ## Before you begin

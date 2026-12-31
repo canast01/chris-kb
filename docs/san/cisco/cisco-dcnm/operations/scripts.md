@@ -6,7 +6,6 @@ tags:
 # Cisco DCNM — Operations Scripts
 
 *Applies to: Cisco MDS / NX-OS*
-![Cisco DCNM — Operations Scripts](../../../../assets/san-cisco-cisco-dcnm-operations-scripts.svg)
 
 !!! danger "DCNM is no longer supported"
     Cisco support ended on **April 30, 2026** for DCNM [11.5(1)-11.5(4)](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html), and on

@@ -11,7 +11,6 @@ How Keystone works with dashboards, its API, ITSM tools and cloud storage.
 
 *Applies to: Keystone STaaS*
 </div>
-![Keystone — Integrations](../../../../../assets/storage-netapp-keystone-architecture-integrations.svg)
 
 ## Dashboards
 

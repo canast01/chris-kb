@@ -11,7 +11,6 @@ Sign-in basics for APEX storage: named accounts, MFA and safe handling of Dell A
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Authentication](../../../../../assets/storage-dell-apex-storage-as-a-service-security-authenticati.svg)
 
 ## Before you begin
 

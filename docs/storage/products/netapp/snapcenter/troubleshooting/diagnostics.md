@@ -13,7 +13,6 @@ How to collect SnapCenter job, host and log details without changing anything.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Diagnostics](../../../../../assets/storage-netapp-snapcenter-troubleshooting-diagnostics.svg)
 
 ## Before you begin
 

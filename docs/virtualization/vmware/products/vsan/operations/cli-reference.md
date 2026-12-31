@@ -13,7 +13,6 @@ Commonly used ESXi shell and PowerCLI commands for managing and troubleshooting 
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN Operations — CLI Reference](../../../../../assets/virtualization-vmware-vsan-operations-cli-reference.svg)
 
 ## Before you begin
 

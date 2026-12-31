@@ -11,7 +11,6 @@ How to protect data on Keystone storage, and what to record before you rebuild a
 
 *Applies to: NetApp ONTAP 9.x*
 </div>
-![NetApp Keystone — Operations: Backup & Restore](../../../../../assets/storage-netapp-keystone-operations-backup-restore.svg)
 
 ## Before you begin
 

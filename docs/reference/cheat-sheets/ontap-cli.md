@@ -14,8 +14,6 @@ description: "Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, 
 Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapMirror, protocol, and health operations — one-line references for day-to-day storage administration.
 </div>
 
-![ONTAP CLI Cheat Sheet](../../assets/reference-cheat-sheets-ontap-cli.svg)
-
 ## Cluster & Node
 
 | Command | Description | Example |

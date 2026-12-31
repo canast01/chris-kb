@@ -694,9 +694,6 @@ Use when permanently removing a host from the environment — for hardware retir
 
 ### Step 1 — Migrate All VMs Off the Host
 
-![Step 1 — Migrate All VMs Off the Host](../../../../../assets/esxi-proc-step-1-migrate-all-vms-off-the-host.svg)
-
-
 !!! danger "Command that moved VMs to random hosts removed"
     The old block moved each running VM to a **randomly chosen host**, without checking capacity, affinity rules or storage. It also used PowerShell's reserved name `$host`, so it may have failed. If moves may have started, don't stop or repeat them. Check every VM and host in vCenter, and contact the VMware team. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
@@ -705,8 +702,6 @@ Use when permanently removing a host from the environment — for hardware retir
 **For powered-off VMs,** check each one with its owner. vCenter may be able to move them when the host enters maintenance mode. **Change Storage Only moves a VM's files, not the host it's registered on.**
 
 ### Step 2 — Evacuate vSAN Data (If vSAN Cluster)
-
-![Step 2 — Evacuate vSAN Data (If vSAN Cluster)](../../../../../assets/esxi-proc-step-2-evacuate-vsan-data-if-vsan-cluster.svg)
 
 Put the host in maintenance mode with **Full data migration**:
 
@@ -723,8 +718,6 @@ esxcli vsan debug resync list
 
 ### Step 3 — Enter Maintenance Mode (Non-vSAN)
 
-![Step 3 — Enter Maintenance Mode (Non-vSAN)](../../../../../assets/esxi-proc-step-3-enter-maintenance-mode-non-vsan.svg)
-
 For clusters that **don't use vSAN**, enter standard maintenance mode. **Check in vCenter that the cluster doesn't use vSAN first.** If it does, use the vSAN steps instead.
 
 ```powershell
@@ -733,8 +726,6 @@ Set-VMHost -VMHost (Get-VMHost -Name "esxi-host-04.example.local" -Server $conn 
 ```
 
 ### Step 4 — Remove the Host from vCenter
-
-![Step 4 — Remove the Host from vCenter](../../../../../assets/esxi-proc-step-4-remove-the-host-from-vcenter.svg)
 
 In vCenter: right-click the host → **Remove from Inventory**
 
@@ -745,15 +736,11 @@ If the host is in a cluster: right-click → **Disconnect**, then right-click th
 
 ### Step 5 — Clean Up DNS and IPAM
 
-![Step 5 — Clean Up DNS and IPAM](../../../../../assets/esxi-proc-step-5-clean-up-dns-and-ipam.svg)
-
 - Remove the host's A and PTR DNS records
 - Release the management IP, vMotion IP, and storage IPs from IPAM
 - If the host is in the SAN zone configuration (Brocade/Cisco), remove its WWN from the zone
 
 ### Step 6 — Wipe the Host (Before Physical Repurposing)
-
-![Step 6 — Wipe the Host (Before Physical Repurposing)](../../../../../assets/esxi-proc-step-6-wipe-the-host-before-physical-repurposing.svg)
 
 If the hardware is being repurposed or returned:
 
@@ -774,8 +761,6 @@ Used when connecting ESXi hosts to iSCSI storage arrays (NetApp, Pure FlashArray
 
 ### Step 1 — Add a VMkernel Adapter for iSCSI
 
-![Step 1 — Add a VMkernel Adapter for iSCSI](../../../../../assets/esxi-proc-step-1-add-a-vmkernel-adapter-for-iscsi.svg)
-
 iSCSI traffic should run on a dedicated VMkernel adapter (not the management vmk0):
 
 1. vCenter → host → **Configure → Networking → VMkernel Adapters → Add**
@@ -787,14 +772,10 @@ For multipath iSCSI, create two vmkernel adapters on different uplinks (vmk2 on 
 
 ### Step 2 — Enable the Software iSCSI Adapter
 
-![Step 2 — Enable the Software iSCSI Adapter](../../../../../assets/esxi-proc-step-2-enable-the-software-iscsi-adapter.svg)
-
 1. vCenter → host → **Configure → Storage → Storage Adapters → Add Software Adapter → Add iSCSI Adapter**
 2. Note the IQN of the new software adapter (format: `iqn.1998-01.com.vmware:<hostname>-<random>`)
 
 ### Step 3 — Bind vmkernel Adapters to the iSCSI Adapter
-
-![Step 3 — Bind vmkernel Adapters to the iSCSI Adapter](../../../../../assets/esxi-proc-step-3-bind-vmkernel-adapters-to-the-iscsi-adapter.svg)
 
 Network binding ensures iSCSI traffic from each adapter uses the correct physical uplink:
 
@@ -802,8 +783,6 @@ Network binding ensures iSCSI traffic from each adapter uses the correct physica
 2. Add both iSCSI vmkernel adapters (vmk2, vmk3) to the binding
 
 ### Step 4 — Add Target Discovery
-
-![Step 4 — Add Target Discovery](../../../../../assets/esxi-proc-step-4-add-target-discovery.svg)
 
 **Dynamic Discovery (Send Targets — recommended):**
 
@@ -818,13 +797,9 @@ Network binding ensures iSCSI traffic from each adapter uses the correct physica
 
 ### Step 5 — Register the Host IQN on the Array
 
-![Step 5 — Register the Host IQN on the Array](../../../../../assets/esxi-proc-step-5-register-the-host-iqn-on-the-array.svg)
-
 On the storage array, create an initiator group / host record using the ESXi host's IQN noted in Step 2, and map the target LUNs to that initiator group.
 
 ### Step 6 — Rescan and Verify
-
-![Step 6 — Rescan and Verify](../../../../../assets/esxi-proc-step-6-rescan-and-verify.svg)
 
 ```bash
 # Rescan all storage adapters
@@ -845,22 +820,16 @@ Host Profiles enforce a standardised ESXi configuration baseline across all host
 
 ### Step 1 — Create a Host Profile from a Reference Host
 
-![Step 1 — Create a Host Profile from a Reference Host](../../../../../assets/esxi-proc-step-1-create-a-host-profile-from-a-reference-host.svg)
-
 1. vCenter → **Home → Policies and Profiles → Host Profiles → Create Profile**
 2. Select **Create profile from existing host** → choose the reference host (the most recently configured, known-good host in the cluster)
 3. Name the profile (e.g., `prod-esxi-baseline-2026`) and save
 
 ### Step 2 — Attach the Profile to a Cluster
 
-![Step 2 — Attach the Profile to a Cluster](../../../../../assets/esxi-proc-step-2-attach-the-profile-to-a-cluster.svg)
-
 1. Right-click the target cluster → **Host Profiles → Attach/Detach Host Profile**
 2. Select the profile → **Attach** → all hosts in the cluster are now associated with this profile
 
 ### Step 3 — Check Compliance
-
-![Step 3 — Check Compliance](../../../../../assets/esxi-proc-step-3-check-compliance.svg)
 
 1. Select the cluster → **Configure → Host Profiles → Check Compliance**
 2. vCenter compares each host's running configuration against the profile
@@ -875,8 +844,6 @@ Test-VMHostProfileCompliance -VMHost (Get-VMHost -Location $cluster) -VMHostProf
 ```
 
 ### Step 4 — Remediate Non-Compliant Hosts
-
-![Step 4 — Remediate Non-Compliant Hosts](../../../../../assets/esxi-proc-step-4-remediate-non-compliant-hosts.svg)
 
 1. Select non-compliant hosts in the compliance report → **Remediate**
 2. Hosts that require a reboot (e.g., NTP or network changes): schedule during a maintenance window

@@ -228,8 +228,6 @@ get bgp neighbor <peer-ip>
 
 ## NSX Manager CLI Quick Reference
 
-![NSX Manager CLI Quick Reference](../../../../../assets/virtualization-vmware-nsx-hc-nsx-manager-cli-quick-reference.svg)
-
 ```bash
 # SSH to any NSX Manager node
 nsxcli
@@ -252,8 +250,6 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 ```
 
 ## Alarm Review
-
-![Alarm Review](../../../../../assets/virtualization-vmware-nsx-hc-alarm-review.svg)
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -285,8 +281,6 @@ print(f'MEDIUM alarms open: {d.get(\"result_count\",0)}')
 
 ## Certificate Expiry Check
 
-![Certificate Expiry Check](../../../../../assets/virtualization-vmware-nsx-hc-certificate-expiry-check.svg)
-
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
@@ -315,8 +309,6 @@ for c in d.get('results', []):
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the API endpoint is accessible (test with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/trust-management/certificates` alone first). |
 
 ## IP Pool Utilisation
-
-![IP Pool Utilisation](../../../../../assets/virtualization-vmware-nsx-hc-ip-pool-utilisation.svg)
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -350,8 +342,6 @@ for s in d.get('subnets', []):
     | `jq: parse error: Invalid JSON at line 1` | Verify NSX Manager credentials are correct and the API endpoint is accessible; test with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/pools/ip-pools" | head -c 200` to inspect raw response. |
 
 ## Post-Change Verification
-
-![Post-Change Verification](../../../../../assets/virtualization-vmware-nsx-hc-post-change-verification.svg)
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k

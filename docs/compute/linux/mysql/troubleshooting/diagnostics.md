@@ -13,36 +13,9 @@ MySQL diagnostic commands: read the error log, inspect active sessions with SHOW
 
 *Applies to: MySQL 8.x and MariaDB 10.x on RHEL / Ubuntu LTS*
 </div>
-![MySQL / MariaDB — Diagnostics](../../../../assets/compute-linux-mysql-troubleshooting-diagnostics.svg)
 
 !!! danger "Flowchart removed: don't use old copies"
     The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_the_error_log_and_servi: "Step 1 — Check the error log and service status" {shape: rectangle}
-step_2_check_active_connections_and_: "Step 2 — Check active connections and long-running\nqueries" {shape: rectangle}
-step_3_find_and_resolve_lock_content: "Step 3 — Find and resolve lock contention" {shape: rectangle}
-step_4_check_innodb_engine_status: "Step 4 — Check InnoDB engine status" {shape: rectangle}
-step_5_enable_and_analyse_the_slow_q: "Step 5 — Enable and analyse the slow query log" {shape: rectangle}
-step_6_check_replication_status: "Step 6 — Check replication status" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_the_error_log_and_servi: investigate
-symptom -> step_2_check_active_connections_and_: investigate
-symptom -> step_3_find_and_resolve_lock_content: investigate
-symptom -> step_4_check_innodb_engine_status: investigate
-symptom -> step_5_enable_and_analyse_the_slow_q: investigate
-symptom -> step_6_check_replication_status: investigate
-step_1_check_the_error_log_and_servi -> resolution
-step_2_check_active_connections_and_ -> resolution
-step_3_find_and_resolve_lock_content -> resolution
-step_4_check_innodb_engine_status -> resolution
-step_5_enable_and_analyse_the_slow_q -> resolution
-step_6_check_replication_status -> resolution
-```
 
 ## Before you begin
 

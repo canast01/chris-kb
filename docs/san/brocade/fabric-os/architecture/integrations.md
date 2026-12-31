@@ -11,7 +11,6 @@ FabricOS integrations: DCNM and Brocade Network Advisor connectivity, SANnav man
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![FabricOS — Integrations](../../../../assets/san-brocade-fabric-os-architecture-integrations.svg)
 
 ---
 

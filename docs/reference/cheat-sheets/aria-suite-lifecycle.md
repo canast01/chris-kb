@@ -11,7 +11,6 @@ description: "Top-10 Aria Suite Lifecycle (LCM) REST API calls for product insta
 <div class="kb-summary">
 Top-10 Aria Suite Lifecycle (LCM) REST API calls for product installation, upgrades, locker management, and certificate operations.
 </div>
-![Aria Suite Lifecycle Cheat Sheet](../../assets/reference-cheat-sheets-aria-suite-lifecycle.svg)
 
 ## REST API
 

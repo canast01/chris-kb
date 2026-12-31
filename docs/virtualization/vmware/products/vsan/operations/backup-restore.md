@@ -13,7 +13,6 @@ Backup & Restore reference covering Supported Backup Methods, vSAN Configuration
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Backup & Restore](../../../../../assets/virtualization-vmware-vsan-operations-backup-restore.svg)
 
 ## Backup Tool Integration
 

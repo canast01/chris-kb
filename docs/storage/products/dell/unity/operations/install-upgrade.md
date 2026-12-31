@@ -12,8 +12,6 @@ Unity OE versions from Dell's Unity OE Matrix, the documented Unisphere CLI upgr
 *Applies to: Unity XT*
 </div>
 
-![Unity — Install & Upgrade](../../../../../assets/storage-dell-unity-operations-install-upgrade.svg)
-
 ## Before you begin
 
 Versions and prerequisites come from Dell's **Unity OE Matrix** (KB 000020641, last modified 28 Oct 2026). Commands come

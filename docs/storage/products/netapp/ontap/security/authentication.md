@@ -11,7 +11,6 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Authentication](../../../../../assets/storage-netapp-ontap-security-authentication.svg)
 
 ## Before you begin
 

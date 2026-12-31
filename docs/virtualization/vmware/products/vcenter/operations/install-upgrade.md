@@ -13,7 +13,6 @@ Install & Upgrade reference covering vCenter Upgrade Procedure (VCSA), vSphere L
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — Install & Upgrade](../../../../../assets/virtualization-vmware-vcenter-operations-install-upgrade.svg)
 
 ## Before you begin
 

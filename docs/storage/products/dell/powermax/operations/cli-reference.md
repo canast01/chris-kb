@@ -12,8 +12,6 @@ SYMCLI (Solutions Enabler) commands for Dell PowerMax, taken from the examples i
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — CLI Reference (SYMCLI)](../../../../../assets/storage-dell-powermax-operations-cli-reference.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

@@ -22,8 +22,6 @@ Backup & Restore reference covering Overview, SnapVX Architecture, Creating and 
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
     your version.
 
-![PowerMax — Backup & Restore](../../../../../assets/storage-dell-powermax-operations-backup-restore.svg)
-
 ```vegalite
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",

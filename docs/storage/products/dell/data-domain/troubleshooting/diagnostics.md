@@ -13,7 +13,6 @@ How to collect the facts about a problem without changing anything.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Diagnostics](../../../../../assets/storage-dell-data-domain-troubleshooting-diagnostics.svg)
 
 ## Before you begin
 

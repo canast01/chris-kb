@@ -11,7 +11,6 @@ Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Ref
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
-![PowerMax — Install & Upgrade](../../../../../assets/storage-dell-powermax-operations-install-upgrade.svg)
 
 ## Before you begin
 

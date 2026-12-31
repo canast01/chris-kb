@@ -6,7 +6,6 @@ tags:
 # Brocade SANnav — Operations Scripts
 
 *Applies to: Brocade FOS 9.x*
-![Brocade SANnav — Operations Scripts](../../../../assets/san-brocade-sannav-operations-scripts.svg)
 
 ```python
 #!/usr/bin/env python3

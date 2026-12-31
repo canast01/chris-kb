@@ -14,8 +14,6 @@ How to escalate a PowerScale problem to Dell Support: what to check first, the i
 *Applies to: PowerScale (Isilon) OneFS 9.x*
 </div>
 
-![PowerScale — Escalation](../../../../../assets/storage-dell-powerscale-troubleshooting-escalation.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

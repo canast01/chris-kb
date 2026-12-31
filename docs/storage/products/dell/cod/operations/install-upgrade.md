@@ -12,8 +12,6 @@ Capacity on Demand installation and upgrades: no Dell document we have describes
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Lifecycle](../../../../../assets/storage-dell-cod-operations-install-upgrade.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

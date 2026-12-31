@@ -14,8 +14,6 @@ description: "Essential Pure Storage FlashArray CLI commands for array status, v
 Essential Pure Storage FlashArray CLI commands for array status, volume management, snapshots, host connections, protection groups, performance monitoring, and network configuration.
 </div>
 
-![Pure Storage FlashArray CLI Cheat Sheet](../../assets/reference-cheat-sheets-pure-flasharray-cli.svg)
-
 ## Array Status
 
 | Command | Description | Example |

@@ -12,8 +12,6 @@ Encryption with Dell VPLEX: VPLEX passes data through to back-end arrays, so dat
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Encryption](../../../../../assets/storage-dell-vplex-security-encryption.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

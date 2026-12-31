@@ -11,7 +11,6 @@ description: "Top-10 PowerCLI one-liners for VM, host, storage, network, and clu
 <div class="kb-summary">
 Top-10 PowerCLI one-liners for VM, host, storage, network, and cluster operations across vSphere environments.
 </div>
-![PowerCLI Cheat Sheet](../../assets/reference-cheat-sheets-powercli.svg)
 
 ## Connection and session
 

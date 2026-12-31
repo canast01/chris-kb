@@ -14,34 +14,8 @@ Catalog of known NSX-T / NSX 4.x bugs, error codes, and workarounds covering man
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![VMware NSX — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-nsx-troubleshooting-known-issues.svg)
 
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-manager_and_control_plane: "Manager and Control Plane" {shape: rectangle}
-overlay_geneve: "Overlay / Geneve" {shape: rectangle}
-edge_and_routing: "Edge and Routing" {shape: rectangle}
-distributed_firewall: "Distributed Firewall" {shape: rectangle}
-certificates: "Certificates" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> manager_and_control_plane: investigate
-symptom -> overlay_geneve: investigate
-symptom -> edge_and_routing: investigate
-symptom -> distributed_firewall: investigate
-symptom -> certificates: investigate
-manager_and_control_plane -> resolution
-overlay_geneve -> resolution
-edge_and_routing -> resolution
-distributed_firewall -> resolution
-certificates -> resolution
-```
 
 ## Before you begin
 

@@ -11,7 +11,6 @@ What to check when you connect SnapCenter to ONTAP, applications and other tools
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Integrations](../../../../../assets/storage-netapp-snapcenter-architecture-integrations.svg)
 
 ## ONTAP Storage Systems
 

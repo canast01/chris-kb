@@ -13,7 +13,6 @@ Connection and data problems with APEX storage, safe checks, and where to find o
 
 *Applies to: Dell APEX Block Storage / File Storage / Object Storage*
 </div>
-![Dell APEX Storage as a Service — Known Issues and Error Codes](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-known.svg)
 
 ## Before you begin
 

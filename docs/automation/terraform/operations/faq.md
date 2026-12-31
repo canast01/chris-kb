@@ -12,7 +12,6 @@ description: "Common questions about Terraform operations, configuration, and tr
 <div class="kb-summary">
 Common questions about Terraform operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Terraform — Frequently Asked Questions](../../../assets/automation-terraform-operations-faq.svg)
 
 ## General
 

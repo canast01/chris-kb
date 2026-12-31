@@ -13,7 +13,6 @@ vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE)
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Encryption](../../../../../assets/virtualization-vmware-vsan-security-encryption.svg)
 
 ---
 

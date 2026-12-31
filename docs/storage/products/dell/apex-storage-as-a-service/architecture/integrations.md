@@ -11,7 +11,6 @@ How APEX storage connects to Dell AIOps, the support gateway, the arrays and you
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Integrations](../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-integrat.svg)
 
 | Connection | What to know |
 |---|---|

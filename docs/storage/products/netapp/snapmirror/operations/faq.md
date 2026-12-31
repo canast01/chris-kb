@@ -12,7 +12,6 @@ Answers to common questions about SnapMirror health, schedules, maintenance and 
 
 *Applies to: NetApp ONTAP 9.x · SnapMirror*
 </div>
-![NetApp SnapMirror — Frequently Asked Questions](../../../../../assets/storage-netapp-snapmirror-operations-faq.svg)
 
 ## General
 

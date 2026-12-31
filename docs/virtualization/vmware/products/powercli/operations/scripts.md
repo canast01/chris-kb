@@ -12,7 +12,6 @@ A tested, read-only vSphere health check, with warnings about the old scripts.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Scripts](../../../../../assets/virtualization-vmware-powercli-operations-scripts.svg)
 
 ## Before you begin
 

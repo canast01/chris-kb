@@ -8,7 +8,6 @@ tags:
 # NSX — Scripts
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Scripts](../../../../../assets/virtualization-vmware-nsx-operations-scripts.svg)
 
 ```python
 #!/usr/bin/env python3

@@ -12,8 +12,6 @@ Installing Dell Flex On Demand: Dell installs all the equipment, including the B
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Install & Upgrade](../../../../../assets/storage-dell-fod-operations-install-upgrade.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

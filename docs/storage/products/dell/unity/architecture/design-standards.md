@@ -17,8 +17,6 @@ Standards reference covering Pool Design Decision Tree, Sizing Guidelines, Namin
     September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
     hasn't been checked yet. Check those details in Dell's documentation for your version.
 
-![Unity — Standards](../../../../../assets/storage-dell-unity-architecture-design-standards.svg)
-
 ## Pool Design Decision Tree
 
 !!! warning "Diagram removed: don't use old copies"

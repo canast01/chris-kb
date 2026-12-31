@@ -12,8 +12,6 @@ Role-based access control on PowerScale (OneFS 9.13): the integrated roles (Secu
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Access Control](../../../../../assets/storage-dell-powerscale-security-access-control.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

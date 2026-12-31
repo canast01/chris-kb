@@ -11,7 +11,6 @@ description: "Top-10 Aria Logs (Log Insight) commands for agent control, syslog 
 <div class="kb-summary">
 Top-10 Aria Logs (Log Insight) commands for agent control, syslog configuration, and log queries via CLI and REST API.
 </div>
-![Aria Logs Cheat Sheet](../../assets/reference-cheat-sheets-aria-logs.svg)
 
 ## Log Insight Agent (liagent)
 

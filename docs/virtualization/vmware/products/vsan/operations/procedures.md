@@ -669,8 +669,6 @@ Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-LON-01") |
 
 ### View Performance Metrics
 
-![View Performance Metrics](../../../../../assets/vsan-proc-view-performance-metrics.svg)
-
 **From vCenter UI:**
 Cluster → Monitor → vSAN → Performance → select a view (Cluster, Host, Disk Group, or VM)
 
@@ -685,8 +683,6 @@ Key metrics to monitor:
 | Resync throughput | 0 (idle) | High for > 24h (blocked?) |
 
 ### Collect Performance Counters via CLI
-
-![Collect Performance Counters via CLI](../../../../../assets/vsan-proc-collect-performance-counters-via-cli.svg)
 
 **Per-VMDK performance stats:**
 
@@ -819,13 +815,11 @@ vSAN on-disk format (ODF) must be upgraded manually after upgrading ESXi hosts. 
 
 ### Prerequisites
 
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
 
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
 
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
 
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
+
+
 
 - All ESXi hosts in the cluster must be upgraded to the target ESXi version first.
 - Cluster health must be green — no degraded or absent objects.
@@ -989,8 +983,6 @@ Decommissioning removes a host from the cluster and redistributes all its data. 
 
 ### Prerequisites
 
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
-
 - Verify remaining cluster meets FTT policy without this host (e.g., FTT=1 RAID-5 requires minimum 4 hosts — removing one from a 4-node cluster breaks compliance).
 - Confirm free capacity on remaining hosts exceeds data volume being moved.
 - Schedule during a maintenance window — full evacuation takes hours for large datasets.
@@ -1024,8 +1016,6 @@ watch -n 30 "esxcli vsan debug resync summary get"
 Deduplication and compression (dedup+compression) reduces capacity consumption but has strict requirements and performance trade-offs.
 
 ### Requirements and Restrictions
-
-![Requirements and Restrictions](../../../../../assets/vsan-proc-requirements-and-restrictions.svg)
 
 | Requirement | Detail |
 |---|---|
@@ -1116,8 +1106,6 @@ Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
 vSAN Data at Rest Encryption (D@RE) encrypts all data on vSAN capacity disks. It requires an external Key Management Server (KMS).
 
 ### Prerequisites
-
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
 
 - External KMS configured and reachable from all cluster hosts (e.g., HyTrust KeyControl, Thales, HashiCorp Vault with KMIP).
 - KMS registered in vCenter: vCenter → Administration → Key Providers → Add Standard Key Provider.
@@ -1250,8 +1238,6 @@ Cluster → Monitor → vSAN → Virtual Objects → filter Non-compliant
 
 ### Diagnose the Cause
 
-![Diagnose the Cause](../../../../../assets/vsan-proc-diagnose-the-cause.svg)
-
 | Symptom | Likely Cause | Fix |
 |---|---|---|
 | Objects non-compliant after host failure | FTT policy cannot be met with current host count | Add host or lower FTT policy temporarily |
@@ -1317,8 +1303,6 @@ Each re-apply may trigger component rebuilds. Allow 30–60 minutes per VM.
 Fault domains map ESXi hosts to physical boundaries (racks, PDUs) so vSAN places object components across domains, protecting against rack-level failures.
 
 ### When to Use Fault Domains
-
-![When to Use Fault Domains](../../../../../assets/vsan-proc-when-to-use-fault-domains.svg)
 
 Use fault domains when your cluster spans multiple racks or power domains. Without fault domains, vSAN may place both copies of a RAID-1 object on hosts sharing the same rack or PDU — a single rack failure could cause data loss.
 
@@ -1399,8 +1383,6 @@ Run this routine before any ESXi host or vSphere upgrade. It confirms the cluste
 
 ### Step 1 — Cluster Health
 
-![Step 1 — Cluster Health](../../../../../assets/vsan-proc-step-1-cluster-health.svg)
-
 ```bash
 # Run from any host in the cluster
 esxcli vsan health cluster list
@@ -1418,8 +1400,6 @@ Cluster → Monitor → vSAN → Skyline Health — resolve all errors and warni
 
 ### Step 2 — Object Health
 
-![Step 2 — Object Health](../../../../../assets/vsan-proc-step-2-object-health.svg)
-
 ```bash
 # Confirm no degraded, absent, or non-compliant objects
 esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
@@ -1433,8 +1413,6 @@ Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant"
 
 ### Step 3 — Capacity Headroom
 
-![Step 3 — Capacity Headroom](../../../../../assets/vsan-proc-step-3-capacity-headroom.svg)
-
 ```powershell
 $usage = Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01")
 $pct = [Math]::Round($usage.UsedCapacityGB / $usage.TotalCapacityGB * 100, 1)
@@ -1444,14 +1422,10 @@ Write-Host "Used: $pct%"
 
 ### Step 4 — HCL Compliance
 
-![Step 4 — HCL Compliance](../../../../../assets/vsan-proc-step-4-hcl-compliance.svg)
-
 **From vCenter UI:**
 Cluster → Monitor → vSAN → Skyline Health → Hardware Compatibility — all disks and NICs must show as HCL-compliant for the target ESXi version.
 
 ### Step 5 — Active Resync Check
-
-![Step 5 — Active Resync Check](../../../../../assets/vsan-proc-step-5-active-resync-check.svg)
 
 ```bash
 esxcli vsan debug resync summary get
@@ -1460,8 +1434,6 @@ esxcli vsan debug resync summary get
 
 ### Step 6 — Snapshot Inventory
 
-![Step 6 — Snapshot Inventory](../../../../../assets/vsan-proc-step-6-snapshot-inventory.svg)
-
 ```powershell
 # Find VMs with snapshots — consolidate before upgrade
 Get-VM | Get-Snapshot | Select VM, Name, Created, SizeGB | Sort-Object SizeGB -Descending
@@ -1469,8 +1441,6 @@ Get-VM | Get-Snapshot | Select VM, Name, Created, SizeGB | Sort-Object SizeGB -D
 ```
 
 ### Step 7 — Compatibility Check
-
-![Step 7 — Compatibility Check](../../../../../assets/vsan-proc-step-7-compatibility-check.svg)
 
 Run the vSphere Lifecycle Manager (vLCM) pre-check or the upgrade compatibility checker:
 
@@ -1492,8 +1462,6 @@ Cluster → Updates → Run Pre-check — reports any blockers for the target ve
 Use this workflow when a VM reports slow storage performance. Work through each step in order — stop when you find the cause.
 
 ### Step 1 — Check vSAN Cluster Health
-
-![Step 1 — Check vSAN Cluster Health](../../../../../assets/vsan-proc-step-1-check-vsan-cluster-health.svg)
 
 Rule out infrastructure-level issues first:
 
@@ -1517,8 +1485,6 @@ Cluster → Monitor → vSAN → Skyline Health — any red/yellow items here ca
 
 ### Step 2 — Check for Active Resync
 
-![Step 2 — Check for Active Resync](../../../../../assets/vsan-proc-step-2-check-for-active-resync.svg)
-
 Resync consumes significant I/O bandwidth and raises latency for all VMs:
 
 ```bash
@@ -1527,8 +1493,6 @@ esxcli vsan debug resync summary get
 ```
 
 ### Step 3 — Check Congestion
-
-![Step 3 — Check Congestion](../../../../../assets/vsan-proc-step-3-check-congestion.svg)
 
 Congestion > 0 indicates the vSAN I/O stack is backed up:
 
@@ -1541,8 +1505,6 @@ esxcli vsan debug disk list | grep -i congestion
 Cluster → Monitor → vSAN → Performance → Disk Group view → Congestion metric
 
 ### Step 4 — Check Front-End Latency for the VM
-
-![Step 4 — Check Front-End Latency for the VM](../../../../../assets/vsan-proc-step-4-check-front-end-latency-for-the-vm.svg)
 
 ```bash
 esxcli vsan debug vmdk list
@@ -1563,8 +1525,6 @@ Alert thresholds:
 
 ### Step 5 — Check Cache Hit Rate (OSA Clusters)
 
-![Step 5 — Check Cache Hit Rate (OSA Clusters)](../../../../../assets/vsan-proc-step-5-check-cache-hit-rate-osa-clusters.svg)
-
 For OSA (hybrid or all-flash with a separate cache tier), a low cache hit rate means reads are going to capacity disks:
 
 ```bash
@@ -1575,8 +1535,6 @@ esxcli vsan debug disk list | grep -i "cache\|write buffer"
 Cache write buffer > 95% sustained = cache SSD is a bottleneck. Consider adding capacity disks or a larger cache SSD.
 
 ### Step 6 — Identify Noisy Neighbours
-
-![Step 6 — Identify Noisy Neighbours](../../../../../assets/vsan-proc-step-6-identify-noisy-neighbours.svg)
 
 If overall cluster health is good but one VM is slow, check if another VM is saturating the cluster:
 
@@ -1599,8 +1557,6 @@ Get-VM -Location $cluster | ForEach-Object {
 
 ### Step 7 — Check vSAN Network
 
-![Step 7 — Check vSAN Network](../../../../../assets/vsan-proc-step-7-check-vsan-network.svg)
-
 High network latency between hosts causes write latency (all writes go to at least 2 hosts):
 
 ```bash
@@ -1617,8 +1573,6 @@ esxcli network nic stats get -n vmnic2 | grep -E "errors|drops"
 
 ### Step 8 — Check Physical Disk Health
 
-![Step 8 — Check Physical Disk Health](../../../../../assets/vsan-proc-step-8-check-physical-disk-health.svg)
-
 Degraded disks cause latency spikes even before complete failure:
 
 ```bash
@@ -1628,8 +1582,6 @@ esxcli storage core device smart get -d <naa>
 ```
 
 ### Decision tree summary
-
-![Decision tree summary](../../../../../assets/vsan-proc-decision-tree-summary.svg)
 
 | Finding | Action |
 |---|---|
@@ -1650,16 +1602,12 @@ A 2-node vSAN cluster uses a witness appliance at a third site to form quorum. T
 
 ### Architecture
 
-![Architecture](../../../../../assets/vsan-proc-architecture.svg)
-
 - Each data node holds a full copy of all objects (effective RAID-1 across 2 nodes).
 - The witness holds metadata only — no VM data. It provides quorum when one data node fails.
 - If either data node fails, the surviving node + witness form a majority and VMs continue running.
 - If the witness fails, both data nodes remain available but the cluster cannot tolerate a second failure.
 
 ### Prerequisites
-
-![Prerequisites](../../../../../assets/vsan-proc-prerequisites.svg)
 
 - 2 ESXi hosts at the primary site (or across 2 sites).
 - 1 vSAN witness appliance at a separate site or management network.

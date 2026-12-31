@@ -12,8 +12,6 @@ Capacity on Demand integrations: no Dell document we have describes COD, so this
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Integrations](../../../../../assets/storage-dell-cod-architecture-integrations.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

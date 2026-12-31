@@ -11,7 +11,6 @@ Why the Data Domain scripts were removed, and how to check the system and its ba
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain Scripts](../../../../../assets/storage-dell-data-domain-operations-scripts.svg)
 
 ## Before you begin
 

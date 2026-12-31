@@ -12,7 +12,6 @@ description: "Common questions about VMware vSphere operations, configuration, a
 <div class="kb-summary">
 Common questions about VMware vSphere operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![VMware vSphere — Frequently Asked Questions](../../../assets/virtualization-vmware-operations-faq.svg)
 
 ## General
 

@@ -11,7 +11,6 @@ How to check cluster peer encryption and turn it on for older SnapMirror connect
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Encryption](../../../../../assets/storage-netapp-snapmirror-security-encryption.svg)
 
 ## Before you begin
 

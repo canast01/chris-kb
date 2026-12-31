@@ -12,8 +12,6 @@ A hardening checklist for Dell PowerMax built on controls Dell's Solutions Enabl
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Hardening](../../../../../assets/storage-dell-powermax-security-hardening.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

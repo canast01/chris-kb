@@ -11,7 +11,6 @@ What the Keystone scripts check, and why the old ones were removed.
 
 *Applies to: Keystone STaaS*
 </div>
-![NetApp Keystone — Script Reference](../../../../../assets/storage-netapp-keystone-operations-scripts.svg)
 
 ## Before you begin
 

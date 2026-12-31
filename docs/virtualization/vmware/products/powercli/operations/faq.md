@@ -12,7 +12,6 @@ Answers to common questions about VCF PowerCLI versions, security and scripts.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![VMware PowerCLI — Frequently Asked Questions](../../../../../assets/virtualization-vmware-powercli-operations-faq.svg)
 
 ## General
 

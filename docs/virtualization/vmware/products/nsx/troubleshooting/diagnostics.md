@@ -15,36 +15,9 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![NSX — Diagnostics](../../../../../assets/virtualization-vmware-nsx-troubleshooting-diagnostics.svg)
 
 !!! danger "Flowchart removed: don't use old copies"
     The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_nsx_manager_cluster_hea: "Step 1 — Check NSX Manager cluster health" {shape: rectangle}
-step_2_check_alarms_and_transport_no: "Step 2 — Check alarms and transport node status" {shape: rectangle}
-step_3_diagnose_tep_connectivity_on_: "Step 3 — Diagnose TEP connectivity on ESXi hosts" {shape: rectangle}
-step_4_inspect_dfw_filters_on_esxi: "Step 4 — Inspect DFW filters on ESXi" {shape: rectangle}
-step_5_diagnose_edge_node_routing_an: "Step 5 — Diagnose Edge node routing and BGP" {shape: rectangle}
-step_6_run_traceflow_for_hopbyhop_pa: "Step 6 — Run Traceflow for hop-by-hop path analysis" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_nsx_manager_cluster_hea: investigate
-symptom -> step_2_check_alarms_and_transport_no: investigate
-symptom -> step_3_diagnose_tep_connectivity_on_: investigate
-symptom -> step_4_inspect_dfw_filters_on_esxi: investigate
-symptom -> step_5_diagnose_edge_node_routing_an: investigate
-symptom -> step_6_run_traceflow_for_hopbyhop_pa: investigate
-step_1_check_nsx_manager_cluster_hea -> resolution
-step_2_check_alarms_and_transport_no -> resolution
-step_3_diagnose_tep_connectivity_on_ -> resolution
-step_4_inspect_dfw_filters_on_esxi -> resolution
-step_5_diagnose_edge_node_routing_an -> resolution
-step_6_run_traceflow_for_hopbyhop_pa -> resolution
-```
 
 ## Before you begin
 

@@ -13,7 +13,6 @@ Authentication reference covering SSO Security, TLS Configuration, Certificates 
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter Security — Authentication](../../../../../assets/virtualization-vmware-vcenter-security-authentication.svg)
 
 ## Before you begin
 

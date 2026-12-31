@@ -11,7 +11,6 @@ What to check first for common problems, and what not to do.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Common Issues (Operations)](../../../../../assets/storage-dell-data-domain-operations-common-issues.svg)
 
 ## Before you begin
 

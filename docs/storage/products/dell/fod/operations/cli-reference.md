@@ -12,8 +12,6 @@ Dell Flex On Demand has no CLI or API of its own: it's a Dell Financial Services
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![Flex on Demand (FOD) — CLI Reference](../../../../../assets/storage-dell-fod-operations-cli-reference.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

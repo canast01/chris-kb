@@ -14,8 +14,6 @@ Where to find known issues for Dell PowerScale OneFS. Earlier entries on this pa
 *Applies to: OneFS 9.x*
 </div>
 
-![Dell PowerScale (Isilon) — Known Issues and Error Codes](../../../../../assets/storage-dell-powerscale-troubleshooting-known-issues.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

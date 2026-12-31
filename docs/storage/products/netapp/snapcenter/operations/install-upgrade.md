@@ -11,7 +11,6 @@ How to choose a supported SnapCenter upgrade path and prepare for the upgrade.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Install & Upgrade](../../../../../assets/storage-netapp-snapcenter-operations-install-upgrade.svg)
 
 ## Before you begin
 

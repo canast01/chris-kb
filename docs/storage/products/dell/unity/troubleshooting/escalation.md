@@ -14,8 +14,6 @@ How to escalate a Unity XT problem to Dell Support: what to check first, what to
 *Applies to: Unity XT 380F / 480F / 680F / 880F running OE 5.x*
 </div>
 
-![Unity XT — Escalation](../../../../../assets/storage-dell-unity-troubleshooting-escalation.svg)
-
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
 

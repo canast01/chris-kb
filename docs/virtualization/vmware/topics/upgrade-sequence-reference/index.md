@@ -12,20 +12,15 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-correct_upgrade_order: "Correct Upgrade Order" {shape: rectangle}
-why_order_matters: "Why Order Matters" {shape: rectangle}
-vcf_vmware_cloud_foundation_sequence: "VCF (VMware Cloud Foundation) Sequence" {shape: rectangle}
-compatibility_matrix_references: "Compatibility Matrix References" {shape: rectangle}
-key_version_constraints: "Key Version Constraints" {shape: rectangle}
-maintenance_window_planning: "Maintenance Window Planning" {shape: rectangle}
-
-correct_upgrade_order -> why_order_matters: uses
-why_order_matters -> vcf_vmware_cloud_foundation_sequence: uses
-vcf_vmware_cloud_foundation_sequence -> compatibility_matrix_references: uses
-compatibility_matrix_references -> key_version_constraints: uses
-key_version_constraints -> maintenance_window_planning: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. Products that\nmanage vCenter"
+b: "2. vCenter"
+c: "3. Hosts,\none by one"
+d: "4. vSAN disk format"
+a -> b -> c -> d
 ```
 
 ## Correct Upgrade Order

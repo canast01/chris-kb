@@ -11,7 +11,6 @@ SnapCenter naming examples, design checks and setup checklist.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Standards](../../../../../assets/storage-netapp-snapcenter-architecture-design-standards.svg)
 
 ---
 

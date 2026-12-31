@@ -13,7 +13,6 @@ Where to go for each kind of problem.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain Common Issues](../../../../../assets/storage-dell-data-domain-troubleshooting-common-issues.svg)
 
 ## Before you begin
 

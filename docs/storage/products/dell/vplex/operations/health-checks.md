@@ -43,8 +43,6 @@ Unisphere for VPLEX too.
 
 ## Daily Checks
 
-![Daily Checks](../../../../../assets/storage-dell-vplex-hc-daily-checks.svg)
-
 | Check | Command | Healthy result |
 |---|---|---|
 | Overall health | `health-check` | No errors. `--full` runs every check |
@@ -58,8 +56,6 @@ Unisphere for VPLEX too.
 
 ## Health Check
 
-![Health Check](../../../../../assets/storage-dell-vplex-hc-health-check.svg)
-
 `health-check` gives a high-level view by default (`-m`). It combines `version`, `cluster status`,
 `cluster summary`, `connectivity validate-be`, `connectivity validate-wan-com`, `ds summary`,
 `export storage-view summary`, `virtual-volume summary`, `storage-volume summary` and a listing of the system
@@ -67,8 +63,6 @@ volumes. Options from the guide run one area at a time: `--configuration`, `--ba
 `--consistency-group`, `--wan`, `--cluster_witness`, and `--limits` (configuration limits).
 
 ## Cluster Status
-
-![Cluster Status](../../../../../assets/storage-dell-vplex-hc-cluster-status.svg)
 
 Values Dell's guide gives for `cluster status`:
 
@@ -83,8 +77,6 @@ Values Dell's guide gives for `cluster status`:
 the loss of a director. Find out why before you resume anything; see [Procedures](procedures.md).
 
 ## Director Health
-
-![Director Health](../../../../../assets/storage-dell-vplex-hc-director-health.svg)
 
 ```text
 VPlexcli:/> ll /engines/*/directors

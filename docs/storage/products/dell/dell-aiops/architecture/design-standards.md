@@ -11,7 +11,6 @@ Dell AIOps prerequisites, operating model and configuration checklist.
 
 *Applies to: Dell AIOps*
 </div>
-![Dell AIOps — Design Standards](../../../../../assets/storage-dell-dell-aiops-architecture-design-standards.svg)
 
 Source: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps is the new name of CloudIQ: one
 product, no separate AIOps appliance.

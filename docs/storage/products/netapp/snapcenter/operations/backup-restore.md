@@ -11,7 +11,6 @@ How to restore with SnapCenter safely, and how to back up its own repository.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Backup & Restore](../../../../../assets/storage-netapp-snapcenter-operations-backup-restore.svg)
 
 ## Before you begin
 

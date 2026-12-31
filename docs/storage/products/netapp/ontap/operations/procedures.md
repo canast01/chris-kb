@@ -149,16 +149,12 @@ SVMs are logical storage containers within an ONTAP cluster. Each SVM has its ow
 
 ### List SVMs
 
-![List SVMs](../../../../../assets/ontap-proc-list-svms.svg)
-
 ```bash
 vserver show
 vserver show -fields type,state,admin-state
 ```
 
 ### SVM Health
-
-![SVM Health](../../../../../assets/ontap-proc-svm-health.svg)
 
 ```bash
 # Confirm all SVMs are running
@@ -169,8 +165,6 @@ volume show -vserver <svm_name> -volume <svm_name>_root
 ```
 
 ### Create an SVM
-
-![Create an SVM](../../../../../assets/ontap-proc-create-an-svm.svg)
 
 ```bash
 vserver create \
@@ -186,8 +180,6 @@ vserver create \
     | `Error: command failed: Vserver "<svm_name>" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 
 ### LIF Management
-
-![LIF Management](../../../../../assets/ontap-proc-lif-management.svg)
 
 ```bash
 # List LIFs for an SVM
@@ -214,8 +206,6 @@ network interface migrate -vserver <svm_name> -lif <lif_name> -destination-node 
 
 ### DNS Configuration per SVM
 
-![DNS Configuration per SVM](../../../../../assets/ontap-proc-dns-configuration-per-svm.svg)
-
 ```bash
 vserver services name-service dns show -vserver <svm_name>
 
@@ -232,16 +222,12 @@ vserver services name-service dns create \
 
 ### NIS / LDAP Lookup
 
-![NIS / LDAP Lookup](../../../../../assets/ontap-proc-nis-ldap-lookup.svg)
-
 ```bash
 vserver services name-service ns-switch show -vserver <svm_name>
 vserver services name-service ldap show -vserver <svm_name>
 ```
 
 ### Stop / Start an SVM
-
-![Stop / Start an SVM](../../../../../assets/ontap-proc-stop-start-an-svm.svg)
 
 ```bash
 vserver stop -vserver <svm_name>
@@ -254,8 +240,6 @@ vserver start -vserver <svm_name>
     | `Error: command failed: This operation is not permitted: Vserver is in Disaster Recovery relationship` | **Stop. Don't break or pause replication just to stop the SVM.** Check what uses it and its DR copy, then contact the storage team or NetApp support. |
 
 ### Delete an SVM
-
-![Delete an SVM](../../../../../assets/ontap-proc-delete-an-svm.svg)
 
 !!! danger "SVM delete command removed"
     It was in the same block as the check, so it ran before anyone could read the results. **Don't delete volumes, stop services or disconnect clients to clear the way.** Check the exact cluster and SVM with a second person. Find out what uses it, including SnapMirror, backups, retention and legal holds. Protect the data and test a restore. Get approval in writing, then use NetApp's guide for your version. This is a general safety rule, not a NetApp procedure.
@@ -272,8 +256,6 @@ Output varies by system.
 
 ### SVM Common Issues
 
-![SVM Common Issues](../../../../../assets/ontap-proc-svm-common-issues.svg)
-
 | Issue | Check | Action |
 |---|---|---|
 | SVM not running | Admin-state | `vserver start` |
@@ -287,8 +269,6 @@ Output varies by system.
 
 ### List Volumes
 
-![List Volumes](../../../../../assets/ontap-proc-list-volumes.svg)
-
 ```bash
 volume show
 volume show -vserver <svm_name>
@@ -296,8 +276,6 @@ volume show -fields size,used,available,percent-used,state
 ```
 
 ### Volume Health
-
-![Volume Health](../../../../../assets/ontap-proc-volume-health.svg)
 
 ```bash
 # Show offline or restricted volumes
@@ -308,8 +286,6 @@ volume show -percent-used >80 -fields percent-used,available
 ```
 
 ### Create a Volume
-
-![Create a Volume](../../../../../assets/ontap-proc-create-a-volume.svg)
 
 ```bash
 volume create \
@@ -328,15 +304,11 @@ volume create \
 
 ### Resize a Volume
 
-![Resize a Volume](../../../../../assets/ontap-proc-resize-a-volume.svg)
-
 ```bash
 volume size -vserver <svm_name> -volume <vol_name> -new-size 1T
 ```
 
 ### Volume Autosize
-
-![Volume Autosize](../../../../../assets/ontap-proc-volume-autosize.svg)
 
 ```bash
 volume autosize -vserver <svm_name> -volume <vol_name> \
@@ -346,8 +318,6 @@ volume autosize -vserver <svm_name> -volume <vol_name> \
 ```
 
 ### Volume Efficiency (Deduplication / Compression)
-
-![Volume Efficiency (Deduplication / Compression)](../../../../../assets/ontap-proc-volume-efficiency-deduplication-compression.svg)
 
 ```bash
 # Check efficiency state
@@ -362,8 +332,6 @@ volume efficiency start -vserver <svm_name> -volume <vol_name>
 
 ### Move a Volume (Between Aggregates)
 
-![Move a Volume (Between Aggregates)](../../../../../assets/ontap-proc-move-a-volume-between-aggregates.svg)
-
 ```bash
 volume move start \
     -vserver <svm_name> \
@@ -374,8 +342,6 @@ volume move show
 ```
 
 ### Take a Volume Offline / Online
-
-![Take a Volume Offline / Online](../../../../../assets/ontap-proc-take-a-volume-offline-online.svg)
 
 !!! danger "Offline and online commands removed"
     They were in one block, so pasting it cut off everyone using the volume. Find out who and what uses it, stop the apps safely, and get approval for a change window. If a volume is **already** offline, find out why before you bring it online. Protect the data, and get help from the storage team or NetApp support. This is a general safety rule, not a NetApp procedure.
@@ -391,8 +357,6 @@ Output varies by system.
 ```
 
 ### Delete a Volume
-
-![Delete a Volume](../../../../../assets/ontap-proc-delete-a-volume.svg)
 
 !!! danger "Check before you delete"
     Get the data owner's approval **in writing**, and have another administrator check the
@@ -416,8 +380,6 @@ volume delete -vserver <svm_name> -volume <vol_name>
 
 ### Volume Common Issues
 
-![Volume Common Issues](../../../../../assets/ontap-proc-volume-common-issues.svg)
-
 | Issue | Check | Action |
 |---|---|---|
 | Volume full | Percent-used | Resize or enable autosize |
@@ -432,8 +394,6 @@ volume delete -vserver <svm_name> -volume <vol_name>
 ONTAP supports NFS, SMB/CIFS, iSCSI, FCP (Fibre Channel), and NVMe over Fabrics. Protocol access is configured per SVM.
 
 ### NFS
-
-![NFS](../../../../../assets/ontap-proc-nfs.svg)
 
 ```bash
 # Check NFS service status per SVM
@@ -455,8 +415,6 @@ Vendor reference for this output: [vserver-nfs-connected-clients-show](https://d
 
 ### SMB/CIFS
 
-![SMB/CIFS](../../../../../assets/ontap-proc-smb-cifs.svg)
-
 ```bash
 # Check CIFS server status
 vserver cifs show -vserver <svm_name>
@@ -475,8 +433,6 @@ vserver cifs session show -vserver <svm_name>
 
 ### iSCSI
 
-![iSCSI](../../../../../assets/ontap-proc-iscsi.svg)
-
 ```bash
 # Check iSCSI service status
 vserver iscsi show -vserver <svm_name>
@@ -494,8 +450,6 @@ vserver iscsi interface show -vserver <svm_name>
 Vendor reference for this output: [vserver-iscsi-interface-show](https://docs.netapp.com/us-en/ontap-cli/vserver-iscsi-interface-show.html).
 
 ### FCP (Fibre Channel)
-
-![FCP (Fibre Channel)](../../../../../assets/ontap-proc-fcp-fibre-channel.svg)
 
 ```bash
 # Check FCP service status
@@ -518,16 +472,12 @@ system node hardware unified-connect show
 
 ### Protocol on LIF Verification
 
-![Protocol on LIF Verification](../../../../../assets/ontap-proc-protocol-on-lif-verification.svg)
-
 ```bash
 # Show all data LIFs and their protocols
 network interface show -service-policy default-data* -fields vserver,lif,address,service-policy
 ```
 
 ### Enable/Disable a Protocol on an SVM
-
-![Enable/Disable a Protocol on an SVM](../../../../../assets/ontap-proc-enable-disable-a-protocol-on-an-svm.svg)
 
 ```bash
 # Enable NFS
@@ -548,8 +498,6 @@ Vendor reference for this output: [vserver-cifs-create](https://docs.netapp.com/
     | CIFS server cannot join the domain | Configure DNS on the SVM with `vserver services name-service dns create` so the AD domain resolves, then rerun `vserver cifs create`. |
 
 ### Protocol Common Issues
-
-![Protocol Common Issues](../../../../../assets/ontap-proc-protocol-common-issues.svg)
 
 | Issue | Check | Action |
 |---|---|---|

@@ -11,7 +11,6 @@ Common SnapMirror commands, where to run them, and the risks of each one.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — CLI Reference](../../../../../assets/storage-netapp-snapmirror-operations-cli-reference.svg)
 
 ## Before you begin
 

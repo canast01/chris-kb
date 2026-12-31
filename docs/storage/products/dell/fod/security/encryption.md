@@ -12,8 +12,6 @@ Dell Flex On Demand has no encryption settings of its own: it's a payment model.
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Encryption](../../../../../assets/storage-dell-fod-security-encryption.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

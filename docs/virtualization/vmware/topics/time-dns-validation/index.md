@@ -12,20 +12,21 @@ DNS and NTP Validation reference covering Why This Matters, NTP Validation — E
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-why_this_matters: "Why This Matters" {shape: rectangle}
-ntp_validation_esxi_host: "NTP Validation — ESXi Host" {shape: rectangle}
-ntp_validation_vcenter_appliance: "NTP Validation — vCenter Appliance" {shape: rectangle}
-dns_validation_esxi_host: "DNS Validation — ESXi Host" {shape: rectangle}
-dns_validation_powercli: "DNS Validation — PowerCLI" {shape: rectangle}
-time_consistency_check_across_cluste: "Time Consistency Check Across Cluster" {shape: rectangle}
-
-why_this_matters -> ntp_validation_esxi_host: uses
-ntp_validation_esxi_host -> ntp_validation_vcenter_appliance: uses
-ntp_validation_vcenter_appliance -> dns_validation_esxi_host: uses
-dns_validation_esxi_host -> dns_validation_powercli: uses
-dns_validation_powercli -> time_consistency_check_across_cluste: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+n: "Time server"
+d: "DNS server"
+v: "vCenter"
+h: "Every host"
+s: "Sign-in, certificates\nand logs work"
+n -> v
+n -> h
+d -> v
+d -> h
+v -> s
+h -> s
 ```
 
 ## Why This Matters

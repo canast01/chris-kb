@@ -12,8 +12,6 @@ How PowerScale (OneFS 9.13) authenticates administrators and clients: Active Dir
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Authentication](../../../../../assets/storage-dell-powerscale-security-authentication.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

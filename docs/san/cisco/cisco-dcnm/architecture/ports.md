@@ -15,7 +15,6 @@ Firewall port reference for Cisco DCNM (Data Center Network Manager). DCNM manag
 
 *Applies to: Cisco DCNM 11.x*
 </div>
-![Cisco DCNM — Ports and Network Requirements](../../../../assets/san-cisco-cisco-dcnm-architecture-ports.svg)
 
 ## Inbound — Admin to DCNM Server
 

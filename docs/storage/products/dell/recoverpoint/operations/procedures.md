@@ -119,8 +119,6 @@ For planned DR tests, use Image Access. Invoke a full failover only on declared 
 
 ### Bookmark-Based Recovery Flow
 
-![Bookmark-Based Recovery Flow](../../../../../assets/recoverpoint-proc-bookmark-based-recovery-flow.svg)
-
 ```d2
 direction: right
 
@@ -143,8 +141,6 @@ disableImageAccess -> confirmActive
 ```
 
 ### Post-Failover Validation
-
-![Post-Failover Validation](../../../../../assets/recoverpoint-proc-post-failover-validation.svg)
 
 ```bash
 ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
@@ -174,8 +170,6 @@ get_events_log
 
 ### Failover and Failback Sequence
 
-![Failover and Failback Sequence](../../../../../assets/recoverpoint-proc-failover-and-failback-sequence.svg)
-
 ```mermaid
 sequenceDiagram
     participant ops as Operations Team
@@ -194,8 +188,6 @@ sequenceDiagram
 ```
 
 ### Failback — Return to Original Production Site
-
-![Failback — Return to Original Production Site](../../../../../assets/recoverpoint-proc-failback-return-to-original-production-site.svg)
 
 After DR operations are complete and the primary site is restored:
 
@@ -219,8 +211,6 @@ RecoverPoint supports three recovery scenarios, each using the journal to restor
 
 ### DR Test — Image Access Recovery
 
-![DR Test — Image Access Recovery](../../../../../assets/recoverpoint-proc-dr-test-image-access-recovery.svg)
-
 1. Select **Recovery > Test a Copy** and follow the wizard. Choose the copy and the point in time: a bookmark, or a
    time in the protection window.
 2. Mount the volumes at the DR site and check the application (a host step).
@@ -243,21 +233,15 @@ get_group_state group=<cg_name>                  # image access and replication 
 
 ### Full Failover — Production Site Down
 
-![Full Failover — Production Site Down](../../../../../assets/recoverpoint-proc-full-failover-production-site-down.svg)
-
 !!! danger "Failover steps removed: both copies could run at once"
     They only had a comment to check that production was unreachable. That **doesn't prove it's off**. Never force a recovery because production still responds. Make sure production is stopped, or fully cut off from users and storage. Protect both copies, and get written approval for any data that will be lost. Then use Dell's guide for your exact version, or contact Dell support. If you aren't sure, **don't switch copies**. This is a general safety rule, not a vendor procedure.
 
 ### Point-in-Time Recovery
 
-![Point-in-Time Recovery](../../../../../assets/recoverpoint-proc-point-in-time-recovery.svg)
-
 !!! danger "Point-in-time recovery steps removed: changes could be lost"
     They made the copy writable, then turned off access without protecting its changes. A copy from before an attack **isn't proof that it's clean**. Protect both copies and the evidence. Test on an isolated system, and have security and the data owner check the copy. Don't turn off image access until any changes are protected. Use Dell's guide for your exact version, or contact Dell support. This is a general safety rule, not a vendor procedure.
 
 ### Post-Recovery Validation
-
-![Post-Recovery Validation](../../../../../assets/recoverpoint-proc-post-recovery-validation.svg)
 
 ```bash
 ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
@@ -281,8 +265,6 @@ get_events_log
 ```
 
 ### Recovery RTO/RPO Reference
-
-![Recovery RTO/RPO Reference](../../../../../assets/recoverpoint-proc-recovery-rto-rpo-reference.svg)
 
 | Recovery Type | Typical RTO | RPO |
 |---|---|---|

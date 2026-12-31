@@ -12,7 +12,6 @@ Common PowerCLI commands, with the ones that make changes clearly marked.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — CLI Reference](../../../../../assets/virtualization-vmware-powercli-operations-cli-reference.svg)
 
 ## Before you begin
 

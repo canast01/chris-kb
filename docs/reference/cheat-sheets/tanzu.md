@@ -11,7 +11,6 @@ description: "Top-10 Tanzu commands for cluster lifecycle, package management, a
 <div class="kb-summary">
 Top-10 Tanzu commands for cluster lifecycle, package management, and Kubernetes operations in TKG environments.
 </div>
-![Tanzu Cheat Sheet](../../assets/reference-cheat-sheets-tanzu.svg)
 
 ## Tanzu CLI
 

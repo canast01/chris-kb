@@ -12,8 +12,6 @@ How people, NAS clients and hosts sign in to Unity XT, with read-only checks fro
 *Applies to: Unity XT*
 </div>
 
-![Unity — Authentication](../../../../../assets/storage-dell-unity-security-authentication.svg)
-
 ## Before you begin
 
 Commands and options come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026).

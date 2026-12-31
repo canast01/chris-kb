@@ -15,7 +15,6 @@ Firewall port reference for PowerShell remoting. PowerShell itself has no listen
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
 </div>
-![PowerShell — Ports and Network Requirements](../../../assets/automation-powershell-architecture-ports.svg)
 
 ## WinRM — Windows Remoting (Primary)
 

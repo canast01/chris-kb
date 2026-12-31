@@ -15,7 +15,6 @@ Firewall port reference for Dell Unity XT storage arrays. Covers Unisphere manag
 
 *Applies to: Dell Unity XT / Unity 500 / UnityOS 5.x*
 </div>
-![Dell Unity — Ports and Network Requirements](../../../../../assets/storage-dell-unity-architecture-ports.svg)
 
 ## Inbound — Management
 

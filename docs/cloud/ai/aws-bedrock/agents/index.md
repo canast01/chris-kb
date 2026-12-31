@@ -13,20 +13,22 @@ AWS Bedrock Agents enable multi-step reasoning and action execution using founda
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-creating_an_agent: "Creating an Agent" {shape: rectangle}
-action_groups: "Action Groups" {shape: rectangle}
-lambda_integration: "Lambda Integration" {shape: rectangle}
-testing_agents: "Testing Agents" {shape: rectangle}
-agent_aliases_and_versioning: "Agent Aliases and Versioning" {shape: rectangle}
-troubleshooting: "Troubleshooting" {shape: rectangle}
-
-creating_an_agent -> action_groups: uses
-action_groups -> lambda_integration: uses
-lambda_integration -> testing_agents: uses
-testing_agents -> agent_aliases_and_versioning: uses
-agent_aliases_and_versioning -> troubleshooting: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+u: "Question"
+a: "Agent asks\nthe model"
+q: "Needs data or\nan action?"
+l: "Your function\n(Lambda)"
+k: "Your documents"
+r: "Answer"
+u -> a -> q
+q -> l: "action"
+q -> k: "data"
+q -> r: "no"
+l -> a
+k -> a
 ```
 
 ## Creating an Agent

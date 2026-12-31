@@ -13,7 +13,6 @@ Replication symptoms to check, without unsafe fixes or unsupported commands.
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![VMware vSphere Replication — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-kn.svg)
 
 ```d2
 direction: down

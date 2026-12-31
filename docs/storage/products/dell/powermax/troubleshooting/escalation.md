@@ -14,8 +14,6 @@ How to escalate a Dell PowerMax problem: where Dell's Solutions Enabler guide sa
 *Applies to: PowerMax 2500 / 8500 running PowerMaxOS 10.x*
 </div>
 
-![PowerMax — Escalation](../../../../../assets/storage-dell-powermax-troubleshooting-escalation.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

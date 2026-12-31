@@ -11,7 +11,6 @@ Plan APEX storage backups: confirm who does each task, protect the keys and test
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Backup & Restore](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-backup-res.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

@@ -12,8 +12,6 @@ Hardening a PowerScale cluster (OneFS 9.13): the STIG hardening profile, SSH and
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Hardening](../../../../../assets/storage-dell-powerscale-security-hardening.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

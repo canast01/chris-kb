@@ -11,7 +11,6 @@ Send Dell AIOps events to ServiceNow with a webhook. For emails, other tools and
 
 *Applies to: Dell AIOps (formerly CloudIQ)*
 </div>
-![Dell AIOps — Integrations](../../../../../assets/storage-dell-dell-aiops-architecture-integrations.svg)
 
 ## ServiceNow
 

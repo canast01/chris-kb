@@ -14,8 +14,6 @@ How to gather diagnostic information on a PowerScale cluster (OneFS 9.13) with r
 *Applies to: PowerScale OneFS 9.x (formerly Dell EMC Isilon)*
 </div>
 
-![PowerScale — Diagnostics](../../../../../assets/storage-dell-powerscale-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

@@ -15,7 +15,6 @@ Firewall port reference for PostgreSQL. Covers client connections, replication (
 
 *Applies to: PostgreSQL 14+ / Patroni 3.x*
 </div>
-![PostgreSQL — Ports and Network Requirements](../../../../assets/compute-linux-postgresql-architecture-ports.svg)
 
 ## Inbound — Client Connections
 

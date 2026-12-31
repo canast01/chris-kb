@@ -14,8 +14,6 @@ No Dell Flex On Demand known issues are documented in the sources we have. Known
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![Dell FOD — Known Issues and Error Codes](../../../../../assets/storage-dell-fod-troubleshooting-known-issues.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

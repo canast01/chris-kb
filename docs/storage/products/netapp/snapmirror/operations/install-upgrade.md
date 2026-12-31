@@ -11,7 +11,6 @@ What to check in SnapMirror before and after an ONTAP upgrade.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Install & Upgrade](../../../../../assets/storage-netapp-snapmirror-operations-install-upgrade.svg)
 
 ## Before you begin
 

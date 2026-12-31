@@ -15,7 +15,6 @@ Firewall port reference for Terraform and Terraform Enterprise (TFE). Terraform 
 
 *Applies to: Terraform CLI 1.x (checked against 1.17.2) / Terraform Enterprise / HCP Terraform*
 </div>
-![Terraform — Ports and Network Requirements](../../../assets/automation-terraform-architecture-ports.svg)
 
 ## Before you begin
 

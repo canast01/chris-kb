@@ -13,7 +13,6 @@ Common APEX storage problems and safe first checks for health data, paths, capac
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Common Issues](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-commo.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

@@ -16,8 +16,6 @@ Capacity on Demand network ports: no Dell document we have describes COD, so thi
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Dell COD — Ports and Network Requirements](../../../../../assets/storage-dell-cod-architecture-ports.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

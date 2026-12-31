@@ -11,7 +11,6 @@ How to restore files or a full volume from a SnapMirror destination, and where t
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Backup & Restore](../../../../../assets/storage-netapp-snapmirror-operations-backup-restore.svg)
 
 ## Before you begin
 

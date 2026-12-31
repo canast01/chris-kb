@@ -11,7 +11,6 @@ Install & Upgrade reference covering ONTAP Version Matrix, Upgrade Paths, EOL Tr
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Install & Upgrade](../../../../../assets/storage-netapp-ontap-operations-install-upgrade.svg)
 
 ## Before you begin
 

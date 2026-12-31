@@ -11,7 +11,6 @@ How to set up sign-in for cluster peers, SnapMirror automation and the ONTAP Med
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Authentication](../../../../../assets/storage-netapp-snapmirror-security-authentication.svg)
 
 ## Before you begin
 

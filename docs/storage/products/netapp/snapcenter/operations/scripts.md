@@ -11,7 +11,6 @@ A read-only PowerShell check for failed, unfinished or missing SnapCenter jobs.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Scripts](../../../../../assets/storage-netapp-snapcenter-operations-scripts.svg)
 
 ## Before you begin
 

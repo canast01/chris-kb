@@ -11,7 +11,6 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
 
 *Applies to: PowerPath*
 </div>
-![PowerPath — Standards](../../../../../assets/storage-dell-powerpath-architecture-design-standards.svg)
 
 ## Naming Conventions
 

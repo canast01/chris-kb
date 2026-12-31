@@ -11,7 +11,6 @@ How to check SnapCenter jobs, hosts, backups, secondary copies and repository ba
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![Daily Checks](../../../../../assets/storage-netapp-snapcenter-hc-daily-checks.svg)
 
 ## Before you begin
 
@@ -65,8 +64,6 @@ Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
 shown** that your backups are OK. An empty result doesn't mean everything is healthy.
 
 ## Health Check
-
-![Health Check](../../../../../assets/storage-netapp-snapcenter-hc-health-check.svg)
 
 - [ ] Every important resource has a backup that's recent enough
 - [ ] You've looked into every failed, unfinished or unknown job

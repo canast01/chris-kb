@@ -11,7 +11,6 @@ description: "Top-10 vSAN commands for cluster health, disk groups, object statu
 <div class="kb-summary">
 Top-10 vSAN commands for cluster health, disk groups, object status, and policy via <code>esxcli vsan</code> and PowerCLI.
 </div>
-![vSAN Cheat Sheet](../../assets/reference-cheat-sheets-vsan.svg)
 
 ## Common commands
 

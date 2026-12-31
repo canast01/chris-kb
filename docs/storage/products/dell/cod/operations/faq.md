@@ -13,8 +13,6 @@ description: "Dell Capacity on Demand FAQ: no checked Dell source; use the array
 Common questions about Dell Capacity on Demand operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 
-![Dell Capacity on Demand — Frequently Asked Questions](../../../../../assets/storage-dell-cod-operations-faq.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

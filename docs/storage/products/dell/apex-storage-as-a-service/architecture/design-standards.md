@@ -11,7 +11,6 @@ Design checklist for APEX storage: deployment type, responsibilities, capacity, 
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Standards](../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-design-s.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

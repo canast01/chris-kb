@@ -12,8 +12,6 @@ Protecting Unity XT data: snapshots and schedules, what a snapshot restore does,
 *Applies to: Unity XT*
 </div>
 
-![Unity — Backup & Restore](../../../../../assets/storage-dell-unity-operations-backup-restore.svg)
-
 ## Before you begin
 
 Commands and Dell statements come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September

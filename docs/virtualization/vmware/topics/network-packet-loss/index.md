@@ -12,20 +12,19 @@ Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkp
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-symptoms: "Symptoms" {shape: rectangle}
-nic_statistics: "NIC Statistics" {shape: rectangle}
-vmkping_reachability_and_mtu_testing: "vmkping — Reachability and MTU Testing" {shape: rectangle}
-powercli_network_checks: "PowerCLI Network Checks" {shape: rectangle}
-common_causes_and_fixes: "Common Causes and Fixes" {shape: rectangle}
-ongoing_monitoring: "Ongoing Monitoring" {shape: rectangle}
-
-symptoms -> nic_statistics: uses
-nic_statistics -> vmkping_reachability_and_mtu_testing: uses
-vmkping_reachability_and_mtu_testing -> powercli_network_checks: uses
-powercli_network_checks -> common_causes_and_fixes: uses
-common_causes_and_fixes -> ongoing_monitoring: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Small ping OK?"
+n: "Check VLAN,\ncable and port"
+b: "Large ping OK?"
+m: "MTU isn't the same\non the whole path"
+c: "Look for errors on\nnetwork cards"
+a -> n: "no"
+a -> b: "yes"
+b -> m: "no"
+b -> c: "yes"
 ```
 
 ## Symptoms

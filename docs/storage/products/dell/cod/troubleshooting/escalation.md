@@ -14,8 +14,6 @@ Capacity on Demand escalation: no Dell document we have describes COD, so this p
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Escalation](../../../../../assets/storage-dell-cod-troubleshooting-escalation.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

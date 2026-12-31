@@ -11,7 +11,6 @@ What to decide before you turn on encryption, and how to keep the keys safe.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Encryption](../../../../../assets/storage-dell-data-domain-security-encryption.svg)
 
 ## Before you begin
 

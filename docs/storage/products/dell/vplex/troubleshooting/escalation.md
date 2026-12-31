@@ -14,8 +14,6 @@ How to escalate a Dell VPLEX problem to Dell Support: what to check first, what 
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Escalation](../../../../../assets/storage-dell-vplex-troubleshooting-escalation.svg)
-
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
 

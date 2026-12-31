@@ -13,7 +13,6 @@ When to contact Dell support, what to collect, and what not to do while you wait
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain — Escalation](../../../../../assets/storage-dell-data-domain-troubleshooting-escalation.svg)
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.

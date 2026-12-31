@@ -13,7 +13,6 @@ Design Standards reference covering BIOS / UEFI Baseline, VMkernel Adapter Layou
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Design Standards](../../../../../assets/virtualization-vmware-esxi-architecture-design-standards.svg)
 
 ESXi Host Design Checklist — Standard Layout
 

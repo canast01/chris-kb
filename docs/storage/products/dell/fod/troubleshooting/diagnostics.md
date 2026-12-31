@@ -14,8 +14,6 @@ Investigating a Dell Flex On Demand question: collect the array's capacity figur
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Diagnostics](../../../../../assets/storage-dell-fod-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

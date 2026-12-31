@@ -13,7 +13,6 @@ Common SnapCenter problems, what to check, and how to avoid losing data.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Common Issues](../../../../../assets/storage-netapp-snapcenter-troubleshooting-common-issues.svg)
 
 ## Before you begin
 

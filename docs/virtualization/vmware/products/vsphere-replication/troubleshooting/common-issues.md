@@ -14,7 +14,6 @@ How to check replication errors, RPO, network, storage and appliance problems sa
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Common Issues](../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-co.svg)
 
 ```d2
 direction: down

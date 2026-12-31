@@ -12,7 +12,6 @@ How to plan RPOs, bandwidth, storage, limits and recovery for vSphere Replicatio
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Design Standards](../../../../../assets/virtualization-vmware-vsphere-replication-architecture-desig.svg)
 
 ```d2
 direction: down

@@ -11,7 +11,6 @@ description: "Top-10 Horizon commands for desktop pool management, agent control
 <div class="kb-summary">
 Top-10 Horizon commands for desktop pool management, agent control, and session operations via <code>vdmadmin</code> and PowerShell.
 </div>
-![Horizon Cheat Sheet](../../assets/reference-cheat-sheets-horizon.svg)
 
 ## vdmadmin (Connection Server command line)
 

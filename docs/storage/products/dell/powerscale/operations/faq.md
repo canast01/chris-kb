@@ -13,8 +13,6 @@ description: "Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upg
 Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 
-![Dell PowerScale (Isilon) — Frequently Asked Questions](../../../../../assets/storage-dell-powerscale-operations-faq.svg)
-
 ## General
 
 <!-- b1-ps -->

@@ -1151,8 +1151,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 ### Step 1 — Upload the Upgrade Bundle
 
-![Step 1 — Upload the Upgrade Bundle](../../../../../assets/nsx-proc-step-1-upload-the-upgrade-bundle.svg)
-
 1. Download the NSX upgrade bundle (`.mub` file) from the Broadcom portal
 2. NSX Manager UI → **System → Lifecycle Management → Upgrade**
 3. Click **Upload Bundle** — upload the `.mub` file; NSX Manager verifies the SHA checksum
@@ -1191,8 +1189,6 @@ curl -s --cacert "$CA" -u admin \
 
 ### Step 3 — Upgrade Edge Nodes
 
-![Step 3 — Upgrade Edge Nodes](../../../../../assets/nsx-proc-step-3-upgrade-edge-nodes.svg)
-
 1. Upgrade Coordinator → **Edge Nodes**
 2. Select the Edge cluster(s) to upgrade — NSX upgrades one Edge node at a time within each cluster; during the upgrade of one node, the other handles traffic (requires N+1 sizing)
 3. Click **Upgrade** — monitor per-node progress in the Upgrade Coordinator
@@ -1219,8 +1215,6 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 
 ### Step 4 — Upgrade ESXi Transport Nodes
 
-![Step 4 — Upgrade ESXi Transport Nodes](../../../../../assets/nsx-proc-step-4-upgrade-esxi-transport-nodes.svg)
-
 1. Upgrade Coordinator → **Host Transport Nodes**
 2. Select the upgrade group (by cluster); configure per-group parallelism (default: 1 host at a time)
 3. Click **Upgrade** — NSX places each ESXi host in maintenance mode, upgrades the NSX VIBs, reboots the host, and exits maintenance mode before starting the next host
@@ -1242,9 +1236,6 @@ curl -s --cacert "$CA" -u admin \
     | `jq: parse error: Cannot index number with string "display_name"` | Verify the upgrade_run_id is valid and the API response contains a `results` array; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>"` first. |
 
 ### Step 5 — Post-Upgrade Validation
-
-![Step 5 — Post-Upgrade Validation](../../../../../assets/nsx-proc-step-5-post-upgrade-validation.svg)
-
 
 !!! danger "Post-upgrade commands removed"
     The old block **started another pre-upgrade check**, then looked at the failures straight away. The results could have been old, or blank because the check hadn't finished. **A blank list doesn't prove that everything is healthy.** It also put a password in commands and skipped certificate checks. **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. If these results helped approve the upgrade, check it again. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
@@ -1272,8 +1263,6 @@ Run when adding a new ESXi host to a cluster that uses NSX — the host must be 
 
 ### Step 1 — Verify Host Prerequisites
 
-![Step 1 — Verify Host Prerequisites](../../../../../assets/nsx-proc-step-1-verify-host-prerequisites.svg)
-
 ```bash
 # From the host, verify mgmt connectivity to NSX Manager
 esxcli network ip connection list | grep 1234   # NSX Messaging Bus port
@@ -1287,8 +1276,6 @@ The host must be in the target vSphere cluster and visible in vCenter before pro
 
 ### Step 2 — Add as a Transport Node via NSX Manager UI
 
-![Step 2 — Add as a Transport Node via NSX Manager UI](../../../../../assets/nsx-proc-step-2-add-as-a-transport-node-via-nsx-manager-ui.svg)
-
 1. NSX Manager → **System → Fabric → Hosts**
 2. Locate the host (listed under the vCenter / cluster view) — it shows as **Not Configured**
 3. Click the host → **Configure as Transport Node**
@@ -1299,8 +1286,6 @@ The host must be in the target vSphere cluster and visible in vCenter before pro
 5. Confirm — NSX Manager pushes the configuration to the host, installs NSX VIBs (requires host reboot or maintenance mode depending on Quick Boot support)
 
 ### Step 3 — Monitor Preparation
-
-![Step 3 — Monitor Preparation](../../../../../assets/nsx-proc-step-3-monitor-preparation.svg)
 
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1322,8 +1307,6 @@ curl -s --cacert "$CA" -u admin \
 Or monitor in UI: **System → Fabric → Hosts** — host status changes from "In Progress" to "Success".
 
 ### Step 4 — Validate Transport Node
-
-![Step 4 — Validate Transport Node](../../../../../assets/nsx-proc-step-4-validate-transport-node.svg)
 
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k

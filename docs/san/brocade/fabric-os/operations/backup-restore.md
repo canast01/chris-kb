@@ -11,7 +11,6 @@ FabricOS backup and restore: `configupload` to FTP/SCP, `firmwaredownload` stagi
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![FabricOS — Backup & Restore](../../../../assets/san-brocade-fabric-os-operations-backup-restore.svg)
 
 ---
 

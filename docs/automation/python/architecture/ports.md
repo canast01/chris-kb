@@ -14,7 +14,6 @@ Firewall port reference for Python automation scripts and services. Python scrip
 
 *Applies to: supported Python releases (3.11+ as of 2026-11-26) with common automation libraries*
 </div>
-![Python — Ports and Network Requirements](../../../assets/automation-python-architecture-ports.svg)
 
 ## Python Script Outbound — Common Target Ports
 

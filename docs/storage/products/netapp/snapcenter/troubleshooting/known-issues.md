@@ -13,7 +13,6 @@ How to find known SnapCenter bugs and check common problems.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![NetApp SnapCenter — Known Issues and Error Codes](../../../../../assets/storage-netapp-snapcenter-troubleshooting-known-issues.svg)
 
 ## Before you begin
 

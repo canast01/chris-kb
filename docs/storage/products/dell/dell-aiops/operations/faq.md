@@ -12,7 +12,6 @@ description: "Common questions about Dell AIOps operations, configuration, and t
 <div class="kb-summary">
 Common questions about Dell AIOps operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Dell AIOps — Frequently Asked Questions](../../../../../assets/storage-dell-dell-aiops-operations-faq.svg)
 
 Source for these answers: Dell white paper "Dell AIOps: A Detailed Review" (H15691.13, September 2026).
 

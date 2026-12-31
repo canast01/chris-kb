@@ -8,7 +8,6 @@ tags:
 # NSX — Hardening
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Hardening](../../../../../assets/virtualization-vmware-nsx-security-hardening.svg)
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k

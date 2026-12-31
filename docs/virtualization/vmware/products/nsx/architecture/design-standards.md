@@ -13,7 +13,6 @@ Design Standards reference covering Segments (Logical Switches), Design Rules, C
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![NSX — Design Standards](../../../../../assets/virtualization-vmware-nsx-architecture-design-standards.svg)
 
 ## Topology Design
 

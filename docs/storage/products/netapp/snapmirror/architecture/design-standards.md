@@ -11,7 +11,6 @@ SnapMirror design standards: async vs. sync policy selection, RPO and retention 
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Standards](../../../../../assets/storage-netapp-snapmirror-architecture-design-standards.svg)
 
 ---
 

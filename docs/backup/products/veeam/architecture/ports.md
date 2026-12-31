@@ -14,7 +14,6 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 *Applies to: Veeam Backup & Replication 13.2 · 12.3.2 where a page says so*
 </div>
-![Veeam — Ports and Network Requirements](../../../../assets/backup-veeam-architecture-ports.svg)
 
 ## Before you begin
 

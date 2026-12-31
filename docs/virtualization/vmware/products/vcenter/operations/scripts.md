@@ -13,7 +13,6 @@ Scripts reference covering VM Health and Inventory Report (PowerShell / PowerCLI
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — Scripts](../../../../../assets/virtualization-vmware-vcenter-operations-scripts.svg)
 
 ## Before you begin
 

@@ -11,7 +11,6 @@ Authentication reference covering Overview, Linux Authentication, Windows Authen
 
 *Applies to: PowerPath*
 </div>
-![PowerPath — Authentication](../../../../../assets/storage-dell-powerpath-security-authentication.svg)
 
 ## Before you begin
 

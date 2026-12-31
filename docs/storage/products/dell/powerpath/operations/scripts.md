@@ -11,7 +11,6 @@ Why the PowerPath scripts were removed, and what to check before HBA or fabric w
 
 *Applies to: PowerPath*
 </div>
-![PowerPath — Scripts](../../../../../assets/storage-dell-powerpath-operations-scripts.svg)
 
 ## Before you begin
 

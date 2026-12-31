@@ -13,8 +13,6 @@ description: "Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-dis
 Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 
-![Dell VPLEX — Frequently Asked Questions](../../../../../assets/storage-dell-vplex-operations-faq.svg)
-
 ## Before you begin
 
 Answers come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026) unless they

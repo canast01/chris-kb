@@ -13,8 +13,6 @@ description: "Dell Flex On Demand FAQ: what it is, how payments work, adding buf
 Common questions about Dell Flex On Demand operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 
-![Dell Flex On Demand — Frequently Asked Questions](../../../../../assets/storage-dell-fod-operations-faq.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

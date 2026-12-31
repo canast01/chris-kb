@@ -13,7 +13,6 @@ Common SnapMirror problems, what to check, and how to avoid losing data.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Common Issues](../../../../../assets/storage-netapp-snapmirror-troubleshooting-common-issues.svg)
 
 ## Before you begin
 

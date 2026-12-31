@@ -14,7 +14,6 @@ How to fix common PowerCLI problems without turning off safety checks.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Common Issues](../../../../../assets/virtualization-vmware-powercli-troubleshooting-common-issues.svg)
 
 ```d2
 direction: down

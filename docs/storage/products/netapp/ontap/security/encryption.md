@@ -11,7 +11,6 @@ ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp 
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Encryption](../../../../../assets/storage-netapp-ontap-security-encryption.svg)
 
  Key management is handled by the Onboard Key Manager (OKM) or an external KMIP key manager.
 

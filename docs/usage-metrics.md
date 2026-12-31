@@ -6,17 +6,6 @@ Knowledge base statistics: page counts, section distribution, and content type c
 
 Generated: 2026-12-31
 
-```d2
-direction: down
-
-current_totals: "Current totals" {shape: rectangle}
-section_page_counts: "Section page counts" {shape: rectangle}
-health_checks: "Health checks" {shape: rectangle}
-
-current_totals -> section_page_counts: uses
-section_page_counts -> health_checks: uses
-```
-
 ## Current totals
 
 | Metric | Count |
@@ -24,7 +13,7 @@ section_page_counts -> health_checks: uses
 | Total markdown pages | 2,845 |
 | Sections | 11 |
 | Pages with full-width ASCII diagrams | 16 |
-| Pages with SVG diagrams | 420 |
+| Pages with SVG diagrams | 81 |
 | Pages with Mermaid diagrams | 502 |
 | Pages with kb-summary | 2,817 |
 | Pages with tags | 2,834 |

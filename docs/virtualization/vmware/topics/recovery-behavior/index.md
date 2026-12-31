@@ -12,20 +12,21 @@ Understanding what normal recovery looks like prevents unnecessary intervention 
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-after_host_failure: "After Host Failure" {shape: rectangle}
-after_storage_failure: "After Storage Failure" {shape: rectangle}
-after_network_failure: "After Network Failure" {shape: rectangle}
-after_vsan_component_failure: "After vSAN Component Failure" {shape: rectangle}
-recovery_performance_impact: "Recovery Performance Impact" {shape: rectangle}
-when_to_escalate: "When to Escalate" {shape: rectangle}
-
-after_host_failure -> after_storage_failure: uses
-after_storage_failure -> after_network_failure: uses
-after_network_failure -> after_vsan_component_failure: uses
-after_vsan_component_failure -> recovery_performance_impact: uses
-recovery_performance_impact -> when_to_escalate: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Host fails"
+b: "HA notices"
+c: "VMs start on\nother hosts"
+d: "vSAN waits,\nnormally 60 minutes"
+q: "Host is back?"
+y: "Copies only\nthe changes"
+n: "Builds the missing\ncopies again"
+a -> b -> c
+a -> d -> q
+q -> y: "yes"
+q -> n: "no"
 ```
 
 ## After Host Failure

@@ -12,7 +12,6 @@ How to review vCenter access and create roles with only the access they need.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Access Control](../../../../../assets/virtualization-vmware-powercli-security-access-control.svg)
 
 ## Before you begin
 

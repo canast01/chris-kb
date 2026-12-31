@@ -8,7 +8,6 @@ tags:
 # NSX — Authentication
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Authentication](../../../../../assets/virtualization-vmware-nsx-security-authentication.svg)
 
 ## API Authentication Flow
 

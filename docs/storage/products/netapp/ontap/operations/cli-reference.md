@@ -11,7 +11,6 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — CLI Reference](../../../../../assets/storage-netapp-ontap-operations-cli-reference.svg)
 
  Most data access configuration (NFS, CIFS, iSCSI, FC) happens at the SVM (Storage Virtual Machine) level — each SVM is an isolated data access instance within the cluster.
 

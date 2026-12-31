@@ -13,20 +13,15 @@ AWS Bedrock requires explicit model access to be enabled per AWS account and reg
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-enabling_model_access: "Enabling Model Access" {shape: rectangle}
-ondemand_vs_provisioned_throughput: "On-Demand vs Provisioned Throughput" {shape: rectangle}
-provisioned_throughput_setup: "Provisioned Throughput Setup" {shape: rectangle}
-invoking_models: "Invoking Models" {shape: rectangle}
-service_quotas: "Service Quotas" {shape: rectangle}
-crossregion_inference_profiles: "Cross-Region Inference Profiles" {shape: rectangle}
-
-enabling_model_access -> ondemand_vs_provisioned_throughput: uses
-ondemand_vs_provisioned_throughput -> provisioned_throughput_setup: uses
-provisioned_throughput_setup -> invoking_models: uses
-invoking_models -> service_quotas: uses
-service_quotas -> crossregion_inference_profiles: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Same high load\nall day?"
+o: "On-demand: pay\nfor what you use"
+p: "Compare with\nreserved capacity"
+q -> o: "no"
+q -> p: "yes"
 ```
 
 ## Enabling Model Access

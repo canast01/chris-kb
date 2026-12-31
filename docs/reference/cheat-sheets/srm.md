@@ -11,7 +11,6 @@ description: "SRM quick reference: where to test, clean up and run recovery plan
 <div class="kb-summary">
 Where to test, clean up and run recovery plans safely. It has no commands that start plans.
 </div>
-![SRM Cheat Sheet](../../assets/reference-cheat-sheets-srm.svg)
 
 !!! danger "Don't use the old commands from this page"
     The old block tried a **test, cleanup, real migration and reprotect in one go**. The

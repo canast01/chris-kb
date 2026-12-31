@@ -15,7 +15,6 @@ Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connec
 
 *Applies to: MySQL 8.x Community / Enterprise*
 </div>
-![MySQL — Ports and Network Requirements](../../../../assets/compute-linux-mysql-architecture-ports.svg)
 
 ## Inbound — Client Connections
 

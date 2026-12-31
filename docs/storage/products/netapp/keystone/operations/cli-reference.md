@@ -11,7 +11,6 @@ Keystone Collector commands from NetApp guides.
 
 *Applies to: NetApp ONTAP 9.x*
 </div>
-![NetApp Keystone — Operations: CLI Reference](../../../../../assets/storage-netapp-keystone-operations-cli-reference.svg)
 
 ## Before you begin
 

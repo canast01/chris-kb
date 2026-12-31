@@ -12,28 +12,8 @@ Catalog of known Windows Server bugs, error codes, and workarounds covering WinR
 
 *Applies to: Windows Server 2019 / 2022*
 </div>
-![Windows Server — Known Issues and Error Codes](../../../assets/compute-windows-server-troubleshooting-known-issues.svg)
 
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-remote_management: "Remote Management" {shape: rectangle}
-patching: "Patching" {shape: rectangle}
-storage: "Storage" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> remote_management: investigate
-symptom -> patching: investigate
-symptom -> storage: investigate
-remote_management -> resolution
-patching -> resolution
-storage -> resolution
-```
 
 ## Before you begin
 

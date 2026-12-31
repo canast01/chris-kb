@@ -14,8 +14,6 @@ Common Dell VPLEX problems and where to start for each, using read-only commands
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Common Issues](../../../../../assets/storage-dell-vplex-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

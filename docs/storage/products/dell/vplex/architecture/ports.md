@@ -17,8 +17,6 @@ Network ports for Dell VPLEX. Dell's GeoSynchrony 6.2 SP2 CLI guide confirms SSH
 *Applies to: VPLEX GeoSynchrony 6.x*
 </div>
 
-![Dell VPLEX — Ports and Network Requirements](../../../../../assets/storage-dell-vplex-architecture-ports.svg)
-
 ## Before you begin
 
 Only the ports marked **confirmed** come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2,

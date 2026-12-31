@@ -13,7 +13,6 @@ Read-only checks for SnapMirror relationships, cluster peers, network interfaces
 
 *Applies to: ONTAP 9.x SnapMirror (Async, Sync, SM-BC, SnapVault)*
 </div>
-![SnapMirror — Diagnostics](../../../../../assets/storage-netapp-snapmirror-troubleshooting-diagnostics.svg)
 
 ## Before you begin
 

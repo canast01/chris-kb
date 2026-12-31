@@ -12,7 +12,6 @@ Common questions about APEX storage: health, upgrades, capacity, encryption, bac
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![Dell APEX Storage as a Service — Frequently Asked Questions](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-faq.svg)
 
 ## General
 

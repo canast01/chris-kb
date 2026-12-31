@@ -13,7 +13,6 @@ Integrations reference covering Network Integration, Backup Integration, Monitor
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Integrations](../../../../../assets/virtualization-vmware-esxi-architecture-integrations.svg)
 
 Ensure the NFS vmkernel adapter is on the correct VLAN and the NFS server export allows the ESXi management/NFS IP.
 

@@ -11,7 +11,6 @@ How to manage SnapCenter certificates and protect its data and backups.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Encryption](../../../../../assets/storage-netapp-snapcenter-security-encryption.svg)
 
 ## Before you begin
 

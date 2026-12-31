@@ -11,7 +11,6 @@ How to decide who gets access, and how to review it.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain Access Control](../../../../../assets/storage-dell-data-domain-security-access-control.svg)
 
 ## Before you begin
 

@@ -15,12 +15,21 @@ Daily ONTAP cluster health-check sequence — takes ~10 minutes. Run this every 
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-run_this_routine: "Run This Routine" {shape: rectangle}
-health_thresholds: "Health Thresholds" {shape: rectangle}
-
-run_this_routine -> health_thresholds: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Nodes healthy?"
+b: "Any alerts?"
+c: "Space and volumes\nOK?"
+d: "Done: write it down"
+s: "Stop and look\ninto it"
+a -> b: "yes"
+b -> c: "no"
+c -> d: "yes"
+a -> s: "no"
+b -> s: "yes"
+c -> s: "no"
 ```
 
 ## Before you begin

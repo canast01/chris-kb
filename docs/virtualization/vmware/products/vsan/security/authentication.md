@@ -13,7 +13,6 @@ vSAN does not have its own authentication system. All access to vSAN management 
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Authentication](../../../../../assets/virtualization-vmware-vsan-security-authentication.svg)
 
 ---
 

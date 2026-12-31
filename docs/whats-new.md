@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Pictures that said nothing are gone
+
+- 383 pages showed a picture with the same boxes for every product, only their own headings with arrows, or a box that said "0 steps". They are gone, so you see the useful part sooner.
+- 21 pages got a real drawing instead, for example [vMotion](virtualization/vmware/topics/drs-vmotion-behavior/index.md), [what happens after a host fails](virtualization/vmware/topics/recovery-behavior/index.md) and [packet loss](virtualization/vmware/topics/network-packet-loss/index.md).
+
 ### 2026-12-31 — VMware licences and end dates: corrected from Broadcom
 
 - **[End dates](virtualization/vmware/reference/lifecycle/index.md):** support for vSphere 8, NSX 4, VCF 5.2 and Aria 8.18 ends on October 11, 2027. **VCF 9.0 ends even earlier**, so go to 9.1.1 or newer.

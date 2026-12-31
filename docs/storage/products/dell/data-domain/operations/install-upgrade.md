@@ -11,7 +11,6 @@ Which DD OS version to choose, what to check first, and how to plan the upgrade.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Install & Upgrade](../../../../../assets/storage-dell-data-domain-operations-install-upgrade.svg)
 
 ## Before you begin
 

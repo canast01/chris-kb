@@ -15,38 +15,8 @@ How to escalate ESXi host issues to Broadcom support: what data to collect, how 
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Escalation](../../../../../assets/virtualization-vmware-esxi-troubleshooting-escalation.svg)
-
-
-
 
 ---
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-preescalation_selfcheck: "Pre-Escalation Self-Check" {shape: rectangle}
-stepbystep_data_collection: "Step-by-Step Data Collection" {shape: rectangle}
-how_to_open_the_sr_on_broadcom_suppo: "How to Open the SR on Broadcom Support Portal" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_not_to_do: "What NOT to Do" {shape: rectangle}
-useful_commands_for_case_updates: "Useful Commands for Case Updates" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> preescalation_selfcheck: investigate
-symptom -> stepbystep_data_collection: investigate
-symptom -> how_to_open_the_sr_on_broadcom_suppo: investigate
-symptom -> escalation_path: investigate
-symptom -> what_not_to_do: investigate
-symptom -> useful_commands_for_case_updates: investigate
-preescalation_selfcheck -> resolution
-stepbystep_data_collection -> resolution
-how_to_open_the_sr_on_broadcom_suppo -> resolution
-escalation_path -> resolution
-what_not_to_do -> resolution
-useful_commands_for_case_updates -> resolution
-```
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.

@@ -11,10 +11,6 @@ Rollback options differ significantly by component. Establish the rollback path 
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
-![Rollback Planning](../../../../assets/virtualization-vmware-reference-upgrade-readiness-rollback-p.svg)
-
-
-
 
 ```d2
 direction: right

@@ -12,8 +12,6 @@ What Dell Flex On Demand connects to: it's a payment model, so the only technica
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Integrations](../../../../../assets/storage-dell-fod-architecture-integrations.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

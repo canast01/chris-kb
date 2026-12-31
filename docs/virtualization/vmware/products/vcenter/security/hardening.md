@@ -13,7 +13,6 @@ Hardening reference covering TLS Configuration, SSO Password and Lockout Policy,
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter Security — Hardening](../../../../../assets/virtualization-vmware-vcenter-security-hardening.svg)
 
 ---
 

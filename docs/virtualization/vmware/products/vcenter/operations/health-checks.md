@@ -85,8 +85,6 @@ Key partitions to monitor:
 
 ## SSO and Lookup Service Health
 
-![SSO and Lookup Service Health](../../../../../assets/virtualization-vmware-vcenter-hc-sso-and-lookup-service-health.svg)
-
 ```bash
 service-control --status vmware-stsd
 service-control --status lookupsvc
@@ -105,8 +103,6 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 
 ## DNS and NTP Validation
 
-![DNS and NTP Validation](../../../../../assets/virtualization-vmware-vcenter-hc-dns-and-ntp-validation.svg)
-
 ```bash
 # Check DNS from vCenter appliance shell
 nslookup <vcenter-fqdn>
@@ -117,8 +113,6 @@ timedatectl
 ```
 
 ## PowerCLI Health Checks
-
-![PowerCLI Health Checks](../../../../../assets/virtualization-vmware-vcenter-hc-powercli-health-checks.svg)
 
 ```powershell
 # Host connectivity
@@ -139,8 +133,6 @@ curl -s --cacert "$CA" -H "vmware-api-session-id: <session-id>" https://<vcenter
 ```
 
 ## Daily Checks
-
-![Daily Checks](../../../../../assets/virtualization-vmware-vcenter-hc-daily-checks.svg)
 
 | Check | Command | Notes |
 |---|---|---|

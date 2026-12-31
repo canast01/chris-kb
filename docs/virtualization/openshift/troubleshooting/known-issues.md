@@ -13,7 +13,6 @@ Common OpenShift symptoms, what to check first, and when to contact Red Hat Supp
 
 *Applies to: OpenShift Container Platform 4.22*
 </div>
-![Red Hat OpenShift — Known Issues and Error Codes](../../../assets/virtualization-openshift-troubleshooting-known-issues.svg)
 
 ```d2
 direction: down

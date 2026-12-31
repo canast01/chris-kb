@@ -14,8 +14,6 @@ description: "Essential NSX-T CLI commands for NSX Manager, transport nodes, log
 Essential NSX-T CLI commands for NSX Manager, transport nodes, logical networking, Distributed Firewall, and Edge node operations — plus curl REST API examples for key queries.
 </div>
 
-![NSX-T CLI Cheat Sheet](../../assets/reference-cheat-sheets-nsx-cli.svg)
-
 ## NSX Manager CLI (SSH to NSX Manager)
 
 | Command | Description | Example |

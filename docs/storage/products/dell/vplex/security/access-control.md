@@ -12,8 +12,6 @@ Access control for Dell VPLEX: management accounts (admin, service and the users
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Access Control](../../../../../assets/storage-dell-vplex-security-access-control.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

@@ -34,8 +34,6 @@ Health Checks reference covering Health Check Decision Flow, Daily Checks, Healt
 
 ## Health Check Decision Flow
 
-![Health Check Decision Flow](../../../../../assets/storage-netapp-ontap-hc-health-check-decision-flow.svg)
-
 ```d2
 direction: down
 
@@ -59,8 +57,6 @@ q -> x: "Yes"
 
 ## Daily Checks
 
-![Daily Checks](../../../../../assets/storage-netapp-ontap-hc-daily-checks.svg)
-
 | Check | Command | Notes |
 |---|---|---|
 | [ ] Run `cluster show` | `cluster show` | verify all nodes are healthy and HA pairs are configured |
@@ -73,8 +69,6 @@ q -> x: "Yes"
 | [ ] Run `event log show -message-name callhome.*` | `event log show -message-name callhome.*` | check for any callhome EMS events since last check |
 
 ## Health Check
-
-![Health Check](../../../../../assets/storage-netapp-ontap-hc-health-check.svg)
 
 - [ ] Cluster node count and status match expected inventory
 - [ ] Every node shows `true` for takeover possible: `storage failover show`
@@ -115,8 +109,6 @@ network interface show -status-oper down
 
 ## Cluster Health
 
-![Cluster Health](../../../../../assets/storage-netapp-ontap-hc-cluster-health.svg)
-
 ```bash
 cluster show
 # All nodes should show health: true and eligibility: true
@@ -132,8 +124,6 @@ system health status show
 
 ### Node Health
 
-![Node Health](../../../../../assets/storage-netapp-ontap-hc-node-health.svg)
-
 ```bash
 system node show
 # All nodes should be: up
@@ -142,8 +132,6 @@ system node show -fields uptime,health
 ```
 
 ### HA Pair Status
-
-![HA Pair Status](../../../../../assets/storage-netapp-ontap-hc-ha-pair-status.svg)
 
 ```bash
 storage failover show
@@ -158,8 +146,6 @@ storage failover show
 
 ### Disk Health
 
-![Disk Health](../../../../../assets/storage-netapp-ontap-hc-disk-health.svg)
-
 ```bash
 storage disk show -broken
 # Any output here requires investigation
@@ -170,8 +156,6 @@ storage disk show -container-type spare
 
 ### Aggregate Health
 
-![Aggregate Health](../../../../../assets/storage-netapp-ontap-hc-aggregate-health.svg)
-
 ```bash
 storage aggregate show -state !online
 # Should return no output if all aggregates are healthy
@@ -181,8 +165,6 @@ storage aggregate show -raidstatus !*normal* -fields raidstatus
 ```
 
 ### Volume Health
-
-![Volume Health](../../../../../assets/storage-netapp-ontap-hc-volume-health.svg)
 
 ```bash
 volume show -state !online
@@ -198,16 +180,12 @@ volume show -percent-used >85 -fields percent-used,available
 
 ### Interface Health
 
-![Interface Health](../../../../../assets/storage-netapp-ontap-hc-interface-health.svg)
-
 ```bash
 network interface show -status-oper down
 # Any interfaces down should be investigated
 ```
 
 ### EMS Events (Recent Errors)
-
-![EMS Events (Recent Errors)](../../../../../assets/storage-netapp-ontap-hc-ems-events-recent-errors.svg)
 
 ```bash
 event log show -severity EMERGENCY -time >1h

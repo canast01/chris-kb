@@ -6,7 +6,6 @@ tags:
 # Brocade SANnav — Design Standards
 
 *Applies to: Brocade FOS 9.x*
-![Brocade SANnav — Design Standards](../../../../assets/san-brocade-sannav-architecture-design-standards.svg)
 
 ```bash
 # Set the SNMPv3 user and receiver. It asks for each value, so no password is typed here.

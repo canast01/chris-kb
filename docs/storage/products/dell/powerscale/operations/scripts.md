@@ -11,7 +11,6 @@ Why the Dell PowerScale scripts were removed, and how to check the system by han
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
-![PowerScale — Scripts](../../../../../assets/storage-dell-powerscale-operations-scripts.svg)
 
 ## Before you begin
 

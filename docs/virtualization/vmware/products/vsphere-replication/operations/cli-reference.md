@@ -12,7 +12,6 @@ How to use vSphere Replication tools safely and find supported API commands.
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — CLI Reference](../../../../../assets/virtualization-vmware-vsphere-replication-operations-cli-ref.svg)
 
 ## Before you begin
 

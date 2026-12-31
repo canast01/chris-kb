@@ -13,7 +13,6 @@ Limits and problems that backup vendors have documented for Data Domain.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain — Known Issues and Error Codes](../../../../../assets/storage-dell-data-domain-troubleshooting-known-issues.svg)
 
 ## Documented by vendors
 

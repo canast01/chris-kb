@@ -83,8 +83,6 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 
 ## Disk Group Health
 
-![Disk Group Health](../../../../../assets/virtualization-vmware-vsan-hc-disk-group-health.svg)
-
 ```bash
 # List all disk groups — cache and capacity disks per host
 esxcli vsan storage list | grep -E "Is SSD|Disk Group UUID|naa\.|Display Name|Tier|Health"
@@ -112,8 +110,6 @@ esxcli vsan debug disk list | grep -i "congestion\|Disk Group"
 ---
 
 ## Object Health
-
-![Object Health](../../../../../assets/virtualization-vmware-vsan-hc-object-health.svg)
 
 ```bash
 # Count of objects by health state
@@ -151,8 +147,6 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 
 ## Skyline Health Categories
 
-![Skyline Health Categories](../../../../../assets/virtualization-vmware-vsan-hc-skyline-health-categories.svg)
-
 Skyline Health in vCenter groups all checks into categories. The most important ones:
 
 **From vCenter UI:** Cluster → Monitor → vSAN → Skyline Health
@@ -174,8 +168,6 @@ Run `Test-VsanClusterHealth -Cluster (Get-Cluster "VSAN-LON-01")` in PowerCLI fo
 
 ## Performance Baseline
 
-![Performance Baseline](../../../../../assets/virtualization-vmware-vsan-hc-performance-baseline.svg)
-
 Normal operating ranges for a healthy vSAN cluster. Values vary by workload — establish a baseline during steady-state and alert on deviation.
 
 | Metric | Typical Healthy Range | Investigate If |
@@ -194,8 +186,6 @@ Per-host latency and IOPS are not available from an `esxcli vsan` command; use t
 
 ## Network Health
 
-![Network Health](../../../../../assets/virtualization-vmware-vsan-hc-network-health.svg)
-
 | Check | Command | Expected Result |
 |---|---|---|
 | MTU end-to-end (9000) | `vmkping -I vmk2 -d -s 8972 <remote-vmk-ip>` | 100% success; any loss = MTU mismatch |
@@ -212,8 +202,6 @@ vmkping -I vmk2 -d -s 8972 <host3-vsan-ip>
 ---
 
 ## Stretched Cluster Checks
-
-![Stretched Cluster Checks](../../../../../assets/virtualization-vmware-vsan-hc-stretched-cluster-checks.svg)
 
 Run these in addition to standard daily/weekly checks when managing a stretched cluster.
 

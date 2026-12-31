@@ -11,7 +11,6 @@ How to plan APEX storage upgrades: confirm the deployment type, who does each ta
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Install & Upgrade](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-install-up.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

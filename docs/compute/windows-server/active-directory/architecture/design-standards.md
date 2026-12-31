@@ -11,7 +11,6 @@ Organisational standards for OU structure, naming conventions, group policy desi
 
 *Applies to: Active Directory (Windows Server 2019 / 2022)*
 </div>
-![Active Directory Standards](../../../../assets/compute-windows-server-active-directory-architecture-design-.svg)
 
 ---
 

@@ -12,8 +12,6 @@ Hardening checklist for Unity XT, with read-only checks from Dell's Unisphere CL
 *Applies to: Unity XT*
 </div>
 
-![Unity — Hardening](../../../../../assets/storage-dell-unity-security-hardening.svg)
-
 ## Before you begin
 
 Commands, options and values come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September

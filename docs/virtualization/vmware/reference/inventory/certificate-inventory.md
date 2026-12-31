@@ -21,12 +21,18 @@ Inventory template for VMware certificates: product, host name, type, issuer, ex
 | VxRail Manager | vxrail.domain.local | UI/API | Self-signed | YYYY-MM-DD | infra-team | YYYY-MM-DD | YYYY-MM-DD |
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-replacement_method_notes: "Replacement Method Notes" {shape: rectangle}
-tracking_notes: "Tracking Notes" {shape: rectangle}
-
-replacement_method_notes -> tracking_notes: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Find all\ncertificates"
+b: "Write down owner\nand end date"
+c: "Ends soon?"
+d: "Renew it"
+e: "Check again\nnext month"
+a -> b -> c
+c -> d: "yes"
+c -> e: "no"
 ```
 
 ## Replacement Method Notes

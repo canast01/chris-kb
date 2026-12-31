@@ -13,7 +13,6 @@ ESXi Encryption reference covering Encrypt a VM, vSAN Encryption, ESXi Host Encr
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi Encryption](../../../../../assets/virtualization-vmware-esxi-security-encryption.svg)
 
 ESXi Encryption Stack
 

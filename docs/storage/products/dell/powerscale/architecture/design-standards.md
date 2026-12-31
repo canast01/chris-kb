@@ -12,8 +12,6 @@ Design standards for Dell PowerScale clusters: sizing facts from Dell's OneFS 9.
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Standards](../../../../../assets/storage-dell-powerscale-architecture-design-standards.svg)
-
 ## Sizing Facts From Dell's Guide
 
 <!-- b1-ps -->

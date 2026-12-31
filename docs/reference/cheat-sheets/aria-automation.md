@@ -11,7 +11,6 @@ description: "Top-10 Aria Automation (vRA) commands for deployment lifecycle, AB
 <div class="kb-summary">
 Top-10 Aria Automation (vRA) commands for deployment lifecycle, ABX actions, and catalog management via REST API and vra-cli.
 </div>
-![Aria Automation Cheat Sheet](../../assets/reference-cheat-sheets-aria-automation.svg)
 
 ## vra-cli
 

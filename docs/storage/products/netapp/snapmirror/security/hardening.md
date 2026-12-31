@@ -11,7 +11,6 @@ A checklist for securing SnapMirror networks, accounts, encryption and alerts.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Hardening](../../../../../assets/storage-netapp-snapmirror-security-hardening.svg)
 
 ## Before you begin
 

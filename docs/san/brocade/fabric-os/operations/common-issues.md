@@ -11,7 +11,6 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 
 *Applies to: Brocade FOS 9.x*
 </div>
-![FabricOS — Known Issues](../../../../assets/san-brocade-fabric-os-operations-common-issues.svg)
 
 > Part of the [Operations](index.md) reference.
 

@@ -13,7 +13,6 @@ Backup & Restore reference covering Alert on Backup Failure, Restore Procedure, 
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — Backup & Restore](../../../../../assets/virtualization-vmware-vcenter-operations-backup-restore.svg)
 
 ## Restore from File-Based Backup
 

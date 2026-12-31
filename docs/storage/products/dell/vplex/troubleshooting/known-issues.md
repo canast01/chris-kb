@@ -14,8 +14,6 @@ Selected known issues from Dell's VPLEX GeoSynchrony 6.2 Service Pack 2 Patch 1 
 *Applies to: VPLEX GeoSynchrony 6.x*
 </div>
 
-![Dell VPLEX — Known Issues and Error Codes](../../../../../assets/storage-dell-vplex-troubleshooting-known-issues.svg)
-
 ## Before you begin
 
 Every row comes from the **Known Issues** table in Dell's **VPLEX GeoSynchrony 6.2 SP2 Patch 1 Release Notes**

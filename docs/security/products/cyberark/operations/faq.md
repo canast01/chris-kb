@@ -12,7 +12,6 @@ description: "Common questions about CyberArk PAM operations, configuration, and
 <div class="kb-summary">
 Common questions about CyberArk PAM operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![CyberArk PAM — Frequently Asked Questions](../../../../assets/security-cyberark-operations-faq.svg)
 
 ## General
 

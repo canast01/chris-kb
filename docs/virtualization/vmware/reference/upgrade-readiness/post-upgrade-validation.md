@@ -11,10 +11,6 @@ Complete all items after every upgrade (vCenter, ESXi, vSAN, NSX, VxRail). Docum
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
-![Post-Upgrade Validation (Virtualization)](../../../../assets/virtualization-vmware-reference-upgrade-readiness-post-upgra.svg)
-
-
-
 
 ```d2
 direction: right

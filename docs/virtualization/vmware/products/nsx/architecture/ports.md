@@ -16,7 +16,6 @@ Firewall port reference for VMware NSX-T / NSX. Covers NSX Manager API, manageme
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![NSX — Ports and Network Requirements](../../../../../assets/virtualization-vmware-nsx-architecture-ports.svg)
 
 ## Before you begin
 

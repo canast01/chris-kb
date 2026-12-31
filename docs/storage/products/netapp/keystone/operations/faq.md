@@ -12,7 +12,6 @@ Answers to common Keystone questions about billing, capacity, alerts, performanc
 
 *Applies to: NetApp ONTAP 9.x*
 </div>
-![NetApp Keystone — Frequently Asked Questions](../../../../../assets/storage-netapp-keystone-operations-faq.svg)
 
 ## General
 

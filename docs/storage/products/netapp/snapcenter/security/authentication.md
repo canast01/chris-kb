@@ -11,7 +11,6 @@ How to manage SnapCenter sign-in, MFA, stored credentials and plug-in accounts.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Authentication](../../../../../assets/storage-netapp-snapcenter-security-authentication.svg)
 
 ## Before you begin
 

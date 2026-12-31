@@ -52,8 +52,6 @@ verify -> done
 
 ### Create Aliases
 
-![Create Aliases](../../../../assets/fabric-os-proc-create-aliases.svg)
-
 ```bash
 # Host HBA
 alicreate "esxi01_hba0", "10:00:00:00:c9:ab:cd:ef"
@@ -70,8 +68,6 @@ alicreate "fa01_ct0_p1", "52:4a:93:7c:00:00:00:02"
 
 ### Create and Manage Zones
 
-![Create and Manage Zones](../../../../assets/fabric-os-proc-create-and-manage-zones.svg)
-
 ```bash
 # Create zone
 zonecreate "esxi01_hba0__fa01_ct0_p0", "esxi01_hba0; fa01_ct0_p0; fa01_ct0_p1"
@@ -87,8 +83,6 @@ zonedelete "esxi01_hba0__fa01_ct0_p0"
 ```
 
 ### Zone Set Management
-
-![Zone Set Management](../../../../assets/fabric-os-proc-zone-set-management.svg)
 
 ```bash
 # Create zone set and add initial members
@@ -108,8 +102,6 @@ cfgsave
 ```
 
 ### Example: Zone a New Host to FlashArray
-
-![Example: Zone a New Host to FlashArray](../../../../assets/fabric-os-proc-example-zone-a-new-host-to-flasharray.svg)
 
 ```bash
 # 1. Create host HBA aliases
@@ -132,8 +124,6 @@ cfgsave
 
 ### Zone Audit
 
-![Zone Audit](../../../../assets/fabric-os-proc-zone-audit.svg)
-
 ```bash
 # Show all zones and member count — find zones with > 1 initiator
 zoneshow
@@ -147,8 +137,6 @@ nszonemember "<alias_or_wwn>"
 ```
 
 ### Zoning Troubleshooting
-
-![Zoning Troubleshooting](../../../../assets/fabric-os-proc-zoning-troubleshooting.svg)
 
 | Symptom | Command | Action |
 |---|---|---|
@@ -289,8 +277,6 @@ Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking
 
 ### Enable and Disable Ports
 
-![Enable and Disable Ports](../../../../assets/fabric-os-proc-enable-and-disable-ports.svg)
-
 Control individual FC ports for maintenance or isolation.
 
 ```bash
@@ -310,8 +296,6 @@ switchshow | grep -E "^<port>"
 Always disable both ends of an ISL before removing a cable. Never disable a port that is the only active path to a host.
 
 ### Configure an ISL (E-Port / Trunk)
-
-![Configure an ISL (E-Port / Trunk)](../../../../assets/fabric-os-proc-configure-an-isl-e-port-trunk.svg)
 
 Inter-switch links connect fabric switches. Connect cables first, then verify E-port negotiation.
 
@@ -342,8 +326,6 @@ The port column in `switchshow` must show `E-Port` before enabling trunking. Fab
 
 ### Firmware Upgrade
 
-![Firmware Upgrade](../../../../assets/fabric-os-proc-firmware-upgrade.svg)
-
 Upgrade one switch at a time, and never upgrade both fabrics at once. Check Broadcom's supported upgrade path, and that hosts have working paths through the other fabric.
 
 ```bash
@@ -366,8 +348,6 @@ Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking
 `-s` is single-CP mode. It turns off automatic reboots unless you add `-b`. `-n` turns off auto-commit; it doesn't set the host. Read the messages before you confirm, because they explain how the restart affects traffic.
 
 ### Switch Health Check
-
-![Switch Health Check](../../../../assets/fabric-os-proc-switch-health-check.svg)
 
 Full health snapshot to run before any change window.
 
@@ -395,8 +375,6 @@ Flag any `FAIL` or `MARGINAL` result before proceeding. A healthy switch shows a
 
 ### User and RBAC Management
 
-![User and RBAC Management](../../../../assets/fabric-os-proc-user-and-rbac-management.svg)
-
 Create role-based accounts for operators and admins. Brocade FOS supports predefined roles: `user`, `admin`, `securityadmin`, `zoneadmin`, `fabricadmin`.
 
 
@@ -416,8 +394,6 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 Verify: `userconfig --show -a` should list the account with the correct role. Use `securityadmin` role for managing certificates and security policies only.
 
 ### Port Diagnostics
-
-![Port Diagnostics](../../../../assets/fabric-os-proc-port-diagnostics.svg)
 
 Run loopback and frame tests to verify port hardware health.
 

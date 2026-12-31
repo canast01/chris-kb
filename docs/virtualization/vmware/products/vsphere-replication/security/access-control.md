@@ -12,7 +12,6 @@ How to separate replication, testing and recovery access.
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Access Control](../../../../../assets/virtualization-vmware-vsphere-replication-security-access-co.svg)
 
 ## Before you begin
 

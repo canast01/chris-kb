@@ -13,7 +13,6 @@ How to collect host details safely and open a Dell support case for APEX storage
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Escalation](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-escal.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

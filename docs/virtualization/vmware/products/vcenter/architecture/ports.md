@@ -16,7 +16,6 @@ Firewall port reference for vCenter Server Appliance (VCSA). Use this to build f
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — Ports and Network Requirements](../../../../../assets/virtualization-vmware-vcenter-architecture-ports.svg)
 
 ## Before you begin
 

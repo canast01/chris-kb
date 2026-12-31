@@ -477,6 +477,11 @@ else:
 issues = check(24, 'ASCII diagram coverage')
 _SKIP_DIAG = {'tags.md', 'site-map.md', 'usage-metrics.md', 'site-quality.md'}
 _missing_diag = []
+# Demanding a picture on every page produced hundreds of empty ones. Pages that explain how
+# something works still need one; pages where people look something up don't.
+_REF24 = re.compile(r'/(faq|ports|cli-reference|scripts|known-issues|common-issues|diagnostics|design-standards|integrations|'
+                    r'access-control|authentication|encryption|hardening|backup-restore|install-upgrade|health-checks|escalation|procedures|'
+                    r'guide|glossary|versions|gotchas)(/index)?\.md$|^/reference/cheat-sheets/')
 for _path in all_md():
     _rel = os.path.relpath(_path, DOCS)
     _abs_rel = os.path.relpath(_path, REPO)
@@ -484,6 +489,8 @@ for _path in all_md():
         continue
     if _rel.endswith('release-notes.md'):
         continue  # a version table doesn't need a diagram (2026-12-31)
+    if _REF24.search('/' + _rel):
+        continue  # lists and look-up pages: a picture is welcome, not required (2026-12-31)
     if any(_abs_rel.startswith(d) for d in KNOWN_STUB_DIRS):
         continue
     _c = open(_path).read()
@@ -678,37 +685,13 @@ if CHECK_LINKS:
                 warn(issues, f'HTTP {_status}: {_url}')
 
 
-# ── Check 31: SVG per-section coverage (procedures / health-checks) ───────────
-issues = check(31, 'SVG per-section coverage (procedures/health-checks)')
-_proc_pages_with_svgs = 0
-for _path in all_md():
-    if os.path.basename(_path) not in ('procedures.md', 'health-checks.md'):
-        continue
-    _lines = open(_path).readlines()
-    for _i, _line in enumerate(_lines):
-        if _line.startswith('### ') and _i + 1 < len(_lines):
-            _nxt = [l.strip() for l in _lines[_i+1:_i+4] if l.strip()]
-            if _nxt and re.match(r'!\[.*\]\(.*\.svg\)', _nxt[0]):
-                _proc_pages_with_svgs += 1
-                break
-if _proc_pages_with_svgs == 0:
-    warn(issues, 'PENDING — SVG expansion (Step A1) not started; re-run after first batch')
-else:
-    for _path in all_md():
-        if os.path.basename(_path) not in ('procedures.md', 'health-checks.md'):
-            continue
-        _lines = open(_path).readlines()
-        _rel = os.path.relpath(_path, DOCS)
-        for _i, _line in enumerate(_lines):
-            if not _line.startswith('### '):
-                continue
-            _nxt = [l.strip() for l in _lines[_i+1:_i+4] if l.strip()]
-            _has_svg = bool(_nxt and (
-                re.match(r'!\[.*\]\(.*\.svg\)', _nxt[0]) or
-                re.match(r'```(d2|plantuml|vegalite)', _nxt[0])
-            ))
-            if not _has_svg:
-                warn(issues, f'{_rel}: "### {_line[4:].strip()}" missing SVG ref')
+# ── Check 31: step pictures without steps ─────────────────────────────────────
+# Until 2026-12-31 this check demanded a picture under every heading of procedures.md and
+# health-checks.md. That produced 103 pictures that only said "0 steps", so it now does the opposite.
+issues = check(31, 'Step pictures that contain no steps')
+for _f31 in sorted(os.listdir(ASSETS)):
+    if _f31.endswith('.svg') and '— 0 steps' in open(os.path.join(ASSETS, _f31), encoding='utf-8', errors='ignore').read():
+        warn(issues, f'assets/{_f31}: the picture says "0 steps"; show the steps, or leave it out')
 
 
 # ── Check 32: Tag coverage ────────────────────────────────────────────────────
@@ -1883,7 +1866,13 @@ if 'don\'t open an empty panel' not in _tpl75:
 # product ("Identify Version ... Running Current", "Components ... Architecture Understood").
 issues = check(76, 'Filler diagrams (same generic boxes on every product)')
 _filler76 = {_f for _f in os.listdir(ASSETS) if _f.endswith('.svg') and re.search(
-    r'(?s)Identify Version.*Running Current|Interactions.*Understood', open(os.path.join(ASSETS, _f), encoding='utf-8', errors='ignore').read())}
+    r'(?s)Identify Version.*Running Current|Interactions.*Understood|(?:Network Port Topology|Frequently Asked Questions|Known Issue Lifecycle|Escalation Path|Diagnostic Decision Flow|Design Standards Flow|Integration Topology|Backup / Restore Workflow|Authentication Flow|Install / Upgrade Sequence|RBAC Access Control Flow|Encryption Layers|Hardening Taxonomy|Guide Overview|— Health Check|Automation / Script Flow|CLI Reference Flow|Fix Flow|Common Issues Overview|— Rollback Planning|— Post-Upgrade Validation|Quick Ref).*✓', open(os.path.join(ASSETS, _f), encoding='utf-8', errors='ignore').read())}
+for _r76, _d76, _n76 in os.walk(DOCS):
+    for _f76 in _n76:
+        if _f76.endswith('.md'):
+            for _b76 in re.findall(r'(?s)```d2\n(.*?)```', open(os.path.join(_r76, _f76), encoding='utf-8').read()):
+                if re.search(r'(?m): uses$|Identify Symptom', _b76):
+                    warn(issues, f'{os.path.relpath(os.path.join(_r76, _f76), DOCS)}: diagram is only the headings of the page with arrows')
 for _f in sorted(_filler76):
     warn(issues, f'assets/{_f}: filler diagram; draw what the page explains, or leave it out')
 

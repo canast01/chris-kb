@@ -14,8 +14,6 @@ Capacity on Demand common issues: no Dell document we have describes COD, so thi
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Common Issues](../../../../../assets/storage-dell-cod-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

@@ -16,7 +16,6 @@ Firewall port reference for VMware ESXi hosts. Covers management, VM console, vM
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Ports and Network Requirements](../../../../../assets/virtualization-vmware-esxi-architecture-ports.svg)
 
 ## Before you begin
 

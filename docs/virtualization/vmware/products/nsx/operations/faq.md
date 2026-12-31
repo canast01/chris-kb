@@ -12,7 +12,6 @@ description: "Common questions about VMware NSX operations, configuration, and t
 <div class="kb-summary">
 Common questions about VMware NSX operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![VMware NSX — Frequently Asked Questions](../../../../../assets/virtualization-vmware-nsx-operations-faq.svg)
 
 ## General
 

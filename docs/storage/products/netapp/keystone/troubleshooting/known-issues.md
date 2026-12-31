@@ -13,7 +13,6 @@ Keystone limitations and known issues listed by NetApp.
 
 *Applies to: NetApp Keystone STaaS*
 </div>
-![NetApp Keystone — Known Issues and Error Codes](../../../../../assets/storage-netapp-keystone-troubleshooting-known-issues.svg)
 
 ```d2
 direction: down

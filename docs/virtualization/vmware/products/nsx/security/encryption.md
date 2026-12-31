@@ -8,7 +8,6 @@ tags:
 # NSX — Encryption
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Encryption](../../../../../assets/virtualization-vmware-nsx-security-encryption.svg)
 
 ```bash
 # From a client machine — test TLS negotiation

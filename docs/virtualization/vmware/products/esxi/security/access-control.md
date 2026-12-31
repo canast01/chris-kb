@@ -13,7 +13,6 @@ ESXi Access Control reference covering Exception Users, Local Account Management
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi Access Control](../../../../../assets/virtualization-vmware-esxi-security-access-control.svg)
 
 ESXi Access Control Model
 

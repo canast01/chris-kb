@@ -11,7 +11,6 @@ Our own rules for naming, space limits and retention lock, plus a checklist for 
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Standards](../../../../../assets/storage-dell-data-domain-architecture-design-standards.svg)
 
 ## Sizing
 

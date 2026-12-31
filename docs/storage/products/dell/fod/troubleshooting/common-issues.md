@@ -14,8 +14,6 @@ Common Dell Flex On Demand problems are billing questions: a bill that doesn't m
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Common Issues](../../../../../assets/storage-dell-fod-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

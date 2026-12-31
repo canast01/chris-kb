@@ -11,7 +11,6 @@ Encryption basics for APEX storage: check the array, its keys, host traffic and 
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Encryption](../../../../../assets/storage-dell-apex-storage-as-a-service-security-encryption.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

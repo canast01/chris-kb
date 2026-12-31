@@ -11,7 +11,6 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Access Control](../../../../../assets/storage-netapp-ontap-security-access-control.svg)
 
 ## Before you begin
 

@@ -13,7 +13,6 @@ Find out if an APEX storage problem is on the host, the network, the support gat
 
 *Applies to: Dell APEX Storage-as-a-Service (block storage)*
 </div>
-![APEX Storage as a Service — Diagnostics](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-diagn.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

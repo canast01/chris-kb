@@ -11,7 +11,6 @@ How to check common SnapCenter problems without losing data.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Known Issues](../../../../../assets/storage-netapp-snapcenter-operations-common-issues.svg)
 
 ## Before you begin
 

@@ -12,8 +12,6 @@ How people sign in to Dell VPLEX: SSH to the management server (or MMCS-A on VS6
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Authentication](../../../../../assets/storage-dell-vplex-security-authentication.svg)
-
 ## Before you begin
 
 Facts come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). Nothing

@@ -11,7 +11,6 @@ A short list of commands that show the state of the system. Everything that chan
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Dell Data Domain CLI Reference](../../../../../assets/storage-dell-data-domain-operations-cli-reference.svg)
 
 ## Before you begin
 

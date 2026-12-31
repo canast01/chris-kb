@@ -11,7 +11,6 @@ description: "Top-10 VCF commands for SDDC Manager operations, workload domains,
 <div class="kb-summary">
 Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI.
 </div>
-![VCF Cheat Sheet](../../assets/reference-cheat-sheets-vcf.svg)
 
 ## SDDC Manager REST API
 

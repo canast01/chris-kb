@@ -15,36 +15,9 @@ ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi — Diagnostics](../../../../../assets/virtualization-vmware-esxi-troubleshooting-diagnostics.svg)
 
 !!! danger "Flowchart removed: don't use old copies"
     The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_log_files: "Step 1 — Check log files" {shape: rectangle}
-step_2_check_live_storage_state: "Step 2 — Check live storage state" {shape: rectangle}
-step_3_check_network_state: "Step 3 — Check network state" {shape: rectangle}
-step_4_performance_diagnostics_with_: "Step 4 — Performance diagnostics with esxtop" {shape: rectangle}
-step_5_troubleshoot_host_disconnecti: "Step 5 — Troubleshoot host disconnection from vCenter" {shape: rectangle}
-step_6_validate_storage_and_network_: "Step 6 — Validate storage and network before\nmaintenance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_log_files: investigate
-symptom -> step_2_check_live_storage_state: investigate
-symptom -> step_3_check_network_state: investigate
-symptom -> step_4_performance_diagnostics_with_: investigate
-symptom -> step_5_troubleshoot_host_disconnecti: investigate
-symptom -> step_6_validate_storage_and_network_: investigate
-step_1_check_log_files -> resolution
-step_2_check_live_storage_state -> resolution
-step_3_check_network_state -> resolution
-step_4_performance_diagnostics_with_ -> resolution
-step_5_troubleshoot_host_disconnecti -> resolution
-step_6_validate_storage_and_network_ -> resolution
-```
 
 ## Before you begin
 

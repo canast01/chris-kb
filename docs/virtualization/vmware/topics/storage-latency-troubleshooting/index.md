@@ -12,20 +12,17 @@ Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, 
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-latency_thresholds: "Latency Thresholds" {shape: rectangle}
-step_1_identify_affected_vms_and_dat: "Step 1: Identify Affected VMs and Datastores" {shape: rectangle}
-step_2_check_storage_paths: "Step 2: Check Storage Paths" {shape: rectangle}
-step_3_check_for_vsan_resync_or_rebu: "Step 3: Check for vSAN Resync or Rebuild" {shape: rectangle}
-step_4_queue_depth_and_congestion: "Step 4: Queue Depth and Congestion" {shape: rectangle}
-step_5_datastores_on_the_same_lunvol: "Step 5: Datastores on the Same LUN/Volume" {shape: rectangle}
-
-latency_thresholds -> step_1_identify_affected_vms_and_dat: uses
-step_1_identify_affected_vms_and_dat -> step_2_check_storage_paths: uses
-step_2_check_storage_paths -> step_3_check_for_vsan_resync_or_rebu: uses
-step_3_check_for_vsan_resync_or_rebu -> step_4_queue_depth_and_congestion: uses
-step_4_queue_depth_and_congestion -> step_5_datastores_on_the_same_lunvol: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "esxtop: which\nvalue is high?"
+d: "DAVG: array,\npath or disk"
+k: "KAVG: queue\nin the host"
+o: "None: look\ninside the VM"
+a -> d
+a -> k
+a -> o
 ```
 
 ## Latency Thresholds

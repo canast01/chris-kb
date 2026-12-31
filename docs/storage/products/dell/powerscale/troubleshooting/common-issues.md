@@ -14,8 +14,6 @@ Common Dell PowerScale (OneFS) problems and safe first checks with read-only isi
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Common Issues](../../../../../assets/storage-dell-powerscale-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

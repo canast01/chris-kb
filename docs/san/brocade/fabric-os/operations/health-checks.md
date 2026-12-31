@@ -36,8 +36,6 @@ Health Checks reference covering Daily Checks, Health Check Checklist, Post-Chan
 
 ## Post-Change Validation
 
-![Post-Change Validation](../../../../assets/san-brocade-fabric-os-hc-post-change-validation.svg)
-
 - [ ] `switchshow` — all ports back in expected state, no unexpected offline ports
 - [ ] `fabricshow` — fabric membership intact, principal switch unchanged
 - [ ] `islshow` — all ISLs up and at expected speed

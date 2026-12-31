@@ -13,7 +13,6 @@ What to collect and what to avoid when you open a SnapCenter case with NetApp.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Escalation](../../../../../assets/storage-netapp-snapcenter-troubleshooting-escalation.svg)
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.

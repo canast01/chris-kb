@@ -10,7 +10,6 @@ search:
 # vSAN — Common Issues
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
-![vSAN — Common Issues](../../../../../assets/virtualization-vmware-vsan-troubleshooting-common-issues.svg)
 
 ```bash
 # 1. Cluster membership and overall status
@@ -207,20 +206,6 @@ ntpq -p
 # List non-compliant VMs
 Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant" } |
     Select Entity, StoragePolicy, ComplianceStatus
-```
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
 ```
 
 ## Diagnostic Flow

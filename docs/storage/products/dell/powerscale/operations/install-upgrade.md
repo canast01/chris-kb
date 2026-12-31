@@ -12,8 +12,6 @@ Upgrading PowerScale OneFS with the isi upgrade commands in Dell's OneFS 9.13 CL
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Install & Upgrade](../../../../../assets/storage-dell-powerscale-operations-install-upgrade.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

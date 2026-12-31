@@ -12,8 +12,6 @@ How Dell PowerMax identifies and authorizes users through Solutions Enabler: use
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Authentication](../../../../../assets/storage-dell-powermax-security-authentication.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

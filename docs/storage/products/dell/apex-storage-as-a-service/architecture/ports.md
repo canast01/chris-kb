@@ -15,7 +15,6 @@ Network rules for Dell Secure Connect Gateway 5.x Virtual Edition, plus links to
 
 *Applies to: Dell APEX Block Storage / File Storage / Object Storage*
 </div>
-![Dell APEX Storage as a Service — Ports and Network Requirements](../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-ports.svg)
 
 !!! warning "Check the guide for your version"
     These rules are for **Secure Connect Gateway (SCG) 5.x Virtual Edition**. Arrays

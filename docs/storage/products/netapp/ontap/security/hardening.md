@@ -11,7 +11,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Hardening](../../../../../assets/storage-netapp-ontap-security-hardening.svg)
 
 ## Before you begin
 

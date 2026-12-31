@@ -12,8 +12,6 @@ Capacity on Demand commands: no Dell document we have describes COD, so this pag
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Dell COD CLI Reference](../../../../../assets/storage-dell-cod-operations-cli-reference.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

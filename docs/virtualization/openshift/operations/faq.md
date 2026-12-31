@@ -12,7 +12,6 @@ Answers to common questions about OpenShift versions, updates, nodes, backups an
 
 *Applies to: OpenShift Container Platform 4.22*
 </div>
-![Red Hat OpenShift — Frequently Asked Questions](../../../assets/virtualization-openshift-operations-faq.svg)
 
 ## General
 

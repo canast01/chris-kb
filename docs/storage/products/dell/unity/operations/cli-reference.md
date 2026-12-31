@@ -12,8 +12,6 @@ Commonly used `uemcli` commands for managing Dell Unity storage systems. Unity i
 *Applies to: Unity XT*
 </div>
 
-![Unity — CLI Reference](../../../../../assets/storage-dell-unity-operations-cli-reference.svg)
-
 ---
 
 ## Before you begin

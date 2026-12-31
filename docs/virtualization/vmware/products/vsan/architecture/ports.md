@@ -16,7 +16,6 @@ Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Ports and Network Requirements](../../../../../assets/virtualization-vmware-vsan-architecture-ports.svg)
 
 ## Before you begin
 

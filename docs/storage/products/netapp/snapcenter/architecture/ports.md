@@ -15,7 +15,6 @@ Default ports for SnapCenter Server, plug-ins, databases and ONTAP.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![NetApp SnapCenter — Ports and Network Requirements](../../../../../assets/storage-netapp-snapcenter-architecture-ports.svg)
 
 ## Before you begin
 

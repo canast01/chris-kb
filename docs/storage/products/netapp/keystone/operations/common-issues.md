@@ -11,7 +11,6 @@ Safe first checks for Collector, usage, replication and billing problems.
 
 *Applies to: Keystone STaaS*
 </div>
-![NetApp Keystone — Common Issues](../../../../../assets/storage-netapp-keystone-operations-common-issues.svg)
 
 ## Before you begin
 

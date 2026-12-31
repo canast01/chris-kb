@@ -14,7 +14,6 @@ How to collect PowerCLI versions, errors and test results safely.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Diagnostics](../../../../../assets/virtualization-vmware-powercli-troubleshooting-diagnostics.svg)
 
 ## Before you begin
 

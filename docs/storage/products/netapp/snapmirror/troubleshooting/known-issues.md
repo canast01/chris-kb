@@ -13,7 +13,6 @@ How to find known SnapMirror bugs, and checks for common connection, snapshot an
 
 *Applies to: ONTAP 9.x SnapMirror / SnapVault / Cloud*
 </div>
-![NetApp SnapMirror — Known Issues and Error Codes](../../../../../assets/storage-netapp-snapmirror-troubleshooting-known-issues.svg)
 
 ## Before you begin
 

@@ -11,7 +11,6 @@ How backup software and Dell tools connect to Data Domain, and what each vendor 
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Integrations](../../../../../assets/storage-dell-data-domain-architecture-integrations.svg)
 
 ## DD Boost Backup Flow
 

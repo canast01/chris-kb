@@ -11,7 +11,6 @@ How to check common SnapMirror problems without losing data.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Known Issues](../../../../../assets/storage-netapp-snapmirror-operations-common-issues.svg)
 
 ## Before you begin
 

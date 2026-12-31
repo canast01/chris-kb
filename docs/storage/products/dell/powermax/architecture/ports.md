@@ -17,8 +17,6 @@ Network ports for Dell PowerMax: the Solutions Enabler guides we have don't list
 *Applies to: PowerMax 2500 / 8500 / PowerMaxOS 10.x*
 </div>
 
-![Dell PowerMax — Ports and Network Requirements](../../../../../assets/storage-dell-powermax-architecture-ports.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

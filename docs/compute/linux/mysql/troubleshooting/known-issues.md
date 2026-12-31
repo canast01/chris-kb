@@ -13,31 +13,8 @@ Catalog of known MySQL bugs, error codes, and workarounds covering replication, 
 
 *Applies to: MySQL 8.0 / 8.4*
 </div>
-![MySQL — Known Issues and Error Codes](../../../../assets/compute-linux-mysql-troubleshooting-known-issues.svg)
 
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-connectivity: "Connectivity" {shape: rectangle}
-replication: "Replication" {shape: rectangle}
-innodb: "InnoDB" {shape: rectangle}
-group_replication: "Group Replication" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> connectivity: investigate
-symptom -> replication: investigate
-symptom -> innodb: investigate
-symptom -> group_replication: investigate
-connectivity -> resolution
-replication -> resolution
-innodb -> resolution
-group_replication -> resolution
-```
 
 ## Before you begin
 

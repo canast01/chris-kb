@@ -11,7 +11,6 @@ Scripts reference covering Cluster Health Check (Perl), SnapMirror Lag Monitor (
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Scripts](../../../../../assets/storage-netapp-ontap-operations-scripts.svg)
 
 ## Before you begin
 

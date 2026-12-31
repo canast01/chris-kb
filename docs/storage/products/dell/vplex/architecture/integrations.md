@@ -12,8 +12,6 @@ How Dell VPLEX connects to the systems around it: back-end arrays it virtualises
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Integrations](../../../../../assets/storage-dell-vplex-architecture-integrations.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

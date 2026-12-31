@@ -13,7 +13,6 @@ description: "Complete procedure: prepare nested ESXi hosts, fill in the VCF con
 <div class="kb-summary">
 Complete procedure: prepare nested ESXi hosts, fill in the VCF configuration workbook, deploy Cloud Builder, run pre-deployment validation, and deploy the VCF management domain.
 </div>
-![Lab 4 Guide — VCF on Nested ESXi Step-by-Step](../../assets/labs-vcf-nested-guide.svg)
 
 ---
 

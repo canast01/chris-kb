@@ -12,10 +12,6 @@ Standards reference covering Naming Conventions, Build Baseline, Configuration C
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
-![PowerMax — Standards](../../../../../assets/storage-dell-powermax-architecture-design-standards.svg)
-
-
-
 
 ```d2
 direction: right

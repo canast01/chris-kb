@@ -15,8 +15,6 @@ Read-only PowerMax diagnostics with SYMCLI commands from Dell's Solutions Enable
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Diagnostics](../../../../../assets/storage-dell-powermax-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

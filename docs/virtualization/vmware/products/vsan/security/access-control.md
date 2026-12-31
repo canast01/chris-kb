@@ -13,7 +13,6 @@ vSAN access control is implemented through vCenter's Role-Based Access Control (
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Access Control](../../../../../assets/virtualization-vmware-vsan-security-access-control.svg)
 
 ## Before you begin
 

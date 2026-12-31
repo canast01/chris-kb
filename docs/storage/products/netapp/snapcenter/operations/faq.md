@@ -12,7 +12,6 @@ Answers to common questions about SnapCenter versions, backups, restores and upg
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![NetApp SnapCenter — Frequently Asked Questions](../../../../../assets/storage-netapp-snapcenter-operations-faq.svg)
 
 ## General
 

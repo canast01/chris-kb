@@ -11,7 +11,6 @@ How SnapMirror works with SnapCenter, SVM recovery, active sync, cloud storage a
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Integrations](../../../../../assets/storage-netapp-snapmirror-architecture-integrations.svg)
 
 ## SnapCenter Orchestration
 

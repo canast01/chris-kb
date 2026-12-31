@@ -13,7 +13,6 @@ ESXi CLI Reference reference covering Network, Storage — Devices & Paths, Data
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi CLI Reference](../../../../../assets/virtualization-vmware-esxi-operations-cli-reference.svg)
 
 ESXi CLI Tool Map
 

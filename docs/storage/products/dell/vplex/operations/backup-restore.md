@@ -12,8 +12,6 @@ What to back up on Dell VPLEX and how recovery works: meta-volume backups with c
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Backup & Restore](../../../../../assets/storage-dell-vplex-operations-backup-restore.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They

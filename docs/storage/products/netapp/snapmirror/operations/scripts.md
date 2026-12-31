@@ -11,7 +11,6 @@ A read-only Python check for SnapMirror health, lag and missing relationships.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Scripts](../../../../../assets/storage-netapp-snapmirror-operations-scripts.svg)
 
 ## Before you begin
 

@@ -12,7 +12,6 @@ Answers about vSphere Replication versions, RPOs, recovery tests, backups and up
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![VMware vSphere Replication — Frequently Asked Questions](../../../../../assets/virtualization-vmware-vsphere-replication-operations-faq.svg)
 
 !!! danger "Recover isn't a test"
     vSphere Replication's **Recover** wizard offers two kinds of **real recovery**, and

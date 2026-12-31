@@ -13,7 +13,6 @@ Design Standards reference covering Naming Conventions, Cluster Configuration Ba
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — Design Standards](../../../../../assets/virtualization-vmware-vcenter-architecture-design-standards.svg)
 
 ## Naming Conventions
 

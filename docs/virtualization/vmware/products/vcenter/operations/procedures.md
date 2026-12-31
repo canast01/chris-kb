@@ -536,8 +536,6 @@ Used to deploy pre-packaged virtual appliances (management tools, security scann
 
 ### Step 1 — Download and Validate the OVA
 
-![Step 1 — Download and Validate the OVA](../../../../../assets/vcenter-proc-step-1-download-and-validate-the-ova.svg)
-
 Before deploying, verify the OVA integrity using the vendor-provided SHA-256 checksum:
 
 ```bash
@@ -563,8 +561,6 @@ vCenter creates the VM and imports the disks. Monitor progress in **Tasks** (bot
 
 ### Step 3 — Post-Deploy Configuration
 
-![Step 3 — Post-Deploy Configuration](../../../../../assets/vcenter-proc-step-3-post-deploy-configuration.svg)
-
 1. Power on the VM: right-click → **Power On**
 2. Open the Web Console: right-click → **Open Web Console** — complete first-run setup wizard if the appliance has one
 3. Verify network connectivity: `ping <appliance-ip>` and browse to the appliance management UI
@@ -577,8 +573,6 @@ vCenter creates the VM and imports the disks. Monitor progress in **Tasks** (bot
 A VDS is a cluster-wide virtual switch managed centrally from vCenter, replacing per-host vSS configuration. Required for advanced features: Network I/O Control, port mirroring, LACP, LLDP, and NSX overlay transport.
 
 ### Step 1 — Create the VDS
-
-![Step 1 — Create the VDS](../../../../../assets/vcenter-proc-step-1-create-the-vds.svg)
 
 1. vCenter → **Datacenter → Configure → Distributed Switches → New Distributed Switch**
 2. Set:
@@ -605,8 +599,6 @@ A VDS is a cluster-wide virtual switch managed centrally from vCenter, replacing
 
 ### Step 3 — Create Port Groups
 
-![Step 3 — Create Port Groups](../../../../../assets/vcenter-proc-step-3-create-port-groups.svg)
-
 1. Right-click the VDS → **Distributed Port Group → New Distributed Port Group**
 2. Configure:
    - **Name**: `dpg-vmotion-vlan20`, `dpg-storage-vlan30`, `dpg-vm-prod-vlan100`, etc.
@@ -615,8 +607,6 @@ A VDS is a cluster-wide virtual switch managed centrally from vCenter, replacing
    - **Security Policy**: Promiscuous mode Off / MAC Changes Reject / Forged Transmits Reject (standard defaults)
 
 ### Step 4 — Verify
-
-![Step 4 — Verify](../../../../../assets/vcenter-proc-step-4-verify.svg)
 
 ```powershell
 # PowerCLI — confirm VDS is created and hosts are added
@@ -633,8 +623,6 @@ Enhanced Linked Mode joins multiple vCenter instances into a federated Single Si
 
 ### Prerequisites
 
-![Prerequisites](../../../../../assets/vcenter-proc-prerequisites.svg)
-
 - All vCenters must be in the same SSO domain (e.g., `vsphere.local`) — each vCenter must be deployed pointing to the same Platform Services Controller (external PSC) or replication partner
 - vCenter versions must be within one major version of each other
 - All vCenters must have network connectivity to each other on TCP 443
@@ -642,15 +630,11 @@ Enhanced Linked Mode joins multiple vCenter instances into a federated Single Si
 
 ### For vCenter 7.x / 8.x (Embedded PSC — Replication-Based)
 
-![For vCenter 7.x / 8.x (Embedded PSC — Replication-Based)](../../../../../assets/vcenter-proc-for-vcenter-7-x-8-x-embedded-psc-replication-based.svg)
-
 1. Deploy the second vCenter VCSA with the same SSO domain (`vsphere.local`) configured during setup — during the VCSA deployment wizard, select **Join an existing SSO domain** and provide the first vCenter's FQDN as the partner
 2. Accept the replication partner certificate and provide the SSO administrator password
 3. Complete VCSA deployment — the SSO service replicates identity data (users, groups, permissions) between both vCenters automatically
 
 ### Step 2 — Verify Linked Mode is Active
-
-![Step 2 — Verify Linked Mode is Active](../../../../../assets/vcenter-proc-step-2-verify-linked-mode-is-active.svg)
 
 1. Log in to either vCenter's vSphere Client
 2. Navigate to **Home → Inventory** — both vCenter instances should appear in the inventory tree
@@ -674,8 +658,6 @@ Output varies by environment; see https://knowledge.broadcom.com/external/articl
     | `Error: vdcrepadmin: command not found` | Ensure you are running this command directly on a vCenter Server appliance (not a remote host) and use the full path `/usr/lib/vmware-vmdir/bin/vdcrepadmin`. |
 
 ### Step 3 — Configure Cross-vCenter Permissions (Optional)
-
-![Step 3 — Configure Cross-vCenter Permissions (Optional)](../../../../../assets/vcenter-proc-step-3-configure-cross-vcenter-permissions-optional.svg)
 
 Global permissions set at the SSO domain level apply across all linked vCenters:
 

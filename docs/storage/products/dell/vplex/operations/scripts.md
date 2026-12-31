@@ -12,8 +12,6 @@ Repeatable Dell VPLEX checks using what Dell's GeoSynchrony 6.2 SP2 CLI guide do
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Scripts](../../../../../assets/storage-dell-vplex-operations-scripts.svg)
-
 ## Before you begin
 
 Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). Nothing

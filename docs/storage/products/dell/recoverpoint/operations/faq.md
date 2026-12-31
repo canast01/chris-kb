@@ -12,7 +12,6 @@ description: "Common questions about Dell RecoverPoint operations, configuration
 <div class="kb-summary">
 Common questions about Dell RecoverPoint operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Dell RecoverPoint — Frequently Asked Questions](../../../../../assets/storage-dell-recoverpoint-operations-faq.svg)
 
 ## General
 

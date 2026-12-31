@@ -8,7 +8,6 @@ tags:
 # NSX — Access Control
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Access Control](../../../../../assets/virtualization-vmware-nsx-security-access-control.svg)
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k

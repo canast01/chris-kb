@@ -12,18 +12,20 @@ Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connecti
 ---
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-onpremises_to_cloud_network_topology: "On-Premises to Cloud — Network Topology" {shape: rectangle}
-connectivity_paths: "Connectivity Paths" {shape: rectangle}
-health_check_commands: "Health Check Commands" {shape: rectangle}
-firewall_rule_verification: "Firewall Rule Verification" {shape: rectangle}
-troubleshooting: "Troubleshooting" {shape: rectangle}
-
-onpremises_to_cloud_network_topology -> connectivity_paths: uses
-connectivity_paths -> health_check_commands: uses
-health_check_commands -> firewall_rule_verification: uses
-firewall_rule_verification -> troubleshooting: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "Server"
+f: "Firewall"
+q: "Where does it go?"
+i: "Internet:\nproxy or NAT"
+c: "Cloud: VPN or\nprivate line"
+w: "Other site:\nWAN"
+s -> f -> q
+q -> i
+q -> c
+q -> w
 ```
 
 ## On-Premises to Cloud — Network Topology

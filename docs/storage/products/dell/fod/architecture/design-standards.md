@@ -12,8 +12,6 @@ Planning guidance for Dell Flex On Demand: agree Committed and Buffer Capacity w
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Standards](../../../../../assets/storage-dell-fod-architecture-design-standards.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

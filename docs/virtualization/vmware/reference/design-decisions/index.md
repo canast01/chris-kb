@@ -9,20 +9,17 @@ This page documents key architectural design decisions made for the VMware platf
 ---
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-storage_decisions: "Storage Decisions" {shape: rectangle}
-decision_vsan_as_primary_vm_storage: "Decision: vSAN as Primary VM Storage" {shape: rectangle}
-decision_powermax_pure_storage_for_m: "Decision: PowerMax / Pure Storage for Mission-\nCritical Workl" {shape: rectangle}
-networking_decisions: "Networking Decisions" {shape: rectangle}
-decision_nsxt_as_the_overlay_network: "Decision: NSX-T as the Overlay Network" {shape: rectangle}
-decision_vsphere_distributed_switch_: "Decision: vSphere Distributed Switch (VDS) over\nStandard Swi" {shape: rectangle}
-
-storage_decisions -> decision_vsan_as_primary_vm_storage: uses
-decision_vsan_as_primary_vm_storage -> decision_powermax_pure_storage_for_m: uses
-decision_powermax_pure_storage_for_m -> networking_decisions: uses
-networking_decisions -> decision_nsxt_as_the_overlay_network: uses
-decision_nsxt_as_the_overlay_network -> decision_vsphere_distributed_switch_: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Which storage\nfor this VM?"
+t: "Needs array features\nor very steady speed?"
+a: "Storage array"
+v: "vSAN"
+q -> t
+t -> a: "yes"
+t -> v: "no"
 ```
 
 ## Storage Decisions

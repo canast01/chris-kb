@@ -12,8 +12,6 @@ Capacity on Demand design standards: no Dell document we have describes COD, so 
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Standards](../../../../../assets/storage-dell-cod-architecture-design-standards.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

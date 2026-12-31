@@ -12,8 +12,6 @@ Why the Unity scripts were removed, what to check instead, and how to write safe
 *Applies to: Unity XT*
 </div>
 
-![Unity — Scripts](../../../../../assets/storage-dell-unity-operations-scripts.svg)
-
 ---
 
 ## Before you begin

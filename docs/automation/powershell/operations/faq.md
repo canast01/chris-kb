@@ -12,7 +12,6 @@ description: "Common questions about PowerShell operations, configuration, and t
 <div class="kb-summary">
 Common questions about PowerShell operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![PowerShell — Frequently Asked Questions](../../../assets/automation-powershell-operations-faq.svg)
 
 ## General
 

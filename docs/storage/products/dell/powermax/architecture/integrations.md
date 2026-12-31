@@ -12,10 +12,6 @@ Integrations reference covering VMware Integration, Backup Integration, CloudIQ 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
-![PowerMax — Integrations](../../../../../assets/storage-dell-powermax-architecture-integrations.svg)
-
-
-
 
 ```d2
 direction: right

@@ -14,7 +14,6 @@ Firewall port reference for Linux servers in a managed enterprise environment. C
 
 *Applies to: RHEL 8+ / Ubuntu 22.04+ and derivatives*
 </div>
-![Linux — Ports and Network Requirements](../../../assets/compute-linux-architecture-ports.svg)
 
 ## Before you begin
 

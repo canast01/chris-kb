@@ -11,7 +11,6 @@ How to check SnapMirror state, health, lag and missing relationships.
 
 *Applies to: SnapMirror*
 </div>
-![Daily Checks](../../../../../assets/storage-netapp-snapmirror-hc-daily-checks.svg)
 
 ## Before you begin
 
@@ -23,8 +22,6 @@ How to check SnapMirror state, health, lag and missing relationships.
 ---
 
 ## Run This Routine
-
-![Health Check](../../../../../assets/storage-netapp-snapmirror-hc-health-check.svg)
 
 Run these on every **destination** cluster. `snapmirror show` lists relationships whose
 destination is there. To list destinations for a **source** cluster's volumes, run
@@ -65,8 +62,6 @@ For an automatic check, use [snapmirror_health.py](../scripts/).
 
 ## Relationship States
 
-![Relationship States](../../../../../assets/storage-netapp-snapmirror-hc-relationship-states.svg)
-
 | Mirror state (`-state`) | Meaning |
 |---|---|
 | `Uninitialized` | The first copy hasn't been made |
@@ -85,8 +80,6 @@ These are the common values.
 [See the full list](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 ## Lag Time
-
-![Lag Time](../../../../../assets/storage-netapp-snapmirror-hc-lag-time.svg)
 
 Lag is the time since the **exported snapshot was created**, not since the last transfer
 finished. Your RPO sets the limit, so this page doesn't give fixed limits.

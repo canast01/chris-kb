@@ -6,7 +6,6 @@ tags:
 # RecoverPoint — Backup & Restore
 
 *Applies to: Dell EMC Storage*
-![RecoverPoint — Backup & Restore](../../../../../assets/storage-dell-recoverpoint-operations-backup-restore.svg)
 
 ```bash
 # Connect to RecoverPoint appliance

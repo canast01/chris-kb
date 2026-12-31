@@ -12,7 +12,6 @@ description: "Common questions about Brocade Fabric OS operations, configuration
 <div class="kb-summary">
 Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Brocade Fabric OS — Frequently Asked Questions](../../../../assets/san-brocade-fabric-os-operations-faq.svg)
 
 ## General
 

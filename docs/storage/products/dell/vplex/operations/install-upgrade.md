@@ -12,8 +12,6 @@ Installing and upgrading Dell VPLEX GeoSynchrony: which versions are still suppo
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Install & Upgrade](../../../../../assets/storage-dell-vplex-operations-install-upgrade.svg)
-
 ## Before you begin
 
 Facts come from Dell's **VPLEX GeoSynchrony 6.2 SP2 Patch 1 Release Notes** (Rev. A00, July 2026) and the

@@ -13,7 +13,6 @@ Design Standards reference covering Cluster Configuration, Stretched Cluster Arc
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Design Standards](../../../../../assets/virtualization-vmware-vsan-architecture-design-standards.svg)
 
 ```vegalite
 {

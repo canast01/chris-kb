@@ -13,7 +13,6 @@ Access Control reference covering Built-in Roles, Custom Roles, SSO Domain and I
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter Security — Access Control](../../../../../assets/virtualization-vmware-vcenter-security-access-control.svg)
 
 **VM Operator** — day-to-day VM management without storage or host access:
 ```text

@@ -15,7 +15,6 @@ Firewall port reference for CyberArk Privileged Access Manager (PAM). Covers the
 
 *Applies to: CyberArk PAM 13.x+*
 </div>
-![CyberArk — Ports and Network Requirements](../../../../assets/security-cyberark-architecture-ports.svg)
 
 ## Before you begin
 

@@ -11,7 +11,6 @@ A read-only Dell AIOps health check that reports missing, incomplete or out-of-d
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![Dell Apex STaaS — Scripts](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-scripts.svg)
 
 ## Before you begin
 

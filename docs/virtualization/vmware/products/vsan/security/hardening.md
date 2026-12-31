@@ -13,7 +13,6 @@ vSAN hardening covers the security baseline configuration applied to the ESXi ho
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Hardening](../../../../../assets/virtualization-vmware-vsan-security-hardening.svg)
 
 ## Before you begin
 

@@ -12,8 +12,6 @@ Encryption on PowerScale (OneFS 9.13): self-encrypting drives with local or exte
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Encryption](../../../../../assets/storage-dell-powerscale-security-encryption.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

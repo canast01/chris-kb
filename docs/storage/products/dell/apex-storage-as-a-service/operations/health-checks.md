@@ -11,7 +11,6 @@ Health checks for APEX storage: Dell AIOps health, recent contact, host paths an
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![Daily Checks](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-daily-checks.svg)
 
 ## Before you begin
 
@@ -34,8 +33,6 @@ Health checks for APEX storage: Dell AIOps health, recent contact, host paths an
 
 ## Daily Checks
 
-![Daily Checks](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-daily-checks.svg)
-
 | Check | What to look for |
 |---|---|
 | [ ] System health | Every system is listed and "Good" |
@@ -44,8 +41,6 @@ Health checks for APEX storage: Dell AIOps health, recent contact, host paths an
 | [ ] Capacity | Usage is within the limits in your agreement |
 
 ## Health Check Commands
-
-![Health Check Commands](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-health-check-commands.svg)
 
 Get the script from the [Scripts](../scripts/) page.
 
@@ -76,8 +71,6 @@ Exit code: 0
 - [ ] You've saved the current host path status to compare later
 
 ## Post-Change Validation
-
-![Post-Change Validation](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-post-change-validation.svg)
 
 - [ ] The health check returned 0, using data from **after** the change
 - [ ] Every expected host path is working

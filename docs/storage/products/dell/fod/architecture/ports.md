@@ -16,8 +16,6 @@ Network ports for Dell Flex On Demand: none of its own; the usage-measurement to
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![Dell FOD — Ports and Network Requirements](../../../../../assets/storage-dell-fod-architecture-ports.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

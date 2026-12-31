@@ -13,7 +13,6 @@ CLI Reference (PowerCLI & DCLI) reference covering Hosts, Clusters, Virtual Mach
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vCenter — CLI Reference (PowerCLI & DCLI)](../../../../../assets/virtualization-vmware-vcenter-operations-cli-reference.svg)
 
 ---
 

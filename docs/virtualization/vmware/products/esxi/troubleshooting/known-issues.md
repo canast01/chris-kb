@@ -14,34 +14,8 @@ Catalog of known ESXi bugs, error codes, and workarounds. Each entry includes th
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![VMware ESXi — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-esxi-troubleshooting-known-issues.svg)
 
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-purple_screen_of_death_psod: "Purple Screen of Death (PSOD)" {shape: rectangle}
-network: "Network" {shape: rectangle}
-storage: "Storage" {shape: rectangle}
-memory_and_performance: "Memory and Performance" {shape: rectangle}
-upgrade_and_patching: "Upgrade and Patching" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> purple_screen_of_death_psod: investigate
-symptom -> network: investigate
-symptom -> storage: investigate
-symptom -> memory_and_performance: investigate
-symptom -> upgrade_and_patching: investigate
-purple_screen_of_death_psod -> resolution
-network -> resolution
-storage -> resolution
-memory_and_performance -> resolution
-upgrade_and_patching -> resolution
-```
 
 ## Before you begin
 

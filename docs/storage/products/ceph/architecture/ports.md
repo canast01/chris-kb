@@ -14,7 +14,6 @@ Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and h
 
 *Applies to: Ceph Reef (18.x) / Squid (19.x)*
 </div>
-![Ceph — Ports and Network Requirements](../../../../assets/storage-ceph-architecture-ports.svg)
 
 ## Before you begin
 

@@ -14,8 +14,6 @@ description: "Essential Veeam Backup &amp; Replication PowerShell cmdlets for se
 Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting.
 </div>
 
-![Veeam PowerShell Cheat Sheet](../../assets/reference-cheat-sheets-veeam-powershell.svg)
-
 ## Connect & Setup
 
 | Command | Description | Example |

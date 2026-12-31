@@ -11,7 +11,6 @@ How to manage SnapCenter roles, ONTAP permissions and audit logs.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Access Control](../../../../../assets/storage-netapp-snapcenter-security-access-control.svg)
 
 ## Before you begin
 

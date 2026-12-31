@@ -13,7 +13,6 @@ What to collect and what to avoid when you open a SnapMirror case with NetApp.
 
 *Applies to: SnapMirror Async, Sync, SM-BC, SVM-DR on ONTAP 9.x*
 </div>
-![SnapMirror — Escalation](../../../../../assets/storage-netapp-snapmirror-troubleshooting-escalation.svg)
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.

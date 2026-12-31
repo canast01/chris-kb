@@ -12,7 +12,6 @@ description: "Common questions about Ceph operations, configuration, and trouble
 <div class="kb-summary">
 Common questions about Ceph operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Ceph — Frequently Asked Questions](../../../../assets/storage-ceph-operations-faq.svg)
 
 ## General
 

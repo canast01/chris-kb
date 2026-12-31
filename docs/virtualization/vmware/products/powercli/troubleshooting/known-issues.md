@@ -13,7 +13,6 @@ PowerCLI symptoms to check, with links to official version information.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![VMware PowerCLI — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-powercli-troubleshooting-known-issues.svg)
 
 ```d2
 direction: down

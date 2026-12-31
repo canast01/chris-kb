@@ -14,7 +14,6 @@ How to collect replication information without changing VMs, appliances or ESXi 
 
 *Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Diagnostics](../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-di.svg)
 
 ## Before you begin
 

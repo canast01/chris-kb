@@ -13,7 +13,6 @@ Integrations reference covering NSX Integration, Stretched Cluster Witness, File
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Integrations](../../../../../assets/virtualization-vmware-vsan-architecture-integrations.svg)
 
 Key vCenter-managed vSAN functions:
 

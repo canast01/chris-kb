@@ -12,7 +12,6 @@ How to sign in to vCenter safely and protect saved passwords.
 
 *Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Authentication](../../../../../assets/virtualization-vmware-powercli-security-authentication.svg)
 
 ## Before you begin
 

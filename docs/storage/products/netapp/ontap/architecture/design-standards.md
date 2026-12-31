@@ -11,7 +11,6 @@ Standards reference covering Naming Conventions, Build Baseline, Sizing Guidelin
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Standards](../../../../../assets/storage-netapp-ontap-architecture-design-standards.svg)
 
 ## Naming Conventions
 

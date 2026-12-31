@@ -11,7 +11,6 @@ Common SnapCenter PowerShell commands, the risks of each one, and where to find 
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — CLI Reference](../../../../../assets/storage-netapp-snapcenter-operations-cli-reference.svg)
 
 ## Before you begin
 

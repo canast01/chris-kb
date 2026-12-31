@@ -11,7 +11,6 @@ How to restore from Data Domain, and how to protect the newest backups in a disa
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Backup & Restore](../../../../../assets/storage-dell-data-domain-operations-backup-restore.svg)
 
 ## Before you begin
 

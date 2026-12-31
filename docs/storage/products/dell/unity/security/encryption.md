@@ -12,8 +12,6 @@ How to check Unity XT encryption with Dell's Unisphere CLI guide: Data at Rest E
 *Applies to: Unity XT*
 </div>
 
-![Unity — Encryption](../../../../../assets/storage-dell-unity-security-encryption.svg)
-
 ## Before you begin
 
 Commands, attributes and values come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19,

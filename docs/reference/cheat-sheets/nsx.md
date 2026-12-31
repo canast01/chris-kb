@@ -11,7 +11,6 @@ description: "Top-10 NSX commands for transport nodes, segments, T0/T1 gateways,
 <div class="kb-summary">
 Top-10 NSX commands for transport nodes, segments, T0/T1 gateways, and DFW via the NSX Manager CLI and REST API.
 </div>
-![NSX Cheat Sheet](../../assets/reference-cheat-sheets-nsx.svg)
 
 ## NSX Manager CLI (SSH to NSX Manager)
 

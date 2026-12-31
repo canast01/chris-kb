@@ -11,7 +11,6 @@ How people and backup software should sign in to Data Domain.
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Authentication](../../../../../assets/storage-dell-data-domain-security-authentication.svg)
 
 ## Before you begin
 

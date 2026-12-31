@@ -14,8 +14,6 @@ Common Dell PowerMax problems and safe first checks using read-only SYMCLI comma
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Common Issues](../../../../../assets/storage-dell-powermax-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

@@ -11,7 +11,6 @@ A checklist for securing SnapCenter accounts, networks, logs and recovery.
 
 *Applies to: NetApp SnapCenter 6.2*
 </div>
-![SnapCenter — Hardening](../../../../../assets/storage-netapp-snapcenter-security-hardening.svg)
 
 ## Before you begin
 

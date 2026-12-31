@@ -12,8 +12,6 @@ Capacity on Demand backup and restore: no Dell document we have describes COD, s
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![COD — Backup & Restore](../../../../../assets/storage-dell-cod-operations-backup-restore.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

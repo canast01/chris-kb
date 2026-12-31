@@ -12,8 +12,6 @@ The VPLEX CLI (VPlexcli) is the main management interface for Dell VPLEX. Connec
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — CLI Reference (vplexcli)](../../../../../assets/storage-dell-vplex-operations-cli-reference.svg)
-
 ## Before you begin
 
 Every command on this page is in Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00,

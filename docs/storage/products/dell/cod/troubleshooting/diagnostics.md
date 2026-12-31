@@ -14,8 +14,6 @@ Capacity on Demand diagnostics: no Dell document we have describes COD, so this 
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Dell COD — Diagnostics](../../../../../assets/storage-dell-cod-troubleshooting-diagnostics.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

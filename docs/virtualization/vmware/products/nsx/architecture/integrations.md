@@ -13,7 +13,6 @@ Integrations reference covering Host Transport Node Profiles, VMware Cloud Found
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
-![NSX — Integrations](../../../../../assets/virtualization-vmware-nsx-architecture-integrations.svg)
 
 ## Physical Network Integration
 

@@ -12,8 +12,6 @@ Dell Flex On Demand has no access control settings of its own: it's a payment mo
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Access Control](../../../../../assets/storage-dell-fod-security-access-control.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

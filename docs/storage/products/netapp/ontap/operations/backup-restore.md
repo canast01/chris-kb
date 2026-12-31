@@ -11,7 +11,6 @@ Backup and restore in ONTAP is built around native snapshot technology. Snapshot
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Backup & Restore](../../../../../assets/storage-netapp-ontap-operations-backup-restore.svg)
 
 ## Before you begin
 

@@ -11,7 +11,6 @@ How to use the Dell AIOps REST API to read system health, and what that API guid
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — API Reference](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-cli-refere.svg)
 
 ## Before you begin
 

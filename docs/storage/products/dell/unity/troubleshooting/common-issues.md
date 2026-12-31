@@ -14,8 +14,6 @@ Common Unity XT problems with read-only checks from Dell's Unisphere CLI guide: 
 *Applies to: Unity XT*
 </div>
 
-![Unity — Common Issues](../../../../../assets/storage-dell-unity-troubleshooting-common-issues.svg)
-
 ## Before you begin
 
 Commands and fields come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026).

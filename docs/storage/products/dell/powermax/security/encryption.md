@@ -12,8 +12,6 @@ Data at Rest Encryption (D@RE) on Dell PowerMax: hardware-based back-end AES-XTS
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-![PowerMax — Encryption](../../../../../assets/storage-dell-powermax-security-encryption.svg)
-
 ## Before you begin
 
 <!-- b1-pm2 -->

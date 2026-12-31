@@ -11,7 +11,6 @@ Active Directory serves as the central identity provider for the enterprise. Int
 
 *Applies to: Active Directory (Windows Server 2019 / 2022)*
 </div>
-![Active Directory Integration](../../../../assets/compute-windows-server-active-directory-architecture-integra.svg)
 
 ---
 

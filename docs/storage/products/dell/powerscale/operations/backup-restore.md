@@ -12,8 +12,6 @@ Protecting PowerScale data with Dell's OneFS features: SnapshotIQ snapshots and 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — Backup & Restore](../../../../../assets/storage-dell-powerscale-operations-backup-restore.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

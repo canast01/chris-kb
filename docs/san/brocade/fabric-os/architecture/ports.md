@@ -15,7 +15,6 @@ Firewall port reference for Brocade Fabric OS (FOS) SAN switches. Covers managem
 
 *Applies to: Fabric OS 9.x (Brocade / Broadcom)*
 </div>
-![Brocade Fabric OS — Ports and Network Requirements](../../../../assets/san-brocade-fabric-os-architecture-ports.svg)
 
 ## Before you begin
 

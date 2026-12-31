@@ -11,7 +11,6 @@ How to limit and review who can change SnapMirror relationships.
 
 *Applies to: SnapMirror*
 </div>
-![SnapMirror — Access Control](../../../../../assets/storage-netapp-snapmirror-security-access-control.svg)
 
 ## Before you begin
 

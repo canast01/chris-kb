@@ -11,7 +11,6 @@ Security checklist for APEX storage: accounts, API keys, the support gateway, en
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-![APEX Storage as a Service — Hardening](../../../../../assets/storage-dell-apex-storage-as-a-service-security-hardening.svg)
 
 !!! warning "Check who does each task"
     Dell publishes separate guides for **customer-managed** and **Dell-managed**

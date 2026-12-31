@@ -12,7 +12,6 @@ description: "Common questions about NetApp ONTAP operations, configuration, and
 <div class="kb-summary">
 Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![NetApp ONTAP — Frequently Asked Questions](../../../../../assets/storage-netapp-ontap-operations-faq.svg)
 
 ## General
 

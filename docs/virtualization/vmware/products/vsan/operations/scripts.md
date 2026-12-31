@@ -13,7 +13,6 @@ Scripts reference covering Disk Group Capacity Report (PowerShell / PowerCLI), v
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
-![vSAN — Scripts](../../../../../assets/virtualization-vmware-vsan-operations-scripts.svg)
 
 **What you should see**
 

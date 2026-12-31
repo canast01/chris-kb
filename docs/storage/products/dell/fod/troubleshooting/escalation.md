@@ -14,8 +14,6 @@ Who to contact about Dell Flex On Demand: your Dell or Dell Financial Services a
 *Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
-![FOD — Escalation](../../../../../assets/storage-dell-fod-troubleshooting-escalation.svg)
-
 ## Before you begin
 
 <!-- b1-codfod -->

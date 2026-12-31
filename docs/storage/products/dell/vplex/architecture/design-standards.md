@@ -12,8 +12,6 @@ Design standards for Dell VPLEX: naming conventions, storage view and zoning pol
 *Applies to: VPLEX*
 </div>
 
-![Dell VPLEX — Standards](../../../../../assets/storage-dell-vplex-architecture-design-standards.svg)
-
 ## Before you begin
 
 These are **house standards**, plus facts from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2,

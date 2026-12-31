@@ -11,7 +11,6 @@ description: "Top-10 Aria Operations (vROps) commands for alerts, metrics, polic
 <div class="kb-summary">
 Top-10 Aria Operations (vROps) commands for alerts, metrics, policy management, and adapter status via REST API.
 </div>
-![Aria Operations Cheat Sheet](../../assets/reference-cheat-sheets-aria-operations.svg)
 
 ## REST API (curl examples)
 

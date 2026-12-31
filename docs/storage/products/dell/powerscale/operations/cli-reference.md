@@ -12,8 +12,6 @@ Common read-only isi commands for Dell PowerScale (OneFS 9.10 and 9.13), checked
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
 
-![PowerScale — CLI Reference](../../../../../assets/storage-dell-powerscale-operations-cli-reference.svg)
-
 ## Before you begin
 
 <!-- b1-ps -->

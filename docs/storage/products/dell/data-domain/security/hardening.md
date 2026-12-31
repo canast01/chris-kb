@@ -11,7 +11,6 @@ A checklist to make Data Domain harder to attack. These are general rules. Use D
 
 *Applies to: Dell PowerProtect Data Domain, DD OS 7.13.1 to 8.9*
 </div>
-![Data Domain — Hardening](../../../../../assets/storage-dell-data-domain-security-hardening.svg)
 
 ## Before you begin
 

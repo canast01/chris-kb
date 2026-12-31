@@ -12,7 +12,6 @@ description: "Common questions about VMware vSAN operations, configuration, and 
 <div class="kb-summary">
 Common questions about VMware vSAN operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![VMware vSAN — Frequently Asked Questions](../../../../../assets/virtualization-vmware-vsan-operations-faq.svg)
 
 ## General
 

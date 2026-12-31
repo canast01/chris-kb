@@ -13,7 +13,6 @@ ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, 
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
-![ESXi Backup & Restore](../../../../../assets/virtualization-vmware-esxi-operations-backup-restore.svg)
 
 ESXi Backup & Restore Flow
 

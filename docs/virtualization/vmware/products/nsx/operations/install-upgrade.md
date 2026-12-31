@@ -8,7 +8,6 @@ tags:
 # NSX — Install and Upgrade
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
-![NSX — Install and Upgrade](../../../../../assets/virtualization-vmware-nsx-operations-install-upgrade.svg)
 
 ```bash
 # SSH to node 2

@@ -15,7 +15,6 @@ Network ports for SnapMirror between clusters, active sync and the ONTAP Mediato
 
 *Applies to: ONTAP 9.x (SnapMirror and SnapVault)*
 </div>
-![NetApp SnapMirror — Ports and Network Requirements](../../../../../assets/storage-netapp-snapmirror-architecture-ports.svg)
 
 ## Before you begin
 
