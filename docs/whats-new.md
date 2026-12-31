@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — AWS and AI exams: what ended and what replaced it
+
+- **AWS support plans change on January 1, 2027:** Developer, Business and Enterprise On-Ramp end. The [Cloud Practitioner plan](certifications/aws/cloud-practitioner/index.md) now has the new ones, and about 80 other corrections: free tier, S3, EBS, Aurora, and services that AWS has closed.
+- **Azure AI-900 and AI-102 have ended.** Their successors are AI-901 and AI-103. [AI certifications](certifications/ai/index.md).
+- **AWS SysOps is now CloudOps Engineer,** and Advanced Networking has its last day on December 31, 2026. [All AWS exams](certifications/aws/exam-tracking/index.md).
+- **Corrected:** how AWS decides if a request is allowed. [Weak areas](certifications/aws/weak-areas/index.md).
+
 ### 2026-12-31 — Azure Blueprints ends on 31 January 2027
 
 - **Export your blueprints before that day.** What you didn't export is deleted, and the locks from blueprints stop working. [Cloud](cloud/index.md).

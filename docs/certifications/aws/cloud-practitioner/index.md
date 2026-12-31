@@ -28,6 +28,9 @@ Christos Anastasiadis  |  May 2026
 | **Cost** | $100 USD |
 | **Schedule** | https://www.aws.training/certification |
 
+!!! note "Facts checked on December 31, 2026"
+    Limits, prices, support plans and ended services in this plan were compared with the AWS documents and corrected. AWS can change the exam at any time: compare your plan with the [exam guide](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html) and its [list of services](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html) before you book.
+
 ## Exam Domains
 
 | Domain | Weight |
@@ -97,8 +100,8 @@ Christos Anastasiadis  |  May 2026
 #### Hour 2: Aws Global Infrastructure
 
 **Regions:**
-- A geographic area with 2+ Availability Zones
-- Currently 30+ regions worldwide
+- A geographic area with at least 3 Availability Zones
+- 40 regions worldwide (December 2026)
 - How to choose: compliance, latency, services, cost
 
 **Availability Zones (AZs):**
@@ -277,7 +280,7 @@ Christos Anastasiadis  |  May 2026
 
 ??? question "Q10. What is an AWS Region?"
 
-    A geographical area with 2+ AZs, isolated from other regions.
+    A geographical area with at least 3 AZs, isolated from other regions.
 
     NEW ACRONYM: AZ = Availability Zone
     Physically separate data center(s) within a Region with
@@ -285,7 +288,7 @@ Christos Anastasiadis  |  May 2026
 
     ```text
     ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-    │  30+ Regions worldwide               │
+    │  40 Regions worldwide                │
     │  Examples: us-east-1 (N. Virginia)   │
     │            eu-west-1 (Ireland)       │
     │  Data stays IN region unless you     │
@@ -295,14 +298,14 @@ Christos Anastasiadis  |  May 2026
 
 ??? question "Q11. How many AZs does each AWS Region have at minimum?"
 
-    At least two. Most have three or more.
+    At least three.
 
     ```text
     AWS REGION (e.g. us-east-1)
     ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
     │  ┌─────────┐  ┌─────────┐  ┌─────┐  │
     │  │   AZ-1  │  │   AZ-2  │  │AZ-3 │  │
-    │  │(min req)│  │(min req)│  │     │  │
+    │  │(min req)│  │(min req)│  │(req)│  │
     │  └─────────┘  └─────────┘  └─────┘  │
     │       └────────────┴────────────┘    │
     │         High-bandwidth private fiber  │
@@ -363,11 +366,11 @@ Christos Anastasiadis  |  May 2026
 
 ??? question "Q15. Which has more locations — Regions or Edge Locations?"
 
-    Edge Locations (400+) vs Regions (30+).
+    Edge Locations (400+) vs Regions (40).
 
     ```text
-    Regions:         ██  30+
-    AZs:             █████  90+
+    Regions:         ██  40
+    AZs:             █████  127
     Edge Locations:  ████████████████  400+
     Rule: Edge > AZs > Regions
     ```
@@ -423,7 +426,8 @@ Christos Anastasiadis  |  May 2026
     data out of a region without your explicit action.
 
     NEW ACRONYM: GDPR = General Data Protection Regulation
-    EU law requiring personal data of EU citizens stays in EU.
+    EU law that protects personal data. Data may leave the EU, but only
+    under strict conditions (for example an adequacy decision or contract clauses).
 
 ??? question "Q21. Which is NOT a cloud advantage? A) Go global in minutes  B) Eliminate all security concerns C) Stop guessing capacity  D) Trade fixed for variable"
 
@@ -695,8 +699,9 @@ DAY 1 COMPLETE
 
 ??? question "Q5. Customer stores sensitive data in S3. Who encrypts it?"
 
-    The CUSTOMER. AWS provides encryption OPTIONS (SSE-S3, SSE-KMS, SSE-C)
-    but YOU must enable and configure encryption.
+    AWS encrypts every new object by default since January 2023 (SSE-S3).
+    The CUSTOMER chooses stronger options (SSE-KMS, own keys), controls access
+    and encrypts data before upload if needed.
 
     SSE = Server-Side Encryption
     KMS = Key Management Service (manages encryption keys)
@@ -1232,8 +1237,9 @@ DAY 2 COMPLETE
 
 ??? question "Q40. Migrate VMware workloads to AWS. Which service?"
 
-    VMware Cloud on AWS — same vCenter, NSX, vSAN tools in AWS.
+    Amazon EVS (Elastic VMware Service) — VMware Cloud Foundation in your own VPC.
     vMotion/HCX for live VM migration with no application changes.
+    VMware Cloud on AWS also still exists, but Broadcom sells and runs it.
     HCX = Hybrid Cloud Extension (VMware migration tool).
 
 ??? question "Q41. What does EC2 stand for?"
@@ -1325,7 +1331,7 @@ Glacier Flexible:      Archive, minutes-hours retrieval, 90-day min
 Glacier Deep Archive:  CHEAPEST ($0.00099/GB), 12-hr retrieval, 180-day min
 
 EBS VOLUME TYPES:
-gp3: General Purpose SSD — most common, up to 16,000 IOPS
+gp3: General Purpose SSD — most common, up to 80,000 IOPS
 io2: Provisioned IOPS SSD — high-performance databases, up to 256,000 IOPS
 st1: Throughput HDD — big data, sequential workloads
 sc1: Cold HDD — cheapest, infrequently accessed data
@@ -1333,7 +1339,8 @@ sc1: Cold HDD — cheapest, infrequently accessed data
 EFS: Managed NFS, multiple Linux EC2 instances simultaneously, auto-scales
 Instance Store: Temporary, physically attached NVMe, fastest, LOST on stop
 Storage Gateway: Hybrid — File Gateway (NFS/SMB→S3), Volume (iSCSI→S3), Tape (VTL→Glacier)
-Snow Family: Snowcone (8TB), Snowball Edge (80TB), Snowmobile (100PB truck)
+Snow Family: Snowball Edge is closed to new customers. Snowcone and Snowmobile are gone.
+Today: DataSync (over the network), Data Transfer Terminal (bring your own disks to AWS)
 FSx: Windows File Server (SMB/AD), Lustre (HPC), NetApp ONTAP, OpenZFS
 
 ### Questions & Answers — Day 4
@@ -1341,16 +1348,16 @@ FSx: Windows File Server (SMB/AD), Lustre (HPC), NetApp ONTAP, OpenZFS
 ??? question "Q1. What type of storage is Amazon S3?"
 
     Object storage. Files stored as objects with key, data, and metadata.
-    Unlimited storage. Objects up to 5 TB each. Globally unique bucket names.
+    Unlimited storage. Objects up to 50 TB each. Globally unique bucket names.
     99.999999999% (11 nines) durability — stored across 3+ AZs automatically.
 
 ??? question "Q2. Maximum size of a single S3 object?"
 
-    5 TB. Files > 5 GB must use Multipart Upload (uploads in parallel chunks).
+    50 TB (was 5 TB until 2025). Files > 5 GB must use Multipart Upload (parallel parts).
 
 ??? question "Q3. S3 durability?"
 
-    99.999999999% (11 nines). Store 10 billion objects, expect to lose 1/year.
+    99.999999999% (11 nines). Store 10 million objects, expect to lose 1 in 10,000 years.
     Automatically stores across minimum 3 AZs within the region.
 
 ??? question "Q4. Most cost-effective for data rarely accessed with 12-hour retrieval?"
@@ -1460,15 +1467,16 @@ FSx: Windows File Server (SMB/AD), Lustre (HPC), NetApp ONTAP, OpenZFS
     Tape Gateway — VTL (Virtual Tape Library) backed by S3/Glacier.
     Same backup software (NetBackup/TSM) unchanged. No physical tapes.
 
-??? question "Q24. When to use Snowball Edge instead of internet transfer?"
+??? question "Q24. When is moving disks better than an internet transfer?"
 
     When data is too large (>10TB generally) or bandwidth is insufficient.
-    1 PB over 100 Mbps internet = ~3 years. Snowball = weeks.
+    1 PB over 100 Mbps internet = ~3 years. At 10 Gbps = ~10 days.
+    New customers: AWS Data Transfer Terminal. Snowball Edge is for existing customers only.
 
-??? question "Q25. Capacity of AWS Snowmobile?"
+??? question "Q25. What happened to the AWS Snow Family?"
 
-    100 petabytes — 45-foot semi-truck. Armed guards, GPS, encrypted.
-    AWS drives the truck to your DC. Plug in fiber, transfer data.
+    Snowmobile (the truck) and Snowcone are gone. Snowball Edge only for existing customers.
+    Old practice exams still ask for them. The exam guide no longer lists them.
 
 ??? question "Q26. Best FSx for Windows SMB file shares?"
 
@@ -1541,9 +1549,10 @@ FSx: Windows File Server (SMB/AD), Lustre (HPC), NetApp ONTAP, OpenZFS
     Standard: $0.023/GB, no retrieval fee, for frequent daily access.
     Standard-IA: $0.0125/GB + retrieval fee, for monthly/occasional access.
 
-??? question "Q41. Snow Family for migrating 50TB with no internet access?"
+??? question "Q41. Migrating 50TB with a very slow internet connection?"
 
-    Snowball Edge — up to 80TB usable, works offline.
+    AWS Data Transfer Terminal — take your disks to an AWS location and upload there.
+    Old answer in practice exams: Snowball Edge (closed to new customers).
 
 ??? question "Q42. Which storage auto-grows and shrinks based on usage?"
 
@@ -1573,8 +1582,8 @@ FSx: Windows File Server (SMB/AD), Lustre (HPC), NetApp ONTAP, OpenZFS
 
 ??? question "Q47. Company has 2PB to migrate. Internet would take years?"
 
-    AWS Snowmobile — 100PB semi-truck.
-    2PB over Snowmobile: ~27 minutes of data transfer. Plus shipping weeks.
+    Direct Connect + AWS DataSync. 2PB at 10 Gbps = about 19 days.
+    Old answer in practice exams: Snowmobile (AWS no longer offers it).
 
 ??? question "Q48. Best S3 class for frequently accessed data with highest performance?"
 
@@ -1627,7 +1636,7 @@ Read Replica: ASYNCHRONOUS copy → PERFORMANCE (read scaling only, not failover
 EXAM: Multi-AZ = HA. Read Replica = Performance. Know the difference!
 
 Aurora: AWS cloud-native, MySQL/PostgreSQL compatible. 5x faster than MySQL.
-6 copies across 3 AZs automatically. Storage auto-grows 10GB increments to 128TB.
+6 copies across 3 AZs automatically. Storage auto-grows 10GB increments to 256TB (older versions 128TB).
 Aurora Serverless: auto-scales capacity. Aurora Global: cross-region replication.
 
 DynamoDB: Fully managed NoSQL. Serverless. Single-digit ms at ANY scale.
@@ -1641,8 +1650,8 @@ Redshift: Data warehouse. OLAP/BI. COLUMNAR storage. Petabyte-scale analytics.
 
 DocumentDB: MongoDB-compatible managed document database.
 Neptune: Graph database. Social networks, fraud detection, knowledge graphs.
-QLDB: Immutable cryptographically verifiable ledger. Financial compliance.
-Timestream: Time-series database for IoT and operational metrics.
+QLDB: Ended in 2025. AWS suggests Aurora PostgreSQL for ledger data.
+Timestream: Time-series database for IoT. New customers: Timestream for InfluxDB.
 DMS: Database Migration Service. Homogeneous (Oracle→Oracle) and heterogeneous.
 Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 
@@ -1663,7 +1672,8 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
     ```sql
     Multi-AZ: SYNCHRONOUS replication → HIGH AVAILABILITY → automatic failover.
     Read Replica: ASYNCHRONOUS replication → PERFORMANCE → read scaling only.
-    Multi-AZ standby: CANNOT be read from (failover only).
+    Multi-AZ with ONE standby: standby CANNOT be read from (failover only).
+    Multi-AZ DB cluster (TWO standbys): standbys CAN be read from.
     Read Replica: CAN be read from. Can be in different region.
     EXAM TRAP: Read Replicas ≠ failover. Only Multi-AZ = failover.
     ```
@@ -1677,7 +1687,7 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 
     AWS cloud-native relational DB. MySQL + PostgreSQL compatible.
     5x faster than MySQL, 3x faster than PostgreSQL.
-    6 copies across 3 AZs. Storage auto-grows in 10GB increments to 128TB.
+    6 copies across 3 AZs. Storage auto-grows in 10GB increments to 256TB (older versions 128TB).
 
 ??? question "Q6. How much faster is Aurora vs MySQL?"
 
@@ -1747,15 +1757,15 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 ??? question "Q18. Which DB for immutable cryptographically verifiable transactions?"
 
     ```text
-    Amazon QLDB — Quantum Ledger Database.
-    Hash chain: change old record → hash chain breaks → tampering detected.
-    Use for: banking ledgers, supply chain, insurance, financial compliance.
+    Old answer: Amazon QLDB. AWS ended it in 2025.
+    Today: Aurora PostgreSQL with audit tables, or S3 Object Lock for files.
+    You should not see it on the exam any more.
     ```
 
 ??? question "Q19. IoT sensors sending data every second. Which DB?"
 
-    Amazon Timestream — purpose-built time-series database.
-    Auto-tiering: recent data hot, older data cold. Built-in time functions.
+    Amazon Timestream — managed time-series database.
+    New customers use Timestream for InfluxDB.
 
 ??? question "Q20. What is AWS DMS?"
 
@@ -1795,7 +1805,7 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 
 ??? question "Q27. Aurora storage auto-scaling increment?"
 
-    10GB — grows automatically in 10GB increments up to 128TB. No downtime.
+    10GB — grows automatically in 10GB increments up to 256TB (older versions 128TB). No downtime.
 
 ??? question "Q28. Gaming leaderboard with millions of concurrent users?"
 
@@ -1837,8 +1847,8 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 
 ??? question "Q36. How many Aurora Read Replicas can you have?"
 
-    Up to 15 read replicas. NO replication lag (shared distributed storage).
-    Standard RDS: up to 5 replicas (with lag).
+    Up to 15 read replicas. Very small lag (shared distributed storage, usually < 100 ms).
+    RDS for MySQL, MariaDB and PostgreSQL: also up to 15, with more lag.
 
 ??? question "Q37. Which DB for content management storing JSON documents?"
 
@@ -1847,8 +1857,8 @@ Athena: Serverless SQL queries directly on S3 data. $5/TB scanned.
 
 ??? question "Q38. Financial company needs unalterable transaction history?"
 
-    Amazon QLDB — immutable ledger, cryptographic hash chain.
-    Prove records were NEVER altered since creation.
+    S3 Object Lock in compliance mode (files), or Aurora PostgreSQL with audit tables.
+    Old answer: Amazon QLDB. AWS ended it in 2025.
 
 ??? question "Q39. What makes Redshift different from RDS for analytics?"
 
@@ -2131,8 +2141,9 @@ API Gateway: create/manage APIs, works with Lambda for serverless APIs
 ??? question "Q28. What is an Elastic IP address?"
 
     Static public IPv4 address. Persists even when EC2 stops.
-    Reassign to new instance instantly. FREE when associated with running EC2.
-    CHARGED ($0.005/hr) when not associated or instance stopped.
+    Reassign to new instance instantly.
+    CHARGED $0.005/hr ALWAYS, in use or not. This is true for every public IPv4 address
+    since February 2024.
 
 ??? question "Q29. Two main firewall options and their levels?"
 
@@ -2316,7 +2327,8 @@ WAF: Layer 7 firewall, SQL injection/XSS protection, rate limiting.
 ACM: FREE SSL/TLS certs for AWS services (CloudFront, ALB, API GW). Auto-renews.
 Cognito: user auth for apps. User Pools = authentication. Identity Pools = AWS creds.
 Artifact: download compliance reports (SOC, PCI DSS, ISO) — FREE.
-Trusted Advisor: recommendations across 5 categories (Cost, Perf, Security, FT, Limits).
+Trusted Advisor: recommendations in 6 categories (Cost, Performance, Security,
+Fault Tolerance, Service Limits, Operational Excellence).
 STS: Security Token Service — issues temporary credentials for roles.
 
 ### Questions & Answers — Day 7
@@ -2457,22 +2469,23 @@ STS: Security Token Service — issues temporary credentials for roles.
 
 ??? question "Q23. What does Trusted Advisor check?"
 
-    Five categories:
+    Six categories:
     1. Cost Optimization (oversized instances)
     2. Performance (IOPS limits)
     3. Security (public S3 buckets, open ports)
     4. Fault Tolerance (no Multi-AZ on RDS)
     5. Service Limits/Quotas (approaching limits)
+    6. Operational Excellence (logging, alarms)
 
 ??? question "Q24. Which Trusted Advisor checks are free?"
 
-    7 core checks including S3 bucket permissions, SG open ports,
-    root MFA, IAM use, service limits.
-    Full checks require Business or Enterprise support plan.
+    All service limit checks, plus some security and fault tolerance checks
+    (for example open ports, public S3 buckets, root MFA).
+    All checks need Business Support+ or higher.
 
 ??? question "Q25. Which support plan gives access to ALL Trusted Advisor checks?"
 
-    Business ($100+/month), Enterprise On-Ramp ($5,500+), or Enterprise ($15,000+).
+    Business Support+ (from $29/month), Enterprise ($5,000+) or Unified Operations ($50,000+).
 
 ??? question "Q26. Startup left S3 bucket publicly accessible. Which alerts them?"
 
@@ -2651,7 +2664,7 @@ PRICING FUNDAMENTALS:
 Pay as you go — no upfront, pay only what you use.
 Save when you reserve — 1-3 year commit = up to 72% off.
 Pay less as you use more — volume discounts (S3 tiers).
-Data IN to AWS: ALWAYS FREE
+Data IN from the internet: FREE
 Data OUT from AWS: CHARGED (~$0.09/GB to internet)
 
 COST TOOLS:
@@ -2662,11 +2675,11 @@ Pricing Calculator: estimate costs BEFORE deploying. calculator.aws. FREE.
 Compute Optimizer: right-sizing recommendations for EC2, EBS, Lambda.
 
 SUPPORT PLANS:
-Basic:             FREE — 7 Trusted Advisor checks, no engineer contact
-Developer:         $29/month — email, business hours, 12-hr response (impaired)
-Business:          $100+/month — 24/7 phone+chat+email, 1-hr (prod down), ALL TA checks
-Enterprise On-Ramp:$5,500+/month — TAM pool, 30-min (critical)
-Enterprise:        $15,000+/month — DEDICATED TAM, 15-min (critical)
+(Developer, Business and Enterprise On-Ramp end on January 1, 2027)
+Basic:              FREE — billing help, some Trusted Advisor checks, no technical cases
+Business Support+:  from $29/month per account — 24/7 phone+chat+email, 30-min (critical), ALL TA checks
+Enterprise:         from $5,000/month — DEDICATED TAM, 15-min (critical)
+Unified Operations: from $50,000/month — 5-min (critical), TAM + specialist engineers
 
 WELL-ARCHITECTED 6 PILLARS (memory trick "OSRPCS"):
 Operational Excellence, Security, Reliability, Performance Efficiency,
@@ -2703,8 +2716,8 @@ Cost Optimization, Sustainability
 
 ??? question "Q5. Is data transfer INTO AWS charged?"
 
-    NO — data transfer IN to AWS is ALWAYS FREE.
-    Upload to S3, send to EC2, any inbound = FREE.
+    NO — data transfer IN from the internet is FREE.
+    Traffic between regions or AZs, and through a NAT gateway, can cost money.
 
 ??? question "Q6. Is data transfer OUT of AWS charged?"
 
@@ -2717,8 +2730,9 @@ Cost Optimization, Sustainability
 ??? question "Q7. What is the AWS Free Tier?"
 
     Always Free (permanent): Lambda 1M req/month, DynamoDB 25GB, etc.
-    12-month Free: EC2 t2.micro 750 hrs, S3 5GB, RDS 750 hrs.
-    Short Trials: Redshift 2 months, Lightsail 3 months.
+    New accounts (since July 15, 2025): $100 credits + up to $100 more for small tasks.
+    The free account plan ends after 6 months or when the credits are used up.
+    Accounts from before that date: old model with 12 months free (EC2 750 hrs, S3 5GB).
 
 ??? question "Q8. How many Lambda requests in always-free tier?"
 
@@ -2752,19 +2766,19 @@ Cost Optimization, Sustainability
 
 ??? question "Q13. Which support plan has a dedicated TAM?"
 
-    Enterprise Support ($15,000+/month) — dedicated TAM assigned to your account.
-    Enterprise On-Ramp: pool of shared TAMs (not dedicated).
+    Enterprise Support ($5,000+/month) — dedicated TAM assigned to your account.
+    Unified Operations ($50,000+/month) also has one. Business Support+: no TAM.
 
 ??? question "Q14. Which plan for 24/7 phone+chat with 1-hour prod-down response?"
 
-    Business Support ($100+/month).
-    Response times: General guidance 24hr, System impaired 12hr,
-    Prod impaired 4hr, Prod DOWN 1 HOUR.
+    Business Support+ (from $29/month per account).
+    Response times: General guidance 24hr, System impaired 12hr, Prod impaired 4hr,
+    Prod DOWN 1 HOUR, business-critical system down 30 MINUTES.
 
 ??? question "Q15. Startup needs AWS support but only $29/month budget?"
 
-    Developer Support — email support during business hours.
-    NOT for production workloads (12-hour business-hours response only).
+    Business Support+ — starts at $29/month per account, 24/7, also for production.
+    Old answer: Developer Support. AWS ends that plan on January 1, 2027.
 
 ??? question "Q16. What is AWS Organizations?"
 
@@ -2839,22 +2853,22 @@ Cost Optimization, Sustainability
     Budgets: proactive alerts and actions (FORWARD looking, prevent overspend).
     Cost Explorer: analytical charts and history (BACKWARD looking, understand spend).
 
-??? question "Q29. Which EC2 type in 12-month free tier?"
+??? question "Q29. What does the EC2 free tier look like?"
 
-    t2.micro (or t3.micro). 750 hours/month.
-    730 hours in a month — 1 instance running 24/7 = within free tier.
-    2 instances running = 1,460 hours, charged for extra 710.
+    New accounts: you pay with credits (up to $200), on small instance types.
+    Accounts from before July 15, 2025: 750 hours/month t2.micro or t3.micro for 12 months.
+    750 hours = 1 instance running 24/7. 2 instances = 1,460 hours, 710 are charged.
 
-??? question "Q30. What happens to free tier limits after 12 months?"
+??? question "Q30. What happens when the free account plan ends?"
 
-    12-month offers expire — standard rates apply.
-    Always-free (Lambda, DynamoDB) continue forever.
-    Best practice: set $1 Budget alert — fires when free tier expires.
+    It ends after 6 months or when the credits are used up. Upgrade to the paid plan
+    to keep the account. Always-free offers (Lambda, DynamoDB) continue.
+    Best practice: set a $1 Budget alert.
 
 ??? question "Q31. Which plan for 15-minute critical response?"
 
-    Enterprise Support ($15,000+/month) — 15-minute response for business-critical down.
-    Enterprise On-Ramp: 30 minutes. Business: 1 hour.
+    Enterprise Support ($5,000+/month) — 15-minute response for business-critical down.
+    Unified Operations: 5 minutes. Business Support+: 30 minutes.
 
 ??? question "Q32. What is a CloudFormation ChangeSet?"
 
@@ -2870,16 +2884,16 @@ Cost Optimization, Sustainability
     "Who manually changed that security group in the console?"
     Drift = difference between actual state and IaC template.
 
-??? question "Q34. Maximum response time for Business Support production system down?"
+??? question "Q34. Business Support+: response time when a production system is down?"
 
-    1 HOUR for production system completely inaccessible.
+    1 HOUR for production system down, 30 MINUTES for business-critical system down.
     Response time = when engineer contacts you (not fix time).
 
-??? question "Q35. Developer plan customer has critical production outage response time?"
+??? question "Q35. Basic plan customer has a critical production outage. What help do they get?"
 
-    Developer plan only supports email during business hours.
-    Saturday afternoon outage → response may come Monday. Very bad for production.
-    Developer plan = development only (not for production).
+    None for technical questions. Basic only covers account and billing help.
+    Production needs at least Business Support+.
+    (The Developer plan from old questions ends on January 1, 2027.)
 
 ??? question "Q36. What is AWS Compute Optimizer?"
 
@@ -2932,9 +2946,10 @@ Cost Optimization, Sustainability
     Example: Project=WebApp, Environment=Prod, Team=Backend, Owner=alice.
     Must activate tags in billing console for them to appear in reports.
 
-??? question "Q45. What is the AWS TCO Calculator?"
+??? question "Q45. How do you compare on-premises cost with AWS?"
 
-    Compare total cost of on-premises vs AWS cloud.
+    AWS Migration Evaluator builds a business case from your real usage.
+    AWS Pricing Calculator estimates the AWS side. (The old TCO Calculator is gone.)
     On-premises hidden costs: power, cooling, space, staff, hardware refresh.
     TCO = Total Cost of Ownership (ALL costs over time).
 
@@ -2957,13 +2972,14 @@ Cost Optimization, Sustainability
 
 ??? question "Q49. AWS Free Tier for S3?"
 
-    5GB Standard storage + 20,000 GET requests + 2,000 PUT requests per month.
-    Valid for 12 months from account creation.
+    New accounts: paid from the free tier credits (up to $200).
+    Accounts from before July 15, 2025: 5GB Standard, 20,000 GET and 2,000 PUT per month
+    for 12 months.
 
 ??? question "Q50. Minimum plan for 24/7 phone and chat support?"
 
-    Business Support ($100+/month). EXAM ANSWER: always "Business Support."
-    Developer = email business hours only. Basic = no engineer contact.
+    Business Support+ (from $29/month per account).
+    Basic = no technical cases. In old practice exams the answer is "Business Support."
 
 DAY 8 COMPLETE
 *Tomorrow: Day 9 — Cloud Migration & Architecture*
@@ -2989,13 +3005,14 @@ DAY 8 COMPLETE
 | `ITSM` | IT Service Management |
 
 STUDY NOTES — HOURS 1 & 2: MIGRATION & MESSAGING
-6 R'S OF MIGRATION:
+7 R'S OF MIGRATION:
 Rehost:     Lift and shift — move to EC2 as-is. Fastest. Use MGN.
 Replatform: Minor optimization — MySQL on EC2 → MySQL on RDS. App code unchanged.
 Repurchase: Switch to SaaS — on-prem CRM → Salesforce. Vendor manages everything.
 Refactor:   Re-architect as cloud-native microservices/serverless. Most work, best ROI.
 Retire:     Shut off apps no longer needed (10-20% of portfolio typically).
 Retain:     Keep on-premises — not ready, compliance, too complex.
+Relocate:   Move a whole platform as it is — VMware VMs to Amazon EVS with HCX.
 
 CAF 6 PERSPECTIVES: (memory: "Business People Go Play Soccer Online")
 Business:   WHY move to cloud? Business case, KPIs, ROI.
@@ -3021,10 +3038,10 @@ Step Functions: orchestrate workflows with visual state machines.
 
 ### Questions & Answers — Day 9
 
-??? question "Q1. What are the 6 R's of migration?"
+??? question "Q1. What are the 7 R's of migration?"
 
-    Rehost, Replatform, Repurchase, Refactor, Retire, Retain.
-    Memory: "Real People Really Refuse Refactoring Regularly"
+    Rehost, Replatform, Repurchase, Refactor, Retire, Retain, Relocate.
+    Memory for the first six: "Real People Really Refuse Refactoring Regularly"
 
 ??? question "Q2. Which migration strategy is "lift and shift"?"
 
@@ -3071,8 +3088,7 @@ Step Functions: orchestrate workflows with visual state machines.
 ??? question "Q9. What is AWS Migration Hub?"
 
     Central dashboard tracking migration status across all tools and accounts.
-    Integrates: MGN, DMS, Snowball, App Discovery, partner tools.
-    One view: discovered, in-progress, completed, failed server counts.
+    It ends on March 31, 2027. AWS replaces it with AWS Transform.
 
 ??? question "Q10. What is AWS Application Migration Service (MGN)?"
 
@@ -3235,7 +3251,7 @@ Step Functions: orchestrate workflows with visual state machines.
 
     ```text
     Discover on-premises servers before migration. Map dependencies.
-    Agentless (VMware vCenter) or Agent-based (physical/other VMs).
+    Closed to new customers, ends March 31, 2027. Replacement: AWS Transform.
     WebServer → AppServer → Database → must migrate all 3 together!
     ```
 
@@ -3308,8 +3324,8 @@ Step Functions: orchestrate workflows with visual state machines.
 
 ??? question "Q47. Maximum message size in SQS?"
 
-    256 KB. For larger payloads: store in S3, put S3 reference in SQS message.
-    AWS Extended Client Library handles this pattern automatically.
+    1 MiB (was 256 KB until 2025). For larger payloads: store in S3, put the reference in SQS.
+    The SQS Extended Client Library does this for you.
 
 ??? question "Q48. Service for serverless workflows coordinating Lambda and AWS services?"
 
@@ -3361,15 +3377,15 @@ Comprehend:     NLP — sentiment analysis, entity detection, key phrases
 Lex:            Chatbots (same tech as Alexa). Understand voice/text intent.
 SageMaker:      End-to-end ML platform — build, train, deploy models
 Textract:       OCR+ — extract structured text/tables/forms from documents
-Kendra:         ML-powered intelligent enterprise search
+Kendra:         Enterprise search. Closed to new customers → Bedrock Knowledge Bases
 Personalize:    Real-time personalized recommendations (like Amazon.com)
-Forecast:       Time-series ML forecasting (demand, staffing, energy)
-Fraud Detector: ML-based fraud detection and prevention
+Forecast:       Closed to new customers → SageMaker Canvas
+Fraud Detector: Closed to new customers → SageMaker, AWS WAF
 
 Athena:         Serverless SQL on S3 ($5/TB scanned)
 EMR:            Managed Hadoop/Spark for big data processing
 Glue:           Serverless ETL service
-QuickSight:     BI dashboards and visualizations (native AWS)
+Quick Sight:    BI dashboards and visualizations. Now part of Amazon Quick
 Lake Formation: Set up and secure data lakes in days not months
 
 CodeCommit:  Managed Git repositories
@@ -3377,10 +3393,10 @@ CodeBuild:   Build and test code (CI) — compiles, runs tests, creates artifact
 CodeDeploy:  Deploy to EC2, Lambda, on-premises (CD)
 CodePipeline:Orchestrate full CI/CD pipeline
 X-Ray:       Distributed tracing — find performance bottlenecks in microservices
-Cloud9:      Cloud-based browser IDE — no local install
+Cloud9:      Closed to new customers → AWS Toolkit in your own editor, or CloudShell
 
 WorkSpaces:  Managed virtual desktop (DaaS) — full Windows/Linux desktop
-AppStream:   Stream specific applications via browser — no install needed
+WorkSpaces Applications (before: AppStream 2.0): stream single applications via browser
 SES:         Simple Email Service — transactional and bulk email
 Connect:     Cloud contact center
 
@@ -3446,7 +3462,7 @@ Connect:     Cloud contact center
     Runs on managed Spark. Glue Crawlers: auto-discover schema.
     ```
 
-??? question "Q10. What is Amazon QuickSight?"
+??? question "Q10. What is Amazon QuickSight (now Quick Sight in Amazon Quick)?"
 
     AWS BI (Business Intelligence) service. Interactive dashboards.
     Reads directly from S3, Athena, Redshift, RDS. Serverless. Pay per session.
@@ -3495,7 +3511,8 @@ Connect:     Cloud contact center
 ??? question "Q17. Service for ML-powered intelligent enterprise search?"
 
     ```text
-    Amazon Kendra — understands natural language questions.
+    Amazon Kendra — understands natural language questions. Closed to new customers:
+    new projects use Amazon Bedrock Knowledge Bases.
     "How many vacation days in first year?" → reads HR docs → returns direct answer.
     Not just keyword matching — understands context and intent.
     ```
@@ -3506,15 +3523,16 @@ Connect:     Cloud contact center
     Automates: S3 setup, Glue crawlers, data catalog, access permissions.
     Column-level security = restrict access to specific columns (hide SSNs).
 
-??? question "Q19. What is Amazon AppStream 2.0?"
+??? question "Q19. What is WorkSpaces Applications (formerly AppStream 2.0)?"
 
     Stream specific applications via browser. No local install needed.
-    Different from WorkSpaces (full desktop) — AppStream = specific apps only.
+    Different from WorkSpaces (full desktop): specific apps only.
     Use for: expensive licensed software (AutoCAD), shared across users.
 
 ??? question "Q20. Which service for ML-based fraud detection?"
 
     Amazon Fraud Detector — ML models trained on fraud patterns.
+    Closed to new customers since November 7, 2025. New projects: SageMaker, AWS WAF.
     Analyzes: account age, location, device, time, amount → fraud score.
     Return: fraud score + outcome (approve/review/block).
 
@@ -3537,7 +3555,7 @@ Connect:     Cloud contact center
 ??? question "Q23. REVIEW: RDS Multi-AZ vs Read Replicas?"
 
     ```text
-    Multi-AZ: SYNCHRONOUS, HIGH AVAILABILITY, automatic failover, cannot read standby.
+    Multi-AZ: SYNCHRONOUS, HIGH AVAILABILITY, automatic failover, cannot read standby (except Multi-AZ DB cluster).
     Read Replica: ASYNCHRONOUS, PERFORMANCE, read scaling, any region.
     "Disaster recovery" → Multi-AZ. "Scale reads" → Read Replica.
     ```
@@ -3612,9 +3630,8 @@ Connect:     Cloud contact center
 
 ??? question "Q34. What is Amazon Cloud9?"
 
-    Cloud-based browser IDE. Full code editor, terminal, pre-installed AWS CLI.
-    Runs on EC2. Access from any device — iPad, library computer, client site.
-    Collaborative editing (pair programming).
+    Cloud-based browser IDE. Closed to new customers since July 2024.
+    Today: AWS Toolkit in VS Code or JetBrains, or AWS CloudShell in the browser.
 
 ??? question "Q35. Service providing NLP for sentiment and entity extraction?"
 
@@ -3663,8 +3680,7 @@ Connect:     Cloud contact center
 
     ```python
     ML time-series forecasting. Demand, staffing, energy predictions.
-    Feed historical data → Forecast trains model → return predictions with confidence.
-    Same technology Amazon uses for supply chain forecasting.
+    Closed to new customers since July 2024. New projects: SageMaker Canvas.
     ```
 
 ??? question "Q43. Which developer tool finds performance bottlenecks in microservices?"
@@ -3680,7 +3696,7 @@ Connect:     Cloud contact center
 
 ??? question "Q45. REVIEW: Is data transfer into AWS free?"
 
-    YES — data transfer IN to AWS is ALWAYS FREE.
+    YES — data transfer IN from the internet is FREE.
     Data OUT costs money (~$0.09/GB to internet).
     EXAM SHORTCUT: Data IN = Free. Data OUT = Costs.
 
@@ -3707,8 +3723,8 @@ Connect:     Cloud contact center
 
 ??? question "Q49. REVIEW: Which support plan includes a dedicated TAM?"
 
-    Enterprise Support ($15,000+/month) — dedicated TAM.
-    Enterprise On-Ramp: pool of shared TAMs. Business: no TAM.
+    Enterprise Support ($5,000+/month) — dedicated TAM. Unified Operations too.
+    Business Support+: no TAM.
 
 ??? question "Q50. REVIEW: What is the principle of least privilege?"
 
@@ -3758,13 +3774,13 @@ Lambda free tier: 1 million requests/month
 SQS max retention: 14 days
 EBS: one instance at a time (standard)
 Aurora read replicas: up to 15
-RDS read replicas: up to 5
+RDS read replicas: up to 15 (MySQL, MariaDB, PostgreSQL)
 S3 Glacier Deep Archive minimum: 180 days
 S3 Standard-IA minimum: 30 days
 RDS backup retention: 1-35 days
-Free tier EC2: 750 hours/month (t2/t3.micro)
-Business Support: $100+/month minimum
-Enterprise Support: $15,000+/month (dedicated TAM)
+Free tier: up to $200 credits, 6 months (accounts since July 15, 2025)
+Business Support+: from $29/month per account
+Enterprise Support: from $5,000/month (dedicated TAM)
 Reserved Instance max savings: 72% (3-year all-upfront)
 Spot Instance max savings: 90%
 
@@ -3782,7 +3798,7 @@ Secrets with auto-rotation: Secrets Manager
 Free config values: Parameter Store
 Free SSL/TLS certs: ACM
 User authentication for apps: Cognito
-Serverless recommendations: Trusted Advisor
+Best practice recommendations: Trusted Advisor
 Cost visualization: Cost Explorer
 Cost alerts: AWS Budgets
 Most granular billing: CUR (Cost and Usage Report)
@@ -3844,11 +3860,11 @@ EC2, Lambda, Fargate, ECS, EKS, Beanstalk, Lightsail, Batch, Outposts
 
 STORAGE:
 S3 (7 classes), EBS (gp3/io2/st1/sc1), EFS, Instance Store,
-Storage Gateway (File/Volume/Tape), Snow Family, DataSync, FSx
+Storage Gateway (File/Volume/Tape), DataSync, FSx
 
 DATABASE:
 RDS, Aurora, DynamoDB (+ DAX), ElastiCache (Redis/Memcached),
-Redshift, DocumentDB, Neptune, QLDB, Timestream, DMS, Athena
+Redshift, DocumentDB, Neptune, Timestream, DMS, Athena
 
 NETWORK:
 VPC, Subnets, IGW, NAT Gateway, Route Tables, Security Groups,
@@ -3869,13 +3885,13 @@ SNS, SQS (Standard/FIFO), Kinesis (Streams/Firehose), Step Functions, EventBridg
 
 ML/AI:
 Rekognition, Transcribe, Polly, Translate, Comprehend, Lex,
-SageMaker, Textract, Kendra, Personalize, Forecast, Fraud Detector
+SageMaker, Textract, Personalize
 
 ANALYTICS:
-Athena, EMR, Glue, QuickSight, Kinesis Analytics, Lake Formation
+Athena, EMR, Glue, Quick Sight, Managed Service for Apache Flink, Lake Formation
 
 DEV TOOLS:
-CodeCommit, CodeBuild, CodeDeploy, CodePipeline, X-Ray, Cloud9
+CodeCommit, CodeBuild, CodeDeploy, CodePipeline, X-Ray
 
 HOURS 2-3: Full Practice Exam #3
 TARGET: 82%+
@@ -3903,8 +3919,8 @@ FINAL CHEAT SHEET — MEMORIZE BEFORE WALKING IN
 3 CLOUD MODELS: IaaS, PaaS, SaaS
 3 DEPLOYMENT MODELS: Public, Private, Hybrid
 
-6 R'S OF MIGRATION:
-Rehost (lift/shift), Replatform (minor tweak), Repurchase (SaaS),
+7 R'S OF MIGRATION:
+Rehost (lift/shift), Replatform (minor tweak), Repurchase (SaaS), Relocate (VMware to EVS),
 Refactor (cloud-native), Retire (shut down), Retain (keep on-prem)
 
 6 CAF PERSPECTIVES:
@@ -3950,14 +3966,14 @@ Glacier Deep Archive < Glacier Flexible < Glacier Instant
 < One Zone-IA < Standard-IA < Intelligent-Tiering < Standard
 
 SUPPORT PLANS:
-Basic              = FREE (7 TA checks, no engineer)
-Developer          = $29/month (email, business hours)
-Business           = $100+/month (24/7 phone/chat, 1-hr prod down)
-Enterprise On-Ramp = $5,500+/month (TAM pool, 30-min critical)
-Enterprise         = $15,000+/month (DEDICATED TAM, 15-min critical)
+Basic              = FREE (billing help, some TA checks)
+Business Support+  = from $29/month (24/7 phone/chat, 1-hr prod down, 30-min critical)
+Enterprise         = from $5,000/month (DEDICATED TAM, 15-min critical)
+Unified Operations = from $50,000/month (5-min critical)
+Developer, Business and Enterprise On-Ramp end on January 1, 2027
 
 DATA TRANSFER:
-IN to AWS  = ALWAYS FREE
+IN from the internet = FREE
 OUT to internet = CHARGED (~$0.09/GB)
 
 AWS SECURITY SERVICES:
@@ -3990,7 +4006,7 @@ COMMON EXAM PATTERNS AND ANSWERS:
 "Who patches RDS database engine?"    → AWS
 "Block specific IP from VPC"          → NACL (not Security Group)
 "Dedicated TAM"                       → Enterprise Support
-"24/7 phone support minimum"          → Business Support
+"24/7 phone support minimum"          → Business Support+
 "Single view of security findings"    → Security Hub
 "Audit trail of API calls"            → CloudTrail
 "Compliance documents"                → AWS Artifact

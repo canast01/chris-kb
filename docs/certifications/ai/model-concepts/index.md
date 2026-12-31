@@ -1,108 +1,78 @@
 ---
 tags:
+  - ai
   - certifications
-description: "AI Model Concepts reference covering Transformers and Attention Mechanisms, Embeddings, Tokens and Tokenization, Fine-Tuning vs. RAG vs. Prompting..."
+description: "AI model concepts for exams: tokens, embeddings, attention, RAG against fine-tuning, and what temperature and top-p do."
 ---
 # AI Model Concepts
 
 <div class="kb-summary">
-AI Model Concepts reference covering Transformers and Attention Mechanisms, Embeddings, Tokens and Tokenization, Fine-Tuning vs. RAG vs. Prompting, Generation Parameters and 1 more sections.
+How language models work, as far as an exam asks for it.
+
+*Applies to: AI certifications, checked on 2026-12-31*
 </div>
 
+## From question to answer
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-transformers_and_attention_mechanism: "Transformers and Attention Mechanisms" {shape: rectangle}
-embeddings: "Embeddings" {shape: rectangle}
-tokens_and_tokenization: "Tokens and Tokenization" {shape: rectangle}
-finetuning_vs_rag_vs_prompting: "Fine-Tuning vs. RAG vs. Prompting" {shape: rectangle}
-generation_parameters: "Generation Parameters" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-transformers_and_attention_mechanism -> embeddings: uses
-embeddings -> tokens_and_tokenization: uses
-tokens_and_tokenization -> finetuning_vs_rag_vs_prompting: uses
-finetuning_vs_rag_vs_prompting -> generation_parameters: uses
-generation_parameters -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+t: "Text"
+k: "Tokens\npieces of words"
+e: "Embeddings\nnumbers with meaning"
+a: "Attention layers\nwhat belongs together?"
+n: "Next token"
+t -> k -> e -> a -> n
+n -> a: "again, until\nthe answer is done"
 ```
 
-## Transformers and Attention Mechanisms
-
-The Transformer architecture underpins virtually all modern LLMs. Key components tested on AI certification exams:
-
-| Component | Role | Exam Focus |
-|---|---|---|
-| Self-attention | Relates every token to every other token | Quadratic complexity O(n²) |
-| Multi-head attention | Parallel attention across different subspaces | Head count is a hyperparameter |
-| Positional encoding | Injects sequence order (no recurrence) | Sinusoidal or learned |
-| Feed-forward layer | Per-token transformation after attention | Applied identically at each position |
-| Layer normalization | Stabilizes training, applied pre or post | Pre-LN preferred in modern models |
-
-Attention formula: `Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V`
-
-- `d_k` is the key dimension; dividing prevents vanishing gradients in softmax
-- Encoder-only models (BERT): bidirectional attention, good for classification
-- Decoder-only models (GPT): causal/autoregressive, good for generation
-- Encoder-decoder (T5, BART): seq2seq tasks, translation, summarization
-
-## Embeddings
-
-Embeddings map discrete tokens or documents to continuous vector spaces.
-
-| Type | Dimensionality (typical) | Use Case |
-|---|---|---|
-| Word embeddings (Word2Vec, GloVe) | 100–300 | Legacy NLP tasks |
-| Contextual embeddings (BERT) | 768–1024 | Semantic search, classification |
-| Sentence/document embeddings | 384–1536 | RAG retrieval, clustering |
-| Multimodal embeddings (CLIP) | 512–1024 | Image-text alignment |
-
-Key exam points:
-- Cosine similarity is the standard distance metric for comparing embeddings
-- Embedding dimension affects both quality and storage/compute cost
-- OpenAI `text-embedding-3-small` supports Matryoshka (variable dimension output)
-
-## Tokens and Tokenization
-
-- Tokenization converts raw text to integer IDs via Byte Pair Encoding (BPE) or SentencePiece
-- ~1 token = approximately 0.75 English words (rough rule for exam questions)
-- Context window = maximum token count for prompt + completion combined
-- Tokens, not characters or words, determine pricing and context limits
-
-| Model Family | Approximate Context Window |
+| Word | Meaning |
 |---|---|
-| GPT-3.5-turbo | 4K / 16K variants |
-| GPT-4o | 128K |
-| Claude 3 / 3.5 | 200K |
-| Gemini 1.5 Pro | 1M |
+| Token | A piece of a word. In English, 100 tokens are about 75 words |
+| Context window | How many tokens fit into one request, mostly question **and** answer together |
+| Embedding | A list of numbers. Texts with a similar meaning have similar numbers |
+| Attention | Each token looks at the others to understand the context |
+| Parameters or weights | What the model learned in training |
+| Inference | Using the finished model |
+| Hallucination | A wrong answer that sounds right |
 
-## Fine-Tuning vs. RAG vs. Prompting
+Sizes of context windows change with every model. Look at the page of the model instead of learning numbers.
 
-| Approach | When to Use | Cost | Latency | Knowledge Freshness |
-|---|---|---|---|---|
-| Zero/few-shot prompting | Quick experiments, well-defined tasks | Low | Low | Real-time via prompt |
-| RAG | Dynamic, large, frequently updated knowledge | Medium | Medium | High (retrieval at inference) |
-| Fine-tuning | Task-specific style/format, domain vocabulary | High (training) | Low (inference) | Static at training time |
-| Full pre-training | New domain from scratch | Very high | Low | Static |
+## Three kinds of transformer
 
-RAG pipeline stages: document ingestion → chunking → embedding → vector store indexing → query embedding → ANN retrieval → context injection → generation.
+| Kind | Reads | Good for | Example |
+|---|---|---|---|
+| Encoder only | The whole text at once | Sorting, searching | BERT |
+| Decoder only | Only what came before | Writing | GPT, Claude, Llama |
+| Both | Whole text in, new text out | Translating | T5 |
 
-## Generation Parameters
+**The formula:** `softmax(QKᵀ / √d_k) V`. Dividing by `√d_k` keeps the numbers small. Otherwise softmax gets too sharp, and training stops making progress.
 
-| Parameter | Range | Effect |
-|---|---|---|
-| Temperature | 0–2 | Higher = more random output |
-| Top-p (nucleus sampling) | 0–1 | Limits to top-p probability mass |
-| Top-k | Integer | Limits to top-k tokens at each step |
-| Max tokens | Integer | Hard cap on output length |
-| Frequency penalty | 0–2 | Reduces repetition of frequent tokens |
+## Prompt, RAG or fine-tuning?
 
-## Study Checklist
+| You need | Use |
+|---|---|
+| A quick result, a clear task | A better prompt, with examples |
+| Answers from your documents, which change often | **RAG** |
+| A fixed style, format or special task | **Fine-tuning** |
+| A model for a completely new field | Continued training, very expensive |
 
-- [ ] Explain self-attention vs cross-attention
-- [ ] Describe encoder-only, decoder-only, and encoder-decoder architectures with examples
-- [ ] Calculate approximate token count for a given text passage
-- [ ] Compare RAG vs fine-tuning trade-offs for three distinct scenarios
-- [ ] Define cosine similarity and when it is preferred over dot product
-- [ ] Explain positional encoding and why it is necessary
-- [ ] Describe temperature and top-p sampling and their interaction
-- [ ] Know context window sizes for GPT-4o, Claude 3.5, and Gemini 1.5 Pro
+Fine-tuning is **not** the way to add new facts every week. RAG gives fewer wrong answers, but not zero.
+
+**RAG in order:** split documents, make embeddings, store them. Then for each question: make an embedding, find similar pieces, add them to the prompt, write the answer.
+
+## Settings
+
+| Setting | Effect |
+|---|---|
+| Temperature | Low: nearly the same answer each time. High: more variety |
+| Top-p | Only the most likely tokens that together reach this share |
+| Top-k | Only the k most likely tokens |
+| Max tokens | The answer stops there, even in the middle of a sentence |
+| Stop sequence | The answer stops at this text |
+
+Change temperature **or** top-p, not both. The allowed range differs, and some reasoning models don't accept these settings at all.
+
+Sources: [Attention Is All You Need](https://arxiv.org/abs/1706.03762), [AWS: inference parameters](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html), [exam guide AIF-C01](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html).

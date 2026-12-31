@@ -2,93 +2,76 @@
 tags:
   - aws
   - certifications
-description: "AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist."
+description: "AWS practice notes: which service fits which exam question, for compute, storage, databases and messages, with typical trigger words."
 ---
 # AWS Practice Notes
 
 <div class="kb-summary">
-AWS Practice Notes reference covering Service Comparison Tables, Common Gotchas, Architecture Patterns, IAM Quick Reference, Study Checklist.
+Read the question, find the key words, and know the service.
+
+*Applies to: AWS certifications, checked on 2026-12-31*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-service_comparison_tables: "Service Comparison Tables" {shape: rectangle}
-common_gotchas: "Common Gotchas" {shape: rectangle}
-architecture_patterns: "Architecture Patterns" {shape: rectangle}
-iam_quick_reference: "IAM Quick Reference" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-service_comparison_tables -> common_gotchas: uses
-common_gotchas -> architecture_patterns: uses
-architecture_patterns -> iam_quick_reference: uses
-iam_quick_reference -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Where should\nthe code run?"
+l: "Lambda"
+f: "ECS or EKS\non Fargate"
+e: "EC2"
+q -> l: "short jobs,\nup to 15 minutes"
+q -> f: "containers,\nno servers to manage"
+q -> e: "own system, licence\nor special hardware"
 ```
 
-## Service Comparison Tables
+## Words in the question
 
-### Compute
+| The question says | Think of |
+|---|---|
+| "Least operational effort" | A managed or serverless service |
+| "Most cost-effective", work can stop at any time | Spot |
+| "Most cost-effective", runs all the time for a year or more | Savings Plans or Reserved Instances |
+| "Survives the loss of a zone" | Load balancer, Auto Scaling, Multi-AZ database |
+| "Decouple" | SQS |
+| "Send one event to many receivers" | SNS or EventBridge |
+| "Fast for users in many countries" | CloudFront |
+| "Fixed IP addresses for many countries" | Global Accelerator |
+| "Steady private connection to the data centre" | Direct Connect, with a VPN as backup |
+| "Who did this?" | CloudTrail |
+| "Block one IP address" | Network ACL or WAF, never a security group |
 
-| Service | Use Case | Key Differentiator |
+## Storage
+
+| Service | Type | Use it for |
 |---|---|---|
-| EC2 | Full VM control, lift-and-shift | Choose instance type, AMI, OS |
-| Lambda | Event-driven, short-duration functions | No server management; 15-min max |
-| ECS (Fargate) | Container workloads, serverless containers | No EC2 nodes to manage |
-| EKS | Kubernetes workloads | Managed control plane; you manage worker nodes or use Fargate |
-| Elastic Beanstalk | PaaS for web apps | Managed platform; less control than EC2 |
+| S3 | Objects | Files, backups, websites, data lakes |
+| EBS | Disk for EC2, in one zone | System disks, databases |
+| EFS | NFS, for many Linux servers | Shared files |
+| FSx for Windows | SMB with Active Directory | Windows shares |
+| FSx for NetApp ONTAP | NFS, SMB and iSCSI | Moving from NetApp |
+| FSx for Lustre | Very fast files | Science, video, AI training |
 
-### Storage
+## Databases
 
-| Service | Type | Use Case |
-|---|---|---|
-| S3 | Object | Unstructured data, backups, static assets |
-| EBS | Block | EC2 boot volumes, databases |
-| EFS | File (NFS) | Shared file system across multiple EC2 instances |
-| FSx for Windows | File (SMB) | Windows workloads requiring NTFS/AD integration |
-| FSx for Lustre | HPC File | High-throughput parallel processing |
+| Data | Service |
+|---|---|
+| Classic tables, known engine | RDS |
+| MySQL or PostgreSQL with more speed and copies | Aurora |
+| Key and value, any size, a few milliseconds | DynamoDB |
+| Cache in memory | ElastiCache (Valkey, Redis OSS or Memcached) |
+| Reports over very much data | Redshift |
+| Relations, such as friends of friends | Neptune |
+| Ask questions directly on files in S3 | Athena |
 
-### Database
+## Pairs
 
-| Service | Engine | Best For |
-|---|---|---|
-| RDS | MySQL, PostgreSQL, Oracle, MSSQL, MariaDB | Managed relational, OLTP |
-| Aurora | MySQL/PostgreSQL-compatible | High performance, global databases |
-| DynamoDB | NoSQL (key-value + document) | Low-latency at any scale |
-| ElastiCache | Redis / Memcached | Caching, session store |
-| Redshift | Column-store SQL | Data warehouse, OLAP |
-| Neptune | Graph | Social networks, fraud detection |
+- **ALB or NLB:** ALB understands HTTP and paths. NLB works with TCP and UDP and has fixed IP addresses.
+- **SQS or SNS:** receivers *fetch* messages from SQS. SNS *pushes* them.
+- **CloudWatch or CloudTrail:** CloudWatch shows how it runs, CloudTrail shows who changed it.
+- **S3 bucket policy or ACL:** use the policy. ACLs are switched off in new buckets.
 
-## Common Gotchas
+More pairs with tables: [Weak Areas](../weak-areas/index.md).
 
-- **S3 bucket policy vs ACL**: Bucket policies are the recommended approach; ACLs are legacy and disabled by default on new buckets
-- **Security Group vs NACL**: SGs are stateful (return traffic automatic); NACLs are stateless (explicit allow both directions required)
-- **ALB vs NLB vs CLB**: ALB = Layer 7 (HTTP/HTTPS, path-based routing); NLB = Layer 4 (TCP/UDP, ultra-low latency, static IP); CLB = legacy
-- **SQS vs SNS**: SQS is a pull-based queue (consumers poll); SNS is push-based pub/sub (fan-out to subscribers)
-- **CloudWatch vs CloudTrail**: CloudWatch = metrics, logs, alarms; CloudTrail = API call audit log
-
-## Architecture Patterns
-
-| Pattern | Services Involved | Exam Trigger Words |
-|---|---|---|
-| Serverless web app | API Gateway + Lambda + DynamoDB + S3 | "No server management", "scale to zero" |
-| Highly available web tier | ALB + Auto Scaling Group + Multi-AZ RDS | "Fault tolerant", "AZ failure" |
-| Event-driven processing | S3 → SQS/SNS → Lambda | "Decoupled", "async processing" |
-| Static content delivery | S3 + CloudFront + Route 53 | "Global", "low latency", "cache" |
-| Hybrid connectivity | Direct Connect + VPN backup | "Consistent bandwidth", "on-premises" |
-
-## IAM Quick Reference
-
-- **Policy types**: Identity-based, Resource-based, SCP (org-level), Permission boundary
-- **Evaluation order**: Explicit Deny → SCP → Permission boundary → Identity policy → Resource policy
-- **Roles vs Users**: Roles for applications/services and cross-account; Users for humans (prefer SSO)
-- **Least privilege**: Start with no permissions; grant minimum required
-
-## Study Checklist
-
-- [ ] Memorize compute service decision tree (EC2 / Lambda / ECS / EKS)
-- [ ] Know S3 storage class use cases and transition rules
-- [ ] Understand Security Group vs NACL statefulness
-- [ ] Practice 5 IAM policy evaluation scenarios
-- [ ] Review ALB vs NLB differences for exam scenarios
-- [ ] Know RDS Multi-AZ vs Read Replica purposes
-- [ ] Practice 3 architecture design questions with cost optimization constraint
+Sources: [choosing compute](https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html), [choosing storage](https://docs.aws.amazon.com/decision-guides/latest/storage-on-aws-how-to-choose/choosing-aws-storage-service.html), [choosing a database](https://docs.aws.amazon.com/decision-guides/latest/databases-on-aws-how-to-choose/databases-on-aws-how-to-choose.html).

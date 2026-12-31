@@ -1,106 +1,93 @@
 ---
 tags:
+  - ai
   - certifications
   - security
-description: "AI Security and Responsible AI reference covering Responsible AI Pillars, AI Safety Concepts, Data Privacy in the ML Lifecycle, Bias Types and..."
+description: "AI security and responsible AI for exams: attacks on language models, privacy, bias, the eight AWS dimensions and the EU AI Act dates."
 ---
 # AI Security and Responsible AI
 
 <div class="kb-summary">
-AI Security and Responsible AI reference covering Responsible AI Pillars, AI Safety Concepts, Data Privacy in the ML Lifecycle, Bias Types and Mitigations, AI Governance Frameworks and 1 more sections.
+Attacks on AI, privacy, fairness and the rules, as exams ask for them.
+
+*Applies to: AI certifications, checked on 2026-12-31*
 </div>
-
-```d2
-direction: down
-
-external: External / Untrusted {shape: rectangle}
-responsible_ai_pillars: "Responsible AI Pillars" {shape: rectangle}
-ai_safety_concepts: "AI Safety Concepts" {shape: rectangle}
-data_privacy_in_the_ml_lifecycle: "Data Privacy in the ML Lifecycle" {shape: rectangle}
-bias_types_and_mitigations: "Bias Types and Mitigations" {shape: rectangle}
-ai_governance_frameworks: "AI Governance Frameworks" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-core: "Security Core" {shape: hexagon}
-
-external -> responsible_ai_pillars: traffic in
-responsible_ai_pillars -> ai_safety_concepts
-ai_safety_concepts -> data_privacy_in_the_ml_lifecycle
-data_privacy_in_the_ml_lifecycle -> bias_types_and_mitigations
-bias_types_and_mitigations -> ai_governance_frameworks
-ai_governance_frameworks -> study_checklist
-study_checklist -> core: secured path
-```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+This page is for learning. For real systems, read the [Bedrock](../../../cloud/ai/aws-bedrock/index.md) and [Azure OpenAI](../../../cloud/ai/azure-openai/index.md) pages too.
 
----
+## Where attacks happen
 
-## Responsible AI Pillars
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+t: "Training data\npoisoned data"
+m: "Model\ncopied or stolen"
+i: "Input\nprompt injection"
+o: "Output\nsecrets, wrong facts"
+a: "Tools and agents\ntoo many rights"
+t -> m
+i -> m -> o
+m -> a
+```
 
-| Pillar | Definition | Example Control |
+| Attack | What happens | What helps |
 |---|---|---|
-| Fairness | Model outputs do not discriminate based on protected attributes | Bias audits, balanced training data |
-| Explainability | Decisions can be understood and interpreted | SHAP values, LIME, attention visualization |
-| Privacy | Personal data is protected throughout the ML lifecycle | Differential privacy, data anonymization |
-| Robustness | Model performs reliably under adversarial or out-of-distribution input | Adversarial testing, input validation |
-| Governance | Processes and controls manage AI risk at organizational level | Model cards, audit trails, approval gates |
-| Transparency | Stakeholders understand AI capabilities, limitations, and data usage | Disclosure policies, model documentation |
+| Prompt injection | Text in the input gives the model new orders | Few rights for the model, filters, a person approves actions |
+| **Indirect** prompt injection | The orders are hidden in a web page, email or document | Treat everything from outside as data, never as an order |
+| Jailbreak | Tricks around the safety rules | Guardrails, tests |
+| Data poisoning | Bad data in training or in RAG documents | Know the source, control who can write |
+| Model theft | Copied through very many questions | Limits and monitoring |
+| Leaking data | Personal data or secrets in the answer | Remove it before, filter after |
 
-## AI Safety Concepts
+**No filter stops prompt injection completely.** The strongest protection is that the model can't do much damage.
 
-| Threat | Description | Mitigation |
+## Private data
+
+1. Send only what the task needs.
+2. Remove names and numbers before training and before RAG.
+3. Check in the contract who can read prompts, and how long they are kept.
+4. In RAG, users may only find documents that they may open.
+
+On AWS: **Macie** finds personal data in S3, **Guardrails** hides it in prompts and answers, **PrivateLink** avoids the internet.
+
+## Responsible AI
+
+AWS names **eight** dimensions: fairness, explainability, privacy and security, safety, controllability, veracity and robustness, governance, transparency.
+
+| Bias from | Example | What helps |
 |---|---|---|
-| Prompt injection | Malicious input overrides system instructions | Input sanitization, guardrails, system prompt hardening |
-| Jailbreaking | Bypassing safety filters via creative prompting | RLHF, Constitutional AI, output filtering |
-| Hallucination | Model generates plausible but false information | RAG grounding, citation requirements, human review |
-| Data poisoning | Training data manipulated to influence model behavior | Data provenance, anomaly detection in training sets |
-| Model extraction | Adversary reconstructs model via repeated queries | Rate limiting, output perturbation |
-| Membership inference | Adversary determines if a sample was in training data | Differential privacy, output confidence masking |
+| History | Old decisions were unfair | Look at the data first |
+| Selection | One group is missing | More data for this group |
+| Measuring | The number doesn't show what you mean | Choose another number |
+| One result for all | Good on average, bad for one group | Test each group |
 
-## Data Privacy in the ML Lifecycle
+## Rules and standards
 
-- **Data collection**: Consent, minimization, purpose limitation (GDPR principles)
-- **Training**: PII should be removed or anonymized before training
-- **Inference**: Prompts may contain PII — use PII detection/redaction (e.g., Bedrock Guardrails)
-- **Output**: Models may regurgitate PII from training data — requires monitoring
-- **Retention**: Define retention policies for prompts, completions, and model artifacts
+| Name | What it is |
+|---|---|
+| EU AI Act | Law, by level of risk: forbidden, high, transparency, minimal |
+| NIST AI RMF | Voluntary: Govern, Map, Measure, Manage |
+| ISO/IEC 42001 | Standard for managing AI. You can be certified |
 
-Key AWS services for AI data privacy:
-- Amazon Macie: PII detection in S3
-- Bedrock Guardrails: PII redaction at inference time
-- AWS PrivateLink: Keep API calls off the public internet
+**Dates of the EU AI Act:**
 
-## Bias Types and Mitigations
+| From | What applies |
+|---|---|
+| February 2, 2025 | Forbidden uses, AI knowledge for staff |
+| August 2, 2025 | Rules for general-purpose models |
+| August 2, 2026 | Most other rules |
+| **December 2, 2027** | High-risk systems from Annex III, such as hiring, schools and critical infrastructure. It was August 2026 before |
 
-| Bias Type | Cause | Mitigation |
-|---|---|---|
-| Historical bias | Training data reflects past discrimination | Re-weighting, curated balanced datasets |
-| Representation bias | Underrepresentation of a group in training data | Oversampling, synthetic data augmentation |
-| Measurement bias | Proxy metrics poorly represent the target variable | Feature selection review, ground truth audits |
-| Aggregation bias | Model ignores sub-group differences | Stratified evaluation, per-group metrics |
+This is not legal advice.
 
-## AI Governance Frameworks
+## See also
 
-| Framework | Owner | Focus |
-|---|---|---|
-| NIST AI RMF 1.0 | NIST (US) | Govern, map, measure, manage risk |
-| EU AI Act | European Union | Risk-based regulation by AI application type |
-| ISO/IEC 42001 | ISO | AI management system standard |
-| AWS Responsible AI | Amazon | Fairness, explainability, privacy, robustness, governance, transparency |
+- [Model Concepts](../model-concepts/index.md)
+- [Practice Notes](../practice-notes/index.md)
+- [Azure OpenAI: model access](../../../cloud/ai/azure-openai/model-access/index.md)
 
-High-risk AI categories under EU AI Act: biometric identification, critical infrastructure, educational access, employment, essential services, law enforcement, border control, justice.
-
-## Study Checklist
-
-- [ ] Memorize the 6 AWS Responsible AI pillars with one sentence definition each
-- [ ] Explain prompt injection and three mitigations
-- [ ] Distinguish hallucination from bias
-- [ ] Know which AWS services address PII in AI workloads
-- [ ] Describe differential privacy at a conceptual level
-- [ ] Map the NIST AI RMF four functions (Govern, Map, Measure, Manage)
-- [ ] Know EU AI Act risk categories for exam scenario questions
+Sources: [OWASP Top 10 for LLMs](https://genai.owasp.org/llm-top-10/), [AWS responsible AI](https://aws.amazon.com/ai/responsible-ai/), [AI Act dates](https://artificialintelligenceact.eu/implementation-timeline/), [NIST](https://www.nist.gov/itl/ai-risk-management-framework).

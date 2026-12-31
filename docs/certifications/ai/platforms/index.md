@@ -1,101 +1,77 @@
 ---
 tags:
+  - ai
   - certifications
-description: "AI Platforms reference covering AWS Bedrock, Azure OpenAI Service, Google Vertex AI, Hugging Face, Platform Comparison Table and 1 more sections."
+description: "AI platforms for exams: Amazon Bedrock, Azure OpenAI in Microsoft Foundry, Google and Hugging Face compared, with common traps."
 ---
 # AI Platforms
 
 <div class="kb-summary">
-AI Platforms reference covering AWS Bedrock, Azure OpenAI Service, Google Vertex AI, Hugging Face, Platform Comparison Table and 1 more sections.
+Four places to run AI models, and how the exams tell them apart.
+
+*Applies to: AI certifications, checked on 2026-12-31*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-aws_bedrock: "AWS Bedrock" {shape: rectangle}
-azure_openai_service: "Azure OpenAI Service" {shape: rectangle}
-google_vertex_ai: "Google Vertex AI" {shape: rectangle}
-hugging_face: "Hugging Face" {shape: rectangle}
-platform_comparison_table: "Platform Comparison Table" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-aws_bedrock -> azure_openai_service: uses
-azure_openai_service -> google_vertex_ai: uses
-google_vertex_ai -> hugging_face: uses
-hugging_face -> platform_comparison_table: uses
-platform_comparison_table -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Open models that\nyou run yourself?"
+h: "Hugging Face"
+z: "OpenAI models\non Azure?"
+f: "Microsoft Foundry"
+s: "AWS: train\nyour own model?"
+m: "SageMaker AI"
+r: "Amazon Bedrock:\nready models"
+q -> h: "yes"
+q -> z: "no"
+z -> f: "yes"
+z -> s: "no"
+s -> m: "yes"
+s -> r: "no"
 ```
 
-## AWS Bedrock
+## Side by side
 
-Amazon Bedrock is a fully managed service providing access to foundation models via API without managing infrastructure.
+| | Amazon Bedrock | Microsoft Foundry (Azure OpenAI) | Google Cloud | Hugging Face |
+|---|---|---|---|---|
+| Models | Many vendors | OpenAI and others | Gemini and others | Open models |
+| Own documents | Knowledge Bases | Azure AI Search | Grounding, search | You build it |
+| Private network | VPC endpoint | Private endpoint | Private access | Paid endpoints |
+| Fixed capacity | Provisioned Throughput | Provisioned (PTU) | Provisioned Throughput | Own endpoint |
 
-| Feature | Detail |
+Google's documents now say **Agent Platform** or **Gemini platform** where they said Vertex AI. Older courses still use the old name.
+
+## Amazon Bedrock
+
+| Part | What it does |
 |---|---|
-| Model access | Anthropic Claude, Meta Llama, Mistral, Amazon Titan, Cohere, AI21 |
-| Fine-tuning | Supported for select models (Titan, Cohere) via continued pre-training |
-| Agents | Bedrock Agents orchestrates multi-step tasks with tool use |
-| Knowledge bases | Managed RAG: S3 → chunking → OpenSearch/Aurora vector store |
-| Guardrails | Content filtering, PII redaction, grounding checks |
-| Pricing model | Pay-per-token (on-demand) or Provisioned Throughput |
+| Knowledge Bases | RAG without your own code |
+| Guardrails | Block topics, words and harmful text, hide personal data, check answers against the source |
+| AgentCore | Runs agents. The older *Bedrock Agents* are closed to new customers since July 30, 2026 |
+| Custom models | Fine-tuning for some models |
 
-Exam gotchas:
-- Bedrock does NOT require GPU instance management — serverless API
-- Provisioned Throughput guarantees a model unit (MU) of throughput for a fixed hourly cost
-- Bedrock Knowledge Bases handles the full RAG pipeline; you only supply an S3 data source
-- Bedrock Guardrails: topic denial, content filters, PII redaction, grounding, word filters
+- No servers and no GPUs to manage.
+- **Bedrock or SageMaker AI?** Use ready models: Bedrock. Build and train your own: SageMaker AI.
 
-## Azure OpenAI Service
+## Azure OpenAI
 
-| Feature | Detail |
-|---|---|
-| Model access | GPT-4o, GPT-4, GPT-3.5-turbo, DALL-E, Whisper, text-embedding models |
-| Deployment types | Standard (shared capacity), Provisioned (dedicated PTUs) |
-| Fine-tuning | GPT-3.5-turbo and GPT-4 supported |
-| Integration | Azure AI Studio, Azure Machine Learning, Azure Cognitive Search |
-| Compliance | Data does not leave your Azure region; SOC2, HIPAA eligible |
-| Content filtering | Configurable severity levels per harm category |
-
-Key exam point: Azure OpenAI is NOT the same as OpenAI.com — data residency, private networking, and compliance boundaries differ.
-
-## Google Vertex AI
-
-| Feature | Detail |
-|---|---|
-| Model access | Gemini 1.5 Pro/Flash, PaLM 2, Imagen, Codey, Chirp |
-| Model Garden | Curated catalogue of first-party and OSS models (Llama, Mistral) |
-| Grounding | Connect model responses to Google Search or a custom data store |
-| Agents | Vertex AI Agent Builder (formerly Dialogflow CX + Gen App Builder) |
-| Fine-tuning | Supervised tuning + RLHF available for Gemini models |
-| MLOps | Vertex AI Pipelines, Experiments, Feature Store, Model Registry |
+- The same models as at OpenAI, but with Azure sign-in, networks and contracts.
+- **"The data never leaves the region" is only true for regional deployments.** *Global* can process it anywhere in the world, *Data Zone* inside the EU or the US. Stored data stays in your chosen geography.
+- Models have an end date. [Plan the change](../../../cloud/ai/azure-openai/model-access/index.md).
 
 ## Hugging Face
 
-| Feature | Detail |
+| Part | For |
 |---|---|
-| Model Hub | 500K+ public models; search by task, language, framework |
-| Transformers library | Unified API for BERT, GPT, T5, LLaMA, etc. |
-| Inference Endpoints | Managed hosting for any Hub model |
-| Spaces | Demo apps (Gradio/Streamlit) with free or upgraded compute |
-| Datasets Hub | Standard datasets for benchmarking and fine-tuning |
-| PEFT library | LoRA, QLoRA, prompt tuning — efficient fine-tuning methods |
+| Hub | Find models and data. **Read the licence first** |
+| Inference Endpoints | Run a model for your application |
+| Spaces | Show a demo |
+| PEFT | Fine-tuning with little memory, for example LoRA |
 
-## Platform Comparison Table
+## More
 
-| Dimension | AWS Bedrock | Azure OpenAI | Vertex AI | Hugging Face |
-|---|---|---|---|---|
-| Model variety | High (multi-vendor) | OpenAI-focused | Google-focused | Very high (OSS) |
-| Managed RAG | Yes (Knowledge Bases) | Yes (AI Search integration) | Yes (Grounding) | No (DIY) |
-| Private networking | VPC endpoint | Private endpoint | VPC Service Controls | Dedicated endpoints |
-| Fine-tuning | Limited models | GPT-3.5/4 | Gemini | Any model |
-| OSS model support | Via SageMaker JumpStart | Limited | Model Garden | Native |
+[Bedrock](../../../cloud/ai/aws-bedrock/index.md), [Azure OpenAI](../../../cloud/ai/azure-openai/index.md), [OpenAI](../../../cloud/ai/openai/index.md)
 
-## Study Checklist
-
-- [ ] Name three foundation model providers available on AWS Bedrock
-- [ ] Explain the difference between on-demand and provisioned throughput on Bedrock
-- [ ] Describe how Azure OpenAI differs from OpenAI.com for data handling and compliance
-- [ ] Know what Vertex AI Model Garden provides and how grounding works
-- [ ] Explain when to use Hugging Face Inference Endpoints vs Spaces
-- [ ] Compare managed RAG offerings across all four platforms
-- [ ] Understand Bedrock Guardrails categories (topic, content, PII, grounding, word)
+Sources: [Bedrock guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html), [Bedrock agents](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html), [Azure deployment types](https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/deployment-types), [PEFT](https://huggingface.co/docs/peft/index).

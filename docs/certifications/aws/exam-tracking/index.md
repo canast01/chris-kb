@@ -2,81 +2,81 @@
 tags:
   - aws
   - certifications
-description: "AWS Exam Tracking reference covering Certification Path Overview, Exam Scheduling, Domain Score Breakdown — SAA-C03, Exam Attempt Log, Retake and..."
+description: "AWS exam tracking: all current exam codes with price and time, booking and retake rules, renewal, and a log for your own results."
 ---
 # AWS Exam Tracking
 
 <div class="kb-summary">
-AWS Exam Tracking reference covering Certification Path Overview, Exam Scheduling, Domain Score Breakdown — SAA-C03, Exam Attempt Log, Retake and Recertification Notes and 1 more sections.
+All AWS exams with price, time and rules, plus a place for your own results.
+
+*Applies to: AWS certifications, checked on 2026-12-31*
 </div>
 
+## Exams
+
+| Level | Exam | Code | Price (USD) | Time | Questions |
+|---|---|---|---|---|---|
+| Business | AI Business Strategist (beta) | AIB-C01 | 50, later 100 | 170 min | 85 |
+| Foundational | Cloud Practitioner | CLF-C02 | 100 | 90 min | 65 |
+| Foundational | AI Practitioner | AIF-C01 | 100 | 90 min | 65 |
+| Associate | Solutions Architect | SAA-C03 | 150 | 130 min | 65 |
+| Associate | Developer | DVA-C02, **C03 is coming** | 150 | 130 min | 65 |
+| Associate | CloudOps Engineer | SOA-C03 | 150 | 130 min | 65 |
+| Associate | Data Engineer | DEA-C01 | 150 | 130 min | 65 |
+| Associate | Machine Learning Engineer | MLA-C01, **C02 is coming** | 150 | 130 min | 65 |
+| Professional | Solutions Architect | SAP-C02, **C03 is coming** | 300 | 180 min | 75 |
+| Professional | DevOps Engineer | DOP-C02 | 300 | 180 min | 75 |
+| Professional | Generative AI Developer | AIP-C01 | 300 | 180 min | 75 |
+| Specialty | Security | SCS-C03 | 300 | 170 min | 65 |
+| Specialty | Advanced Networking | ANS-C01, **last day 2026-12-31** | 300 | 170 min | 65 |
+
+Prices are without tax. In some countries you pay in local money.
+
+## From booking to result
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-certification_path_overview: "Certification Path Overview" {shape: rectangle}
-exam_scheduling: "Exam Scheduling" {shape: rectangle}
-domain_score_breakdown_saac03: "Domain Score Breakdown — SAA-C03" {shape: rectangle}
-exam_attempt_log: "Exam Attempt Log" {shape: rectangle}
-retake_and_recertification_notes: "Retake and Recertification Notes" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-certification_path_overview -> exam_scheduling: uses
-exam_scheduling -> domain_score_breakdown_saac03: uses
-domain_score_breakdown_saac03 -> exam_attempt_log: uses
-exam_attempt_log -> retake_and_recertification_notes: uses
-retake_and_recertification_notes -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+b: "Book\nat Pearson VUE"
+c: "More than 24 h before:\nmove it, 2 times at most"
+e: "Exam"
+r: "Result within\n5 business days"
+p: "Passed:\nvalid for 3 years"
+f: "Failed:\nwait 14 days, pay again"
+b -> c -> e -> r
+r -> p
+r -> f
 ```
 
-## Certification Path Overview
+## Rules
 
-| Level | Exam | Code | Fee (USD) | Duration |
-|---|---|---|---|---|
-| Foundational | Cloud Practitioner | CLF-C02 | $100 | 90 min |
-| Foundational | AI Practitioner | AIF-C01 | $100 | 90 min |
-| Associate | Solutions Architect | SAA-C03 | $150 | 130 min |
-| Associate | Developer | DVA-C02 | $150 | 130 min |
-| Associate | SysOps Administrator | SOA-C02 | $150 | 180 min |
-| Professional | Solutions Architect | SAP-C02 | $300 | 180 min |
-| Professional | DevOps Engineer | DOP-C02 | $300 | 180 min |
-| Specialty | Advanced Networking | ANS-C01 | $300 | 170 min |
-| Specialty | Security | SCS-C02 | $300 | 170 min |
+- **Test centre or at home.** At home you need a quiet room and a webcam.
+- **Cancel** more than 24 hours before, and you get the fee back.
+- **No limit on attempts.** After you pass, you can't take the same exam again for two years.
+- **50% off:** after you pass, your certification account has a voucher for the next exam.
 
-## Exam Scheduling
+## Keep the certificate
 
-- Schedule via Pearson VUE (pearsonvue.com/aws) or AWS Certification portal (aws.training)
-- Reschedule/cancel with no penalty if done >24 hours before exam time
-- Retake policy: first retake after 14 days; second and subsequent retakes after 14 days each
-- Exam results available immediately for most exams (preliminary); official within 5 business days
-- Score validity: certifications valid for 3 years; recertify by passing the current version
-
-## Domain Score Breakdown — SAA-C03
-
-| Domain | Weight |
+| Certificate | Ways to renew for 3 years |
 |---|---|
-| Domain 1: Design Secure Architectures | 30% |
-| Domain 2: Design Resilient Architectures | 26% |
-| Domain 3: Design High-Performing Architectures | 24% |
-| Domain 4: Design Cost-Optimized Architectures | 20% |
+| Cloud Practitioner | The free game *Cloud Quest: Recertify*, the same exam, or any Associate or Professional exam |
+| AI Practitioner | The same exam, Machine Learning Engineer Associate or Generative AI Developer Professional |
+| Others | See the AWS table. It differs for each exam |
 
-## Exam Attempt Log
+You can also extend it by **one** year with learning tasks in Skill Builder. For this you need a paid subscription. **Do it while the certificate is still active.**
 
-| Date | Exam Code | Score | Result | Notes |
+## My results
+
+| Date | Exam | Score | Result | Notes |
 |---|---|---|---|---|
-| — | — | — | — | Add attempts here |
+| | | | | |
 
-## Retake and Recertification Notes
+Before you book:
 
-- **Retake**: No fee waiver; full exam fee applies each attempt
-- **Recertification**: Pass current exam version, or earn a higher-level cert in the same track
-- **Exam beta**: Register for beta exams at ~$75 to help AWS calibrate — results take ~3 months
-- **Disability accommodations**: Request via Pearson VUE at least 14 days before exam
+- [ ] The exam code is still current
+- [ ] The exam guide is read, with its list of services
+- [ ] Two practice exams in a row are above 80%
 
-## Study Checklist
-
-- [ ] Confirm target exam and schedule date in calendar
-- [ ] Log current knowledge baseline with a diagnostic practice exam
-- [ ] Track domain-level scores on each practice attempt
-- [ ] Identify score trend over successive practice attempts
-- [ ] Schedule retake within 14 days if needed
-- [ ] Note any question topics that repeatedly appear as weak
-- [ ] Verify exam code version is current before booking (e.g., SAA-C03 not SAA-C02)
+Sources: [exams](https://aws.amazon.com/certification/exams/), [before testing](https://aws.amazon.com/certification/policies/before-testing/), [after testing](https://aws.amazon.com/certification/policies/after-testing/), [renewal](https://aws.amazon.com/certification/recertification/), [all exam guides](https://docs.aws.amazon.com/aws-certification/latest/examguides/aws-certification-exam-guides.html).

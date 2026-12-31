@@ -2,99 +2,80 @@
 tags:
   - aws
   - certifications
-description: "AWS Services Reference reference covering Compute Services, Storage Services, Networking Services, Security Services, Database Services and 1 more..."
+description: "AWS services for the exam: compute, network, security and management in short tables, with global and regional services."
 ---
 # AWS Services Reference
 
 <div class="kb-summary">
-AWS Services Reference reference covering Compute Services, Storage Services, Networking Services, Security Services, Database Services and 1 more sections.
+The AWS services from the exam, with the one fact that questions ask for.
+
+*Applies to: AWS certifications, checked on 2026-12-31*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-compute_services: "Compute Services" {shape: rectangle}
-storage_services: "Storage Services" {shape: rectangle}
-networking_services: "Networking Services" {shape: rectangle}
-security_services: "Security Services" {shape: rectangle}
-database_services: "Database Services" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-compute_services -> storage_services: uses
-storage_services -> networking_services: uses
-networking_services -> security_services: uses
-security_services -> database_services: uses
-database_services -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+g: "Global\nIAM, Route 53, CloudFront"
+r: "Region\nVPC, S3, Lambda, DynamoDB"
+z: "Zone\nsubnet, EC2, EBS, NAT gateway"
+g -> r -> z
 ```
 
-## Compute Services
+## Compute
 
-| Service | Category | Key Facts |
-|---|---|---|
-| EC2 | IaaS VM | Instance families: General (M/T), Compute (C), Memory (R/X), Storage (I/D), GPU (P/G) |
-| Lambda | Serverless | Event-driven; max 15 min timeout; 1M free requests/month |
-| ECS | Container | Supports EC2 launch type (self-managed nodes) and Fargate (serverless) |
-| EKS | Kubernetes | Managed control plane; supports Fargate node groups |
-| Elastic Beanstalk | PaaS | Manages EC2, ASG, ELB; deploys code packages |
-| Lightsail | Simple VPS | Fixed monthly pricing; for simple apps and dev/test |
-| Batch | Batch processing | Runs containerized batch jobs; auto-provisions compute |
-
-## Storage Services
-
-| Service | Type | Durability / SLA | Notes |
-|---|---|---|---|
-| S3 Standard | Object | 99.999999999% (11 9s) | General purpose; frequent access |
-| S3 IA | Object | 11 9s | Lower cost; minimum 30-day charge |
-| S3 Glacier Instant | Archive | 11 9s | ms retrieval; 90-day minimum |
-| S3 Glacier Flexible | Archive | 11 9s | Minutes to hours retrieval |
-| S3 Glacier Deep Archive | Archive | 11 9s | 12-hour retrieval; lowest cost |
-| EBS gp3 | Block | 99.999% | Default volume type; separate IOPS/throughput |
-| EFS Standard | File | — | NFS; multi-AZ by default |
-| FSx for Windows | File | — | SMB; Active Directory integration |
-
-## Networking Services
-
-| Service | Purpose | Exam Points |
-|---|---|---|
-| VPC | Virtual network | Spans one region; subnets in one AZ |
-| Internet Gateway | Public internet access | One per VPC; attached to VPC not subnet |
-| NAT Gateway | Outbound internet for private subnets | Deployed in public subnet; per-AZ for HA |
-| VPC Peering | VPC-to-VPC connectivity | Non-transitive; no overlapping CIDRs |
-| Transit Gateway | Hub-and-spoke VPC connectivity | Transitive routing; supports VPN and Direct Connect |
-| PrivateLink | Private service endpoint | Avoids public internet; no CIDR overlap requirement |
-| Direct Connect | Dedicated private line to AWS | Consistent bandwidth, low latency; not encrypted by default |
-| Route 53 | DNS + health checks | Routing policies: Simple, Weighted, Latency, Failover, Geolocation, Multivalue |
-
-## Security Services
-
-| Service | Function |
+| Service | Remember |
 |---|---|
-| IAM | Identity and access management; users, roles, policies |
-| KMS | Managed encryption key service; CMK, AWS-managed, AWS-owned keys |
-| Secrets Manager | Store and rotate secrets; RDS native integration |
-| SSM Parameter Store | Config and secrets; free tier with SecureString via KMS |
-| WAF | Layer 7 firewall; rate limiting, IP rules, managed rule groups |
-| Shield Standard | DDoS protection; free, automatic for all AWS customers |
-| Shield Advanced | Enhanced DDoS; 24/7 DRT access; $3,000/month |
-| GuardDuty | Threat detection; analyzes CloudTrail, VPC Flow Logs, DNS |
-| Security Hub | Aggregated security findings across services and accounts |
+| EC2 | M and T for general use, C for CPU, R and X for memory, I and D for disks, P and G for GPU |
+| Lambda | 15 minutes at most. One million requests per month are free |
+| ECS and EKS | ECS is simpler, EKS is Kubernetes. Both can run on Fargate |
+| Elastic Beanstalk | You bring the code, AWS builds the servers |
+| Batch | Many jobs in a queue |
+| Lightsail | Small server at a fixed price |
 
-## Database Services
+## Network
 
-| Service | Type | Multi-AZ HA | Read Scaling |
-|---|---|---|---|
-| RDS | Relational | Multi-AZ standby (sync) | Read Replicas (async) |
-| Aurora | MySQL/PG-compatible | Automatic (6 copies, 3 AZs) | Up to 15 Read Replicas |
-| DynamoDB | NoSQL | Global Tables for multi-region | DAX in-memory cache |
-| ElastiCache Redis | In-memory | Multi-AZ with auto-failover | Read replicas |
-| Redshift | Data warehouse | Multi-AZ cluster option | Concurrency Scaling |
+| Service | Remember |
+|---|---|
+| VPC | One region. A subnet is in one zone |
+| Internet gateway | One per VPC |
+| NAT gateway | Way out for private subnets. In a public subnet, one per zone |
+| VPC endpoint | Reach S3 and other services without the internet |
+| Direct Connect | Private line, not encrypted by itself |
+| Site-to-Site VPN | Encrypted, over the internet, ready in minutes |
+| Route 53 | Simple, weighted, latency, failover, geolocation, geoproximity, IP-based, multivalue |
 
-## Study Checklist
+## Security
 
-- [ ] Know all S3 storage classes, retrieval times, and minimum storage durations
-- [ ] Understand the difference between VPC Peering, Transit Gateway, and PrivateLink
-- [ ] Memorize Route 53 routing policy types and use cases
-- [ ] Know RDS Multi-AZ (sync standby) vs Read Replica (async scale-out)
-- [ ] List five IAM best practices from memory
-- [ ] Distinguish Shield Standard vs Advanced protection scope
-- [ ] Know which services are regional vs global (IAM, Route 53, CloudFront are global)
+| Service | Remember |
+|---|---|
+| IAM Identity Center | One sign-in for people and many accounts |
+| KMS | Keys. AWS owned, AWS managed, or your own (customer managed) |
+| Secrets Manager | Passwords that change by themselves. Costs per secret |
+| Parameter Store | Settings and simple secrets. Standard ones are free |
+| WAF | Filters web requests |
+| Shield | Standard is free for everyone. Advanced costs 3,000 dollars per month, for a year |
+| GuardDuty | Finds attacks |
+| Inspector | Finds missing patches in EC2, containers and Lambda |
+| Macie | Finds personal data in S3 |
+| Security Hub | All findings in one place |
+| Artifact | Audit reports of AWS |
+
+## Management and cost
+
+| Service | Remember |
+|---|---|
+| Organizations | Many accounts, one bill, SCPs |
+| Control Tower | Builds a safe set of accounts |
+| CloudFormation | Infrastructure from a file |
+| Systems Manager | Commands, patches and sign-in without SSH |
+| Config | How was it set up, and does it follow the rules? |
+| Trusted Advisor | Six kinds of advice. All checks need Business Support+ or higher |
+| Cost Explorer and Budgets | Look back, and get warned |
+
+Storage and databases: [Practice Notes](../practice-notes/index.md).
+
+Some services in old courses are **closed to new customers**, for example Snowball Edge, Cloud9, Forecast and Kendra. AWS has a [list](https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html).
+
+Sources: [service list for CLF-C02](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html), [Route 53 policies](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html), [Shield prices](https://aws.amazon.com/shield/pricing/).

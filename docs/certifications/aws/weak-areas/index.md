@@ -2,101 +2,89 @@
 tags:
   - aws
   - certifications
-description: "AWS Weak Areas reference covering VPC Peering vs PrivateLink vs Transit Gateway, S3 Storage Classes, IAM Policy Evaluation, RDS Multi-AZ vs Read Replicas..."
+description: "AWS weak areas: IAM policy evaluation, VPC connections, S3 classes, RDS copies, and security groups against network ACLs."
 ---
 # AWS Weak Areas
 
 <div class="kb-summary">
-AWS Weak Areas reference covering VPC Peering vs PrivateLink vs Transit Gateway, S3 Storage Classes, IAM Policy Evaluation, RDS Multi-AZ vs Read Replicas, Security Group vs NACL and 1 more sections.
+Five AWS topics that are easy to mix up, each with one table.
+
+*Applies to: AWS certifications, checked on 2026-12-31*
 </div>
 
+## Is the request allowed?
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-vpc_peering_vs_privatelink_vs_transi: "VPC Peering vs PrivateLink vs Transit Gateway" {shape: rectangle}
-s3_storage_classes: "S3 Storage Classes" {shape: rectangle}
-iam_policy_evaluation: "IAM Policy Evaluation" {shape: rectangle}
-rds_multiaz_vs_read_replicas: "RDS Multi-AZ vs Read Replicas" {shape: rectangle}
-security_group_vs_nacl: "Security Group vs NACL" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-vpc_peering_vs_privatelink_vs_transi -> s3_storage_classes: uses
-s3_storage_classes -> iam_policy_evaluation: uses
-iam_policy_evaluation -> rds_multiaz_vs_read_replicas: uses
-rds_multiaz_vs_read_replicas -> security_group_vs_nacl: uses
-security_group_vs_nacl -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+d: "Explicit Deny anywhere?"
+r: "Limits of the organization\nallow it? (RCP, SCP)"
+p: "Policy on the user, role\nor resource allows it?"
+b: "Permissions boundary\nand session allow it?"
+y: "Allowed"
+n: "Denied"
+d -> n: "yes"
+d -> r: "no"
+r -> p: "yes"
+p -> b: "yes"
+b -> y: "yes"
 ```
 
-## VPC Peering vs PrivateLink vs Transit Gateway
+- **Every step must say yes.** Any "no" means denied.
+- SCPs, RCPs and boundaries **never give** rights. They only limit them.
+- SCPs don't affect the management account.
+- **Same account:** a policy on the user *or* on the resource is enough. A resource policy that names a user or a role session directly can even pass the boundary.
+- **Other account:** you need **both**, the policy on the user *and* on the resource.
 
-| Feature | VPC Peering | PrivateLink | Transit Gateway |
+## Connect VPCs
+
+| | Peering | Transit Gateway | PrivateLink |
 |---|---|---|---|
-| Traffic path | Direct VPC-to-VPC | Private endpoint in your VPC | Centralized hub routing |
-| Transitivity | Non-transitive | N/A (endpoint-based) | Transitive |
-| CIDR overlap | Not allowed | Allowed | Not allowed |
-| Use case | Small-scale VPC connectivity | Expose service privately at scale | Hub-and-spoke, many VPCs |
-| Cross-account | Yes | Yes | Yes |
-| Cost | Data transfer charges | Per endpoint + data transfer | Per attachment + data |
+| Connects | Two VPCs | Many VPCs and data centres | One service |
+| Goes through to a third VPC | No | Yes | Not relevant |
+| Same IP ranges on both sides | Not possible | Not possible | Possible |
+| Typical question | "Two VPCs, cheap" | "100 VPCs" | "Offer a service to customers" |
 
-Exam pattern: "Company wants 100 VPCs to communicate without managing individual peering connections" → Transit Gateway. "Service provider wants to expose service to customers without VPC peering" → PrivateLink.
+## S3 storage classes
 
-## S3 Storage Classes
+| Class | Shortest time you pay for | Smallest size you pay for | Get data back |
+|---|---|---|---|
+| Standard | None | None | At once |
+| Intelligent-Tiering | None | None | At once |
+| Express One Zone | None | None | At once, fastest, one zone |
+| Standard-IA | 30 days | 128 KB | At once, with a fee |
+| One Zone-IA | 30 days | 128 KB | At once, with a fee, one zone |
+| Glacier Instant Retrieval | 90 days | 128 KB | At once, with a fee |
+| Glacier Flexible Retrieval | 90 days | None, but 40 KB extra per object | Minutes to 12 hours |
+| Glacier Deep Archive | 180 days | None, but 40 KB extra per object | Up to 12 hours, bulk up to 48 |
 
-| Class | Min Storage | Min Object Size | Retrieval Time | Use Case |
-|---|---|---|---|---|
-| Standard | None | None | Immediate | Frequent access |
-| Intelligent-Tiering | None | None (< 128KB stays in Frequent) | Immediate | Unknown/changing access patterns |
-| Standard-IA | 30 days | 128KB | Immediate | Infrequent, millisecond access needed |
-| One Zone-IA | 30 days | 128KB | Immediate | Infrequent, single AZ acceptable |
-| Glacier Instant | 90 days | 128KB | Milliseconds | Archive with instant retrieval |
-| Glacier Flexible | 90 days | 40KB | Minutes to hours | Archive, flexible retrieval |
-| Glacier Deep Archive | 180 days | 40KB | 12 hours | Long-term, rarely accessed |
+## Copies of a database
 
-Exam gotchas:
-- S3 Lifecycle policies can transition objects between classes automatically
-- Objects < 128KB in Intelligent-Tiering are always billed at Frequent Access tier rate
-- Glacier Flexible has three retrieval options: Expedited (1–5 min), Standard (3–5 hr), Bulk (5–12 hr)
+| | Multi-AZ instance | Multi-AZ cluster | Read replica |
+|---|---|---|---|
+| For | Failover | Failover and reading | Reading |
+| Copies | 1 | 2 | Up to 15 (MySQL, MariaDB, PostgreSQL) |
+| Can you read from it? | **No** | **Yes** | Yes |
+| Takes over by itself | Yes | Yes | No, you promote it |
+| Other region | **No** | **No** | Yes |
 
-## IAM Policy Evaluation
+## Security group or network ACL
 
-Policy evaluation order (most to least restrictive):
-1. Explicit Deny (in any applicable policy)
-2. Service Control Policy (SCP) — if in AWS Organizations
-3. Permission Boundary — if attached to identity
-4. Identity-based policy
-5. Resource-based policy (may allow cross-account without identity policy)
-
-Key rules:
-- An explicit Deny ALWAYS wins
-- Without an explicit Allow, access is implicitly denied
-- SCPs do not grant permissions; they restrict maximum permissions
-
-## RDS Multi-AZ vs Read Replicas
-
-| Feature | Multi-AZ | Read Replica |
+| | Security group | Network ACL |
 |---|---|---|
-| Purpose | High availability / failover | Read scaling / reporting |
-| Replication | Synchronous | Asynchronous |
-| Readable | No (standby is passive) | Yes |
-| Failover | Automatic (60–120 sec) | Manual promotion |
-| Cross-region | Yes (with Multi-AZ option) | Yes |
-| Aurora difference | Automatic 6 copies across 3 AZs | Up to 15 replicas; low replica lag |
+| Protects | A network card | A subnet |
+| Rules | Allow only | Allow and deny |
+| Answer traffic | Allowed by itself | Needs its own rule |
+| Order | All rules together | By number, first match wins |
+| New one | Nothing in, everything out | Own ACL: nothing. Default ACL: everything |
 
-## Security Group vs NACL
+## Test yourself
 
-| Feature | Security Group | NACL |
-|---|---|---|
-| Applies to | ENI / instance | Subnet |
-| Stateful | Yes (return traffic automatic) | No (must explicitly allow both directions) |
-| Rules | Allow only | Allow and Deny |
-| Rule processing | All rules evaluated | Rules evaluated in order (lowest number wins) |
-| Default behavior | Deny all inbound; allow all outbound | Allow all (default NACL) |
+- [ ] Draw the IAM picture from memory
+- [ ] Say which S3 classes have a 30, 90 and 180 day minimum
+- [ ] Explain why a Multi-AZ instance doesn't make reading faster
+- [ ] Name a case where only a network ACL helps
 
-## Study Checklist
-
-- [ ] Draw a Transit Gateway vs Peering vs PrivateLink decision diagram from memory
-- [ ] Recite S3 storage class minimum durations and retrieval times for each class
-- [ ] Walk through 3 IAM policy evaluation scenarios including cross-account
-- [ ] Explain why Multi-AZ standby is not a read replica
-- [ ] Describe two scenarios where NACL Deny rules are needed (SGs cannot deny)
-- [ ] Practice 10 weak-area questions until consistently correct
+Sources: [policy evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html), [S3 classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html), [RDS Multi-AZ](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html), [network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html).

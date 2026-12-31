@@ -1,100 +1,76 @@
 ---
 tags:
+  - ai
   - certifications
-description: "AI Practice Notes reference covering Question Pattern Recognition, Common Wrong Answers to Avoid, Exam Domain Breakdown — AWS Certified AI Practitioner..."
+description: "AI practice notes for the exam AWS AI Practitioner AIF-C01: domains, typical questions, traps, and words that are easy to mix up."
 ---
 # AI Practice Notes
 
 <div class="kb-summary">
-AI Practice Notes reference covering Question Pattern Recognition, Common Wrong Answers to Avoid, Exam Domain Breakdown — AWS Certified AI Practitioner (AIF-C01), Key Terminology Distinctions, Scoring and Exam Strategy and 2 more sections.
+Typical questions of the exam AWS AI Practitioner, and their traps.
+
+*Applies to: AI certifications, checked on 2026-12-31*
 </div>
 
+## The exam AIF-C01
+
+65 questions (15 of them don't count), 90 minutes, 700 of 1,000 points to pass.
+
+| Domain | Share |
+|---|---|
+| 1. AI and machine learning basics | 20% |
+| 2. Generative AI basics | 24% |
+| 3. Using foundation models | 28% |
+| 4. Responsible AI | 14% |
+| 5. Security, compliance and governance | 14% |
+
+You have about 80 seconds per question. A wrong answer costs nothing, so **answer everything**.
+
+## Which AWS service?
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-question_pattern_recognition: "Question Pattern Recognition" {shape: rectangle}
-common_wrong_answers_to_avoid: "Common Wrong Answers to Avoid" {shape: rectangle}
-exam_domain_breakdown_aws_certified_: "Exam Domain Breakdown — AWS Certified AI\nPractitioner (AIF-C" {shape: rectangle}
-key_terminology_distinctions: "Key Terminology Distinctions" {shape: rectangle}
-scoring_and_exam_strategy: "Scoring and Exam Strategy" {shape: rectangle}
-service_boundary_quick_reference: "Service Boundary Quick Reference" {shape: rectangle}
-
-question_pattern_recognition -> common_wrong_answers_to_avoid: uses
-common_wrong_answers_to_avoid -> exam_domain_breakdown_aws_certified_: uses
-exam_domain_breakdown_aws_certified_ -> key_terminology_distinctions: uses
-key_terminology_distinctions -> scoring_and_exam_strategy: uses
-scoring_and_exam_strategy -> service_boundary_quick_reference: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What is the task?"
+r: "Ready service\nComprehend, Rekognition,\nTextract, Transcribe"
+b: "Bedrock"
+s: "SageMaker AI"
+q -> r: "one standard task"
+q -> b: "text, chat, agents"
+q -> s: "own model,\nown data"
 ```
 
-## Question Pattern Recognition
-
-Most AI certification exams use scenario-based questions. Common patterns:
-
-| Pattern Type | What to Look For | Typical Wrong Answers |
-|---|---|---|
-| "Best approach for X" | Constraints in the scenario (cost, latency, freshness) | Ignoring stated constraints |
-| "Which service provides Y" | Managed vs self-managed distinction | Confusing SageMaker with Bedrock |
-| "Most cost-effective" | On-demand vs provisioned, batch inference | Always picking provisioned |
-| "Responsible AI" | Bias, fairness, transparency, explainability | Treating it as only a security question |
-| "Fine-tune vs RAG" | Knowledge update frequency, data volume | Defaulting to fine-tuning for freshness |
-
-## Common Wrong Answers to Avoid
-
-- **Fine-tuning for freshness**: Fine-tuning is NOT the right answer when knowledge must be updated frequently — use RAG instead.
-- **Temperature = creativity**: Temperature controls randomness/diversity. High temperature → more random, not necessarily more creative.
-- **Larger model = better**: For specific narrow tasks a smaller fine-tuned model often outperforms a large general model at lower cost.
-- **Embedding = output**: Embeddings are intermediate representations, not final model outputs.
-- **RAG eliminates hallucination**: RAG reduces hallucination by grounding responses but does NOT eliminate it.
-- **Tokens = words**: 1 token ≈ 0.75 words in English; code and non-English text tokenize differently.
-
-## Exam Domain Breakdown — AWS Certified AI Practitioner (AIF-C01)
-
-| Domain | Weight |
+| Task | Service |
 |---|---|
-| Domain 1: Fundamentals of AI and ML | 20% |
-| Domain 2: Fundamentals of Generative AI | 24% |
-| Domain 3: Applications of Foundation Models | 28% |
-| Domain 4: Guidelines for Responsible AI | 14% |
-| Domain 5: Security, Compliance, and Governance | 14% |
+| Mood or names in **text** | Comprehend |
+| Text and tables from **scans** | Textract |
+| Objects in **pictures** | Rekognition |
+| Speech to text, text to speech | Transcribe, Polly |
+| Chatbot with fixed steps | Lex |
+| Call a model such as Claude | Bedrock |
+| Answers from your documents | Bedrock Knowledge Bases |
+| Block bad content | Bedrock Guardrails |
+| Find bias, explain a result | SageMaker Clarify |
 
-Passing score: 700/1000. Exam length: 85 questions, 90 minutes.
+## Traps
 
-## Key Terminology Distinctions
+- **New facts every week:** RAG, not fine-tuning.
+- **"RAG stops hallucinations":** wrong. There are fewer, but not zero.
+- **"The biggest model is best":** wrong. A small one is often enough, faster and cheaper.
+- **"Most cost-effective" and nobody is waiting:** batch, not real time.
+- **Responsible AI** is more than security. Think of fairness and explaining results too.
 
-| Term A | Term B | Key Difference |
-|---|---|---|
-| Training | Inference | Training updates weights; inference uses fixed weights |
-| Supervised | Unsupervised | Supervised needs labels; unsupervised finds structure |
-| Pre-training | Fine-tuning | Pre-training from scratch on large corpus; fine-tuning adapts |
-| RLHF | SFT | RLHF uses human preference ranking; SFT uses demonstration data |
-| Prompt engineering | Fine-tuning | Prompt engineering modifies input only; fine-tuning modifies weights |
-| Hard prompt | Soft prompt | Hard: human-readable text; soft: learned continuous embeddings |
-| Hallucination | Bias | Hallucination: factual errors; bias: systematic skewed outputs |
+## Don't mix up
 
-## Scoring and Exam Strategy
+| | |
+|---|---|
+| Training: the model learns | Inference: the model answers |
+| Supervised: data with labels | Unsupervised: finds groups by itself |
+| Overfitting: good in training, bad with new data | Underfitting: bad in both |
+| Precision: how many hits were right | Recall: how many of the right ones were found |
+| Hallucination: a wrong fact | Bias: unfair in one direction |
+| Prompt: changes the input | Fine-tuning: changes the model |
 
-- Questions scored 100–1000; raw score is scaled — passing is typically 700
-- Unscored pilot questions (~15) are mixed in; you cannot identify them
-- Flag and return strategy: do not get stuck; spend ~60 seconds per question on first pass
-- For "most"/"best" questions: eliminate obviously wrong answers first, then choose the option that most directly addresses all stated constraints
-- Responsible AI questions: map to fairness, explainability, privacy, robustness, governance, transparency pillars
-
-## Service Boundary Quick Reference
-
-| Scenario | Correct Service | Common Mistake |
-|---|---|---|
-| Call a Claude model via API without GPU management | AWS Bedrock | SageMaker |
-| Train a custom ML model on your own data | SageMaker | Bedrock |
-| Add guardrails to a Bedrock model call | Bedrock Guardrails | Lambda |
-| Managed RAG from S3 | Bedrock Knowledge Bases | Kendra alone |
-| NLP on structured data (sentiment, entities) | Amazon Comprehend | Bedrock |
-
-## Study Checklist
-
-- [ ] Complete at least 2 full practice exams (65+ questions each)
-- [ ] Review all incorrect answers and identify the wrong-answer trap used
-- [ ] Memorize domain weights and topic coverage percentages
-- [ ] Practice distinguishing RAG vs fine-tuning scenarios
-- [ ] Know Bedrock, SageMaker, and Comprehend service boundaries
-- [ ] Review AWS Responsible AI documentation and pillar definitions
-- [ ] Time yourself: target 60–75 seconds per question average
+Sources: [exam guide AIF-C01](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html), [exam page](https://aws.amazon.com/certification/certified-ai-practitioner/).
