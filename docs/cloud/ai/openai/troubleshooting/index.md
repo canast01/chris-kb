@@ -1,217 +1,104 @@
 ---
 tags:
-  - troubleshooting
-search:
-  boost: 1.5
-description: "Troubleshooting reference covering Error Code Reference, Rate Limit Troubleshooting, Token Limit Issues, Authentication Issues, Timeout and Latency and 3..."
+  - cloud
+  - ai
+  - openai
+description: "OpenAI API troubleshooting: test the key, read the error code, and fix empty, cut or slow answers step by step."
 ---
-# OpenAI API — Troubleshooting
+# OpenAI API Troubleshooting
 
 <div class="kb-summary">
-Troubleshooting reference covering Error Code Reference, Rate Limit Troubleshooting, Token Limit Issues, Authentication Issues, Timeout and Latency and 3 more sections.
+Find out why a request fails, or why the answer is empty, cut or slow.
 
-*Applies to: OpenAI API*
+*Applies to: OpenAI API, checked on 2026-12-31*
 </div>
 
+!!! danger "gpt-4o and gpt-4.1 stop on 14 January 2027"
+    `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` leave the OpenAI API on that day. Requests that name them will fail. OpenAI names **`gpt-6-luna`** as the replacement. [OpenAI's list](https://developers.openai.com/api/docs/deprecations). Azure has its own dates: version 2024-05-13 of `gpt-4o` ends on the same day, and the others in April 2027. [Microsoft's list](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule).
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-error_code_reference: "Error Code Reference" {shape: rectangle}
-rate_limit_troubleshooting: "Rate Limit Troubleshooting" {shape: rectangle}
-token_limit_issues: "Token Limit Issues" {shape: rectangle}
-authentication_issues: "Authentication Issues" {shape: rectangle}
-timeout_and_latency: "Timeout and Latency" {shape: rectangle}
-content_filtering_refusals: "Content Filtering / Refusals" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> error_code_reference: investigate
-symptom -> rate_limit_troubleshooting: investigate
-symptom -> token_limit_issues: investigate
-symptom -> authentication_issues: investigate
-symptom -> timeout_and_latency: investigate
-symptom -> content_filtering_refusals: investigate
-error_code_reference -> resolution
-rate_limit_troubleshooting -> resolution
-token_limit_issues -> resolution
-authentication_issues -> resolution
-timeout_and_latency -> resolution
-content_filtering_refusals -> resolution
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "Request fails"
+t: "Is OpenAI down?\nstatus.openai.com"
+k: "Does the key work?"
+c: "Read error.code"
+f: "Fix it"
+s -> t -> k -> c -> f
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- Write down the time, the model, the HTTP code, `error.code` and the header `x-request-id`
+- **Never put the key into a ticket or a chat**
 
----
-
-## Error Code Reference
-
-| HTTP code | Error type | Meaning | Fix |
-|---|---|---|---|
-| `401` | `invalid_api_key` | API key wrong or revoked | Verify key in platform.openai.com → API Keys |
-| `429` | `rate_limit_exceeded` | Too many requests or tokens per minute | Back off and retry with exponential backoff |
-| `429` | `insufficient_quota` | Billing limit reached | Add payment method / increase limit |
-| `500` | `server_error` | OpenAI-side error | Retry with backoff; check status.openai.com |
-| `503` | `engine_overloaded` | High load on OpenAI infrastructure | Retry with backoff |
-| `400` | `context_length_exceeded` | Input exceeds model token limit | Truncate input or use a model with larger context |
-| `400` | `invalid_request_error` | Malformed request body | Check JSON structure and required fields |
-
-## Rate Limit Troubleshooting
-
-```python
-import openai, time, random
-
-def call_with_backoff(prompt, max_retries=5):
-    for attempt in range(max_retries):
-        try:
-            return openai.chat.completions.create(
-                model="gpt-4o",
-                messages=[{"role": "user", "content": prompt}]
-            )
-        except openai.RateLimitError as e:
-            wait = (2 ** attempt) + random.uniform(0, 1)
-            print(f"Rate limited. Retry {attempt+1}/{max_retries} in {wait:.1f}s")
-            time.sleep(wait)
-    raise RuntimeError("Max retries exceeded")
-```
+## 1. Is OpenAI down?
 
 ```bash
-# Check your current tier limits
-curl https://api.openai.com/v1/models \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -w "\nHTTP %{http_code}\n"
-
-# RPM / TPM limits are shown in response headers on rate-limited calls:
-# x-ratelimit-limit-requests: 500
-# x-ratelimit-remaining-requests: 0
-# x-ratelimit-reset-requests: 1s
+curl -s https://status.openai.com/api/v2/status.json | jq -r .status.description
 ```
 
-Rate limit tiers are linked to usage spend. Limits increase automatically as cumulative API spend grows.
-
-## Token Limit Issues
-
-```python
-import tiktoken
-
-enc = tiktoken.encoding_for_model("gpt-4o")
-
-def count_tokens(text: str) -> int:
-    return len(enc.encode(text))
-
-def truncate_to_limit(text: str, max_tokens: int = 100_000) -> str:
-    tokens = enc.encode(text)
-    if len(tokens) > max_tokens:
-        tokens = tokens[:max_tokens]
-    return enc.decode(tokens)
-```
-
-| Model | Context window | Notes |
-|---|---|---|
-| gpt-4o | 128k tokens | ~96k words |
-| gpt-4o-mini | 128k tokens | Cheaper; lower capability |
-| gpt-4-turbo | 128k tokens | |
-| gpt-3.5-turbo | 16k tokens | Legacy |
-| o1, o3 | 200k tokens | Reasoning models |
-
-## Authentication Issues
+## 2. Does the key work?
 
 ```bash
-# Test key validity
-curl https://api.openai.com/v1/models \
+curl -s -o /dev/null -w '%{http_code}\n' https://api.openai.com/v1/models \
   -H "Authorization: Bearer $OPENAI_API_KEY"
-# 200 = valid; 401 = invalid key
-
-# Common causes of auth failure:
-# 1. Trailing whitespace in the key env var
-echo -n "$OPENAI_API_KEY" | wc -c    # should be 51 chars for sk-... keys
-
-# 2. Key belongs to a different org — set org header if needed
-curl https://api.openai.com/v1/models \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -H "OpenAI-Organization: org-XXXXXXXXXX"
-
-# 3. Key scope too narrow — verify permissions in platform.openai.com
 ```
 
-## Timeout and Latency
+200 is good. 401 means that the key is wrong, deleted, or has a space at the end.
+
+## 3. What does the error say?
 
 ```python
 import openai
 
-client = openai.OpenAI(timeout=60.0)   # seconds; default is 600
-
-# For long generations, use streaming to avoid timeout
-stream = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": prompt}],
-    stream=True
-)
-for chunk in stream:
-    if chunk.choices[0].delta.content:
-        print(chunk.choices[0].delta.content, end="", flush=True)
+try:
+    r = client.responses.create(model="gpt-6-luna", input="Hi")
+except openai.APIStatusError as e:
+    print(e.status_code, e.code, e.request_id)
+    print(e.message)
+except openai.APIConnectionError as e:
+    print("No connection:", e.__cause__)
 ```
 
-Typical response times (p50):
-- gpt-4o-mini: 1–5s for short responses
-- gpt-4o: 3–30s depending on output length
-- o1/o3: 10–120s (reasoning models think before responding)
+Then look at the [error codes](known-issues.md).
 
-## Content Filtering / Refusals
+## No error, but a bad answer
 
-The API may return a response with `finish_reason: content_filter` when the output was blocked, or the message may contain a refusal.
+| What you see | Common reason | Do this |
+|---|---|---|
+| Empty or cut answer | `max_output_tokens` is too small. Thinking counts too | Raise it, or lower the effort |
+| Error 400 after a change of model | `temperature` or `top_p` together with thinking | Remove them |
+| Fields are missing | JSON mode doesn't check fields | Use Structured Outputs |
+| Refused | Safety rules | Look for `refusal` in the output. Don't just repeat it |
+| Slow | Much thinking, or long output | Lower the effort, ask for less, or stream |
+| Different answer each time | Normal | Test with many examples, not with one |
+
+Was it cut? This shows the reason:
 
 ```python
-response = client.chat.completions.create(...)
-choice = response.choices[0]
-
-if choice.finish_reason == "content_filter":
-    print("Response blocked by content policy")
-elif choice.message.refusal:
-    print(f"Model refused: {choice.message.refusal}")
-else:
-    print(choice.message.content)
+print(r.status, r.incomplete_details)
 ```
 
-## Checking OpenAI Status
+## Show long answers at once
 
-```bash
-# API status page
-# https://status.openai.com
-
-# Programmatic check
-curl -s https://status.openai.com/api/v2/status.json \
-  | python3 -c "import sys,json; s=json.load(sys.stdin); print(s['status']['description'])"
+```python
+stream = client.responses.create(model="gpt-6-luna", input=question, stream=True)
+for event in stream:
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
 ```
 
-## Common Issues Reference
+## Verify
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Responses cut off mid-sentence | `max_tokens` too low | Increase `max_tokens` or remove the parameter |
-| Same response every time | `temperature=0` | Increase temperature for more variation |
-| Ignores system prompt | Model instruction following varies | Be explicit; use "You must..." phrasing; test with different models |
-| JSON output malformed | Model doesn't always produce valid JSON | Use `response_format={"type": "json_object"}` (gpt-4o+ only) |
-| High latency on first call | Cold start / connection setup | Reuse `openai.OpenAI()` client instance across calls |
-| `KeyError: 'content'` in code | Message content is `None` when content_filter fires | Always check `finish_reason` before accessing `.content` |
+Send the same request three times. All three work, and the usage page shows them in the right project.
 
----
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+Sources: [error codes](https://developers.openai.com/api/docs/guides/error-codes), [streaming](https://developers.openai.com/api/docs/guides/streaming-responses), [reasoning](https://developers.openai.com/api/docs/guides/reasoning).
 
 ## See also
 
-- [Api Notes](../api-notes/)
-- [Automation Use Cases](../automation-use-cases/)
-- [Prompt Patterns](../prompt-patterns/)
-- [Security Review](../security-review/)
-- [OpenAI — Overview](../)
+- [Error Codes](known-issues.md)
+- [API Notes](../api-notes/index.md)
+- [Security Review](../security-review/index.md)

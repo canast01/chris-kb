@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — OpenAI pages: gpt-4o stops on 14 January 2027
+
+- **`gpt-4o`, `gpt-4o-mini` and `gpt-4.1` leave the OpenAI API on 14 January 2027.** All examples now use `gpt-6-luna`. [How to move](cloud/ai/openai/index.md#move-away-from-gpt-4o).
+- **Corrected:** the page said that API data may be used for training by default. It isn't, unless you agree to it. [Your data](cloud/ai/openai/security-review/index.md#what-happens-to-your-data).
+- **Error codes** say whether it helps to try again. [Error codes](cloud/ai/openai/troubleshooting/known-issues.md).
+- New limits, prices and tiers. [API notes](cloud/ai/openai/api-notes/index.md).
+- The examples were checked against the OpenAI Python package, but not run against the API.
+
 ### 2026-12-31 — Labs, thresholds, maps and day 1 guide corrected
 
 - **Monitoring thresholds** now show which numbers come from the **vendor** and which are **our suggestion**. [Thresholds](reference/monitoring-thresholds/index.md).

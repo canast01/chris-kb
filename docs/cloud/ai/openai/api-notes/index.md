@@ -1,154 +1,103 @@
 ---
 tags:
-  - openai
+  - cloud
   - ai
-description: "Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint."
+  - openai
+description: "OpenAI API notes: keys, usage tiers, rate limit headers, counting tokens, retries and prices, with tested parameters."
 ---
 # OpenAI API Notes
 
 <div class="kb-summary">
-Practical notes on authenticating to the OpenAI API, working with rate limits, counting tokens, handling errors, and choosing the right API endpoint.
+Keys, limits, tokens and retries, in short.
 
-*Applies to: OpenAI API*
+*Applies to: OpenAI API, checked on 2026-12-31*
 </div>
 
+!!! danger "gpt-4o and gpt-4.1 stop on 14 January 2027"
+    `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` leave the OpenAI API on that day. Requests that name them will fail. OpenAI names **`gpt-6-luna`** as the replacement. [OpenAI's list](https://developers.openai.com/api/docs/deprecations). Azure has its own dates: version 2024-05-13 of `gpt-4o` ends on the same day, and the others in April 2027. [Microsoft's list](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule).
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-authentication: "Authentication" {shape: rectangle}
-rate_limits: "Rate Limits" {shape: rectangle}
-token_counting: "Token Counting" {shape: rectangle}
-error_codes: "Error Codes" {shape: rectangle}
-retry_with_exponential_backoff: "Retry with Exponential Backoff" {shape: rectangle}
-choosing_the_right_model: "Choosing the Right Model" {shape: rectangle}
-
-authentication -> rate_limits: uses
-rate_limits -> token_counting: uses
-token_counting -> error_codes: uses
-error_codes -> retry_with_exponential_backoff: uses
-retry_with_exponential_backoff -> choosing_the_right_model: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+r: "Send a request"
+q: "Error?" {shape: diamond}
+t: "429 for speed,\n500 or 503"
+w: "Wait, then again"
+s: "400, 401, 404, or\n429 for money"
+f: "Stop, and fix it"
+d: "Done"
+r -> q
+q -> d: "no"
+q -> t
+q -> s
+t -> w -> r
+s -> f
 ```
 
-## Authentication
+## Key
 
 ```bash
-# Set API key in environment (never hardcode)
-export OPENAI_API_KEY="sk-..."
-
-# Test authentication
-curl https://api.openai.com/v1/models \
-  -H "Authorization: Bearer $OPENAI_API_KEY" | jq '.data[].id' | head -10
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY   # typed, not saved in the history
+curl -s https://api.openai.com/v1/models \
+  -H "Authorization: Bearer $OPENAI_API_KEY" | jq -r '.data[].id' | sort
 ```
+
+This also shows which models your key can use. Make **one project for each application**, with its own key.
+
+## Limits
+
+Limits count requests (RPM) and tokens (TPM) for each minute. They depend on the model and on your tier.
+
+| Tier | Total credit bought | OpenAI's limit for each month |
+|---|---|---|
+| Build | $5 | $500 |
+| Launch | $100 | $5,000 |
+| Grow | $500 | $200,000 |
+
+Your real limits are in the dashboard under *Limits*, and in the headers of each answer:
+
+| Header | Meaning |
+|---|---|
+| `Retry-After` | How long to wait |
+| `x-ratelimit-remaining-requests` | Requests that you have left |
+| `x-ratelimit-remaining-tokens` | Tokens that you have left |
+
+## Count tokens first
+
+```python
+count = client.responses.input_tokens.count(
+    model="gpt-6-luna",
+    input=text,
+)
+print(count.input_tokens)
+```
+
+This asks OpenAI, so it fits the model that you use. The text goes to OpenAI too.
+
+## Retries
+
+The Python package already tries again by itself after a connection error, 429 and 500 or higher. You only set how often:
 
 ```python
 from openai import OpenAI
-import os
 
-client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-
-# For org-scoped billing
-client = OpenAI(
-    api_key=os.environ["OPENAI_API_KEY"],
-    organization="org-xxxxxxxxxxxx"
-)
+client = OpenAI(max_retries=5, timeout=60.0)  # seconds
 ```
 
-Use project API keys (prefixed `sk-proj-`) for new integrations — they scope access to a specific project and support finer-grained permissions.
+**Don't build a second loop around it.** The retries would multiply. And don't repeat a 429 that's about money or a spending limit, because waiting doesn't help.
 
-## Rate Limits
+## Prices
 
-OpenAI enforces rate limits in tokens per minute (TPM) and requests per minute (RPM) per model. Limits vary by tier.
+For one million tokens, on 2026-12-31:
 
-| Tier | RPM (GPT-4o) | TPM (GPT-4o) | Notes |
-|---|---|---|---|
-| Free | 3 | 40,000 | Development only |
-| Tier 1 | 500 | 200,000 | $5+ spent |
-| Tier 2 | 5,000 | 2,000,000 | $50+ spent |
-| Tier 3 | 5,000 | 5,000,000 | $100+ spent |
-| Tier 4 | 10,000 | 10,000,000 | $250+ spent |
-| Tier 5 | 10,000 | 30,000,000 | $1,000+ spent |
+| `gpt-6-luna` | Price |
+|---|---|
+| Input | $0.10 |
+| Input from the cache | $0.01 |
+| Output | $0.50 |
 
-Rate limit info is returned in response headers:
+It takes up to 922,000 input tokens. Above 272,000, the whole request costs more. Batches cost half. [All prices](https://developers.openai.com/api/docs/pricing).
 
-```bash
-curl -i https://api.openai.com/v1/chat/completions \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hi"}]}' \
-  2>&1 | grep -i "x-ratelimit"
-```
-
-## Token Counting
-
-Estimate token counts before sending requests to avoid `context_length_exceeded` errors.
-
-```python
-import tiktoken
-
-def count_tokens(messages: list[dict], model: str = "gpt-4o") -> int:
-    enc = tiktoken.encoding_for_model(model)
-    tokens = 0
-    for msg in messages:
-        tokens += 4  # per-message overhead
-        for key, value in msg.items():
-            tokens += len(enc.encode(str(value)))
-            if key == "name":
-                tokens -= 1  # name field saves one token
-    tokens += 2  # reply primer
-    return tokens
-
-messages = [
-    {"role": "system", "content": "You are a helpful assistant."},
-    {"role": "user", "content": "What is the capital of France?"}
-]
-print(count_tokens(messages))  # ~28 tokens
-```
-
-## Error Codes
-
-| HTTP Status | Error Type | Meaning | Action |
-|---|---|---|---|
-| 400 | `invalid_request_error` | Bad request body | Fix the request |
-| 401 | `authentication_error` | Invalid API key | Check key, not expired |
-| 403 | `permission_error` | Org/project restriction | Check API key scope |
-| 429 | `rate_limit_error` | TPM or RPM exceeded | Retry with backoff |
-| 500 | `api_error` | OpenAI server error | Retry with backoff |
-| 503 | `api_unavailable` | Service unavailable | Retry later |
-
-## Retry with Exponential Backoff
-
-```python
-import time, random
-from openai import OpenAI, RateLimitError, APIError
-
-client = OpenAI()
-
-def call_with_retry(messages, model="gpt-4o", max_retries=5):
-    for attempt in range(max_retries):
-        try:
-            return client.chat.completions.create(
-                model=model,
-                messages=messages
-            )
-        except RateLimitError:
-            wait = (2 ** attempt) + random.uniform(0, 1)
-            print(f"Rate limited. Waiting {wait:.1f}s (attempt {attempt+1})")
-            time.sleep(wait)
-        except APIError as e:
-            if e.status_code >= 500:
-                time.sleep(2 ** attempt)
-            else:
-                raise
-    raise RuntimeError("Max retries exceeded")
-```
-
-## Choosing the Right Model
-
-| Model | Context | Best For | Cost (input/output per 1M) |
-|---|---|---|---|
-| gpt-4o | 128K | Complex reasoning, vision | $2.50 / $10.00 |
-| gpt-4o-mini | 128K | Simple tasks, high volume | $0.15 / $0.60 |
-| o1 | 200K | Deep reasoning, math | $15.00 / $60.00 |
-| o3-mini | 200K | Fast reasoning tasks | $1.10 / $4.40 |
-| text-embedding-3-large | 8K | Embeddings (3072 dims) | $0.13 |
-| text-embedding-3-small | 8K | Embeddings (1536 dims) | $0.02 |
+Sources: [rate limits](https://developers.openai.com/api/docs/guides/rate-limits), [token counting](https://developers.openai.com/api/docs/guides/token-counting), [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna).
