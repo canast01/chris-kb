@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance...">
+        <meta name="description" content="Ceph operations: daily health check, disks and servers, upgrades, backup, commands and scripts, and what to do before maintenance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Operations", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Operations", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph operations: daily health check, disks and servers, upgrades, backup, commands and scripts, and what to do before maintenance.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Operations - Chris KB" />
-<meta property="og:description" content="Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance..." />
+<meta property="og:description" content="Ceph operations: daily health check, disks and servers, upgrades, backup, commands and scripts, and what to do before maintenance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Operations - Chris KB" />
-<meta property="twitter:description" content="Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance..." />
+<meta property="twitter:description" content="Ceph operations: daily health check, disks and servers, upgrades, backup, commands and scripts, and what to do before maintenance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/index.png" />
 </head>
   
@@ -7868,43 +7868,53 @@
 
 
 <h1 id="ceph-operations">Ceph — Operations<a class="headerlink" href="#ceph-operations" title="Permanent link">&para;</a></h1>
-<!-- diagram:ceph-operations -->
-
 <div class="kb-summary">
-<p>Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance procedures.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Daily work on a Ceph cluster.</p>
+<p><em>Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<p><img alt="Ceph — Operations — Diagram" src="../../../../assets/storage-ceph-operations-diagram.svg" /></p>
-<div class="kb-grid">
-  <a class="kb-card" href="cli-reference/">
-    <span class="kb-card-title">CLI Reference</span>
-    <span class="kb-card-desc">ceph, ceph-admin, rbd, radosgw-admin, cephadm command reference</span>
-  </a>
-  <a class="kb-card" href="health-checks/">
-    <span class="kb-card-title">Health Checks</span>
-    <span class="kb-card-desc">Run This Routine: OSD health, PG status, MON quorum, capacity review</span>
-  </a>
-  <a class="kb-card" href="procedures/">
-    <span class="kb-card-title">Procedures</span>
-    <span class="kb-card-desc">OSD replacement, adding nodes, reweight, scrub scheduling, pool resize</span>
-  </a>
-  <a class="kb-card" href="install-upgrade/">
-    <span class="kb-card-title">Lifecycle & Upgrades</span>
-    <span class="kb-card-desc">cephadm upgrade, version compatibility, upgrade sequence, rollback</span>
-  </a>
-  <a class="kb-card" href="backup-restore/">
-    <span class="kb-card-title">Backup & Restore</span>
-    <span class="kb-card-desc">RBD snapshots and export, cluster config backup, crash dump export</span>
-  </a>
-  <a class="kb-card" href="scripts/">
-    <span class="kb-card-title">Scripts</span>
-    <span class="kb-card-desc">health-check.sh, osd-replace.sh, capacity-report.sh, pg-status.sh</span>
-  </a>
-  <a class="kb-card" href="faq/">
-    <span class="kb-card-title">FAQ</span>
-    <span class="kb-card-desc">Frequently asked questions, common issues, and quick answers for day-to-day operations.</span>
-  </a>
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="health-checks/">
+  <strong>Health Checks</strong>
+  <span>The daily check, and what the warnings mean.</span>
+</a>
+
+<a class="kb-card" href="procedures/">
+  <strong>Procedures</strong>
+  <span>Add, replace and remove disks. Maintenance.</span>
+</a>
+
+<a class="kb-card" href="install-upgrade/">
+  <strong>Upgrades</strong>
+  <span>Which versions get updates, and how to upgrade.</span>
+</a>
+
+<a class="kb-card" href="backup-restore/">
+  <strong>Backup & Restore</strong>
+  <span>Copies of disks, files, objects and settings.</span>
+</a>
+
+<a class="kb-card" href="cli-reference/">
+  <strong>CLI Reference</strong>
+  <span>The commands you use most.</span>
+</a>
+
+<a class="kb-card" href="scripts/">
+  <strong>Scripts</strong>
+  <span>Health check, capacity report, disk replacement.</span>
+</a>
+
+<a class="kb-card" href="faq/">
+  <strong>FAQ</strong>
+  <span>Short answers.</span>
+</a>
+
 </div>
+
+<h2 id="before-you-restart-a-server">Before you restart a server<a class="headerlink" href="#before-you-restart-a-server" title="Permanent link">&para;</a></h2>
+<p><img alt="Before you restart a server diagram: Cluster is HEALTHOK?, Stop. Fix it first, Set noout, Do the work on ONE server, All PGs active+clean?, Remove noout, yes" src="kroki-generated-c61c9769-6d6f-337d-b0bd-6309511dd24f.svg" /></p>
+<p><code>noout</code> tells Ceph not to move data while the server is away. <strong>Don't forget to remove it:</strong> while it is set, Ceph doesn't replace the copies of a failed disk.</p>
+<p>The full steps are in <a href="procedures/">Procedures</a>.</p>
 
 
 
@@ -7927,7 +7937,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:29:26 UTC"><span class="timeago" datetime="2026-12-31T22:29:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:29:26 UTC">2026-12-31</span>
   </span>
 
     

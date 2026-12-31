@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community...">
+        <meta name="description" content="Ceph troubleshooting: read the health state, find the right page for a warning, and know what you must not do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph troubleshooting: read the health state, find the right page for a warning, and know what you must not do.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community..." />
+<meta property="og:description" content="Ceph troubleshooting: read the health state, find the right page for a warning, and know what you must not do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community..." />
+<meta property="twitter:description" content="Ceph troubleshooting: read the health state, find the right page for a warning, and know what you must not do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/index.png" />
 </head>
   
@@ -7688,37 +7688,81 @@
 
 
 <h1 id="ceph-troubleshooting">Ceph — Troubleshooting<a class="headerlink" href="#ceph-troubleshooting" title="Permanent link">&para;</a></h1>
-<!-- diagram:ceph-troubleshooting -->
-
 <div class="kb-summary">
-<p>Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community support.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Read the state of the cluster, then go to the right page.</p>
+<p><em>Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<p><img alt="Ceph — Troubleshooting — Diagram" src="../../../../assets/storage-ceph-troubleshooting-diagram.svg" /></p>
-<p><img alt="Ceph — Troubleshooting diagram: Check specific warning ceph health detail, Clock skew? OSD nearfull? Slow ops? → common-issues/, ceph -s" src="kroki-generated-249da106-7513-395c-a675-12c864e53a68.svg" />
-| Symptom | Start here |
-|---|---|
-| OSD_DOWN, OSDs not starting | <a href="common-issues/">Common Issues</a> |
-| PG degraded, undersized, inactive | <a href="common-issues/">Common Issues</a> |
-| HEALTH_ERR OSD_FULL, writes blocked | <a href="common-issues/">Common Issues</a> |
-| Slow ops, client latency &gt; 100 ms | <a href="common-issues/">Common Issues</a> |
-| Clock skew HEALTH_WARN | <a href="common-issues/">Common Issues</a> |
-| MON quorum lost | <a href="common-issues/">Common Issues</a> |
-| Need crash info, log collection, PG deep dive | <a href="diagnostics/">Diagnostics</a> |
-| Opening Red Hat support case | <a href="escalation/">Escalation</a> |</p>
-<div class="kb-grid">
-  <a class="kb-card" href="common-issues/">
-    <span class="kb-card-title">Common Issues</span>
-    <span class="kb-card-desc">OSD down, PG stuck, slow requests, nearfull, clock skew, recovery stuck</span>
-  </a>
-  <a class="kb-card" href="diagnostics/">
-    <span class="kb-card-title">Diagnostics</span>
-    <span class="kb-card-desc">ceph health codes, OSD logs, crash dump analysis, network diagnostics</span>
-  </a>
-  <a class="kb-card" href="escalation/">
-    <span class="kb-card-title">Escalation</span>
-    <span class="kb-card-desc">Red Hat Ceph support cases, community resources, required diagnostic data</span>
-  </a>
+<div class="kb-grid kb-grid-2">
+
+<a class="kb-card" href="common-issues/">
+  <strong>Common Issues</strong>
+  <span>Disk down or full, slow cluster, clocks, monitors.</span>
+</a>
+
+<a class="kb-card" href="diagnostics/">
+  <strong>Diagnostics</strong>
+  <span>Logs, crashes, network tests, support package.</span>
+</a>
+
+<a class="kb-card" href="escalation/">
+  <strong>Escalation</strong>
+  <span>When and how to open a support case.</span>
+</a>
+
+<a class="kb-card" href="known-issues/">
+  <strong>Known Issues</strong>
+  <span>Real bugs, and the version that fixes them.</span>
+</a>
+
+</div>
+
+<h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>-s
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+</code></pre></div>
+<p>Both commands only read. They change nothing.</p>
+<p><img alt="Start here diagram: ceph health detail, HEALTHOK: look at the app or the network, HEALTHWARN: data is there, fix it today, HEALTHERR: act now, Common Issues" src="kroki-generated-d3fd5a6d-845f-3ba7-900a-789aca331895.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OSD_DOWN</code></td>
+<td><a href="common-issues/#an-osd-is-down">An OSD is down</a></td>
+</tr>
+<tr>
+<td><code>OSD_NEARFULL</code>, <code>OSD_FULL</code>, writing is blocked</td>
+<td><a href="common-issues/#an-osd-is-full">An OSD is full</a></td>
+</tr>
+<tr>
+<td><code>SLOW_OPS</code>, apps are slow</td>
+<td><a href="common-issues/#the-cluster-is-slow">The cluster is slow</a></td>
+</tr>
+<tr>
+<td><code>PG_DEGRADED</code>, <code>PG_AVAILABILITY</code></td>
+<td><a href="common-issues/">PGs aren't active+clean</a></td>
+</tr>
+<tr>
+<td><code>MON_CLOCK_SKEW</code></td>
+<td><a href="common-issues/#clocks-differ">Clocks differ</a></td>
+</tr>
+<tr>
+<td><code>ceph -s</code> gives no answer</td>
+<td><a href="common-issues/#most-monitors-are-down">Most monitors are down</a></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't do this</p>
+<ul>
+<li>Don't restart several servers at once.</li>
+<li>Don't remove a disk from the cluster while PGs are not <code>active+clean</code>.</li>
+<li>Don't mark data as <em>lost</em> without the support team. It can't be undone.</li>
+</ul>
 </div>
 
 
@@ -7742,7 +7786,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:29:26 UTC"><span class="timeago" datetime="2026-12-31T22:29:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:29:26 UTC">2026-12-31</span>
   </span>
 
     
