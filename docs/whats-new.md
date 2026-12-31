@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-30 — Tables now work on phones
+
+- **Wide tables were cut off on phones,** and you couldn't scroll to the missing part. Now you can swipe a wide table sideways, and long text in the first column wraps.
+- Very long tables now always appear when you scroll to them.
+- A new check in the site audit watches for this.
+
 ### 2026-12-30 — CloudIQ is now part of the Dell AIOps section
 
 - **One product, one section.** Dell renamed CloudIQ to Dell AIOps, so the two sets of pages are now [one](storage/products/dell/dell-aiops/index.md). Old links and bookmarks take you to the new page.

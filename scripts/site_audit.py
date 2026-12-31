@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 70 checks.
+KB site audit — 74 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1831,6 +1831,30 @@ for _p in all_md():
     for _n, _line in enumerate(open(_p, encoding='utf-8'), 1):
         if re.search(r'\b39[78][ -]day', _line) and not re.search(r'\b200[ -]day', _line):
             warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: cites 397/398-day TLS limit without the current 200-day rule')
+
+
+# ── Check 74: wide tables on phones ──────────────────────────────────────────
+# Found 2026-12-30 from a phone screenshot. The scroll-reveal script gave every table a class, so
+# the theme no longer put tables in a scrolling box, and wide tables were cut off with no way to
+# scroll. The first column also couldn't wrap, and a very tall table could stay invisible.
+issues = check(74, 'Wide tables on phones (scrolling box, first column wraps, tall tables appear)')
+_tpl74 = open(os.path.join(DOCS, 'overrides', 'main.html'), encoding='utf-8').read()
+_css74 = re.sub(r'/\*.*?\*/', '', open(os.path.join(DOCS, 'stylesheets', 'extra.css'), encoding='utf-8').read(), flags=re.S)
+_box74 = _tpl74.find("box.className = 'md-typeset__scrollwrap'")
+_cls74 = _tpl74.find("classList.add('kb-reveal')")
+if _cls74 != -1 and not 0 <= _box74 < _cls74:
+    warn(issues, 'overrides/main.html: tables get a class before they are put in a .md-typeset__scrollwrap box, so wide tables are cut off on phones')
+for _t74 in re.findall(r'threshold:\s*([\d.]+)', _tpl74):
+    if float(_t74) > 0:
+        warn(issues, f'overrides/main.html: IntersectionObserver threshold {_t74} -> use 0, or very tall tables may never appear on a phone')
+if not re.search(r'\.md-typeset__scrollwrap\s*\{[^}]*overflow-x:\s*auto', _css74):
+    warn(issues, 'stylesheets/extra.css: .md-typeset__scrollwrap needs overflow-x: auto')
+if re.search(r'^\.md-typeset table td:first-child\s*\{[^}]*white-space:\s*nowrap', _css74, re.M) and not re.search(
+        r'@media \(max-width: 600px\)\s*\{\s*\.md-typeset table td:first-child\s*\{[^}]*white-space:\s*normal', _css74):
+    warn(issues, 'stylesheets/extra.css: the first table column has nowrap without a phone rule (max-width: 600px) that sets white-space: normal')
+for _sel74 in re.findall(r'^([^{}@\n]*\b(?:td|table)\b[^{}\n]*)\{[^}]*white-space:\s*nowrap', _css74, re.M):
+    if _sel74.strip() not in ('.md-typeset table th', '.md-typeset table td:first-child', '.kb-shortcuts-box table td:first-child'):
+        warn(issues, f'stylesheets/extra.css: "{_sel74.strip()}" stops table text from wrapping; add a phone rule and list it in check 74')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────
