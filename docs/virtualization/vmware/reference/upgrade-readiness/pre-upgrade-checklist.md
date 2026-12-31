@@ -1,121 +1,108 @@
 ---
 tags:
+  - upgrade
+  - vmware
   - reference
-description: "Complete all items before starting any vSphere upgrade (vCenter, ESXi, vSAN, NSX)."
+description: "The last checks before a VMware upgrade: backups, health, space, DNS, time, certificates, passwords and the way back."
 ---
-# Pre-Upgrade Checklist
+# VMware — Before You Start an Upgrade
 
 <div class="kb-summary">
-Complete all items before starting any vSphere upgrade (vCenter, ESXi, vSAN, NSX).
+The last checks before a VMware upgrade. If one fails, stop and fix it first.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-backup_and_recovery: "Backup and Recovery" {shape: rectangle}
-environment_health: "Environment Health" {shape: rectangle}
-compatibility_verification: "Compatibility Verification" {shape: rectangle}
-disk_and_capacity: "Disk and Capacity" {shape: rectangle}
-dns_and_ntp: "DNS and NTP" {shape: rectangle}
-certificates: "Certificates" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> backup_and_recovery
-backup_and_recovery -> environment_health
-environment_health -> compatibility_verification
-compatibility_verification -> disk_and_capacity
-disk_and_capacity -> dns_and_ntp
-dns_and_ntp -> certificates
-certificates -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Backups"
+b: "Health and space"
+c: "Names, time,\ncertificates"
+d: "All green?" {shape: diamond}
+e: "Start"
+f: "Stop and fix"
+a -> b -> c -> d
+d -> e: "yes"
+d -> f: "no"
 ```
 
-## Backup and Recovery
+## The week before
 
-- [ ] vCenter appliance backup completed and verified (VAMI → Backup → Run Now; confirm backup file exists)
-- [ ] Configuration backup for NSX Manager: NSX Manager → System → Backup → Backup Now
-- [ ] SDDC Manager backup (VCF): `lcm-tools backup`
-- [ ] Aria Suite Lifecycle snapshot taken (for LCM-managed environments)
-- [ ] VM snapshots taken of: vCenter, NSX Manager nodes, Platform Services Controllers (if separate)
-- [ ] Verify snapshots are visible in vCenter inventory before proceeding
+- [ ] [Compatibility](compatibility-review.md) checked again
+- [ ] The files are downloaded, and their checksums are right
+- [ ] Every password was **tested**: vCenter administrator and `root`, NSX, ESX `root`, iDRAC or iLO, backup
+- [ ] The change is approved, and the app owners know
+
+## Backups
+
+- [ ] vCenter: a file-based backup from the appliance page (`https://<vcenter>:5480`) **finished**, and you have its encryption password
+- [ ] NSX: a backup from NSX Manager finished, and you have its passphrase
+- [ ] VCF: a backup of SDDC Manager finished
+- [ ] The distributed switches are exported
+- [ ] All backups are **outside** the systems that you upgrade
+
+!!! danger "Snapshots"
+    - **NSX Manager and Edge nodes: no VM snapshots.** Broadcom [doesn't support them](https://knowledge.broadcom.com/external/article/433822/virtual-machine-snapshots-are-not-suppor.html)
+    - **Linked vCenters** (Enhanced Linked Mode): turn **all** of them off, and take the snapshots at the same time. Going back with only one of them [breaks the group](https://knowledge.broadcom.com/external/article/313886/vmware-vcenter-in-enhanced-linked-mode-p.html)
+    - Delete the snapshots after a few days
+
+## Health
 
 ```powershell
-# Confirm vCenter snapshot exists
-Get-VM -Name vcenter-prod-01 | Get-Snapshot | Select-Object Name, Created, SizeMB
+Get-VMHost | Where-Object ConnectionState -ne 'Connected' | Select-Object Name, ConnectionState
+Get-Datastore | Where-Object State -ne 'Available' | Select-Object Name, State
+Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled, DrsAutomationLevel
+Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeGB
 ```
 
-## Environment Health
+- [ ] The first two show nothing
+- [ ] No red alarms that you can't explain
+- [ ] vSAN health is green, and nothing is resyncing
+- [ ] NSX Manager shows the cluster as stable, and no important alarms
+- [ ] Each cluster has room to run with one host less
+- [ ] No VM is stuck on a host, for example by a local disk, a USB device or a DRS rule
 
-- [ ] Zero critical or red alarms in vCenter (investigate and resolve all before proceeding)
-- [ ] All hosts: `ConnectionState = Connected`
-- [ ] All clusters: HA Enabled, DRS Enabled
-- [ ] vSAN health: no failed disks, no degraded objects, no active resyncs
-- [ ] All datastores accessible (no APD/PDL)
-- [ ] NSX Manager cluster status: `STABLE` (if NSX deployed)
-- [ ] All VMs in expected power state (no stuck power operations in recent tasks)
+## Space
 
-```powershell
-# Quick health check
-Get-VMHost | Where-Object {$_.ConnectionState -ne "Connected"} | Select-Object Name, ConnectionState
-Get-Datastore | Where-Object {$_.State -ne "Available"} | Select-Object Name, State
+On the vCenter appliance, no partition should be nearly full:
+
+```bash
+df -h
 ```
 
-## Compatibility Verification
+- [ ] The datastore has room for a **second vCenter**, if this is a major upgrade
 
-- [ ] Product Interoperability Matrix checked: [interopmatrix.vmware.com](https://interopmatrix.vmware.com)
-  - Target vCenter version compatible with current ESXi versions?
-  - Target ESXi version compatible with current hardware (HCL)?
-  - NSX version compatible with target vCenter version?
-- [ ] Driver and firmware versions on all hosts are on the VCG (vSphere Compatibility Guide)
-- [ ] Third-party solutions checked: backup agents, monitoring agents, SAN multipath drivers
+## Names and time
 
-## Disk and Capacity
+For **every** vCenter, host and NSX address, both directions must be right:
 
-- [ ] vCenter appliance: VAMI → Monitor → Storage — all partitions < 70% full
-- [ ] Datastore hosting vCenter VM: > 100 GB free
-- [ ] ESXi host scratch partition: > 5 GB free per host (`df -h` on each host's `/scratch`)
+```bash
+nslookup vcenter.example.com
+nslookup 192.0.2.10
+```
 
-## DNS and NTP
-
-- [ ] DNS: forward and reverse resolution for all component FQDNs confirmed
-  ```bash
-  for fqdn in vcenter.example.local nsx.example.local esxi01.example.local; do
-      nslookup $fqdn; nslookup $(nslookup $fqdn | grep Address | tail -1 | awk '{print $2}')
-  done
-  ```
-- [ ] NTP: time drift < 5 seconds between all components
-  ```bash
-  # On each ESXi host
-  esxcli system time get
-  ```
+- [ ] All parts use the same time servers, and show the same time (`esxcli system time get` on a host)
 
 ## Certificates
 
-- [ ] vCenter Machine SSL certificate not expiring within 30 days
-- [ ] NSX Manager cluster certificates not expiring within 30 days
-- [ ] STS (Lookup Service) certificate valid
-  ```bash
-  # Check vCenter cert expiry
-  openssl s_client -connect vcenter.example.local:443 -showcerts 2>/dev/null | openssl x509 -noout -dates
-  ```
+```bash
+echo | openssl s_client -connect vcenter.example.com:443 2>/dev/null | openssl x509 -noout -enddate
+```
 
-## Access and Credentials
+- [ ] No certificate ends in the next weeks. Also check the **STS certificate** of vCenter: if it has ended, nobody can sign in
 
-- [ ] Admin credentials confirmed working (vCenter SSO admin, NSX admin, SDDC Manager admin)
-- [ ] Break-glass access procedures documented and tested
-- [ ] Service account credentials valid (vcenter → AD authentication test passed)
+## The way back
 
-## Rollback Plan
+- [ ] It's written for each step. See [Rollback Planning](rollback-planning.md)
+- [ ] The stop time and the person who decides are known
+- [ ] Backup jobs are paused for the window, **with a reminder to start them again**
 
-- [ ] Rollback steps documented and reviewed with team
-- [ ] Rollback window agreed (minimum 2 hours after upgrade window)
-- [ ] Snapshots confirmed available as rollback point
-- [ ] Contact list prepared: vendor support numbers, internal escalation path
+Nothing here was run on a production system.
 
-## Change Management
-
-- [ ] Change record approved with correct implementation window
-- [ ] Application owner notification sent
-- [ ] On-call engineer identified for duration of change window
+Sources: [Interoperability Matrix](https://interopmatrix.broadcom.com/),
+[vSphere 8 to 9.1](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/deployment/upgrading-your-vsphere-foundation-to-9-1/upgrade-to-91-from-vsphere-8-and-aria-8-environments%281%29.html),
+[VCF 9.1: plan the upgrade](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/deployment/upgrading-cloud-foundation/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2/plan-an-upgrade.html),
+[NSX 4.2 upgrade](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/upgrade-guide/upgrading-nsxt.html)

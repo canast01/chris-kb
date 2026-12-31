@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — VMware upgrade, inventory and certification pages corrected
+
+- **NSX upgrade order:** our pages disagreed with each other. It depends on the version: NSX 4.2 does the Managers **last**, and VCF 9.1 does them **first**. [The right order](virtualization/vmware/reference/upgrade-readiness/nsx-upgrade.md#the-order-depends-on-the-version).
+- **No VM snapshots of NSX Manager or Edge nodes.** The old checklist asked for them, but Broadcom doesn't support them. [Before you start](virtualization/vmware/reference/upgrade-readiness/pre-upgrade-checklist.md#backups).
+- **vSphere 7 is out of general support,** and there's no direct way to 9. [Plan](virtualization/vmware/reference/upgrade-readiness/upgrade-planning.md).
+- **What you can't undo** in an upgrade. [Three things to do last](virtualization/vmware/reference/upgrade-readiness/vmware-platform-upgrade.md#what-you-cant-undo).
+- **Inventory pages** now have scripts that fill in the tables, and one that [finds VMs without a backup](virtualization/vmware/reference/inventory/backup-coverage.md#find-vms-without-a-backup).
+- **Certification notes** were empty. Now they're [templates that you can use](virtualization/vmware/reference/certification/index.md).
+- Nothing was run on a real system.
+
 ### 2026-12-31 — Linux, PostgreSQL and MySQL pages corrected
 
 - **PostgreSQL 14 and MySQL 8.0 are out of support.** [PostgreSQL](compute/linux/postgresql/index.md) and [MySQL](compute/linux/mysql/index.md) now say so, and where to go next.

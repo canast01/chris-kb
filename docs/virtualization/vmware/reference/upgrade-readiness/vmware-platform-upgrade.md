@@ -1,327 +1,101 @@
 ---
 tags:
-  - reference
+  - upgrade
   - vmware
-description: "This procedure covers a full VMware platform upgrade including vCenter, ESXi, vSAN, NSX, and VCF-related components."
+  - reference
+description: "The right order to upgrade a whole VMware platform: operations tools, vCenter, NSX, ESX hosts, vSAN and VMs."
 ---
-# VMware Platform Upgrade Procedure
+# VMware — Upgrade the Whole Platform
 
 <div class="kb-summary">
-This procedure covers a full VMware platform upgrade including vCenter, ESXi, vSAN, NSX, and VCF-related components.
+The order of all parts, and what to check before you go to the next one.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-roles_and_responsibilities: "Roles and Responsibilities" {shape: rectangle}
-phase_1_planning: "Phase 1: Planning" {shape: rectangle}
-phase_2_preupgrade_checks: "Phase 2: Pre-Upgrade Checks" {shape: rectangle}
-phase_3_vcenter_upgrade: "Phase 3: vCenter Upgrade" {shape: rectangle}
-phase_4_nsx_upgrade: "Phase 4: NSX Upgrade" {shape: rectangle}
-phase_5_esxi_host_upgrade: "Phase 5: ESXi Host Upgrade" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> roles_and_responsibilities
-roles_and_responsibilities -> phase_1_planning
-phase_1_planning -> phase_2_preupgrade_checks
-phase_2_preupgrade_checks -> phase_3_vcenter_upgrade
-phase_3_vcenter_upgrade -> phase_4_nsx_upgrade
-phase_4_nsx_upgrade -> phase_5_esxi_host_upgrade
-phase_5_esxi_host_upgrade -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Who manages\nthe versions?" {shape: diamond}
+v: "VCF: follow\nSDDC Manager"
+x: "VxRail: follow\nVxRail Manager"
+o: "Nobody: use the\norder below"
+q -> v
+q -> x
+q -> o
 ```
 
-## Roles and Responsibilities
-
-| Role | Responsibility |
-|---|---|
-| VMware Engineer | Owns upgrade execution and validation |
-| Storage Engineer | Validates datastore, vSAN, or external array health |
-| Network Engineer | Validates VLANs, MTU, routing, NSX, and uplinks |
-| Backup Engineer | Confirms backups and restore points |
-| Application Owner | Validates application functionality after upgrade |
-| Change Owner | Owns communication, approval, and ticket updates |
-| Vendor Support | Assists with failures, stuck upgrades, or rollback decisions |
-
----
-
-## Phase 1: Planning
+!!! danger "VCF and VxRail"
+    Don't upgrade single parts by hand. The product knows the right versions and order, and you can lose support if you mix them.
 
-### Capture Current Versions
-
-Document before starting:
-
-- vCenter version and build
-- ESXi version and build per cluster
-- vSAN version and disk format version
-- NSX version
-- VCF version if used
-- VxRail version if applicable
-- Aria Operations version
-- Backup platform version
-- Storage array code version
-- Server firmware and driver versions
-
-### Confirm Target Versions
-
-- Target vCenter version
-- Target ESXi version
-- Target vSAN version
-- Target NSX version
-- Target VCF bill of materials if applicable
-- Target firmware and driver baseline
-- Target backup plugin version if needed
+## Before you begin
 
-### Review Upgrade Path
+- [ ] [Plan](upgrade-planning.md), [compatibility](compatibility-review.md) and [way back](rollback-planning.md) are done
+- [ ] [The last checks](pre-upgrade-checklist.md) are green
+- [ ] It worked in a test system or on the least important cluster
 
-Confirm:
+## The order without VCF
 
-- Direct upgrade is supported
-- No intermediate version is required
-- Component compatibility is confirmed
-- Known issues are reviewed
-- Deprecated features and removed drivers noted
-- Plugin compatibility confirmed
-- API or integration changes understood
-
-### Upgrade Order
-
-Common order:
-
-1. Backup and monitoring compatibility review
-2. vCenter backup
-3. NSX backup if used
-4. VCF or SDDC Manager pre-checks if used
-5. vCenter upgrade
-6. NSX upgrade if used
-7. ESXi host upgrades (one host at a time)
-8. vSAN disk format upgrade if required
-9. Aria and monitoring validation
-10. Backup validation
-11. Application validation
-
-> For VCF environments, use SDDC Manager lifecycle order instead of manually upgrading components.
-
----
-
-## Phase 2: Pre-Upgrade Checks
-
-### Change Approval
-
-Confirm before starting:
-
-- Approved change ticket with maintenance window
-- Business impact documented
-- Application owner awareness confirmed
-- Communication plan ready
-- Rollback plan documented
-- Vendor support contacts available
+| Step | Part | Go on when |
+|---|---|---|
+| 1 | Backup, monitoring and other tools that must support the target first | They work with the **old** version too |
+| 2 | Operations products (Aria Operations), if you use them | They still collect data |
+| 3 | **vCenter** | You can sign in, and all hosts are connected |
+| 4 | **ESX hosts**, one after the other | The cluster is healthy after **each** host |
+| 5 | Distributed switch version | All hosts of the switch are new |
+| 6 | vSAN disk format | All hosts are new, and health is green |
+| 7 | VMware Tools, then VM hardware version | Later, in small groups |
 
-### Access Validation
+**Where does NSX go?** It depends on the versions, so look at the [Interoperability Matrix](https://interopmatrix.broadcom.com/) for each step in between. The inner order of NSX is in [NSX Upgrade Readiness](nsx-upgrade.md).
 
-Confirm access to:
-
-- vCenter and vSphere Client
-- VCSA Appliance Management Interface
-- SSO administrator account
-- VCSA root account if needed
-- Hardware management interface (iDRAC/iLO)
-- Backup console
-- NSX Manager if used
-- SDDC Manager if VCF is used
-- VxRail Manager if VxRail is used
+**Site recovery and replication** must match on both sites. Plan both sites together.
 
-### Backup Validation
+In **VCF 9.1**, the order is: NSX Managers, vCenter, ESX hosts, Edge nodes, distributed switch, vSAN disk format.
 
-Confirm:
+## Hosts, one at a time
 
-- vCenter file-based backup completed and encryption password is available
-- NSX backup completed if NSX is used
-- Aria backup or snapshot plan confirmed
-- Critical VM backups completed
-- Backup repository has capacity
+1. Check that nothing is resyncing in vSAN, and that the cluster has room.
+2. Put the host in maintenance mode. For vSAN, choose:
 
-### Environment Health Checks
+    | Choice | When |
+    |---|---|
+    | *Ensure accessibility* | Normal for a short upgrade. **During it, some data has one copy less** |
+    | *Full data migration* | Safer, but slow, and it needs much free space |
+    | *No data migration* | Not for this. VMs can stop |
 
-Validate:
+3. Upgrade with vSphere Lifecycle Manager. **vSphere 9 uses images, and not baselines,** so change the cluster to an image first.
+4. After the restart, check version, network, storage paths and alarms.
+5. End maintenance mode. **Wait until vSAN has finished** before the next host.
 
-- vCenter services healthy, no critical alarms
-- All ESXi hosts Connected, none unexpectedly in maintenance mode
-- HA and DRS healthy
-- Datastores accessible with adequate free space
-- No unexpected snapshot growth
-- vSAN Skyline Health green, no active resyncs if avoidable
-- NSX Manager cluster healthy if used
-- Backup jobs not running against target VMs
-- Monitoring active
+Do the first host by hand and look at everything. After that, Lifecycle Manager can do the others.
 
-### DNS, NTP, and Certificate Checks
+**Stop if the same error comes twice.** Find the cause first.
 
-- DNS forward and reverse lookup working for vCenter, ESXi, NSX
-- NTP synced across vCenter, ESXi, NSX, and identity sources
-- vCenter machine, STS, and solution user certificates valid
-- NSX and Aria certificates valid
-- No certificate expiring during the maintenance window
+## What you can't undo
 
----
+- The distributed switch version
+- The vSAN disk format
+- The VM hardware version
 
-## Phase 3: vCenter Upgrade
+So wait with these three until everything else has worked for some days.
 
-### Before Starting
+## Verify
 
-- Run a fresh file-based backup and confirm it completes
-- Pause large VM migrations, storage migrations, bulk provisioning, and backup snapshot jobs
-- Run upgrade pre-checks: disk space, database health, service health, SSO health, plugin compatibility
+- [ ] All parts show the target version, and every cluster has only **one** build
+- [ ] vSphere HA and DRS are on, and a test VM can move
+- [ ] vSAN and NSX are healthy
+- [ ] Last night's backup worked, **and a test restore too**
+- [ ] Monitoring gets data from everything
+- [ ] The app owners have tested
+- [ ] The [versions](../inventory/version-inventory.md) are written down, and snapshots are deleted
 
-### Upgrade Steps
+Then write down [what you learned](upgrade-lessons-learned.md).
 
-1. Mount or launch vCenter installer
-2. Start upgrade workflow
-3. Deploy new appliance if required
-4. Connect to source vCenter
-5. Run pre-checks and resolve any failures
-6. Confirm network settings and appliance size
-7. Start data migration
-8. Monitor upgrade progress
-9. Log into new vCenter after completion
-10. Confirm old appliance state — do not delete until new vCenter is validated
+Nothing here was run on a production system.
 
-### Post-Upgrade Validation
-
-- vCenter login works
-- All services running: `service-control --status`
-- Inventory, hosts, clusters, datastores, and distributed switches visible
-- Permissions and tags intact
-- Plugins working
-- Backup and monitoring tools reconnected
-- No unexpected alarms
-
-### Rollback Notes
-
-Consider rollback if:
-
-- Upgrade fails before migration completes
-- vCenter services fail after upgrade
-- Inventory is missing or SSO is broken
-- Hosts cannot reconnect
-- Critical integrations fail
-
----
-
-## Phase 4: NSX Upgrade
-
-*Only perform if NSX is part of the environment.*
-
-### Pre-Checks
-
-- NSX Manager cluster healthy, all nodes online
-- Edge nodes and transport nodes healthy
-- TEP connectivity confirmed
-- Backup completed
-- vCenter registration healthy
-- No critical NSX alarms
-
-### Upgrade Order
-
-1. NSX Upgrade Coordinator pre-check
-2. Edge nodes
-3. Host transport nodes
-4. NSX Manager nodes
-5. Post-upgrade validation
-
-### Post-Upgrade Validation
-
-- NSX Manager UI login
-- Edge node and transport node health
-- Segment connectivity and TEP connectivity
-- Gateway, distributed firewall rules, and routing functioning
-
----
-
-## Phase 5: ESXi Host Upgrade
-
-### Pre-Checks (Per Host)
-
-- Host Connected with no hardware errors
-- Cluster has enough capacity for evacuation
-- DRS can evacuate workloads
-- No VM is pinned to this host
-- vSAN resync not active if avoidable
-- Correct image or baseline confirmed
-- Firmware and driver compatibility confirmed
-
-### Maintenance Mode — vSAN Evacuation Options
-
-| Option | Use Case |
-|---|---|
-| Ensure Accessibility | Common for planned maintenance when redundancy exists |
-| Full Data Migration | Safer but slower; requires enough free capacity |
-| No Data Migration | Higher risk; use only when approved and understood |
-
-### Remediation Steps
-
-1. Attach baseline or image in Lifecycle Manager
-2. Stage patches if supported
-3. Remediate host
-4. Allow reboot and wait for host reconnect
-5. Confirm ESXi version and build
-6. Exit maintenance mode
-7. Validate host health
-
-### Continue Cluster Upgrade
-
-- Upgrade one host at a time
-- Watch DRS behavior, vSAN resyncs, and datastore latency
-- Pause if errors repeat on multiple hosts
-
----
-
-## Phase 6: vSAN Upgrade
-
-*Only perform if vSAN is used.*
-
-### Pre-Checks
-
-- Skyline Health green, no failed disks, no inaccessible objects
-- No unexpected resyncs, capacity within safe limits
-- All hosts on the correct ESXi version
-- Disk groups healthy
-
-### Disk Format Upgrade
-
-Only upgrade disk format after confirming it is required and all hosts are upgraded.
-
-1. Confirm Skyline Health is green
-2. Confirm no active resync
-3. Start disk format upgrade
-4. Monitor resync activity and object compliance
-5. Validate vSAN health after completion
-
----
-
-## Phase 7: Final Validation
-
-- vCenter access and services
-- All ESXi hosts Connected, HA and DRS healthy
-- Datastores accessible, VMs running
-- vMotion and storage vMotion working
-- vSAN healthy
-- NSX healthy if used
-- Backup jobs running
-- Monitoring dashboards active
-- Aria integrations working
-- Application owner validation complete
-- Active alarms reviewed
-
-## Phase 8: Documentation
-
-Update:
-
-- Change ticket with results and screenshots
-- Version inventory
-- Upgrade notes and lessons learned
-- Support case numbers if used
-- Rollback notes
-- Next recommended action
+Sources: [Interoperability Matrix](https://interopmatrix.broadcom.com/),
+[vSphere 8 to 9.1](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/deployment/upgrading-your-vsphere-foundation-to-9-1/upgrade-to-91-from-vsphere-8-and-aria-8-environments%281%29.html),
+[VCF 9.1: plan the upgrade](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/deployment/upgrading-cloud-foundation/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2/plan-an-upgrade.html),
+[NSX 4.2 upgrade](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/upgrade-guide/upgrading-nsxt.html)

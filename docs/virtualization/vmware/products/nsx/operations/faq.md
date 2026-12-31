@@ -33,7 +33,7 @@ A: DFW is enabled by default once NSX is installed. Create security groups (Inve
 ## Operations
 
 **Q: How do I upgrade NSX without disrupting workload networking?**
-A: Upgrade NSX Manager appliances first (N+1 rolling within the cluster). Then upgrade Edge clusters. Then upgrade host transport nodes one at a time (hosts remain in the fabric during upgrade — only the upgrade itself causes a brief disruption per host).
+A: Follow the order for your version. **NSX 4.2:** Edge nodes, then hosts, and the NSX Managers last. **VCF 9.1:** NSX Managers, vCenter, ESX hosts, then Edge nodes. Let VMs move away from each host first, and do one Edge node at a time. See [NSX Upgrade Readiness](../../../reference/upgrade-readiness/nsx-upgrade.md).
 
 **Q: What is the correct procedure to add a new T1 gateway and segment?**
 A: NSX Manager → Networking → Tier-1 Gateways → Add. Link to existing T0. Create Segment: Networking → Segments → Add → connect to the T1. Set the subnet gateway address. Assign to VMs via vCenter port group.

@@ -1,86 +1,74 @@
 ---
 tags:
+  - inventory
+  - vmware
   - reference
-description: "Network Inventory reference covering Overview, Distributed Switches, Port Groups, VMkernel Adapters, Fields Reference and 1 more sections."
+description: "List vSphere switches, port groups, VLANs and VMkernel adapters with PowerCLI, plus an MTU test and a checklist."
 ---
-# Network Inventory
+# VMware — Network Inventory
 
 <div class="kb-summary">
-Network Inventory reference covering Overview, Distributed Switches, Port Groups, VMkernel Adapters, Fields Reference and 1 more sections.
+A template for your switches, port groups and host addresses, and a script that fills it in.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-> Part of the [Inventory](index.md) reference.
+!!! note "The rows are examples"
+    All names, addresses and numbers in the tables are invented. Copy the table and fill in your own. **Don't put real addresses, account names or gaps in your protection on a public page.**
 
----
+| Port group | Switch | VLAN | MTU | Purpose | Owner |
+|---|---|---|---|---|---|
+| `pg-mgmt` | `vds-prod-01` | 101 | 1500 | Host management | Network team |
+| `pg-vmotion` | `vds-prod-01` | 102 | 9000 | vMotion | Platform team |
+| `pg-vsan` | `vds-prod-01` | 103 | 9000 | vSAN | Platform team |
+| `pg-app` | `vds-prod-01` | 201 | 1500 | App servers | App team |
 
-```d2
-direction: down
+NSX makes its own segments, and the hosts get their overlay (TEP) addresses from NSX. **They aren't port groups that you create,** so list them from NSX Manager.
 
-distributed_switches: "Distributed Switches" {shape: rectangle}
-port_groups: "Port Groups" {shape: rectangle}
-vmkernel_adapters: "VMkernel Adapters" {shape: rectangle}
-fields_reference: "Fields Reference" {shape: rectangle}
-network_change_checklist: "Network Change Checklist" {shape: rectangle}
+## Fill it with a script
 
-distributed_switches -> port_groups: uses
-port_groups -> vmkernel_adapters: uses
-vmkernel_adapters -> fields_reference: uses
-fields_reference -> network_change_checklist: uses
+Connect with PowerCLI first. It asks for your password:
+
+```powershell
+Connect-VIServer -Server vcenter.example.com
 ```
 
-## Overview
+A read-only account is enough for this.
 
-Document all virtual networking components in the vSphere environment — distributed switches, port groups, VLANs, MTU settings, and uplink assignments. Update after any network configuration change.
+```powershell
+Get-VDSwitch | Select-Object Name, Version, Mtu, NumUplinkPorts,
+  @{N='Hosts';E={($_ | Get-VMHost).Count}} | Export-Csv ./switches.csv -NoTypeInformation
 
-## Distributed Switches
+Get-VDPortgroup | Select-Object Name, VDSwitch, VlanConfiguration, NumPorts |
+  Export-Csv ./portgroups.csv -NoTypeInformation
 
-| vDS Name | vCenter | Hosts | Version | MTU | Uplink Count | Uplink Speed | Notes |
-|---|---|---|---|---|---|---|---|
-| vds-prod-compute-01 | vcsa-prod-01 | 8 | 8.0 | 9000 | 4 | 25 GbE | Production compute vDS |
-| vds-prod-edge-01 | vcsa-prod-01 | 4 | 8.0 | 1500 | 2 | 25 GbE | NSX edge cluster vDS |
-| vds-prod-mgmt-01 | vcsa-prod-01 | 3 | 8.0 | 9000 | 2 | 25 GbE | Management cluster vDS |
+Get-VMHostNetworkAdapter -VMKernel | Select-Object VMHost, Name, IP, SubnetMask, Mtu,
+  PortGroupName, ManagementTrafficEnabled, VMotionEnabled, VsanTrafficEnabled |
+  Export-Csv ./vmkernel.csv -NoTypeInformation
+```
 
-## Port Groups
+## MTU
 
-| Port Group Name | vDS | VLAN | MTU | Purpose | Hosts |
-|---|---|---|---|---|---|
-| pg-1001-prod-vm | vds-prod-compute-01 | 1001 | 1500 | Production VM traffic | All compute hosts |
-| pg-1002-vmotion | vds-prod-compute-01 | 1002 | 9000 | vMotion VMkernel | All compute hosts |
-| pg-1003-vsan | vds-prod-compute-01 | 1003 | 9000 | vSAN VMkernel | All compute hosts |
-| pg-1004-mgmt | vds-prod-compute-01 | 1004 | 1500 | Host management VMkernel | All compute hosts |
-| pg-1005-nsx-overlay | vds-prod-compute-01 | Trunk | 9000 | NSX overlay (GENEVE) | All compute hosts |
-| pg-1010-iscsi-a | vds-prod-compute-01 | 1010 | 9000 | iSCSI path A VMkernel | Applicable hosts |
-| pg-1011-iscsi-b | vds-prod-compute-01 | 1011 | 9000 | iSCSI path B VMkernel | Applicable hosts |
+- A bigger MTU must be the same **everywhere on the path**: host, virtual switch and physical switches
+- NSX overlay traffic needs an MTU of **at least 1600**. Broadcom recommends 9000 where the network allows it
+- If one part is wrong, small packets work and big ones disappear. vMotion or vSAN then hang
 
-## VMkernel Adapters
+Test from one host to another. This sends one big packet that may not be split:
 
-| Host | Adapter | IP Address | Netmask | VLAN | Services |
-|---|---|---|---|---|---|
-| esx-prod-01 | vmk0 | 10.10.10.11 | 255.255.255.0 | 1004 | Management |
-| esx-prod-01 | vmk1 | 10.10.11.11 | 255.255.255.0 | 1002 | vMotion |
-| esx-prod-01 | vmk2 | 10.10.12.11 | 255.255.255.0 | 1003 | vSAN |
-| esx-prod-01 | vmk3 | 10.10.13.11 | 255.255.255.0 | 1005 | NSX Overlay (TEP) |
+```bash
+vmkping -I vmk1 -d -s 8972 <address_of_the_other_host>    # for MTU 9000
+vmkping -I vmk1 -d -s 1472 <address_of_the_other_host>    # for MTU 1500
+```
 
-## Fields Reference
+For vMotion with its own network stack, use `vmkping -S vmotion -d -s 8972 <address>`.
 
-| Field | Description |
-|---|---|
-| vDS Name | Distributed switch name — follows `vds-<site>-<cluster>-<##>` |
-| Version | vSphere Distributed Switch version |
-| MTU | Maximum transmission unit (1500 for VM traffic, 9000 for storage/vSAN/vMotion) |
-| Uplink Count | Number of physical NICs per host connected to this vDS |
-| VLAN | 802.1Q VLAN tag, or VLAN range for trunk port groups |
-| Services | VMkernel service tags (Management, vMotion, vSAN, Provisioning, NFC) |
+## Before you change a network
 
-## Network Change Checklist
+- [ ] You have exported the switch's configuration
+- [ ] You have **another way to the host**, for example iDRAC or iLO, if you touch the management network
+- [ ] You test with one host first
+- [ ] You know how to go back, and who decides
 
-Before any vDS or port group change:
+## Verify
 
-- [ ] Change approved in change management system
-- [ ] Rollback plan documented (teaming and failover order captured)
-- [ ] Test on one host before rolling out cluster-wide
-- [ ] Verify vMotion and vSAN connectivity after change
-- [ ] Verify VM network connectivity on representative VMs
-- [ ] Inventory updated post-change
+After a change: `vmkping` works between all hosts, vSAN health is green, and a test VM can move and still answers.

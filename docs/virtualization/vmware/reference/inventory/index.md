@@ -1,60 +1,68 @@
 ---
 tags:
+  - inventory
+  - vmware
   - reference
-description: "Inventory references for clusters, hosts, datastores, networks, management tools, and versions."
+description: "Templates for a VMware inventory: clusters, hosts, datastores, networks, versions, accounts, certificates and backups."
 ---
-# Virtualization Inventory
+# VMware — Inventory
 
 <div class="kb-summary">
-Inventory references for clusters, hosts, datastores, networks, management tools, and versions.
+Templates to write down what you run, who owns it, and how it's protected.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-<div class="kb-grid kb-grid-5">
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cluster-inventory/">
-  <strong>Cluster Inventory</strong>
-  <span>Cluster list, purpose, owner, version, capacity, and notes.</span>
+  <strong>Clusters</strong>
+  <span>Purpose, size, HA, DRS and owner.</span>
 </a>
 
 <a class="kb-card" href="host-inventory/">
-  <strong>Host Inventory</strong>
-  <span>ESXi host list, hardware, version, cluster, warranty, and notes.</span>
+  <strong>Hosts</strong>
+  <span>Hardware, version, support date and state.</span>
 </a>
 
 <a class="kb-card" href="datastore-inventory/">
-  <strong>Datastore Inventory</strong>
-  <span>Datastore list, type, backing storage, capacity, owner, and usage.</span>
+  <strong>Datastores</strong>
+  <span>Type, storage system, size and free space.</span>
 </a>
 
 <a class="kb-card" href="network-inventory/">
-  <strong>Network Inventory</strong>
-  <span>Port groups, VLANs, segments, distributed switches, and uplinks.</span>
+  <strong>Networks</strong>
+  <span>Switches, port groups, VLANs and MTU.</span>
 </a>
 
 <a class="kb-card" href="management-tools/">
   <strong>Management Tools</strong>
-  <span>vCenter, VxRail Manager, NSX, Aria, collectors, and URLs.</span>
+  <span>Consoles, addresses and owners.</span>
 </a>
 
 <a class="kb-card" href="version-inventory/">
-  <strong>Version Inventory</strong>
-  <span>Current and target versions across VMware, VxRail, NSX, and Aria.</span>
+  <strong>Versions</strong>
+  <span>What runs today, and where you want to go.</span>
 </a>
 
 <a class="kb-card" href="backup-coverage/">
   <strong>Backup Coverage</strong>
-  <span>VM backup job coverage, schedules, retention policy, and gap identification.</span>
+  <span>What's protected, and when a restore was tested.</span>
 </a>
 
 <a class="kb-card" href="certificate-inventory/">
-  <strong>Certificate Inventory</strong>
-  <span>Certificate thumbprints, expiry dates, issuer, and renewal tracking per component.</span>
+  <strong>Certificates</strong>
+  <span>End dates, issuers and renewals.</span>
 </a>
 
 <a class="kb-card" href="service-accounts/">
   <strong>Service Accounts</strong>
-  <span>Service account list, permissions, owning team, and password rotation schedule.</span>
+  <span>Purpose, rights, owner and password changes.</span>
 </a>
+
 </div>
+
+**Let a script fill in the facts, and write only what a script can't know:** owner, purpose and exceptions. A list that people type by hand is soon wrong.
+
+!!! warning "This list helps attackers too"
+    Real names, addresses, accounts and gaps belong in a system with access control, and not on a public page.

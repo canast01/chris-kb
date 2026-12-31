@@ -1,23 +1,38 @@
 ---
 tags:
+  - certification
+  - vmware
   - reference
-description: "Certification weak areas log — topics that scored below threshold in practice exams, with targeted study notes and reference links."
+description: "A template to list weak VMware exam topics, choose what to study first, and know when a topic is done."
 ---
-# Virtualization — Weak Areas
+# VMware — Weak Areas
 
 <div class="kb-summary">
-Certification weak areas log — topics that scored below threshold in practice exams, with targeted study notes and reference links.
+A list of topics to study again, and a clear rule for when each one is done.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-```d2
-direction: down
+## Your list
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+!!! note "The rows are examples"
+    All names, addresses and numbers in the tables are invented. Copy the table and fill in your own. **Don't put real addresses, account names or gaps in your protection on a public page.**
 
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+| Topic in the exam guide | How I know it's weak | Next step | Done when |
+|---|---|---|---|
+| vSAN storage policies | 2 of 6 right in the practice test | Lab: change a policy and watch the objects | I can say how much space a policy needs |
+| NSX routing | I guessed | Draw the path of a packet from a VM to the internet | I can draw it without help |
+
+## What first?
+
+1. Topics that are weak **and** a big part of the exam guide.
+2. Topics that others build on, for example networking before NSX.
+3. Everything else.
+
+**A guess that was right is still a weak topic.** Mark your guesses during a practice test.
+
+## When is it done?
+
+When you can do it in a lab without instructions, **and** explain it to someone. Test yourself again a week later before you remove it from the list.
+
+Source for exam names and codes: always the vendor's own exam guide, for example [this one for networking](https://docs.broadcom.com/doc/vcap-networking-exam-guide). They change often.

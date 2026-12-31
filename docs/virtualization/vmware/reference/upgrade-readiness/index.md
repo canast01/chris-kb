@@ -1,60 +1,66 @@
 ---
 tags:
+  - upgrade
+  - vmware
   - reference
-description: "Upgrade planning, pre-checks, rollback planning, and post-upgrade validation."
+description: "Plan a VMware upgrade: versions, order, compatibility, checks before, going back, checks after and lessons learned."
 ---
-# Virtualization Upgrade Readiness
+# VMware — Upgrade Readiness
 
 <div class="kb-summary">
-Upgrade planning, pre-checks, rollback planning, and post-upgrade validation.
+Everything to decide and check before, during and after a VMware upgrade.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-<div class="kb-grid kb-grid-5">
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="upgrade-planning/">
-  <strong>Upgrade Planning</strong>
-  <span>Upgrade scope, dependencies, timing, owners, and risk review.</span>
+  <strong>1. Plan</strong>
+  <span>Target, path, order, time and people.</span>
 </a>
 
 <a class="kb-card" href="compatibility-review/">
-  <strong>Compatibility Review</strong>
-  <span>Version compatibility across vCenter, ESXi, vSAN, NSX, VxRail, and Aria.</span>
+  <strong>2. Compatibility</strong>
+  <span>Products, hardware, backup and other tools.</span>
 </a>
 
 <a class="kb-card" href="pre-upgrade-checklist/">
-  <strong>Pre-Upgrade Checklist</strong>
-  <span>Required checks before upgrade execution.</span>
+  <strong>3. Before You Start</strong>
+  <span>The last checks, with commands.</span>
 </a>
 
 <a class="kb-card" href="rollback-planning/">
-  <strong>Rollback Planning</strong>
-  <span>Rollback notes, decision points, backups, snapshots, and vendor support expectations.</span>
-</a>
-
-<a class="kb-card" href="post-upgrade-validation/">
-  <strong>Post-Upgrade Validation</strong>
-  <span>Checks after upgrades across management, hosts, storage, networking, and monitoring.</span>
-</a>
-
-<a class="kb-card" href="upgrade-lessons-learned/">
-  <strong>Upgrade Lessons Learned</strong>
-  <span>Capture issues, fixes, timing, and changes for next maintenance window.</span>
-</a>
-
-<a class="kb-card" href="nsx-upgrade/">
-  <strong>NSX Upgrade</strong>
-  <span>NSX Manager and edge node upgrade sequence, pre-checks, and validation steps.</span>
-</a>
-
-<a class="kb-card" href="vcenter-upgrade/">
-  <strong>vCenter Upgrade</strong>
-  <span>vCenter VCSA upgrade procedure, pre-backup, SSH steps, and post-upgrade checks.</span>
+  <strong>4. Going Back</strong>
+  <span>What can be undone, and what can't.</span>
 </a>
 
 <a class="kb-card" href="vmware-platform-upgrade/">
-  <strong>VMware Platform Upgrade</strong>
-  <span>Full-stack upgrade order: vCenter, ESXi, vSAN, NSX, VxRail, and Aria.</span>
+  <strong>5. The Whole Platform</strong>
+  <span>The order of all parts, step by step.</span>
 </a>
+
+<a class="kb-card" href="vcenter-upgrade/">
+  <strong>vCenter</strong>
+  <span>Checks and steps for vCenter only.</span>
+</a>
+
+<a class="kb-card" href="nsx-upgrade/">
+  <strong>NSX</strong>
+  <span>Checks and the right order for your version.</span>
+</a>
+
+<a class="kb-card" href="post-upgrade-validation/">
+  <strong>6. After</strong>
+  <span>Prove that everything works.</span>
+</a>
+
+<a class="kb-card" href="upgrade-lessons-learned/">
+  <strong>7. Lessons Learned</strong>
+  <span>What to change before the next one.</span>
+</a>
+
 </div>
+
+!!! warning "vSphere 7 is out of general support"
+    It ended in **October 2025**. There's **no direct way from 7 to 9**: go to 8 first. vSphere 8 is supported until October 2027.

@@ -48,8 +48,9 @@ aria_suite -> validate
 
 | Version | GA Date | End of General Support | End of Technical Guidance | Notes |
 |---|---|---|---|---|
-| vSphere 8.0 | Oct 2022 | Oct 2027 | Oct 2029 | Current major version |
-| vSphere 7.0 | Apr 2020 | Apr 2025 | Apr 2027 | In Technical Guidance phase as of Apr 2025 |
+| vSphere 9.x | Jun 2025 | See Broadcom | See Broadcom | Current major version |
+| vSphere 8.0 | Oct 2022 | Oct 2027 | Oct 2029 | Supported |
+| vSphere 7.0 | Apr 2020 | Oct 2025 | Apr 2027 | **Out of general support.** Go to 8 first, there is no direct way to 9 |
 | vSphere 6.7 | Apr 2018 | Oct 2022 | Oct 2023 | **EOL** — upgrade required |
 | vSphere 6.5 | Nov 2016 | Oct 2021 | Oct 2022 | **EOL** |
 

@@ -1,107 +1,81 @@
 ---
 tags:
+  - inventory
+  - vmware
   - reference
-description: "Service accounts used for VMware platform integrations. All accounts must be vault-managed and reviewed quarterly."
+description: "Manage service accounts for VMware: a register, a small custom role with PowerCLI, a safe way to create them, and reviews."
 ---
-# VMware Service Account Inventory
+# VMware — Service Accounts
 
 <div class="kb-summary">
-Service accounts used for VMware platform integrations. All accounts must be vault-managed and reviewed quarterly.
+Know which programs sign in to vCenter, with which rights, and who looks after them.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-```d2
-direction: down
+!!! note "The rows are examples"
+    All names, addresses and numbers in the tables are invented. Copy the table and fill in your own. **Don't put real addresses, account names or gaps in your protection on a public page.**
 
-account_register: "Account Register" {shape: rectangle}
-permission_role_definitions: "Permission Role Definitions" {shape: rectangle}
-creating_a_service_account_in_ad: "Creating a Service Account in AD" {shape: rectangle}
-assigning_a_custom_vcenter_role: "Assigning a Custom vCenter Role" {shape: rectangle}
-quarterly_review_checklist: "Quarterly Review Checklist" {shape: rectangle}
-detecting_orphaned_accounts: "Detecting Orphaned Accounts" {shape: rectangle}
+| Account | Used by | Signs in to | Rights | Owner | Password change | Last review |
+|---|---|---|---|---|---|---|
+| `svc-vc-monitor` | Monitoring | vCenter | Read-only | Monitoring team | Automatic | YYYY-MM-DD |
+| `svc-vc-backup` | Backup | vCenter | Role from the backup vendor's guide | Backup team | Automatic | YYYY-MM-DD |
 
-account_register -> permission_role_definitions: uses
-permission_role_definitions -> creating_a_service_account_in_ad: uses
-creating_a_service_account_in_ad -> assigning_a_custom_vcenter_role: uses
-assigning_a_custom_vcenter_role -> quarterly_review_checklist: uses
-quarterly_review_checklist -> detecting_orphaned_accounts: uses
-```
+## Rules
 
-## Account Register
+- **One account for each product.** With a shared one, you can't see who did what, or turn one off
+- Give the rights from the **product vendor's list**, and not Administrator "because it works"
+- Nobody signs in with these accounts by hand
+- Keep the password in a vault, for example [CyberArk](../../../../security/products/cyberark/index.md), and never in a script
 
-| Account | Purpose | Target System | Permission Level | Owner | Rotation | Vault Path | Last Reviewed |
-|---|---|---|---|---|---|---|---|
-| svc-vcenter-backup | Backup job access | vCenter | Backup role (no config) | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-backup | YYYY-MM-DD |
-| svc-vcenter-aria | Aria Operations collection | vCenter | Read-only | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-aria | YYYY-MM-DD |
-| svc-vcenter-nsx | NSX Manager ↔ vCenter | vCenter + NSX | Administrator | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-nsx | YYYY-MM-DD |
-| svc-vcenter-srm | SRM site pair | vCenter (both sites) | SRM-specific role | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-srm | YYYY-MM-DD |
-| svc-vcenter-rp | RecoverPoint vCenter plugin | vCenter | RecoverPoint role | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-rp | YYYY-MM-DD |
-| svc-vcenter-veeam | Veeam proxy and API | vCenter | Veeam role | infra-team | 90 days | kv/infra/vcenter/svc-vcenter-veeam | YYYY-MM-DD |
-| svc-esxi-mgmt | Ansible ESXi host tasks | ESXi hosts | Host admin (restricted) | infra-team | 90 days | kv/infra/esxi/svc-esxi-mgmt | YYYY-MM-DD |
-| svc-aria-lcm | LCM deployment account | vCenter + LCM | Administrator | infra-team | 90 days | kv/infra/aria/svc-aria-lcm | YYYY-MM-DD |
+## Create one in Active Directory
 
-## Permission Role Definitions
-
-| Role | Permissions |
-|---|---|
-| Backup role | Snapshot create/delete, VM power state read, datastore browse |
-| Read-only | View-only across all objects; no write access |
-| RecoverPoint role | Snapshot, datastore, network — minimum for RP operations |
-| Veeam role | Snapshot, power ops, datastore, VIX API for guest interaction |
-| SRM-specific role | Protect/recover operations, no infrastructure changes |
-
-## Creating a Service Account in AD
+This asks for the password. **Don't write it into the command,** because it would stay in the history and the logs:
 
 ```powershell
-# Create service account
-New-ADUser -Name "svc-vcenter-backup" `
-    -SamAccountName "svc-vcenter-backup" `
-    -UserPrincipalName "svc-vcenter-backup@corp.local" `
-    -Path "OU=ServiceAccounts,OU=Infra,DC=corp,DC=local" `
-    -PasswordNeverExpires $true `
-    -AccountPassword (ConvertTo-SecureString "InitialP@ss" -AsPlainText -Force) `
-    -Enabled $true
-
-# Then rotate via CyberArk and store in vault
+New-ADUser -Name 'svc-vc-monitor' -SamAccountName 'svc-vc-monitor' `
+  -UserPrincipalName 'svc-vc-monitor@example.com' `
+  -Path 'OU=ServiceAccounts,DC=example,DC=com' `
+  -Description 'Monitoring reads vCenter. Owner: monitoring team' `
+  -AccountPassword (Read-Host 'Password' -AsSecureString) -Enabled $true
 ```
 
-## Assigning a Custom vCenter Role
+Then let your password vault change it, so that nobody knows it.
+
+## Give it rights in vCenter
+
+Example with the role *Read-only*, on the whole inventory:
 
 ```powershell
-# Create a custom role
-New-VIRole -Name "Backup-Role" -Privilege (
-    Get-VIPrivilege -Id "VirtualMachine.State.CreateSnapshot",
-                         "VirtualMachine.State.RemoveSnapshot",
-                         "VirtualMachine.State.RenameSnapshot",
-                         "Datastore.Browse",
-                         "Global.ManageCustomFields"
-)
-
-# Assign to account at cluster level
-New-VIPermission -Entity (Get-Cluster "Cluster01") `
-    -Principal "CORP\svc-vcenter-backup" `
-    -Role "Backup-Role" `
-    -Propagate $true
+$root = Get-Folder -NoRecursion
+New-VIPermission -Entity $root -Principal 'EXAMPLE\svc-vc-monitor' -Role 'ReadOnly' -Propagate $true
 ```
 
-## Quarterly Review Checklist
-
-- [ ] Confirm all accounts are in the register
-- [ ] Verify each account maps to an active integration (remove if tool is decommissioned)
-- [ ] Confirm last rotation date — flag if overdue
-- [ ] Confirm vault path is accessible and credential is current
-- [ ] Verify account permissions have not been elevated beyond required role
-- [ ] Check AD account is not locked or expired
-- [ ] Update "Last Reviewed" date in this register
-
-## Detecting Orphaned Accounts
+If a product needs more, make a role with only the privileges from its guide:
 
 ```powershell
-# List all vCenter local and AD-sourced permissions
-Get-VIPermission | Select-Object Entity, Principal, Role, Propagate |
-    Where-Object { $_.Principal -match "svc-" } |
-    Sort-Object Principal
+$ids = Get-Content ./privileges-from-vendor.txt      # one privilege ID on each line
+New-VIRole -Name 'Backup product' -Privilege (Get-VIPrivilege -Id $ids)
 ```
 
-Compare output against the register table — any `svc-` account not in the register is a candidate for removal.
+## Review, every three months
+
+```powershell
+Get-VIPermission | Select-Object Principal, Role, Entity, Propagate |
+  Sort-Object Principal | Export-Csv ./permissions.csv -NoTypeInformation
+```
+
+- [ ] Every account is in your list, and its product is still in use
+- [ ] No service account has the role `Admin` without a written reason
+- [ ] Each one has an owner who still works there
+- [ ] The passwords were changed as planned
+
+**Before you delete an account, turn it off and wait** for at least one full cycle of backups and reports.
+
+`Get-VIPermission` shows permissions on objects in the inventory. Also look at the **global permissions** and the groups in vCenter Single Sign-On, such as *Administrators*.
+
+## Verify
+
+Sign in as the account in a test: it can do its job, and **can't** do more, for example turn off a VM.
+
+Nothing here was run on a production system.

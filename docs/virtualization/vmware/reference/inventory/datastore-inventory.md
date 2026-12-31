@@ -1,180 +1,67 @@
 ---
 tags:
+  - inventory
+  - vmware
   - reference
-description: "Datastore Inventory reference covering Overview, Datastore Inventory Table, Fields Reference, Capacity Thresholds, Datastore Checklist."
+description: "List all vSphere datastores with PowerCLI: type, size, free space and hosts, plus limits and a checklist."
 ---
-# Datastore Inventory
+# VMware — Datastore Inventory
 
 <div class="kb-summary">
-Datastore Inventory reference covering Overview, Datastore Inventory Table, Fields Reference, Capacity Thresholds, Datastore Checklist.
+A template for your datastores, and a script that shows which ones are nearly full.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
-> Part of the [Inventory](index.md) reference.
+!!! note "The rows are examples"
+    All names, addresses and numbers in the tables are invented. Copy the table and fill in your own. **Don't put real addresses, account names or gaps in your protection on a public page.**
 
----
+| Datastore | Type | Storage system | Size | Used | Clusters | Owner | Notes |
+|---|---|---|---|---|---|---|---|
+| `ds-prod-fc-01` | VMFS 6 | *array and LUN ID* | 20 TB | 60% | `cl-prod-01` | Storage team | |
+| `ds-iso-nfs-01` | NFS 3 | *server and path* | 5 TB | 40% | All | Platform team | ISO files only |
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Datastore Inventory \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "> 70% used",
-        "zone": "Safe",
-        "val": 70
-      },
-      {
-        "metric": "> 70% used",
-        "zone": "Alert",
-        "val": 30
-      },
-      {
-        "metric": "> 80% used",
-        "zone": "Safe",
-        "val": 80
-      },
-      {
-        "metric": "> 80% used",
-        "zone": "Alert",
-        "val": 20
-      },
-      {
-        "metric": "> 90% used",
-        "zone": "Safe",
-        "val": 90
-      },
-      {
-        "metric": "> 90% used",
-        "zone": "Alert",
-        "val": 10
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+## Fill it with a script
+
+Connect with PowerCLI first. It asks for your password:
+
+```powershell
+Connect-VIServer -Server vcenter.example.com
 ```
 
-## Overview
+A read-only account is enough for this.
 
-Track all datastores presented to the vSphere environment. Update this inventory after any datastore creation, expansion, removal, or re-presentation event.
+```powershell
+Get-Datastore | Select-Object Name, Type, FileSystemVersion, State,
+  @{N='SizeGB';E={[math]::Round($_.CapacityGB)}},
+  @{N='FreeGB';E={[math]::Round($_.FreeSpaceGB)}},
+  @{N='UsedPct';E={[math]::Round(100*(1-$_.FreeSpaceGB/$_.CapacityGB))}},
+  @{N='Hosts';E={$_.ExtensionData.Host.Count}} |
+  Sort-Object UsedPct -Descending | Export-Csv ./datastores.csv -NoTypeInformation
+```
 
-## Datastore Inventory Table
+## Limits
 
-| Datastore Name | Type | Capacity (TB) | Free (TB) | % Used | Hosts Mounted | Backing Array | Protocol | VMFS Version | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| ds-prod-powermax-fc-01 | VMFS | 20 | 8 | 60% | All prod compute hosts | Dell PowerMax 2500 | FC | VMFS 6 | General production VMs |
-| ds-prod-powermax-fc-02 | VMFS | 20 | 5 | 75% | All prod compute hosts | Dell PowerMax 2500 | FC | VMFS 6 | General production VMs |
-| ds-prod-flasharray-fc-01 | VMFS | 10 | 6 | 40% | All prod compute hosts | Pure FlashArray //XL | FC | VMFS 6 | Latency-sensitive workloads |
-| vsanDatastore | vSAN | 46 | 22 | 52% | cl-prod-compute-01 | vSAN (internal) | vSAN | — | Production vSAN cluster |
-| ds-nfs-netapp-01 | NFS | 50 | 30 | 40% | All prod + mgmt hosts | NetApp AFF A400 | NFS v3 | — | ISOs, templates, backups |
+These are examples, not vendor limits. vCenter's own alarm warns at **75%** and turns red at **85%** by default.
 
-## Fields Reference
-
-| Field | Description |
+| Used | Do |
 |---|---|
-| Datastore Name | Follows naming standard: `<site>-<storage>-<protocol>-<##>` |
-| Type | VMFS, vSAN, NFS, vVols |
-| Capacity (TB) | Total provisioned size |
-| Free (TB) | Available space at last check |
-| % Used | Utilisation percentage |
-| Hosts Mounted | Which hosts or clusters have the datastore mounted |
-| Backing Array | Storage array providing the LUN or NFS export |
-| Protocol | FC, iSCSI, NFS v3, NFS v4.1, vSAN |
-| VMFS Version | VMFS 5 or VMFS 6 (not applicable for NFS/vSAN) |
-| Notes | Owner, usage, any capacity warnings or exceptions |
+| 75% | Look for old snapshots and unused VMs. Plan more space |
+| 85% | Add space or move VMs this week |
+| 95% | **Act now.** When it's full, VMs that need more space stop |
 
-## Capacity Thresholds
+- **Thin disks can fill a datastore although nobody adds a VM.** Compare the space you have promised with the size
+- The storage system can be full before the datastore is. Check both
+- vSAN needs free space for repairs, so use its own capacity view
 
-| Threshold | Action |
-|---|---|
-| > 70% used | Monitor closely — plan expansion or VM migration |
-| > 80% used | Alert raised — schedule expansion within 2 weeks |
-| > 90% used | Critical — immediate action required to free space or expand |
+## When you add a datastore
 
-## Datastore Checklist
+- [ ] Only the right hosts can see it, and **all** hosts of the cluster can
+- [ ] New block datastores use VMFS 6
+- [ ] Every host has more than one path, and the vendor's path settings
+- [ ] Monitoring watches the free space
+- [ ] The storage team knows what it's for
 
-When presenting a new datastore:
+## Verify
 
-- [ ] Datastore name follows the naming standard
-- [ ] LUN or NFS export is zoned/routed correctly and only to intended hosts
-- [ ] VMFS 6 used for all new block datastores
-- [ ] Datastore mounted to all required hosts (not just one)
-- [ ] Storage policy or tag applied to identify backing tier
-- [ ] Datastore added to monitoring capacity alerting
-- [ ] Inventory updated
+Every datastore in use has the state `Available` and an owner, and the number of hosts is what you expect.

@@ -38,9 +38,8 @@ get transport-nodes status
 Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 ```text
-1. NSX Manager (all 3 nodes) — control plane first
-2. Edge Nodes — north-south gateway impact; BGP reconverges
-3. ESXi Transport Nodes (host-by-host) — data plane impact; rolling
+NSX 4.2 on its own:  Upgrade Coordinator, Edge nodes, hosts, NSX Managers last
+VCF 9.1:             NSX Managers, vCenter, ESX hosts, Edge nodes, then finish NSX
 ```
 ```text
 Upgrade node 1 → node 1 reboots (cluster VIP on node 2 or 3)
