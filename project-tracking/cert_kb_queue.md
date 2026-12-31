@@ -7493,6 +7493,13 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     SnapMirror Cloud network path, whether changing peer encryption interrupts replication,
     what SVM replication copies, SnapCenter failover claims, ASA r2 steps, and the
     "Applies to" labels.
+  - B2 (2026-12-31): added policies and layouts, SVM recovery, active sync, cloud and S3, and
+    an exam map (NS0-165, NS0-528). Facts read in NetApp's ONTAP 9 guides, with a source link
+    per section. Not run on a real cluster. NetApp's certification pages refuse automated
+    requests (403), so the exam topics come from two training partners, who disagree on the
+    NCIE exam number (NS0-528 or NS0-527). Not covered: MetroCluster, Kubernetes protection,
+    NetApp Backup and Recovery in depth. NetApp's SVM page has an example with
+    `snapmirror create -discard-configs true` that doesn't match its own text; left out.
 - [x] storage/products/netapp/superna-eyeglass
 - [x] storage/products/pure/evergreen
 - [x] storage/products/pure/evergreen-one

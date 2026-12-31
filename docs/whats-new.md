@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — New SnapMirror pages, and an exam map
+
+- **Storage VM recovery:** all steps with commands, there and back. After a failover, servers with LUNs see nothing until you map the LUNs again. [Read it](storage/products/netapp/snapmirror/operations/svm-dr.md).
+- **Active sync:** if the Mediator is down, data is still copied, but no failover is possible. [Read it](storage/products/netapp/snapmirror/operations/active-sync.md).
+- **A vault can be healthy and still miss snapshots.** The labels on both sides must be the same. [Labels](storage/products/netapp/snapmirror/architecture/policies-and-topologies.md#labels-why-a-snapshot-isnt-copied).
+- **Cloud and S3:** SnapMirror Cloud and SnapMirror S3 are two different features. [Which one do you need?](storage/products/netapp/snapmirror/operations/object-storage.md).
+- **Exams:** NS0-165 and NS0-528, with the page to read for each topic. [Map](storage/products/netapp/snapmirror/learning-path/exam-map.md).
+- The facts come from NetApp's guides. Nothing was run on a real cluster.
+
 ### 2026-12-31 — Phones show design updates right away
 
 - After an update, some phones kept showing the old design. The site now tells them when there's a new one.

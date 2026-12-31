@@ -113,6 +113,7 @@ Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-
 
 ## See also
 
+- [Active Sync](../active-sync/)
 - [Snapmirror — Procedures](../procedures/)
 - [Snapmirror — CLI Reference](../cli-reference/)
 - [Snapmirror — Common Issues](../../troubleshooting/common-issues/)

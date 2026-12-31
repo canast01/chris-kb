@@ -85,6 +85,7 @@ Sources: [synchronous](https://docs.netapp.com/us-en/ontap/data-protection/snapm
 
 ## See also
 
+- [Policies and Layouts](../policies-and-topologies/)
 - [Snapmirror — Design Standards](../design-standards/)
 - [Snapmirror — Integrations](../integrations/)
 - [Snapmirror — Deploy](../../deploy/)

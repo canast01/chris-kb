@@ -22,13 +22,14 @@ section. Don't assume it can handle DR failover and failback.
 ## SVM disaster recovery
 
 SVM replication can copy volumes and some settings. Check what your configuration copies,
-then follow the [SVM recovery notes](../../operations/procedures/#svm-disaster-recovery).
+then follow [Storage VM Recovery](../../operations/svm-dr/).
 Check with NetApp and Superna before you use another tool to automate failover.
 
 ## Active sync
 
 Active sync protects consistency groups. Automatic failover needs a working Mediator and a
-supported host setup. NAS support starts in ONTAP 9.19.1. See NetApp's
+supported host setup. NAS support starts in ONTAP 9.19.1. See
+[Active Sync](../../operations/active-sync/) and NetApp's
 [requirements](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html).
 
 ## Cloud
@@ -36,7 +37,7 @@ supported host setup. NAS support starts in ONTAP 9.19.1. See NetApp's
 - **Cloud Volumes ONTAP:** check both versions in NetApp's
   [version table](https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html).
 - **Object storage:** see [SnapMirror Cloud](https://docs.netapp.com/us-en/ontap/data-protection/cloud-backup-with-snapmirror-task.html).
-  Its APIs are generally limited to backup partners.
+  Its APIs are generally limited to backup partners. See also [Cloud and S3](../../operations/object-storage/).
 
 ## REST API
 

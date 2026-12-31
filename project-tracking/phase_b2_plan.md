@@ -1,8 +1,8 @@
 # Phase B2 plan
 
-Drafted 2026-12-30 from the Phase A gap notes in `cert_kb_queue.md`. Phase B1 fixed wrong content. **Phase B2 adds the missing pages.** Started 2026-12-30, in the order below. The decisions below are still open, so no section is merged or moved.
+Drafted 2026-12-30 from the Phase A gap notes in `cert_kb_queue.md`. Phase B1 fixed wrong content. **Phase B2 adds the missing pages.** Started 2026-12-30, in the order below. Decision 1 is done (2026-12-30). The other decisions below are still open, so nothing else is merged or moved.
 
-Done: Veeam and NetBackup (2026-12-30), without NetBackup appliances (guides not found). Commvault (2026-12-31). Data Domain waits for Dell's guides.
+Done: Veeam and NetBackup (2026-12-30), without NetBackup appliances (guides not found). Commvault and SnapMirror (2026-12-31). Data Domain waits for Dell's guides.
 
 Each row lists only new pages. The full gap notes and exam sources stay in the queue. Page topics came from research done in July to November 2026, so check the exam page again before starting a section.
 
@@ -17,7 +17,7 @@ Each row lists only new pages. The full gap notes and exam sources stay in the q
 
 | # | Question | Suggestion |
 |---|---|---|
-| 1 | Merge `cloudiq` into `dell-aiops`? It's the same product under its new name | Yes, with redirects |
+| 1 | Merge `cloudiq` into `dell-aiops`? It's the same product under its new name | **Done** (2026-12-30) |
 | 2 | Move `insightiq` and `superna-eyeglass` from NetApp to Dell? They work with PowerScale | Yes, with redirects |
 | 3 | Merge `cod` into `fod`? They cover the same Dell program | Yes |
 | 4 | Remove the second Evergreen//One section inside `evergreen`? | Yes, keep `evergreen-one` |
@@ -123,7 +123,7 @@ Do `vmware-cloud-foundation` first, because the others link to it.
 | Section | Target | New pages |
 |---|---|---|
 | storage/products/dell/dell-aiops | No exam; vendor guide | Cybersecurity; Assistant; Collector; reports and tags; energy |
-| storage/products/dell/cloudiq | See decision 1 | None. Merge |
+| storage/products/dell/cloudiq | See decision 1 | None. Merged into dell-aiops |
 | storage/products/dell/apex-storage-as-a-service | No exam; vendor guide | Who does what; remote access; public cloud storage |
 | storage/products/dell/fod | No exam; program terms | Committed and buffer capacity; metering and billing; reviewing an invoice |
 | storage/products/dell/cod | See decision 3 | None. Merge |

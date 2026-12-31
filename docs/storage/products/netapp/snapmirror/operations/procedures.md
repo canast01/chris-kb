@@ -291,7 +291,8 @@ use the old paths.
 ## SVM disaster recovery
 
 SVM relationships use paths that end in a colon, such as `svm1:`. The order of the steps
-**isn't the same** as for a volume, so follow NetApp's steps:
+**isn't the same** as for a volume. All steps with commands:
+[Storage VM Recovery](../svm-dr/). In short:
 
 - **[Failover](https://docs.netapp.com/us-en/ontap/data-protection/make-svm-destination-volumes-writeable-task.html):**
   quiesce, abort and break the relationship. If you used `-identity-preserve true`, stop
@@ -334,7 +335,8 @@ Delete the destination volume only after you've confirmed that nobody needs its 
 ## Set up active sync (formerly SM-BC)
 
 Active sync protects **consistency groups**, not single volumes. It needs a Mediator, and
-the steps depend on your design. Use NetApp's guides to
+the steps depend on your design. Start with [Active Sync](../active-sync/), then use
+NetApp's guides to
 [set up protection](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/protect-task.html) and
 [check the requirements](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html).
 NAS support starts in ONTAP 9.19.1.

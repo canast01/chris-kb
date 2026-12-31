@@ -26,6 +26,7 @@ t -> a: "snapmirror break, for DR"
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Replication types, components, connectivity, CLI commands, DR failover sequence, and SVM-level replication.</span></a>
+<a class="kb-card" href="policies-and-topologies/"><strong>Policies and Layouts</strong><span>What is copied and kept, fan-out, cascade and licenses.</span></a>
 <a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with other platforms and external systems.</span></a>
 <a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Naming conventions, policy baseline, and configuration checklist.</span></a>
 </div>

@@ -51,6 +51,7 @@ SnapMirror design standards: async vs. sync policy selection, RPO and retention 
 
 ## See also
 
+- [Policies and Layouts](../policies-and-topologies/)
 - [Snapmirror — How It Works](../how-it-works/)
 - [Snapmirror — Integrations](../integrations/)
 - [Snapmirror — Deploy](../../deploy/)

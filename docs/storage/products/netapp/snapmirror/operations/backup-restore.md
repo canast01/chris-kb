@@ -102,6 +102,7 @@ Follow the [SVM disaster recovery](../procedures/#svm-disaster-recovery) notes. 
 
 ## See also
 
+- [Cloud and S3](../object-storage/)
 - [Snapmirror — Procedures](../procedures/)
 - [Snapmirror — Health Checks](../health-checks/)
 - [Snapmirror — Common Issues](../../troubleshooting/common-issues/)
