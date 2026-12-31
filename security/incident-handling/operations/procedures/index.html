@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for...">
+        <meta name="description" content="Handle a security incident step by step: declare it, isolate systems, save evidence, block accounts, remove the attacker, restore, and review.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Incident Handling — Standard Procedures - Chris KB</title>
+        <title>Incident Handling — Procedures - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Handling — Standard Procedures", "url": "https://chrisanastasiadis.com/security/incident-handling/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Handling — Procedures", "url": "https://chrisanastasiadis.com/security/incident-handling/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Handle a security incident step by step: declare it, isolate systems, save evidence, block accounts, remove the attacker, restore, and review.", "dateModified": "2026-12-31", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Incident Handling — Standard Procedures - Chris KB" />
-<meta property="og:description" content="Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for..." />
+<meta property="og:title" content="Incident Handling — Procedures - Chris KB" />
+<meta property="og:description" content="Handle a security incident step by step: declare it, isolate systems, save evidence, block accounts, remove the attacker, restore, and review." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/incident-handling/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/security/incident-handling/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Incident Handling — Standard Procedures - Chris KB" />
-<meta property="twitter:description" content="Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for..." />
+<meta property="twitter:title" content="Incident Handling — Procedures - Chris KB" />
+<meta property="twitter:description" content="Handle a security incident step by step: declare it, isolate systems, save evidence, block accounts, remove the attacker, restore, and review." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/incident-handling/operations/procedures/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#incident-handling-standard-procedures" class="md-skip">
+        <a href="#incident-handling-procedures" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Incident Handling — Standard Procedures
+              Incident Handling — Procedures
             
           </span>
         </div>
@@ -3319,7 +3319,7 @@
   <span class="md-ellipsis">
     
   
-    Incident Handling — Release Notes
+    Incident Handling — Changes to Know About
   
 
     
@@ -3422,7 +3422,7 @@
   <span class="md-ellipsis">
     
   
-    Incident Handling — Frequently Asked Questions
+    Incident Handling — FAQ
   
 
     
@@ -6865,7 +6865,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Incident Handling — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Incident Handling — FAQ</span>
     </a>
     
 
@@ -6908,461 +6908,206 @@
   
 
 
-<h1 id="incident-handling-standard-procedures">Incident Handling — Standard Procedures<a class="headerlink" href="#incident-handling-standard-procedures" title="Permanent link">&para;</a></h1>
+<h1 id="incident-handling-procedures">Incident Handling — Procedures<a class="headerlink" href="#incident-handling-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Standard procedures covering the full incident lifecycle: declaration through post-incident review and runbook update. Follow these steps in sequence for any security, infrastructure, or availability incident.</p>
+<p>Handle a security incident from the first call to the review. For an outage without an attacker, use your normal outage process.</p>
+<p><em>Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware vSphere 8 and 9, and NSX</em></p>
 </div>
-<hr />
-<p><img alt="Incident Handling — Standard Procedures diagram: Declare an Incident, Assemble the Incident Response Team, Isolate Affected Systems, Preserve Evidence" src="kroki-generated-6493dc68-af62-3870-91e9-293e6da112ac.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>The security lead decides.</strong> These steps help you do what they ask. They don't replace your incident plan</li>
+<li><strong>Use a clean computer and a clean admin account.</strong> If you sign in to an affected server with a powerful account, the attacker may steal it</li>
+<li><strong>Talk outside the affected systems</strong>, for example by phone</li>
+<li><strong>Write everything down</strong>, with the time and time zone: what you saw, what you did, who decided</li>
 </ul>
-<hr />
-<h2 id="declare-an-incident">Declare an Incident<a class="headerlink" href="#declare-an-incident" title="Permanent link">&para;</a></h2>
-<p>An incident is formally declared when an event meets severity criteria. Early declaration ensures timely escalation and resource mobilisation.</p>
-<p><strong>Severity criteria:</strong></p>
+<p><img alt="Before you begin diagram: Declare it, name one leader, Isolate, Save evidence, Block accounts, Look for more affected systems, Found more?" src="kroki-generated-3d8e4441-64b8-38a5-a4bd-32e0ba1fb4b2.svg" /></p>
+<h2 id="declare-the-incident">Declare the Incident<a class="headerlink" href="#declare-the-incident" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Choose a level from the <a href="../../#how-serious-is-it">table</a>. In doubt, take the higher one.</li>
+<li>Name <strong>one</strong> person who leads. Others: a technical lead, someone who writes the log, and someone who talks to management.</li>
+<li>Open a call or a chat on a system that isn't affected.</li>
+<li>Open a ticket with little detail and <strong>few readers</strong>. The attacker may read tickets too.</li>
+<li>Tell legal early if personal, customer or card data may be affected. See <a href="../../#who-must-be-told-and-when">the deadlines</a>.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SECURITY INCIDENT - P1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Time: 14:05 UTC
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>What we know: files on FILE01 are being encrypted
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Leader: &lt;name&gt;, &lt;phone&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Call: &lt;number&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Don't use company mail or chat for this. Don't restart anything.
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Next update: 14:35 UTC
+</code></pre></div>
+<h2 id="isolate">Isolate<a class="headerlink" href="#isolate" title="Permanent link">&para;</a></h2>
+<p><strong>Which comes first, isolating or evidence?</strong> If the attack is spreading, isolate first. If it's quiet, the security lead may want memory saved first, or may want to disconnect all affected systems at the same moment, so that the attacker isn't warned.</p>
+<div class="admonition warning">
+<p class="admonition-title">This stops the service</p>
+<p>Tell the owner. Be extra careful with domain controllers, DNS, storage and hypervisors: many other systems stop with them.</p>
+</div>
 <table>
 <thead>
 <tr>
-<th>Priority</th>
-<th>Definition</th>
-<th>Examples</th>
+<th>Method</th>
+<th>How</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>P1</td>
-<td>Critical — production down, data breach, active intrusion</td>
-<td>Ransomware, complete service outage, confirmed data exfiltration</td>
+<td>Security software</td>
+<td>For example, in Microsoft Defender: open the device, then <strong>Isolate device</strong></td>
+<td>Often the best choice: the server stays connected to Defender, so you can still investigate</td>
 </tr>
 <tr>
-<td>P2</td>
-<td>High — significant degradation, potential breach, key system impaired</td>
-<td>Failed authentication flood, partial outage, suspected compromise</td>
+<td>Virtual machine</td>
+<td>vSphere Client: <strong>Edit Settings</strong>, open each network adapter, clear <strong>Connected</strong> and <strong>Connect At Power On</strong></td>
+<td>Do it for <strong>every</strong> adapter. The VM keeps running, and its memory stays</td>
 </tr>
 <tr>
-<td>P3</td>
-<td>Medium — limited impact, no immediate data risk, workaround available</td>
-<td>Single system anomaly, suspicious process on non-critical host</td>
+<td>NSX</td>
+<td>Put the VM in a quarantine group used by a prepared policy</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>Network switch</td>
+<td>The network team turns off the port or moves it to a quarantine VLAN</td>
+<td>Never do this to an ESXi host's port to isolate one VM: it hits all VMs on the host</td>
+</tr>
+<tr>
+<td>Cable</td>
+<td>Pull it, and turn off Wi-Fi</td>
+<td>Works when nothing else does</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Steps:</strong></p>
-<ol>
-<li>
-<p>Confirm the event meets P1/P2/P3 criteria above. If uncertain, treat as the higher severity.</p>
-</li>
-<li>
-<p>Create an incident ticket in the ticketing system with:</p>
-</li>
-<li>Incident priority (P1/P2/P3)</li>
-<li>One-line description of the observed symptom</li>
-<li>Affected systems or services</li>
-<li>
-<p>Time first observed</p>
-</li>
-<li>
-<p>Send initial notification using the communication template:
-<code>text
-   INCIDENT DECLARED — &lt;Priority&gt;
-   Time: &lt;HH:MM UTC&gt;
-   Summary: &lt;one sentence&gt;
-   Affected: &lt;system/service&gt;
-   IC: &lt;name&gt;
-   Bridge: &lt;call link or channel&gt;
-   Next update in: 30 minutes</code></p>
-</li>
-<li>
-<p>Open the incident bridge (Slack channel, conference call, or Teams channel) and pin the ticket link.</p>
-</li>
-<li>
-<p>Log the declaration time in the incident timeline.</p>
-</li>
-</ol>
-<hr />
-<h2 id="assemble-the-incident-response-team">Assemble the Incident Response Team<a class="headerlink" href="#assemble-the-incident-response-team" title="Permanent link">&para;</a></h2>
-<p>Assign roles immediately after declaration to ensure clear ownership throughout the incident.</p>
-<p><strong>Core roles:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Responsibility</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Incident Commander (IC)</td>
-<td>Owns the incident end-to-end; drives decisions; communicates status</td>
-</tr>
-<tr>
-<td>Technical Lead</td>
-<td>Leads investigation and remediation; coordinates technical responders</td>
-</tr>
-<tr>
-<td>Communications Lead</td>
-<td>Manages stakeholder updates, executive notifications, and external comms</td>
-</tr>
-<tr>
-<td>Executive Sponsor</td>
-<td>Available for P1 escalations; authorises emergency change or spend</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Steps:</strong></p>
-<ol>
-<li>
-<p>IC pages the on-call Technical Lead via the alerting system (PagerDuty or equivalent).</p>
-</li>
-<li>
-<p>For P1: simultaneously notify the Communications Lead and Executive Sponsor via phone or high-priority page.</p>
-</li>
-<li>
-<p>Announce role assignments in the incident bridge at the start of the call:
-<code>text
-   IC: &lt;name&gt; | Tech Lead: &lt;name&gt; | Comms: &lt;name&gt; | Exec: &lt;name&gt;</code></p>
-</li>
-<li>
-<p>Technical Lead recruits additional SMEs (network, storage, security, application) as the scope becomes clear.</p>
-</li>
-<li>
-<p>Document the team roster and join time in the incident ticket.</p>
-</li>
-<li>
-<p>Maintain a contact list in the format:
-<code>text
-   &lt;Role&gt; | &lt;Name&gt; | &lt;Phone&gt; | &lt;Pager/Slack handle&gt; | &lt;Time paged&gt;</code></p>
-</li>
-</ol>
-<hr />
-<h2 id="isolate-affected-systems">Isolate Affected Systems<a class="headerlink" href="#isolate-affected-systems" title="Permanent link">&para;</a></h2>
-<p>Immediately isolate compromised or suspected systems to prevent lateral movement before full investigation begins.</p>
-<ol>
-<li><strong>vCenter network isolation</strong> — disconnect the VM's NIC without powering it off (preserves memory for forensics):</li>
-<li>
-<p>vCenter → select VM → Edit Settings → Network Adapter → uncheck <strong>Connected</strong> → OK.</p>
-</li>
-<li>
-<p><strong>NSX Distributed Firewall (DFW) block</strong> — add an emergency deny rule for the affected VM:</p>
-</li>
-<li>
-<p>NSX Manager → Security → Distributed Firewall → add a rule at the top:</p>
+<p><strong>For NSX, prepare this before an incident:</strong> a group that contains VMs with a quarantine tag, and a policy in the <strong>Emergency</strong> category with <strong>two</strong> drop rules:</p>
 <ul>
-<li>Source: affected VM's security group</li>
-<li>Destination: Any</li>
-<li>Action: Drop</li>
-<li>Apply immediately.</li>
+<li>From the quarantine group to any</li>
+<li>From any to the quarantine group</li>
 </ul>
-</li>
-<li>
-<p><strong>VLAN reassignment</strong> — move the port to a quarantine VLAN if DFW is not available:</p>
-</li>
-<li>vCenter → Host → Networking → locate the VM's port group → reassign to <code>VLAN-QUARANTINE</code>.</li>
-<li>
-<p>Or on the physical switch: <code>switchport access vlan &lt;quarantine-vlan&gt;</code> on the relevant port.</p>
-</li>
-<li>
-<p><strong>Firewall perimeter block</strong> — if the affected IP may have initiated outbound connections, add a deny rule at the perimeter firewall for the affected IP.</p>
-</li>
-<li>
-<p>Confirm isolation by verifying no traffic is flowing from the isolated IP (check firewall logs or NetFlow).</p>
-</li>
-<li>
-<p>Log the isolation action in the incident ticket: system name, IP, method used, and time isolated.</p>
-</li>
-</ol>
-<hr />
-<h2 id="preserve-evidence">Preserve Evidence<a class="headerlink" href="#preserve-evidence" title="Permanent link">&para;</a></h2>
-<p>Collect volatile and persistent evidence before any remediation step that could alter or destroy it.</p>
+<p>One rule alone leaves the other direction open. If you need access for evidence, put a narrow allow rule above them. Check that the VM isn't on the firewall's exclusion list, and that connections that were already open have stopped.</p>
+<p><strong>Many systems at once?</strong> CISA advises taking the network offline at the switch. <strong>Turn a computer off only if you can't disconnect it.</strong> What was in memory is then lost.</p>
+<p><strong>Check it:</strong> from another system, try to reach the isolated one with IPv4 and IPv6. Look in the firewall log for traffic from its address.</p>
+<p><strong>Protect your backups now.</strong> Disconnect the backup server from the affected network if you can, pause jobs that delete old copies, and check that nobody has deleted anything.</p>
+<h2 id="save-evidence">Save Evidence<a class="headerlink" href="#save-evidence" title="Permanent link">&para;</a></h2>
+<p>Take first what disappears first: memory, then connections and processes, then disks, then logs that are stored elsewhere.</p>
+<p><strong>Never save evidence on the affected disk.</strong> That can overwrite deleted files. Use a separate drive or a protected share. In the examples it's <code>E:\</code> and <code>/mnt/evidence</code>.</p>
+<p><strong>A virtual machine: use a snapshot with memory.</strong> You don't have to sign in to the VM, so the attacker sees less.</p>
 <ol>
-<li><strong>VM memory dump</strong> — take a memory snapshot before any reboot or shutdown:</li>
-<li>In vCenter: right-click VM → <strong>Snapshot</strong> → <strong>Take Snapshot</strong> → check <strong>Quiesce guest file system</strong> off, check <strong>Include virtual machine's memory</strong> on.</li>
-<li>
-<p>On Linux using <code>avml</code>:
-     <code>bash
-     avml /evidence/&lt;hostname&gt;-memory-$(date +%Y%m%d%H%M).lime</code></p>
-</li>
-<li>
-<p><strong>Disk image</strong> — clone the VM disk before remediation:</p>
-</li>
-<li>
-<p>In vCenter: right-click VM → <strong>Clone</strong> → <strong>Clone to Virtual Machine</strong> → name it <code>&lt;hostname&gt;-evidence-&lt;date&gt;</code>.</p>
-</li>
-<li>
-<p><strong>Log collection</strong> — export relevant logs before log rotation:
-   <code>powershell
-   # Windows: export Security and System event logs
-   wevtutil epl Security C:\evidence\Security-&lt;hostname&gt;-&lt;date&gt;.evtx
-   wevtutil epl System C:\evidence\System-&lt;hostname&gt;-&lt;date&gt;.evtx</code>
-   <code>bash
-   # Linux: copy auth, syslog, and application logs
-   cp /var/log/auth.log /evidence/
-   cp /var/log/syslog /evidence/
-   journalctl &gt; /evidence/journal-&lt;hostname&gt;-$(date +%Y%m%d).log</code></p>
-</li>
-<li>
-<p><strong>Network capture</strong> — if the threat is active, start a packet capture on the affected segment.</p>
-</li>
-<li>
-<p>Hash all collected evidence files (SHA-256) and record the hashes in the incident ticket:
-   <code>powershell
-   Get-FileHash &lt;evidence-file&gt; -Algorithm SHA256</code></p>
-</li>
-<li>
-<p>Write-protect or place evidence in a read-only network share accessible only to the IR team.</p>
-</li>
-<li>
-<p>Document chain of custody: who collected each item, when, and where it is stored.</p>
-</li>
+<li>Check free space on the datastore. The snapshot needs about as much as the VM's memory, and it grows afterwards.</li>
+<li>In the vSphere Client, open the VM's <strong>Snapshots</strong> tab, then <strong>Take Snapshot</strong>. Select <strong>the virtual machine's memory</strong>. Don't use quiescing. The VM pauses for a moment.</li>
+<li>Copy the snapshot's <code>.vmsn</code> and <code>.vmem</code> files <strong>and</strong> the disks to the evidence storage.</li>
+<li>Never revert to this snapshot on the original VM. A snapshot isn't a backup: remove it when the security lead agrees.</li>
 </ol>
-<hr />
-<h2 id="contain-the-threat">Contain the Threat<a class="headerlink" href="#contain-the-threat" title="Permanent link">&para;</a></h2>
-<p>Stop the threat from spreading while preserving the ability to investigate. Containment actions depend on the threat type.</p>
+<p><strong>A physical Linux server:</strong> run a tested copy of AVML from the evidence drive.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>/mnt/evidence/avml<span class="w"> </span>acquire<span class="w"> </span>/mnt/evidence/host01.lime
+</code></pre></div>
+<p>It doesn't work if the kernel's <em>lockdown</em> feature is on. Older versions don't have the word <code>acquire</code>. Every tool you run changes the memory a little, so write down what you ran.</p>
+<p><strong>Processes, connections and logs:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Windows. Run as administrator. E: is the evidence drive</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">o</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">E</span><span class="p">:\</span><span class="n">time</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_Process</span> <span class="p">|</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="nb">Select-Object</span> <span class="n">ProcessId</span><span class="p">,</span> <span class="n">ParentProcessId</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CreationDate</span><span class="p">,</span> <span class="n">CommandLine</span> <span class="p">|</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="nb">Export-Csv</span> <span class="n">E</span><span class="p">:\</span><span class="n">processes</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-NetTCPConnection</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">E</span><span class="p">:\</span><span class="n">connections</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">Security</span> <span class="n">E</span><span class="p">:\</span><span class="n">Security</span><span class="p">.</span><span class="n">evtx</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">System</span> <span class="n">E</span><span class="p">:\</span><span class="n">System</span><span class="p">.</span><span class="n">evtx</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-FileHash</span> <span class="n">E</span><span class="p">:\*</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$HOME\hashes.csv"</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Linux. /mnt/evidence is a separate drive</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>-i
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">cd</span><span class="w"> </span>/mnt/evidence
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>date<span class="w"> </span>--iso-8601<span class="o">=</span>seconds<span class="w"> </span>&gt;<span class="w"> </span>time.txt
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ps<span class="w"> </span>-eo<span class="w"> </span>pid,ppid,user,lstart,cmd<span class="w"> </span>&gt;<span class="w"> </span>processes.txt
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ss<span class="w"> </span>-tunap<span class="w"> </span>&gt;<span class="w"> </span>connections.txt
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>journalctl<span class="w"> </span>--no-pager<span class="w"> </span>-o<span class="w"> </span><span class="nb">export</span><span class="w"> </span>&gt;<span class="w"> </span>journal.export
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>tar<span class="w"> </span>-cpf<span class="w"> </span>varlog.tar<span class="w"> </span>/var/log
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>sha256sum<span class="w"> </span>*<span class="w"> </span>&gt;<span class="w"> </span>/root/evidence-hashes.txt
+</code></pre></div>
+<p>A compromised server can lie: attackers sometimes replace tools or hide processes. Compare with the security software and the firewall.</p>
+<p><strong>For every item, record</strong> who took it, when, from where, its SHA-256 hash, and who had it since. Work on a copy, never on the original.</p>
+<p><strong>In the cloud or with an EDR tool,</strong> use its own function. Defender has <strong>Collect investigation package</strong>.</p>
+<h2 id="block-accounts">Block Accounts<a class="headerlink" href="#block-accounts" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p><strong>Lock compromised accounts</strong> — disable any accounts known or suspected to be compromised:
-   <code>powershell
-   Disable-ADAccount -Identity &lt;username&gt;</code></p>
-</li>
-<li>
-<p><strong>Revoke active sessions</strong> — force log-off active sessions on affected systems:
-   <code>powershell
-   # On Windows, force log off a user session
-   query session /server:&lt;server&gt;
-   logoff &lt;SessionID&gt; /server:&lt;server&gt;</code></p>
-</li>
-<li>
-<p><strong>Revoke tokens</strong> — if OAuth/OIDC tokens are compromised, invalidate them via the identity provider (Entra ID, Okta, etc.).</p>
-</li>
-<li>
-<p><strong>Disable compromised service accounts</strong> in Active Directory:
-   <code>powershell
-   Disable-ADAccount -Identity &lt;service-account-name&gt;</code></p>
-</li>
-<li>
-<p><strong>Rotate compromised secrets</strong> — change passwords for any credentials that may have been exposed; update in CyberArk immediately.</p>
-</li>
-<li>
-<p><strong>Block malicious IPs or domains</strong> — add block entries to the perimeter firewall and DNS sinkhole.</p>
-</li>
-<li>
-<p><strong>Disable affected services</strong> temporarily if they are the attack vector:
-   <code>powershell
-   Stop-Service &lt;ServiceName&gt;
-   Set-Service &lt;ServiceName&gt; -StartupType Disabled</code></p>
-</li>
-<li>
-<p>Document each containment action with the exact command, operator, and timestamp.</p>
-</li>
+<li>Block the account and end its sessions. The commands are in <a href="../../../security-monitoring/operations/#a-suspicious-sign-in">A Suspicious Sign-In</a>.</li>
+<li><strong>Service account?</strong> Ask the owner what stops when you block it. If it must stay on, change its password and limit where it can sign in.</li>
+<li>Change every password, key and token that was stored on or typed into the affected system. In CyberArk, use <strong>Change</strong> for accounts it manages.</li>
+<li>Signing a user out of Windows with <code>logoff</code> isn't enough. It doesn't end cloud sessions or make a stolen password useless.</li>
+<li><strong>Was a domain controller or a domain admin account affected?</strong> Treat the whole domain as affected, and get expert help. The plan will include changing the <code>krbtgt</code> password <strong>twice</strong>. Wait at least 10 hours between the two, or longer if your ticket lifetime is longer. All users and computers can notice this, so don't do it on your own.</li>
 </ol>
-<hr />
-<h2 id="eradicate-the-root-cause">Eradicate the Root Cause<a class="headerlink" href="#eradicate-the-root-cause" title="Permanent link">&para;</a></h2>
-<p>Remove the threat from the environment after containment. Do not proceed to recovery until eradication is confirmed.</p>
+<h2 id="find-everything-that-is-affected">Find Everything That Is Affected<a class="headerlink" href="#find-everything-that-is-affected" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> you remove anything. If you clean one server while the attacker still sits on another, they come back.</p>
 <ol>
-<li>
-<p><strong>Malware scan</strong> — run a full AV/EDR scan on the affected system and all systems with which it communicated:
-   <code>powershell
-   # Windows Defender full scan example
-   Start-MpScan -ScanType FullScan</code></p>
-</li>
-<li>
-<p><strong>Identify backdoors</strong> — review scheduled tasks, startup items, registry run keys, and local user accounts added during the incident window:
-   <code>powershell
-   Get-ScheduledTask | Where-Object { $_.Date -gt "&lt;incident-start&gt;" }
-   Get-LocalUser | Where-Object { $_.CreateDate -gt "&lt;incident-start&gt;" }</code></p>
-</li>
-<li>
-<p><strong>Remove malicious artefacts</strong> — delete identified malware files, unauthorised user accounts, and malicious scheduled tasks.</p>
-</li>
-<li>
-<p><strong>Apply the security patch or configuration fix</strong> that closes the exploited vulnerability. Test in a non-production environment first if time permits.</p>
-</li>
-<li>
-<p><strong>Verify clean state</strong> — re-run AV/EDR scan after remediation and confirm no detections.</p>
-</li>
-<li>
-<p><strong>Check lateral movement scope</strong> — review authentication logs and EDR telemetry to confirm no other systems were compromised; eradicate from those as well.</p>
-</li>
-<li>
-<p>Document every artefact removed with its file path, hash, and deletion time.</p>
-</li>
+<li>Take the signs you have found: addresses, file hashes, account names, program names.</li>
+<li>Search for them in <strong>all</strong> logs and in the security software, not only on this server.</li>
+<li>Look at where the affected accounts signed in.</li>
+<li>Look for ways to come back:</li>
 </ol>
-<hr />
-<h2 id="restore-systems">Restore Systems<a class="headerlink" href="#restore-systems" title="Permanent link">&para;</a></h2>
-<p>Bring systems back to service from a known-good state only after eradication is confirmed.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># New services, tasks, users and admins since a date</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$since</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="s1">'2026-12-01'</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">7045</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=</span><span class="nv">$since</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4697</span><span class="p">,</span><span class="n">4698</span><span class="p">,</span><span class="n">4720</span><span class="p">,</span><span class="n">4728</span><span class="p">,</span><span class="n">4732</span><span class="p">,</span><span class="n">4756</span><span class="p">,</span><span class="n">1102</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=</span><span class="nv">$since</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Files changed since a date, users with full rights, and SSH keys</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>find<span class="w"> </span>/etc/systemd/system<span class="w"> </span>/etc/cron*<span class="w"> </span>/var/spool/cron<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-newermt<span class="w"> </span><span class="m">2026</span>-12-01<span class="w"> </span>-ls
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3 == 0'</span><span class="w"> </span>/etc/passwd
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>sudo<span class="w"> </span>find<span class="w"> </span>/root<span class="w"> </span>/home<span class="w"> </span>-name<span class="w"> </span>authorized_keys<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-l<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
+</code></pre></div>
+<p>An empty result proves little. Logs can be deleted and file dates can be changed. A <em>cleared</em> log (event 1102) is itself a warning.</p>
 <ol>
-<li><strong>Select restore method</strong> based on the level of compromise:</li>
-<li>Full rebuild from golden image (preferred for confirmed compromise).</li>
-<li>
-<p>Restore from a backup taken before the incident window (confirm the backup pre-dates the intrusion).</p>
-</li>
-<li>
-<p><strong>Restore from backup:</strong>
-   <code>cmd
-   # Windows Server Backup restore example
-   wbadmin start recovery -version:&lt;backup-version&gt; -itemType:Volume -items:&lt;drive-letter&gt;: -recoveryTarget:&lt;target&gt;</code>
-   Or restore the VM from a pre-incident snapshot in vCenter.</p>
-</li>
-<li>
-<p><strong>Verify file integrity</strong> after restore:
-   <code>powershell
-   sfc /scannow</code></p>
-</li>
-<li>
-<p><strong>Apply current patches</strong> before reconnecting to the network — patch the system to current levels.</p>
-</li>
-<li>
-<p><strong>Reconnect in a controlled sequence:</strong></p>
-</li>
-<li>Re-enable the VM NIC in vCenter.</li>
-<li>Remove the emergency NSX DFW block rule.</li>
-<li>
-<p>Monitor traffic from the restored system for 30 minutes before declaring it clean.</p>
-</li>
-<li>
-<p><strong>Validate application functionality</strong> — run smoke tests or ask the application owner to confirm normal operation.</p>
-</li>
-<li>
-<p><strong>Re-enable accounts and services</strong> that were disabled during containment once the system is confirmed clean.</p>
-</li>
-<li>
-<p>Log the restore completion time and validation result in the incident ticket.</p>
-</li>
+<li>Find <strong>how</strong> they got in. Until you know, assume they can do it again.</li>
 </ol>
-<hr />
-<h2 id="conduct-post-incident-review">Conduct Post-Incident Review<a class="headerlink" href="#conduct-post-incident-review" title="Permanent link">&para;</a></h2>
-<p>Hold a post-incident review (PIR) within 5 business days of incident closure to understand what happened and prevent recurrence.</p>
+<h2 id="remove-the-attacker">Remove the Attacker<a class="headerlink" href="#remove-the-attacker" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>Circulate the incident ticket and timeline to all participants before the meeting.</p>
-</li>
-<li>
-<p><strong>Reconstruct the timeline</strong> in chronological order:</p>
-</li>
-<li>Initial indicator of compromise (IOC) or alert.</li>
-<li>Each action taken by the attacker (if applicable).</li>
-<li>Each action taken by the IR team.</li>
-<li>
-<p>Resolution and restoration.</p>
-</li>
-<li>
-<p><strong>Apply the 5-Whys methodology</strong> to reach the root cause:</p>
-</li>
-<li>Why did the incident occur?</li>
-<li>Why was that condition allowed to exist?</li>
-<li>
-<p>Repeat until the systemic cause is identified (typically 5 levels deep).</p>
-</li>
-<li>
-<p><strong>Identify contributing factors:</strong></p>
-</li>
-<li>Detection gap (would better monitoring have caught this earlier?)</li>
-<li>Response gap (did the team have the right tools and access?)</li>
-<li>
-<p>Prevention gap (could a control have prevented the incident?)</p>
-</li>
-<li>
-<p><strong>Document lessons learned</strong> — at minimum record:</p>
-</li>
-<li>What went well.</li>
-<li>What could have been done faster or better.</li>
-<li>
-<p>Specific action items with owners and due dates.</p>
-</li>
-<li>
-<p>Assign each action item to an owner with a 30/60/90-day target and track in the ticketing system.</p>
-</li>
+<li>Agree on a time, and do it on all affected systems together.</li>
+<li><strong>Rebuild</strong> affected servers from a clean installation. Cleaning is only for harmless cases that you fully understand. A virus scan without findings doesn't prove that a server is clean.</li>
+<li>Close the way in: install the update, turn off the exposed service, or fix the setting.</li>
+<li>Remove accounts, keys, app permissions and rules that the attacker made.</li>
+<li>Block their addresses and domains. This helps for a while only, because they change.</li>
 </ol>
-<hr />
-<h2 id="write-the-incident-report">Write the Incident Report<a class="headerlink" href="#write-the-incident-report" title="Permanent link">&para;</a></h2>
-<p>Produce a written incident report within 5 business days of closure. The report is the permanent record of the incident.</p>
-<p><strong>Required sections:</strong></p>
+<p>Keep the evidence. Don't delete the old disks until the security lead <strong>and</strong> legal agree.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p><strong>Executive Summary</strong> — 1 paragraph, non-technical: what happened, impact, and outcome. Written for C-level readers.</p>
-</li>
-<li>
-<p><strong>Timeline</strong> — chronological table of all key events:
-   | Time (UTC) | Event | Actor |
-   |------------|-------|-------|
-   | 08:14      | Alert fired in SIEM | Automated |
-   | 08:22      | IC declared P2 incident | J. Smith |</p>
-</li>
-<li>
-<p><strong>Impact Assessment</strong> — systems affected, data involved, users impacted, duration of outage or degradation.</p>
-</li>
-<li>
-<p><strong>Root Cause</strong> — the technical root cause identified during the PIR, written in plain language.</p>
-</li>
-<li>
-<p><strong>Actions Taken</strong> — bullet list of every containment, eradication, and recovery action with timestamps.</p>
-</li>
-<li>
-<p><strong>Recommendations</strong> — specific, actionable items to prevent recurrence. Each recommendation should reference the gap it closes.</p>
-</li>
-<li>
-<p><strong>Appendices</strong> — evidence hashes, raw log excerpts, network diagrams, or screenshots relevant to the incident.</p>
-</li>
+<li>Find out when the attacker <strong>first</strong> got in. That's often weeks before anyone noticed.</li>
+<li>Choose a backup from before that date. <strong>A backup from later can bring the attacker back.</strong> If you need newer data, restore only the data to a newly built server, and scan it.</li>
+<li>Restore into a separate network first. Scan, install updates, and check settings.</li>
+<li>Give it <strong>new</strong> passwords, keys and certificates.</li>
+<li>Reconnect in steps, most important first. Remove the isolation for one system at a time.</li>
+<li>Let the owner test the service.</li>
+<li>Turn accounts on again only with a new password and checked MFA methods.</li>
+<li><strong>Watch closely for weeks, not minutes.</strong> Add alerts for the signs you found.</li>
 </ol>
-<p>Store the report in the incident ticket and in the designated IR documentation repository. Distribute to stakeholders as appropriate for the severity level.</p>
-<hr />
-<h2 id="update-the-runbook">Update the Runbook<a class="headerlink" href="#update-the-runbook" title="Permanent link">&para;</a></h2>
-<p>Feed findings from each incident back into runbooks and contact lists so the next response is faster.</p>
-<ol>
-<li>
-<p>Identify which runbook(s) would have guided responders during the incident.</p>
-</li>
-<li>
-<p>Review each relevant runbook section against what actually happened:</p>
-</li>
-<li>Were the commands accurate?</li>
-<li>Were the contact details current?</li>
-<li>
-<p>Were any steps missing that the team had to improvise?</p>
-</li>
-<li>
-<p>Open a change ticket for each runbook that needs updating.</p>
-</li>
-<li>
-<p>Update the runbook content:</p>
-</li>
-<li>Add any new commands or procedures discovered during the incident.</li>
-<li>Correct inaccurate steps.</li>
-<li>
-<p>Add a new sub-section if a scenario was not previously covered.</p>
-</li>
-<li>
-<p>Update the contact list with any personnel changes discovered during on-call paging.</p>
-</li>
-<li>
-<p>Review escalation paths and vendor support contacts — update phone numbers and portal URLs if stale.</p>
-</li>
-<li>
-<p>Commit the runbook changes and request a peer review from another team member before merging.</p>
-</li>
-<li>
-<p>Record the runbook update in the incident ticket as a closed action item.</p>
-</li>
-<li>
-<p>Schedule a tabletop exercise within 90 days if the incident revealed a significant gap that requires team practice.</p>
-</li>
-</ol>
-<hr />
+<p><code>sfc /scannow</code> checks Windows system files. It doesn't show that a server is free of attackers.</p>
+<h2 id="review">Review<a class="headerlink" href="#review" title="Permanent link">&para;</a></h2>
+<p>Meet within about two weeks, while people remember. Ask what happened, not who is to blame.</p>
+<ul>
+<li>When did it start, when did we notice, and when did we stop it?</li>
+<li>What helped, and what slowed us down?</li>
+<li>What would have stopped it, or shown it sooner?</li>
+<li>Which steps, phone numbers or permissions were wrong?</li>
+</ul>
+<p>Give every action an owner and a date, and check that it gets done.</p>
+<p><strong>The report</strong> has a short summary without technical words, a timeline in UTC, what was affected, the cause, what you did, and what will change. It describes your weak points, so <strong>store it where few people can read it</strong>. Ask legal before you send it to anyone outside.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Isolation was tested from another system, with IPv4 and IPv6</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Evidence is stored elsewhere, with hashes and a record of who had it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know how the attacker got in, and that way is closed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All affected accounts have new passwords, and their sessions were ended</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Legal has confirmed that everyone who must be told was told in time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The new alerts have been quiet for the agreed time</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../">Incident Handling — Overview</a></li>
-<li><a href="../../../operations/event-correlation/">Security Operations — Event Correlation</a></li>
-<li><a href="../../../troubleshooting/authentication-failures/">Security — Authentication Failures</a></li>
+<li><a href="../../">Incident Handling</a></li>
+<li><a href="../faq/">Incident Handling FAQ</a></li>
+<li><a href="../../../troubleshooting/authentication-failures/">Authentication Failures</a></li>
+<li><a href="https://learn.microsoft.com/defender-endpoint/respond-machine-alerts">Microsoft: response actions on a device</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password">Microsoft: reset the krbtgt password</a></li>
+<li><a href="https://knowledge.broadcom.com/external/article/181598/converting-a-vmware-virtual-machine-snap.html">Broadcom: snapshots to memory dumps</a></li>
+<li><a href="https://github.com/microsoft/avml">AVML</a></li>
+<li><a href="https://www.rfc-editor.org/info/rfc3227">RFC 3227: evidence collection</a></li>
 </ul>
 
 
@@ -7386,7 +7131,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 00:48:08 UTC"><span class="timeago" datetime="2026-12-31T00:48:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 00:48:08 UTC">2026-12-31</span>
   </span>
 
     
@@ -7423,7 +7168,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Incident Handling — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Incident Handling — FAQ</span>
     </a>
     
 
@@ -7443,7 +7188,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Incident Handling — Frequently Asked Questions">
+    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Incident Handling — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7481,7 +7226,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Incident Handling — Frequently Asked Questions">
+          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Incident Handling — FAQ">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7491,7 +7236,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Incident Handling — Frequently Asked Questions
+                Incident Handling — FAQ
               </div>
             </div>
           </a>

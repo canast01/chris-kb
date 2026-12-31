@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and...">
+        <meta name="description" content="Audit server settings, open ports, firewall rules, admin accounts, certificates and changed files with read-only commands, then track findings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Audit — Procedures", "url": "https://chrisanastasiadis.com/security/security-audit/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Audit — Procedures", "url": "https://chrisanastasiadis.com/security/security-audit/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Audit server settings, open ports, firewall rules, admin accounts, certificates and changed files with read-only commands, then track findings.", "dateModified": "2026-12-31", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Security Audit — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and..." />
+<meta property="og:description" content="Audit server settings, open ports, firewall rules, admin accounts, certificates and changed files with read-only commands, then track findings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/security-audit/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/security-audit/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Security Audit — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and..." />
+<meta property="twitter:description" content="Audit server settings, open ports, firewall rules, admin accounts, certificates and changed files with read-only commands, then track findings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/security-audit/operations/index.png" />
 </head>
   
@@ -3771,7 +3771,7 @@
   <span class="md-ellipsis">
     
   
-    Security Audit — Release Notes
+    Security Audit — Changes to Know About
   
 
     
@@ -3872,7 +3872,7 @@
   <span class="md-ellipsis">
     
   
-    Security Audit — Frequently Asked Questions
+    Security Audit — FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Security Audit — Release Notes</span>
+      <span class="kb-topnav__title">Security Audit — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Security Audit — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Security Audit — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6816,154 +6816,137 @@
 
 <h1 id="security-audit-procedures">Security Audit — Procedures<a class="headerlink" href="#security-audit-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for conducting infrastructure security audits, reviewing firewall rules, auditing privileged accounts, checking certificates, and tracking findings to closure.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to collect audit evidence without changing anything, and follow findings until they are fixed.</p>
+<p><em>Applies to: Windows Server 2016 and later, Red Hat Enterprise Linux 8 and 9, Ubuntu LTS, VMware ESXi 8, PAN-OS 10.1 and later, and Wazuh 4</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Permission in writing</strong>, with the systems and dates, before you scan or collect anything</li>
+<li><strong>Read-only accounts</strong> where the product has them</li>
+<li><strong>A protected folder</strong> for the results. Lists of admins and weak points are useful to an attacker</li>
+<li><strong>Don't fix things during the audit.</strong> Record them, then fix them with a normal change</li>
 </ul>
-<hr />
-<h2 id="conduct-infrastructure-security-audit">Conduct Infrastructure Security Audit<a class="headerlink" href="#conduct-infrastructure-security-audit" title="Permanent link">&para;</a></h2>
-<p>Perform a structured technical audit of the infrastructure estate to identify security weaknesses and configuration drift.</p>
+<h2 id="the-order-of-work">The Order of Work<a class="headerlink" href="#the-order-of-work" title="Permanent link">&para;</a></h2>
+<p><img alt="The Order of Work diagram: Servers and hypervisors, Open ports and firewall rules, Admin accounts, Certificates, Changed files, Report, Signs of a real attack?" src="kroki-generated-68b495fb-1bb2-3e2f-b6ad-8f53f098bec7.svg" /></p>
+<p>You can find signs of an attack at any step, not only at the end.</p>
+<h2 id="check-servers">Check Servers<a class="headerlink" href="#check-servers" title="Permanent link">&para;</a></h2>
+<p><strong>Linux:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># The SSH settings that are really used, including extra files</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-Ei<span class="w"> </span><span class="s1">'^(permitrootlogin|passwordauthentication|maxauthtries) '</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Are the firewall and audit services running?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>firewalld<span class="w"> </span>ufw<span class="w"> </span>nftables<span class="w"> </span>auditd
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Programs that run with the rights of their owner or group</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>sudo<span class="w"> </span>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>/6000<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+</code></pre></div>
+<p>Only one of the three firewall services is normally active. <code>-xdev</code> stays on one file system, so repeat the last command for others, such as <code>/var</code>. It reads the whole disk: run it at a quiet time.</p>
+<p><strong>Windows:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">auditpol</span> <span class="p">/</span><span class="n">get</span> <span class="p">/</span><span class="n">category</span><span class="p">:*</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">EnableSMB1Protocol</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-NetFirewallProfile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-LocalGroupMember</span> <span class="n">-Group</span> <span class="s1">'Administrators'</span>
+</code></pre></div>
+<p><strong>VMware ESXi,</strong> with PowerCLI. This shows whether SSH is running, and whether it starts by itself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostService</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Key</span> <span class="o">-eq</span> <span class="s1">'TSM-SSH'</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Running</span><span class="p">,</span> <span class="n">Policy</span>
+</code></pre></div>
+<p>For a full check, use the CIS Benchmark for the product and version. For ESXi, use the security configuration guide from Broadcom.</p>
+<h2 id="check-open-ports">Check Open Ports<a class="headerlink" href="#check-open-ports" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">A port scan can disturb fragile devices</p>
+<p>Old storage controllers, printers, medical and industrial systems can stop working. Leave them out, and tell the network and security teams before you start.</p>
+</div>
 <ol>
-<li>Define the audit scope: list all in-scope systems (servers, network devices, hypervisors, storage) using the CMDB and confirm with the asset owner.</li>
-<li>Run a CIS Benchmark assessment against each system category (see Compliance Standards — Procedures for the CIS-CAT process).</li>
-<li>Perform a network port scan against in-scope hosts to identify unexpected open services:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nmap<span class="w"> </span>-sV<span class="w"> </span>-p<span class="w"> </span><span class="m">1</span>-65535<span class="w"> </span>-oN<span class="w"> </span>/tmp/portscan-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt<span class="w"> </span><span class="m">10</span>.0.0.0/24
-</code></pre></div></li>
-<li>Review security configuration baselines for hypervisors:</li>
-<li>vCenter: <strong>Menu &gt; Security &gt; vSphere Security Configuration Guide</strong> compliance check.</li>
-<li>ESXi: <code>esxcli system settings advanced list | grep -i ssh</code> — confirm SSH is disabled on all production hosts.</li>
-<li>Collect output from each check into the audit working paper, noting the finding, evidence, and risk rating.</li>
-<li>Compile the draft audit report with findings classified by severity (Critical/High/Medium/Low/Informational).</li>
-<li>Hold a findings walkthrough with the system owners before issuing the final report.</li>
+<li>Put only the approved addresses in a file, one on each line.</li>
+<li>Try it with two or three systems first.</li>
+<li>Then scan the rest slowly, at a quiet time:</li>
 </ol>
-<hr />
-<h2 id="review-firewall-rule-effectiveness">Review Firewall Rule Effectiveness<a class="headerlink" href="#review-firewall-rule-effectiveness" title="Permanent link">&para;</a></h2>
-<p>Audit existing firewall rules to remove stale, overly permissive, or undocumented entries.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nmap<span class="w"> </span>-sT<span class="w"> </span>-T2<span class="w"> </span>--top-ports<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-iL<span class="w"> </span>approved-hosts.txt<span class="w"> </span>-oN<span class="w"> </span>portscan.txt
+</code></pre></div>
 <ol>
-<li>Export the current firewall rule set from each firewall (Palo Alto, Fortinet, NSX-T, etc.):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Palo Alto via CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show<span class="w"> </span>security<span class="w"> </span>policies<span class="w"> </span>zone-lookup<span class="w"> </span>from<span class="w"> </span>trust<span class="w"> </span>to<span class="w"> </span>untrust<span class="w"> </span><span class="p">|</span><span class="w"> </span>match<span class="w"> </span><span class="s2">"allow"</span>
-</code></pre></div></li>
-<li>For each rule, confirm it is linked to an approved change ticket; flag any rule with no ticket reference.</li>
-<li>Identify rules with <code>Any</code> as the source or destination — these should be replaced with specific IP ranges or groups.</li>
-<li>Check for rules that have had zero hits in the last 90 days (using the firewall's traffic statistics or SIEM data); these are candidates for removal:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Palo Alto hit count</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show<span class="w"> </span>rule-hit-count<span class="w"> </span>vsys<span class="w"> </span>vsys1<span class="w"> </span>security<span class="w"> </span>pre-rulebase<span class="w"> </span>security<span class="w"> </span>rules<span class="w"> </span>&lt;rule-name&gt;
-</code></pre></div></li>
-<li>For each overly permissive or stale rule, raise a change request to restrict or remove it, and get sign-off from the network security team.</li>
-<li>After changes are implemented, run a re-scan of the affected network segments to confirm the rule changes are effective.</li>
-<li>Document the final approved rule set and schedule the next review in 6 months.</li>
+<li>Compare the open ports with what each server should offer. Ask the owner about every port you can't explain.</li>
 </ol>
-<hr />
-<h2 id="audit-privileged-access-accounts">Audit Privileged Access Accounts<a class="headerlink" href="#audit-privileged-access-accounts" title="Permanent link">&para;</a></h2>
-<p>Review all accounts with elevated rights to ensure they are still required, properly controlled, and within policy.</p>
-<ol>
-<li>Export all members of privileged groups:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$g</span> <span class="k">in</span> <span class="p">@(</span><span class="s2">"Domain Admins"</span><span class="p">,</span><span class="s2">"Administrators"</span><span class="p">,</span><span class="s2">"Backup Operators"</span><span class="p">,</span><span class="s2">"Schema Admins"</span><span class="p">))</span> <span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$g</span> <span class="n">-Recursive</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Group'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$g</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span> <span class="p">|</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Export-Csv</span> <span class="s2">"C:\Audit\$g.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
-</code></pre></div></li>
-<li>Cross-reference the exported list against the approved Privileged Access Register; flag any account not in the register.</li>
-<li>Confirm that each privileged account is a dedicated admin account (not a shared account or a primary daily-use account).</li>
-<li>Check that all privileged accounts require MFA: query the Entra ID authentication methods report filtered to admin role members.</li>
-<li>Verify that CyberArk or another PAM solution is managing credentials for all Tier 0 and Tier 1 accounts; manually managed credentials are a finding.</li>
-<li>For each finding, raise a remediation task with a 14-day deadline and track to closure.</li>
-</ol>
-<hr />
-<h2 id="review-certificate-expiry">Review Certificate Expiry<a class="headerlink" href="#review-certificate-expiry" title="Permanent link">&para;</a></h2>
-<p>Identify TLS/SSL certificates approaching expiry to prevent service outages caused by expired certificates.</p>
-<ol>
-<li>Scan all known HTTPS endpoints for certificate expiry:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>vcenter.corp.local<span class="w"> </span>aria.corp.local<span class="w"> </span>idm.corp.local<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">: "</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="nv">$host</span>:443<span class="w"> </span>-servername<span class="w"> </span><span class="nv">$host</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">done</span>
-</code></pre></div></li>
-<li>For certificates managed by Venafi or ADCS, run the platform's expiry report:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># ADCS — certificates expiring within 60 days</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-CATemplate</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"NotAfter&lt;=</span><span class="p">$(</span><span class="nb">Get-Date</span><span class="p">)</span><span class="s2">.AddDays(60).ToString('MM/dd/yyyy')"</span> <span class="n">-out</span> <span class="s2">"Subject,NotAfter,Revocation Date"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
-</code></pre></div></li>
-<li>Flag any certificate expiring within 60 days as a medium finding; within 30 days as high; within 7 days as critical.</li>
-<li>For each expiring certificate, initiate the renewal process via Venafi auto-enrolment or submit a manual CSR to the issuing CA.</li>
-<li>After renewal, verify the new certificate is deployed and the old certificate is revoked if necessary.</li>
-<li>Update the certificate inventory in the asset register with the new expiry dates.</li>
-</ol>
-<hr />
-<h2 id="check-for-unauthorised-changes-fim">Check for Unauthorised Changes (FIM)<a class="headerlink" href="#check-for-unauthorised-changes-fim" title="Permanent link">&para;</a></h2>
-<p>Use File Integrity Monitoring to detect unexpected changes to critical system files and configurations.</p>
-<ol>
-<li>In the FIM tool (OSSEC, Tripwire, Microsoft Defender for Endpoint, or Wazuh), run an on-demand scan of the monitored directories:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Wazuh — trigger FIM scan</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/var/ossec/bin/agent_control<span class="w"> </span>-r<span class="w"> </span>-u<span class="w"> </span>&lt;agent_id&gt;
-</code></pre></div></li>
-<li>Review the FIM alert dashboard for new or modified files in critical paths: <code>/etc/</code>, <code>/boot/</code>, <code>C:\Windows\System32\</code>, and application configuration directories.</li>
-<li>For each detected change, determine whether it corresponds to an approved change ticket:</li>
-<li>If an approved ticket exists, acknowledge the alert and mark it as expected.</li>
-<li>If no ticket exists, raise an incident and investigate the source of the change.</li>
-<li>Pull the modified file content and compare it against the known-good baseline:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>diff<span class="w"> </span>/var/ossec/queue/fim/db/&lt;agent_id&gt;.db.bak<span class="w"> </span>/var/ossec/queue/fim/db/&lt;agent_id&gt;.db
-</code></pre></div></li>
-<li>Escalate any unauthorised changes to the incident response team if the modification affects a sensitive file (SSH config, sudoers, PAM, firewall ruleset).</li>
-<li>Document all findings and outcomes in the audit working paper.</li>
-</ol>
-<hr />
-<h2 id="generate-audit-report">Generate Audit Report<a class="headerlink" href="#generate-audit-report" title="Permanent link">&para;</a></h2>
-<p>Compile all audit findings into a formal report for distribution to management and control owners.</p>
-<ol>
-<li>Collate all findings from the audit working papers into a master findings list with: finding ID, title, severity, affected system, root cause, and recommendation.</li>
-<li>Assign each finding a risk rating based on the organisation's risk matrix (Likelihood × Impact).</li>
-<li>Write an executive summary (1 page) covering: audit objective, scope, overall risk posture, number of findings by severity, and top 3 critical risks.</li>
-<li>For each finding, document: observation, evidence references, risk, and recommended remediation with a suggested timeline.</li>
-<li>Send the draft report to system owners for factual accuracy review; allow 5 business days for responses.</li>
-<li>Incorporate factual corrections, finalise the report, and obtain the CISO's sign-off.</li>
-<li>Distribute the final report to the appropriate stakeholders and store in <code>\\fileserver\Audit\Reports\</code>.</li>
-</ol>
-<hr />
-<h2 id="respond-to-audit-findings">Respond to Audit Findings<a class="headerlink" href="#respond-to-audit-findings" title="Permanent link">&para;</a></h2>
-<p>Process findings raised by internal or external auditors and drive them to closure within the agreed timeframe.</p>
-<ol>
-<li>Log each finding in the GRC platform with: finding ID, severity, audit reference, assigned owner, and SLA date.</li>
-<li>For each Critical and High finding, schedule a dedicated remediation meeting with the system owner within 5 business days.</li>
-<li>Implement the remediation action and collect evidence of completion (screenshot, log export, configuration export).</li>
-<li>Submit the evidence to the audit team or GRC platform for verification; update the finding status to <code>Pending Verification</code>.</li>
-<li>Once verified, update the status to <code>Closed</code> with the closure date and evidence reference.</li>
-<li>Produce a monthly remediation status report showing: total findings, closed, in progress, overdue, and average days to close.</li>
-</ol>
-<hr />
-<h2 id="track-remediation-to-closure">Track Remediation to Closure<a class="headerlink" href="#track-remediation-to-closure" title="Permanent link">&para;</a></h2>
-<p>Monitor the lifecycle of all open audit findings to ensure none exceed their agreed remediation SLA.</p>
-<ol>
-<li>Maintain a remediation tracker in the GRC platform or a shared spreadsheet with columns: Finding ID, Severity, Owner, Due Date, Status, Last Update.</li>
-<li>Run a weekly automated status report query to identify findings approaching or past their SLA:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$findings</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">Audit</span><span class="p">\</span><span class="n">remediation-tracker</span><span class="p">.</span><span class="n">csv</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$findings</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="no">[datetime]</span><span class="nv">$_</span><span class="p">.</span><span class="n">DueDate</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">)</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s2">"Closed"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="nb">Select-Object</span> <span class="n">FindingID</span><span class="p">,</span><span class="n">Severity</span><span class="p">,</span><span class="n">Owner</span><span class="p">,</span><span class="n">DueDate</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-</code></pre></div></li>
-<li>Send weekly status reminders to owners of in-progress findings.</li>
-<li>Escalate overdue Critical/High findings to the CISO with a daily status update until closed.</li>
-<li>Present a closure rate trend to the Security steering committee monthly (target: 90% of Critical findings closed within SLA).</li>
-</ol>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>This doesn't check all ports or UDP. For a regular, deeper check use a <a href="../../vulnerability-management/operations/">vulnerability scan</a>.</p>
+<h2 id="check-firewall-rules">Check Firewall Rules<a class="headerlink" href="#check-firewall-rules" title="Permanent link">&para;</a></h2>
+<p>Look for:</p>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>Any</strong> as source, destination or service</li>
+<li>Rules without a change number, an owner or a description</li>
+<li>Temporary rules that are still there</li>
+<li>Rules that nobody uses</li>
+</ul>
+<p>On Palo Alto firewalls, this shows how often each rule was used, and when last:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show rule-hit-count vsys vsys-name vsys1 rule-base security rules all
+</code></pre></div>
+<p>In the web page, <strong>Policies &gt; Security &gt; Policy Optimizer &gt; Rule Usage</strong> can list the unused rules for a time you choose.</p>
+<div class="admonition warning">
+<p class="admonition-title">Not used doesn't mean not needed</p>
+<p>A rule for a yearly job, disaster recovery or a cluster failover can have no hits for months. The counter also starts again when someone resets it or renames the rule. Ask the owner. Then <strong>disable</strong> the rule first, wait, and delete it later.</p>
+</div>
+<h2 id="check-admin-accounts">Check Admin Accounts<a class="headerlink" href="#check-admin-accounts" title="Permanent link">&para;</a></h2>
+<p>This only reads. It shows who has the rights now, also through other groups:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$groups</span> <span class="p">=</span> <span class="s1">'Domain Admins'</span><span class="p">,</span><span class="s1">'Enterprise Admins'</span><span class="p">,</span><span class="s1">'Schema Admins'</span><span class="p">,</span><span class="s1">'Administrators'</span><span class="p">,</span><span class="s1">'Backup Operators'</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$g</span> <span class="k">in</span> <span class="nv">$groups</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$g</span> <span class="n">-Recursive</span> <span class="p">|</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Group'</span><span class="p">;</span> <span class="n">e</span><span class="p">={</span> <span class="nv">$g</span> <span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">}</span>
+</code></pre></div>
+<p><em>Enterprise Admins</em> and <em>Schema Admins</em> exist only in the first domain of the forest. Run it there, or expect an error for them.</p>
+<p>For each account, ask: who owns it, is it still needed, is it a separate admin account, and does it use MFA? The next steps are in <a href="../../access-review/operations/">Access Review Procedures</a>.</p>
+<h2 id="check-certificates">Check Certificates<a class="headerlink" href="#check-certificates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Shows the end date, and says if it ends within 30 days</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">for</span><span class="w"> </span>h<span class="w"> </span><span class="k">in</span><span class="w"> </span>vcenter.example.com<span class="w"> </span>portal.example.com<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== </span><span class="nv">$h</span><span class="s2">"</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$h</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$h</span><span class="s2">"</span><span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate<span class="w"> </span>-checkend<span class="w"> </span><span class="m">2592000</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">done</span>
+</code></pre></div>
+<p>On a Windows certificate authority, this lists what ends in the next 60 days:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"NotAfter&gt;=now,NotAfter&lt;=now+60:00,Disposition=20"</span> <span class="n">-out</span> <span class="s2">"RequestID,CommonName,NotAfter"</span> <span class="n">csv</span>
+</code></pre></div>
+<p>A list from the certificate authority doesn't tell you where a certificate is <strong>used</strong>. Also look for certificates from other sources, including self-signed ones.</p>
+<h2 id="check-changed-files">Check Changed Files<a class="headerlink" href="#check-changed-files" title="Permanent link">&para;</a></h2>
+<p>A file integrity tool shows which important files changed. In Wazuh 4:</p>
+<ol>
+<li>Open <strong>File Integrity Monitoring</strong> and choose the server.</li>
+<li>Look at <strong>Events</strong> for changes in places like <code>/etc</code>, <code>/boot</code> or <code>C:\Windows\System32</code>.</li>
+<li>Compare each change with your change records and update times.</li>
+<li>Do you need a new scan now? On the Wazuh server:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>/var/ossec/bin/agent_control<span class="w"> </span>-r<span class="w"> </span>-u<span class="w"> </span>&lt;agent-id&gt;
+</code></pre></div>
+<p>A change that nobody can explain, for example in <code>sudoers</code>, SSH or sign-in settings, isn't only a finding. Follow <a href="../../incident-handling/">Incident Handling</a>, and don't change the server first.</p>
+<h2 id="write-the-report">Write the Report<a class="headerlink" href="#write-the-report" title="Permanent link">&para;</a></h2>
+<ol>
+<li>One page for managers: what was checked, the biggest risks, and what you need from them.</li>
+<li>For each finding: systems, proof, risk, fix, owner and date.</li>
+<li><strong>What you didn't check</strong>, and why.</li>
+<li>Let the system owners check the facts. They can correct facts, but not remove a finding because it looks bad.</li>
+<li>Send it only to the people who need it.</li>
+</ol>
+<h2 id="follow-the-findings">Follow the Findings<a class="headerlink" href="#follow-the-findings" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use a ticket for each finding, with limited access</li>
+<li>Agree dates with <a href="../../vulnerability-management/#how-fast-to-fix">How Fast to Fix</a></li>
+<li>Close it only after <strong>someone else</strong> has checked the fix</li>
+<li>If the date passes, go to the manager named in your policy</li>
+<li>Accepting a risk needs a name, a reason and an end date</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every system on the list was checked, or is named as not checked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each finding has proof, an owner and a date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The results are in the protected folder, and copies elsewhere are deleted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Temporary accounts and firewall openings for the audit are removed</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">Security Audit</a></li>
+<li><a href="faq/">Security Audit FAQ</a></li>
+<li><a href="https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/view-policy-rule-usage">Palo Alto Networks: view policy rule usage</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/administration/windows-commands/certutil">Microsoft: certutil</a></li>
+<li><a href="https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/interpreting-fim-module-analysis.html">Wazuh: file integrity monitoring</a></li>
 </ul>
 
 
@@ -6987,7 +6970,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 00:48:08 UTC"><span class="timeago" datetime="2026-12-31T00:48:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 00:48:08 UTC">2026-12-31</span>
   </span>
 
     
@@ -7024,7 +7007,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Security Audit — Release Notes</span>
+      <span class="kb-topnav__title">Security Audit — Changes to Know About</span>
     </a>
     
 
@@ -7035,7 +7018,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Security Audit — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Security Audit — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7044,7 +7027,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Security Audit — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Security Audit — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7054,7 +7037,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Security Audit — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Security Audit — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7082,7 +7065,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Security Audit — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Security Audit — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7092,20 +7075,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Security Audit — Release Notes
+                Security Audit — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Security Audit — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Security Audit — FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Security Audit — Frequently Asked Questions
+                Security Audit — FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">

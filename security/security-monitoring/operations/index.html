@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports. FAQFrequently...">
+        <meta name="description" content="Review security alerts, handle a suspicious sign-in or password spraying, improve and add alert rules, and report, with Sentinel and Splunk examples.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Monitoring — Procedures", "url": "https://chrisanastasiadis.com/security/security-monitoring/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports. FAQFrequently...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Monitoring — Procedures", "url": "https://chrisanastasiadis.com/security/security-monitoring/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Review security alerts, handle a suspicious sign-in or password spraying, improve and add alert rules, and report, with Sentinel and Splunk examples.", "dateModified": "2026-12-31", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Security Monitoring — Procedures - Chris KB" />
-<meta property="og:description" content="Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports. FAQFrequently..." />
+<meta property="og:description" content="Review security alerts, handle a suspicious sign-in or password spraying, improve and add alert rules, and report, with Sentinel and Splunk examples." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/security-monitoring/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/security-monitoring/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Security Monitoring — Procedures - Chris KB" />
-<meta property="twitter:description" content="Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports. FAQFrequently..." />
+<meta property="twitter:description" content="Review security alerts, handle a suspicious sign-in or password spraying, improve and add alert rules, and report, with Sentinel and Splunk examples." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/security-monitoring/operations/index.png" />
 </head>
   
@@ -3835,7 +3835,7 @@
   <span class="md-ellipsis">
     
   
-    Security Monitoring — Release Notes
+    Security Monitoring — Changes to Know About
   
 
     
@@ -3936,7 +3936,7 @@
   <span class="md-ellipsis">
     
   
-    Security Monitoring — Frequently Asked Questions
+    Security Monitoring — FAQ
   
 
     
@@ -6771,7 +6771,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Security Monitoring — Release Notes</span>
+      <span class="kb-topnav__title">Security Monitoring — Changes to Know About</span>
     </a>
     
 
@@ -6782,7 +6782,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Security Monitoring — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Security Monitoring — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6816,162 +6816,163 @@
 
 <h1 id="security-monitoring-procedures">Security Monitoring — Procedures<a class="headerlink" href="#security-monitoring-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step procedures for reviewing SIEM alerts, investigating security events, tuning detection rules, and generating monitoring reports.
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>How to go through alerts, react to suspicious sign-ins, and make alert rules better.</p>
+<p><em>Applies to: Microsoft Sentinel, Microsoft Entra ID, Active Directory and Splunk Enterprise</em></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Know who decides.</strong> Blocking an account or a server can stop a business service. Agree beforehand who may do it at night</li>
+<li><strong>Have a second way to talk.</strong> If mail may be compromised, use the phone</li>
+<li><strong>Don't clean up first.</strong> Deleting files or restarting a server can destroy evidence</li>
+<li><strong>Field names:</strong> in Splunk they depend on your add-ons. Change the examples to match</li>
 </ul>
-<hr />
-<h2 id="daily-siem-alert-review">Daily SIEM Alert Review<a class="headerlink" href="#daily-siem-alert-review" title="Permanent link">&para;</a></h2>
-<p>Perform the morning triage of overnight SIEM alerts to identify threats requiring analyst investigation.</p>
-<ol>
-<li>Log in to the SIEM platform (Splunk, Microsoft Sentinel, Elastic SIEM, or IBM QRadar) and open the alert queue.</li>
-<li>Filter alerts to the last 24 hours and sort by severity (Critical first).</li>
-<li>For each Critical or High alert, open the event and review: source IP, destination, username, process name, and alert rule triggered.</li>
-<li>In Splunk, run a quick context search on the source IP:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>index=firewall OR index=proxy src_ip=&lt;alerting_ip&gt; earliest=-24h | stats count by action, dest_ip, url | sort -count
-</code></pre></div></li>
-<li>Classify each alert as: <strong>True Positive</strong> (escalate to investigation), <strong>False Positive</strong> (close with note), or <strong>Needs Tuning</strong> (flag for rule adjustment).</li>
-<li>Escalate all True Positives to the incident response workflow and assign to an analyst.</li>
-<li>Log the daily triage summary in the monitoring shift log, including: alerts received, true positives, false positives, and open investigations.</li>
-</ol>
-<hr />
-<h2 id="investigate-a-security-alert">Investigate a Security Alert<a class="headerlink" href="#investigate-a-security-alert" title="Permanent link">&para;</a></h2>
-<p>Conduct a structured investigation of a promoted alert to determine scope, impact, and required response.</p>
-<ol>
-<li>Open the incident ticket created from the alert and review the initial SIEM alert details.</li>
-<li>Gather additional context from supporting data sources:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># Splunk — all events for the involved user in the last 7 days
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>index=* user=&lt;username&gt; earliest=-7d | stats count by index, sourcetype, action | sort -count
-</code></pre></div></li>
-<li>Pull the full authentication history for the involved account from AD or Entra ID sign-in logs.</li>
-<li>Check endpoint telemetry (Microsoft Defender, CrowdStrike, or Carbon Black) for the affected host: look for unusual processes, network connections, and file writes.</li>
-<li>Determine the attack technique by mapping observed indicators to the MITRE ATT&amp;CK framework.</li>
-<li>Assess the blast radius: identify all systems the account or compromised host communicated with during the incident window.</li>
-<li>Document findings in the incident ticket: timeline, affected assets, attacker techniques, and recommended containment actions.</li>
-<li>Escalate to Tier 3 or the IR team if the investigation reveals lateral movement, data exfiltration, or ransomware indicators.</li>
-</ol>
-<hr />
-<h2 id="tune-an-overactive-alert-rule">Tune an Overactive Alert Rule<a class="headerlink" href="#tune-an-overactive-alert-rule" title="Permanent link">&para;</a></h2>
-<p>Reduce false positive rate for a noisy detection rule without reducing its ability to detect genuine threats.</p>
-<ol>
-<li>Identify the noisy rule from the false positive classification log or alert volume metrics in the SIEM dashboard.</li>
-<li>Pull 30 days of alert data for the rule and categorise triggers by source:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>index=siem_alerts rule_name="&lt;NoisyRule&gt;" earliest=-30d |
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  stats count by src_ip, user, action | sort -count
-</code></pre></div></li>
-<li>Identify the dominant false positive pattern (e.g., a specific backup service, monitoring IP, or scheduled task).</li>
-<li>Add an exclusion to the rule logic to suppress known-good sources without removing the core detection logic:</li>
-<li>In Sentinel: update the KQL query with <code>| where AccountName !in ("svc-backup", "svc-monitoring")</code>.</li>
-<li>In Splunk: add <code>NOT src_ip IN (10.0.1.10, 10.0.1.11)</code> to the search filter.</li>
-<li>Run the updated rule against historical data to confirm the false positive rate drops and genuine test cases still trigger.</li>
-<li>Document the tuning change (reason, pattern suppressed, date) in the SIEM rule change log.</li>
-<li>Monitor the rule for 2 weeks post-change to confirm the improvement holds.</li>
-</ol>
-<hr />
-<h2 id="add-a-new-threat-detection-rule">Add a New Threat Detection Rule<a class="headerlink" href="#add-a-new-threat-detection-rule" title="Permanent link">&para;</a></h2>
-<p>Create and deploy a new detection rule based on a threat intelligence feed, incident findings, or a new MITRE technique.</p>
-<ol>
-<li>Identify the threat or technique to detect; reference the MITRE ATT&amp;CK technique ID (e.g., T1078 — Valid Accounts).</li>
-<li>Determine which data source contains the relevant events (e.g., Windows Security event log, firewall logs, EDR telemetry).</li>
-<li>Write the detection query against historical data to test its coverage:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">// Sentinel KQL — detect logins from unusual countries</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">SigninLogs</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">Location</span><span class="w"> </span><span class="p">!</span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="s">"GB"</span><span class="p">,</span><span class="w"> </span><span class="s">"US"</span><span class="p">,</span><span class="w"> </span><span class="s">"IE"</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResultType</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="mi">0</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">UserPrincipalName</span><span class="p">,</span><span class="w"> </span><span class="n">Location</span><span class="p">,</span><span class="w"> </span><span class="n">IPAddress</span><span class="p">,</span><span class="w"> </span><span class="n">AppDisplayName</span>
-</code></pre></div></li>
-<li>Tune the query to eliminate known false positives (exclude known travel IPs, service accounts, etc.).</li>
-<li>Set the alert severity, MITRE technique tags, and response playbook link in the rule metadata.</li>
-<li>Deploy the rule in <strong>alert-only</strong> (not blocking) mode and monitor for 7 days before enabling automated response actions.</li>
-<li>Document the new rule in the detection engineering register: rule ID, technique, data source, tuning history, and owner.</li>
-</ol>
-<hr />
-<h2 id="respond-to-a-suspicious-login-alert">Respond to a Suspicious Login Alert<a class="headerlink" href="#respond-to-a-suspicious-login-alert" title="Permanent link">&para;</a></h2>
-<p>Investigate and contain an alert triggered by a login event with anomalous characteristics.</p>
-<ol>
-<li>Open the alert and note the key details: account name, source IP, geolocation, device, and time.</li>
-<li>Check the user's recent login history for context:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c">// Sentinel — last 30 logins for the user</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">SigninLogs</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">UserPrincipalName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"&lt;user@corp.local&gt;"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">Location</span><span class="p">,</span><span class="w"> </span><span class="n">IPAddress</span><span class="p">,</span><span class="w"> </span><span class="n">DeviceDetail</span><span class="p">,</span><span class="w"> </span><span class="n">ResultDescription</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
-</code></pre></div></li>
-<li>If the login is from an unusual country or IP and occurred outside business hours, attempt to contact the user via phone to verify whether they initiated the login.</li>
-<li>If unable to reach the user or if they deny the login, immediately revoke all active sessions and reset the account password:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Revoke Entra ID sessions</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Revoke-MgUserSignInSession</span> <span class="n">-UserId</span> <span class="p">&lt;</span><span class="n">ObjectId</span><span class="p">&gt;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c"># Reset AD password</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">Set-ADAccountPassword</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">SamAccountName</span><span class="p">&gt;</span> <span class="n">-Reset</span> <span class="n">-NewPassword</span> <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="s2">"TempP@ss1!"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span>
-</code></pre></div></li>
-<li>Enable risk-based Conditional Access for the account (if not already active) to force MFA re-enrolment.</li>
-<li>Review all actions taken by the account during the suspicious session period; check for mail forwarding rules, file access, and lateral movement.</li>
-<li>Document the investigation and outcome in the incident ticket; escalate to a full IR if compromise is confirmed.</li>
-</ol>
-<hr />
-<h2 id="review-failed-authentication-trends">Review Failed Authentication Trends<a class="headerlink" href="#review-failed-authentication-trends" title="Permanent link">&para;</a></h2>
-<p>Analyse failed authentication patterns across the environment to detect brute-force, password spray, or credential stuffing activity.</p>
-<ol>
-<li>In the SIEM, query the Security event log for Event ID 4625 (failed logon) over the last 7 days:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>index=wineventlog EventCode=4625 earliest=-7d |
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  stats count by Account_Name, src_ip, Logon_Type |
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  where count &gt; 50 | sort -count
-</code></pre></div></li>
-<li>In Entra ID sign-in logs, filter for <code>ResultType != 0</code> over the last 7 days, group by IP and user:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">SigninLogs</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ResultType</span><span class="w"> </span><span class="p">!=</span><span class="w"> </span><span class="mi">0</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">FailCount</span><span class="p">=</span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">IPAddress</span><span class="p">,</span><span class="w"> </span><span class="n">UserPrincipalName</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">FailCount</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">20</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">FailCount</span><span class="w"> </span><span class="n">desc</span>
-</code></pre></div></li>
-<li>Identify IPs with high failure counts across many different usernames — this is characteristic of password spray; block at the perimeter firewall: <code>Set-NetFirewallRule -DisplayName "Block-Spray-IP" -RemoteAddress &lt;IP&gt; -Action Block</code>.</li>
-<li>Identify accounts with high failure counts from a single IP — this may be a targeted brute force; lock the account and alert the user.</li>
-<li>Check whether failures are targeting valid accounts only (suggests enumerated credential list) versus random usernames (suggests generic spray).</li>
-<li>Report the trend analysis to the Security team with recommendations (e.g., geo-blocking, rate limiting, account lockout policy tightening).</li>
-</ol>
-<hr />
-<h2 id="export-alert-data-for-reporting">Export Alert Data for Reporting<a class="headerlink" href="#export-alert-data-for-reporting" title="Permanent link">&para;</a></h2>
-<p>Extract SIEM alert data for inclusion in the monthly security operations report.</p>
-<ol>
-<li>In Splunk, run the monthly alert summary query and export to CSV:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>index=siem_alerts earliest=-30d
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>| stats count by rule_name, severity, disposition
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>| sort severity, -count
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>| outputcsv /tmp/monthly-alerts-$(date +%Y%m).csv
-</code></pre></div></li>
-<li>In Microsoft Sentinel, export the incidents table:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">SecurityIncident</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CreatedTime</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">IncidentName</span><span class="p">,</span><span class="w"> </span><span class="n">Severity</span><span class="p">,</span><span class="w"> </span><span class="n">Status</span><span class="p">,</span><span class="w"> </span><span class="n">Owner</span><span class="p">,</span><span class="w"> </span><span class="n">CreatedTime</span><span class="p">,</span><span class="w"> </span><span class="n">ClosedTime</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Severity</span><span class="w"> </span><span class="n">asc</span><span class="p">,</span><span class="w"> </span><span class="n">CreatedTime</span><span class="w"> </span><span class="n">desc</span>
+<h2 id="review-alerts-every-day">Review Alerts Every Day<a class="headerlink" href="#review-alerts-every-day" title="Permanent link">&para;</a></h2>
+<p><img alt="Review Alerts Every Day diagram: Did all sources send logs?, Fix that first, Open the most serious alert, Known, and proven harmless?, Close it with the reason" src="kroki-generated-5d7085c6-7126-3df2-b2d0-be304b53dd54.svg" /></p>
+<p>In Sentinel, this shows computers that sent logs in the last week but not in the last day:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Heartbeat</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">LastSeen</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">LastSeen</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">d</span><span class="p">)</span>
 </code></pre></div>
-   Copy the query output to Excel for the report.</li>
-<li>Calculate key metrics:</li>
-<li>Total alerts by severity</li>
-<li>True positive rate: <code>True Positives / Total Alerts * 100</code></li>
-<li>Mean time to detect (MTTD) and mean time to respond (MTTR)</li>
-<li>Top 5 triggered rules by volume</li>
-<li>Produce a trend comparison against the previous month to show whether alert volume and true positive rates are improving.</li>
-<li>Insert the metrics and charts into the monthly Security Operations report template and distribute to the Security Manager and CISO.</li>
+<h2 id="investigate-an-alert">Investigate an Alert<a class="headerlink" href="#investigate-an-alert" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>What</strong> happened, on which system, with which account, and when?</li>
+<li>Is it normal for this account? Compare it with the last 30 days.</li>
+<li>What happened <strong>just before and just after</strong>?</li>
+<li>Has the same address, file or account been seen elsewhere?</li>
+<li>Ask the person or the system owner. Use a phone number you already have, not one from the message.</li>
+<li>Write down what you see, with times and time zone.</li>
 </ol>
-<hr />
+<p><strong>Not sure?</strong> Pass it on. A false alarm costs less than a missed attack.</p>
+<h2 id="a-suspicious-sign-in">A Suspicious Sign-In<a class="headerlink" href="#a-suspicious-sign-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look at the account's sign-ins:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">SigninLogs</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">UserPrincipalName</span><span class="w"> </span><span class="p">=~</span><span class="w"> </span><span class="s">"user@example.com"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">ResultType</span><span class="p">,</span><span class="w"> </span><span class="n">Location</span><span class="p">,</span><span class="w"> </span><span class="n">IPAddress</span><span class="p">,</span><span class="w"> </span><span class="n">AppDisplayName</span><span class="p">,</span><span class="w"> </span><span class="n">ClientAppUsed</span><span class="p">,</span><span class="w"> </span><span class="n">DeviceDetail</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<ol>
+<li>Call the person. Was it them? VPNs and phones can show the wrong country.</li>
+<li><strong>It wasn't them, or you can't reach them and it looks bad?</strong> Block the account first, then end its sessions:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Cloud account</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Connect-MgGraph</span> <span class="n">-Scopes</span> <span class="s1">'User.EnableDisableAccount.All'</span><span class="p">,</span><span class="s1">'User.RevokeSessions.All'</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Update-MgUser</span> <span class="n">-UserId</span> <span class="s1">'user@example.com'</span> <span class="n">-AccountEnabled</span><span class="p">:</span><span class="nv">$false</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Revoke-MgUserSignInSession</span> <span class="n">-UserId</span> <span class="s1">'user@example.com'</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Account from your own Active Directory: block it there too</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Disable-ADAccount</span> <span class="n">-Identity</span> <span class="s1">'&lt;user name&gt;'</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">This stops the person's work</p>
+<p>Don't use it on a service account or an emergency account without asking its owner. Access that is already open can go on for a while, often up to an hour.</p>
+</div>
+<ol>
+<li>Look for what an attacker leaves behind: new MFA methods, mail forwarding rules, new app permissions and new devices. <strong>Remove these before you turn the account on again.</strong></li>
+<li>Set a new, random password and give it to the person by phone or face to face. Never use one from a document. For an account in your own Active Directory, Microsoft recommends changing it <strong>twice</strong>.</li>
+<li>Did they get in? Start <a href="../../incident-handling/">Incident Handling</a>.</li>
+</ol>
+<h2 id="many-failed-sign-ins">Many Failed Sign-Ins<a class="headerlink" href="#many-failed-sign-ins" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Probably</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One address, many accounts, a few tries each</td>
+<td>Password spraying</td>
+</tr>
+<tr>
+<td>One account, very many tries</td>
+<td>Password guessing, or an old password saved somewhere</td>
+</tr>
+<tr>
+<td>Failures from your own server</td>
+<td>A service or task with an old password, or a compromised server</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">// Wrong password for many accounts from one address</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">SigninLogs</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResultType</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"50126"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Accounts</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">dcount</span><span class="p">(</span><span class="n">UserPrincipalName</span><span class="p">),</span><span class="w"> </span><span class="n">Tries</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">IPAddress</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">Accounts</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">10</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Accounts</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>index=wineventlog EventCode=4625 earliest=-1h
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>| stats dc(user) as accounts count by src_ip
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>| where accounts &gt; 10
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>| sort - accounts
+</code></pre></div>
+<p><strong>If it's spraying:</strong></p>
+<ol>
+<li><strong>Did any sign-in from that address work?</strong> That matters most. Look for <code>ResultType</code> <code>"0"</code>. Also look for <code>"50074"</code> and <code>"50076"</code>: the password can be right, and only MFA stopped the attacker.</li>
+<li>Block those accounts and change their passwords, as above.</li>
+<li>Block the address: on the firewall for your own systems, or with a Conditional Access named location for Microsoft Entra ID. Attackers change addresses, and an address can belong to a shared VPN, so this alone isn't enough.</li>
+<li>Check that MFA is required, and that old sign-in methods without MFA are blocked.</li>
+</ol>
+<p><strong>Don't lock all the accounts that were tried.</strong> That does the attacker's work and stops your users.</p>
+<h2 id="improve-a-noisy-rule">Improve a Noisy Rule<a class="headerlink" href="#improve-a-noisy-rule" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look at 30 days of its alerts. Which account, server or program causes most of them?</li>
+<li><strong>Fix the cause</strong> if you can, such as a task with an old password.</li>
+<li>If it's really harmless, make a <strong>narrow</strong> exception: this account <strong>and</strong> this server <strong>and</strong> this action. An exception for a whole account or network gives an attacker a place to hide.</li>
+<li>Test that the rule still finds the bad case.</li>
+<li>Record who, why, and when to look at it again.</li>
+</ol>
+<h2 id="add-a-rule">Add a Rule<a class="headerlink" href="#add-a-rule" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Start with one question, for example "Was a new account made an admin within an hour?"</li>
+<li>Check that you collect the events it needs.</li>
+<li>Try the search on old data:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">SecurityEvent</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">EventID</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="mi">4720</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">Created</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">NewUser</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">TargetUserName</span><span class="p">,</span><span class="w"> </span><span class="n">TargetSid</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">|</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">kind</span><span class="p">=</span><span class="n">inner</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="n">SecurityEvent</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">EventID</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="mi">4728</span><span class="p">,</span><span class="w"> </span><span class="mi">4732</span><span class="p">,</span><span class="w"> </span><span class="mi">4756</span><span class="p">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">Added</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">GroupName</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">TargetUserName</span><span class="p">,</span><span class="w"> </span><span class="n">MemberSid</span><span class="p">,</span><span class="w"> </span><span class="n">AddedBy</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">SubjectUserName</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="err">$</span><span class="n">left</span><span class="p">.</span><span class="n">TargetSid</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="err">$</span><span class="n">right</span><span class="p">.</span><span class="n">MemberSid</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">Added</span><span class="w"> </span><span class="k">between</span><span class="w"> </span><span class="p">(</span><span class="n">Created</span><span class="w"> </span><span class="p">..</span><span class="w"> </span><span class="p">(</span><span class="n">Created</span><span class="w"> </span><span class="p">+</span><span class="w"> </span><span class="mi">1</span><span class="n">h</span><span class="p">))</span>
+</code></pre></div>
+<ol>
+<li>Make a test event in a <strong>test</strong> system, and check that the alert arrives.</li>
+<li>Run it without automatic actions for a week or two.</li>
+<li>Write down what to do when it fires. An alert without a next step is noise.</li>
+</ol>
+<h2 id="report-every-month">Report Every Month<a class="headerlink" href="#report-every-month" title="Permanent link">&para;</a></h2>
+<p>Sentinel adds a new row each time an incident changes. Without <code>arg_max</code>, you count the same incident many times:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">SecurityIncident</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">arg_max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="p">*)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">IncidentNumber</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CreatedTime</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Incidents</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Severity</span><span class="p">,</span><span class="w"> </span><span class="n">Status</span><span class="p">,</span><span class="w"> </span><span class="n">Classification</span>
+</code></pre></div>
+<p>In Splunk, use <strong>Export</strong> above the search results. The <code>outputcsv</code> command writes only to a folder on the Splunk server, and Splunk Cloud Platform doesn't have it.</p>
+<p>Show how long it took to notice and to react, which sources were missing, and which rules were changed. The number of alerts alone says little.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All important sources sent logs in the last day</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No serious alert is open without an owner</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test event creates an alert, and someone sees it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every exception has a reason and a date</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security — Overview</a></li>
+<li><a href="../">Security Monitoring</a></li>
+<li><a href="faq/">Security Monitoring FAQ</a></li>
+<li><a href="https://learn.microsoft.com/security/zero-trust/security-operations-playbook-password-spray">Microsoft: password spray investigation</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/users/users-revoke-access">Microsoft: revoke user access</a></li>
+<li><a href="https://learn.microsoft.com/azure/sentinel/manage-soc-with-incident-metrics">Microsoft: Sentinel incident metrics</a></li>
+<li><a href="https://docs.splunk.com/Documentation/Splunk/latest/SearchReference/Outputcsv">Splunk: outputcsv</a></li>
 </ul>
 
 
@@ -6995,7 +6996,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 00:48:08 UTC"><span class="timeago" datetime="2026-12-31T00:48:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 00:48:08 UTC">2026-12-31</span>
   </span>
 
     
@@ -7032,7 +7033,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Security Monitoring — Release Notes</span>
+      <span class="kb-topnav__title">Security Monitoring — Changes to Know About</span>
     </a>
     
 
@@ -7043,7 +7044,7 @@
 
     
     <a href="faq/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Security Monitoring — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Security Monitoring — FAQ</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7052,7 +7053,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Security Monitoring — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Security Monitoring — Changes to Know About">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7062,7 +7063,7 @@
     </a>
 
     
-    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Security Monitoring — Frequently Asked Questions">
+    <a href="faq/" class="kb-mobile-nav__btn" title="Next: Security Monitoring — FAQ">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7090,7 +7091,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Security Monitoring — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Security Monitoring — Changes to Know About">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7100,20 +7101,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Security Monitoring — Release Notes
+                Security Monitoring — Changes to Know About
               </div>
             </div>
           </a>
         
         
           
-          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Security Monitoring — Frequently Asked Questions">
+          <a href="faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Security Monitoring — FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Security Monitoring — Frequently Asked Questions
+                Security Monitoring — FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">
