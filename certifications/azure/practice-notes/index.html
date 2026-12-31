@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Practice Notes reference covering ARM vs Bicep vs Terraform, RBAC Scope Hierarchy, Policy vs Initiative, Common Scenario Mappings, Azure AD / Entra...">
+        <meta name="description" content="Azure certification practice notes: roles and scopes, Azure Policy effects in order, Bicep and Terraform, and which service fits which question.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Azure Practice Notes - Chris KB</title>
+        <title>Azure Certification Practice Notes - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Practice Notes", "url": "https://chrisanastasiadis.com/certifications/azure/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Practice Notes reference covering ARM vs Bicep vs Terraform, RBAC Scope Hierarchy, Policy vs Initiative, Common Scenario Mappings, Azure AD / Entra...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Certification Practice Notes", "url": "https://chrisanastasiadis.com/certifications/azure/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure certification practice notes: roles and scopes, Azure Policy effects in order, Bicep and Terraform, and which service fits which question.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Azure Practice Notes - Chris KB" />
-<meta property="og:description" content="Azure Practice Notes reference covering ARM vs Bicep vs Terraform, RBAC Scope Hierarchy, Policy vs Initiative, Common Scenario Mappings, Azure AD / Entra..." />
+<meta property="og:title" content="Azure Certification Practice Notes - Chris KB" />
+<meta property="og:description" content="Azure certification practice notes: roles and scopes, Azure Policy effects in order, Bicep and Terraform, and which service fits which question." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/azure/practice-notes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/azure/practice-notes/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Azure Practice Notes - Chris KB" />
-<meta property="twitter:description" content="Azure Practice Notes reference covering ARM vs Bicep vs Terraform, RBAC Scope Hierarchy, Policy vs Initiative, Common Scenario Mappings, Azure AD / Entra..." />
+<meta property="twitter:title" content="Azure Certification Practice Notes - Chris KB" />
+<meta property="twitter:description" content="Azure certification practice notes: roles and scopes, Azure Policy effects in order, Bicep and Terraform, and which service fits which question." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/azure/practice-notes/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#azure-practice-notes" class="md-skip">
+        <a href="#azure-certification-practice-notes" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Azure Practice Notes
+              Azure Certification Practice Notes
             
           </span>
         </div>
@@ -6991,16 +6991,66 @@
   
 
 
-<h1 id="azure-practice-notes">Azure Practice Notes<a class="headerlink" href="#azure-practice-notes" title="Permanent link">&para;</a></h1>
+<h1 id="azure-certification-practice-notes">Azure Certification Practice Notes<a class="headerlink" href="#azure-certification-practice-notes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Azure Practice Notes reference covering ARM vs Bicep vs Terraform, RBAC Scope Hierarchy, Policy vs Initiative, Common Scenario Mappings, Azure AD / Entra ID Key Concepts and 1 more sections.</p>
+<p>Short notes on roles, policy and code, and a table from question to answer.</p>
+<p><em>Applies to: Azure certifications, checked on 2026-12-31</em></p>
 </div>
-<h2 id="arm-vs-bicep-vs-terraform">ARM vs Bicep vs Terraform<a class="headerlink" href="#arm-vs-bicep-vs-terraform" title="Permanent link">&para;</a></h2>
+<h2 id="roles-go-down-the-tree">Roles go down the tree<a class="headerlink" href="#roles-go-down-the-tree" title="Permanent link">&para;</a></h2>
+<p><img alt="Roles go down the tree diagram: Management group, Subscription, Resource group, Resource, role passes down" src="kroki-generated-f904aa7b-97ad-386e-89cc-ed7b8c16b7f4.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>ARM Templates</th>
+<th>Role</th>
+<th>Can</th>
+<th>Can't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>Everything, also give roles</td>
+<td></td>
+</tr>
+<tr>
+<td>Contributor</td>
+<td>Create and change resources</td>
+<td>Give roles</td>
+</tr>
+<tr>
+<td>Reader</td>
+<td>Look</td>
+<td>Change anything</td>
+</tr>
+<tr>
+<td>User Access Administrator</td>
+<td>Give roles</td>
+<td>Create resources</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Roles add up.</strong> Reader on the subscription and Contributor on one group means Contributor in that group.</li>
+<li><strong>You can't take a role away further down.</strong> Give it lower in the tree instead.</li>
+<li><strong>Deny assignments exist,</strong> but you can't create one directly. Azure makes them, for example for a deployment stack.</li>
+</ul>
+<h2 id="policy-effects-in-the-order-azure-checks-them">Policy effects, in the order Azure checks them<a class="headerlink" href="#policy-effects-in-the-order-azure-checks-them" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>disabled</code></li>
+<li><code>append</code> and <code>modify</code></li>
+<li><code>deny</code></li>
+<li><code>audit</code></li>
+<li><code>manual</code></li>
+<li><code>auditIfNotExists</code></li>
+<li><code>denyAction</code></li>
+</ol>
+<p>After the resource is created, Azure checks <code>auditIfNotExists</code> and <code>deployIfNotExists</code>. An <strong>initiative</strong> is a group of policies that you assign together.</p>
+<h2 id="bicep-arm-and-terraform">Bicep, ARM and Terraform<a class="headerlink" href="#bicep-arm-and-terraform" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ARM template</th>
 <th>Bicep</th>
 <th>Terraform</th>
 </tr>
@@ -7009,181 +7059,78 @@
 <tr>
 <td>Language</td>
 <td>JSON</td>
-<td>Domain-specific language (DSL)</td>
+<td>Bicep, becomes ARM JSON</td>
 <td>HCL</td>
 </tr>
 <tr>
-<td>Azure-native</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No (provider-based)</td>
+<td>State file</td>
+<td>No</td>
+<td>No</td>
+<td><strong>Yes, protect it</strong></td>
 </tr>
 <tr>
-<td>Transpiles to</td>
-<td>—</td>
-<td>ARM JSON</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Multi-cloud</td>
+<td>Other clouds</td>
 <td>No</td>
 <td>No</td>
 <td>Yes</td>
 </tr>
 <tr>
-<td>State management</td>
-<td>None (Azure is source of truth)</td>
-<td>None</td>
-<td>Terraform state file</td>
-</tr>
-<tr>
-<td>Modularity</td>
-<td>Linked templates / nested</td>
-<td>Modules</td>
-<td>Modules</td>
-</tr>
-<tr>
-<td>IDE support</td>
-<td>Good</td>
-<td>Better (VS Code Bicep extension)</td>
-<td>Good</td>
-</tr>
-<tr>
-<td>Recommended for new Azure-only IaC</td>
-<td>No</td>
-<td>Yes</td>
-<td>Yes (if multi-cloud needed)</td>
+<td>Preview changes</td>
+<td>what-if</td>
+<td>what-if</td>
+<td>plan</td>
 </tr>
 </tbody>
 </table>
-<p>Exam gotcha: Bicep compiles to ARM; they are functionally equivalent for Azure deployments. Terraform requires a state file — ARM/Bicep do not.</p>
-<h2 id="rbac-scope-hierarchy">RBAC Scope Hierarchy<a class="headerlink" href="#rbac-scope-hierarchy" title="Permanent link">&para;</a></h2>
-<p>RBAC assignments are inherited downward:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Management Group
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  └── Subscription
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        └── Resource Group
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>              └── Resource
-</code></pre></div>
+<h2 id="from-question-to-answer">From question to answer<a class="headerlink" href="#from-question-to-answer" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scope Level</th>
-<th>Example Assignment</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management Group</td>
-<td>Reader across all subscriptions</td>
-<td>Inherited by all child resources</td>
-</tr>
-<tr>
-<td>Subscription</td>
-<td>Contributor for a dev team</td>
-<td>Inherited by all RGs and resources</td>
-</tr>
-<tr>
-<td>Resource Group</td>
-<td>Owner for an app team</td>
-<td>Inherited by resources in the RG</td>
-</tr>
-<tr>
-<td>Resource</td>
-<td>Reader on a single storage account</td>
-<td>Applies only to that resource</td>
-</tr>
-</tbody>
-</table>
-<p>Key exam points:
-- Owner = all permissions including role assignments; Contributor = all except role assignments
-- Reader can view but not modify any resource
-- A role assignment at a higher scope cannot be blocked by one at a lower scope (no deny in RBAC — use Azure Policy for deny)</p>
-<h2 id="policy-vs-initiative">Policy vs Initiative<a class="headerlink" href="#policy-vs-initiative" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Azure Policy</th>
-<th>Initiative (Policy Set)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Definition</td>
-<td>Single rule defining compliance condition</td>
-<td>Collection of policy definitions</td>
-</tr>
-<tr>
-<td>Assignment</td>
-<td>Can be assigned independently</td>
-<td>Assigned as a group</td>
-</tr>
-<tr>
-<td>Use case</td>
-<td>Enforce one specific rule</td>
-<td>Enforce a compliance standard (e.g., PCI DSS)</td>
-</tr>
-<tr>
-<td>Effect types</td>
-<td>Deny, Audit, AuditIfNotExists, Modify, DeployIfNotExists</td>
-<td>Inherits effects from member policies</td>
-</tr>
-</tbody>
-</table>
-<p>Policy effects in priority order for exam: Disabled → Append → Modify → Deny → Audit</p>
-<h2 id="common-scenario-mappings">Common Scenario Mappings<a class="headerlink" href="#common-scenario-mappings" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
+<th>The question says</th>
 <th>Answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Prevent creation of public storage accounts organization-wide</td>
-<td>Azure Policy (Deny effect) at Management Group</td>
+<td>Nobody may create public storage, in all subscriptions</td>
+<td>Azure Policy with <code>deny</code> on the management group</td>
 </tr>
 <tr>
-<td>Allow a VM to access Key Vault without storing credentials</td>
-<td>Managed Identity</td>
+<td>A VM reads a secret, without a stored password</td>
+<td>Managed identity and Key Vault</td>
 </tr>
 <tr>
-<td>Route all traffic through a central firewall</td>
-<td>User-Defined Routes (UDR) + Azure Firewall</td>
+<td>All traffic must go through one firewall</td>
+<td>Route table (UDR) and Azure Firewall</td>
 </tr>
 <tr>
-<td>Mirror logs from multiple subscriptions to one workspace</td>
-<td>Azure Monitor diagnostic settings → Log Analytics</td>
+<td>Admin rights for two hours, with approval</td>
+<td>Privileged Identity Management (PIM)</td>
 </tr>
 <tr>
-<td>Protect against DDoS at Layer 7</td>
-<td>Azure Application Gateway WAF</td>
+<td>Ask for MFA only from outside the office</td>
+<td>Conditional Access</td>
 </tr>
 <tr>
-<td>Protect against volumetric DDoS</td>
-<td>Azure DDoS Protection Standard</td>
+<td>Protect a website against SQL injection</td>
+<td>Web Application Firewall (WAF)</td>
+</tr>
+<tr>
+<td>Protect against very large floods of traffic</td>
+<td>Azure DDoS Protection</td>
+</tr>
+<tr>
+<td>Logs of many subscriptions in one place</td>
+<td>Diagnostic settings to one Log Analytics workspace</td>
+</tr>
+<tr>
+<td>Customers sign in to our app</td>
+<td>Microsoft Entra External ID</td>
 </tr>
 </tbody>
 </table>
-<h2 id="azure-ad-entra-id-key-concepts">Azure AD / Entra ID Key Concepts<a class="headerlink" href="#azure-ad-entra-id-key-concepts" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Conditional Access</strong>: Enforce MFA/device compliance based on user, location, app, risk signal</li>
-<li><strong>PIM (Privileged Identity Management)</strong>: Just-in-time elevation; audit privileged role assignments</li>
-<li><strong>Azure AD B2B</strong>: Invite external users to your tenant</li>
-<li><strong>Azure AD B2C</strong>: Customer identity platform for app sign-in</li>
-</ul>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Draw the RBAC scope hierarchy from memory with four levels</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain the difference between Owner and Contributor roles</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Describe when Bicep is preferred over ARM and when Terraform is preferred</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know Azure Policy effects in priority order</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Practice 5 Conditional Access scenario questions</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Understand Managed Identity vs Service Principal for app authentication</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Map Policy vs Initiative vs Management Group for org-wide governance questions</li>
-</ul>
+<p><strong>Old names in old questions:</strong> Azure AD is Microsoft Entra ID. DDoS Protection <em>Standard</em> is now <em>Network Protection</em>, and there is a smaller tier, <em>IP Protection</em>. New customers can't buy Azure AD B2C since May 1, 2025.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-basics">policy effects</a>, <a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments">deny assignments</a>, <a href="https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison">DDoS tiers</a>, <a href="https://learn.microsoft.com/en-us/azure/active-directory-b2c/faq">B2C</a>.</p>
 
 
 
@@ -7206,7 +7153,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 22:07:30 UTC"><span class="timeago" datetime="2026-12-31T22:07:30+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 22:07:30 UTC">2026-12-31</span>
   </span>
 
     
