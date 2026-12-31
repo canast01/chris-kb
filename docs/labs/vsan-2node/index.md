@@ -1,43 +1,69 @@
 ---
 tags:
-  - vsan
-  - storage
-  - vsphere
-description: "Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology..."
+  - vmware
+  - labs
+description: "Lab 2: a two-host vSAN cluster with a witness, on top of Lab 1. What you need, and how the witness works."
 ---
-# Lab 2 — vSAN 2-node + Witness
+# Lab 2 — vSAN with Two Hosts
 
 <div class="kb-summary">
-Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology. Estimated time: 1–2 hours.
+Shared storage from the disks of two hosts, with a witness that breaks a tie.
+
+*Applies to: Test labs only, never production*
 </div>
 
-## Prerequisites
+<div class="kb-grid kb-grid-3">
 
-| Requirement | Value |
-|---|---|
-| Lab 1 | Completed: 2 nested ESXi hosts + vCenter in a cluster |
-| Physical host RAM | 48 GB+ (extra for witness VM: 8 GB) |
-| Per data node: cache disk | 1 virtual SSD, ≥ 10 GB (added to nested ESXi VM) |
-| Per data node: capacity disk | 1 virtual HDD/SSD, ≥ 50 GB (added to nested ESXi VM) |
-| Witness appliance OVA | Download from VMware Customer Connect |
-| `disk.EnableUUID` | TRUE on all nested ESXi VMs (set in Lab 1) |
-
-## How vSAN 2-node works
-
-A 2-node cluster writes all VM data synchronously to **both** data nodes (RAID-1, FTT=1). A **witness VM** hosted at a third location (or the management cluster) holds only metadata — it does not store VM data. The witness provides the quorum vote needed to maintain availability when one data node loses connectivity.
-
-## Phases
-
-<div class="kb-grid">
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-Add virtual disks, mark as SSD, deploy the witness, enable vSAN, create storage policy, and verify health.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
+
+## What you need
+
+| | |
+|---|---|
+| First | [Lab 1](../nested-esxi/index.md) is finished |
+| Real server | 64 GB memory |
+| For each nested host | One small and one bigger virtual disk, for example 10 GB and 50 GB |
+| Setting on each nested host | `disk.EnableUUID = TRUE` |
+| Witness | The ready-made VM, in the **same version** as vSAN |
+| Time | 1 to 2 hours |
+
+## How it works
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Host 1\nfull copy"
+b: "Host 2\nfull copy"
+w: "Witness\nno data, only a vote"
+a <-> b
+w -> a
+w -> b
+```
+
+- Every VM has a full copy on both hosts
+- If the hosts can't see each other, the side with the witness carries on
+- **The witness must not run on these two hosts.** It would fail together with one of them
+
+This lab uses the older vSAN design with a cache disk (OSA). The newer one (ESA) has no cache disk, and needs other hardware.
+
+## Done when
+
+- [ ] vSAN health is green, except for warnings about hardware, which are normal here
+- [ ] A test VM still runs after you turn off one host
+
+## Where to get the software
+
+VMware Customer Connect is **closed**. Downloads are now in the [Broadcom Support Portal](https://support.broadcom.com/), and most of them need a paid contract. Look at what your account can download **before** you plan the lab.
 
 ## See also
 
-- [Lab 1 — Nested ESXi Homelab](../nested-esxi/) — prerequisite
-- [Lab 3 — NSX-T in Nested ESXi](../nsx-nested/)
-- [vSAN Cheat Sheet](../../reference/cheat-sheets/vsan/)
-- [vSAN Storage Policy Decision Tree](../../reference/decision-trees/vsan-policy/)
+- [Lab 3: NSX](../nsx-nested/index.md)
+- [vSAN Cheat Sheet](../../reference/cheat-sheets/vsan.md)
+- [Which vSAN policy?](../../reference/decision-trees/vsan-policy.md)

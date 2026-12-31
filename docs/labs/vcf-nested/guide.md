@@ -17,6 +17,9 @@ Complete procedure: prepare nested ESXi hosts, fill in the VCF configuration wor
 
 ---
 
+!!! danger "Not for VCF 9"
+    This guide is for VCF 5 with Cloud Builder. VCF 9 uses the *VCF Installer*, and the steps are different.
+
 ## Phase 1 — Prepare Four Nested ESXi Hosts
 
 Build four nested ESXi VMs using the same process as Lab 1 (Phase 2–3). VCF requires exactly 4 hosts for the initial management domain.
@@ -57,7 +60,7 @@ esxcli system ntp set --enabled true
 
 ## Phase 2 — Fill In the VCF Configuration Workbook
 
-The VCF configuration workbook (Excel file) is the primary input to Cloud Builder. Download it from VMware Customer Connect alongside the Cloud Builder OVA.
+The VCF configuration workbook (Excel file) is the primary input to Cloud Builder. Download it from the [Broadcom Support Portal](https://support.broadcom.com/) alongside the Cloud Builder OVA.
 
 **Key workbook tabs to complete:**
 
@@ -132,7 +135,7 @@ Common failures in nested environments:
 | MTU mismatch | Set physical vSwitch MTU to match workbook value, or reduce workbook MTU to 1600 |
 | vSAN disk not found | Set `disk.EnableUUID = TRUE`, mark SSD via SATP rule, rescan |
 | Password policy fail | Ensure root passwords have uppercase + digit + special char |
-| License invalid | Use 60-day eval keys from Customer Connect |
+| License invalid | Use valid keys for this VCF release |
 
 Some nested-specific checks can be bypassed if validation is non-critical. Cloud Builder provides an **Ignore** option for specific check failures — use this judiciously and only for warnings, not errors.
 

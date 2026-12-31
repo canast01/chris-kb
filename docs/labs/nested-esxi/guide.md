@@ -121,7 +121,7 @@ From the VCSA installer (Windows/Mac/Linux):
 1. Launch `vcsa-ui-installer` → **Install**
 2. **Stage 1 — Deploy appliance:**
    - Target: physical ESXi host IP, credentials
-   - Deployment size: **Tiny** (sufficient for lab: 4 vCPU, 19 GB RAM, 415 GB disk — use thin provisioning)
+   - Deployment size: **Tiny** (14 GB RAM in version 8; use thin provisioning)
    - Network: management portgroup, static IP `192.168.1.10`, gateway, DNS
    - FQDN: `vcenter.lab.local`
 3. Wait for Stage 1 to complete (~15 min)

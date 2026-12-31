@@ -1,90 +1,119 @@
 ---
 tags:
-  - vsphere
-  - operations
-description: "Top-10 CLI and PowerCLI commands for each VMware product — one screenful per product, printable."
+  - reference
+  - cheat-sheets
+description: "Cheat sheets with the most useful commands for VMware, ONTAP, Pure FlashArray and Veeam, one page each."
 ---
 # Cheat Sheets
 
 <div class="kb-summary">
-Top-10 CLI and PowerCLI commands for each VMware product — one screenful per product, printable.
+The most useful commands for each product, one page each.
+
+*Applies to: VMware, ONTAP, Pure FlashArray and Veeam*
 </div>
 
-<div class="kb-grid">
+<div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="esxi/">
-<strong>ESXi</strong><br>
-Host shell commands: network, storage, VMs, system info via <code>esxcli</code>.
+  <strong>ESXi</strong>
+  <span>Host shell: network, storage and VMs.</span>
 </a>
+
 <a class="kb-card" href="vcenter/">
-<strong>vCenter</strong><br>
-Appliance management, govc, and dcli for datacenter operations.
+  <strong>vCenter</strong>
+  <span>The appliance, and commands for the inventory.</span>
 </a>
+
 <a class="kb-card" href="vsan/">
-<strong>vSAN</strong><br>
-Cluster health, disk groups, objects, and policy via <code>esxcli vsan</code>.
+  <strong>vSAN</strong>
+  <span>Health, disks and objects.</span>
 </a>
+
 <a class="kb-card" href="nsx/">
-<strong>NSX</strong><br>
-Transport nodes, segments, T0/T1 gateways, and DFW via NSX CLI and API.
+  <strong>NSX</strong>
+  <span>Hosts, segments, gateways and firewall.</span>
 </a>
-<a class="kb-card" href="vcf/">
-<strong>VCF</strong><br>
-SDDC Manager operations, workload domains, and LCM via API and CLI.
-</a>
-<a class="kb-card" href="tanzu/">
-<strong>Tanzu</strong><br>
-Cluster lifecycle, package management, and kubectl for TKG environments.
-</a>
-<a class="kb-card" href="horizon/">
-<strong>Horizon</strong><br>
-Desktop pool management, agent control, and session ops via <code>vdmadmin</code>.
-</a>
-<a class="kb-card" href="aria-operations/">
-<strong>Aria Operations</strong><br>
-REST API calls for alerts, metrics, and policy management in vROps.
-</a>
-<a class="kb-card" href="aria-logs/">
-<strong>Aria Logs</strong><br>
-Log Insight agent control, syslog config, and REST API for log queries.
-</a>
-<a class="kb-card" href="aria-automation/">
-<strong>Aria Automation</strong><br>
-Deployment lifecycle, ABX actions, and REST API for vRA environments.
-</a>
-<a class="kb-card" href="aria-networks/">
-<strong>Aria Networks</strong><br>
-Network assurance REST API: entity queries, path analysis, and events.
-</a>
-<a class="kb-card" href="aria-suite-lifecycle/">
-<strong>Aria Suite Lifecycle</strong><br>
-LCM REST API: product install, upgrade, locker, and certificate ops.
-</a>
-<a class="kb-card" href="srm/">
-<strong>SRM</strong><br>
-Protection groups, recovery plans, and failover via PowerCLI and REST API.
-</a>
-<a class="kb-card" href="vsphere-replication/">
-<strong>vSphere Replication</strong><br>
-Replication configuration, status, and recovery via PowerCLI and VRMS.
-</a>
-<a class="kb-card" href="powercli/">
-<strong>PowerCLI</strong><br>
-Essential PowerCLI one-liners for VM, host, storage, and network ops.
-</a>
-<a class="kb-card" href="ontap-cli/">
-<strong>ONTAP CLI</strong><br>
-Cluster, SVM, volume, SnapMirror, and protocol commands for NetApp ONTAP.
-</a>
-<a class="kb-card" href="pure-flasharray-cli/">
-<strong>Pure FlashArray CLI</strong><br>
-Array status, volumes, snapshots, hosts, and protection group commands for Pure Storage.
-</a>
+
 <a class="kb-card" href="nsx-cli/">
-<strong>NSX-T CLI</strong><br>
-Manager CLI, transport nodes, logical networking, DFW, and Edge commands for NSX-T.
+  <strong>NSX CLI</strong>
+  <span>Commands on Managers and Edge nodes.</span>
 </a>
+
+<a class="kb-card" href="powercli/">
+  <strong>PowerCLI</strong>
+  <span>VMs, hosts, storage and network from PowerShell.</span>
+</a>
+
+<a class="kb-card" href="vcf/">
+  <strong>VCF</strong>
+  <span>SDDC Manager and workload domains.</span>
+</a>
+
+<a class="kb-card" href="tanzu/">
+  <strong>Tanzu</strong>
+  <span>Kubernetes clusters and packages.</span>
+</a>
+
+<a class="kb-card" href="horizon/">
+  <strong>Horizon</strong>
+  <span>Desktop pools and sessions.</span>
+</a>
+
+<a class="kb-card" href="srm/">
+  <strong>Site Recovery Manager</strong>
+  <span>Protection groups and recovery plans.</span>
+</a>
+
+<a class="kb-card" href="vsphere-replication/">
+  <strong>vSphere Replication</strong>
+  <span>Setup, state and recovery.</span>
+</a>
+
+<a class="kb-card" href="aria-operations/">
+  <strong>Aria Operations</strong>
+  <span>Alerts and metrics.</span>
+</a>
+
+<a class="kb-card" href="aria-logs/">
+  <strong>Aria Operations for Logs</strong>
+  <span>Agents, syslog and searches.</span>
+</a>
+
+<a class="kb-card" href="aria-networks/">
+  <strong>Aria Operations for Networks</strong>
+  <span>Paths, objects and events.</span>
+</a>
+
+<a class="kb-card" href="aria-automation/">
+  <strong>Aria Automation</strong>
+  <span>Deployments and actions.</span>
+</a>
+
+<a class="kb-card" href="aria-suite-lifecycle/">
+  <strong>Aria Suite Lifecycle</strong>
+  <span>Installs, upgrades and certificates.</span>
+</a>
+
+<a class="kb-card" href="ontap-cli/">
+  <strong>ONTAP</strong>
+  <span>Cluster, SVM, volumes and SnapMirror.</span>
+</a>
+
+<a class="kb-card" href="pure-flasharray-cli/">
+  <strong>Pure FlashArray</strong>
+  <span>Volumes, snapshots and hosts.</span>
+</a>
+
 <a class="kb-card" href="veeam-powershell/">
-<strong>Veeam PowerShell</strong><br>
-Jobs, repositories, restore, backup copy, tape, and reporting cmdlets for Veeam B&R.
+  <strong>Veeam PowerShell</strong>
+  <span>Jobs, repositories and restores.</span>
 </a>
+
 </div>
+
+!!! warning "Check a command before you run it"
+    - Does it **show** something, or **change** something?
+    - Are you on the right system?
+    - Is it the same in your version? Look at the built-in help
+
+In VCF 9, the Aria products have new names that start with *VCF Operations* or *VCF Automation*.

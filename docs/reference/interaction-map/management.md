@@ -1,53 +1,71 @@
 ---
 tags:
-  - vcf
-  - vcenter
-  - aria-suite-lifecycle
-  - operations
-  - architecture
-description: "How VCF, Aria Suite Lifecycle, and vCenter SSO interact — lifecycle APIs, credential management, authentication federation, and workload domain..."
+  - reference
+  - interaction-map
+description: "How SDDC Manager, vCenter, NSX, the Aria products and sign-in work together in VCF 5, and what changed in VCF 9."
 ---
-# Management Domain — Interaction Map
-
-*Applies to: All products*
+# Management — Interaction Map
 
 <div class="kb-summary">
-How VCF, Aria Suite Lifecycle, and vCenter SSO interact — lifecycle APIs, credential management, authentication federation, and workload domain orchestration.
+Who manages whom, and what stops when one part is down.
+
+*Applies to: vSphere 8, NSX 4.x and VCF 5. In VCF 9, names and tools have changed*
 </div>
 
-![Management Domain Interaction Map](../../assets/interaction-map-management.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "SDDC Manager"
+v: "vCenter"
+n: "NSX Manager"
+h: "ESXi hosts"
+l: "Aria Suite Lifecycle"
+a: "Aria products"
+s -> v: "installs, updates"
+s -> n: "installs, updates"
+v -> h: "manages"
+n -> h: "network settings"
+l -> a: "installs, updates"
+a -> v: "read data"
+```
 
-## Integration summary
+## If this is down
 
-| From | To | Protocol / API | Notes |
-|---|---|---|---|
-| VCF | vCenter | SDDC Manager REST (v1) | VCF deploys and manages vCenter per workload domain |
-| VCF | NSX | SDDC Manager REST (v1) | VCF deploys and manages NSX Manager per domain |
-| VCF | vSAN | via vCenter SPBM | vSAN is part of the vSphere cluster VCF creates |
-| VCF | VxRail | SDDC Manager + MARVIN API | VCF Foundation edition uses VxRail as managed nodes |
-| Aria LCM | Aria products | LCM REST (lcm/api/v2) | LCM deploys, upgrades, and manages certs for all Aria |
-| vCenter SSO | All VMware UIs | SAML 2.0 tokens | NSX, vRA, vROps, Horizon all federate auth via SSO |
-| VCF | Passwords | vcf-password-ops CLI | Credential rotation for all VCF-managed components |
+| Down | Still works | Doesn't work |
+|---|---|---|
+| SDDC Manager | VMs, vCenter and NSX | Updates and new domains |
+| vCenter | VMs and vSphere HA | Moving VMs, DRS, most backups |
+| NSX Manager | Existing network and firewall rules | Changes |
+| Aria products | Everything else | Their own graphs, logs and requests |
 
-## VCF workload domain model
+**Running VMs don't need any of them.**
 
-![Management Domain — Interaction Map — Diagram](../../assets/reference-interaction-map-management-diagram.svg)
+## Who talks to whom
 
-Each workload domain has its own vCenter. SDDC Manager is the single pane of glass for lifecycle operations across all domains.
+| From | To | For |
+|---|---|---|
+| SDDC Manager | vCenter, NSX, hosts | Install, update, change passwords and certificates |
+| vCenter | Hosts | Manage VMs and settings |
+| NSX Manager | vCenter | Learn which hosts and VMs exist |
+| NSX Manager | Hosts and Edge nodes | Network and firewall |
+| Aria Suite Lifecycle | Aria products | Install and update |
+| Aria products | vCenter and NSX | Read data, and create VMs (Automation) |
 
-## Aria Suite Lifecycle deployment order
+## Rules
 
-When LCM deploys the full Aria Suite, the order matters:
+- **Each workload domain has its own vCenter**
+- In VCF, change the passwords of its parts **in SDDC Manager**. If you change one by hand, it can't sign in any more
+- In VCF, update through SDDC Manager, and not part by part
+- Sign-in: vCenter has its own Single Sign-On. The Aria products normally use *Workspace ONE Access*
 
-1. **Identity Manager (Workspace ONE Access)** — deployed first; provides SSO for Aria products
-2. **Aria Operations** — deployed against vCenter adapter
-3. **Aria Logs** — deployed; configured to ship its own logs to itself
-4. **Aria Automation** — deployed last; depends on Identity Manager
-5. **Aria Networks** — can be deployed independently; needs NSX and vCenter data sources
+## VCF 9
+
+Many of these tasks have moved to **VCF Operations**, and the products have new names. Look at the documentation of your version before you use this map.
 
 ## See also
 
-- [VCF Cheat Sheet](../../cheat-sheets/vcf/)
-- [Aria Suite Lifecycle Cheat Sheet](../../cheat-sheets/aria-suite-lifecycle/)
-- [VCF Architecture](../../../virtualization/vmware/products/vmware-cloud-foundation/architecture/)
-- [Back to Interaction Map](index.md)
+- [Network Map](network.md)
+- [VCF Cheat Sheet](../cheat-sheets/vcf.md)
+- [VCF Architecture](../../virtualization/vmware/products/vmware-cloud-foundation/architecture/index.md)

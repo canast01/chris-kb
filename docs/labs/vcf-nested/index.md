@@ -1,57 +1,74 @@
 ---
 tags:
-  - vcf
-  - vsphere
-  - vsan
-  - nsx
-description: "Deploy a VMware Cloud Foundation management domain using Cloud Builder on nested ESXi. The most resource-intensive lab — requires 256 GB+ RAM on the..."
+  - vmware
+  - labs
+description: "Lab 4: a nested VMware Cloud Foundation 5 management domain with Cloud Builder. What you need, and what is different in VCF 9."
 ---
-# Lab 4 — VCF on Nested ESXi
+# Lab 4 — VCF 5
 
 <div class="kb-summary">
-Deploy a VMware Cloud Foundation management domain using Cloud Builder on nested ESXi. The most resource-intensive lab — requires 256 GB+ RAM on the physical host. Estimated time: 4–6 hours.
+The management domain of VMware Cloud Foundation 5, on four nested hosts.
+
+*Applies to: Test labs only, never production*
 </div>
 
-## Prerequisites
+!!! danger "Not for VCF 9"
+    VCF 9 has no Cloud Builder. It uses the *VCF Installer*, and the steps in this guide don't fit. For VCF 9, follow Broadcom's guide for your version.
 
-| Requirement | Minimum | Notes |
-|---|---|---|
-| Physical host RAM | 256 GB | NSX Manager cluster alone needs 3 × 24 GB = 72 GB |
-| Physical host vCPU | 32 cores | Nested ESXi + control plane VMs are CPU-heavy |
-| Physical host storage | 2 TB SSD | vSAN across 4 nested nodes; SSD strongly recommended |
-| Nested ESXi count | 4 nodes | VCF management domain requires 4 ESXi hosts minimum |
-| Nested ESXi version | 7.0 U3 (VCF 4.x) or 8.0 (VCF 5.x) | Must exactly match the VCF BOM |
-| Cloud Builder OVA | Download from VMware Customer Connect | Version must match target VCF release |
-| VCF configuration workbook | Excel file (.xlsx) from VMware | Provides network topology, IP, and naming scheme |
-| DNS | Full forward + reverse DNS required | Cloud Builder validation fails without it |
-| NTP | All hosts must use the same NTP source | Certificate errors if clocks drift |
-| License keys | vSphere, vSAN, NSX-T, VCF | 60-day eval keys available on Customer Connect |
+<div class="kb-grid kb-grid-3">
 
-## VCF network requirements (5 port groups on physical host)
-
-| Network | VLAN | Purpose |
-|---|---|---|
-| Management | Any (e.g., VLAN 10) | ESXi management vmk0, vCenter, NSX Manager, SDDC Manager |
-| vMotion | Any (e.g., VLAN 11) | Live VM migration between nested hosts |
-| vSAN | Any (e.g., VLAN 12) | vSAN storage traffic between nested hosts |
-| Host TEP | Any (e.g., VLAN 13) | NSX Geneve tunnel endpoints on ESXi hosts |
-| Edge TEP | Any (e.g., VLAN 14) | NSX Geneve tunnel endpoints on Edge VMs |
-
-For a simplified nested lab, all VLANs can map to the **same physical portgroup** (no physical VLAN tagging required) as long as the portgroup has Promiscuous Mode + Forged Transmits enabled.
-
-## Phases
-
-<div class="kb-grid">
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-Prepare networking, fill in the VCF workbook, deploy Cloud Builder, run validation, deploy the management domain.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
+
+## What you need
+
+| | |
+|---|---|
+| Real server | 256 GB memory, 32 cores, 2 TB fast disk |
+| Nested hosts | Four, in **exactly** the version of the VCF release |
+| Cloud Builder | In the version of the VCF release |
+| Workbook | The Excel file from Broadcom with all names, addresses and passwords |
+| DNS | Both directions, for every part |
+| Time | Half a day or more |
+
+## The way
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Four nested hosts"
+d: "DNS, time, networks"
+w: "Fill in the workbook"
+v: "Check it in\nCloud Builder"
+b: "Build"
+h -> d -> w -> v -> b
+v -> d: "errors"
+```
+
+## Networks
+
+You need networks for management, vMotion, vSAN, and the NSX tunnels of hosts and Edge nodes. In a lab, they can share one port group on the real server, when that port group lets **all VLANs** through.
+
+## Done when
+
+- [ ] SDDC Manager opens, and shows the management domain without errors
+- [ ] You have signed in to vCenter and NSX too
+
+!!! warning "The workbook holds all passwords"
+    Don't share it, and delete it when the lab is finished.
+
+## Where to get the software
+
+VMware Customer Connect is **closed**. Downloads are now in the [Broadcom Support Portal](https://support.broadcom.com/), and most of them need a paid contract. Look at what your account can download **before** you plan the lab.
 
 ## See also
 
-- [Lab 1 — Nested ESXi Homelab](../nested-esxi/) — understand the nested ESXi foundation
-- [Lab 2 — vSAN 2-node](../vsan-2node/) — understand vSAN before running VCF
-- [Lab 3 — NSX-T nested](../nsx-nested/) — understand NSX before running VCF
-- [VCF Architecture](../../virtualization/vmware/products/vmware-cloud-foundation/architecture/)
-- [NSX Topology Decision Tree](../../reference/decision-trees/nsx-topology/)
+- [VCF Architecture](../../virtualization/vmware/products/vmware-cloud-foundation/architecture/index.md)
+- [Lab 2: vSAN](../vsan-2node/index.md)
+- [Lab 3: NSX](../nsx-nested/index.md)

@@ -68,7 +68,7 @@ The witness VM is deployed on the physical host's management cluster (or any hos
 
 **2.1 Download the vSAN Witness Appliance OVA**
 
-From VMware Customer Connect: search **"vSAN Witness Appliance"** and download the version matching your vSAN release.
+From the [Broadcom Support Portal](https://support.broadcom.com/): search **"vSAN Witness Appliance"** and download the version matching your vSAN release.
 
 **2.2 Deploy the OVA**
 

@@ -1,49 +1,70 @@
 ---
 tags:
-  - nsx
-  - networking
-  - vsphere
-description: "Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall..."
+  - vmware
+  - labs
+description: "Lab 3: one NSX Manager, two prepared hosts, an overlay segment and a firewall rule, on top of Lab 1."
 ---
-# Lab 3 — NSX-T in Nested ESXi
+# Lab 3 — NSX
 
 <div class="kb-summary">
-Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall rule. Estimated time: 2–3 hours.
+A network that exists only in software, and a firewall rule between two VMs.
+
+*Applies to: Test labs only, never production*
 </div>
 
-## Prerequisites
+<div class="kb-grid kb-grid-3">
 
-| Requirement | Value |
-|---|---|
-| Lab 1 | Completed: 2 nested ESXi hosts + vCenter |
-| Additional RAM | 16 GB for NSX Manager (single lab node) |
-| NSX Manager OVA | Download from VMware Customer Connect (NSX-T 3.x or 4.x) |
-| DNS entry | Forward DNS for NSX Manager FQDN required |
-| Physical portgroup | Promiscuous Mode + Forged Transmits: Accept (done in Lab 1) |
-
-## What this lab builds
-
-| Component | Purpose |
-|---|---|
-| NSX Manager (single node) | Control + management plane |
-| Transport nodes (ESXi-01, ESXi-02) | Data plane — runs DFW and Geneve overlay |
-| Overlay transport zone | Logical network space for Geneve segments |
-| Overlay segment | Layer 2 segment for test VMs |
-| DFW rule | Basic allow/deny between two VMs |
-| Edge VM + T0/T1 (optional) | North-south routing outside the lab subnet |
-
-## Phases
-
-<div class="kb-grid">
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-Deploy NSX Manager, add vCenter as compute manager, prepare transport nodes, create segments, and write a DFW rule.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
+
+## What you need
+
+| | |
+|---|---|
+| First | [Lab 1](../nested-esxi/index.md) is finished |
+| Real server | 96 GB memory |
+| NSX Manager | One is enough for a lab. Production needs three |
+| Network | MTU of **at least 1600** on the whole way between the hosts |
+| Second network card | One for management and one for NSX, on each nested host |
+| Time | 2 to 3 hours |
+
+## What you build
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+m: "NSX Manager"
+h1: "Host 1" {
+  v1: "VM web"
+}
+h2: "Host 2" {
+  v2: "VM db"
+}
+m -> h1: "settings"
+m -> h2: "settings"
+h1 <-> h2: "Geneve tunnel"
+```
+
+The two VMs are in the same network, although they run on different hosts. Then you block the traffic between them with one rule.
+
+## Done when
+
+- [ ] Both hosts show *Success* in NSX Manager
+- [ ] The VMs reach each other on **different** hosts
+- [ ] After your rule, they don't. After you remove it, they do again
+
+## Where to get the software
+
+VMware Customer Connect is **closed**. Downloads are now in the [Broadcom Support Portal](https://support.broadcom.com/), and most of them need a paid contract. Look at what your account can download **before** you plan the lab.
 
 ## See also
 
-- [Lab 1 — Nested ESXi Homelab](../nested-esxi/) — prerequisite
-- [NSX Topology Decision Tree](../../reference/decision-trees/nsx-topology/)
-- [NSX Cheat Sheet](../../reference/cheat-sheets/nsx/)
-- [Network Interaction Map](../../reference/interaction-map/network/)
+- [NSX Cheat Sheet](../../reference/cheat-sheets/nsx.md)
+- [Which NSX design?](../../reference/decision-trees/nsx-topology.md)
+- [How the network parts connect](../../reference/interaction-map/network.md)

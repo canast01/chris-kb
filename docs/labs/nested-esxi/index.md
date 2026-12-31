@@ -1,51 +1,67 @@
 ---
 tags:
-  - esxi
-  - vsphere
-  - compute
-description: "Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours."
+  - vmware
+  - labs
+description: "Lab 1: two ESXi hosts as virtual machines and a vCenter on one real server. What you need, and the addresses."
 ---
-# Lab 1 — Nested ESXi Homelab
+# Lab 1 — Nested ESXi
 
 <div class="kb-summary">
-Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours.
+Two ESXi hosts as VMs, and one vCenter. The other labs build on it.
+
+*Applies to: Test labs only, never production*
 </div>
 
-## Prerequisites
+<div class="kb-grid kb-grid-3">
 
-| Requirement | Minimum | Recommended |
-|---|---|---|
-| Physical host RAM | 32 GB | 64 GB+ |
-| Physical host CPU | 8 cores, VT-x/AMD-V + EPT/RVI | 16 cores |
-| Physical host storage | 500 GB HDD | 1 TB SSD |
-| Physical ESXi version | 6.7 U3 | 7.0 U3+ |
-| Nested ESXi ISO | 7.0 U3 | 8.0 |
-| vCenter VCSA OVA | 7.0 U3 | 8.0 |
-| DNS / NTP | Hosts-file DNS acceptable | Dedicated DNS server |
-
-All files are available on [VMware Customer Connect](https://customerconnect.vmware.com/) with a free account.
-
-## Lab topology (suggested IPs)
-
-| VM | IP | Role |
-|---|---|---|
-| Physical ESXi host | 192.168.1.1 | Physical hypervisor |
-| vCenter VCSA | 192.168.1.10 | vCenter Server |
-| Nested ESXi-01 | 192.168.1.11 | Nested host 1 |
-| Nested ESXi-02 | 192.168.1.12 | Nested host 2 |
-| Gateway / DNS | 192.168.1.1 | Physical router |
-
-## Phases
-
-<div class="kb-grid">
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-All five phases in one page: prepare physical host, create nested VMs, install ESXi, deploy vCSA, create cluster.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
+
+## What you need
+
+| | |
+|---|---|
+| Real server | 64 GB memory, 8 cores with virtualization turned on in the BIOS, 500 GB fast disk |
+| On the server | ESXi 8, or another version that fits your CPU |
+| For each nested host | 2 to 4 vCPUs, and at least 8 GB memory |
+| vCenter | Smallest size: 14 GB memory in version 8 |
+| Time | 2 to 3 hours |
+
+## The plan
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "Real server" {
+  direction: down
+  v: "vCenter\n192.168.1.10"
+  a: "Nested ESXi 1\n192.168.1.11"
+  b: "Nested ESXi 2\n192.168.1.12"
+  v -> a
+  v -> b
+}
+```
+
+The addresses are examples. **Check that nobody uses them,** and give the real server its own address, not the one of the router.
+
+## Done when
+
+- [ ] vCenter shows both nested hosts as *Connected*
+- [ ] Both are in one cluster
+- [ ] You can restart one, and it comes back
+
+## Where to get the software
+
+VMware Customer Connect is **closed**. Downloads are now in the [Broadcom Support Portal](https://support.broadcom.com/), and most of them need a paid contract. Look at what your account can download **before** you plan the lab.
 
 ## See also
 
-- [Lab 2 — vSAN 2-node + Witness](../vsan-2node/) — next lab building on this one
-- [ESXi Cheat Sheet](../../reference/cheat-sheets/esxi/)
-- [vCenter Cheat Sheet](../../reference/cheat-sheets/vcenter/)
+- [Lab 2: vSAN](../vsan-2node/index.md)
+- [ESXi Cheat Sheet](../../reference/cheat-sheets/esxi.md)
+- [vCenter Cheat Sheet](../../reference/cheat-sheets/vcenter.md)

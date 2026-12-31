@@ -1,49 +1,81 @@
 ---
 tags:
-  - vsphere
-  - vsan
-  - nsx
-  - vcf
-description: "Hands-on walkthroughs for building a VMware nested homelab from bare metal through vSAN, NSX-T, and VCF. Each lab builds on the previous one — start with..."
+  - vmware
+  - labs
+description: "Build a VMware test lab with nested ESXi, then vSAN, NSX and VCF: what you need, and which lab to do first."
 ---
 # Lab Guides
 
 <div class="kb-summary">
-Hands-on walkthroughs for building a VMware nested homelab from bare metal through vSAN, NSX-T, and VCF. Each lab builds on the previous one — start with Lab 1 if you are new to nested virtualisation.
+Build VMware inside VMware, to learn without risk.
+
+*Applies to: Test labs only, never production*
 </div>
 
-<div class="kb-grid">
+<div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="nested-esxi/">
-<strong>Lab 1 — Nested ESXi Homelab</strong><br>
-Physical host → 2 nested ESXi VMs → vCenter. Foundation for all other labs. Requires 32 GB RAM.
+  <strong>Lab 1: Nested ESXi</strong>
+  <span>Two ESXi hosts as VMs, and a vCenter. Start here.</span>
 </a>
+
 <a class="kb-card" href="vsan-2node/">
-<strong>Lab 2 — vSAN 2-node + Witness</strong><br>
-Adds vSAN shared storage to Lab 1. Builds a 2-node cluster with a witness VM. Requires Lab 1.
+  <strong>Lab 2: vSAN with two hosts</strong>
+  <span>Shared storage, with a witness.</span>
 </a>
+
 <a class="kb-card" href="nsx-nested/">
-<strong>Lab 3 — NSX-T in Nested ESXi</strong><br>
-Deploys NSX Manager, prepares transport nodes, creates segments and basic DFW rules. Requires Lab 1.
+  <strong>Lab 3: NSX</strong>
+  <span>Overlay network and a firewall rule.</span>
 </a>
+
 <a class="kb-card" href="vcf-nested/">
-<strong>Lab 4 — VCF on Nested ESXi</strong><br>
-Full VCF management domain using Cloud Builder. Requires 256 GB+ RAM. Most demanding lab.
+  <strong>Lab 4: VCF 5</strong>
+  <span>The whole platform. Needs a very big server.</span>
 </a>
+
 </div>
 
-## Hardware sizing summary
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+p: "One real server"
+a: "Lab 1: two ESXi VMs\nand vCenter"
+b: "Lab 2: vSAN"
+c: "Lab 3: NSX"
+d: "Lab 4: VCF"
+p -> a
+a -> b
+a -> c
+p -> d: "its own four\nESXi VMs"
+```
 
-| Lab | Min RAM | Min vCPU | Min Storage | Builds on |
-|---|---|---|---|---|
-| Lab 1: Nested ESXi | 32 GB | 8 cores | 500 GB | — |
-| Lab 2: vSAN 2-node | 48 GB | 8 cores | 700 GB | Lab 1 |
-| Lab 3: NSX-T nested | 64 GB | 12 cores | 500 GB | Lab 1 |
-| Lab 4: VCF nested | 256 GB | 32 cores | 2 TB SSD | Lab 1 |
+!!! warning "The guides are for version 8 and VCF 5"
+    VCF 9 is installed in another way, with the *VCF Installer* and not with *Cloud Builder*. The ideas are the same, but the steps aren't.
 
-## Common requirements for all labs
+## How big must the server be?
 
-- Physical ESXi host running **6.7 U3** or later (7.0+ recommended)
-- Physical host must support nested virtualisation: **Intel VT-x / AMD-V + EPT / RVI**
-- Parent port group (vSwitch/vDS) for nested VMs must have **Promiscuous Mode**, **Forged Transmits**, and **MAC address changes** all set to **Accept**
-- DNS: at minimum, add `/etc/hosts` entries on vCenter and nested hosts. Full forward + reverse DNS is required for VCF (Lab 4)
-- NTP: all hosts must point to the same NTP source. VCF deployment fails with clock drift
+| Lab | Memory | CPU cores | Fast disk |
+|---|---|---|---|
+| 1 | 64 GB. With 32 GB it's very tight | 8 | 500 GB |
+| 2 | 64 GB | 8 | 700 GB |
+| 3 | 96 GB | 12 | 700 GB |
+| 4 | 256 GB | 32 | 2 TB |
+
+These are our estimates, and not limits from Broadcom. vCenter alone needs 14 GB in its smallest size (version 8).
+
+## Where to get the software
+
+VMware Customer Connect is **closed**. Downloads are now in the [Broadcom Support Portal](https://support.broadcom.com/), and most of them need a paid contract. Look at what your account can download **before** you plan the lab.
+
+## Rules for every lab
+
+- **Keep it apart from real networks.** Use its own VLAN or switch
+- Use passwords that you use nowhere else
+- The network of the nested hosts needs special settings: *Forged transmits* on **Accept**, and either *MAC learning* on a distributed switch or *Promiscuous mode* on a standard switch. **Never set this on a production port group**
+- Names must work in both directions in DNS, and all clocks must agree
+- Running ESXi inside ESXi is for tests. Don't expect support, or real speed
+
+Sources: [MAC learning for nested ESXi](https://williamlam.com/2018/04/native-mac-learning-in-vsphere-6-7-removes-the-need-for-promiscuous-mode-for-nested-esxi.html), [memory for vCenter 8](https://knowledge.broadcom.com/external/article/435110/).

@@ -1,53 +1,70 @@
 ---
 tags:
-  - vsan
-  - storage
-  - architecture
-description: "How vSAN, vSphere Replication, and VxRail integrate — kernel modules, SPBM policies, replication protocols, and VCF-managed HCI lifecycle."
+  - reference
+  - interaction-map
+description: "How vSAN, storage policies, vSphere Replication, site recovery and VxRail work together, with the replication ports."
 ---
-# Storage Domain — Interaction Map
-
-*Applies to: All products*
+# Storage — Interaction Map
 
 <div class="kb-summary">
-How vSAN, vSphere Replication, and VxRail integrate — kernel modules, SPBM policies, replication protocols, and VCF-managed HCI lifecycle.
+What happens to a write, and how the copy gets to another site.
+
+*Applies to: vSphere 8, NSX 4.x and VCF 5. In VCF 9, names and tools have changed*
 </div>
 
-![Storage Domain Interaction Map](../../assets/interaction-map-storage.svg)
-
-## Integration summary
-
-| From | To | Protocol / API | Notes |
-|---|---|---|---|
-| vSAN | ESXi | Kernel module (LSOM/DOM) | vSAN runs inside ESXi; no external appliance |
-| vSAN | vCenter | SPBM / vSphere API | vCenter assigns storage policies; health visible in UI |
-| vSphere Replication | vCenter | vCenter plugin / PowerCLI | VRMS registers with vCenter; managed via plugin |
-| vSphere Replication | Remote site | TCP/1500 VMRS protocol | Replication traffic between VRMS instances |
-| VxRail | VCF | SDDC Manager + MARVIN API | VCF manages VxRail lifecycle; MARVIN for node ops |
-| vSAN | SRM | VASA / array-based replication | SRM protection groups include vSAN-backed VMs |
-
-## vSAN object storage model
-
-```text
-VM Write
-  → DOM (Distributed Object Manager) — vCenter orchestrates placement
-    → LSOM (Local Log-Structured Object Manager) — runs per ESXi host
-      → Disk Groups: 1 cache device + 1-7 capacity devices per host
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+v: "VM writes"
+p: "Storage policy:\nhow many copies?"
+a: "Host 1" {shape: cylinder}
+b: "Host 2" {shape: cylinder}
+r: "vSphere Replication"
+s: "Other site" {shape: cylinder}
+v -> p
+p -> a: "at once"
+p -> b: "at once"
+v -> r: "later"
+r -> s
 ```
 
-FTT (Failures to Tolerate) and RAID level are set per VM via SPBM storage policy. A policy change triggers live migration of components across hosts.
+## vSAN
 
-## VxRail vs standalone vSAN
+- vSAN is part of ESXi. **There's no storage VM in between**
+- The **policy** of a VM decides how many copies there are. If you change it, vSAN builds the new layout in the background. That needs space and time
+- If vCenter is down, vSAN still reads and writes
 
-| Aspect | VxRail | Standalone vSAN |
+| | OSA (older) | ESA (newer) |
 |---|---|---|
-| Hardware | Dell-validated nodes only | Any HCL-listed server |
-| Management | VxRail Manager + VCF | vCenter only |
-| Lifecycle | VCF LCM (firmware + software) | Manual or vLCM |
-| vCenter | Embedded (per cluster) | External vCenter |
+| Disks | A cache disk and capacity disks, in disk groups | All disks are used the same way, with no cache disk |
+| Hardware | Flash, or flash with hard disks | Only NVMe that's on the list for ESA |
+
+## vSphere Replication
+
+It copies single VMs to another site, and works with any storage. The copy is **behind by some minutes**, as you set it.
+
+| Port | From | To |
+|---|---|---|
+| 31031 TCP | Source host | Replication server on the other site |
+| 32032 TCP | Source host | The same, when the traffic is encrypted or uses *enhanced replication* |
+
+The full list depends on the version: [Broadcom's port list](https://knowledge.broadcom.com/external/article/312798/port-numbers-that-must-be-open-for-vsphe.html).
+
+**Site recovery** (Site Recovery Manager, now VMware Live Site Recovery) starts the VMs on the other site in the right order. It doesn't copy data itself. For VMs on vSAN, it normally uses vSphere Replication.
+
+## VxRail
+
+| | VxRail | vSAN on other servers |
+|---|---|---|
+| Hardware | From Dell, tested as a set | Any server on Broadcom's list |
+| Updates | One package for firmware and software | vSphere Lifecycle Manager |
+
+**Don't update single parts of a VxRail by hand.** You can lose support.
 
 ## See also
 
-- [vSAN Cheat Sheet](../../cheat-sheets/vsan/)
-- [vSAN Architecture](../../../virtualization/vmware/products/vsan/architecture/)
-- [Back to Interaction Map](index.md)
+- [Network Map](network.md)
+- [vSAN Cheat Sheet](../cheat-sheets/vsan.md)
+- [vSAN Architecture](../../virtualization/vmware/products/vsan/architecture/index.md)

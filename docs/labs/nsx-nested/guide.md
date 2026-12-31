@@ -20,7 +20,7 @@ Deploy NSX Manager, register vCenter as a compute manager, prepare ESXi transpor
 
 **1.1 Download NSX Manager OVA**
 
-From VMware Customer Connect: search **NSX-T Data Center** → download the NSX Unified Appliance OVA (same OVA for Manager and combined roles).
+From the [Broadcom Support Portal](https://support.broadcom.com/): search **NSX-T Data Center** → download the NSX Unified Appliance OVA (same OVA for Manager and combined roles).
 
 **1.2 Deploy via vSphere Client**
 
@@ -55,7 +55,7 @@ Access the NSX Manager UI: `https://192.168.1.20` → login as `admin`.
 
 **1.4 Apply NSX license**
 
-NSX Manager UI > **System > Licenses > Add License**. A free trial license (60-day) is available on VMware Customer Connect.
+NSX Manager UI > **System > Licenses > Add License**. Ask Broadcom or your reseller which license you can use for a lab.
 
 ---
 
@@ -193,7 +193,7 @@ After Edge deployment, create a T0 Gateway with Active/Standby HA using the Edge
 
 | Issue | Cause | Fix |
 |---|---|---|
-| Transport node prep fails: "VIB install error" | ESXi not accepting VIBs | Set ESXi acceptance level: `esxcli software acceptance set --level CommunitySupported` |
+| Transport node prep fails: "VIB install error" | Versions that do not fit, or a full disk on the host | Check that NSX supports this ESXi version, and read the error in NSX Manager. **Do not lower the acceptance level** |
 | TEP VMkernel not created | IP pool exhausted or wrong subnet | Verify `tep-pool` range is reachable from both hosts |
 | Overlay VMs cannot ping each other | Geneve MTU too low | Set vSwitch/vDS MTU to 1600+ on physical host portgroup |
 | Edge VM uplink VLAN tags dropped | Nested vSwitch strips tags | Use a VLAN trunk portgroup on the physical host with VLAN ID 4095 (pass-all) |

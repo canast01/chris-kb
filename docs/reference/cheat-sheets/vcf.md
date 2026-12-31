@@ -50,9 +50,10 @@ curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool      
 ## Password management (SDDC Manager appliance SSH)
 
 ```bash
-vcf-password-ops --getpassword --component VCENTER --account root
-vcf-password-ops --rotatepassword --component VCENTER --account root
+lookup_passwords      # asks for an account with the role ADMIN, then shows the passwords
 ```
+
+**This prints passwords on the screen.** Don't save or share the output. To change or rotate a password, use the password page in SDDC Manager, and not the single product. Source: [VCF administration guide](https://docs.vmware.com/en/VMware-Cloud-Foundation/4.4/vcf-admin/GUID-24B42A36-1F37-4407-957D-F1A1C869411D.html).
 
 ## See also
 

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Labs, thresholds, maps and day 1 guide corrected
+
+- **Monitoring thresholds** now show which numbers come from the **vendor** and which are **our suggestion**. [Thresholds](reference/monitoring-thresholds/index.md).
+- **CPU ready** had the wrong unit. [How to turn milliseconds into percent](reference/monitoring-thresholds/index.md#cpu-ready-milliseconds-or-percent).
+- **Labs:** VMware Customer Connect is closed, so the download steps were wrong. Lab 4 is for VCF 5 and **not** for VCF 9. [Labs](labs/index.md).
+- **What still works when vCenter or NSX Manager is down?** [Management map](reference/interaction-map/management.md#if-this-is-down).
+- **First ten minutes of an incident:** [five rules](reference/incident-response/index.md#the-first-ten-minutes).
+- **Day 1 with vSphere** now only looks, and changes nothing. [Day 1](reference/quick-start/vsphere-day1.md).
+- Nothing was run on a real system.
+
 ### 2026-12-31 — SAN pages for Brocade, Cisco and certification corrected
 
 - **Never practise on the production SAN.** Our study plan suggested it. [Safe ways to practise](certifications/san/review-plan/index.md#where-to-practise).
