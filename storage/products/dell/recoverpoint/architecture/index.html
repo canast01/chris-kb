@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell EMC RecoverPoint journal-based replication — RPA clusters intercept writes via splitters and maintain a rolling journal enabling point-in-time...">
+        <meta name="description" content="RecoverPoint architecture: splitter, appliances and journal, and the difference between local, remote and both.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell EMC RecoverPoint journal-based replication — RPA clusters intercept writes via splitters and maintain a rolling journal enabling point-in-time...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint architecture: splitter, appliances and journal, and the difference between local, remote and both.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Architecture - Chris KB" />
-<meta property="og:description" content="Dell EMC RecoverPoint journal-based replication — RPA clusters intercept writes via splitters and maintain a rolling journal enabling point-in-time..." />
+<meta property="og:description" content="RecoverPoint architecture: splitter, appliances and journal, and the difference between local, remote and both." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell EMC RecoverPoint journal-based replication — RPA clusters intercept writes via splitters and maintain a rolling journal enabling point-in-time..." />
+<meta property="twitter:description" content="RecoverPoint architecture: splitter, appliances and journal, and the difference between local, remote and both." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/index.png" />
 </head>
   
@@ -8805,6 +8805,13 @@
         <span class="md-tag">dell</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">recoverpoint</span>
+      
+    
   </nav>
 
 
@@ -8814,43 +8821,65 @@
 
 <h1 id="recoverpoint-architecture">RecoverPoint — Architecture<a class="headerlink" href="#recoverpoint-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Dell EMC RecoverPoint journal-based replication — RPA clusters intercept writes via splitters and maintain a rolling journal enabling point-in-time recovery across CDP, CRR, and CLR modes.</p>
+<p>Every write is copied, and kept in a journal so that you can go back in time.</p>
 <p><em>Applies to: RecoverPoint 5.x</em></p>
 </div>
-<p><img alt="RecoverPoint — Architecture — Diagram" src="../../../../../assets/storage-dell-recoverpoint-architecture-diagram.svg" /></p>
-<p><img alt="RecoverPoint Architecture" src="../../../../../assets/recoverpoint-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>RPA topology, splitter types, consistency groups, journal sizing, and HA model.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>PowerMax, Unity, VPLEX, and RecoverPoint for VMs (RP4VM).</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>CG naming, journal sizing formula, RPO targets, and RPA cluster placement.</span></a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Splitter, appliances and journal.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>PowerMax, Unity, VPLEX and VMware.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Groups, journal size and networks.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open, and between what.</span>
+</a>
+
 </div>
 
+<p><img alt="RecoverPoint — Architecture diagram: Server writes, Splitter (in the array), Your storage, RecoverPoint appliances, Journal, Copy, later" src="kroki-generated-d1b2fd38-1260-3a83-a670-da327be8065f.svg" /></p>
+<h2 id="where-the-copy-is">Where the copy is<a class="headerlink" href="#where-the-copy-is" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Description</th>
-<th>RPO</th>
+<th>Name</th>
+<th>Copy</th>
+<th>Protects against</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CDP (Continuous Data Protection)</td>
-<td>Local journal; recover to any point in time</td>
-<td>~0 seconds</td>
+<td>Local (CDP)</td>
+<td>On the same site</td>
+<td>Deleted or damaged data. <strong>Not</strong> the loss of the site</td>
 </tr>
 <tr>
-<td>CRR (Continuous Remote Replication)</td>
-<td>Async replication to DR site</td>
-<td>Seconds to minutes</td>
+<td>Remote (CRR)</td>
+<td>On another site</td>
+<td>Loss of the site too</td>
 </tr>
 <tr>
-<td>CLR (Concurrent Local and Remote)</td>
-<td>Simultaneous local CDP + remote CRR</td>
-<td>Per-copy</td>
+<td>Both (CLR)</td>
+<td>On both</td>
+<td>Both</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>Going back</strong> works for as long as the journal reaches. A busy system fills it faster</li>
+<li>A <strong>remote copy</strong> can be a little behind when it's asynchronous. How far depends on the line between the sites</li>
+</ul>
 
 
 
@@ -8873,7 +8902,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:16:10 UTC"><span class="timeago" datetime="2026-12-31T13:16:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:16:10 UTC">2026-12-31</span>
   </span>
 
     

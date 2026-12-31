@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global...">
+        <meta name="description" content="PowerScale architecture: how OneFS spreads files over nodes, node families, cluster size and network.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerScale architecture: how OneFS spreads files over nodes, node families, cluster size and network.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — Architecture - Chris KB" />
-<meta property="og:description" content="Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global..." />
+<meta property="og:description" content="PowerScale architecture: how OneFS spreads files over nodes, node families, cluster size and network." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global..." />
+<meta property="twitter:description" content="PowerScale architecture: how OneFS spreads files over nodes, node families, cluster size and network." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/index.png" />
 </head>
   
@@ -8805,6 +8805,13 @@
         <span class="md-tag">dell</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">powerscale</span>
+      
+    
   </nav>
 
 
@@ -8814,62 +8821,70 @@
 
 <h1 id="powerscale-architecture">PowerScale — Architecture<a class="headerlink" href="#powerscale-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global namespace under <code>/ifs</code>. Clusters scale from 3 to 252 nodes across NFS, SMB, HDFS, and S3 protocols.</p>
-<p><em>Applies to: PowerScale (Isilon) 9.x</em></p>
+<p>Every node holds a part of every big file. More nodes give more space and more speed.</p>
+<p><em>Applies to: PowerScale (Isilon), OneFS 9.x</em></p>
 </div>
-<p><img alt="PowerScale — Architecture — Diagram" src="../../../../../assets/storage-dell-powerscale-architecture-diagram.svg" /></p>
-<p><img alt="PowerScale — Architecture diagram: Node 1, Node 2, Node 3, Node N…, InfiniBand / 100GbE Internal Cluster Network, SmartConnect (DNS-based load balancing)" src="kroki-generated-ba6d16ae-6d6b-3a5e-8c23-a25fd5314bc9.svg" />
-<img alt="PowerScale Architecture" src="../../../../../assets/powerscale-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">OneFS distributed FS, SmartConnect DNS load balancing, SmartPools tiering, SyncIQ replication, and protection levels.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">Hadoop/HDFS, VMware NFS datastores, S3 object API, CloudPools cold tiering, and Active Directory auth.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Access zone layout, SmartConnect zone design, protection level selection, and SyncIQ policy standards.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>OneFS, protection, SmartConnect and SyncIQ.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Active Directory, VMware, S3 and Hadoop.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Zones, names, protection and replication.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open, and between what.</span>
+</a>
+
 </div>
 
-<h2 id="node-families">Node Families<a class="headerlink" href="#node-families" title="Permanent link">&para;</a></h2>
+<p><img alt="PowerScale — Architecture diagram: Users and servers NFS, SMB, S3, HDFS, SmartConnect: one name for all nodes, Node 1, Node 2, Node 3 and more" src="kroki-generated-abb68e2f-6e00-33f6-a56c-03bfc081c4ec.svg" /></p>
+<h2 id="size">Size<a class="headerlink" href="#size" title="Permanent link">&para;</a></h2>
+<p>A cluster has <strong>3 to 252 nodes</strong>. You can mix node families in one cluster, but each family needs its own minimum number of nodes.</p>
+<h2 id="node-families">Node families<a class="headerlink" href="#node-families" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Family</th>
-<th>Models</th>
-<th>Storage Type</th>
-<th>Primary Use Case</th>
+<th>Examples</th>
+<th>Drives</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>F-series</td>
-<td>F600, F900</td>
-<td>All-NVMe SSD</td>
-<td>High-IOPS: EDA, genomics, databases</td>
+<td>F</td>
+<td>F210, F710, F910 (older: F200, F600, F900)</td>
+<td>All flash</td>
+<td>Fast work: AI, video, chip design</td>
 </tr>
 <tr>
-<td>H-series</td>
+<td>H</td>
 <td>H700, H7000</td>
-<td>NVMe + SAS HDD hybrid</td>
-<td>Mixed: home directories, general NAS</td>
+<td>Hard disks, with flash as a cache</td>
+<td>Home folders and general files</td>
 </tr>
 <tr>
-<td>A-series</td>
+<td>A</td>
 <td>A300, A3000</td>
-<td>NL-SAS high-density</td>
-<td>Archive and cold data retention</td>
+<td>Hard disks, with flash as a cache</td>
+<td>Archives and data that's rarely read</td>
 </tr>
 </tbody>
 </table>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
+<p>H and A nodes come <strong>four in one chassis</strong>.</p>
+<p>Sources: <a href="https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview">OneFS technical overview</a>,
+<a href="https://www.dell.com/en-us/infohub/articles/dell-powerscale-considerations-and-best-practices-for-large-clusters">large clusters</a>.</p>
 
 
 
@@ -8892,7 +8907,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:16:10 UTC"><span class="timeago" datetime="2026-12-31T13:16:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:16:10 UTC">2026-12-31</span>
   </span>
 
     
