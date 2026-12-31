@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SAN Troubleshooting reference covering Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting...">
+        <meta name="description" content="A fixed order to find SAN faults: link, login, name server, zoning, LUN masking, and links between switches.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Troubleshooting", "url": "https://chrisanastasiadis.com/certifications/san/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SAN Troubleshooting reference covering Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Troubleshooting", "url": "https://chrisanastasiadis.com/certifications/san/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A fixed order to find SAN faults: link, login, name server, zoning, LUN masking, and links between switches.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SAN Troubleshooting - Chris KB" />
-<meta property="og:description" content="SAN Troubleshooting reference covering Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting..." />
+<meta property="og:description" content="A fixed order to find SAN faults: link, login, name server, zoning, LUN masking, and links between switches." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/san/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SAN Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="SAN Troubleshooting reference covering Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting..." />
+<meta property="twitter:description" content="A fixed order to find SAN faults: link, login, name server, zoning, LUN masking, and links between switches." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/troubleshooting/index.png" />
 </head>
   
@@ -5050,7 +5050,7 @@
   <span class="md-ellipsis">
     
   
-    SAN Certifications — Known Issues and Error Codes
+    SAN Certifications — Known Issues
   
 
     
@@ -6994,7 +6994,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SAN Certifications — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SAN Certifications — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7009,7 +7009,7 @@
       
       
       
-        <span class="md-tag">certifications</span>
+        <span class="md-tag">certification</span>
       
     
       
@@ -7017,13 +7017,6 @@
       
       
         <span class="md-tag">san</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">troubleshooting</span>
       
     
   </nav>
@@ -7035,168 +7028,109 @@
 
 <h1 id="san-troubleshooting">SAN Troubleshooting<a class="headerlink" href="#san-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SAN Troubleshooting reference covering Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting Sequence, ISL Down — Troubleshooting Sequence, Key CLI Commands and 1 more sections.</p>
+<p>Go from the cable upwards, and you'll find most SAN faults quickly.</p>
+<p><em>Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS</em></p>
 </div>
-<p><img alt="SAN Troubleshooting diagram: Diagnostic Scenario Reference, FLOGI Failure — Troubleshooting Sequence, Zone Not Active — Troubleshooting Sequence" src="kroki-generated-3fa411b5-7d08-3486-8349-ab4c3755d4e3.svg" /></p>
+<p><img alt="SAN Troubleshooting diagram: 1. Is the link up?, 2. Did the port log in?, 3. Is it in the name server?, 4. Are both ports in the ACTIVE zoning?" src="kroki-generated-633fe768-a2fd-36a8-97c7-fffd9eb05bf5.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Only look first.</strong> All commands on this page only show something</li>
+<li>Is it one server, one switch or everything? <strong>Everything at once</strong> is rarely a cable</li>
+<li>What changed last? Ask before you search</li>
+<li>Does the second fabric still work? Then you have time. <strong>Don't touch the good side</strong></li>
 </ul>
-<hr />
-<h2 id="diagnostic-scenario-reference">Diagnostic Scenario Reference<a class="headerlink" href="#diagnostic-scenario-reference" title="Permanent link">&para;</a></h2>
+<h2 id="a-server-doesnt-see-its-disk">A server doesn't see its disk<a class="headerlink" href="#a-server-doesnt-see-its-disk" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>First Check</th>
-<th>Root Cause Candidates</th>
+<th>Step</th>
+<th>Brocade</th>
+<th>Cisco MDS</th>
+<th>Bad if</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host not logging into fabric</td>
-<td>FLOGI status on switch port</td>
-<td>Link down, SFP failure, speed mismatch, Domain ID conflict</td>
-</tr>
-<tr>
-<td>Host visible in fabric but cannot see LUN</td>
-<td>Active zone set, LUN masking</td>
-<td>WWPN not in zone, zone set not activated, LUN not masked to host</td>
-</tr>
-<tr>
-<td>Zone exists but I/O not working</td>
-<td>Zone set activation</td>
-<td>Correct zone set must be active — adding a zone to the DB does not take effect until zone set activation</td>
-</tr>
-<tr>
-<td>ISL went down</td>
-<td>Physical layer, BB_Credit</td>
-<td>SFP failure, cable, E_Port speed mismatch, trunk misconfiguration</td>
-</tr>
-<tr>
-<td>Fabric segmented into two</td>
-<td>Domain ID conflict</td>
-<td>Check domain ID of each switch; one must be changed and re-merged</td>
-</tr>
-<tr>
-<td>RSCN storm</td>
-<td>Link or HBA flapping</td>
-<td>Check for unstable HBA, bad SFP, or misconfigured link</td>
-</tr>
-<tr>
-<td>I/O latency spike</td>
-<td>ISL congestion, credit starvation</td>
-<td>Check ISL utilization, verify buffer credits per port, check for slow drain devices</td>
-</tr>
-</tbody>
-</table>
-<h2 id="flogi-failure-troubleshooting-sequence">FLOGI Failure — Troubleshooting Sequence<a class="headerlink" href="#flogi-failure-troubleshooting-sequence" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Confirm physical link is up: check port LED, SFP insertion, fiber connectivity</li>
-<li>Check speed/duplex auto-negotiation — FC does not use duplex but speed must match</li>
-<li>Verify VSAN (Cisco) or Virtual Fabric (Brocade) assignment on the port</li>
-<li>Check for Domain ID conflict: <code>switchshow</code> (Brocade) or <code>show flogi database</code> (Cisco)</li>
-<li>Verify port is configured as F_Port (not disabled or in wrong mode)</li>
-<li>Check Name Server registration: <code>nsshow</code> (Brocade) or <code>show fcns database</code> (Cisco)</li>
-</ol>
-<h2 id="zone-not-active-troubleshooting-sequence">Zone Not Active — Troubleshooting Sequence<a class="headerlink" href="#zone-not-active-troubleshooting-sequence" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Confirm which zone set is currently active: <code>cfgshow</code> (Brocade), <code>show zone active</code> (Cisco)</li>
-<li>Verify that both the initiator WWPN and target WWPN are in the same zone</li>
-<li>Check if zone changes were made to the zone DB but the zone set was never re-activated</li>
-<li>Confirm zone DB is consistent across all switches in the fabric (verify no segmentation)</li>
-<li>After making zone changes, explicitly activate the zone set: <code>cfgenable &lt;cfgname&gt;</code> (Brocade), <code>zone commit vsan &lt;id&gt;</code> (Cisco)</li>
-</ol>
-<h2 id="isl-down-troubleshooting-sequence">ISL Down — Troubleshooting Sequence<a class="headerlink" href="#isl-down-troubleshooting-sequence" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Check physical: SFP, cable, patch panel — reseat or swap SFP</li>
-<li>Verify E_Port or TE_Port mode on both sides</li>
-<li>Check that ISL speed matches on both ends (auto-neg can fail between vendors)</li>
-<li>Check for Domain ID conflict if the ISL came up and then went to a segmented state</li>
-<li>Verify trunk configuration matches if using ISL trunking</li>
-<li>Check BB_Credit configuration — mismatched long-distance buffer credit settings cause link instability</li>
-</ol>
-<h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Command</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Brocade</td>
+<td>1. Link</td>
 <td><code>switchshow</code></td>
-<td>Port status, WWPN, link state</td>
+<td><code>show interface brief</code></td>
+<td>The port isn't online</td>
 </tr>
 <tr>
-<td>Brocade</td>
-<td><code>nsshow</code></td>
-<td>Name Server registrations</td>
-</tr>
-<tr>
-<td>Brocade</td>
-<td><code>cfgshow</code></td>
-<td>Zone database and active configuration</td>
-</tr>
-<tr>
-<td>Brocade</td>
-<td><code>portlogshow</code></td>
-<td>Port event log — shows FLOGI/LOGO events</td>
-</tr>
-<tr>
-<td>Cisco MDS</td>
+<td>2. Login</td>
+<td><code>switchshow</code> shows the WWPN</td>
 <td><code>show flogi database</code></td>
-<td>FLOGI registrations per VSAN</td>
+<td>The WWPN is missing</td>
 </tr>
 <tr>
-<td>Cisco MDS</td>
-<td><code>show zone active vsan &lt;id&gt;</code></td>
-<td>Active zone set members</td>
+<td>3. Name server</td>
+<td><code>nsshow</code></td>
+<td><code>show fcns database vsan 10</code></td>
+<td>Server or storage is missing</td>
 </tr>
 <tr>
-<td>Cisco MDS</td>
-<td><code>show fcns database vsan &lt;id&gt;</code></td>
-<td>Fabric Name Server entries</td>
+<td>4. Zoning</td>
+<td><code>cfgactvshow</code></td>
+<td><code>show zoneset active vsan 10</code></td>
+<td>One of the two isn't in the zone</td>
 </tr>
 <tr>
-<td>Cisco MDS</td>
-<td><code>show interface fc &lt;x/y&gt;</code></td>
-<td>Port state, counters, BB_Credit</td>
+<td>5. LUN</td>
+<td>On the array</td>
+<td>On the array</td>
+<td>The server's WWPN isn't there</td>
 </tr>
 </tbody>
 </table>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Walk through FLOGI failure troubleshooting sequence without reference</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain why a zone change requires zone set activation to take effect</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Describe three causes of ISL instability</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know Brocade CLI commands: switchshow, nsshow, cfgshow, portlogshow</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know Cisco MDS CLI commands: show flogi database, show zone active, show fcns database</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain the impact of a Domain ID conflict on fabric behavior</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Describe how to identify and resolve a slow drain device causing I/O latency</li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p>On Cisco, also check that the port is in the right <strong>VSAN</strong>: <code>show vsan membership</code>.</p>
+<h2 id="a-link-between-switches-is-down-or-isolated">A link between switches is down or isolated<a class="headerlink" href="#a-link-between-switches-is-down-or-isolated" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look at the reason: <code>switchshow</code> or <code>islshow</code> on Brocade, <code>show interface fc1/1</code> on Cisco.</li>
+<li><strong>Down:</strong> cable, SFP, speed, or the port is turned off.</li>
+<li><strong>Isolated:</strong> the settings don't fit. Common reasons are the same domain ID, zoning that's different on both sides, or different default zones.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Isolated is a protection</p>
+<p>Don't delete the zoning on one side to join them. Find the difference first, and compare <strong>both</strong> sides. Otherwise you can remove the zoning of the whole fabric.</p>
+</div>
+<h2 id="it-works-but-its-slow">It works, but it's slow<a class="headerlink" href="#it-works-but-its-slow" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Brocade</th>
+<th>Cisco MDS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Errors that <strong>still grow</strong></td>
+<td><code>porterrshow</code></td>
+<td><code>show interface counters</code></td>
+</tr>
+<tr>
+<td>Weak light</td>
+<td><code>sfpshow &lt;port&gt;</code></td>
+<td><code>show interface transceiver details</code></td>
+</tr>
+<tr>
+<td>A device that takes data too slowly</td>
+<td>MAPS alerts, and <code>tim_txcrd_z</code> in <code>portstatsshow</code></td>
+<td>Port monitor, slow drain</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Counters show the total since the last reset. <strong>Look twice, some minutes apart</strong></li>
+<li>A slow device hurts others that share its links. So the server that complains is often not the one with the fault</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../fabric-concepts/">Fabric Concepts</a></li>
-<li><a href="../practice-notes/">Practice Notes</a></li>
-<li><a href="../review-plan/">Review Plan</a></li>
-<li><a href="../zoning/">Zoning</a></li>
-<li><a href="../">SAN Certifications — Overview</a></li>
+<li>The server sees <strong>all</strong> its paths, and not only one</li>
+<li>The error counters don't grow any more</li>
+<li>Write down cause and fix</li>
 </ul>
+<p>More detail: <a href="../../../san/brocade/fabric-os/troubleshooting/">Fabric OS</a>, <a href="../../../san/cisco/mds/troubleshooting/">Cisco MDS</a> and <a href="known-issues/">known problems with labs and practice tests</a>.</p>
 
 
 
@@ -7219,7 +7153,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:40:51 UTC"><span class="timeago" datetime="2026-12-31T13:40:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:40:51 UTC">2026-12-31</span>
   </span>
 
     
@@ -7267,7 +7201,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SAN Certifications — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SAN Certifications — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7286,7 +7220,7 @@
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: SAN Certifications — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: SAN Certifications — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7325,13 +7259,13 @@
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: SAN Certifications — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: SAN Certifications — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SAN Certifications — Known Issues and Error Codes
+                SAN Certifications — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

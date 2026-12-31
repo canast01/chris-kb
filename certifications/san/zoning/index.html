@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more...">
+        <meta name="description" content="Zoning explained: zones, the active zone set, the default zone, and the commands for Brocade and Cisco MDS.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Zoning", "url": "https://chrisanastasiadis.com/certifications/san/zoning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Zoning", "url": "https://chrisanastasiadis.com/certifications/san/zoning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Zoning explained: zones, the active zone set, the default zone, and the commands for Brocade and Cisco MDS.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SAN Zoning - Chris KB" />
-<meta property="og:description" content="SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more..." />
+<meta property="og:description" content="Zoning explained: zones, the active zone set, the default zone, and the commands for Brocade and Cisco MDS." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/zoning/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/san/zoning/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SAN Zoning - Chris KB" />
-<meta property="twitter:description" content="SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more..." />
+<meta property="twitter:description" content="Zoning explained: zones, the active zone set, the default zone, and the commands for Brocade and Cisco MDS." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/zoning/index.png" />
 </head>
   
@@ -6950,7 +6950,7 @@
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SAN Certifications — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SAN Certifications — Known Issues</span>
     </a>
     
 
@@ -6976,7 +6976,7 @@
       
       
       
-        <span class="md-tag">certifications</span>
+        <span class="md-tag">certification</span>
       
     
       
@@ -6995,161 +6995,103 @@
 
 <h1 id="san-zoning">SAN Zoning<a class="headerlink" href="#san-zoning" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more sections.</p>
+<p>Zoning decides which server ports can see which storage ports.</p>
+<p><em>Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS</em></p>
 </div>
-<p><img alt="SAN Zoning diagram: Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric, Study Checklist" src="kroki-generated-f95e460a-93d3-323b-8bf2-e19209ba6a6d.svg" /></p>
-<h2 id="zone-types">Zone Types<a class="headerlink" href="#zone-types" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Zone Type</th>
-<th>Member Identifier</th>
-<th>Pros</th>
-<th>Cons</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WWPN (WWN) Zoning</td>
-<td>World Wide Port Name</td>
-<td>Portable across fabric; survives port moves</td>
-<td>Must update zone when HBA replaced</td>
-</tr>
-<tr>
-<td>Port (Domain:Port) Zoning</td>
-<td>Switch Domain + Port number</td>
-<td>Survives HBA replacement</td>
-<td>Must update zone if device moves to different port</td>
-</tr>
-<tr>
-<td>Mixed Zoning</td>
-<td>WWPN + Domain:Port in same zone</td>
-<td>Flexibility</td>
-<td>More complex; less common</td>
-</tr>
-<tr>
-<td>Alias Zoning</td>
-<td>Alias name → WWPN mapping</td>
-<td>Human-readable zone members</td>
-<td>Alias must be kept up to date</td>
-</tr>
-</tbody>
-</table>
-<p>Best practice: Use WWPN-based zoning (alias-based for readability) as the industry default. Port zoning is used in environments where HBA replacement is frequent and port assignments are fixed.</p>
-<h2 id="hard-vs-soft-zoning">Hard vs Soft Zoning<a class="headerlink" href="#hard-vs-soft-zoning" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Hard Zoning</th>
-<th>Soft Zoning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Enforcement</td>
-<td>ASIC/hardware — frame-level blocking</td>
-<td>Name Server only — blocks discovery</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>High — no communication possible outside zone</td>
-<td>Lower — a host with a known FCID can still communicate</td>
-</tr>
-<tr>
-<td>Performance</td>
-<td>No overhead</td>
-<td>No overhead</td>
-</tr>
-<tr>
-<td>Default behavior</td>
-<td>Supported on all modern switches</td>
-<td>Older fallback; not recommended alone</td>
-</tr>
-</tbody>
-</table>
-<p>Exam rule: Hard zoning is enforced in ASIC hardware and is the default on all modern switches. Soft zoning only prevents a host from discovering targets via the Name Server — it does not physically block frames.</p>
-<h2 id="zone-sets">Zone Sets<a class="headerlink" href="#zone-sets" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Concept</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Zone</td>
-<td>A group of ports/WWPNs that can communicate with each other</td>
-</tr>
-<tr>
-<td>Zone Set (Zone Configuration)</td>
-<td>A named collection of zones; only ONE can be active at a time per fabric</td>
-</tr>
-<tr>
-<td>Zone Database</td>
-<td>The full repository of zone and zone set definitions stored on the switch</td>
-</tr>
-<tr>
-<td>Active Zone Set</td>
-<td>The currently enforced zone set; changes to zone DB do not affect fabric until a zone set is activated</td>
-</tr>
-</tbody>
-</table>
-<p>Activation behavior:
-- When a zone set is activated it is distributed to all switches in the fabric via RSCN
-- Only one zone set can be active per fabric (per VSAN on Cisco)
-- Deactivating a zone set removes all zoning — all ports can see all other ports (open fabric)</p>
-<h2 id="single-initiator-zoning">Single-Initiator Zoning<a class="headerlink" href="#single-initiator-zoning" title="Permanent link">&para;</a></h2>
-<p>The industry-standard design principle:</p>
+<p><img alt="SAN Zoning diagram: Alias (a name for a WWPN), Zone (who sees whom), Zone set or config (many zones), ACTIVE zone set (this one counts), activate" src="kroki-generated-8a457d33-1fdb-3b56-8e06-9dc29bcfed34.svg" /></p>
+<p><strong>A change does nothing until you activate it.</strong> This is the most common trap, at work and in exams.</p>
+<h2 id="one-server-port-per-zone">One server port per zone<a class="headerlink" href="#one-server-port-per-zone" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Each zone contains exactly ONE initiator (host WWPN) and one or more targets (storage port WWPNs)</li>
-<li>Single-initiator, single-target: maximum isolation; one zone per initiator-target pair</li>
-<li>Single-initiator, multi-target: one zone per host; less isolation but manageable for known-good environments</li>
+<li>Put <strong>one</strong> server port in each zone, with the storage ports that it needs</li>
+<li>Then a faulty server disturbs no other server</li>
+<li>Zone by <strong>WWPN</strong>, with aliases that people can read</li>
+<li>Do the same in the second fabric, with the other port of the server</li>
 </ul>
-<p>Avoid multi-initiator zones: if two hosts share a zone with a target and one host behaves badly, it can impact the other.</p>
-<h2 id="cisco-vsan-vs-brocade-virtual-fabric">Cisco VSAN vs Brocade Virtual Fabric<a class="headerlink" href="#cisco-vsan-vs-brocade-virtual-fabric" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>Cisco VSAN</th>
-<th>Brocade Virtual Fabric</th>
+<th>Zone by</th>
+<th>Good</th>
+<th>Bad</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Scope</td>
-<td>Logical partition of a physical fabric</td>
-<td>Logical partition of a chassis</td>
+<td>WWPN</td>
+<td>You can move the cable</td>
+<td>A new card needs a zoning change</td>
 </tr>
 <tr>
-<td>Zone isolation</td>
-<td>Per-VSAN zone DB</td>
-<td>Per-Virtual Fabric zone DB</td>
-</tr>
-<tr>
-<td>Inter-VSAN routing</td>
-<td>IVR (Inter-VSAN Routing)</td>
-<td>Not natively supported</td>
-</tr>
-<tr>
-<td>Default zone behavior</td>
-<td>Deny (no default zoning across VSANs)</td>
-<td>Configurable</td>
+<td>Switch port</td>
+<td>A new card just works</td>
+<td>Whoever uses that port gets the access</td>
 </tr>
 </tbody>
 </table>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain the difference between hard and soft zoning and why hard is preferred</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Describe single-initiator zoning and why multi-initiator zones are avoided</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Walk through what happens when a zone set is activated (RSCN distribution)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain what happens if a zone set is deactivated (open fabric)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Compare WWPN vs port zoning — give a scenario where each is preferred</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know the Brocade commands to create a zone, add members, create a zone set, and activate it</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know the Cisco MDS equivalent zone configuration commands</li>
+<p>Don't mix both kinds in one zone.</p>
+<h2 id="hard-or-soft">Hard or soft?<a class="headerlink" href="#hard-or-soft" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Hard:</strong> the switch hardware drops frames that aren't allowed. Modern switches do this, also for zones with WWPNs</li>
+<li><strong>Soft:</strong> the name server only <em>hides</em> the other port</li>
 </ul>
+<p>Exams like this difference. It has <strong>nothing</strong> to do with zoning by WWPN or by port.</p>
+<h2 id="when-no-zone-set-is-active">When no zone set is active<a class="headerlink" href="#when-no-zone-set-is-active" title="Permanent link">&para;</a></h2>
+<p>Then the <strong>default zone</strong> decides. Many notes say "everybody sees everybody", but that's only half true:</p>
+<table>
+<thead>
+<tr>
+<th>Default zone</th>
+<th>Without an active zone set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access allowed</td>
+<td>Every device can see every other one</td>
+</tr>
+<tr>
+<td>No access</td>
+<td><strong>Nobody sees anything. All servers lose their disks</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Cisco MDS denies by default. On Brocade, look first: <code>defzone --show</code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Never turn zoning off to test something</p>
+<p>Both results are bad: an open SAN, or an outage.</p>
+</div>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<p><strong>Brocade</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>defzone<span class="w"> </span>--show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cfgactvshow<span class="w">                                     </span><span class="c1"># what is active now</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>alicreate<span class="w"> </span><span class="s2">"srv01_p1"</span>,<span class="s2">"10:00:00:00:00:00:00:01"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>zonecreate<span class="w"> </span><span class="s2">"z_srv01_p1_array1"</span>,<span class="s2">"srv01_p1;array1_a"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cfgadd<span class="w"> </span><span class="s2">"cfg_prod"</span>,<span class="s2">"z_srv01_p1_array1"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cfgsave
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>cfgenable<span class="w"> </span><span class="s2">"cfg_prod"</span><span class="w">                            </span><span class="c1"># asks before it activates</span>
+</code></pre></div>
+<p><strong>Cisco MDS</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>show zone status vsan 10
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show zoneset active vsan 10
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>configure terminal
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>zone name z_srv01_p1_array1 vsan 10
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  member pwwn 10:00:00:00:00:00:00:01
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  member pwwn 50:00:00:00:00:00:00:01
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>zoneset name zs_prod vsan 10
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  member z_srv01_p1_array1
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>zoneset activate name zs_prod vsan 10
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>zone commit vsan 10                             # only in enhanced mode
+</code></pre></div>
+<p>The numbers and names are examples. <strong>Use the name of the zone set that's active now.</strong> Activating another one replaces <em>all</em> zones.</p>
+<h2 id="vsan-and-virtual-fabric">VSAN and Virtual Fabric<a class="headerlink" href="#vsan-and-virtual-fabric" title="Permanent link">&para;</a></h2>
+<p>Both split one switch into several separate fabrics, each with its own zoning. To share a device between fabrics without joining them, Cisco has <strong>Inter-VSAN Routing</strong>, and Brocade has <strong>Integrated Routing</strong> with LSAN zones.</p>
+<h2 id="check-yourself">Check yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I can say what happens if I only save, and don't activate</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I know what the default zone does in both settings</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I can write the commands for one new server, for both vendors</li>
+</ul>
+<p>At work, follow the full steps for <a href="../../../san/brocade/fabric-os/operations/procedures/">Brocade</a> or <a href="../../../san/cisco/mds/operations/procedures/">Cisco MDS</a>.</p>
 
 
 
@@ -7172,7 +7114,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:40:51 UTC"><span class="timeago" datetime="2026-12-31T13:40:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:40:51 UTC">2026-12-31</span>
   </span>
 
     
@@ -7209,7 +7151,7 @@
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SAN Certifications — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SAN Certifications — Known Issues</span>
     </a>
     
 
@@ -7229,7 +7171,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: SAN Certifications — Known Issues and Error Codes">
+    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: SAN Certifications — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7261,7 +7203,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SAN Certifications — Known Issues and Error Codes">
+          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SAN Certifications — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7271,7 +7213,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                SAN Certifications — Known Issues and Error Codes
+                SAN Certifications — Known Issues
               </div>
             </div>
           </a>

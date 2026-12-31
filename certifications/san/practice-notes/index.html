@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SAN Practice Notes reference covering Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to...">
+        <meta name="description" content="SAN practice notes: typical exam traps, numbers to know, and the same words in Brocade and Cisco.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Practice Notes", "url": "https://chrisanastasiadis.com/certifications/san/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SAN Practice Notes reference covering Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Practice Notes", "url": "https://chrisanastasiadis.com/certifications/san/practice-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SAN practice notes: typical exam traps, numbers to know, and the same words in Brocade and Cisco.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SAN Practice Notes - Chris KB" />
-<meta property="og:description" content="SAN Practice Notes reference covering Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to..." />
+<meta property="og:description" content="SAN practice notes: typical exam traps, numbers to know, and the same words in Brocade and Cisco." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/practice-notes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/san/practice-notes/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SAN Practice Notes - Chris KB" />
-<meta property="twitter:description" content="SAN Practice Notes reference covering Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to..." />
+<meta property="twitter:description" content="SAN practice notes: typical exam traps, numbers to know, and the same words in Brocade and Cisco." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/practice-notes/index.png" />
 </head>
   
@@ -6976,7 +6976,7 @@
       
       
       
-        <span class="md-tag">certifications</span>
+        <span class="md-tag">certification</span>
       
     
       
@@ -6995,181 +6995,115 @@
 
 <h1 id="san-practice-notes">SAN Practice Notes<a class="headerlink" href="#san-practice-notes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SAN Practice Notes reference covering Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to Memorize, Quick Reference: Brocade vs Cisco Terminology and 1 more sections.</p>
+<p>Typical traps in questions, and at work.</p>
+<p><em>Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS</em></p>
 </div>
-<p><img alt="SAN Practice Notes diagram: Zoning Exam Questions, Fabric Login Sequence — Common Error Scenarios, Common Wrong Answers to Avoid, Key Numbers to Memorize" src="kroki-generated-9774ec87-a2bb-3d80-a9be-62f9e72ec141.svg" /></p>
-<h2 id="zoning-exam-questions">Zoning Exam Questions<a class="headerlink" href="#zoning-exam-questions" title="Permanent link">&para;</a></h2>
-<p>Most SAN exam zoning questions test:
-1. Whether to use WWPN zoning vs port (domain:port) zoning
-2. Single-initiator single-target vs single-initiator multi-target zone design
-3. What happens when a zone set is not activated
-4. Hard vs soft zoning enforcement</p>
+<p><img alt="SAN Practice Notes diagram: Question, Which step? link, login, zoning, LUN, Which vendor?, Saved, or also activated?" src="kroki-generated-0ad6c5f0-022e-3110-a219-7d2e2e84d14b.svg" /></p>
+<h2 id="traps">Traps<a class="headerlink" href="#traps" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Question Type</th>
-<th>Key Discriminator</th>
-<th>Correct Answer Direction</th>
+<th>Question says</th>
+<th>Think of</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>"Zone change not taking effect"</td>
-<td>Zone set activation</td>
-<td>Zone DB changes require zone set activation to take effect</td>
+<td>"The zone was changed, but nothing happens"</td>
+<td>It wasn't activated</td>
 </tr>
 <tr>
-<td>"New HBA added, no access"</td>
-<td>WWPN must be in zone</td>
-<td>Add new WWPN to zone and re-activate zone set</td>
+<td>"A card was replaced, and the disk is gone"</td>
+<td>New WWPN: change the zoning <strong>and</strong> the array</td>
 </tr>
 <tr>
-<td>"Maximum security"</td>
-<td>Hard zoning</td>
-<td>Hard zoning enforced in hardware; soft zoning in Name Server only</td>
+<td>"Two switches were connected, and the link is isolated"</td>
+<td>Same domain ID, or different zoning</td>
 </tr>
 <tr>
-<td>"HBA replaced"</td>
-<td>WWPN changes</td>
-<td>WWPN-based zones must be updated; port zoning survives HBA swap</td>
+<td>"Most secure"</td>
+<td>Hard zoning, and one server port per zone</td>
 </tr>
 <tr>
-<td>"Zone on wrong switch"</td>
-<td>Fabric-wide zone DB</td>
-<td>Zone DB is distributed across the fabric via RSCNs</td>
+<td>"All servers slow, no errors on the storage"</td>
+<td>A slow device or a full link between switches</td>
 </tr>
 </tbody>
 </table>
-<h2 id="fabric-login-sequence-common-error-scenarios">Fabric Login Sequence — Common Error Scenarios<a class="headerlink" href="#fabric-login-sequence-common-error-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="numbers">Numbers<a class="headerlink" href="#numbers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Investigation Step</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Host not visible in Name Server</td>
-<td>FLOGI not completing</td>
-<td>Check for Domain ID conflict; verify F_Port link</td>
-</tr>
-<tr>
-<td>Host cannot see target LUN</td>
-<td>Zone not including both WWPN</td>
-<td>Check active zone set for both initiator and target WWPN</td>
-</tr>
-<tr>
-<td>Intermittent I/O errors</td>
-<td>ISL congestion or BB_Credit exhaustion</td>
-<td>Check ISL utilization; check buffer-to-buffer credits</td>
-</tr>
-<tr>
-<td>Fabric segmentation</td>
-<td>Domain ID conflict during switch merge</td>
-<td>Verify domain IDs are unique before connecting switches</td>
-</tr>
-<tr>
-<td>RSCN storm</td>
-<td>Too many devices logging in/out</td>
-<td>Check for flapping links; consider RSCN fencing per-zone</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-wrong-answers-to-avoid">Common Wrong Answers to Avoid<a class="headerlink" href="#common-wrong-answers-to-avoid" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Zone set = zone</strong>: A zone set is a collection of zones. Activating a zone set activates all zones in it. Only one zone set can be active at a time per fabric.</li>
-<li><strong>WWNN for zoning</strong>: Always zone by WWPN. WWNN identifies the HBA card; WWPN identifies each individual port.</li>
-<li><strong>Soft zoning = same security as hard</strong>: Soft zoning only prevents Name Server queries; a host with a direct FCID can still communicate. Hard zoning blocks at the ASIC level.</li>
-<li><strong>ISL and E_Port are different things</strong>: E_Port is the port type; ISL is the link between two E_Ports. A trunked ISL uses TE_Ports.</li>
-<li><strong>Domain ID range</strong>: Valid domain IDs are 1–239. Exam questions sometimes include 0 or 240+ as wrong options.</li>
-</ul>
-<h2 id="key-numbers-to-memorize">Key Numbers to Memorize<a class="headerlink" href="#key-numbers-to-memorize" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
+<th>What</th>
 <th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>FCID bit width</td>
-<td>24 bits (Domain 8 + Area 8 + Port 8)</td>
+<td>Length of a WWPN</td>
+<td>64 bits, shown as 16 characters</td>
 </tr>
 <tr>
-<td>Valid domain ID range</td>
-<td>1–239</td>
+<td>Length of an FCID</td>
+<td>24 bits: domain, area, port</td>
 </tr>
 <tr>
-<td>Max switches in a single FC fabric</td>
-<td>239</td>
+<td>Domain IDs</td>
+<td>1 to 239</td>
 </tr>
 <tr>
-<td>FC frame max payload</td>
+<td>Most data in one frame</td>
 <td>2112 bytes</td>
-</tr>
-<tr>
-<td>BB_Credit default (Brocade)</td>
-<td>16</td>
-</tr>
-<tr>
-<td>FC-16G line rate</td>
-<td>14.025 Gbps (usable after 64B/66B encoding)</td>
-</tr>
-<tr>
-<td>WWPN length</td>
-<td>64 bits (8 bytes), displayed as 16 hex digits</td>
 </tr>
 </tbody>
 </table>
-<h2 id="quick-reference-brocade-vs-cisco-terminology">Quick Reference: Brocade vs Cisco Terminology<a class="headerlink" href="#quick-reference-brocade-vs-cisco-terminology" title="Permanent link">&para;</a></h2>
+<p>Buffer credits have no single number to learn. They depend on the port, the speed and the <strong>distance</strong>.</p>
+<h2 id="the-same-thing-two-names">The same thing, two names<a class="headerlink" href="#the-same-thing-two-names" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Concept</th>
-<th>Brocade (FOS)</th>
-<th>Cisco (NX-OS / MDS)</th>
+<th></th>
+<th>Brocade</th>
+<th>Cisco MDS</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Virtual fabric</td>
-<td>Virtual Fabric (VF)</td>
+<td>Several fabrics in one switch</td>
+<td>Virtual Fabric (logical switch)</td>
 <td>VSAN</td>
 </tr>
 <tr>
-<td>ISL trunking</td>
-<td>ISL Trunking</td>
-<td>PortChannel</td>
+<td>Links joined to one</td>
+<td>Trunk</td>
+<td>Port channel</td>
 </tr>
 <tr>
-<td>Zone database</td>
-<td>Zone DB</td>
-<td>Zone DB</td>
+<td>Link that carries several fabrics</td>
+<td>Extended ISL (XISL)</td>
+<td>Trunk (TE_Port)</td>
 </tr>
 <tr>
-<td>Principal switch</td>
-<td>Fabric Principal</td>
-<td>Principal Switch</td>
+<td>All zones together</td>
+<td>Zone configuration (<code>cfg</code>)</td>
+<td>Zone set</td>
 </tr>
 <tr>
-<td>Admin command</td>
-<td>CLI: <code>switchshow</code>, <code>zoneshow</code></td>
-<td>CLI: <code>show flogi database</code>, <code>show zone</code></td>
+<td>Activate</td>
+<td><code>cfgenable</code></td>
+<td><code>zoneset activate</code>, and <code>zone commit</code> in enhanced mode</td>
 </tr>
 </tbody>
 </table>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Practice 10 zoning scenario questions and identify the zone set activation trap</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Memorize FCID structure (24-bit = Domain + Area + Port)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know the difference between hard and soft zoning enforcement</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Understand why WWPN changes when an HBA is replaced</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review Brocade and Cisco equivalent terminology</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Study RSCN behavior and when RSCN fencing is beneficial</li>
+<p><strong>"Trunk" means two different things.</strong> On Brocade it joins links. On Cisco it carries several VSANs.</p>
+<h2 id="your-own-notes">Your own notes<a class="headerlink" href="#your-own-notes" title="Permanent link">&para;</a></h2>
+<p>After each lab, write down:</p>
+<ul>
+<li>What I tried, and what I expected</li>
+<li>What happened, and why</li>
+<li>Where the vendor explains it</li>
 </ul>
+<p>Don't write down real exam questions.</p>
 
 
 
@@ -7192,7 +7126,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:40:51 UTC"><span class="timeago" datetime="2026-12-31T13:40:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:40:51 UTC">2026-12-31</span>
   </span>
 
     

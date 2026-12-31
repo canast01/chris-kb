@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Brocade SANnav is a SAN management platform in two variants: Management Portal (per-fabric operations) and Global View (multi-portal aggregation)...">
+        <meta name="description" content="SANnav architecture: Management Portal and Global View, server sizes for version 3.0.1, and limits by switch ports.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SANnav — Architecture", "url": "https://chrisanastasiadis.com/san/brocade/sannav/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Brocade SANnav is a SAN management platform in two variants: Management Portal (per-fabric operations) and Global View (multi-portal aggregation)...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SANnav — Architecture", "url": "https://chrisanastasiadis.com/san/brocade/sannav/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SANnav architecture: Management Portal and Global View, server sizes for version 3.0.1, and limits by switch ports.", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SANnav — Architecture - Chris KB" />
-<meta property="og:description" content="Brocade SANnav is a SAN management platform in two variants: Management Portal (per-fabric operations) and Global View (multi-portal aggregation)..." />
+<meta property="og:description" content="SANnav architecture: Management Portal and Global View, server sizes for version 3.0.1, and limits by switch ports." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SANnav — Architecture - Chris KB" />
-<meta property="twitter:description" content="Brocade SANnav is a SAN management platform in two variants: Management Portal (per-fabric operations) and Global View (multi-portal aggregation)..." />
+<meta property="twitter:description" content="SANnav architecture: Management Portal and Global View, server sizes for version 3.0.1, and limits by switch ports." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/architecture/index.png" />
 </head>
   
@@ -7411,7 +7411,21 @@
       
       
       
+        <span class="md-tag">brocade</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">san</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">sannav</span>
       
     
   </nav>
@@ -7423,65 +7437,71 @@
 
 <h1 id="sannav-architecture">SANnav — Architecture<a class="headerlink" href="#sannav-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Brocade SANnav is a SAN management platform in two variants: Management Portal (per-fabric operations) and Global View (multi-portal aggregation). Deployed as Linux virtual appliances; communicates with switches via HTTPS and SNMP v3.</p>
-<p><em>Applies to: Brocade FOS 9.x</em></p>
+<p>The Management Portal looks after the switches. Global View puts several portals together.</p>
+<p><em>Applies to: Brocade SANnav Management Portal and Global View</em></p>
 </div>
-<p><img alt="SANnav — Architecture — Diagram" src="../../../../assets/san-brocade-sannav-architecture-diagram.svg" />
-<img alt="SANnav Architecture" src="../../../../assets/sannav-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with Brocade FC switches, vCenter, LDAP, and SIEM.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, HA design, and deployment best practices.</span></a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Discovery, data and alerts.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Switches, vCenter, directory and logs.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Size, place and backup.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open, and between what.</span>
+</a>
+
 </div>
 
-<h2 id="vm-sizing">VM Sizing<a class="headerlink" href="#vm-sizing" title="Permanent link">&para;</a></h2>
+<p><img alt="SANnav — Architecture diagram: Your browser, Global View (optional), Management Portal site 1, Management Portal site 2, Switches" src="kroki-generated-8d670b61-678a-3414-a4d3-12c52033f0de.svg" /></p>
+<h2 id="size-of-the-management-portal-version-301">Size of the Management Portal, version 3.0.1<a class="headerlink" href="#size-of-the-management-portal-version-301" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Variant</th>
-<th>Environment</th>
+<th>Size</th>
+<th>Switch <strong>ports</strong></th>
 <th>vCPU</th>
-<th>RAM</th>
-<th>Storage</th>
-<th>Max Switches</th>
+<th>Memory</th>
+<th>Disk</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Management Portal</td>
 <td>Small</td>
-<td>8</td>
-<td>32 GB</td>
-<td>300 GB</td>
-<td>50</td>
-</tr>
-<tr>
-<td>Management Portal</td>
-<td>Medium</td>
+<td>600 (Base license) or 3,000 (Enterprise)</td>
 <td>16</td>
-<td>64 GB</td>
-<td>500 GB</td>
-<td>150</td>
+<td>48 GB</td>
+<td>600 GB</td>
 </tr>
 <tr>
-<td>Management Portal</td>
 <td>Large</td>
+<td>15,000 (Enterprise)</td>
 <td>24</td>
 <td>96 GB</td>
-<td>1 TB</td>
-<td>300</td>
-</tr>
-<tr>
-<td>Global View</td>
-<td>Standard</td>
-<td>8</td>
-<td>32 GB</td>
-<td>500 GB</td>
-<td>10 portals</td>
+<td>1.2 TB</td>
 </tr>
 </tbody>
 </table>
-<h2 id="management-topology">Management Topology<a class="headerlink" href="#management-topology" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Ports count, and not switches.</strong> Our old table was wrong about this</li>
+<li>As a ready-made VM (OVA), Broadcom requires ESX 9. On your own server, it needs Red Hat Enterprise Linux 9.7</li>
+<li>Give the VM a <strong>fixed MAC address</strong>. If it changes, the license stops being valid</li>
+<li>Other versions need other sizes, so read the release notes of yours</li>
+</ul>
+<h2 id="global-view">Global View<a class="headerlink" href="#global-view" title="Permanent link">&para;</a></h2>
+<p>One Global View can hold up to <strong>20</strong> Management Portals. It doesn't work without at least one.</p>
+<p>Sources: <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">SANnav 3.0.1 release notes</a>, <a href="https://docs.broadcom.com/doc/SANnav-FAQ">SANnav FAQ</a>.</p>
 
 
 
@@ -7504,7 +7524,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:40:51 UTC"><span class="timeago" datetime="2026-12-31T13:40:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:40:51 UTC">2026-12-31</span>
   </span>
 
     

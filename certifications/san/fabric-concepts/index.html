@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more...">
+        <meta name="description" content="Fibre Channel basics: layers, port types, WWPN and WWNN, addresses, domain IDs and the login steps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Fabric Concepts", "url": "https://chrisanastasiadis.com/certifications/san/fabric-concepts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAN Fabric Concepts", "url": "https://chrisanastasiadis.com/certifications/san/fabric-concepts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fibre Channel basics: layers, port types, WWPN and WWNN, addresses, domain IDs and the login steps.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SAN Fabric Concepts - Chris KB" />
-<meta property="og:description" content="SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more..." />
+<meta property="og:description" content="Fibre Channel basics: layers, port types, WWPN and WWNN, addresses, domain IDs and the login steps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/fabric-concepts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/certifications/san/fabric-concepts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SAN Fabric Concepts - Chris KB" />
-<meta property="twitter:description" content="SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more..." />
+<meta property="twitter:description" content="Fibre Channel basics: layers, port types, WWPN and WWNN, addresses, domain IDs and the login steps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/certifications/san/fabric-concepts/index.png" />
 </head>
   
@@ -6976,7 +6976,7 @@
       
       
       
-        <span class="md-tag">certifications</span>
+        <span class="md-tag">certification</span>
       
     
       
@@ -6995,135 +6995,85 @@
 
 <h1 id="san-fabric-concepts">SAN Fabric Concepts<a class="headerlink" href="#san-fabric-concepts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more sections.</p>
+<p>The words and steps that everything else in a SAN builds on.</p>
+<p><em>Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS</em></p>
 </div>
-<p><img alt="SAN Fabric Concepts diagram: Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence" src="kroki-generated-d377050c-3f6f-3a97-af9a-a86459b7a166.svg" /></p>
-<h2 id="fibre-channel-layer-model">Fibre Channel Layer Model<a class="headerlink" href="#fibre-channel-layer-model" title="Permanent link">&para;</a></h2>
+<p><img alt="SAN Fabric Concepts diagram: Server port, Switch, Name server (in the switch), Storage port, 1. FLOGI: log in, get an address, 2. Who may I see?" src="kroki-generated-7fd9dd48-df5b-36cf-85c9-b4bd5c18a9b5.svg" /></p>
+<h2 id="login-step-by-step">Login, step by step<a class="headerlink" href="#login-step-by-step" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>FLOGI:</strong> the port logs in to the fabric, and gets an address (FCID).</li>
+<li><strong>Register:</strong> the port tells the name server who it is, and asks which storage ports it may see. Zoning decides the answer.</li>
+<li><strong>PLOGI:</strong> the port logs in to the storage port.</li>
+<li><strong>PRLI:</strong> both agree on what they speak, for example SCSI or NVMe.</li>
+</ol>
+<p><strong>This order is also the order for troubleshooting.</strong> No FLOGI is a problem of cable, SFP or port. FLOGI but no PLOGI is often zoning.</p>
+<h2 id="names-and-addresses">Names and addresses<a class="headerlink" href="#names-and-addresses" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
 <th>Name</th>
-<th>Function</th>
+<th>What</th>
+<th>Changes?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>FC-0</td>
-<td>Physical</td>
-<td>Media, connectors, transceivers (SFP+)</td>
+<td>WWPN</td>
+<td>Name of one <strong>port</strong>. Use it for zoning and LUN masking</td>
+<td>No, but a new card has new ones</td>
 </tr>
 <tr>
-<td>FC-1</td>
-<td>Encode/Decode</td>
-<td>8B/10B or 64B/66B encoding, serial transmission</td>
+<td>WWNN</td>
+<td>Name of the whole device or card</td>
+<td>No</td>
 </tr>
 <tr>
-<td>FC-2</td>
-<td>Framing and Signaling</td>
-<td>Frame format, flow control, sequencing, error detection</td>
-</tr>
-<tr>
-<td>FC-3</td>
-<td>Common Services</td>
-<td>Hunt groups, multicast (rarely used)</td>
-</tr>
-<tr>
-<td>FC-4</td>
-<td>Upper Layer Protocols</td>
-<td>FCP (SCSI over FC), FICON, NVMe-FC</td>
+<td>FCID</td>
+<td>Address of 24 bits, given by the switch at login</td>
+<td>Yes, for example after a move</td>
 </tr>
 </tbody>
 </table>
-<h2 id="port-types">Port Types<a class="headerlink" href="#port-types" title="Permanent link">&para;</a></h2>
+<p>A card with two ports has two WWPNs. The FCID has three parts of 8 bits: <strong>domain</strong> (the switch), <strong>area</strong> and <strong>port</strong>.</p>
+<h2 id="domain-id">Domain ID<a class="headerlink" href="#domain-id" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Each switch in a fabric needs its own number, from <strong>1 to 239</strong></li>
+<li>One switch is the <strong>principal switch</strong>. It makes sure that each number is used once</li>
+<li>When two fabrics with the same number are joined, the link becomes <strong>isolated</strong>. Check this before you connect a switch</li>
+</ul>
+<p>The switches elect the principal switch. That's a different step from <strong>FSPF</strong>, which finds the shortest way through the fabric.</p>
+<h2 id="port-types">Port types<a class="headerlink" href="#port-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Name</th>
-<th>Description</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>N_Port</td>
-<td>Node Port</td>
-<td>Host or storage HBA port connecting to the fabric</td>
+<td>On the server or storage</td>
 </tr>
 <tr>
 <td>F_Port</td>
-<td>Fabric Port</td>
-<td>Switch port connecting to an N_Port (end device)</td>
+<td>On the switch, to an N_Port</td>
 </tr>
 <tr>
 <td>E_Port</td>
-<td>Expansion Port</td>
-<td>Switch-to-switch interswitch link (ISL)</td>
+<td>On the switch, to another switch. The link is called an <strong>ISL</strong></td>
 </tr>
 <tr>
 <td>TE_Port</td>
-<td>Trunked E_Port</td>
-<td>ISL carrying multiple VSANs over one physical link (Cisco)</td>
+<td>Cisco: an ISL that carries several VSANs</td>
 </tr>
 <tr>
-<td>NL_Port</td>
-<td>Node Loop Port</td>
-<td>Node port on arbitrated loop (FC-AL; legacy)</td>
-</tr>
-<tr>
-<td>G_Port</td>
-<td>Generic Port</td>
-<td>Auto-negotiates to F_Port or E_Port</td>
-</tr>
-<tr>
-<td>U_Port</td>
-<td>Universal Port</td>
-<td>Pre-login, before role is determined</td>
+<td>G_Port, U_Port</td>
+<td>Brocade: not decided yet</td>
 </tr>
 </tbody>
 </table>
-<h2 id="wwpn-vs-wwnn">WWPN vs WWNN<a class="headerlink" href="#wwpn-vs-wwnn" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Identifier</th>
-<th>Full Name</th>
-<th>Scope</th>
-<th>Used In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WWNN</td>
-<td>World Wide Node Name</td>
-<td>HBA card (host/storage node)</td>
-<td>Identifies the physical HBA; one per HBA</td>
-</tr>
-<tr>
-<td>WWPN</td>
-<td>World Wide Port Name</td>
-<td>Each port on the HBA</td>
-<td>Zoning, LUN masking; one per port</td>
-</tr>
-</tbody>
-</table>
-<p>Key exam rule: Zoning is done using WWPN, not WWNN. A dual-port HBA has 1 WWNN and 2 WWPNs.</p>
-<h2 id="fabric-ids-and-domain-ids">Fabric IDs and Domain IDs<a class="headerlink" href="#fabric-ids-and-domain-ids" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Domain ID</strong>: Unique 8-bit identifier for each switch in a fabric (1–239 valid; 0 and 240–255 reserved)</li>
-<li><strong>Area ID</strong>: 8-bit identifier for a port group within a switch</li>
-<li><strong>Port ID (FCID)</strong>: 24-bit address = Domain ID (8) + Area ID (8) + Port ID (8) — assigned during fabric login</li>
-<li>Fabric Principal Switch: elected via FSPF; assigns Domain IDs to other switches during merge</li>
-<li>Domain ID conflicts cause fabric segmentation — critical exam topic</li>
-</ul>
-<h2 id="fabric-login-sequence">Fabric Login Sequence<a class="headerlink" href="#fabric-login-sequence" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>FLOGI (Fabric Login)</strong>: N_Port sends FLOGI to well-known address FF:FF:FE requesting a Fibre Channel address (FCID)</li>
-<li><strong>PLOGI (Port Login)</strong>: N_Port logs in to another N_Port or F_Port to establish session</li>
-<li><strong>PRLI (Process Login)</strong>: Upper-layer protocol login (e.g., SCSI-3 or NVMe); establishes exchange parameters</li>
-<li><strong>LOGO (Logout)</strong>: Terminates session; can be implicit (link down) or explicit</li>
-</ol>
-<h2 id="fabric-services-well-known-addresses">Fabric Services (Well-Known Addresses)<a class="headerlink" href="#fabric-services-well-known-addresses" title="Permanent link">&para;</a></h2>
+<h2 id="well-known-addresses">Well-known addresses<a class="headerlink" href="#well-known-addresses" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -7134,36 +7084,65 @@
 <tbody>
 <tr>
 <td>FF:FF:FE</td>
-<td>Fabric Login (FLOGI)</td>
+<td>Fabric login</td>
 </tr>
 <tr>
 <td>FF:FF:FD</td>
-<td>Fabric Controller</td>
+<td>Fabric controller</td>
 </tr>
 <tr>
 <td>FF:FF:FC</td>
-<td>Name Server (FCNS) — registers WWPNs and FCIDs</td>
+<td>Name server</td>
 </tr>
 <tr>
 <td>FF:FF:FB</td>
-<td>Fabric Configuration Server</td>
+<td><strong>Time</strong> server</td>
 </tr>
 <tr>
 <td>FF:FF:FA</td>
-<td>Management Server</td>
+<td><strong>Management</strong> server</td>
 </tr>
 </tbody>
 </table>
-<h2 id="study-checklist">Study Checklist<a class="headerlink" href="#study-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="layers">Layers<a class="headerlink" href="#layers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FC-0</td>
+<td>Cables, light and SFPs</td>
+</tr>
+<tr>
+<td>FC-1</td>
+<td>How bits are coded</td>
+</tr>
+<tr>
+<td>FC-2</td>
+<td>Frames, and flow control with buffer credits</td>
+</tr>
+<tr>
+<td>FC-3</td>
+<td>Common services, rarely used</td>
+</tr>
+<tr>
+<td>FC-4</td>
+<td>What is carried: SCSI, NVMe or FICON</td>
+</tr>
+</tbody>
+</table>
+<h2 id="check-yourself">Check yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain each FC layer (FC-0 through FC-4) with one sentence</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Distinguish F_Port, E_Port, N_Port, and G_Port by connection type</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain WWPN vs WWNN and which is used for zoning</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Describe the FCID 24-bit structure from memory</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Walk through the complete fabric login sequence (FLOGI → PLOGI → PRLI)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Know the Name Server well-known address and its function</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Explain what triggers fabric segmentation due to Domain ID conflict</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I can draw the login steps without help</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I know why zoning uses the WWPN</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> I can explain what happens when two switches have the same domain ID</li>
 </ul>
+<p>Sources: <a href="https://www.snia.org/education/online-dictionary/term/well-known-address">SNIA dictionary</a>,
+<a href="https://www.redbooks.ibm.com/abstracts/tips0202.html">IBM: addressing in Fibre Channel</a>.</p>
 
 
 
@@ -7186,7 +7165,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 13:40:51 UTC"><span class="timeago" datetime="2026-12-31T13:40:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 13:40:51 UTC">2026-12-31</span>
   </span>
 
     
