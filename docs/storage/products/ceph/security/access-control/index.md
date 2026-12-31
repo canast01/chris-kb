@@ -13,20 +13,23 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </div>
 
 ```d2
-direction: right
-
-A: "Client presents keyring" {shape: rectangle}
-B: "MON validates shared key\nvia CephX challenge" {shape: rectangle}
-E: "MON issues session ticket\nencrypted with target daemon key" {shape: rectangle}
-F: "Client presents ticket\nto OSD / MDS / RGW" {shape: rectangle}
-G: "Daemon decrypts ticket\nverifies caps + expiry" {shape: rectangle}
-D: "Access denied" {shape: rectangle}
-I: "Permission denied" {shape: rectangle}
-J: "I/O proceeds" {shape: rectangle}
-
-A -> B
-E -> F
-F -> G
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Client shows\nits key"
+b: "MON: is the\nkey valid?"
+x: "Access denied"
+c: "Client gets a ticket\nand shows it to the OSD"
+d: "OSD: do the rights\nallow this?"
+y: "Permission denied"
+z: "Read or write"
+a -> b
+b -> x: "no"
+b -> c: "yes"
+c -> d
+d -> y: "no"
+d -> z: "yes"
 ```
 
 ## Before you begin

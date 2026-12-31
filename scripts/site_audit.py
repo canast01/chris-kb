@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 77 checks.
+KB site audit — 78 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1903,6 +1903,34 @@ else:
     for _p in _runpy77.run_path(_hook77)['on_config']({'docs_dir': DOCS, 'extra_css': _list77})['extra_css']:
         if '://' not in _p and not re.search(r'\?v=[0-9a-f]{10}$', _p):
             warn(issues, f'{_p}: the link has no version (is the file missing?)')
+
+
+# ── Check 78: diagrams whose boxes lost their arrows ─────────────────────────
+# Found 2026-12-31: a conversion on 2026-06-28 dropped the decision boxes. The page still showed
+# all other boxes, but nothing connected them. Also finds sequence pictures that only say "Output".
+issues = check(78, 'Diagrams: boxes without arrows, or empty sequences')
+for _r78, _d78, _n78 in os.walk(DOCS):
+    for _f78 in _n78:
+        if not _f78.endswith('.md'):
+            continue
+        _t78 = open(os.path.join(_r78, _f78), encoding='utf-8').read()
+        _p78 = os.path.relpath(os.path.join(_r78, _f78), DOCS)
+        if re.search(r'(?m)^\w+ --> \w+: Output$', _t78):
+            warn(issues, f'{_p78}: sequence diagram that only says "Output"')
+        for _b78 in re.findall(r'(?s)```d2\n(.*?)```', _t78):
+            _b78 = re.sub(r'(?m)^\s*vars: \{.*$', '', _b78)
+            if '{\n' in _b78:
+                continue  # groups inside groups: names can't be compared this simply
+            _nodes78 = set(re.findall(r'(?m)^\s*([\w-]+): "', _b78))
+            _used78 = set()
+            for _l78 in _b78.splitlines():
+                _l78 = re.sub(r'\{.*', '', re.sub(r'"[^"]*"', '', _l78))
+                _l78 = re.sub(r':.*', '', _l78)
+                if re.search(r'->|<-|--', _l78):
+                    _used78 |= {_x.strip() for _x in re.split(r'<->|->|<-|--', _l78)}
+            _lone78 = sorted(_nodes78 - _used78)
+            if _used78 and len(_lone78) >= 2:
+                warn(issues, f'{_p78}: {len(_lone78)} of {len(_nodes78)} boxes have no arrow ({", ".join(_lone78[:4])})')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

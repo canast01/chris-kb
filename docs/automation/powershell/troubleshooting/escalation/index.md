@@ -14,25 +14,20 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 *Applies to: Windows PowerShell 5.1 · PowerShell 7.6 (LTS) and 7.7*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "PowerShell\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Severity Levels
-SYS --> ENG: Output
-ENG -> SYS: Pre-Escalation Triage Checklist
-SYS --> ENG: Output
-ENG -> SYS: Step-by-Step Data Collection
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. Collect facts\nand logs"
+b: "2. Remove passwords\nand keys"
+c: "3. Open a case:\nMicrosoft, or the\nauthor of the module"
+d: "4. Agree on the\nnext step and time"
+e: "Solved: write down\nwhat helped"
+f: "No progress:\nask for the next level"
+a -> b -> c -> d
+d -> e
+d -> f
 ```
 
 !!! danger "Check for secrets before you share anything with support"

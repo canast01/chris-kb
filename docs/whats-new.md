@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Storage overviews: find the right page faster
+
+- **12 storage overview pages are new:** [Storage](storage/index.md) now starts with what you need: something is broken, a task, or a plan. [Storage products](storage/products/index.md) has a table by task.
+- **Ceph:** what each health warning means and where to go, in [Troubleshooting](storage/products/ceph/troubleshooting/index.md), and what to do before you restart a server, in [Operations](storage/products/ceph/operations/index.md).
+- **Repaired diagrams:** [DNS](networking/troubleshooting/dns-resolution/index.md), [network connection](networking/troubleshooting/network-connectivity/index.md) and nine others had lost their arrows or said nothing. A new check finds this in future.
+
 ### 2026-12-31 — Azure, VMware and storage exams: what ended and what replaced it
 
 - **Azure AZ-500 has ended.** The security exam is now SC-500, and AZ-400 ends on February 1, 2027. [Azure certifications](certifications/azure/index.md).

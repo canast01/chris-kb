@@ -45,30 +45,23 @@ DNS failures cascade rapidly across infrastructure: Kerberos authentication brea
 ## Diagnostic Flowchart
 
 ```d2
-direction: right
-
-A: "DNS Failure Reported" {shape: rectangle}
-B: "Identify failure type" {shape: rectangle}
-P: "Check all DNS zones\nSplit-brain DNS?" {shape: rectangle}
-Q: "Compare internal vs external answers\ndig @internal vs dig @8.8.8.8" {shape: rectangle}
-R: "Identify reverse zone\ndig -x IP" {shape: rectangle}
-S: "Add PTR record to reverse zone\nVerify delegated reverse zone" {shape: rectangle}
-D: "Record missing?\nCheck zone for A/AAAA record" {shape: rectangle}
-F: "Check zone file syntax\nReload zone: rndc reload" {shape: rectangle}
-G: "Record genuinely missing\nAdd DNS record" {shape: rectangle}
-H: "Check DNS server health\nsystemctl status named" {shape: rectangle}
-J: "Start service\nCheck named.conf syntax: named-checkconf" {shape: rectangle}
-K: "Check forwarder chain\ndig @forwarder hostname" {shape: rectangle}
-L: "Verify UDP 53 open\nnc -zu dnsserver 53" {shape: rectangle}
-N: "Fix firewall rule\nCheck ACL on DNS server" {shape: rectangle}
-O: "Check DNS server load\nRestart if overloaded" {shape: rectangle}
-T: "Test forwarder directly\ndig @forwarder-ip domain" {shape: rectangle}
-V: "Fix forwarder IP\nCheck connectivity to remote DNS" {shape: rectangle}
-W: "Check local forwarder config\nnslookup -type=SOA domain" {shape: rectangle}
-
-A -> B
-P -> Q
-R -> S
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What does\ndig answer?"
+n: "Is the zone loaded?\nThen add the record"
+q2: "Another\nerror?"
+s: "Is the service up?\nThen ask the forwarder"
+q3: "No answer\nat all?"
+t: "Is port 53 open?\nThen check the load"
+w: "Wrong address: ask\nboth servers, compare"
+q -> n: "NXDOMAIN"
+q -> q2: "else"
+q2 -> s: "SERVFAIL"
+q2 -> q3: "else"
+q3 -> t: "timeout"
+q3 -> w: "else"
 ```
 
 ### SRV Records (critical for AD/Kerberos)

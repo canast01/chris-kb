@@ -4,57 +4,76 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community..."
+description: "Ceph troubleshooting: read the health state, find the right page for a warning, and know what you must not do."
 ---
 # Ceph — Troubleshooting
 
-<!-- diagram:ceph-troubleshooting -->
-
 <div class="kb-summary">
-Ceph troubleshooting: OSD down/out recovery, PG degraded and stuck states, slow requests, nearfull cluster, and escalation to Red Hat/Ceph community support.
+Read the state of the cluster, then go to the right page.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
-![Ceph — Troubleshooting — Diagram](../../../../assets/storage-ceph-troubleshooting-diagram.svg)
+<div class="kb-grid kb-grid-2">
+
+<a class="kb-card" href="common-issues/">
+  <strong>Common Issues</strong>
+  <span>Disk down or full, slow cluster, clocks, monitors.</span>
+</a>
+
+<a class="kb-card" href="diagnostics/">
+  <strong>Diagnostics</strong>
+  <span>Logs, crashes, network tests, support package.</span>
+</a>
+
+<a class="kb-card" href="escalation/">
+  <strong>Escalation</strong>
+  <span>When and how to open a support case.</span>
+</a>
+
+<a class="kb-card" href="known-issues/">
+  <strong>Known Issues</strong>
+  <span>Real bugs, and the version that fixes them.</span>
+</a>
+
+</div>
+
+## Start here
+
+```bash
+ceph -s
+ceph health detail
+```
+
+Both commands only read. They change nothing.
 
 ```d2
-direction: right
-
-D: "Check specific warning\nceph health detail" {shape: rectangle}
-E: "Clock skew? OSD nearfull?\nSlow ops? → common-issues/" {shape: rectangle}
-A: "ceph -s" {shape: rectangle}
-C: "Done — no action needed" {shape: rectangle}
-G: "OSD recovery\ncommon-issues/" {shape: rectangle}
-H: "PG diagnostics\ndiagnostics/" {shape: rectangle}
-I: "MON recovery\ncommon-issues/" {shape: rectangle}
-J: "Escalation\nescalation/" {shape: rectangle}
-
-D -> E
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "ceph health detail"
+o: "HEALTH_OK:\nlook at the app\nor the network"
+w: "HEALTH_WARN:\ndata is there,\nfix it today"
+e: "HEALTH_ERR:\nact now"
+c: "Common Issues"
+x: "Escalation"
+h -> o
+h -> w -> c
+h -> e -> c
+e -> x: "PGs inactive\nor cluster full"
 ```
-| Symptom | Start here |
+
+| You see | Go to |
 |---|---|
-| OSD_DOWN, OSDs not starting | [Common Issues](common-issues/) |
-| PG degraded, undersized, inactive | [Common Issues](common-issues/) |
-| HEALTH_ERR OSD_FULL, writes blocked | [Common Issues](common-issues/) |
-| Slow ops, client latency > 100 ms | [Common Issues](common-issues/) |
-| Clock skew HEALTH_WARN | [Common Issues](common-issues/) |
-| MON quorum lost | [Common Issues](common-issues/) |
-| Need crash info, log collection, PG deep dive | [Diagnostics](diagnostics/) |
-| Opening Red Hat support case | [Escalation](escalation/) |
+| `OSD_DOWN` | [An OSD is down](common-issues/index.md#an-osd-is-down) |
+| `OSD_NEARFULL`, `OSD_FULL`, writing is blocked | [An OSD is full](common-issues/index.md#an-osd-is-full) |
+| `SLOW_OPS`, apps are slow | [The cluster is slow](common-issues/index.md#the-cluster-is-slow) |
+| `PG_DEGRADED`, `PG_AVAILABILITY` | [PGs aren't active+clean](common-issues/index.md) |
+| `MON_CLOCK_SKEW` | [Clocks differ](common-issues/index.md#clocks-differ) |
+| `ceph -s` gives no answer | [Most monitors are down](common-issues/index.md#most-monitors-are-down) |
 
-<div class="kb-grid">
-  <a class="kb-card" href="common-issues/">
-    <span class="kb-card-title">Common Issues</span>
-    <span class="kb-card-desc">OSD down, PG stuck, slow requests, nearfull, clock skew, recovery stuck</span>
-  </a>
-  <a class="kb-card" href="diagnostics/">
-    <span class="kb-card-title">Diagnostics</span>
-    <span class="kb-card-desc">ceph health codes, OSD logs, crash dump analysis, network diagnostics</span>
-  </a>
-  <a class="kb-card" href="escalation/">
-    <span class="kb-card-title">Escalation</span>
-    <span class="kb-card-desc">Red Hat Ceph support cases, community resources, required diagnostic data</span>
-  </a>
-</div>
-
+!!! danger "Don't do this"
+    - Don't restart several servers at once.
+    - Don't remove a disk from the cluster while PGs are not `active+clean`.
+    - Don't mark data as *lost* without the support team. It can't be undone.

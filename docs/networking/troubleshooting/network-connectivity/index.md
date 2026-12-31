@@ -47,25 +47,23 @@ Network failures must be diagnosed by layer — jumping straight to firewall rul
 ## Diagnostic Flowchart
 
 ```d2
-direction: right
-
-A: "Connectivity Failure Reported" {shape: rectangle}
-B: "Can you ping the default gateway?" {shape: rectangle}
-C: "Check local interface: ip link / ip addr" {shape: rectangle}
-E: "Check cable / SFP\nethtool eth0 — link detected?" {shape: rectangle}
-F: "Check IP address assigned\nARP for gateway: arping -I eth0 GW" {shape: rectangle}
-H: "VLAN issue\nCheck switch port VLAN assignment" {shape: rectangle}
-I: "Firewall or routing on gateway" {shape: rectangle}
-J: "Can you ping destination IP?" {shape: rectangle}
-K: "traceroute / mtr to destination" {shape: rectangle}
-M: "Check routing table: ip route\nDefault route present?" {shape: rectangle}
-N: "Routing or ACL issue in transit\nEngage network team with hop IP" {shape: rectangle}
-O: "Host firewall / service not listening\nnc -zv dst port" {shape: rectangle}
-P: "Name resolution issue?\ndig / nslookup hostname" {shape: rectangle}
-R: "See DNS Resolution guide" {shape: rectangle}
-S: "Application-layer issue\nCheck service on destination\nopenssl s_client / curl -v" {shape: rectangle}
-
-A -> B
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+g: "Ping the gateway"
+l: "Check cable, address\nand VLAN"
+d: "Ping the target\naddress"
+t: "traceroute: where\ndoes it stop?"
+n: "Look up the name"
+r: "DNS problem"
+a: "Check the port and\nthe app: nc, curl"
+g -> l: "fails"
+g -> d: "works"
+d -> t: "fails"
+d -> n: "works"
+n -> r: "fails"
+n -> a: "works"
 ```
 
 ---

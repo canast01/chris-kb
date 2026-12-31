@@ -13,16 +13,20 @@ Azure already encrypts all stored data. This page shows what's left for you: own
 </div>
 
 ```d2
-direction: right
-
-r: "At rest:\nalways encrypted"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Where is\nthe data?"
+r: "Stored:\nalways encrypted"
 t: "On the way:\nTLS"
-h: "In the host:\nencryption at host"
+h: "In the VM host:\nturn it on"
 k: "Whose key?"
 m: "Microsoft's key\n(standard)"
 c: "Your key"
-
-r -> k
+q -> r -> k
+q -> t
+q -> h
 k -> m
 k -> c
 ```

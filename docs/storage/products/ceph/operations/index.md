@@ -2,46 +2,74 @@
 tags:
   - ceph
   - operations
-description: "Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance..."
+description: "Ceph operations: daily health check, disks and servers, upgrades, backup, commands and scripts, and what to do before maintenance."
 ---
 # Ceph — Operations
 
-<!-- diagram:ceph-operations -->
-
 <div class="kb-summary">
-Ceph day-2 operations: cluster health monitoring, OSD management, pool tuning, CRUSH map updates, RBD/CephFS/RGW administration, and routine maintenance procedures.
+Daily work on a Ceph cluster.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
-![Ceph — Operations — Diagram](../../../../assets/storage-ceph-operations-diagram.svg)
-<div class="kb-grid">
-  <a class="kb-card" href="cli-reference/">
-    <span class="kb-card-title">CLI Reference</span>
-    <span class="kb-card-desc">ceph, ceph-admin, rbd, radosgw-admin, cephadm command reference</span>
-  </a>
-  <a class="kb-card" href="health-checks/">
-    <span class="kb-card-title">Health Checks</span>
-    <span class="kb-card-desc">Run This Routine: OSD health, PG status, MON quorum, capacity review</span>
-  </a>
-  <a class="kb-card" href="procedures/">
-    <span class="kb-card-title">Procedures</span>
-    <span class="kb-card-desc">OSD replacement, adding nodes, reweight, scrub scheduling, pool resize</span>
-  </a>
-  <a class="kb-card" href="install-upgrade/">
-    <span class="kb-card-title">Lifecycle & Upgrades</span>
-    <span class="kb-card-desc">cephadm upgrade, version compatibility, upgrade sequence, rollback</span>
-  </a>
-  <a class="kb-card" href="backup-restore/">
-    <span class="kb-card-title">Backup & Restore</span>
-    <span class="kb-card-desc">RBD snapshots and export, cluster config backup, crash dump export</span>
-  </a>
-  <a class="kb-card" href="scripts/">
-    <span class="kb-card-title">Scripts</span>
-    <span class="kb-card-desc">health-check.sh, osd-replace.sh, capacity-report.sh, pg-status.sh</span>
-  </a>
-  <a class="kb-card" href="faq/">
-    <span class="kb-card-title">FAQ</span>
-    <span class="kb-card-desc">Frequently asked questions, common issues, and quick answers for day-to-day operations.</span>
-  </a>
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="health-checks/">
+  <strong>Health Checks</strong>
+  <span>The daily check, and what the warnings mean.</span>
+</a>
+
+<a class="kb-card" href="procedures/">
+  <strong>Procedures</strong>
+  <span>Add, replace and remove disks. Maintenance.</span>
+</a>
+
+<a class="kb-card" href="install-upgrade/">
+  <strong>Upgrades</strong>
+  <span>Which versions get updates, and how to upgrade.</span>
+</a>
+
+<a class="kb-card" href="backup-restore/">
+  <strong>Backup & Restore</strong>
+  <span>Copies of disks, files, objects and settings.</span>
+</a>
+
+<a class="kb-card" href="cli-reference/">
+  <strong>CLI Reference</strong>
+  <span>The commands you use most.</span>
+</a>
+
+<a class="kb-card" href="scripts/">
+  <strong>Scripts</strong>
+  <span>Health check, capacity report, disk replacement.</span>
+</a>
+
+<a class="kb-card" href="faq/">
+  <strong>FAQ</strong>
+  <span>Short answers.</span>
+</a>
+
 </div>
+
+## Before you restart a server
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Cluster is\nHEALTH_OK?"
+s: "Stop. Fix it first"
+n: "Set noout"
+w: "Do the work on\nONE server"
+c: "All PGs\nactive+clean?"
+u: "Remove noout"
+a -> s: "no"
+a -> n: "yes"
+n -> w -> c
+c -> u: "yes"
+```
+
+`noout` tells Ceph not to move data while the server is away. **Don't forget to remove it:** while it is set, Ceph doesn't replace the copies of a failed disk.
+
+The full steps are in [Procedures](procedures/index.md).

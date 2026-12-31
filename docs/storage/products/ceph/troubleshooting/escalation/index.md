@@ -15,39 +15,23 @@ Ceph support escalation: Red Hat Ceph Storage support case process, community re
 </div>
 
 ```d2
-direction: right
-
-A: "Gather diagnostics\nsos report + ceph -s + crash ls" {shape: rectangle}
-B: "Check Red Hat KCS\naccess.redhat.com/solutions" {shape: rectangle}
-E: "Open RHCS support case\naccess.redhat.com" {shape: rectangle}
-F: "Red Hat L2/L3 review\nCeph engineering if needed" {shape: rectangle}
-D: "Apply fix\nverify cluster health" {shape: rectangle}
-H: "File upstream issue\ntracker.ceph.com" {shape: rectangle}
-I: "Config / fix applied\ncase resolved" {shape: rectangle}
-
-A -> B
-E -> F
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Ceph\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Escalation Severity Table
-SYS --> ENG: Output
-ENG -> SYS: Red Hat Ceph Storage (RHCS) Support
-SYS --> ENG: Output
-ENG -> SYS: Must-Gather for ODF / OpenShift
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Collect: sos report,\nceph -s, crash list"
+b: "Search the Red Hat\nknowledge base"
+c: "Apply the fix,\ncheck the health"
+d: "Open a case"
+e: "Is it a bug\nin Ceph?"
+f: "Report it at\ntracker.ceph.com"
+g: "Apply the answer,\nclose the case"
+a -> b
+b -> c: "found"
+b -> d: "not found"
+d -> e
+e -> f: "yes"
+e -> g: "no"
 ```
 
 !!! danger "Check for secrets before you share anything with support"
