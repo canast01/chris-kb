@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Azure OpenAI overview: end dates for gpt-4o, a first request with the v1 API and Entra ID, deployment types and where data goes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure OpenAI overview: end dates for gpt-4o, a first request with the v1 API and Entra ID, deployment types and where data goes.", "dateModified": "2026-12-31", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure OpenAI - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Azure OpenAI overview: end dates for gpt-4o, a first request with the v1 API and Entra ID, deployment types and where data goes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/azure-openai/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure OpenAI - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Azure OpenAI overview: end dates for gpt-4o, a first request with the v1 API and Entra ID, deployment types and where data goes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/index.png" />
 </head>
   
@@ -7183,6 +7183,31 @@
   
                   
 
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">ai</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">azure</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">cloud</span>
+      
+    
+  </nav>
+
 
   
   
@@ -7190,207 +7215,79 @@
 
 <h1 id="azure-openai">Azure OpenAI<a class="headerlink" href="#azure-openai" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Azure OpenAI Service hosts GPT-4o and other models within Azure regions with private endpoints, Entra ID auth, and regional data residency. Models must be explicitly deployed before use; coverage includes deployment quota, Standard vs PTU capacity, network isolation, content filtering, and monitoring.</p>
-<p><em>Applies to: Azure OpenAI</em></p>
+<p>OpenAI models that run in Microsoft Azure, with Azure sign-in, networks and bills.</p>
+<p><em>Applies to: Azure OpenAI (Microsoft Foundry), checked on 2026-12-31</em></p>
 </div>
-<div class="kb-grid kb-grid-5">
+<div class="admonition danger">
+<p class="admonition-title">gpt-4o and gpt-4.1 end in 2027</p>
+<p><code>gpt-4o</code> version <strong>2024-05-13 ends on 14 January 2027</strong>. <code>gpt-4o</code> 2024-08-06 and 2024-11-20, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> end on <strong>14 April 2027</strong>. <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule">Microsoft's list</a>.</p>
+</div>
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="deployments/">
   <strong>Deployments</strong>
-  <span>Creating and managing model deployments — Standard vs Provisioned Throughput Units (PTU), quota allocation, and deployment versioning.</span>
+  <span>Types, capacity, and how to change the model.</span>
 </a>
 
 <a class="kb-card" href="model-access/">
   <strong>Model Access</strong>
-  <span>Requesting model access per region, supported model versions, availability by geography, and capacity planning.</span>
+  <span>Regions, quota and end dates.</span>
 </a>
 
 <a class="kb-card" href="networking/">
   <strong>Networking</strong>
-  <span>Private Endpoint configuration, VNet integration, disabling public network access, and DNS resolution for private endpoints.</span>
+  <span>Private endpoints and DNS.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Entra ID managed identity auth, API key rotation, content filtering policy, prompt shield, and RBAC role assignments.</span>
+  <span>Sign-in, roles and content filters.</span>
 </a>
 
 <a class="kb-card" href="monitoring/">
   <strong>Monitoring</strong>
-  <span>Azure Monitor diagnostic settings, Log Analytics queries for token usage and latency, alerting on error rates and quota exhaustion.</span>
+  <span>Tokens, errors and speed.</span>
 </a>
 
 </div>
 
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
-<h3 id="deployment-types">Deployment Types<a class="headerlink" href="#deployment-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Capacity</th>
-<th>Billing</th>
-<th>Best For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Standard</td>
-<td>Shared pool, auto-scaled</td>
-<td>Per token</td>
-<td>Variable workloads, dev/test</td>
-</tr>
-<tr>
-<td>Provisioned (PTU)</td>
-<td>Dedicated throughput units</td>
-<td>Reserved hourly</td>
-<td>Latency-sensitive, high-volume production</td>
-</tr>
-</tbody>
-</table>
-<h3 id="key-configuration-values">Key Configuration Values<a class="headerlink" href="#key-configuration-values" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Value / Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Base endpoint</td>
-<td><code>https://{resource-name}.openai.azure.com/</code></td>
-</tr>
-<tr>
-<td>API version (stable)</td>
-<td><code>2024-02-01</code></td>
-</tr>
-<tr>
-<td>Auth — API key</td>
-<td><code>api-key: {key}</code> header</td>
-</tr>
-<tr>
-<td>Auth — Entra ID</td>
-<td>Bearer token from <code>DefaultAzureCredential</code></td>
-</tr>
-<tr>
-<td>Deployment name</td>
-<td>Set at resource creation; used in URL path</td>
-</tr>
-<tr>
-<td>Quota unit</td>
-<td>TPM (tokens per minute) per deployment</td>
-</tr>
-</tbody>
-</table>
-<h3 id="content-filter-categories">Content Filter Categories<a class="headerlink" href="#content-filter-categories" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Severities</th>
-<th>Default Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Violence</td>
-<td>Low / Medium / High</td>
-<td>Block at High</td>
-</tr>
-<tr>
-<td>Sexual</td>
-<td>Low / Medium / High</td>
-<td>Block at High</td>
-</tr>
-<tr>
-<td>Self-harm</td>
-<td>Low / Medium / High</td>
-<td>Block at High</td>
-</tr>
-<tr>
-<td>Hate / Fairness</td>
-<td>Low / Medium / High</td>
-<td>Block at High</td>
-</tr>
-<tr>
-<td>Prompt Shield</td>
-<td>Jailbreak / Indirect attack</td>
-<td>Block</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-operations">Common Operations<a class="headerlink" href="#common-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Set environment variables</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AZURE_OPENAI_ENDPOINT</span><span class="o">=</span><span class="s2">"https://my-resource.openai.azure.com/"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AZURE_OPENAI_API_KEY</span><span class="o">=</span><span class="s2">"..."</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AZURE_OPENAI_DEPLOYMENT</span><span class="o">=</span><span class="s2">"gpt-4o"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_VERSION</span><span class="o">=</span><span class="s2">"2024-02-01"</span>
+<p><img alt="Azure OpenAI diagram: Your application, Entra ID, Azure OpenAI resource, Deployment (a name that you choose), Model and version, 1. get a token" src="kroki-generated-ad637d35-5ac3-3e83-ba5a-94ad8157d3ea.svg" /></p>
+<p><strong>You call the name of the deployment, and not the name of the model.</strong></p>
+<h2 id="first-request">First request<a class="headerlink" href="#first-request" title="Permanent link">&para;</a></h2>
+<p>Without a key, using Entra ID. Your account or managed identity needs the role <em>Cognitive Services OpenAI User</em>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">azure.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultAzureCredential</span><span class="p">,</span> <span class="n">get_bearer_token_provider</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">token</span> <span class="o">=</span> <span class="n">get_bearer_token_provider</span><span class="p">(</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">DefaultAzureCredential</span><span class="p">(),</span> <span class="s2">"https://ai.azure.com/.default"</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Chat completion via REST</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>curl<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">AZURE_OPENAI_ENDPOINT</span><span class="si">}</span><span class="s2">openai/deployments/</span><span class="si">${</span><span class="nv">AZURE_OPENAI_DEPLOYMENT</span><span class="si">}</span><span class="s2">/chat/completions?api-version=</span><span class="si">${</span><span class="nv">OPENAI_API_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"api-key: </span><span class="si">${</span><span class="nv">AZURE_OPENAI_API_KEY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">    "messages": [{"role": "user", "content": "Explain PTU deployments."}]</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># List deployments via Azure CLI</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>deployment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--name<span class="w"> </span>my-resource<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Check quota usage</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>list-usage<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--name<span class="w"> </span>my-resource<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://&lt;resource&gt;.openai.azure.com/openai/v1/"</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">api_key</span><span class="o">=</span><span class="n">token</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">responses</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"&lt;deployment&gt;"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="nb">input</span><span class="o">=</span><span class="s2">"What is a VLAN?"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">store</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">output_text</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AzureOpenAI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">azure.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultAzureCredential</span><span class="p">,</span> <span class="n">get_bearer_token_provider</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Option 1: API key auth</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">client</span> <span class="o">=</span> <span class="n">AzureOpenAI</span><span class="p">(</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">azure_endpoint</span><span class="o">=</span><span class="s2">"https://my-resource.openai.azure.com/"</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">api_key</span><span class="o">=</span><span class="s2">"..."</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">api_version</span><span class="o">=</span><span class="s2">"2024-02-01"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Option 2: Managed identity (preferred for production)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">token_provider</span> <span class="o">=</span> <span class="n">get_bearer_token_provider</span><span class="p">(</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">DefaultAzureCredential</span><span class="p">(),</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="s2">"https://cognitiveservices.azure.com/.default"</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">client</span> <span class="o">=</span> <span class="n">AzureOpenAI</span><span class="p">(</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">azure_endpoint</span><span class="o">=</span><span class="s2">"https://my-resource.openai.azure.com/"</span><span class="p">,</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">azure_ad_token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">,</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">api_version</span><span class="o">=</span><span class="s2">"2024-02-01"</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">)</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-4o"</span><span class="p">,</span>          <span class="c1"># deployment name, not model name</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Hello"</span><span class="p">}]</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+<p>With the <strong>v1 API</strong>, you use the normal <code>OpenAI</code> client, and you don't need a dated <code>api-version</code> any more.</p>
+<h2 id="which-version-do-you-use-now">Which version do you use now?<a class="headerlink" href="#which-version-do-you-use-now" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>deployment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--name<span class="w"> </span>&lt;resource&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, model:properties.model.name, version:properties.model.version, type:sku.name, upgrade:properties.versionUpgradeOption}"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Log Analytics — KQL query for token usage over 1 hour</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Run in Azure Monitor &gt; Logs against your Log Analytics workspace</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">AzureDiagnostics</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="o">|</span> <span class="n">where</span> <span class="n">ResourceType</span> <span class="o">==</span> <span class="s2">"OPENAI"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="o">|</span> <span class="n">where</span> <span class="n">TimeGenerated</span> <span class="o">&gt;</span> <span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="o">|</span> <span class="n">summarize</span> <span class="n">TotalTokens</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">toint</span><span class="p">(</span><span class="n">promptTokens_d</span><span class="p">)</span> <span class="o">+</span> <span class="n">toint</span><span class="p">(</span><span class="n">completionTokens_d</span><span class="p">))</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">by</span> <span class="nb">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="mi">5</span><span class="n">m</span><span class="p">),</span> <span class="n">deploymentId_s</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="o">|</span> <span class="n">order</span> <span class="n">by</span> <span class="n">TimeGenerated</span> <span class="n">desc</span>
-</code></pre></div>
-<h2 id="key-considerations">Key Considerations<a class="headerlink" href="#key-considerations" title="Permanent link">&para;</a></h2>
+<p>Compare the result with the end dates. <a href="deployments/#change-the-model">How to change the model</a>.</p>
+<h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Deployment ≠ model:</strong> You deploy a model version to a named deployment. API calls reference the deployment name, not the model name. Changing the underlying model version requires creating a new deployment or updating the existing one.</li>
-<li><strong>PTU vs Standard:</strong> Standard is billed per token and scales automatically but can be rate-limited under burst load. PTU (Provisioned Throughput Units) gives consistent latency and throughput but requires capacity reservation — right-size carefully as PTU is billed hourly regardless of usage.</li>
-<li><strong>Network isolation:</strong> For production, disable public network access and use Private Endpoints. Ensure DNS resolution is configured so workloads resolve the private endpoint IP, not the public Azure IP.</li>
-<li><strong>Managed identity over API keys:</strong> Use <code>DefaultAzureCredential</code> with a managed identity assigned the <code>Cognitive Services OpenAI User</code> role. This eliminates key rotation overhead and reduces the risk of credential leakage.</li>
-<li><strong>Content filtering:</strong> Default filters block high-severity content. Customising filters (e.g., lowering thresholds for certain categories) requires an approved use-case request to Microsoft. Enable Prompt Shield to detect jailbreak and indirect injection attempts.</li>
-<li><strong>Monitoring gaps:</strong> Azure Monitor captures token counts and latency but not the full prompt/response content by default. Enable diagnostic logging to Log Analytics and build alerts on <code>4xx</code> error rates and TPM quota consumption to catch quota exhaustion before it impacts production.</li>
+<li><strong>Where is the text processed?</strong> With a <em>Global</em> type, it can be anywhere in the world. See <a href="deployments/#which-type">the types</a></li>
+<li><strong>Cost:</strong> <em>Standard</em> bills tokens. <em>Provisioned</em> bills every hour, even when nobody uses it</li>
+<li><strong>Abuse:</strong> Microsoft checks for abuse, and text that was flagged can be reviewed</li>
+<li>A network without public access needs a private endpoint <strong>and</strong> the right DNS</li>
 </ul>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle">v1 API</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule">end dates</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring">abuse monitoring</a>.</p>
 
 
 
@@ -7413,7 +7310,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 18:29:13 UTC"><span class="timeago" datetime="2026-06-28T18:29:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 18:29:13 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:58:10 UTC"><span class="timeago" datetime="2026-12-31T14:58:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:58:10 UTC">2026-12-31</span>
   </span>
 
     

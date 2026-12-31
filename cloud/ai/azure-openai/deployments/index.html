@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure OpenAI requires you to deploy a model before use — the model version, deployment name, and capacity all affect availability and cost. This page...">
+        <meta name="description" content="Azure OpenAI deployments: which type to choose, where data is processed, create one with the CLI, and move to a newer model.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI Deployments", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/deployments/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure OpenAI requires you to deploy a model before use — the model version, deployment name, and capacity all affect availability and cost. This page...", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI Deployments", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/deployments/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure OpenAI deployments: which type to choose, where data is processed, create one with the CLI, and move to a newer model.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure OpenAI Deployments - Chris KB" />
-<meta property="og:description" content="Azure OpenAI requires you to deploy a model before use — the model version, deployment name, and capacity all affect availability and cost. This page..." />
+<meta property="og:description" content="Azure OpenAI deployments: which type to choose, where data is processed, create one with the CLI, and move to a newer model." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/deployments/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/azure-openai/deployments/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure OpenAI Deployments - Chris KB" />
-<meta property="twitter:description" content="Azure OpenAI requires you to deploy a model before use — the model version, deployment name, and capacity all affect availability and cost. This page..." />
+<meta property="twitter:description" content="Azure OpenAI deployments: which type to choose, where data is processed, create one with the CLI, and move to a newer model." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/deployments/index.png" />
 </head>
   
@@ -7231,6 +7231,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cloud</span>
+      
+    
   </nav>
 
 
@@ -7240,169 +7247,138 @@
 
 <h1 id="azure-openai-deployments">Azure OpenAI Deployments<a class="headerlink" href="#azure-openai-deployments" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Azure OpenAI requires you to deploy a model before use — the model version, deployment name, and capacity all affect availability and cost. This page covers creating deployments, capacity planning, and PTU vs consumption billing.</p>
-<p><em>Applies to: Azure OpenAI</em></p>
+<p>A deployment gives a model a name, a type and a limit.</p>
+<p><em>Applies to: Azure OpenAI (Microsoft Foundry), checked on 2026-12-31</em></p>
 </div>
-<p><img alt="Azure OpenAI Deployments diagram: Creating a Deployment, Deployment Types: Consumption vs PTU, Capacity Planning, Deployment Names" src="kroki-generated-ebc7cb49-7a54-3c30-b71a-e80006bb8c57.svg" /></p>
-<h2 id="creating-a-deployment">Creating a Deployment<a class="headerlink" href="#creating-a-deployment" title="Permanent link">&para;</a></h2>
-<p>Deployments are created per Azure OpenAI resource (which is region-scoped). The deployment name is what your application references in API calls.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using the Azure CLI with the cognitive services extension</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>deployment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span>my-aoai-resource<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--deployment-name<span class="w"> </span>gpt4o-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--model-name<span class="w"> </span>gpt-4o<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--model-version<span class="w"> </span><span class="s2">"2024-11-20"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--model-format<span class="w"> </span>OpenAI<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--sku-capacity<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--sku-name<span class="w"> </span><span class="s2">"Standard"</span>
-</code></pre></div>
-<p>Or via the REST API:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="s2">"https://management.azure.com/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource/deployments/gpt4o-prod?api-version=2023-05-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="k">$(</span>az<span class="w"> </span>account<span class="w"> </span>get-access-token<span class="w"> </span>--query<span class="w"> </span>accessToken<span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">    "sku": {"name": "Standard", "capacity": 100},</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">      "model": {"format": "OpenAI", "name": "gpt-4o", "version": "2024-11-20"}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    }</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="deployment-types-consumption-vs-ptu">Deployment Types: Consumption vs PTU<a class="headerlink" href="#deployment-types-consumption-vs-ptu" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure OpenAI Deployments diagram: Must the text stay in the EU or US?, Global Standard, Data Zone Standard, Much traffic, all day long?, Look at Provisioned" src="kroki-generated-430a19f9-82fb-3d36-a6f1-0d4b222d301d.svg" /></p>
+<h2 id="which-type">Which type?<a class="headerlink" href="#which-type" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Billing</th>
-<th>Latency</th>
-<th>Quota</th>
-<th>Best For</th>
+<th>Name in the CLI</th>
+<th>Text is processed</th>
+<th>You pay</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Standard (consumption)</td>
-<td>Per 1K tokens</td>
-<td>Variable</td>
-<td>Shared regional pool</td>
-<td>Dev, variable traffic</td>
-</tr>
-<tr>
-<td>Provisioned (PTU)</td>
-<td>Per PTU/hour</td>
-<td>Consistent</td>
-<td>Dedicated</td>
-<td>Production, high volume</td>
-</tr>
 <tr>
 <td>Global Standard</td>
-<td>Per 1K tokens</td>
-<td>Variable</td>
-<td>Global pool</td>
-<td>Burst capacity</td>
+<td><code>GlobalStandard</code></td>
+<td>Anywhere in the world</td>
+<td>For tokens</td>
 </tr>
 <tr>
-<td>Global Provisioned</td>
-<td>Per PTU/hour</td>
-<td>Consistent</td>
-<td>Global</td>
-<td>Global low-latency prod</td>
+<td>Data Zone Standard</td>
+<td><code>DataZoneStandard</code></td>
+<td>In the zone: US, EU or APAC</td>
+<td>For tokens</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td><code>Standard</code></td>
+<td>In the region or geography</td>
+<td>For tokens</td>
+</tr>
+<tr>
+<td>Global Batch</td>
+<td><code>GlobalBatch</code></td>
+<td>Anywhere in the world</td>
+<td>Half of Global Standard. The aim is 24 hours</td>
+</tr>
+<tr>
+<td>Provisioned</td>
+<td><code>GlobalProvisionedManaged</code>, <code>DataZoneProvisionedManaged</code> or <code>ProvisionedManaged</code></td>
+<td>As the name says</td>
+<td>For each hour</td>
 </tr>
 </tbody>
 </table>
-<p>PTU (Provisioned Throughput Units) are purchased in increments and guarantee a tokens-per-minute rate that scales linearly with PTU count.</p>
-<h2 id="capacity-planning">Capacity Planning<a class="headerlink" href="#capacity-planning" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AzureOpenAI</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">client</span> <span class="o">=</span> <span class="n">AzureOpenAI</span><span class="p">(</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">azure_endpoint</span><span class="o">=</span><span class="s2">"https://my-aoai-resource.openai.azure.com"</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">api_key</span><span class="o">=</span><span class="s2">"YOUR_API_KEY"</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">api_version</span><span class="o">=</span><span class="s2">"2024-02-01"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># List existing deployments</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">response</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="sa">f</span><span class="s2">"https://my-aoai-resource.openai.azure.com/openai/deployments?api-version=2024-02-01"</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"api-key"</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"AZURE_OPENAI_API_KEY"</span><span class="p">]}</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">for</span> <span class="n">dep</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"data"</span><span class="p">]:</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">dep</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">dep</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">dep</span><span class="p">[</span><span class="s2">"scale_settings"</span><span class="p">])</span>
+<p>Saved data stays in the geography of the resource with every type. New models normally come to <em>Global</em> first.</p>
+<h2 id="create-a-deployment">Create a deployment<a class="headerlink" href="#create-a-deployment" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>deployment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--name<span class="w"> </span>&lt;resource&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--deployment-name<span class="w"> </span>summaries-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--model-name<span class="w"> </span>gpt-6-luna<span class="w"> </span>--model-version<span class="w"> </span><span class="s2">"2026-09-22"</span><span class="w"> </span>--model-format<span class="w"> </span>OpenAI<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--sku-name<span class="w"> </span>DataZoneStandard<span class="w"> </span>--sku-capacity<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
-<h2 id="deployment-names">Deployment Names<a class="headerlink" href="#deployment-names" title="Permanent link">&para;</a></h2>
-<p>The deployment name is arbitrary and decoupled from the model name. Use descriptive names that include environment and purpose.</p>
+<p><code>--sku-capacity 10</code> means <strong>10,000 tokens a minute</strong>, and not 10.</p>
+<p><strong>Choose a name for the job,</strong> such as <code>summaries-prod</code>, and not for the model. Then you can change the model later, and no application has to change.</p>
+<h2 id="change-the-model">Change the model<a class="headerlink" href="#change-the-model" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Deployment Name Pattern</th>
-<th>Example</th>
+<th>Now</th>
+<th>Ends</th>
+<th>Microsoft's replacement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>{model}-{env}</code></td>
-<td><code>gpt4o-prod</code>, <code>gpt4o-dev</code></td>
+<td><code>gpt-4o</code> 2024-05-13</td>
+<td><strong>2027-01-14</strong></td>
+<td><code>gpt-5.1</code></td>
 </tr>
 <tr>
-<td><code>{purpose}-{env}</code></td>
-<td><code>summariser-prod</code>, <code>classifier-staging</code></td>
+<td><code>gpt-4o</code> 2024-08-06 and 2024-11-20</td>
+<td>2027-04-14</td>
+<td><code>gpt-6-luna</code>, or <code>gpt-5.1</code> for <em>Standard</em> in a region</td>
 </tr>
 <tr>
-<td><code>{team}-{model}-{version}</code></td>
-<td><code>platform-gpt4o-nov24</code></td>
+<td><code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code></td>
+<td>2027-04-14</td>
+<td><code>gpt-6-luna</code>, or <code>gpt-5-mini</code> for <em>Standard</em> in a region</td>
+</tr>
+<tr>
+<td><code>gpt-4.1</code></td>
+<td>2027-04-14</td>
+<td>Not named yet</td>
 </tr>
 </tbody>
 </table>
-<p>Reference by deployment name in API calls:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt4o-prod"</span><span class="p">,</span>   <span class="c1"># deployment name, not model name</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Summarise this text."</span><span class="p">}],</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">512</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
-</code></pre></div>
-<h2 id="updating-and-deleting-deployments">Updating and Deleting Deployments<a class="headerlink" href="#updating-and-deleting-deployments" title="Permanent link">&para;</a></h2>
-<p><strong>Change the capacity</strong> in the Foundry portal: <strong>Deployments</strong> → select the deployment → <strong>Edit</strong>. The Azure CLI has no <code>update</code> command for deployments.</p>
+<ol>
+<li>Create a <strong>second</strong> deployment with the new model.</li>
+<li>Test it with your own examples. Newer models think first, so <code>temperature</code> can give an error.</li>
+<li>Move one application, and watch errors, speed and cost.</li>
+<li>Move the others.</li>
+<li>Look at the requests to the old deployment for some days. Ask its owners, and only then remove it.</li>
+</ol>
+<p><strong>Automatic upgrades:</strong> <em>Standard</em> types can change the model by themselves, depending on <code>versionUpgradeOption</code>. With <code>NoAutoUpgrade</code>, the deployment <strong>stops working</strong> on the end date. <em>Provisioned</em> deployments never move by themselves.</p>
+<h2 id="change-the-capacity">Change the capacity<a class="headerlink" href="#change-the-capacity" title="Permanent link">&para;</a></h2>
+<p>In the Foundry portal: <em>Deployments</em> → choose it → <em>Edit</em>.</p>
 <ul>
-<li>More provisioned units (PTU) only work if the region has space at that moment.</li>
-<li>Units you give back may not be available again later.</li>
-<li>A reservation doesn't change with it. You keep paying for its full size.</li>
+<li>More provisioned units only work when the region has space at that moment</li>
+<li>Units that you give back may not be available again</li>
+<li>A reservation doesn't change with it. You keep paying for its full size</li>
 </ul>
-<p>See <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput-billing#scale-provisioned-deployments">Scale provisioned deployments</a>.</p>
-<p><strong>Before anyone removes a deployment:</strong> look at its requests of the last 30 days, and ask the owner of each application that uses its name. They all get <code>DeploymentNotFound</code> afterwards.</p>
-<h2 id="common-deployment-issues">Common Deployment Issues<a class="headerlink" href="#common-deployment-issues" title="Permanent link">&para;</a></h2>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Issue</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>Error</th>
+<th>Reason</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>DeploymentNotFound</code></td>
-<td>Wrong deployment name in code</td>
-<td>Check exact name via portal or CLI</td>
+<td>Wrong name, or created a moment ago</td>
+<td>Compare the name, and wait some minutes</td>
 </tr>
 <tr>
-<td>Quota exceeded on creation</td>
-<td>Insufficient regional TPM quota</td>
-<td>Request quota increase in Azure Portal</td>
+<td>Not enough quota</td>
+<td>The limit of the subscription in this region</td>
+<td><a href="../model-access/#quota">Ask for more</a></td>
 </tr>
 <tr>
-<td>PTU commitment not available</td>
-<td>Region doesn't support PTU for that model</td>
-<td>Check model availability matrix</td>
-</tr>
-<tr>
-<td>429 on Standard deployment</td>
-<td>Shared quota exhausted</td>
-<td>Add retry with exponential backoff or use PTU</td>
+<td>429</td>
+<td>More tokens than the deployment may use</td>
+<td>Wait as long as <code>Retry-After</code> says, or raise the capacity</td>
 </tr>
 </tbody>
 </table>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">types</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule">end dates</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/automate-quota-deployments">capacity in the CLI</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput-billing">scaling</a>.</p>
 
 
 
@@ -7425,7 +7401,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:58:10 UTC"><span class="timeago" datetime="2026-12-31T14:58:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:58:10 UTC">2026-12-31</span>
   </span>
 
     
