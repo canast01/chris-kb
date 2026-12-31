@@ -1,46 +1,55 @@
 ---
 tags:
   - vxrail
-description: "VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs."
+description: "VxRail Manager: check the service, follow updates, collect logs, fix the connection to Dell and look after certificates."
 ---
 # VxRail Manager
 
 <div class="kb-summary">
-VxRail Manager notes for service health, lifecycle jobs, support bundles, connectivity, certificates, and logs.
+Look after VxRail Manager itself, and collect data for Dell.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="service-health/">
   <strong>Service Health</strong>
-  <span>VxRail Manager service status, UI access, alerts, and management plane checks.</span>
+  <span>Does it run? Page, API and restore.</span>
 </a>
 
 <a class="kb-card" href="lifecycle-jobs/">
-  <strong>Lifecycle Jobs</strong>
-  <span>Lifecycle task review, bundle status, failed jobs, and retry planning.</span>
+  <strong>Update Jobs</strong>
+  <span>Follow a running update.</span>
 </a>
 
 <a class="kb-card" href="support-bundles/">
   <strong>Support Bundles</strong>
-  <span>Support bundle creation, evidence capture, case attachment, and collection issues.</span>
-</a>
-
-<a class="kb-card" href="connectivity/">
-  <strong>Connectivity</strong>
-  <span>Connectivity to vCenter, hosts, Dell services, DNS, NTP, and support endpoints.</span>
-</a>
-
-<a class="kb-card" href="certificates/">
-  <strong>Certificates</strong>
-  <span>Certificate status, expiration review, renewal planning, and service impact.</span>
+  <span>Collect data for a Dell case.</span>
 </a>
 
 <a class="kb-card" href="logs/">
   <strong>Logs</strong>
-  <span>Useful VxRail Manager logs, collection patterns, timestamps, and case evidence.</span>
+  <span>Which logs there are.</span>
+</a>
+
+<a class="kb-card" href="connectivity/">
+  <strong>Connection to Dell</strong>
+  <span>Account, heartbeat and API.</span>
+</a>
+
+<a class="kb-card" href="certificates/">
+  <strong>Certificates</strong>
+  <span>Renew and import.</span>
 </a>
 
 </div>
+
+## If VxRail Manager is down
+
+Your VMs **keep running**. You can't start updates, and Dell gets no messages from the cluster. Check these in order:
+
+1. Is the VM switched on in vCenter?
+2. Are DNS and the clock right?
+3. Has the certificate expired?
+4. Then collect logs and open a case with Dell. **Don't delete the VM.**

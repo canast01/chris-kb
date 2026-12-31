@@ -1,52 +1,84 @@
 ---
 tags:
   - networking
-description: "Networking knowledge base covering switching, routing, security, and network services. Includes design references, configuration procedures, connectivity..."
+description: "Networking pages: find a connection problem, switches and routes, firewalls, load balancers, and protocols such as DNS and TLS."
 ---
 # Networking
 
 <div class="kb-summary">
-Networking knowledge base covering switching, routing, security, and network services. Includes design references, configuration procedures, connectivity troubleshooting, and validation guides for enterprise network environments.
+Find a connection problem, or look up how a part of the network works.
+
+*Applies to: Networks with Cisco switches, Linux and Windows hosts*
 </div>
 
-![Networking Platform Landscape](../assets/networking-landscape-overview.svg)
+## What do you need?
 
-![Networking — Diagram](../assets/networking-diagram.svg)
 <div class="kb-grid kb-grid-3">
 
-<a class="kb-card" href="switching-routing/">
-  <strong>Switching & Routing</strong>
-  <span>VLANs, trunk ports, BGP, OSPF, route tables, subnetting, and TCP/IP.</span>
-</a>
-
-<a class="kb-card" href="security/">
-  <strong>Security</strong>
-  <span>Firewalls, VPN, rule validation, and network access control.</span>
-</a>
-
-<a class="kb-card" href="services/">
-  <strong>Load Balancer & Services</strong>
-  <span>Load balancer VIP management, pool health monitoring, and IPAM. DNS and DHCP covered under Protocols.</span>
-</a>
-
 <a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Connectivity testing, packet loss, path tracing, and reachability validation.</span>
+  <strong>No connection</strong>
+  <span>Find out where the way stops.</span>
 </a>
 
-<a class="kb-card" href="external-connectivity/">
-  <strong>External Connectivity</strong>
-  <span>Internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity paths.</span>
-</a>
-
-<a class="kb-card" href="network-design/">
-  <strong>Network Design</strong>
-  <span>Enterprise network design — topology, redundancy, trust zones, and observability references.</span>
+<a class="kb-card" href="troubleshooting/dns-resolution/">
+  <strong>A name isn't found</strong>
+  <span>DNS problems, step by step.</span>
 </a>
 
 <a class="kb-card" href="protocols/">
   <strong>Protocols</strong>
-  <span>Protocol reference — FC, iSCSI, NFS, SMB, DNS, DHCP, NTP, LDAP, SNMP, TLS, Syslog, and SMTP.</span>
+  <span>DNS, DHCP, TLS, LDAP, NFS, SMB and more.</span>
 </a>
 
 </div>
+
+## All sections
+
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="switching-routing/">
+  <strong>Switching & Routing</strong>
+  <span>VLANs, trunks, routes, OSPF and BGP.</span>
+</a>
+
+<a class="kb-card" href="security/">
+  <strong>Network Security</strong>
+  <span>Firewalls, VPN and rules.</span>
+</a>
+
+<a class="kb-card" href="services/">
+  <strong>Load Balancer & Services</strong>
+  <span>Load balancers and address management.</span>
+</a>
+
+<a class="kb-card" href="network-design/">
+  <strong>Network Design</strong>
+  <span>Zones, redundancy and VLAN plan.</span>
+</a>
+
+<a class="kb-card" href="external-connectivity/">
+  <strong>External Connectivity</strong>
+  <span>Internet, WAN, cloud and partners.</span>
+</a>
+
+</div>
+
+## Where does it stop?
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Own address and\ngateway: ping"
+b: "Target address: ping"
+c: "Name: dig, nslookup"
+d: "Port: nc,\nTest-NetConnection"
+e: "App or certificate"
+a -> b: "works"
+b -> c: "works"
+c -> d: "works"
+d -> e: "works"
+```
+
+The first step that fails shows you where to look. **A failed ping alone proves nothing:** many firewalls block ping but let the app through.

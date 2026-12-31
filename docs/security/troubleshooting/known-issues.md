@@ -1,46 +1,44 @@
 ---
 tags:
-  - troubleshooting
   - security
-  - known-issues
-description: "Index of security product known issues and error codes. This top-level page links to per-product known-issues catalogs."
+  - troubleshooting
+search:
+  boost: 1.5
+description: "Known issues for CyberArk, Venafi and certificates, and the order in which to look when several of them fail together."
 ---
 # Security — Known Issues Reference
 
 <div class="kb-summary">
-Index of security product known issues and error codes. This top-level page links to per-product known-issues catalogs.
+Known problems, one page for each product.
 
-*Applies to: CyberArk PAM, Venafi TPP, PKI / Certificates*
+*Applies to: CyberArk PAM, Venafi TPP and certificates*
 </div>
-![Security — Known Issues Reference](../../assets/security-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-security_product_knownissues_pages: "Security Product Known-Issues Pages" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> security_product_knownissues_pages: investigate
-security_product_knownissues_pages -> resolution
-```
 
 ## Before you begin
 
-Security product issues often cascade — a CyberArk CPM failure may stem from an AD authentication issue, which may stem from a certificate expiry. Follow the dependency chain.
+Several alarms often have **one cause**. An expired certificate can break the login, and then the password change fails too.
 
-## Security Product Known-Issues Pages
+## Look in this order
 
-| Product | Known Issues |
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+t: "1. Clock: is the time\nright everywhere?"
+d: "2. DNS: are names found?"
+c: "3. Certificates:\nexpired?"
+a: "4. Active Directory:\naccount locked?"
+p: "5. The product itself"
+t -> d -> c -> a -> p
+```
+
+| Product | Known issues |
 |---|---|
-| CyberArk PAM | [CyberArk — Known Issues](../../products/cyberark/troubleshooting/known-issues/) |
-| Venafi TPP | [Venafi — Known Issues](../../products/venafi/troubleshooting/known-issues/) |
-| Certificates / PKI | [Certificates — Known Issues](../../certificates/troubleshooting/known-issues/) |
+| Certificates | [Certificates](../certificates/troubleshooting/known-issues.md) |
+| CyberArk | [CyberArk](../products/cyberark/troubleshooting/known-issues.md) |
+| Venafi | [Venafi](../products/venafi/troubleshooting/known-issues.md) |
 
 ## See also
 
-- [Security — Common Issues](index.md)
+- [Security — Troubleshooting](index.md)

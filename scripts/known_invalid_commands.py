@@ -4631,4 +4631,7 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'certifications/vmware', 'pattern': 'DRS automation changes to manual mode', 'wrong': 'DRS automation changes to manual mode', 'right': 'In retreat mode DRS stops working. It does not change to manual.', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/vsphere-cluster-services-vcls/putting-a-cluster-in-retreat-mode.html'},
  # storage overviews sx1, 2026-12-31
  {'scope': 'storage', 'pattern': 'Notes, checks, runbooks, commands, troubleshooting, and operational references', 'wrong': 'Notes, checks, runbooks, commands, troubleshooting, and operational references', 'right': 'Say what is really on the page.', 'source': 'the page behind the card'},
+ # section overviews ov1, 2026-12-31
+ {'scope': '', 'pattern': '^component_a: "Component A"', 'wrong': '^component_a: "Component A"', 'right': 'Draw what the page explains, or leave the diagram out.', 'source': 'filler diagram without meaning'},
+ {'scope': 'virtualization/vmware/products/vxrail', 'pattern': 'notes for (nodes, disks, NICs|upgrade planning, pre-checks|service health, lifecycle jobs)', 'wrong': 'notes for (nodes, disks, NICs|upgrade planning, pre-checks|service health, lifecycle jobs)', 'right': 'Say what the reader can do on the page.', 'source': 'the pages behind the cards'},
 ]

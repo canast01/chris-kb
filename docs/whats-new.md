@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Section overviews: start with what you need
+
+- **18 overview pages are new.** [Security](security/index.md), [Networking](networking/index.md), [Backup](backup/index.md) and [VMware](virtualization/vmware/index.md) now start with the problem, not with a list of products.
+- **Small diagrams you can read on a phone,** for example where a [network connection](networking/index.md) stops, or why a [server is slow](compute/index.md).
+- **VxRail:** what to check before you [replace a part](virtualization/vmware/products/vxrail/hardware/index.md), and the [update](virtualization/vmware/products/vxrail/lifecycle/index.md) in five steps.
+
 ### 2026-12-31 — Storage overviews: find the right page faster
 
 - **12 storage overview pages are new:** [Storage](storage/index.md) now starts with what you need: something is broken, a task, or a plan. [Storage products](storage/products/index.md) has a table by task.

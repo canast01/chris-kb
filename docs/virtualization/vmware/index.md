@@ -3,12 +3,35 @@ tags:
   - vmware
 search:
   boost: 2
-description: "VMware platform knowledge base covering the full VMware stack — vCenter, ESXi, vSAN, NSX, VCF, VxRail, Horizon, SRM, vSphere Replication, and the Aria..."
+description: "VMware pages: what to do when something is broken, health checks, and all products from vCenter and ESX to vSAN, NSX and VCF."
 ---
 # VMware Platform
 
 <div class="kb-summary">
-VMware platform knowledge base covering the full VMware stack — vCenter, ESXi, vSAN, NSX, VCF, VxRail, Horizon, SRM, vSphere Replication, and the Aria Suite. Includes architecture references, operational procedures, CLI commands, health checks, lifecycle management, and troubleshooting guides.
+Something is broken, a daily check, or a product: start here.
+
+*Applies to: vSphere 8 and 9, and the products around it*
+</div>
+
+## What do you need?
+
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="operations/troubleshooting/">
+  <strong>Something is broken</strong>
+  <span>Find out how much is affected, then the right page.</span>
+</a>
+
+<a class="kb-card" href="operations/morning-health-check/">
+  <strong>Morning check</strong>
+  <span>Every step only reads.</span>
+</a>
+
+<a class="kb-card" href="operations/runbooks/">
+  <strong>Runbooks</strong>
+  <span>Incidents and planned work, step by step.</span>
+</a>
+
 </div>
 
 ## Products
@@ -17,110 +40,135 @@ VMware platform knowledge base covering the full VMware stack — vCenter, ESXi,
 
 <a class="kb-card" href="products/vcenter/">
   <strong>vCenter</strong>
-  <span>Management control plane, inventory, RBAC, alarms, vLCM, and SSO.</span>
+  <span>Controls hosts, clusters, rights and updates.</span>
 </a>
 
 <a class="kb-card" href="products/esxi/">
-  <strong>ESXi</strong>
-  <span>Type-1 hypervisor, host configuration, networking, and storage.</span>
+  <strong>ESX (ESXi)</strong>
+  <span>The host system that runs the VMs.</span>
 </a>
 
 <a class="kb-card" href="products/vsan/">
   <strong>vSAN</strong>
-  <span>Software-defined storage, disk groups, storage policies, and health.</span>
+  <span>One storage from the disks in the hosts.</span>
 </a>
 
 <a class="kb-card" href="products/nsx/">
   <strong>NSX</strong>
-  <span>Software-defined networking, segments, gateways, and distributed firewall.</span>
+  <span>Virtual networks, gateways and firewall.</span>
 </a>
 
 <a class="kb-card" href="products/vmware-cloud-foundation/">
-  <strong>VMware Cloud Foundation</strong>
-  <span>Full SDDC stack delivery, SDDC Manager lifecycle, and workload domains.</span>
+  <strong>Cloud Foundation (VCF)</strong>
+  <span>All parts together, version 9.</span>
 </a>
 
 <a class="kb-card" href="products/vxrail/">
   <strong>VxRail</strong>
-  <span>Dell HCI appliance, VxRail Manager, node expansion, and lifecycle.</span>
+  <span>Dell servers with vSphere and vSAN.</span>
 </a>
 
 <a class="kb-card" href="products/aria-operations/">
   <strong>Aria Operations</strong>
-  <span>Monitoring, alerting, capacity analytics, and vSAN dashboards.</span>
+  <span>Health, alerts and capacity.</span>
 </a>
 
 <a class="kb-card" href="products/aria-operations-for-logs/">
   <strong>Aria Operations for Logs</strong>
-  <span>Log aggregation, analysis, and alerting across the VMware platform.</span>
+  <span>Search the logs of all systems.</span>
 </a>
 
 <a class="kb-card" href="products/aria-operations-for-networks/">
   <strong>Aria Operations for Networks</strong>
-  <span>Network visibility, flow analysis, and security posture across NSX and physical.</span>
+  <span>See who talks to whom.</span>
 </a>
 
 <a class="kb-card" href="products/aria-automation/">
   <strong>Aria Automation</strong>
-  <span>IaC blueprints, self-service catalogue, and cloud template deployment.</span>
+  <span>Teams order VMs themselves.</span>
 </a>
 
 <a class="kb-card" href="products/aria-suite-lifecycle/">
   <strong>Aria Suite Lifecycle</strong>
-  <span>Lifecycle orchestrator for deploying, patching, and upgrading the Aria Suite.</span>
-</a>
-
-<a class="kb-card" href="products/horizon/">
-  <strong>Horizon</strong>
-  <span>Virtual desktop infrastructure, application publishing, and Connection Server.</span>
+  <span>Install and update the Aria products.</span>
 </a>
 
 <a class="kb-card" href="products/srm/">
   <strong>Site Recovery Manager</strong>
-  <span>DR orchestration, recovery plans, failover, and failback.</span>
+  <span>Switch to the second site with a plan.</span>
 </a>
 
 <a class="kb-card" href="products/vsphere-replication/">
   <strong>vSphere Replication</strong>
-  <span>VM replication to secondary sites, RPO configuration, and recovery.</span>
+  <span>Copy VMs to a second site.</span>
 </a>
 
 <a class="kb-card" href="products/tanzu/">
-  <strong>Tanzu</strong>
-  <span>Kubernetes workload domains, cluster provisioning, and container platform.</span>
+  <strong>Kubernetes on vSphere</strong>
+  <span>Supervisor and VKS, before: Tanzu.</span>
+</a>
+
+<a class="kb-card" href="products/horizon/">
+  <strong>Horizon</strong>
+  <span>Virtual desktops, now from Omnissa.</span>
 </a>
 
 <a class="kb-card" href="products/powercli/">
   <strong>PowerCLI</strong>
-  <span>VMware PowerShell automation: module reference, scripts, health checks, RBAC, and vSphere API access.</span>
+  <span>Scripts for all of it.</span>
 </a>
 
 </div>
 
-## Cross-Cutting Topics
+## Learn and look up
 
 <div class="kb-grid kb-grid-3">
 
+<a class="kb-card" href="operations/">
+  <strong>Operations</strong>
+  <span>Checks, runbooks and troubleshooting.</span>
+</a>
+
 <a class="kb-card" href="topics/">
   <strong>Topics</strong>
-  <span>Deep-dive references on cluster behavior, HA/DRS edge cases, storage latency, scenarios, and learning paths.</span>
+  <span>HA, DRS, snapshots and storage in special cases.</span>
 </a>
 
 <a class="kb-card" href="internals/">
   <strong>Internals</strong>
-  <span>How vSphere works internally — cluster services, DRS scoring, HA math, VCHA, NSX data plane, vSAN health, certificate chain, vLCM, networking, and storage architecture.</span>
+  <span>How vSphere works inside.</span>
+</a>
+
+<a class="kb-card" href="reference/">
+  <strong>Reference</strong>
+  <span>Versions, licences, standards and quick lists.</span>
 </a>
 
 <a class="kb-card" href="../../certifications/vmware/">
   <strong>Certifications</strong>
-  <span>VMware certification study notes — VCP-DCV, VCAP, exam tracking, practice notes, and review plans.</span>
-</a>
-
-<a class="kb-card" href="operations/"><strong>Operations</strong><span>Cross-platform VMware operational procedures, health check sequences, and runbooks.</span></a>
-
-<a class="kb-card" href="reference/">
-  <strong>Reference</strong>
-  <span>Design decisions with rationale, operational gotchas, and licensing — edition structure, per-core pricing, and legacy migration.</span>
+  <span>The exams for version 9.</span>
 </a>
 
 </div>
+
+## How the parts fit together
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+v: "vCenter\ncontrols all hosts"
+e: "ESX hosts\nrun the VMs"
+s: "vSAN\nstorage"
+n: "NSX\nnetworks"
+v -> e
+e -> s
+e -> n
+```
+
+**If vCenter is down, your VMs keep running.** You just can't manage them in one place, and DRS stops.
+
+## New names
+
+In version 9, **Aria Operations** is *VCF Operations* and **Aria Automation** is *VCF Automation*. **ESXi** is again called *ESX*. The pages here for Aria are about version 8.18, unless they say something else.

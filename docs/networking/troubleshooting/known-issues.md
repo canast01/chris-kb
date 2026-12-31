@@ -1,53 +1,52 @@
 ---
 tags:
-  - troubleshooting
   - networking
-  - known-issues
-description: "Index of protocol-specific known issues and error codes for networking components. This top-level page links to per-protocol known-issues catalogs."
+  - troubleshooting
+search:
+  boost: 1.5
+description: "Known issues for each network protocol: DNS, NFS, SMB, iSCSI, Fibre Channel, TLS and LDAP, and how to find the right page."
 ---
 # Networking — Known Issues Reference
 
 <div class="kb-summary">
-Index of protocol-specific known issues and error codes for networking components. This top-level page links to per-protocol known-issues catalogs.
+Known problems and error codes, one page for each protocol.
 
-*Applies to: All network protocols in this KB*
+*Applies to: DNS, NFS, SMB, iSCSI, Fibre Channel, TLS and LDAP*
 </div>
-![Networking — Known Issues Reference](../../assets/networking-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-protocol_knownissues_pages: "Protocol Known-Issues Pages" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> protocol_knownissues_pages: investigate
-protocol_knownissues_pages -> resolution
-```
 
 ## Before you begin
 
-For network issues, identify the protocol layer first before looking up specific errors:
-- **Layer 3** (IP routing, VPN) → check routing tables, MTU, firewall logs
-- **Layer 4** (TCP/UDP port) → check firewall rules, port open/close status
-- **Layer 7** (application protocol) → check the specific protocol known-issues page below
+Write down the **exact error text**, the time, and which computers have the problem.
 
-## Protocol Known-Issues Pages
+## Which page?
 
-| Protocol | Known Issues |
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What does the\nerror talk about?"
+n: "A name:\nDNS"
+c: "A certificate:\nTLS"
+l: "A login:\nLDAP"
+s: "A share or disk:\nsee the table"
+q -> n
+q -> c
+q -> l
+q -> s
+```
+
+| The error says | Page |
 |---|---|
-| DNS | [DNS — Known Issues](../../protocols/dns/troubleshooting/known-issues/) |
-| NFS | [NFS — Known Issues](../../protocols/nfs/troubleshooting/known-issues/) |
-| SMB / CIFS | [SMB — Known Issues](../../protocols/smb/troubleshooting/known-issues/) |
-| iSCSI | [iSCSI — Known Issues](../../protocols/iscsi/troubleshooting/known-issues/) |
-| Fibre Channel | [FC — Known Issues](../../protocols/fibre-channel/troubleshooting/known-issues/) |
-| TLS / SSL | [TLS — Known Issues](../../protocols/tls/troubleshooting/known-issues/) |
-| LDAP / LDAPS | [LDAP — Known Issues](../../protocols/ldap/troubleshooting/known-issues/) |
+| `NXDOMAIN`, `SERVFAIL`, *unknown host* | [DNS](../protocols/dns/troubleshooting/known-issues.md) |
+| *certificate expired*, *unknown authority*, *handshake failure* | [TLS](../protocols/tls/troubleshooting/known-issues.md) |
+| *Invalid credentials (49)*, *Can't contact LDAP server* | [LDAP](../protocols/ldap/troubleshooting/known-issues.md) |
+| *Stale file handle*, *access denied by server while mounting* | [NFS](../protocols/nfs/troubleshooting/known-issues.md) |
+| `STATUS_ACCESS_DENIED`, *network path was not found* | [SMB](../protocols/smb/troubleshooting/known-issues.md) |
+| *login failed*, *no active sessions* | [iSCSI](../protocols/iscsi/troubleshooting/known-issues.md) |
+| Link down, CRC errors, paths lost | [Fibre Channel](../protocols/fibre-channel/troubleshooting/known-issues.md) |
 
 ## See also
 
-- [Networking — Common Issues](index.md)
+- [Networking — Troubleshooting](index.md)
+- [Network connection problems](network-connectivity/index.md)
