@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall...">
+        <meta name="description" content="Lab 3: one NSX Manager, two prepared hosts, an overlay segment and a firewall rule, on top of Lab 1.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Lab 3 — NSX-T in Nested ESXi - Chris KB</title>
+        <title>Lab 3 — NSX - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 3 — NSX-T in Nested ESXi", "url": "https://chrisanastasiadis.com/labs/nsx-nested/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall...", "dateModified": "2026-07-13", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 3 — NSX", "url": "https://chrisanastasiadis.com/labs/nsx-nested/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lab 3: one NSX Manager, two prepared hosts, an overlay segment and a firewall rule, on top of Lab 1.", "dateModified": "2026-12-31", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Lab 3 — NSX-T in Nested ESXi - Chris KB" />
-<meta property="og:description" content="Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall..." />
+<meta property="og:title" content="Lab 3 — NSX - Chris KB" />
+<meta property="og:description" content="Lab 3: one NSX Manager, two prepared hosts, an overlay segment and a firewall rule, on top of Lab 1." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/labs/nsx-nested/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/labs/nsx-nested/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Lab 3 — NSX-T in Nested ESXi - Chris KB" />
-<meta property="twitter:description" content="Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall..." />
+<meta property="twitter:title" content="Lab 3 — NSX - Chris KB" />
+<meta property="twitter:description" content="Lab 3: one NSX Manager, two prepared hosts, an overlay segment and a firewall rule, on top of Lab 1." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/labs/nsx-nested/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lab-3-nsx-t-in-nested-esxi" class="md-skip">
+        <a href="#lab-3-nsx" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Lab 3 — NSX-T in Nested ESXi
+              Lab 3 — NSX
             
           </span>
         </div>
@@ -6670,21 +6670,14 @@
       
       
       
-        <span class="md-tag">networking</span>
+        <span class="md-tag">labs</span>
       
     
       
       
       
       
-        <span class="md-tag">nsx</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -6694,90 +6687,71 @@
   
 
 
-<h1 id="lab-3-nsx-t-in-nested-esxi">Lab 3 — NSX-T in Nested ESXi<a class="headerlink" href="#lab-3-nsx-t-in-nested-esxi" title="Permanent link">&para;</a></h1>
+<h1 id="lab-3-nsx">Lab 3 — NSX<a class="headerlink" href="#lab-3-nsx" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Deploy NSX Manager into the Lab 1 nested environment, prepare ESXi transport nodes, create overlay segments, and configure a basic Distributed Firewall rule. Estimated time: 2–3 hours.</p>
+<p>A network that exists only in software, and a firewall rule between two VMs.</p>
+<p><em>Applies to: Test labs only, never production</em></p>
 </div>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Lab 1</td>
-<td>Completed: 2 nested ESXi hosts + vCenter</td>
-</tr>
-<tr>
-<td>Additional RAM</td>
-<td>16 GB for NSX Manager (single lab node)</td>
-</tr>
-<tr>
-<td>NSX Manager OVA</td>
-<td>Download from VMware Customer Connect (NSX-T 3.x or 4.x)</td>
-</tr>
-<tr>
-<td>DNS entry</td>
-<td>Forward DNS for NSX Manager FQDN required</td>
-</tr>
-<tr>
-<td>Physical portgroup</td>
-<td>Promiscuous Mode + Forged Transmits: Accept (done in Lab 1)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="what-this-lab-builds">What this lab builds<a class="headerlink" href="#what-this-lab-builds" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NSX Manager (single node)</td>
-<td>Control + management plane</td>
-</tr>
-<tr>
-<td>Transport nodes (ESXi-01, ESXi-02)</td>
-<td>Data plane — runs DFW and Geneve overlay</td>
-</tr>
-<tr>
-<td>Overlay transport zone</td>
-<td>Logical network space for Geneve segments</td>
-</tr>
-<tr>
-<td>Overlay segment</td>
-<td>Layer 2 segment for test VMs</td>
-</tr>
-<tr>
-<td>DFW rule</td>
-<td>Basic allow/deny between two VMs</td>
-</tr>
-<tr>
-<td>Edge VM + T0/T1 (optional)</td>
-<td>North-south routing outside the lab subnet</td>
-</tr>
-</tbody>
-</table>
-<h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
-<div class="kb-grid">
+<div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-Deploy NSX Manager, add vCenter as compute manager, prepare transport nodes, create segments, and write a DFW rule.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
 
+<h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First</td>
+<td><a href="../nested-esxi/">Lab 1</a> is finished</td>
+</tr>
+<tr>
+<td>Real server</td>
+<td>96 GB memory</td>
+</tr>
+<tr>
+<td>NSX Manager</td>
+<td>One is enough for a lab. Production needs three</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>MTU of <strong>at least 1600</strong> on the whole way between the hosts</td>
+</tr>
+<tr>
+<td>Second network card</td>
+<td>One for management and one for NSX, on each nested host</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>2 to 3 hours</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-you-build">What you build<a class="headerlink" href="#what-you-build" title="Permanent link">&para;</a></h2>
+<p><img alt="What you build diagram: NSX Manager, Host 1, VM web, Host 2, VM db, settings, Geneve tunnel" src="kroki-generated-b129ef68-a77d-3497-b9c4-65446da8e3cf.svg" /></p>
+<p>The two VMs are in the same network, although they run on different hosts. Then you block the traffic between them with one rule.</p>
+<h2 id="done-when">Done when<a class="headerlink" href="#done-when" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Both hosts show <em>Success</em> in NSX Manager</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The VMs reach each other on <strong>different</strong> hosts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> After your rule, they don't. After you remove it, they do again</li>
+</ul>
+<h2 id="where-to-get-the-software">Where to get the software<a class="headerlink" href="#where-to-get-the-software" title="Permanent link">&para;</a></h2>
+<p>VMware Customer Connect is <strong>closed</strong>. Downloads are now in the <a href="https://support.broadcom.com/">Broadcom Support Portal</a>, and most of them need a paid contract. Look at what your account can download <strong>before</strong> you plan the lab.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../nested-esxi/">Lab 1 — Nested ESXi Homelab</a> — prerequisite</li>
-<li><a href="../../reference/decision-trees/nsx-topology/">NSX Topology Decision Tree</a></li>
 <li><a href="../../reference/cheat-sheets/nsx/">NSX Cheat Sheet</a></li>
-<li><a href="../../reference/interaction-map/network/">Network Interaction Map</a></li>
+<li><a href="../../reference/decision-trees/nsx-topology/">Which NSX design?</a></li>
+<li><a href="../../reference/interaction-map/network/">How the network parts connect</a></li>
 </ul>
 
 
@@ -6801,7 +6775,7 @@ Deploy NSX Manager, add vCenter as compute manager, prepare transport nodes, cre
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:06:46 UTC"><span class="timeago" datetime="2026-12-31T14:06:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:06:46 UTC">2026-12-31</span>
   </span>
 
     

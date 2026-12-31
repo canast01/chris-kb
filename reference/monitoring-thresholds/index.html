@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Alert thresholds for VMware, ONTAP, Pure, Veeam, NSX and SAN, with vendor defaults and our own suggestions kept apart.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Monitoring & Alert Thresholds Reference - Chris KB</title>
+        <title>Monitoring Thresholds - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Monitoring & Alert Thresholds Reference", "url": "https://chrisanastasiadis.com/reference/monitoring-thresholds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Monitoring Thresholds", "url": "https://chrisanastasiadis.com/reference/monitoring-thresholds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Alert thresholds for VMware, ONTAP, Pure, Veeam, NSX and SAN, with vendor defaults and our own suggestions kept apart.", "dateModified": "2026-12-31", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Monitoring & Alert Thresholds Reference - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Monitoring Thresholds - Chris KB" />
+<meta property="og:description" content="Alert thresholds for VMware, ONTAP, Pure, Veeam, NSX and SAN, with vendor defaults and our own suggestions kept apart." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/monitoring-thresholds/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/monitoring-thresholds/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Monitoring & Alert Thresholds Reference - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Monitoring Thresholds - Chris KB" />
+<meta property="twitter:description" content="Alert thresholds for VMware, ONTAP, Pure, Veeam, NSX and SAN, with vendor defaults and our own suggestions kept apart." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/monitoring-thresholds/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#monitoring-alert-thresholds-reference" class="md-skip">
+        <a href="#monitoring-thresholds" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Monitoring & Alert Thresholds Reference
+              Monitoring Thresholds
             
           </span>
         </div>
@@ -6611,7 +6611,7 @@
     
     <a href="../interaction-map/storage/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Storage Domain — Interaction Map</span>
+      <span class="kb-topnav__title">Storage — Interaction Map</span>
     </a>
     
 
@@ -6622,7 +6622,7 @@
 
     
     <a href="../quick-start/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Quick-Start Guides</span>
+      <span class="kb-topnav__title">Day 1 Guides</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6637,13 +6637,6 @@
       
       
       
-        <span class="md-tag">architecture</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">monitoring</span>
       
     
@@ -6651,21 +6644,7 @@
       
       
       
-        <span class="md-tag">operations</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">storage</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vmware</span>
+        <span class="md-tag">reference</span>
       
     
   </nav>
@@ -6675,380 +6654,280 @@
   
 
 
-<!-- kb-summary-start -->
-<p>Standard alert thresholds for compute, storage, network, and backup infrastructure. Use these as starting baselines — tune for your environment.</p>
-<!-- kb-summary-end -->
-
-<h1 id="monitoring-alert-thresholds-reference">Monitoring &amp; Alert Thresholds Reference<a class="headerlink" href="#monitoring-alert-thresholds-reference" title="Permanent link">&para;</a></h1>
-<hr />
-<p><img alt="Monitoring &amp; Alert Thresholds Reference diagram: VMware vSphere, ONTAP, Pure FlashArray, Veeam Backup, Network / NSX, FC / SAN" src="kroki-generated-1d7192c3-d16c-395b-9c62-4cd5c58445eb.svg" /></p>
-<h2 id="vmware-vsphere">VMware vSphere<a class="headerlink" href="#vmware-vsphere" title="Permanent link">&para;</a></h2>
-<h3 id="host-level-metrics">Host-Level Metrics<a class="headerlink" href="#host-level-metrics" title="Permanent link">&para;</a></h3>
+<h1 id="monitoring-thresholds">Monitoring Thresholds<a class="headerlink" href="#monitoring-thresholds" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>When to warn, and when to wake someone. Vendor defaults and our own suggestions are marked.</p>
+<p><em>Applies to: vSphere, ONTAP, Pure FlashArray, Veeam, NSX and SAN</em></p>
+</div>
+<p><img alt="Monitoring Thresholds diagram: A value is too high, Must someone act in the next hour?, Critical: wake someone, Warning: look at it tomorrow, yes" src="kroki-generated-2f9006dc-1148-3c07-8d30-4148c3643772.svg" /></p>
+<p><strong>V</strong> = default from the vendor. <strong>S</strong> = our suggestion for a start. Measure your own normal values for some weeks, and then change them.</p>
+<h2 id="vsphere">vSphere<a class="headerlink" href="#vsphere" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
+<th>What</th>
 <th>Warning</th>
 <th>Critical</th>
-<th>Alert Action</th>
-<th>SNMP/API Path</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CPU Ready (ms/s)</td>
-<td>&gt;1000</td>
-<td>&gt;2000</td>
-<td>Check VM density, add CPUs</td>
-<td><code>cpu.ready.summation</code></td>
+<td>Datastore used</td>
+<td>75%</td>
+<td>85%</td>
+<td>V</td>
 </tr>
 <tr>
-<td>CPU Co-Stop</td>
-<td>&gt;500</td>
-<td>&gt;1000</td>
-<td>NUMA-aware scheduling</td>
-<td><code>cpu.costop.summation</code></td>
+<td>CPU of a VM, for 5 minutes</td>
+<td>75%</td>
+<td>90%</td>
+<td>V</td>
 </tr>
 <tr>
-<td>Memory Balloon</td>
-<td>&gt;0</td>
-<td>&gt;5% RAM</td>
-<td>Add RAM or vMotion VMs</td>
-<td><code>mem.vmmemctl.average</code></td>
+<td>CPU ready, <strong>for each vCPU</strong></td>
+<td>5%</td>
+<td>10%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Memory Swap</td>
-<td>&gt;0</td>
-<td>&gt;100 MB/s</td>
-<td>Critical: add RAM immediately</td>
-<td><code>mem.swapout.average</code></td>
+<td>Host memory used</td>
+<td>80%</td>
+<td>90%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Host CPU %</td>
-<td>&gt;70% avg</td>
-<td>&gt;90% avg</td>
-<td>Add hosts or rebalance</td>
-<td><code>cpu.usagemhz.average</code></td>
+<td>Ballooning or swapping</td>
+<td>Any, for some minutes</td>
+<td>Swapping that goes on</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Host Memory %</td>
-<td>&gt;80%</td>
-<td>&gt;90%</td>
-<td>Add RAM / vMotion VMs</td>
-<td><code>mem.usage.average</code></td>
+<td>Disk latency</td>
+<td>20 ms</td>
+<td>30 ms</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Disk Latency (ms)</td>
-<td>&gt;10</td>
-<td>&gt;20</td>
-<td>Storage performance investigation</td>
-<td><code>disk.totalLatency.average</code></td>
+<td>Host not connected</td>
+<td></td>
+<td>Any</td>
+<td>S</td>
 </tr>
 </tbody>
 </table>
-<h3 id="datastore-metrics">Datastore Metrics<a class="headerlink" href="#datastore-metrics" title="Permanent link">&para;</a></h3>
+<h3 id="cpu-ready-milliseconds-or-percent">CPU ready: milliseconds or percent?<a class="headerlink" href="#cpu-ready-milliseconds-or-percent" title="Permanent link">&para;</a></h3>
+<p>vCenter shows milliseconds, added up over the time of one point in the graph. In the <em>real-time</em> graph, one point is <strong>20 seconds</strong>:</p>
+<p><strong>percent = milliseconds ÷ 200, and then ÷ the number of vCPUs</strong></p>
+<p>A VM with 4 vCPUs and 4,000 ms has 20% in total, so <strong>5% for each vCPU</strong>. In graphs for a day or more, a point is longer, and the numbers are different.</p>
+<h2 id="vsan">vSAN<a class="headerlink" href="#vsan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
+<th>What</th>
 <th>Warning</th>
 <th>Critical</th>
-<th>Action</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Datastore used %</td>
-<td>&gt;75%</td>
-<td>&gt;85%</td>
-<td>Expand or add datastore</td>
+<td>Health</td>
+<td>Yellow</td>
+<td>Red</td>
+<td>V</td>
 </tr>
 <tr>
-<td>Datastore IOPS</td>
-<td>&gt;80% of array max</td>
-<td>&gt;90%</td>
-<td>Add storage tier</td>
+<td>Free space</td>
+<td>vSAN's own warning</td>
+<td>vSAN's own error</td>
+<td>V</td>
 </tr>
 <tr>
-<td>Datastore latency</td>
-<td>&gt;15ms</td>
-<td>&gt;30ms</td>
-<td>Check storage array</td>
+<td>Resync</td>
+<td>Runs for hours</td>
+<td>Objects with <em>reduced availability</em> that don't get better</td>
+<td>S</td>
 </tr>
 </tbody>
 </table>
-<h3 id="vsan-specific">vSAN Specific<a class="headerlink" href="#vsan-specific" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Slack space</td>
-<td>&lt;30%</td>
-<td>&lt;20%</td>
-<td>Add capacity disk groups</td>
-</tr>
-<tr>
-<td>Resync objects</td>
-<td>&gt;100</td>
-<td>&gt;500</td>
-<td>Pause maintenance ops</td>
-</tr>
-<tr>
-<td>Health check</td>
-<td>Any warning</td>
-<td>Any error</td>
-<td>Follow vSAN health guide</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>Use vSAN's own capacity page, because it knows how much it needs for repairs. A fixed "keep 30% free" is an old rule.</p>
 <h2 id="ontap">ONTAP<a class="headerlink" href="#ontap" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
+<th>What</th>
 <th>Warning</th>
 <th>Critical</th>
-<th>Action</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Aggregate used %</td>
-<td>&gt;75%</td>
-<td>&gt;85%</td>
-<td>Add disks or thin-reclaim</td>
+<td>Aggregate used, in ONTAP itself</td>
+<td>95%</td>
+<td>98%</td>
+<td>V</td>
 </tr>
 <tr>
-<td>Volume used %</td>
-<td>&gt;80%</td>
-<td>&gt;90%</td>
-<td>Expand or move</td>
+<td>Aggregate used, in Unified Manager 9.5</td>
+<td>80%</td>
+<td>90%</td>
+<td>V</td>
 </tr>
 <tr>
-<td>Node CPU %</td>
-<td>&gt;60% avg</td>
-<td>&gt;80% avg</td>
-<td>Check workload distribution</td>
+<td>Volume used</td>
+<td>80%</td>
+<td>90%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>SnapMirror lag</td>
-<td>&gt;2x schedule</td>
-<td>&gt;RPO target</td>
-<td>Force update</td>
+<td>SnapMirror behind</td>
+<td>2 × the schedule</td>
+<td>More than you may lose (RPO)</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Broken drives</td>
+<td>Broken drive, battery, fan or power</td>
+<td></td>
 <td>Any</td>
-<td>Any</td>
-<td>Replace immediately</td>
-</tr>
-<tr>
-<td>NVRAM battery</td>
-<td>Any warning</td>
-<td>—</td>
-<td>Replace (data at risk)</td>
-</tr>
-<tr>
-<td>Temp sensor</td>
-<td>Any warning</td>
-<td>—</td>
-<td>Check cooling</td>
+<td>S</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p><strong>ONTAP itself warns very late.</strong> Set your monitoring to 80% and 90%.</p>
 <h2 id="pure-flasharray">Pure FlashArray<a class="headerlink" href="#pure-flasharray" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
+<th>What</th>
 <th>Warning</th>
 <th>Critical</th>
-<th>Action</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Array used %</td>
-<td>&gt;70%</td>
-<td>&gt;80%</td>
-<td>Add shelves</td>
+<td>Space used</td>
+<td>80%</td>
+<td>90%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Write IOPS</td>
-<td>&gt;80% max</td>
-<td>&gt;90% max</td>
-<td>Tune workload or add capacity</td>
+<td>Latency</td>
+<td>Twice your normal</td>
+<td>Users notice it</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Write latency</td>
-<td>&gt;1ms</td>
-<td>&gt;2ms</td>
-<td>Check host path count</td>
+<td>Drive, controller or path</td>
+<td></td>
+<td>Any fault</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Drive state</td>
-<td>Not Healthy</td>
+<td>SafeMode turned off</td>
+<td></td>
+<td>Any, <strong>if you use it</strong></td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h2 id="veeam">Veeam<a class="headerlink" href="#veeam" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Warning</th>
+<th>Critical</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free space in the repository</td>
+<td>20%</td>
+<td>10%</td>
+<td>S</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>Warning</td>
+<td>Failed twice in a row</td>
+<td>S</td>
+</tr>
+<tr>
+<td>Newest restore point</td>
+<td>Older than planned</td>
+<td>Older than you may lose (RPO)</td>
+<td>S</td>
+</tr>
+<tr>
+<td>Restore test</td>
+<td>Not done this quarter</td>
 <td>Failed</td>
-<td>Replace drive</td>
-</tr>
-<tr>
-<td>Controller failover</td>
-<td>Any</td>
-<td>—</td>
-<td>Engage Pure support</td>
-</tr>
-<tr>
-<td>SafeMode</td>
-<td>Disabled</td>
-<td>—</td>
-<td>Re-enable immediately</td>
+<td>S</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="veeam-backup">Veeam Backup<a class="headerlink" href="#veeam-backup" title="Permanent link">&para;</a></h2>
+<p>A job that <strong>didn't run</strong> sends no error. So watch the age of the newest restore point, and not only the errors.</p>
+<h2 id="network-nsx-and-san">Network, NSX and SAN<a class="headerlink" href="#network-nsx-and-san" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
+<th>What</th>
 <th>Warning</th>
 <th>Critical</th>
-<th>Action</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Backup repo free</td>
-<td>&lt;20%</td>
-<td>&lt;10%</td>
-<td>Extend or archive</td>
+<td>Uplink or link between switches</td>
+<td>60%</td>
+<td>80%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Backup job success</td>
-<td>&lt;95%</td>
-<td>&lt;80%</td>
-<td>Investigate failures</td>
+<td>Lost packets</td>
+<td>0.1%</td>
+<td>1%</td>
+<td>S</td>
 </tr>
 <tr>
-<td>Restore point age</td>
-<td>&gt;24h</td>
-<td>&gt;48h</td>
-<td>Retry failed jobs</td>
+<td>BGP neighbour</td>
+<td></td>
+<td>Not <em>Established</em></td>
+<td>S</td>
 </tr>
 <tr>
-<td>Backup window</td>
-<td>Exceeds window</td>
-<td>Misses</td>
-<td>Tune job concurrency</td>
+<td>Host or Edge tunnel</td>
+<td>Some down</td>
+<td>All down</td>
+<td>S</td>
 </tr>
 <tr>
-<td>SureBackup result</td>
-<td>Any warning</td>
-<td>Any failure</td>
-<td>Investigate immediately</td>
+<td>SAN errors (CRC)</td>
+<td><strong>Still growing</strong></td>
+<td>Growing quickly</td>
+<td>S</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="network-nsx">Network / NSX<a class="headerlink" href="#network-nsx" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Uplink utilisation</td>
-<td>&gt;60%</td>
-<td>&gt;80%</td>
-<td>Add uplinks or LAG</td>
-</tr>
-<tr>
-<td>Packet loss</td>
-<td>&gt;0.1%</td>
-<td>&gt;1%</td>
-<td>Check physical layer</td>
-</tr>
-<tr>
-<td>DFW denied connections</td>
-<td>Sudden spike</td>
-<td>—</td>
-<td>Security investigation</td>
-</tr>
-<tr>
-<td>BGP peer state</td>
-<td>Idle</td>
-<td>Down</td>
-<td>Check underlay routing</td>
-</tr>
-<tr>
-<td>MTU mismatch</td>
-<td>—</td>
-<td>Any</td>
-<td>Fix VXLAN/NFS MTU</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="fc-san">FC / SAN<a class="headerlink" href="#fc-san" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FC port utilisation</td>
-<td>&gt;60%</td>
-<td>&gt;80%</td>
-<td>Add ISLs</td>
-</tr>
-<tr>
-<td>CRC errors</td>
-<td>Any</td>
-<td>—</td>
-<td>Check cable/SFP</td>
-</tr>
-<tr>
-<td>FC login failures</td>
-<td>Any pattern</td>
-<td>—</td>
-<td>Zoning investigation</td>
-</tr>
-<tr>
-<td>FLOGI timeout</td>
-<td>Any</td>
-<td>—</td>
-<td>Check fabric health</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="general-principles">General Principles<a class="headerlink" href="#general-principles" title="Permanent link">&para;</a></h2>
+<p>With two links that share the load, 60% on each is already too much. <strong>One alone can't carry 120%.</strong></p>
+<h2 id="good-alerts">Good alerts<a class="headerlink" href="#good-alerts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Alert fatigue</strong>: if &gt;10 alerts/day are "normal", recalibrate thresholds</li>
-<li><strong>Baseline first</strong>: collect 2-4 weeks of data before setting warning thresholds</li>
-<li><strong>Trending &gt; snapshot</strong>: use 30-min averages, not instantaneous peaks for compute</li>
-<li><strong>Escalation matrix</strong>: define who gets paged at Warning vs Critical before an incident</li>
+<li>Every alert has an owner and a next step. If nobody has to do anything, delete it</li>
+<li>Use an average over some minutes, and not single peaks</li>
+<li>Test it: does the message really reach the person at night?</li>
+<li>Monitor the monitoring</li>
 </ul>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/306576/converting-between-cpu-summation-and-cpu.html">CPU ready</a>,
+<a href="https://knowledge.broadcom.com/external/article/450627/datastore-usage-on-disk-alarm-behavior-a.html">datastore alarm</a>,
+<a href="https://knowledge.broadcom.com/external/article?articleNumber=319458">VM CPU alarm</a>,
+<a href="https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html">ONTAP</a>,
+<a href="https://docs.netapp.com/us-en/oncommand-unified-manager-95/online-help/reference-aggregate-thresholds-page.html">Unified Manager</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../capacity-planning/">Capacity Planning</a></li>
 <li><a href="../incident-response/">Incident Response</a></li>
@@ -7075,7 +6954,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 23:38:21 UTC"><span class="timeago" datetime="2026-06-28T23:38:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 23:38:21 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:06:46 UTC"><span class="timeago" datetime="2026-12-31T14:06:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:06:46 UTC">2026-12-31</span>
   </span>
 
     
@@ -7112,7 +6991,7 @@
     
     <a href="../interaction-map/storage/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Storage Domain — Interaction Map</span>
+      <span class="kb-topnav__title">Storage — Interaction Map</span>
     </a>
     
 
@@ -7123,7 +7002,7 @@
 
     
     <a href="../quick-start/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Quick-Start Guides</span>
+      <span class="kb-topnav__title">Day 1 Guides</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7132,7 +7011,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../interaction-map/storage/" class="kb-mobile-nav__btn" title="Previous: Storage Domain — Interaction Map">
+    <a href="../interaction-map/storage/" class="kb-mobile-nav__btn" title="Previous: Storage — Interaction Map">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7142,7 +7021,7 @@
     </a>
 
     
-    <a href="../quick-start/" class="kb-mobile-nav__btn" title="Next: Quick-Start Guides">
+    <a href="../quick-start/" class="kb-mobile-nav__btn" title="Next: Day 1 Guides">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7164,7 +7043,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../interaction-map/storage/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Storage Domain — Interaction Map">
+          <a href="../interaction-map/storage/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Storage — Interaction Map">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7174,20 +7053,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Storage Domain — Interaction Map
+                Storage — Interaction Map
               </div>
             </div>
           </a>
         
         
           
-          <a href="../quick-start/" class="md-footer__link md-footer__link--next" aria-label="Next: Quick-Start Guides">
+          <a href="../quick-start/" class="md-footer__link md-footer__link--next" aria-label="Next: Day 1 Guides">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Quick-Start Guides
+                Day 1 Guides
               </div>
             </div>
             <div class="md-footer__button md-icon">

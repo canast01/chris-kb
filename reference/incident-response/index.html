@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Structured response playbooks for the most common infrastructure incidents. Each playbook follows the same Triage → Isolate → Diagnose → Fix → Verify →...">
+        <meta name="description" content="Playbooks for the five most common infrastructure incidents, with the first rules for the first ten minutes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Response Playbooks", "url": "https://chrisanastasiadis.com/reference/incident-response/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Structured response playbooks for the most common infrastructure incidents. Each playbook follows the same Triage → Isolate → Diagnose → Fix → Verify →...", "dateModified": "2026-07-13", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Response Playbooks", "url": "https://chrisanastasiadis.com/reference/incident-response/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Playbooks for the five most common infrastructure incidents, with the first rules for the first ten minutes.", "dateModified": "2026-12-31", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Incident Response Playbooks - Chris KB" />
-<meta property="og:description" content="Structured response playbooks for the most common infrastructure incidents. Each playbook follows the same Triage → Isolate → Diagnose → Fix → Verify →..." />
+<meta property="og:description" content="Playbooks for the five most common infrastructure incidents, with the first rules for the first ten minutes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/incident-response/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Incident Response Playbooks - Chris KB" />
-<meta property="twitter:description" content="Structured response playbooks for the most common infrastructure incidents. Each playbook follows the same Triage → Isolate → Diagnose → Fix → Verify →..." />
+<meta property="twitter:description" content="Playbooks for the five most common infrastructure incidents, with the first rules for the first ten minutes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/index.png" />
 </head>
   
@@ -6789,14 +6789,7 @@
       
       
       
-        <span class="md-tag">operations</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">troubleshooting</span>
+        <span class="md-tag">reference</span>
       
     
   </nav>
@@ -6808,30 +6801,49 @@
 
 <h1 id="incident-response-playbooks">Incident Response Playbooks<a class="headerlink" href="#incident-response-playbooks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Structured response playbooks for the most common infrastructure incidents. Each playbook follows the same Triage → Isolate → Diagnose → Fix → Verify → Document structure.</p>
+<p>Something is broken now. Take the playbook that fits, and go step by step.</p>
+<p><em>Applies to: VMware, storage, backup and replication</em></p>
 </div>
-<div class="kb-grid">
-<a class="kb-card" href="vcenter-unreachable/">
-<strong>INC-001: vCenter Server Unreachable</strong><br>
-P1 — vCenter is not responding to client connections. Covers service restart, VM recovery, and backup restore paths.
-</a>
-<a class="kb-card" href="storage-array-full/">
-<strong>INC-002: Storage Array / Datastore Full</strong><br>
-P1/P2 — Datastore or array at capacity, VMs pausing or failing writes. Covers ONTAP, vSAN, and PowerCLI remediation.
-</a>
+<div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="ransomware-detection/">
-<strong>INC-003: Ransomware / Crypto Attack Detected</strong><br>
-P0 — Active encryption attack in progress. Covers network isolation, evidence preservation, and immutable backup recovery.
+  <strong>Ransomware</strong>
+  <span>Files are being encrypted. Get security in at once.</span>
 </a>
-<a class="kb-card" href="replication-lag-alert/">
-<strong>INC-004: Replication Lag / DR Gap Alert</strong><br>
-P2/P1 — SnapMirror or RecoverPoint lag exceeds RPO target. Covers ONTAP SnapMirror diagnosis and forced update.
+
+<a class="kb-card" href="vcenter-unreachable/">
+  <strong>vCenter Can't Be Reached</strong>
+  <span>The VMs normally keep running.</span>
 </a>
+
 <a class="kb-card" href="host-disconnected/">
-<strong>INC-005: ESXi Host Disconnected from vCenter</strong><br>
-P1/P2 — ESXi host shows Not Responding in vCenter. Covers management agent restart, VM evacuation, and HA verification.
+  <strong>ESXi Host Disconnected</strong>
+  <span>Are its VMs still running? Check that first.</span>
 </a>
+
+<a class="kb-card" href="storage-array-full/">
+  <strong>Storage Is Full</strong>
+  <span>VMs stop, or can't write.</span>
+</a>
+
+<a class="kb-card" href="replication-lag-alert/">
+  <strong>Replication Is Behind</strong>
+  <span>The copy on the other site is too old.</span>
+</a>
+
 </div>
+
+<h2 id="the-first-ten-minutes">The first ten minutes<a class="headerlink" href="#the-first-ten-minutes" title="Permanent link">&para;</a></h2>
+<p><img alt="The first ten minutes diagram: What exactly fails? Since when? For whom?, Could it be an attack?, Call security. Don&#x27;t restart or clean up, What changed last?" src="kroki-generated-303a59c1-1a24-33c7-a79e-0c0658136431.svg" /></p>
+<ol>
+<li><strong>Look before you act.</strong> A restart can delete the evidence, or make it worse.</li>
+<li><strong>One person decides,</strong> another one writes down every step with the time.</li>
+<li><strong>Tell people early,</strong> even when you only know that something is wrong.</li>
+<li>Change <strong>one thing at a time.</strong> Undo it if it doesn't help.</li>
+<li>Open the vendor case early. You can close it again.</li>
+</ol>
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<p>Within a week: what happened, why, what helped, and <strong>which check would have shown it earlier</strong>. Add that check to your <a href="../monitoring-thresholds/">monitoring</a>.</p>
 
 
 
@@ -6854,7 +6866,7 @@ P1/P2 — ESXi host shows Not Responding in vCenter. Covers management agent res
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:06:46 UTC"><span class="timeago" datetime="2026-12-31T14:06:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:06:46 UTC">2026-12-31</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology...">
+        <meta name="description" content="Lab 2: a two-host vSAN cluster with a witness, on top of Lab 1. What you need, and how the witness works.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Lab 2 — vSAN 2-node + Witness - Chris KB</title>
+        <title>Lab 2 — vSAN with Two Hosts - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 2 — vSAN 2-node + Witness", "url": "https://chrisanastasiadis.com/labs/vsan-2node/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology...", "dateModified": "2026-07-13", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 2 — vSAN with Two Hosts", "url": "https://chrisanastasiadis.com/labs/vsan-2node/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lab 2: a two-host vSAN cluster with a witness, on top of Lab 1. What you need, and how the witness works.", "dateModified": "2026-12-31", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Lab 2 — vSAN 2-node + Witness - Chris KB" />
-<meta property="og:description" content="Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology..." />
+<meta property="og:title" content="Lab 2 — vSAN with Two Hosts - Chris KB" />
+<meta property="og:description" content="Lab 2: a two-host vSAN cluster with a witness, on top of Lab 1. What you need, and how the witness works." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/labs/vsan-2node/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/labs/vsan-2node/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Lab 2 — vSAN 2-node + Witness - Chris KB" />
-<meta property="twitter:description" content="Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology..." />
+<meta property="twitter:title" content="Lab 2 — vSAN with Two Hosts - Chris KB" />
+<meta property="twitter:description" content="Lab 2: a two-host vSAN cluster with a witness, on top of Lab 1. What you need, and how the witness works." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/labs/vsan-2node/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lab-2-vsan-2-node-witness" class="md-skip">
+        <a href="#lab-2-vsan-with-two-hosts" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Lab 2 — vSAN 2-node + Witness
+              Lab 2 — vSAN with Two Hosts
             
           </span>
         </div>
@@ -6670,21 +6670,14 @@
       
       
       
-        <span class="md-tag">storage</span>
+        <span class="md-tag">labs</span>
       
     
       
       
       
       
-        <span class="md-tag">vsan</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -6694,61 +6687,75 @@
   
 
 
-<h1 id="lab-2-vsan-2-node-witness">Lab 2 — vSAN 2-node + Witness<a class="headerlink" href="#lab-2-vsan-2-node-witness" title="Permanent link">&para;</a></h1>
+<h1 id="lab-2-vsan-with-two-hosts">Lab 2 — vSAN with Two Hosts<a class="headerlink" href="#lab-2-vsan-with-two-hosts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Add vSAN shared storage to the Lab 1 cluster. Configures a 2-node vSAN cluster with a witness VM — the minimum production-supportable vSAN topology. Estimated time: 1–2 hours.</p>
+<p>Shared storage from the disks of two hosts, with a witness that breaks a tie.</p>
+<p><em>Applies to: Test labs only, never production</em></p>
 </div>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<div class="kb-grid kb-grid-3">
+
+<a class="kb-card" href="guide/">
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
+</a>
+
+</div>
+
+<h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Value</th>
+<th></th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Lab 1</td>
-<td>Completed: 2 nested ESXi hosts + vCenter in a cluster</td>
+<td>First</td>
+<td><a href="../nested-esxi/">Lab 1</a> is finished</td>
 </tr>
 <tr>
-<td>Physical host RAM</td>
-<td>48 GB+ (extra for witness VM: 8 GB)</td>
+<td>Real server</td>
+<td>64 GB memory</td>
 </tr>
 <tr>
-<td>Per data node: cache disk</td>
-<td>1 virtual SSD, ≥ 10 GB (added to nested ESXi VM)</td>
+<td>For each nested host</td>
+<td>One small and one bigger virtual disk, for example 10 GB and 50 GB</td>
 </tr>
 <tr>
-<td>Per data node: capacity disk</td>
-<td>1 virtual HDD/SSD, ≥ 50 GB (added to nested ESXi VM)</td>
+<td>Setting on each nested host</td>
+<td><code>disk.EnableUUID = TRUE</code></td>
 </tr>
 <tr>
-<td>Witness appliance OVA</td>
-<td>Download from VMware Customer Connect</td>
+<td>Witness</td>
+<td>The ready-made VM, in the <strong>same version</strong> as vSAN</td>
 </tr>
 <tr>
-<td><code>disk.EnableUUID</code></td>
-<td>TRUE on all nested ESXi VMs (set in Lab 1)</td>
+<td>Time</td>
+<td>1 to 2 hours</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-vsan-2-node-works">How vSAN 2-node works<a class="headerlink" href="#how-vsan-2-node-works" title="Permanent link">&para;</a></h2>
-<p>A 2-node cluster writes all VM data synchronously to <strong>both</strong> data nodes (RAID-1, FTT=1). A <strong>witness VM</strong> hosted at a third location (or the management cluster) holds only metadata — it does not store VM data. The witness provides the quorum vote needed to maintain availability when one data node loses connectivity.</p>
-<h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
-<div class="kb-grid">
-<a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-Add virtual disks, mark as SSD, deploy the witness, enable vSAN, create storage policy, and verify health.
-</a>
-</div>
-
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p><img alt="How it works diagram: Host 1 full copy, Host 2 full copy, Witness no data, only a vote" src="kroki-generated-c6e4986d-e2ec-3967-b9ac-7e359f23a66c.svg" /></p>
+<ul>
+<li>Every VM has a full copy on both hosts</li>
+<li>If the hosts can't see each other, the side with the witness carries on</li>
+<li><strong>The witness must not run on these two hosts.</strong> It would fail together with one of them</li>
+</ul>
+<p>This lab uses the older vSAN design with a cache disk (OSA). The newer one (ESA) has no cache disk, and needs other hardware.</p>
+<h2 id="done-when">Done when<a class="headerlink" href="#done-when" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN health is green, except for warnings about hardware, which are normal here</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test VM still runs after you turn off one host</li>
+</ul>
+<h2 id="where-to-get-the-software">Where to get the software<a class="headerlink" href="#where-to-get-the-software" title="Permanent link">&para;</a></h2>
+<p>VMware Customer Connect is <strong>closed</strong>. Downloads are now in the <a href="https://support.broadcom.com/">Broadcom Support Portal</a>, and most of them need a paid contract. Look at what your account can download <strong>before</strong> you plan the lab.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../nested-esxi/">Lab 1 — Nested ESXi Homelab</a> — prerequisite</li>
-<li><a href="../nsx-nested/">Lab 3 — NSX-T in Nested ESXi</a></li>
+<li><a href="../nsx-nested/">Lab 3: NSX</a></li>
 <li><a href="../../reference/cheat-sheets/vsan/">vSAN Cheat Sheet</a></li>
-<li><a href="../../reference/decision-trees/vsan-policy/">vSAN Storage Policy Decision Tree</a></li>
+<li><a href="../../reference/decision-trees/vsan-policy/">Which vSAN policy?</a></li>
 </ul>
 
 
@@ -6772,7 +6779,7 @@ Add virtual disks, mark as SSD, deploy the witness, enable vSAN, create storage 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:06:46 UTC"><span class="timeago" datetime="2026-12-31T14:06:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:06:46 UTC">2026-12-31</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours.">
+        <meta name="description" content="Lab 1: two ESXi hosts as virtual machines and a vCenter on one real server. What you need, and the addresses.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Lab 1 — Nested ESXi Homelab - Chris KB</title>
+        <title>Lab 1 — Nested ESXi - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 1 — Nested ESXi Homelab", "url": "https://chrisanastasiadis.com/labs/nested-esxi/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours.", "dateModified": "2026-07-13", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lab 1 — Nested ESXi", "url": "https://chrisanastasiadis.com/labs/nested-esxi/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lab 1: two ESXi hosts as virtual machines and a vCenter on one real server. What you need, and the addresses.", "dateModified": "2026-12-31", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Lab 1 — Nested ESXi Homelab - Chris KB" />
-<meta property="og:description" content="Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours." />
+<meta property="og:title" content="Lab 1 — Nested ESXi - Chris KB" />
+<meta property="og:description" content="Lab 1: two ESXi hosts as virtual machines and a vCenter on one real server. What you need, and the addresses." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/labs/nested-esxi/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/labs/nested-esxi/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Lab 1 — Nested ESXi Homelab - Chris KB" />
-<meta property="twitter:description" content="Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours." />
+<meta property="twitter:title" content="Lab 1 — Nested ESXi - Chris KB" />
+<meta property="twitter:description" content="Lab 1: two ESXi hosts as virtual machines and a vCenter on one real server. What you need, and the addresses." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/labs/nested-esxi/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lab-1-nested-esxi-homelab" class="md-skip">
+        <a href="#lab-1-nested-esxi" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Lab 1 — Nested ESXi Homelab
+              Lab 1 — Nested ESXi
             
           </span>
         </div>
@@ -6670,21 +6670,14 @@
       
       
       
-        <span class="md-tag">compute</span>
+        <span class="md-tag">labs</span>
       
     
       
       
       
       
-        <span class="md-tag">esxi</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -6694,106 +6687,65 @@
   
 
 
-<h1 id="lab-1-nested-esxi-homelab">Lab 1 — Nested ESXi Homelab<a class="headerlink" href="#lab-1-nested-esxi-homelab" title="Permanent link">&para;</a></h1>
+<h1 id="lab-1-nested-esxi">Lab 1 — Nested ESXi<a class="headerlink" href="#lab-1-nested-esxi" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Deploy two nested ESXi VMs and a vCenter appliance on a single physical host. This is the foundation for Labs 2, 3, and 4. Estimated time: 2–3 hours.</p>
+<p>Two ESXi hosts as VMs, and one vCenter. The other labs build on it.</p>
+<p><em>Applies to: Test labs only, never production</em></p>
 </div>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Minimum</th>
-<th>Recommended</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Physical host RAM</td>
-<td>32 GB</td>
-<td>64 GB+</td>
-</tr>
-<tr>
-<td>Physical host CPU</td>
-<td>8 cores, VT-x/AMD-V + EPT/RVI</td>
-<td>16 cores</td>
-</tr>
-<tr>
-<td>Physical host storage</td>
-<td>500 GB HDD</td>
-<td>1 TB SSD</td>
-</tr>
-<tr>
-<td>Physical ESXi version</td>
-<td>6.7 U3</td>
-<td>7.0 U3+</td>
-</tr>
-<tr>
-<td>Nested ESXi ISO</td>
-<td>7.0 U3</td>
-<td>8.0</td>
-</tr>
-<tr>
-<td>vCenter VCSA OVA</td>
-<td>7.0 U3</td>
-<td>8.0</td>
-</tr>
-<tr>
-<td>DNS / NTP</td>
-<td>Hosts-file DNS acceptable</td>
-<td>Dedicated DNS server</td>
-</tr>
-</tbody>
-</table>
-<p>All files are available on <a href="https://customerconnect.vmware.com/">VMware Customer Connect</a> with a free account.</p>
-<h2 id="lab-topology-suggested-ips">Lab topology (suggested IPs)<a class="headerlink" href="#lab-topology-suggested-ips" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>VM</th>
-<th>IP</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Physical ESXi host</td>
-<td>192.168.1.1</td>
-<td>Physical hypervisor</td>
-</tr>
-<tr>
-<td>vCenter VCSA</td>
-<td>192.168.1.10</td>
-<td>vCenter Server</td>
-</tr>
-<tr>
-<td>Nested ESXi-01</td>
-<td>192.168.1.11</td>
-<td>Nested host 1</td>
-</tr>
-<tr>
-<td>Nested ESXi-02</td>
-<td>192.168.1.12</td>
-<td>Nested host 2</td>
-</tr>
-<tr>
-<td>Gateway / DNS</td>
-<td>192.168.1.1</td>
-<td>Physical router</td>
-</tr>
-</tbody>
-</table>
-<h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
-<div class="kb-grid">
+<div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="guide/">
-<strong>Full Step-by-Step Guide</strong><br>
-All five phases in one page: prepare physical host, create nested VMs, install ESXi, deploy vCSA, create cluster.
+  <strong>Open the step-by-step guide</strong>
+  <span>All steps on one page.</span>
 </a>
+
 </div>
 
+<h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real server</td>
+<td>64 GB memory, 8 cores with virtualization turned on in the BIOS, 500 GB fast disk</td>
+</tr>
+<tr>
+<td>On the server</td>
+<td>ESXi 8, or another version that fits your CPU</td>
+</tr>
+<tr>
+<td>For each nested host</td>
+<td>2 to 4 vCPUs, and at least 8 GB memory</td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td>Smallest size: 14 GB memory in version 8</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>2 to 3 hours</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-plan">The plan<a class="headerlink" href="#the-plan" title="Permanent link">&para;</a></h2>
+<p><img alt="The plan diagram: Real server, vCenter 192.168.1.10, Nested ESXi 1 192.168.1.11, Nested ESXi 2 192.168.1.12" src="kroki-generated-328d018b-ff17-3e7d-9990-ffd2c85aac39.svg" /></p>
+<p>The addresses are examples. <strong>Check that nobody uses them,</strong> and give the real server its own address, not the one of the router.</p>
+<h2 id="done-when">Done when<a class="headerlink" href="#done-when" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter shows both nested hosts as <em>Connected</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Both are in one cluster</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can restart one, and it comes back</li>
+</ul>
+<h2 id="where-to-get-the-software">Where to get the software<a class="headerlink" href="#where-to-get-the-software" title="Permanent link">&para;</a></h2>
+<p>VMware Customer Connect is <strong>closed</strong>. Downloads are now in the <a href="https://support.broadcom.com/">Broadcom Support Portal</a>, and most of them need a paid contract. Look at what your account can download <strong>before</strong> you plan the lab.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vsan-2node/">Lab 2 — vSAN 2-node + Witness</a> — next lab building on this one</li>
+<li><a href="../vsan-2node/">Lab 2: vSAN</a></li>
 <li><a href="../../reference/cheat-sheets/esxi/">ESXi Cheat Sheet</a></li>
 <li><a href="../../reference/cheat-sheets/vcenter/">vCenter Cheat Sheet</a></li>
 </ul>
@@ -6819,7 +6771,7 @@ All five phases in one page: prepare physical host, create nested VMs, install E
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:06:46 UTC"><span class="timeago" datetime="2026-12-31T14:06:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:06:46 UTC">2026-12-31</span>
   </span>
 
     
