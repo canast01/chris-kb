@@ -7880,12 +7880,24 @@
 
     // Scroll-reveal — animate content sections as they enter viewport
     (function () {
+      // The animation class stops the theme from putting tables in a scrolling box,
+      // which cut off wide tables on phones. So add the box here. Audit check 74 tests this.
+      document.querySelectorAll('.md-typeset table:not(.highlighttable)').forEach(function (table) {
+        if (table.closest('.md-typeset__scrollwrap')) return;
+        var box = document.createElement('div');
+        box.className = 'md-typeset__scrollwrap';
+        var inner = document.createElement('div');
+        inner.className = 'md-typeset__table';
+        table.parentNode.insertBefore(box, table);
+        inner.appendChild(table);
+        box.appendChild(inner);
+      });
       var targets = document.querySelectorAll('.md-typeset h2, .md-typeset h3, .md-typeset table, .md-typeset .admonition, .kb-grid');
       if (!('IntersectionObserver' in window)) return;
       targets.forEach(function (el) { el.classList.add('kb-reveal'); });
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('kb-visible'); io.unobserve(e.target); } });
-      }, { threshold: 0.08 });
+      }, { threshold: 0 });
       targets.forEach(function (el) { io.observe(el); });
     })();
 

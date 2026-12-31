@@ -627,14 +627,14 @@
 <tbody>
 <tr>
 <td><strong>Page views</strong></td>
-<td>1,700</td>
-<td>4,810</td>
+<td>1,420</td>
+<td>4,820</td>
 <td>Every time any page is loaded — one person visiting 5 pages counts as 5</td>
 </tr>
 <tr>
 <td><strong>Unique visits</strong></td>
-<td>1,600</td>
-<td>4,330</td>
+<td>1,270</td>
+<td>4,340</td>
 <td>Individual sessions — one person visiting 5 pages still counts as 1</td>
 </tr>
 </tbody>
@@ -658,10 +658,6 @@
 </tr>
 <tr>
 <td><code>50</code> ██████████░░░░░░░░░░</td>
-<td><code>/storage/products/ceph/architecture/ports/</code></td>
-</tr>
-<tr>
-<td><code>50</code> ██████████░░░░░░░░░░</td>
 <td><code>/storage/products/ceph/architecture/design-standards/</code></td>
 </tr>
 <tr>
@@ -669,8 +665,8 @@
 <td><code>/compute/windows-server/active-directory/architecture/ports/</code></td>
 </tr>
 <tr>
-<td><code>40</code> ████████░░░░░░░░░░░░</td>
-<td><code>/security/products/cyberark/architecture/ports/</code></td>
+<td><code>50</code> ██████████░░░░░░░░░░</td>
+<td><code>/storage/products/ceph/architecture/ports/</code></td>
 </tr>
 <tr>
 <td><code>40</code> ████████░░░░░░░░░░░░</td>
@@ -678,15 +674,19 @@
 </tr>
 <tr>
 <td><code>40</code> ████████░░░░░░░░░░░░</td>
-<td><code>/san/brocade/fabric-os/operations/backup-restore/</code></td>
+<td><code>/security/products/cyberark/architecture/ports/</code></td>
 </tr>
 <tr>
 <td><code>40</code> ████████░░░░░░░░░░░░</td>
-<td><code>/backup/products/netbackup/architecture/ports/</code></td>
+<td><code>/storage/troubleshooting/storage-latency/</code></td>
 </tr>
 <tr>
 <td><code>40</code> ████████░░░░░░░░░░░░</td>
 <td><code>/compute/local-ai/ollama/troubleshooting/</code></td>
+</tr>
+<tr>
+<td><code>40</code> ████████░░░░░░░░░░░░</td>
+<td><code>/virtualization/vmware/topics/scenarios/psod-esxi-kernel-panic/</code></td>
 </tr>
 </tbody>
 </table>
@@ -700,7 +700,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>3,440</code> ████████████████████</td>
+<td><code>3,450</code> ████████████████████</td>
 <td>Direct</td>
 </tr>
 <tr>
@@ -741,7 +741,7 @@
 </tr>
 </tbody>
 </table>
-<p><em>Updated: 2026-12-31 03:18 UTC</em></p>
+<p><em>Updated: 2026-12-31 04:22 UTC</em></p>
 
 
 
@@ -1079,12 +1079,24 @@
 
     // Scroll-reveal — animate content sections as they enter viewport
     (function () {
+      // The animation class stops the theme from putting tables in a scrolling box,
+      // which cut off wide tables on phones. So add the box here. Audit check 74 tests this.
+      document.querySelectorAll('.md-typeset table:not(.highlighttable)').forEach(function (table) {
+        if (table.closest('.md-typeset__scrollwrap')) return;
+        var box = document.createElement('div');
+        box.className = 'md-typeset__scrollwrap';
+        var inner = document.createElement('div');
+        inner.className = 'md-typeset__table';
+        table.parentNode.insertBefore(box, table);
+        inner.appendChild(table);
+        box.appendChild(inner);
+      });
       var targets = document.querySelectorAll('.md-typeset h2, .md-typeset h3, .md-typeset table, .md-typeset .admonition, .kb-grid');
       if (!('IntersectionObserver' in window)) return;
       targets.forEach(function (el) { el.classList.add('kb-reveal'); });
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('kb-visible'); io.unobserve(e.target); } });
-      }, { threshold: 0.08 });
+      }, { threshold: 0 });
       targets.forEach(function (el) { io.observe(el); });
     })();
 
