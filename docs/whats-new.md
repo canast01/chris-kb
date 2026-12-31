@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — SAN pages for Brocade, Cisco and certification corrected
+
+- **Never practise on the production SAN.** Our study plan suggested it. [Safe ways to practise](certifications/san/review-plan/index.md#where-to-practise).
+- **Turning zoning off** doesn't always open the SAN. It can also cut off **every** server. [The default zone decides](certifications/san/zoning/index.md#when-no-zone-set-is-active).
+- **Cisco's SAN exam 300-625 is retired** since 2023, but our plan still recommended it. [Which exam?](certifications/san/review-plan/index.md#which-exam)
+- **Brocade models:** the G730 has up to 128 ports, and fixed switches can also update without stopping traffic. [Models](san/brocade/fabric-os/index.md#models).
+- **SANnav is sized by ports,** and not by switches. [Sizes for version 3.0.1](san/brocade/sannav/architecture/index.md#size-of-the-management-portal-version-301).
+- **DCNM has no support** since April 2026. The pages now help you to [close it off and move](san/cisco/cisco-dcnm/security/index.md).
+- Nothing was run on a real switch.
+
 ### 2026-12-31 — Dell storage overview pages and PowerPath security corrected
 
 - **PowerPath appliance (PPMA): our ports were wrong.** It uses 443, 5989 and 9083, and not 8443 and 9988. [The right list](storage/products/dell/powerpath/architecture/ports.md#the-management-appliance-ppma).

@@ -1,93 +1,106 @@
 ---
 tags:
-  - certifications
+  - certification
   - san
-description: "SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more..."
+description: "Zoning explained: zones, the active zone set, the default zone, and the commands for Brocade and Cisco MDS."
 ---
 # SAN Zoning
 
 <div class="kb-summary">
-SAN Zoning reference covering Zone Types, Hard vs Soft Zoning, Zone Sets, Single-Initiator Zoning, Cisco VSAN vs Brocade Virtual Fabric and 1 more sections.
+Zoning decides which server ports can see which storage ports.
+
+*Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-zone_types: "Zone Types" {shape: rectangle}
-hard_vs_soft_zoning: "Hard vs Soft Zoning" {shape: rectangle}
-zone_sets: "Zone Sets" {shape: rectangle}
-singleinitiator_zoning: "Single-Initiator Zoning" {shape: rectangle}
-cisco_vsan_vs_brocade_virtual_fabric: "Cisco VSAN vs Brocade Virtual Fabric" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-zone_types -> hard_vs_soft_zoning: uses
-hard_vs_soft_zoning -> zone_sets: uses
-zone_sets -> singleinitiator_zoning: uses
-singleinitiator_zoning -> cisco_vsan_vs_brocade_virtual_fabric: uses
-cisco_vsan_vs_brocade_virtual_fabric -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Alias\n(a name for a WWPN)"
+z: "Zone\n(who sees whom)"
+c: "Zone set or config\n(many zones)"
+x: "ACTIVE zone set\n(this one counts)"
+a -> z -> c
+c -> x: "activate"
 ```
 
-## Zone Types
+**A change does nothing until you activate it.** This is the most common trap, at work and in exams.
 
-| Zone Type | Member Identifier | Pros | Cons |
-|---|---|---|---|
-| WWPN (WWN) Zoning | World Wide Port Name | Portable across fabric; survives port moves | Must update zone when HBA replaced |
-| Port (Domain:Port) Zoning | Switch Domain + Port number | Survives HBA replacement | Must update zone if device moves to different port |
-| Mixed Zoning | WWPN + Domain:Port in same zone | Flexibility | More complex; less common |
-| Alias Zoning | Alias name → WWPN mapping | Human-readable zone members | Alias must be kept up to date |
+## One server port per zone
 
-Best practice: Use WWPN-based zoning (alias-based for readability) as the industry default. Port zoning is used in environments where HBA replacement is frequent and port assignments are fixed.
+- Put **one** server port in each zone, with the storage ports that it needs
+- Then a faulty server disturbs no other server
+- Zone by **WWPN**, with aliases that people can read
+- Do the same in the second fabric, with the other port of the server
 
-## Hard vs Soft Zoning
-
-| Feature | Hard Zoning | Soft Zoning |
+| Zone by | Good | Bad |
 |---|---|---|
-| Enforcement | ASIC/hardware — frame-level blocking | Name Server only — blocks discovery |
-| Security | High — no communication possible outside zone | Lower — a host with a known FCID can still communicate |
-| Performance | No overhead | No overhead |
-| Default behavior | Supported on all modern switches | Older fallback; not recommended alone |
+| WWPN | You can move the cable | A new card needs a zoning change |
+| Switch port | A new card just works | Whoever uses that port gets the access |
 
-Exam rule: Hard zoning is enforced in ASIC hardware and is the default on all modern switches. Soft zoning only prevents a host from discovering targets via the Name Server — it does not physically block frames.
+Don't mix both kinds in one zone.
 
-## Zone Sets
+## Hard or soft?
 
-| Concept | Definition |
+- **Hard:** the switch hardware drops frames that aren't allowed. Modern switches do this, also for zones with WWPNs
+- **Soft:** the name server only *hides* the other port
+
+Exams like this difference. It has **nothing** to do with zoning by WWPN or by port.
+
+## When no zone set is active
+
+Then the **default zone** decides. Many notes say "everybody sees everybody", but that's only half true:
+
+| Default zone | Without an active zone set |
 |---|---|
-| Zone | A group of ports/WWPNs that can communicate with each other |
-| Zone Set (Zone Configuration) | A named collection of zones; only ONE can be active at a time per fabric |
-| Zone Database | The full repository of zone and zone set definitions stored on the switch |
-| Active Zone Set | The currently enforced zone set; changes to zone DB do not affect fabric until a zone set is activated |
+| Access allowed | Every device can see every other one |
+| No access | **Nobody sees anything. All servers lose their disks** |
 
-Activation behavior:
-- When a zone set is activated it is distributed to all switches in the fabric via RSCN
-- Only one zone set can be active per fabric (per VSAN on Cisco)
-- Deactivating a zone set removes all zoning — all ports can see all other ports (open fabric)
+Cisco MDS denies by default. On Brocade, look first: `defzone --show`.
 
-## Single-Initiator Zoning
+!!! danger "Never turn zoning off to test something"
+    Both results are bad: an open SAN, or an outage.
 
-The industry-standard design principle:
+## Commands
 
-- Each zone contains exactly ONE initiator (host WWPN) and one or more targets (storage port WWPNs)
-- Single-initiator, single-target: maximum isolation; one zone per initiator-target pair
-- Single-initiator, multi-target: one zone per host; less isolation but manageable for known-good environments
+**Brocade**
 
-Avoid multi-initiator zones: if two hosts share a zone with a target and one host behaves badly, it can impact the other.
+```bash
+defzone --show
+cfgactvshow                                     # what is active now
+alicreate "srv01_p1","10:00:00:00:00:00:00:01"
+zonecreate "z_srv01_p1_array1","srv01_p1;array1_a"
+cfgadd "cfg_prod","z_srv01_p1_array1"
+cfgsave
+cfgenable "cfg_prod"                            # asks before it activates
+```
 
-## Cisco VSAN vs Brocade Virtual Fabric
+**Cisco MDS**
 
-| Feature | Cisco VSAN | Brocade Virtual Fabric |
-|---|---|---|
-| Scope | Logical partition of a physical fabric | Logical partition of a chassis |
-| Zone isolation | Per-VSAN zone DB | Per-Virtual Fabric zone DB |
-| Inter-VSAN routing | IVR (Inter-VSAN Routing) | Not natively supported |
-| Default zone behavior | Deny (no default zoning across VSANs) | Configurable |
+```text
+show zone status vsan 10
+show zoneset active vsan 10
+configure terminal
+zone name z_srv01_p1_array1 vsan 10
+  member pwwn 10:00:00:00:00:00:00:01
+  member pwwn 50:00:00:00:00:00:00:01
+zoneset name zs_prod vsan 10
+  member z_srv01_p1_array1
+zoneset activate name zs_prod vsan 10
+zone commit vsan 10                             # only in enhanced mode
+```
 
-## Study Checklist
+The numbers and names are examples. **Use the name of the zone set that's active now.** Activating another one replaces *all* zones.
 
-- [ ] Explain the difference between hard and soft zoning and why hard is preferred
-- [ ] Describe single-initiator zoning and why multi-initiator zones are avoided
-- [ ] Walk through what happens when a zone set is activated (RSCN distribution)
-- [ ] Explain what happens if a zone set is deactivated (open fabric)
-- [ ] Compare WWPN vs port zoning — give a scenario where each is preferred
-- [ ] Know the Brocade commands to create a zone, add members, create a zone set, and activate it
-- [ ] Know the Cisco MDS equivalent zone configuration commands
+## VSAN and Virtual Fabric
+
+Both split one switch into several separate fabrics, each with its own zoning. To share a device between fabrics without joining them, Cisco has **Inter-VSAN Routing**, and Brocade has **Integrated Routing** with LSAN zones.
+
+## Check yourself
+
+- [ ] I can say what happens if I only save, and don't activate
+- [ ] I know what the default zone does in both settings
+- [ ] I can write the commands for one new server, for both vendors
+
+At work, follow the full steps for [Brocade](../../../san/brocade/fabric-os/operations/procedures.md) or [Cisco MDS](../../../san/cisco/mds/operations/procedures.md).

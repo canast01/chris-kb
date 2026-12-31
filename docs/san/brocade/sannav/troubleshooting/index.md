@@ -1,35 +1,41 @@
 ---
 tags:
+  - brocade
   - san
+  - sannav
   - troubleshooting
-search:
-  boost: 1.5
-description: "Diagnosing SANnav connectivity issues, fabric discovery failures, certificate errors, and alert configuration problems."
+description: "SANnav troubleshooting: common issues, known issues, diagnostics and how to open a support case."
 ---
 # SANnav — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing SANnav connectivity issues, fabric discovery failures, certificate errors, and alert configuration problems.
+A switch can't be reached, data is missing, or the page doesn't open. Start here.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade SANnav Management Portal and Global View*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Known problems, symptoms, and resolution steps.</span>
+  <span>Symptom, cause and fix.</span>
+</a>
+
+<a class="kb-card" href="known-issues/">
+  <strong>Known Issues</strong>
+  <span>Known faults, and what to do about them.</span>
 </a>
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>Diagnostic commands, log locations, and data collection.</span>
+  <span>Commands and logs that show the cause.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>When and how to escalate to Broadcom TAC with the right data.</span>
+  <span>What to send to Broadcom or your vendor, and how urgent it is.</span>
 </a>
 
 </div>
 
+**First ask: is the SAN broken, or only SANnav?** Sign in to a switch directly. If `switchshow` looks normal, your servers are fine.

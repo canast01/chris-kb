@@ -1,46 +1,73 @@
 ---
 tags:
-  - architecture
+  - brocade
   - san
-description: "FabricOS design standards: ISL oversubscription limits, trunking requirements, fabric-wide consistency settings, and zoning naming conventions."
+  - fabric-os
+  - architecture
+description: "Fabric OS design standards: two fabrics, names, zoning, links between switches, security and firmware."
 ---
-# FabricOS — Standards
+# Fabric OS — Standards
 
 <div class="kb-summary">
-FabricOS design standards: ISL oversubscription limits, trunking requirements, fabric-wide consistency settings, and zoning naming conventions.
+Rules for every Brocade switch, so that they all look and behave the same.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
-![FabricOS — Standards](../../../../assets/san-brocade-fabric-os-architecture-design-standards.svg)
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+n: "Names"
+f: "Two fabrics,\nnever connected"
+z: "One server port\nper zone"
+s: "Security settings"
+v: "Same firmware"
+n -> f -> z -> s -> v
+```
 
-## Switch Naming
+These are our recommendations, and not limits from Broadcom.
 
----
+## Design
 
-## Security Standards
+- [ ] Two fabrics that are **never** connected to each other
+- [ ] Every server and every storage controller is in both
+- [ ] A fixed **domain ID** for each switch, and none is used twice, also not in the other fabric
+- [ ] At least two links between switches, on different port groups or blades
+- [ ] The links between switches still have room when one of them fails
 
-| Control | Standard |
+## Names
+
+| What | Example |
 |---|---|
-| SNMP | SNMPv3 only; community strings in vault; quarterly rotation |
-| Management access | SSH only; Telnet disabled; `sshutil disable telnet` |
-| RADIUS/TACACS+ | All fabrics must use central AAA; local accounts for break-glass only |
-| Audit logging | `auditcfg --set 1` — all logins and config changes logged |
+| Switch | `site1-fabA-sw01` |
+| Alias | `srv01_p1`, `array1_ctA_p1` |
+| Zone | `z_srv01_p1_array1` |
+| Zone configuration | `cfg_fabA` |
 
----
+The name should show the **fabric**. Then nobody changes the wrong one.
 
-## Firmware Standards
+## Security
 
-- All switches in a fabric must run the same Fabric OS version (FOS)
-- New FOS versions applied to Fabric B first, validated, then Fabric A
-- Minimum: stay within 1 major FOS version of Broadcom's current release
-- Check FOS EOL: [support.broadcom.com](https://support.broadcom.com) → Product Lifecycle
+| What | Standard | Check |
+|---|---|---|
+| Sign-in | Central directory, and one local account for emergencies | `aaaconfig --show` |
+| Telnet | Blocked with an IP filter | `ipfilter --show` |
+| SNMP | Version 3 only | `snmpconfig --show snmpv3` |
+| Log of changes | On, and sent to a log server | `auditcfg --show` |
+| Default zone | No access | `defzone --show` |
 
----
+**Block telnet only when SSH works,** or you lock yourself out. The steps are in [Hardening](../security/hardening.md).
+
+## Firmware
+
+- The same version on all switches of a fabric, except during an update
+- First the less important fabric. **Wait some days**, then the other one
+- Look up the support dates of your model and version before you buy or plan
 
 ## See also
 
-- [Fabric Os — How It Works](../how-it-works/)
-- [Fabric Os — Integrations](../integrations/)
-- [Fabric Os — Deploy](../../deploy/)
+- [How It Works](how-it-works.md)
+- [Hardening](../security/hardening.md)
+- [Install and Upgrade](../operations/install-upgrade.md)

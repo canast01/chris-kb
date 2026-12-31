@@ -1,60 +1,60 @@
 ---
 tags:
-  - troubleshooting
+  - certification
   - san
-  - certifications
-  - known-issues
-description: "Catalog of known issues related to SAN certification exam preparation — covering common exam topic misunderstandings, lab environment issues, and practice..."
+description: "Problems with SAN study material: retired exams, wrong facts in practice tests, and labs that can't do Fibre Channel."
 ---
-# SAN Certifications — Known Issues and Error Codes
+# SAN Certifications — Known Issues
 
 <div class="kb-summary">
-Catalog of known issues related to SAN certification exam preparation — covering common exam topic misunderstandings, lab environment issues, and practice test discrepancies.
+What goes wrong while you study for a SAN exam.
 
-*Applies to: Brocade BCFP, Cisco CCNP Data Center (SAN track), CompTIA Storage+*
+*Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS*
 </div>
-![SAN Certifications — Known Issues and Error Codes](../../../assets/certifications-san-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-lab_environment_issues: "Lab Environment Issues" {shape: rectangle}
-exam_preparation: "Exam Preparation" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> lab_environment_issues: investigate
-symptom -> exam_preparation: investigate
-lab_environment_issues -> resolution
-exam_preparation -> resolution
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "Book, test and\nvendor disagree?"
+v: "Trust the vendor's guide\nfor YOUR version"
+l: "Still not clear?\nTry it in a lab"
+q -> v -> l
 ```
 
-## Before you begin
+!!! danger "Never practise on the production SAN"
+    One wrong zoning command can cut **every** server off from its disks. A maintenance window doesn't make it a lab.
 
-- SAN certification labs require access to physical or virtual FC switch environments — GNS3 / EVE-NG do not emulate FC.
-- Practice exams vary widely in quality — cross-reference with official study guides for discrepancies.
+## Study material
 
-## Lab Environment Issues
+| Problem | Do |
+|---|---|
+| The exam doesn't exist any more | Look for the exam on the **vendor's** page before you pay |
+| A practice test contradicts the guide | Trust the guide |
+| A site sells "real" exam questions | Don't use it. The answers are often wrong, and you can lose your certification |
+| Notes mix Fibre Channel and FCoE | FCoE carries Fibre Channel over Ethernet. Learn them separately |
 
-| Issue | Cause | Workaround |
-|---|---|---|
-| Brocade Virtual Fabric OS trial expired | 30-day trial license | Use Brocade vFOS OVA; register for free trial reset; or use GNS3 community images |
-| Cannot access Cisco DCNM in lab | DCNM licensing required for full features | Use Cisco dCloud for free lab access to DCNM |
-| Zoning changes not persisting in practice lab | Lab environment resetting between sessions | Save configuration: `cfgsave` (Brocade) or `copy running-config startup-config` (Cisco MDS) |
+## Labs
 
-## Exam Preparation
+| Problem | Do |
+|---|---|
+| Network simulators normally can't do Fibre Channel | Use old switches, or a lab from the vendor or a training company |
+| Brocade zoning is gone after a restart | You didn't save it: `cfgsave`. `cfgenable` saves it too |
+| Cisco settings are gone after a restart | `copy running-config startup-config` |
+| The lab has old DCNM | It has no support since April 2026. Learn the ideas, and use newer tools at work |
 
-| Issue | Cause | Workaround |
-|---|---|---|
-| Practice exam question contradicts official guide | Third-party practice exam outdated or incorrect | Trust official Brocade/Cisco documentation; verify via official study guides |
-| FC protocol questions mixing FC-SW and FCoE | FCoE is a separate protocol — exam questions distinguish them | Review FC-SW (native FC) vs FCoE (FC over Ethernet) as separate topics |
+## Wrong facts that are repeated often
+
+| Wrong | Right |
+|---|---|
+| Without an active zone set, everybody sees everybody | The [default zone](../zoning/index.md#when-no-zone-set-is-active) decides |
+| FF:FF:FB is the configuration server | It's the time server |
+| FSPF elects the principal switch | FSPF finds the shortest way. The election is a separate step |
+| Brocade can't route between fabrics | It can, with Integrated Routing |
 
 ## See also
 
-- [SAN — Common Issues](index.md)
-- [Brocade Fabric OS — Known Issues](../../../san/brocade/fabric-os/troubleshooting/known-issues.md)
+- [SAN Troubleshooting](index.md)
+- [Fabric OS — Known Issues](../../../san/brocade/fabric-os/troubleshooting/known-issues.md)
 - [Cisco MDS — Known Issues](../../../san/cisco/mds/troubleshooting/known-issues.md)

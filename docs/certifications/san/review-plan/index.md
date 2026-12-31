@@ -1,84 +1,67 @@
 ---
 tags:
-  - certifications
+  - certification
   - san
-description: "SAN Certification Review Plan reference covering Target Certifications, Study Resources, 8-Week SAN Study Plan, Hands-On Lab Options, Study Checklist."
+description: "A SAN study plan for eight weeks, with a warning about retired exams and safe ways to practise."
 ---
 # SAN Certification Review Plan
 
 <div class="kb-summary">
-SAN Certification Review Plan reference covering Target Certifications, Study Resources, 8-Week SAN Study Plan, Hands-On Lab Options, Study Checklist.
+Check that the exam still exists. Then study for it in eight weeks.
+
+*Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS*
 </div>
 
 ```d2
-direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-target_certifications: "Target Certifications" {shape: rectangle}
-study_resources: "Study Resources" {shape: rectangle}
-8week_san_study_plan: "8-Week SAN Study Plan" {shape: rectangle}
-handson_lab_options: "Hands-On Lab Options" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> target_certifications
-target_certifications -> study_resources
-study_resources -> 8week_san_study_plan
-8week_san_study_plan -> handson_lab_options
-handson_lab_options -> study_checklist
-study_checklist -> generate_report
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Does the exam\nstill exist?"
+b: "Get its topic list"
+c: "Study and lab"
+d: "Practice test"
+e: "Book it"
+a -> b -> c -> d -> e
 ```
 
-## Target Certifications
+## Which exam?
 
-| Certification | Vendor | Level | Notes |
-|---|---|---|---|
-| Brocade Certified Fabric Professional (BCFP) | Broadcom / Brocade | Professional | FC fabric design and troubleshooting |
-| Cisco Certified Network Professional — Data Center (CCNP DC) | Cisco | Professional | Includes SAN (DCSAN exam 300-625) |
-| EMC Proven Professional | Dell / EMC | Various | Storage array + SAN design tracks |
-| NetApp Certified SAN Specialist (NCSS) | NetApp | Specialist | ONTAP SAN protocol implementation |
-
-## Study Resources
-
-| Resource | Type | URL / Location |
-|---|---|---|
-| Broadcom FOS Administration Guide | Vendor documentation | support.broadcom.com |
-| Cisco MDS 9000 NX-OS Configuration Guide | Vendor documentation | cisco.com/c/en/us/support |
-| SNIA Training Courses | Standards body training | snia.org/education |
-| "Fibre Channel for Beginners" (SNIA) | White paper | snia.org |
-| Cisco DCSAN (300-625) Exam Topics | Official exam blueprint | cisco.com/go/certifications |
-| Brocade SAN Design Guide | Architecture reference | support.broadcom.com |
-| INE / CBT Nuggets SAN courses | Video training | ine.com, cbtnuggets.com |
-
-## 8-Week SAN Study Plan
-
-| Week | Focus | Topics |
-|---|---|---|
-| Week 1 | FC fundamentals | Layers FC-0 through FC-4, port types, WWN |
-| Week 2 | Fabric login and addressing | FLOGI, PLOGI, PRLI, FCID structure, Name Server |
-| Week 3 | Zoning | Zone types, zone sets, hard vs soft, WWPN vs port zoning |
-| Week 4 | Fabric design | ISL, trunk groups, VSAN/Virtual Fabric, domain IDs |
-| Week 5 | Vendor-specific: Brocade | FOS CLI, switchshow, zoneshow, portcfg, fabric merge |
-| Week 6 | Vendor-specific: Cisco | NX-OS VSAN, DPVM, zone configuration, IVR |
-| Week 7 | Troubleshooting scenarios | FLOGI failures, zone not active, ISL down, BB_Credit |
-| Week 8 | Practice exams and review | Full practice sets, review flagged topics |
-
-## Hands-On Lab Options
-
-| Lab Option | Notes |
+| Exam | What we know |
 |---|---|
-| GNS3 / EVE-NG with Cisco MDS images | Requires licensed Cisco NX-OS images |
-| Cisco DevNet sandbox | Free MDS 9000 lab environments |
-| Brocade vLAB | Contact Broadcom partner portal for access |
-| Physical lab access (work environment) | Best option — use production SAN in maintenance windows |
-| VMware vSphere lab with software iSCSI | Simulates SAN concepts without FC hardware |
+| Cisco 300-625 (DCSAN) | **Retired on 19 April 2023**, according to training companies. Don't study for it |
+| Brocade Certified Fabric Professional | We found only an older version, on sites that sell practice tests. Ask Broadcom what's available today |
+| Dell and NetApp storage exams | They cover arrays, with some SAN. Names and codes change, so look at the vendor's page |
 
-## Study Checklist
+**No exam that fits?** The plan below is still worth it for your work.
 
-- [ ] Read Brocade FOS Administration Guide chapters: Zoning, Fabric, Troubleshooting
-- [ ] Read Cisco MDS NX-OS SAN Switching Configuration Guide: VSAN and Zoning chapters
-- [ ] Complete the SNIA Fibre Channel overview white paper
-- [ ] Practice at least 20 zoning scenario questions
-- [ ] Do hands-on: create zones, activate zone set, add/remove members
-- [ ] Practice troubleshooting: simulate a zone not active and ISL down scenario
-- [ ] Review Cisco DCSAN 300-625 exam blueprint for topic weights
+## Eight weeks
+
+| Week | Topic | You can |
+|---|---|---|
+| 1 | [Layers, ports, names](../fabric-concepts/index.md) | Explain WWPN, WWNN and FCID |
+| 2 | Login and name server | Draw the login steps |
+| 3 | [Zoning](../zoning/index.md) | Write a zone for both vendors |
+| 4 | Two fabrics, links, domain IDs | Draw a SAN that survives a broken switch |
+| 5 | Brocade | Find a server's port with `switchshow` and `nsshow` |
+| 6 | Cisco MDS | Do the same with VSANs |
+| 7 | [Troubleshooting](../troubleshooting/index.md) | Find a fault in the right order |
+| 8 | Repeat what was weak | Explain it to someone |
+
+## Where to practise
+
+!!! danger "Never practise on the production SAN"
+    One wrong zoning command can cut **every** server off from its disks. A maintenance window doesn't make it a lab.
+
+| Lab | Good to know |
+|---|---|
+| Two old Fibre Channel switches | The best way to learn, and often cheap. Don't connect them to anything important |
+| Lab from the vendor or a training company | Ask first which switches are in it |
+| iSCSI in a VM lab | Good for LUNs and paths, but there's no Fibre Channel zoning |
+| Production, **only looking** | With permission: `switchshow`, `cfgactvshow`, `show flogi database` |
+
+## Read
+
+- [Fabric OS](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os.html), from Broadcom
+- [SNIA dictionary](https://www.snia.org/education/online-dictionary/term/well-known-address), for words that you don't know
+- Our learning paths for [Fabric OS](../../../san/brocade/fabric-os/learning-path/index.md) and [Cisco MDS](../../../san/cisco/mds/learning-path/index.md)

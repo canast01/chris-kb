@@ -1,94 +1,93 @@
 ---
 tags:
-  - certifications
+  - certification
   - san
-description: "SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more..."
+description: "Fibre Channel basics: layers, port types, WWPN and WWNN, addresses, domain IDs and the login steps."
 ---
 # SAN Fabric Concepts
 
 <div class="kb-summary">
-SAN Fabric Concepts reference covering Fibre Channel Layer Model, Port Types, WWPN vs WWNN, Fabric IDs and Domain IDs, Fabric Login Sequence and 2 more sections.
+The words and steps that everything else in a SAN builds on.
+
+*Applies to: Fibre Channel in general, Brocade Fabric OS and Cisco MDS*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-fibre_channel_layer_model: "Fibre Channel Layer Model" {shape: rectangle}
-port_types: "Port Types" {shape: rectangle}
-wwpn_vs_wwnn: "WWPN vs WWNN" {shape: rectangle}
-fabric_ids_and_domain_ids: "Fabric IDs and Domain IDs" {shape: rectangle}
-fabric_login_sequence: "Fabric Login Sequence" {shape: rectangle}
-fabric_services_wellknown_addresses: "Fabric Services (Well-Known Addresses)" {shape: rectangle}
-
-fibre_channel_layer_model -> port_types: uses
-port_types -> wwpn_vs_wwnn: uses
-wwpn_vs_wwnn -> fabric_ids_and_domain_ids: uses
-fabric_ids_and_domain_ids -> fabric_login_sequence: uses
-fabric_login_sequence -> fabric_services_wellknown_addresses: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Server port"
+s: "Switch"
+n: "Name server\n(in the switch)"
+d: "Storage port"
+h -> s: "1. FLOGI: log in,\nget an address"
+h -> n: "2. Who may I see?"
+h -> d: "3. PLOGI and PRLI:\nstart talking"
 ```
 
-## Fibre Channel Layer Model
+## Login, step by step
 
-| Layer | Name | Function |
+1. **FLOGI:** the port logs in to the fabric, and gets an address (FCID).
+2. **Register:** the port tells the name server who it is, and asks which storage ports it may see. Zoning decides the answer.
+3. **PLOGI:** the port logs in to the storage port.
+4. **PRLI:** both agree on what they speak, for example SCSI or NVMe.
+
+**This order is also the order for troubleshooting.** No FLOGI is a problem of cable, SFP or port. FLOGI but no PLOGI is often zoning.
+
+## Names and addresses
+
+| Name | What | Changes? |
 |---|---|---|
-| FC-0 | Physical | Media, connectors, transceivers (SFP+) |
-| FC-1 | Encode/Decode | 8B/10B or 64B/66B encoding, serial transmission |
-| FC-2 | Framing and Signaling | Frame format, flow control, sequencing, error detection |
-| FC-3 | Common Services | Hunt groups, multicast (rarely used) |
-| FC-4 | Upper Layer Protocols | FCP (SCSI over FC), FICON, NVMe-FC |
+| WWPN | Name of one **port**. Use it for zoning and LUN masking | No, but a new card has new ones |
+| WWNN | Name of the whole device or card | No |
+| FCID | Address of 24 bits, given by the switch at login | Yes, for example after a move |
 
-## Port Types
+A card with two ports has two WWPNs. The FCID has three parts of 8 bits: **domain** (the switch), **area** and **port**.
 
-| Port | Name | Description |
-|---|---|---|
-| N_Port | Node Port | Host or storage HBA port connecting to the fabric |
-| F_Port | Fabric Port | Switch port connecting to an N_Port (end device) |
-| E_Port | Expansion Port | Switch-to-switch interswitch link (ISL) |
-| TE_Port | Trunked E_Port | ISL carrying multiple VSANs over one physical link (Cisco) |
-| NL_Port | Node Loop Port | Node port on arbitrated loop (FC-AL; legacy) |
-| G_Port | Generic Port | Auto-negotiates to F_Port or E_Port |
-| U_Port | Universal Port | Pre-login, before role is determined |
+## Domain ID
 
-## WWPN vs WWNN
+- Each switch in a fabric needs its own number, from **1 to 239**
+- One switch is the **principal switch**. It makes sure that each number is used once
+- When two fabrics with the same number are joined, the link becomes **isolated**. Check this before you connect a switch
 
-| Identifier | Full Name | Scope | Used In |
-|---|---|---|---|
-| WWNN | World Wide Node Name | HBA card (host/storage node) | Identifies the physical HBA; one per HBA |
-| WWPN | World Wide Port Name | Each port on the HBA | Zoning, LUN masking; one per port |
+The switches elect the principal switch. That's a different step from **FSPF**, which finds the shortest way through the fabric.
 
-Key exam rule: Zoning is done using WWPN, not WWNN. A dual-port HBA has 1 WWNN and 2 WWPNs.
+## Port types
 
-## Fabric IDs and Domain IDs
+| Port | Where |
+|---|---|
+| N_Port | On the server or storage |
+| F_Port | On the switch, to an N_Port |
+| E_Port | On the switch, to another switch. The link is called an **ISL** |
+| TE_Port | Cisco: an ISL that carries several VSANs |
+| G_Port, U_Port | Brocade: not decided yet |
 
-- **Domain ID**: Unique 8-bit identifier for each switch in a fabric (1–239 valid; 0 and 240–255 reserved)
-- **Area ID**: 8-bit identifier for a port group within a switch
-- **Port ID (FCID)**: 24-bit address = Domain ID (8) + Area ID (8) + Port ID (8) — assigned during fabric login
-- Fabric Principal Switch: elected via FSPF; assigns Domain IDs to other switches during merge
-- Domain ID conflicts cause fabric segmentation — critical exam topic
-
-## Fabric Login Sequence
-
-1. **FLOGI (Fabric Login)**: N_Port sends FLOGI to well-known address FF:FF:FE requesting a Fibre Channel address (FCID)
-2. **PLOGI (Port Login)**: N_Port logs in to another N_Port or F_Port to establish session
-3. **PRLI (Process Login)**: Upper-layer protocol login (e.g., SCSI-3 or NVMe); establishes exchange parameters
-4. **LOGO (Logout)**: Terminates session; can be implicit (link down) or explicit
-
-## Fabric Services (Well-Known Addresses)
+## Well-known addresses
 
 | Address | Service |
 |---|---|
-| FF:FF:FE | Fabric Login (FLOGI) |
-| FF:FF:FD | Fabric Controller |
-| FF:FF:FC | Name Server (FCNS) — registers WWPNs and FCIDs |
-| FF:FF:FB | Fabric Configuration Server |
-| FF:FF:FA | Management Server |
+| FF:FF:FE | Fabric login |
+| FF:FF:FD | Fabric controller |
+| FF:FF:FC | Name server |
+| FF:FF:FB | **Time** server |
+| FF:FF:FA | **Management** server |
 
-## Study Checklist
+## Layers
 
-- [ ] Explain each FC layer (FC-0 through FC-4) with one sentence
-- [ ] Distinguish F_Port, E_Port, N_Port, and G_Port by connection type
-- [ ] Explain WWPN vs WWNN and which is used for zoning
-- [ ] Describe the FCID 24-bit structure from memory
-- [ ] Walk through the complete fabric login sequence (FLOGI → PLOGI → PRLI)
-- [ ] Know the Name Server well-known address and its function
-- [ ] Explain what triggers fabric segmentation due to Domain ID conflict
+| Layer | For |
+|---|---|
+| FC-0 | Cables, light and SFPs |
+| FC-1 | How bits are coded |
+| FC-2 | Frames, and flow control with buffer credits |
+| FC-3 | Common services, rarely used |
+| FC-4 | What is carried: SCSI, NVMe or FICON |
+
+## Check yourself
+
+- [ ] I can draw the login steps without help
+- [ ] I know why zoning uses the WWPN
+- [ ] I can explain what happens when two switches have the same domain ID
+
+Sources: [SNIA dictionary](https://www.snia.org/education/online-dictionary/term/well-known-address),
+[IBM: addressing in Fibre Channel](https://www.redbooks.ibm.com/abstracts/tips0202.html).

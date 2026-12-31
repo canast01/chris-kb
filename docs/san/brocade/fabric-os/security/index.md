@@ -1,40 +1,39 @@
 ---
 tags:
+  - brocade
   - san
+  - fabric-os
   - security
-description: "FabricOS hardening — RBAC, RADIUS/TACACS+, SSH configuration, SCC/DCC policies, and secure fabric practices."
+description: "Fabric OS security: sign-in, access control, encryption and a hardening checklist."
 ---
-# FabricOS — Security
+# Fabric OS — Security
 
 <div class="kb-summary">
-FabricOS hardening — RBAC, RADIUS/TACACS+, SSH configuration, SCC/DCC policies, and secure fabric practices.
+Whoever controls the switches can cut every server off from its disks. Protect them well.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>LDAP, RADIUS, SSH key, and local account configuration.</span>
+  <span>Directory, SSH keys and local accounts.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>FC-SP, DCC/SCC policies, roles, and zone enforcement.</span>
+  <span>Roles, and which switches and devices may join.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Management plane TLS and in-flight data protection.</span>
+  <span>Web access, SNMP and data on the way.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baseline, audit logging, and SIEM integration.</span>
+  <span>Checklist, with the default zone and logs.</span>
 </a>
 
 </div>
-
-> Part of the [Brocade Fabric OS](../index.md) reference.
-

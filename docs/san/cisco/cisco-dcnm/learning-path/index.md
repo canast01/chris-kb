@@ -1,100 +1,80 @@
 ---
 tags:
-  - learning-path
+  - cisco
   - san
-description: "Recommended reading order for Cisco DCNM (Nexus Dashboard Fabric Controller). Follow these stages in order to build a complete mental model before working..."
+  - dcnm
+  - learning
+description: "A short learning path for the old Cisco DCNM: keep it running safely, and move to Nexus Dashboard."
 ---
 # Cisco DCNM — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Cisco DCNM (Nexus Dashboard Fabric Controller). Follow these stages in order to build a complete mental model before working with it in production.
+Only for people who still have to look after DCNM. New to Cisco SAN? Learn MDS first.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco DCNM 11.x (no longer supported)*
 </div>
 
+!!! danger "DCNM is no longer supported"
+    Cisco's support ended on **30 April 2026** ([Cisco's notice](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html)). There are no more security fixes. Its successor runs on [Nexus Dashboard](../../nexus-dashboard/index.md). Use these pages only until you have moved.
+
+
+## Before you begin
+
+- New to Cisco SAN? Start with [Cisco MDS](../../mds/learning-path/index.md)
+- Setting up something new? Don't use DCNM. Go to [Nexus Dashboard](../../nexus-dashboard/learning-path/index.md)
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. Understand"
+b: "2. Set up"
+c: "3. Daily work"
+d: "4. Protect"
+e: "5. Find faults"
+a -> b -> c -> d -> e
 ```
 
-## Stage 1 — Architecture
+## The path
 
-**Goal**: Understand DCNM's role as the SAN and LAN fabric management platform, its discovery model, and its evolution toward Nexus Dashboard Fabric Controller (NDFC).
+### 1. Understand
 
-**Read in this order**:
+- [How It Works](../architecture/how-it-works.md): what DCNM does, and what the switches do
+- [Integrations](../architecture/integrations.md): what depends on it
 
-- [How It Works](../architecture/how-it-works/) — DCNM architecture: fabric discovery via SNMP/SSH, POAP (Power On Auto Provisioning) for zero-touch switch bring-up, topology view construction, zone management database, performance collection from MDS and Nexus switches
-- [Design Standards](../architecture/design-standards/) — Deployment mode selection (OVA vs ISO, standalone vs HA), SAN vs LAN fabric scope, seed switch strategy for discovery, migration path from standalone DCNM to NDFC on Nexus Dashboard
-- [Integrations](../architecture/integrations/) — MDS 9000 SAN fabric management, Nexus LAN fabric integration, TACACS+/LDAP for management RBAC, Cisco Intersight for cloud management, syslog export to SIEM
+**Go on when** you have a list of everything that uses your DCNM.
 
-**Why first**: DCNM sits above the switch fabric — understanding the boundary between switch-level config (NX-OS) and DCNM-managed config is essential before making changes from either interface.
+### 2. Set up: plan the move
 
----
+- [Install and Upgrade](../operations/install-upgrade.md): the way to its successor
+- [Backup and Restore](../operations/backup-restore.md): save everything first
 
-## Stage 2 — Deployment
+**Go on when** the move has a date, and a backup is in another place.
 
-**Goal**: Install DCNM, discover fabrics, and configure POAP for future switch provisioning.
+### 3. Daily work
 
-**Read**:
+- [Health Checks](../operations/health-checks.md): what to look at
+- [Procedures](../operations/procedures.md): common tasks
 
-- [Deploy](../deploy/) — OVA/ISO deployment, initial configuration wizard, seed switch entry for fabric discovery, POAP configuration for zero-touch provisioning, license activation
-- [Install & Upgrade](../operations/install-upgrade/) — DCNM version upgrade procedure, database backup before upgrade, migration to NDFC on Nexus Dashboard, post-upgrade fabric re-discovery
+**Go on when** you can do each task **on the switch** too.
 
----
+### 4. Protect
 
-## Stage 3 — Operations
+- [Security](../security/index.md): close it off
+- [Hardening](../security/hardening.md): checklist
 
-**Goal**: Use DCNM to manage SAN zones, monitor topology, deploy firmware updates, and respond to fabric events.
+**Go on when** only the management network can reach it.
 
-**Read in this order**:
+### 5. Find faults
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check fabric discovery status, switch reachability, POAP device queue, pending firmware compliance alerts
-- [CLI Reference](../operations/cli-reference/) — DCNM REST API for fabric topology queries, zone management, switch provisioning; `dcnm-cli` for appliance management
-- [Procedures](../operations/procedures/) — SAN zone create/modify/delete via DCNM GUI, firmware upgrade deployment to switch group, POAP device onboarding, topology-based path tracing
-- [Backup & Restore](../operations/backup-restore/) — DCNM database backup, configuration export, restore to new DCNM instance, switch config archive management
-- [Scripts](../operations/scripts/) — Automated switch inventory export via REST API, zone change audit reports, firmware compliance matrix generation
+- [Common Issues](../troubleshooting/common-issues.md): symptoms and fixes
+- [Diagnostics](../troubleshooting/diagnostics.md): logs and tests
 
----
+**Go on when** you can tell a DCNM fault from a SAN fault.
 
-## Stage 4 — Security
+## Finished?
 
-**Goal**: Enforce RBAC in DCNM and secure both the management appliance and its connections to switches.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — DCNM RBAC roles (Network-Admin, Network-Operator, Zone-Admin), fabric-scoped permissions, LDAP group-to-role mapping
-- [Authentication](../security/authentication/) — LDAP/AD integration for DCNM login, local admin hardening, HTTPS certificate configuration, switch SSH credential management in DCNM
-- [Encryption](../security/encryption/) — HTTPS enforcement for DCNM portal, TLS for switch SSH connections, encrypted DCNM database credentials, SCP for config archive transfers
-- [Hardening](../security/hardening/) — Restrict DCNM management network exposure, disable HTTP, audit log export to SIEM, enforce zone change approval workflows
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose discovery failures, POAP issues, zone push errors, and stale topology data.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Switch not discovered after seed entry, POAP device stuck in pending, zone activation from DCNM failing, topology links missing for known ISL
-- [Diagnostics](../troubleshooting/diagnostics/) — DCNM application logs, fabric re-discovery trigger, switch SNMP credential revalidation, SSH connectivity test from DCNM to switch, REST API health check
-- [Escalation](../troubleshooting/escalation/) — Cisco TAC case for DCNM bugs, log bundle collection from DCNM appliance, NX-OS `show tech-support` for switch-side issues
-
-**Why last**: Troubleshooting DCNM requires understanding both the NX-OS fabric model (what DCNM discovers) and the DCNM collection pipeline — context built in the Architecture and Operations stages.
-
----
-
-## See also
-
-- [Cisco Dcnm — Deploy](../deploy/)
-- [Cisco Dcnm — Procedures](../operations/procedures/)
-- [Cisco Dcnm — Common Issues](../troubleshooting/common-issues/)
+- [ ] Zoning and VSANs are saved, and I can manage them without DCNM
+- [ ] The new tool shows all switches
+- [ ] DCNM is off, and its passwords are changed

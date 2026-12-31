@@ -1,35 +1,56 @@
 ---
 tags:
-  - architecture
+  - brocade
   - san
-description: "Fabric OS runs on Brocade/Broadcom FC switches in dual-fabric core-edge topology. Principal switch election, distributed name server, WWN-based zoning..."
+  - fabric-os
+  - architecture
+description: "Fabric OS architecture: two separate fabrics, zoning, links between switches, ports and design standards."
 ---
 # Brocade Fabric OS — Architecture
 
 <div class="kb-summary">
-Fabric OS runs on Brocade/Broadcom FC switches in dual-fabric core-edge topology. Principal switch election, distributed name server, WWN-based zoning, ISL trunks, Virtual Fabrics (FID partitioning), and MAPS health monitoring are the core platform mechanisms.
+Every server has a path through each of two separate fabrics. If one fabric fails, the other carries on.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
-
-![Brocade Fabric OS — Architecture — Diagram](../../../../assets/san-brocade-fabric-os-architecture-diagram.svg)
-![Fabric OS Architecture](../../../../assets/fabric-os-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with SANnav, vCenter, and storage arrays.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Dual-fabric design, zoning model, domain ID, and ISL trunking standards.</span></a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Login, name server, zoning and links.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>SANnav, vCenter and storage arrays.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Names, zoning, links and security.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open for management.</span>
+</a>
+
 </div>
 
-## Platform Reference
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Server with two ports"
+a: "Fabric A"
+b: "Fabric B"
+s: "Storage, both controllers" {shape: cylinder}
+h -> a -> s
+h -> b -> s
+```
 
-| Platform | Type | Max Ports | Notes |
-|---|---|---|---|
-| G620 | Fixed | 64× 32G FC | Mid-range |
-| G720 | Fixed | 64× 64G FC | High-performance fixed |
-| X7-4 | Director | Up to 192 FC | 4-slot director — dual CP, non-disruptive upgrades |
-| X7-8 | Director | Up to 384 FC | 8-slot director — dual CP, non-disruptive upgrades |
-| 6510 | Fixed | 48× 16G FC | End-of-sale — plan migration |
+**Never connect fabric A with fabric B.** One mistake would then reach both.
 
-## Dual-Fabric Topology
-
+The models and port numbers are on the [Fabric OS page](../index.md#models).

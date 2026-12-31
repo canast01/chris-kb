@@ -48,16 +48,7 @@ Brocade SANnav is a SAN management platform delivered in two variants:
 
 ## Supported Hardware
 
-| Platform | Gen | Max Ports | Notes |
-|---|---|---|---|
-| G730 Director | Gen 7 | 384 | 64G FC, NVMe-oF |
-| G720 Director | Gen 7 | 192 | 32/64G FC |
-| G630 Director | Gen 6 | 384 | 32G FC |
-| G620 Director | Gen 6 | 128 | 32G FC |
-| X7-8 Director | Gen 7 | 512 | 64G FC, high density |
-| X6-8 Director | Gen 6 | 512 | 32G FC |
-
-Legacy Gen 5 hardware (6510, 6520, DCX 8510) is supported in monitoring mode with reduced feature availability.
+SANnav 3.0.1 manages Gen 6, Gen 7 and Gen 8 switches, and a few Gen 5 extension models. Each one needs a minimum Fabric OS version, so check the table in the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) before you upgrade. The switches and their ports are in the [model list](../../fabric-os/index.md#models).
 
 ## Network Requirements
 
@@ -72,21 +63,7 @@ Legacy Gen 5 hardware (6510, 6520, DCX 8510) is supported in monitoring mode wit
 
 ## VM Sizing
 
-### Management Portal
-
-| Environment | vCPU | RAM | Storage | Max Switches |
-|---|---|---|---|---|
-| Small (≤ 50 switches) | 8 | 32 GB | 300 GB | 50 |
-| Medium (≤ 150 switches) | 16 | 64 GB | 500 GB | 150 |
-| Large (≤ 300 switches) | 24 | 96 GB | 1 TB | 300 |
-
-### Global View
-
-| Environment | vCPU | RAM | Storage | Max Portals |
-|---|---|---|---|---|
-| Standard | 8 | 32 GB | 500 GB | 10 |
-
-Hypervisors supported: VMware ESXi 6.7+, 7.x; KVM.
+SANnav is sized by switch **ports**, and not by switches. See [the sizes for version 3.0.1](index.md#size-of-the-management-portal-version-301).
 
 ## Internal Services
 
