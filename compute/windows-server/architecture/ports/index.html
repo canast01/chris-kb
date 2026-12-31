@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update...">
+        <meta name="description" content="Firewall ports for Windows Server: remote management, event forwarding, updates, monitoring and backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for Windows Server: remote management, event forwarding, updates, monitoring and backup.", "dateModified": "2026-12-31", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update..." />
+<meta property="og:description" content="Firewall ports for Windows Server: remote management, event forwarding, updates, monitoring and backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update..." />
+<meta property="twitter:description" content="Firewall ports for Windows Server: remote management, event forwarding, updates, monitoring and backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/ports.png" />
 </head>
   
@@ -2308,10 +2308,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-remote-management" class="md-nav__link">
+  <a href="#remote-management-to-the-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Remote Management
+        Remote management to the server
       
     </span>
   </a>
@@ -2319,10 +2319,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-monitoring-agents" class="md-nav__link">
+  <a href="#domain-dns-and-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Monitoring Agents
+        Domain, DNS and time
       
     </span>
   </a>
@@ -2330,10 +2330,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-monitoring-and-event-reporting" class="md-nav__link">
+  <a href="#updates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Monitoring and Event Reporting
+        Updates
       
     </span>
   </a>
@@ -2341,10 +2341,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-domain-time-and-updates" class="md-nav__link">
+  <a href="#event-forwarding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Domain, Time, and Updates
+        Event forwarding
       
     </span>
   </a>
@@ -2352,10 +2352,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-backup-agent" class="md-nav__link">
+  <a href="#monitoring-and-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Backup Agent
+        Monitoring and backup
       
     </span>
   </a>
@@ -2363,10 +2363,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
+  <a href="#failover-clusters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Zone Summary
+        Failover clusters
       
     </span>
   </a>
@@ -7649,295 +7649,164 @@
 
 <h1 id="windows-server-ports-and-network-requirements">Windows Server — Ports and Network Requirements<a class="headerlink" href="#windows-server-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Windows Server in a managed enterprise environment. Covers remote management (RDP, WinRM, DCOM), monitoring, Windows Update, and backup agent access.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>The firewall ports to manage, update, monitor and back up a Windows server.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="Windows Server — Ports and Network Requirements" src="../../../../assets/compute-windows-server-architecture-ports.svg" /></p>
+<p><img alt="Windows Server — Ports and Network Requirements diagram: Admin workstation or jump host, Windows server, Domain controllers, WSUS or Windows Update" src="kroki-generated-b2be24d9-a6f1-3f35-923a-588266ceb04f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>RDP (3389) must only be reachable from jump hosts — never expose directly to the internet</li>
-<li>WinRM (5985/5986) is the preferred remote management channel for Ansible and PowerShell remoting — use 5986 (HTTPS) in production</li>
-<li>DCOM/RPC (135 + dynamic ports) is needed for Windows admin tools (Server Manager, remote event logs, registry) — restrict where possible</li>
-<li>Restrict all management ports to the management source IP range at the Windows Firewall level</li>
+<li>Allow management ports <strong>only from admin workstations or jump hosts</strong>. Never open Remote Desktop to the internet.</li>
+<li>Open only what you use. The server's own firewall and the network firewall must both allow it.</li>
 </ul>
-<hr />
-<h2 id="inbound-remote-management">Inbound — Remote Management<a class="headerlink" href="#inbound-remote-management" title="Permanent link">&para;</a></h2>
+<h2 id="remote-management-to-the-server">Remote management to the server<a class="headerlink" href="#remote-management-to-the-server" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>3389</td>
-<td>TCP</td>
-<td>Jump hosts, admin workstations</td>
-<td>RDP — Remote Desktop Protocol (graphical management)</td>
-</tr>
-<tr>
 <td>5985</td>
 <td>TCP</td>
-<td>Ansible control node, PowerShell remoting source</td>
-<td>WinRM HTTP (non-production only)</td>
+<td>PowerShell remoting and WinRM over HTTP</td>
 </tr>
 <tr>
 <td>5986</td>
 <td>TCP</td>
-<td>Ansible control node, PowerShell remoting source</td>
-<td>WinRM HTTPS (production — encrypted PS remoting)</td>
+<td>WinRM over HTTPS. Needs a certificate and a listener</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP, UDP</td>
+<td>Remote Desktop</td>
 </tr>
 <tr>
 <td>22</td>
 <td>TCP</td>
-<td>Jump hosts (if OpenSSH installed)</td>
-<td>SSH — optional; enabled via Windows optional feature</td>
+<td>OpenSSH, if you use it. Windows Server 2025 has it installed, but you still turn it on</td>
 </tr>
 <tr>
 <td>445</td>
 <td>TCP</td>
-<td>Management systems, domain controllers</td>
-<td>SMB — Group Policy, SYSVOL, admin file shares (ADMIN$)</td>
+<td>File shares, including admin shares</td>
 </tr>
 <tr>
-<td>135</td>
+<td>135 and 49152–65535</td>
 <td>TCP</td>
-<td>Management workstations</td>
-<td>DCOM/RPC endpoint mapper (Windows admin tools)</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>Management workstations</td>
-<td>Dynamic RPC (Server Manager, remote registry, WMI)</td>
+<td>Older consoles, remote WMI and other RPC tools</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="inbound-monitoring-agents">Inbound — Monitoring Agents<a class="headerlink" href="#inbound-monitoring-agents" title="Permanent link">&para;</a></h2>
+<p><strong>Is 5985 safe?</strong> After sign-in, PowerShell remoting encrypts its traffic on <strong>both</strong> ports. In a domain, connect by <strong>computer name</strong>, so Kerberos also proves which server you reached. Use 5986 when Kerberos can't be used, such as with an IP address or a server outside the domain. Don't allow Basic authentication over 5985, because it has no encryption.</p>
+<h2 id="domain-dns-and-time">Domain, DNS and time<a class="headerlink" href="#domain-dns-and-time" title="Permanent link">&para;</a></h2>
+<p>A domain member needs several ports to its domain controllers. Use the
+<a href="../../active-directory/architecture/ports/#clients-and-member-servers-to-a-dc">Active Directory port list</a>.</p>
+<h2 id="updates">Updates<a class="headerlink" href="#updates" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>From the server to</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9182</td>
-<td>TCP</td>
-<td>Prometheus scraper</td>
-<td>windows_exporter — OS metrics (WMI-based)</td>
-</tr>
-<tr>
-<td>10050</td>
-<td>TCP</td>
-<td>Zabbix Server / Proxy</td>
-<td>Zabbix agent passive mode</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-monitoring-and-event-reporting">Outbound — Monitoring and Event Reporting<a class="headerlink" href="#outbound-monitoring-and-event-reporting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10051</td>
-<td>TCP</td>
-<td>Zabbix Server / Proxy</td>
-<td>Zabbix agent active mode</td>
-</tr>
-<tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>Windows Event Log forwarding</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-domain-time-and-updates">Outbound — Domain, Time, and Updates<a class="headerlink" href="#outbound-domain-time-and-updates" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP / Domain Controller</td>
-<td>W32tm time synchronisation</td>
-</tr>
-<tr>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>DNS server</td>
-<td>Name resolution</td>
-</tr>
-<tr>
-<td>389/636</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAP/LDAPS — domain authentication</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Active Directory DCs</td>
-<td>Kerberos</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Domain Controllers</td>
-<td>Group Policy, SYSVOL, NETLOGON</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>WSUS server or windowsupdate.microsoft.com</td>
-<td>Windows Update</td>
-</tr>
-<tr>
-<td>8530/8531</td>
-<td>TCP</td>
-<td>WSUS server (self-hosted)</td>
-<td>WSUS HTTP/HTTPS update delivery</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-backup-agent">Outbound — Backup Agent<a class="headerlink" href="#outbound-backup-agent" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8400</td>
-<td>TCP</td>
-<td>Commvault CommServe / Media Agent</td>
-<td>Commvault backup agent</td>
-</tr>
-<tr>
-<td>1556</td>
-<td>TCP</td>
-<td>NetBackup Primary Server</td>
-<td>NetBackup client connection</td>
-</tr>
-<tr>
-<td>9392</td>
-<td>TCP</td>
-<td>Veeam VBR Server</td>
-<td>Veeam agent-based backup</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Jump hosts</td>
-<td>Windows Server</td>
-<td>3389</td>
-<td>RDP — restrict to jump host IPs only</td>
+<td>WSUS server</td>
+<td>8530 / 8531 TCP</td>
+<td>HTTP and HTTPS. Older setups can use 80 and 443. <strong>With HTTPS, keep the HTTP port open too</strong></td>
 </tr>
 <tr>
-<td>Ansible / PS remoting</td>
-<td>Windows Server</td>
-<td>5986</td>
-<td>WinRM HTTPS — encrypted PS sessions</td>
-</tr>
-<tr>
-<td>Management tools</td>
-<td>Windows Server</td>
-<td>135, 49152-65535</td>
-<td>DCOM/RPC — restrict range where possible</td>
-</tr>
-<tr>
-<td>Prometheus</td>
-<td>Windows Server</td>
-<td>9182</td>
-<td>windows_exporter scrape</td>
-</tr>
-<tr>
-<td>Windows Server</td>
-<td>NTP</td>
-<td>123 UDP</td>
-<td>Time sync</td>
-</tr>
-<tr>
-<td>Windows Server</td>
-<td>WSUS / WU</td>
-<td>443, 8530</td>
-<td>Patch delivery</td>
-</tr>
-<tr>
-<td>Windows Server</td>
-<td>AD / DNS</td>
-<td>389, 636, 88, 445</td>
-<td>Domain membership</td>
+<td>Windows Update</td>
+<td>80 and 443 TCP</td>
+<td>Allow Microsoft's <strong>names</strong>, not IP addresses, because the addresses change</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="event-forwarding">Event forwarding<a class="headerlink" href="#event-forwarding" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td>Windows event collector</td>
+<td>5985 TCP (HTTP) or 5986 TCP (HTTPS), when the server starts the connection</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>Server</td>
+<td>The same ports, when the collector starts the connection</td>
+</tr>
+</tbody>
+</table>
+<p>Windows event forwarding uses WinRM, <strong>not syslog</strong>. Port 514 is only for a separate syslog agent, so use that product's port list.</p>
+<h2 id="monitoring-and-backup">Monitoring and backup<a class="headerlink" href="#monitoring-and-backup" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Port</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prometheus <code>windows_exporter</code></td>
+<td>9182 TCP by default</td>
+<td>Prometheus to the server. Its metrics page has no sign-in by default, so limit who can reach it</td>
+</tr>
+<tr>
+<td>Backup agents</td>
+<td>Different for each product</td>
+<td><a href="../../../../backup/products/commvault/architecture/ports/">Commvault</a>, <a href="../../../../backup/products/netbackup/architecture/ports/">NetBackup</a>, <a href="../../../../backup/products/veeam/architecture/ports/">Veeam</a></td>
+</tr>
+</tbody>
+</table>
+<p>For any other agent, use the vendor's port list.</p>
+<h2 id="failover-clusters">Failover clusters<a class="headerlink" href="#failover-clusters" title="Permanent link">&para;</a></h2>
+<p>Cluster nodes need more ports between them. See
+<a href="../../sql-server/architecture/ports/#failover-cluster-nodes">cluster ports</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># From jump host — test RDP port</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">windows-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">3389</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># From Ansible / PS remoting host — test WinRM</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">windows-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">5986</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># From Prometheus server — test windows_exporter</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Invoke-WebRequest</span> <span class="n">http</span><span class="p">://&lt;</span><span class="n">windows-server</span><span class="p">&gt;:</span><span class="n">9182</span><span class="p">/</span><span class="n">metrics</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># From Windows Server — test NTP sync</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># From Windows Server — test AD connectivity</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># From Windows Server — test WSUS</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">wuauclt</span> <span class="p">/</span><span class="n">detectnow</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">Get-WindowsUpdateLog</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s2">"AU detected"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">5</span>
+<p>From the admin workstation:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$s</span> <span class="p">=</span> <span class="s1">'server01.example.com'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">5985</span><span class="p">,</span> <span class="n">3389</span><span class="p">,</span> <span class="n">445</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nv">$r</span> <span class="p">=</span> <span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="nv">$s</span> <span class="n">-Port</span> <span class="nv">$_</span> <span class="n">-WarningAction</span> <span class="n">SilentlyContinue</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="s1">'{0,5}  {1}'</span> <span class="o">-f</span> <span class="nv">$_</span><span class="p">,</span> <span class="nv">$r</span><span class="p">.</span><span class="n">TcpTestSucceeded</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="nv">$s</span> <span class="n">-Authentication</span> <span class="k">Default</span>
 </code></pre></div>
+<p>It works when the ports you need show <code>True</code> and <code>Test-WSMan</code> returns a version.</p>
+<p>On the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-State</span> <span class="n">Listen</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LocalPort</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LocalAddress</span><span class="p">,</span> <span class="n">LocalPort</span><span class="p">,</span> <span class="n">OwningProcess</span>
+</code></pre></div>
+<p>To make the server look for updates now, use this. <code>wuauclt /detectnow</code> was <strong>removed in Windows Server 2016</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$AutoUpdates</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">-ComObject</span> <span class="s2">"Microsoft.Update.AutoUpdate"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$AutoUpdates</span><span class="p">.</span><span class="n">DetectNow</span><span class="p">()</span>
+</code></pre></div>
+<p>Nothing here was run on a real server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements">port list for Windows services</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds">Remote Desktop ports</a>,
+<a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security">PowerShell remoting security</a>,
+<a href="https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription">event forwarding</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus">WSUS setup</a>,
+<a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports">WSUS ports</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server">removed features</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse">OpenSSH</a>,
+<a href="https://github.com/prometheus-community/windows_exporter">windows_exporter</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Windows Server — Architecture</a></li>
-<li><a href="../../operations/">Windows Server — Operations</a></li>
 <li><a href="../../active-directory/architecture/ports/">Active Directory — Ports</a></li>
 <li><a href="../../sql-server/architecture/ports/">SQL Server — Ports</a></li>
 <li><a href="../../../../automation/ansible/architecture/ports/">Ansible — Ports</a></li>
@@ -7964,7 +7833,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

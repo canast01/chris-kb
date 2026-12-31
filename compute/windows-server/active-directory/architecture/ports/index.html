@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos...">
+        <meta name="description" content="Firewall ports for Active Directory: clients, apps, domain controllers and admin tools, and how to use fixed RPC ports.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for Active Directory: clients, apps, domain controllers and admin tools, and how to use fixed RPC ports.", "dateModified": "2026-12-31", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos..." />
+<meta property="og:description" content="Firewall ports for Active Directory: clients, apps, domain controllers and admin tools, and how to use fixed RPC ports." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos..." />
+<meta property="twitter:description" content="Firewall ports for Active Directory: clients, apps, domain controllers and admin tools, and how to use fixed RPC ports." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/ports.png" />
 </head>
   
@@ -2431,10 +2431,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#client-authentication-all-domain-joined-systems" class="md-nav__link">
+  <a href="#clients-and-member-servers-to-a-dc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Client Authentication — All Domain-Joined Systems
+        Clients and member servers to a DC
       
     </span>
   </a>
@@ -2442,10 +2442,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#application-integration-ldapldaps" class="md-nav__link">
+  <a href="#other-apps-and-linux-to-a-dc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Integration (LDAP/LDAPS)
+        Other apps and Linux to a DC
       
     </span>
   </a>
@@ -2453,10 +2453,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dns-domain-controller-as-dns-server" class="md-nav__link">
+  <a href="#dc-to-dc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DNS (Domain Controller as DNS Server)
+        DC to DC
       
     </span>
   </a>
@@ -2464,10 +2464,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dc-to-dc-replication-intra-site" class="md-nav__link">
+  <a href="#admin-tools-to-a-dc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DC-to-DC Replication (Intra-Site)
+        Admin tools to a DC
       
     </span>
   </a>
@@ -2475,32 +2475,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dc-to-dc-replication-inter-site-across-firewall" class="md-nav__link">
+  <a href="#fixed-rpc-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DC-to-DC Replication (Inter-Site — Across Firewall)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#remote-administration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remote Administration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Fixed RPC ports
       
     </span>
   </a>
@@ -8034,379 +8012,271 @@
 
 <h1 id="active-directory-ports-and-network-requirements">Active Directory — Ports and Network Requirements<a class="headerlink" href="#active-directory-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Microsoft Active Directory Domain Services. Covers client-to-DC authentication, DC-to-DC replication, DNS, LDAP, and Kerberos. Required for any firewall between clients and domain controllers, or between AD sites.</p>
-<p><em>Applies to: Windows Server 2019 / 2022 Active Directory</em></p>
+<p>The firewall ports that clients, apps, admin tools and other domain controllers (DCs) need to reach a DC.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025 Active Directory</em></p>
 </div>
-<p><img alt="Active Directory — Ports and Network Requirements" src="../../../../../assets/compute-windows-server-active-directory-architecture-ports.svg" /></p>
+<p><img alt="Active Directory — Ports and Network Requirements diagram: Clients and member servers, Other apps and Linux, Domain controller, Other domain controllers" src="kroki-generated-6861d681-8862-35e1-bcd8-0cff91d0446f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Active Directory uses a large dynamic RPC port range (49152–65535) for replication and some admin operations — this is difficult to firewall without restricting the range via GPO</li>
-<li>Restrict the dynamic RPC range using the registry key <code>HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\TCP/IP Port</code> (or Group Policy) to narrow the range for inter-site replication firewalls</li>
-<li>All domain-joined systems need at minimum: 53 (DNS), 88 (Kerberos), 389 (LDAP), 445 (SMB) to reach a DC in their site</li>
-<li>LDAPS (636) is strongly preferred over LDAP (389) for any non-Windows client or application integration — enable and enforce via Group Policy or CA-signed DC certificates</li>
+<li>You need the DC addresses, the client networks and a change window for the firewall.</li>
+<li>Not every port is needed everywhere. Microsoft says so too. Open what your setup uses, and test it.</li>
+<li>RPC uses port 135 first, then a <strong>dynamic port from 49152 to 65535</strong>. If only 135 is open, sign-in and replication fail in confusing ways.</li>
 </ul>
-<hr />
-<h2 id="client-authentication-all-domain-joined-systems">Client Authentication — All Domain-Joined Systems<a class="headerlink" href="#client-authentication-all-domain-joined-systems" title="Permanent link">&para;</a></h2>
+<h2 id="clients-and-member-servers-to-a-dc">Clients and member servers to a DC<a class="headerlink" href="#clients-and-member-servers-to-a-dc" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>53</td>
-<td>TCP/UDP</td>
-<td>All domain-joined clients</td>
-<td>DC (DNS server)</td>
-<td>DNS — domain name resolution (required first)</td>
+<td>TCP, UDP</td>
+<td>DNS, if the DC is the DNS server</td>
 </tr>
 <tr>
 <td>88</td>
-<td>TCP/UDP</td>
-<td>All domain-joined clients</td>
-<td>DC (KDC)</td>
-<td>Kerberos authentication</td>
+<td>TCP, UDP</td>
+<td>Kerberos sign-in</td>
 </tr>
 <tr>
-<td>389</td>
-<td>TCP/UDP</td>
-<td>All domain-joined clients</td>
-<td>DC</td>
-<td>LDAP — user and computer object queries</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>All domain-joined clients</td>
-<td>DC</td>
-<td>SMB — Group Policy application, SYSVOL access, NETLOGON</td>
+<td>123</td>
+<td><strong>UDP</strong></td>
+<td>Time</td>
 </tr>
 <tr>
 <td>135</td>
 <td>TCP</td>
-<td>All domain-joined clients</td>
-<td>DC</td>
-<td>RPC endpoint mapper (Netlogon, trust operations)</td>
+<td>RPC endpoint mapper: tells the client which dynamic port to use</td>
+</tr>
+<tr>
+<td>389</td>
+<td>TCP, <strong>UDP</strong></td>
+<td>LDAP. <strong>UDP is needed to find a DC</strong></td>
+</tr>
+<tr>
+<td>445</td>
+<td>TCP</td>
+<td>SMB: Group Policy files (SYSVOL) and logon scripts</td>
+</tr>
+<tr>
+<td>464</td>
+<td>TCP, UDP</td>
+<td>Password change</td>
 </tr>
 <tr>
 <td>49152–65535</td>
 <td>TCP</td>
-<td>All domain-joined clients</td>
-<td>DC</td>
-<td>Dynamic RPC (Netlogon, RPC-based admin)</td>
-</tr>
-<tr>
-<td>464</td>
-<td>TCP/UDP</td>
-<td>All domain-joined clients</td>
-<td>DC</td>
-<td>Kerberos password change (kpasswd)</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>All clients</td>
-<td>DC or NTP server</td>
-<td>NTP — Kerberos requires ≤5 min clock skew</td>
+<td>RPC for Netlogon and account lookups, unless you set <a href="#fixed-rpc-ports">fixed ports</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="application-integration-ldapldaps">Application Integration (LDAP/LDAPS)<a class="headerlink" href="#application-integration-ldapldaps" title="Permanent link">&para;</a></h2>
-<p>Non-Windows applications (Linux, vCenter, Nutanix, etc.) that integrate with AD for authentication:</p>
+<p>The Microsoft LDAP client can also ping the DC while it waits for an answer. If ping is blocked, slow requests can time out.</p>
+<h2 id="other-apps-and-linux-to-a-dc">Other apps and Linux to a DC<a class="headerlink" href="#other-apps-and-linux-to-a-dc" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>636</td>
 <td>TCP</td>
-<td>Application servers</td>
-<td>DC</td>
-<td>LDAPS — encrypted LDAP (preferred for all non-Windows integrations)</td>
+<td>LDAPS</td>
 </tr>
 <tr>
 <td>389</td>
 <td>TCP</td>
-<td>Application servers</td>
-<td>DC</td>
-<td>LDAP (plain-text — only if LDAPS not supported; add firewall encryption)</td>
-</tr>
-<tr>
-<td>3268</td>
-<td>TCP</td>
-<td>Application servers</td>
-<td>DC</td>
-<td>Global Catalog LDAP (multi-domain environments)</td>
+<td>LDAP. Use it with StartTLS, or with signing</td>
 </tr>
 <tr>
 <td>3269</td>
 <td>TCP</td>
-<td>Application servers</td>
-<td>DC</td>
-<td>Global Catalog LDAPS (preferred)</td>
+<td>Global catalog over TLS, for a forest with several domains</td>
+</tr>
+<tr>
+<td>3268</td>
+<td>TCP</td>
+<td>Global catalog without TLS</td>
 </tr>
 <tr>
 <td>88</td>
-<td>TCP/UDP</td>
-<td>Application servers</td>
-<td>DC (KDC)</td>
-<td>Kerberos (Linux Kerberos, NFS Kerberos, SMB Kerberos)</td>
+<td>TCP, UDP</td>
+<td>Kerberos</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="dns-domain-controller-as-dns-server">DNS (Domain Controller as DNS Server)<a class="headerlink" href="#dns-domain-controller-as-dns-server" title="Permanent link">&para;</a></h2>
+<ul>
+<li>LDAPS works when the DC has a suitable certificate. You don't turn it on with Group Policy.</li>
+<li><strong>Windows Server 2025 requires LDAP signing by default in new deployments</strong>, and after an upgrade if no signing policy was set. Apps that send a plain password over 389 stop working. Find them before you upgrade: events <strong>2887</strong> and <strong>2889</strong> in the Directory Service log.</li>
+</ul>
+<h2 id="dc-to-dc">DC to DC<a class="headerlink" href="#dc-to-dc" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>53</td>
-<td>UDP</td>
-<td>All DNS clients</td>
-<td>DNS queries (standard — all queries under 512 bytes)</td>
-</tr>
-<tr>
-<td>53</td>
-<td>TCP</td>
-<td>DNS resolvers, DCs</td>
-<td>DNS queries over 512 bytes, zone transfers</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="dc-to-dc-replication-intra-site">DC-to-DC Replication (Intra-Site)<a class="headerlink" href="#dc-to-dc-replication-intra-site" title="Permanent link">&para;</a></h2>
-<p>Intra-site replication is initiated by KCC using RPC over IP.</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>135</td>
 <td>TCP</td>
-<td>DC ↔ DC</td>
-<td>RPC endpoint mapper (replication setup)</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>DC ↔ DC</td>
-<td>Dynamic RPC — AD replication data</td>
-</tr>
-<tr>
-<td>389</td>
-<td>TCP/UDP</td>
-<td>DC ↔ DC</td>
-<td>LDAP replication</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>DC ↔ DC</td>
-<td>SMB — SYSVOL/NETLOGON DFS replication (DFSR)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="dc-to-dc-replication-inter-site-across-firewall">DC-to-DC Replication (Inter-Site — Across Firewall)<a class="headerlink" href="#dc-to-dc-replication-inter-site-across-firewall" title="Permanent link">&para;</a></h2>
-<p>For inter-site replication through a perimeter or WAN firewall. Restrict the dynamic RPC range to a known set of ports on the DC for manageability.</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>DC (Site A) ↔ DC (Site B)</td>
 <td>RPC endpoint mapper</td>
 </tr>
 <tr>
 <td>49152–65535</td>
 <td>TCP</td>
-<td>DC (Site A) ↔ DC (Site B)</td>
-<td>Dynamic RPC for replication — restrict range via registry or GPO</td>
+<td>Directory replication and SYSVOL replication (DFSR). <strong>Both use RPC</strong></td>
+</tr>
+<tr>
+<td>53</td>
+<td>TCP, UDP</td>
+<td>DNS</td>
+</tr>
+<tr>
+<td>88</td>
+<td>TCP, UDP</td>
+<td>Kerberos</td>
+</tr>
+<tr>
+<td>123</td>
+<td>UDP</td>
+<td>Time</td>
 </tr>
 <tr>
 <td>389</td>
-<td>TCP/UDP</td>
-<td>DC (Site A) ↔ DC (Site B)</td>
-<td>LDAP replication</td>
+<td>TCP, UDP</td>
+<td>LDAP</td>
 </tr>
 <tr>
 <td>445</td>
 <td>TCP</td>
-<td>DC (Site A) ↔ DC (Site B)</td>
-<td>DFSR (SYSVOL) — DFS replication uses SMB</td>
+<td>SMB. DFSR itself uses it only when it creates a new, empty replicated folder</td>
 </tr>
 <tr>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>DC (Site A) ↔ DC (Site B)</td>
-<td>DNS zone transfer (if DCs are DNS servers for both sites)</td>
+<td>464</td>
+<td>TCP, UDP</td>
+<td>Password change</td>
+</tr>
+<tr>
+<td>636, 3268, 3269</td>
+<td>TCP</td>
+<td>LDAPS and global catalog, if you use them</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="remote-administration">Remote Administration<a class="headerlink" href="#remote-administration" title="Permanent link">&para;</a></h2>
+<p>The list is the same inside a site and between sites.</p>
+<h2 id="admin-tools-to-a-dc">Admin tools to a DC<a class="headerlink" href="#admin-tools-to-a-dc" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>3389</td>
+<td>9389</td>
 <td>TCP</td>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>RDP — remote desktop for DC management</td>
+<td>Active Directory Web Services. <strong>The Active Directory PowerShell module needs it</strong></td>
 </tr>
 <tr>
-<td>5985</td>
+<td>135 and 49152–65535</td>
 <td>TCP</td>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>WinRM — PowerShell remoting (HTTP)</td>
+<td>Older consoles and remote WMI</td>
 </tr>
 <tr>
-<td>5986</td>
+<td>389</td>
 <td>TCP</td>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>WinRM — PowerShell remoting (HTTPS)</td>
+<td>Directory consoles</td>
 </tr>
 <tr>
 <td>445</td>
 <td>TCP</td>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>SMB — administrative file share access (SYSVOL, admin$)</td>
+<td>Files on the DC</td>
 </tr>
 <tr>
-<td>135</td>
+<td>5985 / 5986</td>
 <td>TCP</td>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>DCOM/RPC (Windows admin tools: ADUC, DNS Manager, etc.)</td>
+<td>PowerShell remoting</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP, UDP</td>
+<td>Remote Desktop</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<p>Allow these only from admin workstations or jump hosts.</p>
+<h2 id="fixed-rpc-ports">Fixed RPC ports<a class="headerlink" href="#fixed-rpc-ports" title="Permanent link">&para;</a></h2>
+<p>You can give RPC fixed ports, so the firewall doesn't need the whole range. Set <strong>both</strong> values on <strong>every</strong> DC, with a <strong>different</strong> free port for each:</p>
 <table>
 <thead>
 <tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Registry key under <code>HKLM\SYSTEM\CurrentControlSet\Services</code></th>
+<th>Value (DWORD)</th>
+<th>To apply it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All domain clients</td>
-<td>DC</td>
-<td>53, 88, 389, 445, 135, 464</td>
-<td>Core auth — all domain-joined systems</td>
+<td><code>NTDS\Parameters</code></td>
+<td><code>TCP/IP Port</code></td>
+<td>Restart the DC</td>
 </tr>
 <tr>
-<td>All domain clients</td>
-<td>DC</td>
-<td>49152-65535 TCP</td>
-<td>Dynamic RPC — restrict range in GPO if firewalled</td>
-</tr>
-<tr>
-<td>App servers (non-Windows)</td>
-<td>DC</td>
-<td>636, 3268/3269</td>
-<td>LDAPS preferred over LDAP</td>
-</tr>
-<tr>
-<td>DC ↔ DC (intra-site)</td>
-<td>DC ↔ DC</td>
-<td>135, 445, 49152-65535</td>
-<td>Replication — typically same L2</td>
-</tr>
-<tr>
-<td>DC ↔ DC (inter-site)</td>
-<td>DC ↔ DC</td>
-<td>135, 445, 389, 49152-65535</td>
-<td>Inter-site firewall; restrict dynamic range</td>
-</tr>
-<tr>
-<td>Admin workstations</td>
-<td>DC</td>
-<td>3389, 5985, 5986</td>
-<td>Management — restrict to jump hosts</td>
+<td><code>Netlogon\Parameters</code></td>
+<td><code>DCTcpipPort</code></td>
+<td>Restart the Netlogon service</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<ul>
+<li><strong>Clients use both ports too</strong>, not only other DCs. Open both ports from the client networks.</li>
+<li>If both values use the same port, event <strong>5809</strong> reports a conflict. The same event can appear after a Netlogon restart with a unique port, and Microsoft says you can ignore it then.</li>
+<li>DFSR isn't covered by these values. It needs its own fixed port, or the dynamic range.</li>
+<li>Back up the registry first, change one DC at a time, and check replication before the next one. Keep the dynamic range open until every DC works.</li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># From a domain-joined client — test core AD ports</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">389</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">636</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">88</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">445</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># From a Linux client — test Kerberos and LDAP</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">nc</span> <span class="n">-zv</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">88</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nc</span> <span class="n">-zv</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">636</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Test DNS resolution of the domain</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">nslookup</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="p">&lt;</span><span class="n">dc-ip</span><span class="p">&gt;</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">nslookup</span> <span class="n">-type</span><span class="p">=</span><span class="n">SRV</span> <span class="n">_kerberos</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="p">&lt;</span><span class="n">dc-ip</span><span class="p">&gt;</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># From a DC — check replication health</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c"># From a DC — check DNS zone transfer</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">dnscmd</span> <span class="n">dc01</span> <span class="p">/</span><span class="n">zoneprint</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="p">|</span> <span class="n">head</span> <span class="p">-</span><span class="n">30</span>
+<p>Run this on a client. It only tests the connection:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$dc</span> <span class="p">=</span> <span class="s1">'dc01.example.com'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">53</span><span class="p">,</span> <span class="n">88</span><span class="p">,</span> <span class="n">135</span><span class="p">,</span> <span class="n">389</span><span class="p">,</span> <span class="n">445</span><span class="p">,</span> <span class="n">464</span><span class="p">,</span> <span class="n">636</span><span class="p">,</span> <span class="n">9389</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nv">$r</span> <span class="p">=</span> <span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="nv">$dc</span> <span class="n">-Port</span> <span class="nv">$_</span> <span class="n">-WarningAction</span> <span class="n">SilentlyContinue</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="s1">'{0,5}  {1}'</span> <span class="o">-f</span> <span class="nv">$_</span><span class="p">,</span> <span class="nv">$r</span><span class="p">.</span><span class="n">TcpTestSucceeded</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Resolve-DnsName</span> <span class="n">-Type</span> <span class="n">SRV</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
 </code></pre></div>
+<ul>
+<li><code>Test-NetConnection</code> tests <strong>TCP only</strong>. <code>nltest</code> finding a DC is the better test for UDP 389.</li>
+<li><code>False</code> for 636 can also mean the DC has no certificate.</li>
+</ul>
+<p>On a DC, check replication:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
+</code></pre></div>
+<p>It works when <code>fails</code> is 0 for every DC and the last success is recent.</p>
+<p>Nothing here was run on a real domain.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts">firewall for domains and trusts</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements">port list for Windows services</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/restrict-ad-rpc-traffic-to-specific-port">fixed RPC ports</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing">LDAP signing</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Active Directory — Architecture</a></li>
-<li><a href="../../deploy/">Active Directory — Deploy</a></li>
-<li><a href="../../operations/">Active Directory — Operations</a></li>
-<li><a href="../../security/">Active Directory — Security</a></li>
+<li><a href="../how-it-works/">Active Directory — How It Works</a></li>
+<li><a href="../../security/authentication/">Active Directory — Authentication</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Active Directory — Diagnostics</a></li>
+<li><a href="../../../architecture/ports/">Windows Server — Ports</a></li>
 </ul>
 
 
@@ -8430,7 +8300,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

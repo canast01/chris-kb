@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for SQL Server on Windows. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn SQL Server administration in five stages: how it works, build one, run it, secure it and fix it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for SQL Server on Windows. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn SQL Server administration in five stages: how it works, build one, run it, secure it and fix it.", "dateModified": "2026-12-31", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for SQL Server on Windows. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn SQL Server administration in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for SQL Server on Windows. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn SQL Server administration in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/learning-path/index.png" />
 </head>
   
@@ -7720,6 +7720,13 @@
       
       
       
+        <span class="md-tag">sql-server</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">windows</span>
       
     
@@ -7732,87 +7739,72 @@
 
 <h1 id="sql-server-learning-path">SQL Server — Learning Path<a class="headerlink" href="#sql-server-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for SQL Server on Windows. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>The order to read the SQL Server pages in, and what you should be able to do after each stage.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | SQLOS, buffer pool, WAL, Always On AG | 5–6 h |
-| 2 — Deployment | Installation baseline, tempdb, AG wizard | 3–4 h |
-| 3 — Operations | AG health, job monitoring, index maintenance | ongoing |
-| 4 — Security | Logins, TDE, Always Encrypted, SQL Audit | 3–4 h |
-| 5 — Troubleshooting | Query Store, Extended Events, deadlocks, CHECKDB | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand SQL Server's memory, I/O, and transaction log architecture, and how Always On Availability Groups provide HA and DR without shared storage.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="SQL Server — Learning Path diagram: 1. How it works, 2. Build one, 3. Run it, 4. Secure it, 5. Fix it" src="kroki-generated-1c4ca1b3-1e9d-3c47-a590-bf5a604ac44f.svg" /></p>
+<p><strong>Use a test server.</strong> Developer edition is free for this. Don't practice on a production server.</p>
+<h2 id="stage-1-how-it-works">Stage 1: how it works<a class="headerlink" href="#stage-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a>, <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — SQL Server process architecture (SQLOS scheduler model, worker threads, memory management with <code>max server memory</code>, buffer pool for data page cache), the write-ahead logging (WAL) protocol (<code>CHECKPOINT</code> and log truncation), transaction log VLF (virtual log file) structure, and how the log is reused after backup</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — instance vs database isolation decisions (multiple instances add complexity; multiple databases per instance is preferred), <code>tempdb</code> file count = number of logical CPU cores (up to 8), data/log/<code>tempdb</code> volume separation onto different disks for I/O isolation, AG replica placement (sync for HA, async for DR), and maintenance window design for index rebuilds and CHECKDB</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Windows Server Failover Clustering (WSFC) as the underlying HA framework for AG, SQL Server Agent for job scheduling (backups, index maintenance, integrity checks), SSRS for report delivery, and linked server configuration for cross-instance queries</li>
+<li>SQL Server writes a change to the <strong>log</strong> before the data file.</li>
+<li>In the full recovery model, only a <strong>log backup</strong> lets SQL Server use the log space again. The file itself doesn't get smaller.</li>
+<li>With a synchronous replica, a slow network makes every commit slower.</li>
+<li><code>max server memory</code> has no useful limit by default. Always set it.</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
+<p><strong>You're ready when</strong> you can explain why a log file grows, and what stops it.</p>
+<h2 id="stage-2-build-one">Stage 2: build one<a class="headerlink" href="#stage-2-build-one" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><code>max server memory</code> must be set — leaving it at default allows SQL Server to consume all OS RAM, causing the OS and other processes to page to disk</li>
-<li>The transaction log does not shrink automatically — it grows to accommodate the largest transaction ever seen and only truncates (not shrinks) after a log backup</li>
-<li>An AG primary synchronises log records to secondaries; a synchronous secondary confirms before the primary acknowledges the commit — network latency directly impacts write throughput on sync replicas</li>
-<li><code>tempdb</code> contention is a common bottleneck on high-concurrency workloads — multiple <code>tempdb</code> data files with <code>AUTOGROWTH</code> disabled and equal initial sizes are the fix</li>
+<li>Use a group managed service account (gMSA) if you can. Windows changes its password for you.</li>
+<li>Give all tempdb data files the same size <strong>and the same growth</strong>. Don't turn growth off.</li>
+<li>Setup suggests a value for <code>MAXDOP</code>. For a server with one NUMA node, Microsoft's limit is the number of logical processors, and <strong>not more than 8</strong>.</li>
+<li>Update the <strong>secondary</strong> replicas first, then fail over, then update the old primary.</li>
 </ul>
-<p><strong>Why first</strong>: SQL Server configuration choices — <code>max server memory</code>, MAXDOP, <code>tempdb</code> layout, AG synchronisation mode — are set at installation time and affect every query. Get them right before the first database is created.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Install SQL Server with a correct baseline configuration and a working Always On AG before accepting application databases.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You're ready when</strong> you have installed an instance and checked its memory and tempdb settings.</p>
+<h2 id="stage-3-run-it">Stage 3: run it<a class="headerlink" href="#stage-3-run-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/backup-restore/">Backup and Restore</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/cli-reference/">CLI Reference</a>, <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — pre-installation checklist (Windows power plan = High Performance, instant file initialisation grant, lock pages in memory, disk partitioning — 64KB allocation unit for data volumes), SQL Server installation wizard configuration (instance name, collation, service accounts as gMSA, <code>tempdb</code> file count and size), and AG creation via the Availability Group Wizard (WSFC prerequisite, endpoint creation, listener creation)</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — cumulative update (CU) installation procedure (install on secondary → failover → install on old primary), major version in-place upgrade, and AG rolling upgrade sequence to maintain HA throughout</li>
+<li>How often you back up the log decides <strong>how much data you can lose</strong>. Agree on it with the data's owner.</li>
+<li><code>RESTORE VERIFYONLY</code> doesn't check the data inside the backup. <strong>Only a real restore proves it.</strong></li>
+<li>Use <code>COPY_ONLY</code> for an extra full backup, so your differential backups still work.</li>
+<li>Check databases for damage often enough that you still have a good backup.</li>
 </ul>
-<p><strong>Deployment principles</strong>:</p>
+<p><strong>You're ready when</strong> you have restored a database to an exact time on another server.</p>
+<h2 id="stage-4-secure-it">Stage 4: secure it<a class="headerlink" href="#stage-4-secure-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/authentication/">Authentication</a>, <a href="../security/access-control/">Access Control</a>, <a href="../security/encryption/">Encryption</a>, <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li>Use group Managed Service Accounts (gMSA) for SQL Server Engine and Agent service accounts — they rotate passwords automatically and do not require a password in service configuration</li>
-<li>Set <code>MAXDOP</code> to match your workload type: OLTP workloads prefer lower MAXDOP (2–4); DSS/analytics workloads can use higher values up to the physical core count per NUMA node</li>
-<li>Disable <code>AUTO_CLOSE</code> on all user databases — it causes repeated database open/close cycles and degrades performance on busy servers</li>
+<li>Prefer Windows logins. Disable <code>sa</code>, and keep <code>sysadmin</code> small.</li>
+<li><strong>If you encrypt a database, back up its certificate and private key, and store them somewhere else.</strong> Without them you can't restore the database.</li>
+<li>Use SQL Server Audit. Microsoft plans to remove the old C2 audit mode.</li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep SQL Server healthy — monitoring AG state, job success, index fragmentation, and query performance on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>You're ready when</strong> you can list who has <code>sysadmin</code>, and have restored an encrypted database on another server.</p>
+<h2 id="stage-5-fix-it">Stage 5: fix it<a class="headerlink" href="#stage-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a>, <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; AG dashboard in SSMS (synchronisation state, log send/redo queue), SQL Agent job failure review (<code>msdb.dbo.sysjobhistory</code>), database online status (<code>SELECT name, state_desc FROM sys.databases</code>), blocking query check (<code>sys.dm_exec_requests WHERE blocking_session_id &lt;&gt; 0</code>), and disk free space on data/log/<code>tempdb</code> volumes</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — T-SQL DMV queries (<code>sys.dm_exec_*</code>, <code>sys.dm_os_*</code>, <code>sys.dm_hadr_*</code>), <code>sqlcmd -S server -Q "SELECT @@VERSION"</code>, <code>bcp</code> for bulk data export/import, <code>sqlpackage</code> for DACPAC deployment, <code>Invoke-Sqlcmd</code> PowerShell cmdlet, and SSMS key workflows (Activity Monitor, Query Store dashboard, AG Dashboard)</li>
-<li><a href="../operations/procedures/">Procedures</a> — AG planned manual failover (<code>ALTER AVAILABILITY GROUP [AG] FAILOVER</code>), index rebuild/reorganise job management (Ola Hallengren solution), Query Store activation and forced plan management, database file pre-growth to avoid auto-growth events, and SQL Agent job creation and scheduling</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — full backup weekly → differential daily → log backup every 15–30 minutes; <code>COPY_ONLY</code> for ad-hoc restores without breaking the differential chain; log shipping as secondary DR; and restore sequence with <code>NORECOVERY</code> / <code>RECOVERY</code> and point-in-time (<code>STOPAT</code>)</li>
-<li><a href="../operations/scripts/">Scripts</a> — blocking query alert script (threshold-based), AG synchronisation health DMV dashboard, index fragmentation report, Ola Hallengren maintenance plan alternative, and backup verification (<code>RESTORE VERIFYONLY</code>) script</li>
+<li>Read the error log first. It has more detail than the message the user sees.</li>
+<li>For slow queries, look for <strong>blocking</strong> before you change anything. Query Store shows when a plan changed.</li>
+<li>With damaged data, <strong>restore</strong>. Repair can delete data.</li>
 </ul>
-<p><strong>Daily rhythm</strong>: AG dashboard → SQL Agent job failures → blocking queries → disk space on all volumes → backup chain verification.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce least-privilege SQL access, protect data at rest and in transit, and audit all privileged database operations.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — SQL Server login vs database user model (Windows login preferred over SQL login), fixed server roles (<code>sysadmin</code>, <code>securityadmin</code>, <code>dbcreator</code>) and fixed database roles (<code>db_datareader</code>, <code>db_datawriter</code>, <code>db_owner</code>), schema-based permission grants (<code>GRANT SELECT ON SCHEMA::dbo TO [app_user]</code>), and Row-Level Security (RLS) for multi-tenant data isolation</li>
-<li><a href="../security/authentication/">Authentication</a> — Windows Authentication (Kerberos) vs SQL Authentication (<code>Mixed Mode</code> — avoid SQL logins for human accounts), group Managed Service Account (gMSA) for SQL Server services, Contained Database Authentication for portable databases, and SQL Server Audit for authentication event logging</li>
-<li><a href="../security/encryption/">Encryption</a> — Transparent Data Encryption (TDE) for database files and backups at rest, Always Encrypted for column-level encryption with client-side key management (application cannot see plaintext on the server), TLS for client connections (disable TLS 1.0/1.1 via <code>Protocols</code> in SQL Server Configuration Manager), and SQL Server Audit to a Windows Security log or file target</li>
-<li><a href="../security/hardening/">Hardening</a> — Surface Area Configuration (disable <code>xp_cmdshell</code>, CLR integration, OLE Automation, Ad Hoc Distributed Queries unless required), renaming the <code>sa</code> account and disabling it, enabling C2 audit mode or SQL Server Audit for compliance, <code>TRUSTWORTHY OFF</code> on all user databases, and firewall rules allowing only port 1433 from known application server IPs</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose query performance regressions, blocking chains, AG failover events, and data corruption without data loss or extended downtime.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — AG secondary not synchronising (log send queue growing, network bandwidth, or secondary disk I/O), blocking chain causing application timeout (identify head blocker with <code>sys.dm_exec_requests</code>), plan regression after statistics update (use Query Store to force last known good plan), <code>tempdb</code> version store contention (<code>-1204</code> and <code>1105</code> errors), and database in <code>SUSPECT</code> mode after unclean shutdown</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Query Store plan comparison (identify plan change date and force previous plan), Extended Events session for blocking (system_health session captures deadlocks by default), <code>sys.dm_os_wait_stats</code> for top wait types since last restart, <code>DBCC CHECKDB WITH NO_INFOMSGS, ALL_ERRORMSGS</code> for consistency checking, and SQL Server error log review (<code>xp_readerrorlog</code> or SSMS)</li>
-<li><a href="../troubleshooting/escalation">Escalation</a>] — Microsoft CSS case creation with <code>SQLDiag</code> or PSSDiag output (generates comprehensive diagnostic package), SQL Nexus for automated performance analysis of PSSDiag data, <code>DBCC PAGE</code> and <code>DBCC IND</code> for page-level corruption investigation, and data recovery specialists for beyond-repair <code>.mdf</code> / <code>.ndf</code> page corruption</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the buffer pool, transaction log lifecycle, AG log streaming, and what healthy wait statistics and query plan reuse look like on your specific workload.</p>
-<hr />
+<p><strong>You're ready when</strong> you can find the first blocker in a chain, and explain a failed login from the error log.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Sql Server — Deploy</a></li>
-<li><a href="../../operations/procedures/">Sql Server — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Sql Server — Common Issues</a></li>
+<li><a href="../../learning-path/">Windows Server — Learning Path</a></li>
+<li><a href="../release-notes/">SQL Server — Release Notes</a></li>
 </ul>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/relational-databases/logs/the-transaction-log-sql-server">the transaction log</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/server-memory-server-configuration-options">memory</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-the-max-degree-of-parallelism-server-configuration-option">MAXDOP</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/upgrading-always-on-availability-group-replica-instances">updating an availability group</a>,
+<a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/restore-statements-verifyonly-transact-sql">VERIFYONLY</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/copy-only-backups-sql-server">copy-only backups</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/transparent-data-encryption">encrypted databases</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/c2-audit-mode-server-configuration-option">C2 audit</a></p>
 
 
 
@@ -7835,7 +7827,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

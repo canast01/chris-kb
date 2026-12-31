@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in...">
+        <meta name="description" content="Windows Server architecture: editions, Server Core or Desktop Experience, integrations, design standards and ports.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Architecture", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Architecture", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server architecture: editions, Server Core or Desktop Experience, integrations, design standards and ports.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Architecture - Chris KB" />
-<meta property="og:description" content="Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in..." />
+<meta property="og:description" content="Windows Server architecture: editions, Server Core or Desktop Experience, integrations, design standards and ports." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Architecture - Chris KB" />
-<meta property="twitter:description" content="Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in..." />
+<meta property="twitter:description" content="Windows Server architecture: editions, Server Core or Desktop Experience, integrations, design standards and ports." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/index.png" />
 </head>
   
@@ -7482,62 +7482,92 @@
 
 <h1 id="windows-server-architecture">Windows Server — Architecture<a class="headerlink" href="#windows-server-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Windows Server 2019/2022/2025 infrastructure — Active Directory DS, DNS, SMB file services, Hyper-V, WSUS, and PowerShell-based management. Available in Standard and Datacenter editions with Server Core (recommended) or Desktop Experience installation.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>How Windows Server is built, which edition and installation type to choose, and what it connects to.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="Windows Server — Architecture — Diagram" src="../../../assets/compute-windows-server-architecture-diagram.svg" />
-<img alt="Windows Server Architecture" src="../../../assets/windows-server-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Edition and installation types, key server roles, critical services, common ports, event log channels, and PowerShell reference.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">Active Directory, Group Policy, SAN/SMB storage connectivity, Hyper-V, and monitoring via WMI/WinRM.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Edition selection criteria, Server Core baseline, patch management policy, and firewall rule standards.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Editions, installation types and server roles.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Domain and DNS, monitoring and backup agents, iSCSI and Fibre Channel.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Build baseline, Group Policy, names, time, updates and local accounts.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports to manage, update, monitor and back up a server.</span>
+</a>
+
 </div>
 
-<h2 id="editions">Editions<a class="headerlink" href="#editions" title="Permanent link">&para;</a></h2>
+<h2 id="choose-an-edition">Choose an edition<a class="headerlink" href="#choose-an-edition" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Version</th>
-<th>Edition</th>
-<th>Key Differentiator</th>
+<th></th>
+<th>Standard</th>
+<th>Datacenter</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Windows Server 2019/2022/2025</td>
-<td>Standard</td>
-<td>Up to 2 Hyper-V VMs per licence</td>
+<td>Windows virtual machines covered, when all the host's cores are licensed</td>
+<td>2</td>
+<td>Unlimited</td>
 </tr>
 <tr>
-<td>Windows Server 2019/2022/2025</td>
-<td>Datacenter</td>
-<td>Unlimited Hyper-V VMs; Storage Spaces Direct, SDN</td>
+<td>Storage Spaces Direct</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>All</td>
-<td>Server Core</td>
-<td>No GUI; smaller attack surface; recommended for production</td>
+<td>Network Controller (software-defined networking)</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>All</td>
-<td>Desktop Experience</td>
-<td>Full GUI; required for some legacy management tools</td>
+<td>Hyper-V, failover clustering, Active Directory, file server</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
+<p>You can license the same host again with Standard to cover two more virtual machines. With many on one host, Datacenter can cost less. Check your own agreement.</p>
+<h2 id="choose-an-installation-type">Choose an installation type<a class="headerlink" href="#choose-an-installation-type" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Server Core</th>
+<th>Desktop Experience</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop</td>
+<td>No. You use PowerShell, <code>SConfig</code> and remote tools</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Choose it when</td>
+<td>Microsoft's recommendation, unless you need the desktop</td>
+<td>An app or a tool on the server needs it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>You can't switch between them later.</strong> You must install Windows again. Check that your app, backup and monitoring agents support Server Core first.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/windows-server/get-started/editions-comparison">compare editions</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience">Server Core or Desktop Experience</a>,
+<a href="https://www.microsoft.com/en-us/windows-server/pricing">licensing</a></p>
 
 
 
@@ -7560,7 +7590,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server architecture — database engine, buffer pool, transaction log, WAL-based crash recovery, Always On AG replication, and query processing pipeline.">
+        <meta name="description" content="How SQL Server stores data: the buffer pool, transaction log, recovery, availability groups and query plans.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server architecture — database engine, buffer pool, transaction log, WAL-based crash recovery, Always On AG replication, and query processing pipeline.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SQL Server stores data: the buffer pool, transaction log, recovery, availability groups and query plans.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — How It Works - Chris KB" />
-<meta property="og:description" content="SQL Server architecture — database engine, buffer pool, transaction log, WAL-based crash recovery, Always On AG replication, and query processing pipeline." />
+<meta property="og:description" content="How SQL Server stores data: the buffer pool, transaction log, recovery, availability groups and query plans." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — How It Works - Chris KB" />
-<meta property="twitter:description" content="SQL Server architecture — database engine, buffer pool, transaction log, WAL-based crash recovery, Always On AG replication, and query processing pipeline." />
+<meta property="twitter:description" content="How SQL Server stores data: the buffer pool, transaction log, recovery, availability groups and query plans." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/how-it-works.png" />
 </head>
   
@@ -2770,10 +2770,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#database-engine-components" class="md-nav__link">
+  <a href="#the-parts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database Engine Components
+        The parts
       
     </span>
   </a>
@@ -2781,10 +2781,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#buffer-pool" class="md-nav__link">
+  <a href="#what-happens-to-a-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Buffer Pool
+        What happens to a change
       
     </span>
   </a>
@@ -2792,10 +2792,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#transaction-log-and-recovery" class="md-nav__link">
+  <a href="#after-a-crash" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Transaction Log and Recovery
+        After a crash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-log-space-is-used-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When log space is used again
       
     </span>
   </a>
@@ -2806,7 +2817,7 @@
   <a href="#always-on-availability-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Always On Availability Groups
+        Always On availability groups
       
     </span>
   </a>
@@ -2814,10 +2825,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#query-processing" class="md-nav__link">
+  <a href="#how-a-query-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Query Processing
+        How a query runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7950,6 +7972,13 @@
       
       
       
+        <span class="md-tag">sql-server</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">windows</span>
       
     
@@ -7962,75 +7991,136 @@
 
 <h1 id="sql-server-how-it-works">SQL Server — How It Works<a class="headerlink" href="#sql-server-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server architecture — database engine, buffer pool, transaction log, WAL-based crash recovery, Always On AG replication, and query processing pipeline.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>How SQL Server handles a change, recovers after a crash, copies data to other servers and runs a query.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="SQL Server — How It Works diagram: Primary Replica (AG primary), Secondary Replica 1 (sync commit), Secondary Replica 2 (async commit)" src="kroki-generated-1e7dbb94-416d-35bd-adea-cc2a6a670711.svg" /></p>
-<h2 id="database-engine-components">Database Engine Components<a class="headerlink" href="#database-engine-components" title="Permanent link">&para;</a></h2>
+<p><img alt="SQL Server — How It Works diagram: App, Page in memory (buffer pool), Transaction log on disk, Data file on disk, 1. change, 2. log first, then commit" src="kroki-generated-37beb76f-c04b-31cd-8e54-ed0c4e6834b4.svg" /></p>
+<h2 id="the-parts">The parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Buffer Manager</td>
-<td>In-memory page cache (buffer pool); target 80–90% of available RAM</td>
+<td>Buffer pool</td>
+<td>Keeps 8 KB data pages in memory, so SQL Server reads the disk less</td>
 </tr>
 <tr>
-<td>Transaction Log</td>
-<td>Sequential WAL; all changes logged before data pages written</td>
+<td>Transaction log</td>
+<td>Records every change <strong>before</strong> the data file gets it</td>
 </tr>
 <tr>
-<td>Lock Manager</td>
-<td>Row/page/table locking; escalation to table lock at threshold</td>
+<td>Lock manager</td>
+<td>Stops two sessions from changing the same data at once</td>
 </tr>
 <tr>
-<td>Query Processor</td>
-<td>Parser → Algebrizer → Optimizer → Executor</td>
+<td>Query processor</td>
+<td>Turns a query into a plan and runs it</td>
 </tr>
 <tr>
-<td>SQL OS</td>
-<td>Scheduler; worker threads; memory manager</td>
+<td>SQLOS</td>
+<td>Schedules the work and manages memory</td>
 </tr>
 </tbody>
 </table>
-<h2 id="buffer-pool">Buffer Pool<a class="headerlink" href="#buffer-pool" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Pages (8 KB) loaded from disk into buffer pool on first access</li>
-<li>Dirty pages written by background <code>LazyWriter</code>; <code>CHECKPOINT</code> flushes all dirty pages</li>
-<li><code>max server memory</code> — set to leave ~10 GB for OS; rest to SQL Server</li>
-</ul>
-<h2 id="transaction-log-and-recovery">Transaction Log and Recovery<a class="headerlink" href="#transaction-log-and-recovery" title="Permanent link">&para;</a></h2>
-<p>SQL Server uses Write-Ahead Logging (WAL):
-1. Log record written to transaction log buffer
-2. Log buffer flushed to disk on <code>COMMIT</code>
-3. Data page written to disk asynchronously (lazy)
-4. On crash: redo committed txns, undo uncommitted from log</p>
-<p>Log files are reused in circular fashion after <code>CHECKPOINT</code> advances the log sequence number (LSN).</p>
-<h2 id="always-on-availability-groups">Always On Availability Groups<a class="headerlink" href="#always-on-availability-groups" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Primary → synchronous/asynchronous log shipping → Secondary (readable replica)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>          ↓
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>     Listener (VIP) — routes app connections to current primary
+<h2 id="what-happens-to-a-change">What happens to a change<a class="headerlink" href="#what-happens-to-a-change" title="Permanent link">&para;</a></h2>
+<ol>
+<li>SQL Server reads the page into the buffer pool, if it isn't there yet.</li>
+<li>It changes the page <strong>in memory</strong> and writes a log record.</li>
+<li>At <code>COMMIT</code>, it writes the log to disk. Only then does the app get its answer. (With <em>delayed durability</em>, the answer can come earlier.)</li>
+<li>The changed page goes to the data file later. A <strong>checkpoint</strong> writes changed pages, and the <strong>lazy writer</strong> frees memory by removing pages that aren't used much.</li>
+</ol>
+<p>So a slow <strong>log</strong> disk makes every commit slow.</p>
+<h2 id="after-a-crash">After a crash<a class="headerlink" href="#after-a-crash" title="Permanent link">&para;</a></h2>
+<p>SQL Server reads the log. It repeats committed changes that didn't reach the data file, and undoes changes that weren't committed. This runs by itself at startup. <strong>Don't stop it or delete the log file.</strong> A long transaction can make it take long. Accelerated database recovery makes this faster.</p>
+<h2 id="when-log-space-is-used-again">When log space is used again<a class="headerlink" href="#when-log-space-is-used-again" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Recovery model</th>
+<th>Space is freed after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple</td>
+<td>A checkpoint</td>
+</tr>
+<tr>
+<td>Full or bulk-logged</td>
+<td>A <strong>log backup</strong>, if there was a checkpoint since the last backup</td>
+</tr>
+</tbody>
+</table>
+<p>In the full model, <strong>a checkpoint alone frees nothing</strong>. Without log backups the log grows until the disk is full. See what holds it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">recovery_model_desc</span><span class="p">,</span><span class="w"> </span><span class="n">log_reuse_wait_desc</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="p">;</span>
 </code></pre></div>
+<h2 id="always-on-availability-groups">Always On availability groups<a class="headerlink" href="#always-on-availability-groups" title="Permanent link">&para;</a></h2>
+<p><img alt="Always On availability groups diagram: App, Listener, Primary, Secondary, synchronous, Secondary, asynchronous, goes to the current primary" src="kroki-generated-d99083dd-d5a1-3b8c-990f-5cb441d015a9.svg" /></p>
+<p>The primary sends <strong>log records all the time</strong>. That's different from <em>log shipping</em>, which copies log backup files.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>When the commit finishes</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synchronous</td>
+<td>After the secondary has also written the log</td>
+<td>High availability on a fast network</td>
+</tr>
+<tr>
+<td>Asynchronous</td>
+<td>Without waiting</td>
+<td>Distant sites. <strong>A failover can lose data</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Synchronous doesn't always mean no data loss.</strong> If the secondary doesn't answer within the session timeout (10 seconds by default), the primary marks it as not synchronizing and goes on without it.</p>
+<p><strong>Automatic failover</strong> happens only when all of these are true:</p>
 <ul>
-<li><strong>Synchronous</strong>: primary waits for secondary ACK — zero data loss; lower throughput</li>
-<li><strong>Asynchronous</strong>: no wait — DR sites; potential data loss on failover</li>
+<li>Both replicas are synchronous and set to automatic failover.</li>
+<li>The secondary is <code>SYNCHRONIZED</code>.</li>
+<li>The Windows cluster has quorum.</li>
+<li>The group hasn't used up its allowed failovers for the period.</li>
 </ul>
-<h2 id="query-processing">Query Processing<a class="headerlink" href="#query-processing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>T-SQL Query → Parse → Bind (object resolution) → Optimize (execution plan) → Execute
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                                                    ↓
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                                            Plan Cache (reuse)
+<p>After a failover, open connections are cut and the app must connect again.</p>
+<h2 id="how-a-query-runs">How a query runs<a class="headerlink" href="#how-a-query-runs" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Parse:</strong> is the text valid?</li>
+<li><strong>Bind:</strong> do the tables and columns exist?</li>
+<li><strong>Optimize:</strong> choose a plan, using statistics about the data.</li>
+<li><strong>Execute:</strong> run the plan and keep it in the plan cache.</li>
+</ol>
+<p>Old statistics can give a bad plan. <strong>Don't run <code>DBCC FREEPROCCACHE</code> without a plan handle on a production server.</strong> It clears every plan, and all queries must be compiled again. To remove one bad plan, give its handle, or use Query Store.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Check these on your own server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- changed pages in memory that aren't in the data files yet</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="o">/</span><span class="mi">128</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">changed_mb</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_os_buffer_descriptors</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">is_modified</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">database_id</span><span class="p">;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">-- log use of the current database</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">total_log_size_in_bytes</span><span class="o">/</span><span class="mi">1048576</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">log_mb</span><span class="p">,</span><span class="w"> </span><span class="n">used_log_space_in_percent</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_log_space_usage</span><span class="p">;</span>
 </code></pre></div>
-<p><code>sys.dm_exec_cached_plans</code> — view cached plans; <code>DBCC FREEPROCCACHE</code> — clear plan cache.</p>
+<p>The first query can be slow on a server with a lot of memory. Nothing here was run on a real SQL Server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/relational-databases/writing-pages">writing pages</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/logs/the-transaction-log-sql-server">the transaction log</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/availability-modes-always-on-availability-groups">availability modes</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/failover-and-failover-modes-always-on-availability-groups">failover</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide">query processing</a>,
+<a href="https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-freeproccache-transact-sql">DBCC FREEPROCCACHE</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Sql Server — Design Standards</a></li>
-<li><a href="../integrations/">Sql Server — Integrations</a></li>
-<li><a href="../../deploy/">Sql Server — Deploy</a></li>
+<li><a href="../design-standards/">SQL Server — Design Standards</a></li>
+<li><a href="../ports/">SQL Server — Ports</a></li>
+<li><a href="../../troubleshooting/common-issues/">SQL Server — Common Issues</a></li>
 </ul>
 
 
@@ -8054,7 +8144,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 10:26:29 UTC"><span class="timeago" datetime="2026-12-31T10:26:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 10:26:29 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

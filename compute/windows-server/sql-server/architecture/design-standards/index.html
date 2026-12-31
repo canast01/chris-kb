@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server design standards — HA topology (Always On AG, FCI), edition selection, disk layout, memory sizing, tempdb configuration, and naming conventions.">
+        <meta name="description" content="Design SQL Server: choose high availability, an edition, disk layout, memory and tempdb settings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Design Standards", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server design standards — HA topology (Always On AG, FCI), edition selection, disk layout, memory sizing, tempdb configuration, and naming conventions.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Design Standards", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design SQL Server: choose high availability, an edition, disk layout, memory and tempdb settings.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Design Standards - Chris KB" />
-<meta property="og:description" content="SQL Server design standards — HA topology (Always On AG, FCI), edition selection, disk layout, memory sizing, tempdb configuration, and naming conventions." />
+<meta property="og:description" content="Design SQL Server: choose high availability, an edition, disk layout, memory and tempdb settings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Design Standards - Chris KB" />
-<meta property="twitter:description" content="SQL Server design standards — HA topology (Always On AG, FCI), edition selection, disk layout, memory sizing, tempdb configuration, and naming conventions." />
+<meta property="twitter:description" content="Design SQL Server: choose high availability, an edition, disk layout, memory and tempdb settings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/design-standards.png" />
 </head>
   
@@ -2742,10 +2742,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#high-availability-topologies" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High-Availability Topologies
+        Before you begin
       
     </span>
   </a>
@@ -2753,10 +2753,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#edition-selection" class="md-nav__link">
+  <a href="#high-availability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Edition Selection
+        High availability
       
     </span>
   </a>
@@ -2764,10 +2764,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#disk-layout" class="md-nav__link">
+  <a href="#editions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Disk Layout
+        Editions
       
     </span>
   </a>
@@ -2775,10 +2775,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#memory-sizing" class="md-nav__link">
+  <a href="#disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Memory Sizing
+        Disks
       
     </span>
   </a>
@@ -2786,10 +2786,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tempdb-best-practices" class="md-nav__link">
+  <a href="#memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        tempdb Best Practices
+        Memory
       
     </span>
   </a>
@@ -2797,10 +2797,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#tempdb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        tempdb
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7961,6 +7983,13 @@
       
       
       
+        <span class="md-tag">sql-server</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">windows</span>
       
     
@@ -7973,98 +8002,188 @@
 
 <h1 id="sql-server-design-standards">SQL Server — Design Standards<a class="headerlink" href="#sql-server-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server design standards — HA topology (Always On AG, FCI), edition selection, disk layout, memory sizing, tempdb configuration, and naming conventions.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>How to choose high availability, an edition, disks, memory and tempdb settings for a new SQL Server.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025 on Windows</em></p>
 </div>
-<p><img alt="SQL Server — Design Standards" src="../../../../../assets/compute-windows-server-sql-server-architecture-design-standa.svg" /></p>
-<h2 id="high-availability-topologies">High-Availability Topologies<a class="headerlink" href="#high-availability-topologies" title="Permanent link">&para;</a></h2>
+<p><img alt="SQL Server — Design Standards diagram: What must survive?, Availability group, Failover cluster instance, Log shipping, chosen databases, own storage" src="kroki-generated-4b360401-a05b-3fc2-929f-17a42c09233f.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Agree on these with the application's owner first:</p>
+<ul>
+<li>How much data can you lose, and how long can it be down?</li>
+<li>Does it need a copy that people can read?</li>
+<li>Which SQL Server versions and editions does the application support?</li>
+</ul>
+<p>High availability <strong>isn't a backup</strong>. A deleted row is deleted on every copy.</p>
+<h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Description</th>
-<th>Use case</th>
+<th>Choice</th>
+<th>What it does</th>
+<th>Know this first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Always On AG</td>
-<td>Log-based replication; automatic failover; readable secondaries</td>
-<td>Primary HA for production workloads</td>
+<td>Always On availability group</td>
+<td>Copies chosen databases to other servers</td>
+<td>Logins and Agent jobs aren't copied, except with a contained availability group</td>
 </tr>
 <tr>
-<td>Failover Cluster Instance (FCI)</td>
-<td>Shared storage; single database instance; cluster failover</td>
-<td>Legacy HA; SAN-based environments</td>
+<td>Failover cluster instance (FCI)</td>
+<td>Moves the whole instance to another node</td>
+<td><strong>One copy of the data</strong>, on shared storage. If the storage fails, both nodes lose it</td>
 </tr>
 <tr>
-<td>Log Shipping</td>
-<td>Manual failover; warm standby; async</td>
-<td>DR / reporting copies</td>
+<td>Log shipping</td>
+<td>Restores log backups on another server</td>
+<td>You switch over by hand, and can lose the newest changes</td>
 </tr>
 <tr>
-<td>Database Mirroring</td>
-<td>Deprecated in SQL 2016; use AG instead</td>
-<td>Legacy only</td>
+<td>Database mirroring</td>
+<td>Older way to copy one database</td>
+<td><strong>Deprecated.</strong> Don't use it for new systems</td>
 </tr>
 </tbody>
 </table>
-<h2 id="edition-selection">Edition Selection<a class="headerlink" href="#edition-selection" title="Permanent link">&para;</a></h2>
+<p>Automatic failover needs a <strong>synchronous</strong> secondary that is synchronized, with automatic failover set on both replicas. See <a href="../how-it-works/#always-on-availability-groups">how it works</a>.</p>
+<h2 id="editions">Editions<a class="headerlink" href="#editions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Edition</th>
-<th>Use case</th>
+<th></th>
+<th>Enterprise</th>
+<th>Standard</th>
+<th>Express</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Enterprise</td>
-<td>Always On AG, partitioning, online operations, advanced analytics</td>
+<td>Availability groups</td>
+<td>Full</td>
+<td>Basic: <strong>2 replicas and 1 database per group</strong></td>
+<td>No</td>
 </tr>
 <tr>
-<td>Standard</td>
-<td>Limited AG (2 replicas); no online index rebuild on most operations</td>
+<td>FCI nodes</td>
+<td>16</td>
+<td>2</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Developer</td>
-<td>Full Enterprise features; free; non-production only</td>
+<td>CPU limit, 2025</td>
+<td>The operating system's limit</td>
+<td>4 sockets or 32 cores, whichever is less</td>
+<td>1 socket or 4 cores, whichever is less</td>
 </tr>
 <tr>
-<td>Express</td>
-<td>Free; 10 GB limit; no SQL Agent</td>
+<td>CPU limit, 2022</td>
+<td>The operating system's limit</td>
+<td>4 sockets or <strong>24</strong> cores, whichever is less</td>
+<td>1 socket or 4 cores, whichever is less</td>
+</tr>
+<tr>
+<td>Buffer pool memory, 2025</td>
+<td>The operating system's limit</td>
+<td>256 GB</td>
+<td>1,410 MB</td>
+</tr>
+<tr>
+<td>Buffer pool memory, 2022</td>
+<td>The operating system's limit</td>
+<td><strong>128 GB</strong></td>
+<td>1,410 MB</td>
+</tr>
+<tr>
+<td>Database size</td>
+<td>524 PB</td>
+<td>524 PB</td>
+<td>50 GB in 2025, <strong>10 GB</strong> in 2022</td>
+</tr>
+<tr>
+<td>Online index rebuild</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>SQL Server Agent</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
 </tr>
 </tbody>
 </table>
-<h2 id="disk-layout">Disk Layout<a class="headerlink" href="#disk-layout" title="Permanent link">&para;</a></h2>
-<p>Separate volumes for:
-- <strong>Data files</strong> (<code>.mdf</code>, <code>.ndf</code>) — RAID 10 / SSD
-- <strong>Transaction log</strong> (<code>.ldf</code>) — sequential writes; dedicated SSD spindles
-- <strong>tempdb</strong> — local NVMe preferred; one file per CPU core (up to 8)
-- <strong>Backups</strong> — separate volume or off-host</p>
-<h2 id="memory-sizing">Memory Sizing<a class="headerlink" href="#memory-sizing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Set max server memory (leave 10 GB for OS)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'max server memory (MB)'</span><span class="p">,</span><span class="w"> </span><span class="mi">51200</span><span class="p">;</span><span class="w">   </span><span class="c1">-- 50 GB for SQL</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">RECONFIGURE</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">OVERRIDE</span><span class="p">;</span>
+<p><strong>Developer</strong> editions are free and <strong>not for production</strong>. SQL Server 2025 has two: Enterprise Developer and Standard Developer. Use the one that matches production, so you don't build on a feature you can't use there.</p>
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Put <strong>data</strong> and <strong>log</strong> files on separate drives.</li>
+<li>Give <strong>tempdb</strong> fast storage. Local disks work if every cluster node has the same path.</li>
+<li>Keep <strong>backups</strong> on a different system, not only on another drive of the same server.</li>
+<li>A 64 KB allocation unit is the usual choice for data and log volumes.</li>
+<li>Measure: waits for data and log writes should usually stay under <strong>10–15 ms</strong>.</li>
+</ul>
+<h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
+<p>Always set <code>max server memory</code>. Microsoft's starting point is <strong>75% of the memory that other programs and instances don't use</strong>. Example for a dedicated server with 64 GB:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- 75% of 64 GB = 48 GB = 49152 MB</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'show advanced options'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">RECONFIGURE</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'max server memory (MB)'</span><span class="p">,</span><span class="w"> </span><span class="mi">49152</span><span class="p">;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">RECONFIGURE</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="tempdb-best-practices">tempdb Best Practices<a class="headerlink" href="#tempdb-best-practices" title="Permanent link">&para;</a></h2>
+<p>It applies at once. If you set it lower, SQL Server drops cached data, so do it at a quiet time. Then watch free memory in Windows and adjust.</p>
+<h2 id="tempdb">tempdb<a class="headerlink" href="#tempdb" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Equal-sized files: one per logical CPU core (cap at 8)</li>
-<li>Pre-sized to expected workload</li>
-<li>Trace flag 1118 / 1117 built-in from SQL 2016+</li>
+<li><strong>8 logical processors or fewer:</strong> one data file for each.</li>
+<li><strong>More than 8:</strong> start with 8 files. Add 4 at a time only if you still see contention.</li>
+<li>Make all files <strong>the same size</strong>, with the same growth, and large enough for normal work.</li>
+<li>Trace flags 1117 and 1118 aren't needed from SQL Server 2016. Their behavior is the default for tempdb.</li>
 </ul>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Databases: <code>AppName_Env</code> — <code>CRM_Prod</code>, <code>ERP_Dev</code></li>
-<li>Logins/users: <code>app_&lt;name&gt;_&lt;rw|ro&gt;</code>, <code>svc_&lt;servicename&gt;</code></li>
-<li>AG names: <code>AG_&lt;DatabaseName&gt;</code> — <code>AG_CRM</code></li>
-</ul>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>These are examples. What matters is that everyone uses the same rule:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database</td>
+<td><code>CRM_Prod</code></td>
+</tr>
+<tr>
+<td>Service account</td>
+<td><code>svc_sqlcrm</code></td>
+</tr>
+<tr>
+<td>Availability group</td>
+<td><code>AG_CRM</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'Edition'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">edition</span><span class="p">,</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'ProductVersion'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">version</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value_in_use</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">configurations</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'max server memory (MB)'</span><span class="p">;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="k">size</span><span class="o">/</span><span class="mi">128</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">size_mb</span><span class="p">,</span><span class="w"> </span><span class="n">growth</span><span class="p">,</span><span class="w"> </span><span class="n">physical_name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">tempdb</span><span class="p">.</span><span class="n">sys</span><span class="p">.</span><span class="n">database_files</span><span class="p">;</span>
+</code></pre></div>
+<p>Check that the edition is right, memory isn't 2147483647 (no limit), and the tempdb data files have equal sizes. Then <strong>test a failover and a restore</strong> before production.</p>
+<p>Nothing here was run on a real SQL Server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2025">editions 2025</a>,
+<a href="https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2022">editions 2022</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/server-memory-server-configuration-options">memory settings</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/databases/tempdb-database">tempdb</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/policy-based-management/place-data-and-log-files-on-separate-drives">separate drives</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance">slow disks</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Sql Server — How It Works</a></li>
-<li><a href="../integrations/">Sql Server — Integrations</a></li>
-<li><a href="../../deploy/">Sql Server — Deploy</a></li>
+<li><a href="../how-it-works/">SQL Server — How It Works</a></li>
+<li><a href="../ports/">SQL Server — Ports</a></li>
+<li><a href="../../deploy/">SQL Server — Deploy</a></li>
 </ul>
 
 
@@ -8088,7 +8207,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

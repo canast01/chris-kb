@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server integration points — application drivers (JDBC, ODBC, ADO.NET, pyodbc), linked servers, SSRS/SSIS/SSAS, monitoring via DMVs and third-party...">
+        <meta name="description" content="Connect apps and tools to SQL Server safely: drivers, encryption, linked servers, SSIS, reporting and monitoring.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Integrations", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server integration points — application drivers (JDBC, ODBC, ADO.NET, pyodbc), linked servers, SSRS/SSIS/SSAS, monitoring via DMVs and third-party...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Integrations", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect apps and tools to SQL Server safely: drivers, encryption, linked servers, SSIS, reporting and monitoring.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Integrations - Chris KB" />
-<meta property="og:description" content="SQL Server integration points — application drivers (JDBC, ODBC, ADO.NET, pyodbc), linked servers, SSRS/SSIS/SSAS, monitoring via DMVs and third-party..." />
+<meta property="og:description" content="Connect apps and tools to SQL Server safely: drivers, encryption, linked servers, SSIS, reporting and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Integrations - Chris KB" />
-<meta property="twitter:description" content="SQL Server integration points — application drivers (JDBC, ODBC, ADO.NET, pyodbc), linked servers, SSRS/SSIS/SSAS, monitoring via DMVs and third-party..." />
+<meta property="twitter:description" content="Connect apps and tools to SQL Server safely: drivers, encryption, linked servers, SSIS, reporting and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/integrations.png" />
 </head>
   
@@ -2798,13 +2798,41 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#application-drivers" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Drivers
+        Before you begin
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App drivers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="App drivers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new-drivers-encrypt-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New drivers encrypt by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2812,7 +2840,7 @@
   <a href="#linked-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Linked Servers
+        Linked servers
       
     </span>
   </a>
@@ -2820,10 +2848,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssis-ssrs-ssas" class="md-nav__link">
+  <a href="#ssis-reports-and-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSIS / SSRS / SSAS
+        SSIS, reports and analysis
       
     </span>
   </a>
@@ -2831,10 +2859,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring-integration" class="md-nav__link">
+  <a href="#monitoring" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring Integration
+        Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7939,6 +7978,13 @@
       
       
       
+        <span class="md-tag">sql-server</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">windows</span>
       
     
@@ -7951,121 +7997,145 @@
 
 <h1 id="sql-server-integrations">SQL Server — Integrations<a class="headerlink" href="#sql-server-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server integration points — application drivers (JDBC, ODBC, ADO.NET, pyodbc), linked servers, SSRS/SSIS/SSAS, monitoring via DMVs and third-party tools.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>How apps, other SQL Servers, reporting and monitoring tools connect to SQL Server safely.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="SQL Server — Integrations" src="../../../../../assets/compute-windows-server-sql-server-architecture-integrations.svg" /></p>
-<h2 id="application-drivers">Application Drivers<a class="headerlink" href="#application-drivers" title="Permanent link">&para;</a></h2>
+<p><img alt="SQL Server — Integrations diagram: Apps, Monitoring, SQL Server, Other SQL Server, Reports, SSIS, driver + TLS, read-only login, service account" src="kroki-generated-a58200c4-872e-3503-971b-9de2f0bbbd2b.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use <strong>Windows sign-in</strong> where you can, so no password is stored. If you need a SQL login, keep the password in a secret store. <strong>Never put it in code or in a saved script.</strong></li>
+<li>Give each app its own account, with only the rights it needs. Never <code>sa</code>.</li>
+<li>Install a <strong>trusted certificate</strong> on SQL Server before you update drivers.</li>
+</ul>
+<h2 id="app-drivers">App drivers<a class="headerlink" href="#app-drivers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Language</th>
 <th>Driver</th>
-<th>Connection string</th>
+<th>Example without a password</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>.NET</td>
 <td><code>Microsoft.Data.SqlClient</code></td>
-<td><code>Server=host;Database=db;User Id=u;Password=p;</code></td>
+<td><code>Server=sql01.example.com;Database=CRM;Integrated Security=true</code></td>
+</tr>
+<tr>
+<td>ODBC, and Python with <code>pyodbc</code></td>
+<td>ODBC Driver 18</td>
+<td><code>Driver={ODBC Driver 18 for SQL Server};Server=sql01.example.com;Database=CRM;Trusted_Connection=yes</code></td>
 </tr>
 <tr>
 <td>Java</td>
 <td><code>mssql-jdbc</code></td>
-<td><code>jdbc:sqlserver://host:1433;databaseName=db</code></td>
-</tr>
-<tr>
-<td>Python</td>
-<td><code>pyodbc</code> + ODBC Driver 18</td>
-<td><code>mssql+pyodbc://user:pass@host/db?driver=ODBC+Driver+18+for+SQL+Server</code></td>
-</tr>
-<tr>
-<td>Node.js</td>
-<td><code>mssql</code> / <code>tedious</code></td>
-<td>Use <code>mssql</code> npm package with pool configuration</td>
-</tr>
-<tr>
-<td>Go</td>
-<td><code>go-mssqldb</code></td>
-<td><code>sqlserver://user:pass@host?database=db</code></td>
+<td><code>jdbc:sqlserver://sql01.example.com:1433;databaseName=CRM;integratedSecurity=true</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="linked-servers">Linked Servers<a class="headerlink" href="#linked-servers" title="Permanent link">&para;</a></h2>
-<p>Linked servers allow T-SQL queries across instances:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Create a linked server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_addlinkedserver</span><span class="w"> </span><span class="o">@</span><span class="n">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'REMOTE_SERVER'</span><span class="p">,</span><span class="w"> </span><span class="o">@</span><span class="n">srvproduct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SQL Server'</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_addlinkedsrvlogin</span><span class="w"> </span><span class="o">@</span><span class="n">rmtsrvname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'REMOTE_SERVER'</span><span class="p">,</span><span class="w"> </span><span class="o">@</span><span class="n">useself</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'false'</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">     </span><span class="o">@</span><span class="n">rmtuser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'remote_user'</span><span class="p">,</span><span class="w"> </span><span class="o">@</span><span class="n">rmtpassword</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'pass'</span><span class="p">;</span>
+<h3 id="new-drivers-encrypt-by-default">New drivers encrypt by default<a class="headerlink" href="#new-drivers-encrypt-by-default" title="Permanent link">&para;</a></h3>
+<p>ODBC Driver 18 and <code>Microsoft.Data.SqlClient</code> 4.0 and later <strong>turn on encryption and check the certificate</strong>. After an update you can see:</p>
+<blockquote>
+<p>The certificate chain was issued by an authority that is not trusted.</p>
+</blockquote>
+<ul>
+<li><strong>Fix:</strong> give SQL Server a certificate that the clients trust, and connect with the name in that certificate.</li>
+<li><strong>Don't</strong> make <code>TrustServerCertificate=yes</code> your fix. Traffic is still encrypted, but the client no longer checks <strong>which server</strong> it reached.</li>
+</ul>
+<p>For an availability group, connect to the <strong>listener</strong> and add <code>MultiSubnetFailover=True</code> (<code>Yes</code> in ODBC), so the client finds the new primary faster.</p>
+<h2 id="linked-servers">Linked servers<a class="headerlink" href="#linked-servers" title="Permanent link">&para;</a></h2>
+<p>A linked server lets one SQL Server query another:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_addlinkedserver</span><span class="w"> </span><span class="o">@</span><span class="n">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'SQL02'</span><span class="p">,</span><span class="w"> </span><span class="o">@</span><span class="n">srvproduct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'SQL Server'</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">-- each user connects with their own account</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_addlinkedsrvlogin</span><span class="w"> </span><span class="o">@</span><span class="n">rmtsrvname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'SQL02'</span><span class="p">,</span><span class="w"> </span><span class="o">@</span><span class="n">useself</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TRUE'</span><span class="p">;</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1">-- Query via linked server</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="p">[</span><span class="n">REMOTE_SERVER</span><span class="p">].[</span><span class="k">database</span><span class="p">].[</span><span class="k">schema</span><span class="p">].[</span><span class="k">table</span><span class="p">];</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_testlinkedserver</span><span class="w"> </span><span class="n">N</span><span class="s1">'SQL02'</span><span class="p">;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="p">[</span><span class="n">SQL02</span><span class="p">].[</span><span class="n">CRM</span><span class="p">].[</span><span class="n">dbo</span><span class="p">].[</span><span class="n">Customer</span><span class="p">];</span>
 </code></pre></div>
-<h2 id="ssis-ssrs-ssas">SSIS / SSRS / SSAS<a class="headerlink" href="#ssis-ssrs-ssas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Role</th>
-<th>Integration</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SSIS</td>
-<td>ETL / data integration</td>
-<td>Packages deployed to SSISDB; scheduled via SQL Agent</td>
-</tr>
-<tr>
-<td>SSRS</td>
-<td>Reporting server</td>
-<td>Connects to SQL Server data sources; REST API for embedding</td>
-</tr>
-<tr>
-<td>SSAS</td>
-<td>Analytical / OLAP</td>
-<td>Tabular or multidimensional model; Power BI can connect directly</td>
-</tr>
-</tbody>
-</table>
-<h2 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h2>
+<ul>
+<li>With <code>@useself = 'TRUE'</code> and Windows users, you need Kerberos delegation. Without it, you get <code>Login failed for user 'NT AUTHORITY\ANONYMOUS LOGON'</code>. See <a href="../../troubleshooting/known-issues/#connection-and-sign-in">known errors</a>.</li>
+<li><strong>Avoid one shared remote login.</strong> Everyone who can use the linked server gets that login's rights.</li>
+<li>Large joins between servers are often slow. Filter on the remote server, or copy the data.</li>
+</ul>
+<h2 id="ssis-reports-and-analysis">SSIS, reports and analysis<a class="headerlink" href="#ssis-reports-and-analysis" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Method</th>
+<th>What it does</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SQL Server Management Studio</td>
-<td>DMV queries; Activity Monitor; Query Store</td>
+<td>Integration Services (SSIS)</td>
+<td>Moves and changes data</td>
+<td>Deploy to the SSISDB catalog, and run with SQL Server Agent</td>
 </tr>
 <tr>
-<td>Prometheus</td>
-<td><code>sql_exporter</code> or <code>mssql_exporter</code> — exposes DMV metrics</td>
+<td>Reporting Services (SSRS)</td>
+<td>Reports</td>
+<td><strong>SQL Server 2025 has no new SSRS.</strong> Its successor is Power BI Report Server</td>
 </tr>
 <tr>
-<td>Datadog</td>
-<td>SQL Server integration; collects DMV and WMI metrics</td>
-</tr>
-<tr>
-<td>SolarWinds DPA</td>
-<td>Deep query analysis; execution plan history</td>
-</tr>
-<tr>
-<td>Redgate SQL Monitor</td>
-<td>Instance/AG health; performance baselines</td>
+<td>Analysis Services (SSAS)</td>
+<td>Data models for analysis</td>
+<td>Power BI and Excel can connect to it</td>
 </tr>
 </tbody>
 </table>
-<p>Key DMVs for monitoring: <code>sys.dm_os_wait_stats</code>, <code>sys.dm_exec_query_stats</code>, <code>sys.dm_os_performance_counters</code></p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<p>Give the monitoring tool its own login with only this right:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- SQL Server 2022 and later</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="w"> </span><span class="k">STATE</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="p">[</span><span class="n">EXAMPLE</span><span class="err">\</span><span class="n">svc_monitor</span><span class="p">];</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- SQL Server 2019</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="k">STATE</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="p">[</span><span class="n">EXAMPLE</span><span class="err">\</span><span class="n">svc_monitor</span><span class="p">];</span>
+</code></pre></div>
+<p>Some tools need more, so check their documentation. Don't make them <code>sysadmin</code> just to avoid a permission error.</p>
+<table>
+<thead>
+<tr>
+<th>Look at</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What sessions wait for</td>
+<td><code>sys.dm_os_wait_stats</code></td>
+</tr>
+<tr>
+<td>Expensive queries</td>
+<td>Query Store, or <code>sys.dm_exec_query_stats</code></td>
+</tr>
+<tr>
+<td>Performance counters</td>
+<td><code>sys.dm_os_performance_counters</code></td>
+</tr>
+</tbody>
+</table>
+<p>These views start from zero after a restart. Query Store keeps its history.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Connect from the app's own server, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">encrypt_option</span><span class="p">,</span><span class="w"> </span><span class="n">auth_scheme</span><span class="p">,</span><span class="w"> </span><span class="n">net_transport</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_connections</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@@</span><span class="n">SPID</span><span class="p">;</span>
+</code></pre></div>
+<p>It works as intended when <code>encrypt_option</code> is <code>TRUE</code> and, for Windows sign-in from another computer, <code>auth_scheme</code> is <code>KERBEROS</code>.</p>
+<p>Nothing here was run on a real SQL Server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/connect/odbc/major-version-differences">ODBC driver changes</a>,
+<a href="https://learn.microsoft.com/en-us/sql/connect/ado-net/encryption-and-certificate-validation">SqlClient encryption</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-addlinkedsrvlogin-transact-sql">linked server logins</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/listeners-client-connectivity-application-failover">listeners</a>,
+<a href="https://learn.microsoft.com/en-us/sql/sql-server/what-s-new-in-sql-server-2025">new in SQL Server 2025</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Sql Server — How It Works</a></li>
-<li><a href="../design-standards/">Sql Server — Design Standards</a></li>
+<li><a href="../how-it-works/">SQL Server — How It Works</a></li>
+<li><a href="../ports/">SQL Server — Ports</a></li>
+<li><a href="../../security/encryption/">SQL Server — Encryption</a></li>
 </ul>
 
 
@@ -8089,7 +8159,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

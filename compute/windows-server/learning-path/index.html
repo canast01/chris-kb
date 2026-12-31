@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Windows Server administration. Follow these stages in order to build a complete mental model before working with it in...">
+        <meta name="description" content="Learn Windows Server in five stages: how it works, build one, run it, secure it and fix it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Windows Server administration. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Windows Server in five stages: how it works, build one, run it, secure it and fix it.", "dateModified": "2026-12-31", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Windows Server administration. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="og:description" content="Learn Windows Server in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Windows Server administration. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="twitter:description" content="Learn Windows Server in five stages: how it works, build one, run it, secure it and fix it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/learning-path/index.png" />
 </head>
   
@@ -7269,87 +7269,73 @@
 
 <h1 id="windows-server-learning-path">Windows Server — Learning Path<a class="headerlink" href="#windows-server-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Windows Server administration. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>The order to read the Windows Server pages in, and what you should be able to do after each stage.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="Windows Server — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | SCM, Registry, Group Policy, storage stack | 4–5 h |
-| 2 — Deployment | WDS/MDT, Sysprep, unattend.xml, GPO application | 2–3 h |
-| 3 — Operations | Event Viewer, PowerShell, WSUS, backup | ongoing |
-| 4 — Security | LAPS, BitLocker, WinRM TLS, Defender | 3–4 h |
-| 5 — Troubleshooting | Event logs, WinPE, ProcMon, BSOD analysis | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand Windows Server's core subsystems — the service control manager, storage stack, networking model, and how Group Policy applies configuration from domain to machine to user.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="Windows Server — Learning Path diagram: 1. How it works, 2. Build one, 3. Run it, 4. Secure it, 5. Fix it" src="kroki-generated-1c4ca1b3-1e9d-3c47-a590-bf5a604ac44f.svg" /></p>
+<p><strong>Use a test server.</strong> An evaluation copy of Windows Server in a virtual machine is enough. Don't practice on a production server.</p>
+<h2 id="stage-1-how-it-works">Stage 1: how it works<a class="headerlink" href="#stage-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a>, <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — boot sequence (UEFI → Windows Boot Manager → <code>winload.efi</code> → kernel → Session Manager → service control manager → Winlogon), the service control manager (SCM) dependency model, Windows Registry hive structure (<code>HKLM</code>, <code>HKCU</code>, <code>HKU</code>, <code>HKCR</code>), and the NT object namespace (<code>\Device\</code>, <code>\BaseNamedObjects\</code>)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — server role placement decisions (member server vs domain controller, separate roles per server), Storage Spaces pool and volume naming, network adapter teaming standards for HA, and Server Core vs Desktop Experience selection criteria</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Active Directory domain join and GPO linkage for configuration management, WSUS for centralised update approval and deployment, WinRM and PowerShell remoting for automation, and iSCSI initiator for SAN storage</li>
+<li>You choose Server Core or Desktop Experience <strong>at installation</strong>. You can't switch later.</li>
+<li>Services can depend on other services. If one doesn't start, the services that need it don't start either.</li>
+<li>Group Policy applies in this order: <strong>local, site, domain, OU</strong>. The last one wins, unless a policy is enforced.</li>
+<li>PowerShell remoting is <strong>on by default</strong> on Windows Server. The firewall limits who can reach it.</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
+<p><strong>You're ready when</strong> you can explain which edition and installation type you would choose for a file server, and why.</p>
+<h2 id="stage-2-build-one">Stage 2: build one<a class="headerlink" href="#stage-2-build-one" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li>Services have dependency relationships managed by the SCM — if a dependency service fails to start, dependent services will also fail, sometimes silently</li>
-<li>Group Policy applies in LSDOU order (Local → Site → Domain → OU) with later policies winning unless enforced — understanding this is essential before creating any new GPO</li>
-<li>WinRM (Windows Remote Management) is the transport for PowerShell remoting — it must be explicitly enabled (<code>Enable-PSRemoting</code>) and configured with the correct listener (HTTP or HTTPS)</li>
-<li>Windows does not have a single unified log like <code>syslog</code> — events are distributed across System, Application, Security, and application-specific event logs in Event Viewer</li>
+<li>Set the <strong>name</strong> before you join the domain.</li>
+<li>Run Sysprep before you copy an installed server as an image.</li>
+<li><strong>Microsoft Deployment Toolkit (MDT) is retired.</strong> Windows Deployment Services (WDS) can't install Windows Server 2025 with the <code>boot.wim</code> from the installation media, and is deprecated after Windows Server 2025. For new work, use Configuration Manager, virtual machine templates or your automation tool.</li>
+<li>You can upgrade directly to Windows Server 2025 from <strong>2012 R2 and later</strong>, if the server isn't in a cluster. <strong>For a domain controller, build a new server instead.</strong></li>
 </ul>
-<p><strong>Why first</strong>: Windows Server's Group Policy and service dependency model mean configuration errors cascade. Understanding the architecture before making changes prevents hard-to-reverse GPO side effects and service startup failures.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Deploy Windows Servers repeatably using WDS/MDT or cloud images with baseline configuration baked in before they join the domain.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You're ready when</strong> you have installed a server, updated it and joined it to a test domain.</p>
+<h2 id="stage-3-run-it">Stage 3: run it<a class="headerlink" href="#stage-3-run-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/cli-reference/">CLI Reference</a>, <a href="../operations/backup-restore/">Backup and Restore</a>, <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — WDS image capture and deployment, MDT task sequence configuration for unattended install (<code>unattend.xml</code>), Sysprep generalisation for image capture, and post-deploy domain join with automatic OU placement and GPO application</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Windows Server in-place upgrade procedure (Server 2016 → 2019 → 2022), WSUS approval workflow for cumulative updates and feature updates, and offline cumulative update installation via DISM for air-gapped environments</li>
+<li>Some automatic services stop when they have nothing to do. A stopped service isn't always a fault.</li>
+<li>A backup is only proven by a <strong>restore</strong>.</li>
+<li>WSUS still works and is supported, but Microsoft doesn't add new features to it.</li>
 </ul>
-<p><strong>Deployment principles</strong>:</p>
+<p><strong>You're ready when</strong> you have run the health check, and restored a file and a whole test server.</p>
+<h2 id="stage-4-secure-it">Stage 4: secure it<a class="headerlink" href="#stage-4-secure-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a>, <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li>Sysprep removes machine-specific identifiers (SID, computer name, hardware profile) — always Sysprep before capturing a reference image for deployment</li>
-<li>Set a meaningful computer name in <code>unattend.xml</code> using a naming convention — renaming after domain join requires a second reboot and can break Kerberos SPNs</li>
-<li>Apply the security baseline GPO (Microsoft Security Compliance Toolkit) to new servers before opening them to network traffic</li>
+<li>Use <strong>Windows LAPS</strong>, which is built in. The older, separate Microsoft LAPS is deprecated.</li>
+<li><strong>Never put service or computer accounts in Protected Users.</strong> Their sign-in fails. For admins, test with one account first.</li>
+<li>Credential Guard is on by default on Windows Server 2025 servers in a domain that meet the requirements. <strong>Don't turn it on on domain controllers.</strong></li>
+<li>Test a security baseline on a few servers before you use it everywhere.</li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep Windows Servers healthy — monitoring services, event logs, storage, and update compliance on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>You're ready when</strong> you can show who is an administrator on a server, and why each one needs it.</p>
+<h2 id="stage-5-fix-it">Stage 5: fix it<a class="headerlink" href="#stage-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a>, <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Remember:</strong></p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; <code>Get-Service | Where-Object Status -eq Stopped</code> for unexpected stopped services, <code>Get-WinEvent -LogName System -Level 2 -MaxEvents 20</code> for errors, <code>Get-PSDrive C</code> for disk space, <code>Get-HotFix</code> for last patch date, and WSUS compliance dashboard</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>Get-Service</code>, <code>Start-Service</code>, <code>Get-EventLog</code>, <code>Get-WinEvent</code>, <code>Get-Process</code>, <code>Get-HotFix</code>, <code>netstat -ano</code>, <code>ipconfig /all</code>, <code>netsh winsock reset</code>, <code>diskpart</code>, <code>sfc /scannow</code>, and <code>Repair-Volume -DriveLetter C -Scan</code></li>
-<li><a href="../operations/procedures/">Procedures</a> — service restart with dependency order check, Storage Spaces volume extension, iSCSI initiator new target connection, scheduled task creation and monitoring, and Windows Update manual installation</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — <code>wbadmin start backup</code> for Windows Server Backup, VSS shadow copy schedule for application-consistent snapshots, System State backup for domain controller recovery, and bare-metal recovery via <code>wbadmin start sysrecovery</code></li>
-<li><a href="../operations/scripts/">Scripts</a> — PowerShell scripts for Event Log critical error alerting, service watchdog with auto-restart and alert on repeated failure, disk space threshold alerting, WSUS compliance report, and scheduled task health check</li>
+<li>Save the logs <strong>before</strong> you restart.</li>
+<li>Change one thing at a time, and write it down.</li>
+<li><strong>Don't make a memory dump of <code>lsass.exe</code> as a routine step.</strong> It contains sign-in secrets. Do it only if Microsoft support asks, and protect the file.</li>
 </ul>
-<p><strong>Daily rhythm</strong>: Stopped services check → critical Event Log errors → disk space → WSUS patch compliance → backup job status.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce least-privilege administration, keep systems patched, and audit all privileged access end to end.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You're ready when</strong> you can find the reason for a restart in the event log, and prepare a support case.</p>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — local Administrator account restrictions (rename, disable, or LAPS-manage), LAPS (Local Administrator Password Solution) deployment for unique managed passwords, User Account Control (UAC) elevation prompts and <code>SeDebugPrivilege</code> auditing, and <code>Protected Users</code> group for high-privilege accounts</li>
-<li><a href="../security/authentication/">Authentication</a> — WinRM HTTPS listener configuration with a certificate, Credential Guard for protecting LSASS from Pass-the-Hash, and Protected Users security group membership for service accounts to prevent Kerberos delegation abuse</li>
-<li><a href="../security/encryption/">Encryption</a> — BitLocker volume encryption with TPM + PIN protector, recovery key escrow to Active Directory or Azure AD, TLS configuration for WinRM HTTPS (disable TLS 1.0/1.1 via registry/GPO), and EFS for individual file encryption where applicable</li>
-<li><a href="../security/hardening/">Hardening</a> — Windows Firewall inbound rule baseline (allow only required ports per role), SMB signing enforcement via GPO (<code>RequireSecuritySignature</code>), NTLMv2-only policy (<code>LAN Manager Authentication Level = Send NTLMv2 response only, refuse LM &amp; NTLM</code>), and Windows Defender Antivirus with real-time protection enforced via GPO</li>
+<li><a href="../active-directory/learning-path/">Active Directory — Learning Path</a></li>
+<li><a href="../sql-server/learning-path/">SQL Server — Learning Path</a></li>
 </ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose Windows Server failures — service crashes, blue screens, network connectivity, and storage issues — using built-in and Sysinternals tooling.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — service fails to start (dependency or binary missing — check Event ID 7034/7038), BSOD STOP error analysis (minidump via WinDbg), GPO not applying (security group filter, WMI filter, replication lag), iSCSI disconnects (iSCSI initiator reconnect timer), and disk not initialised after hot-add</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Event Viewer System and Application log filtering by Level=Error and Source, <code>Get-WinEvent</code> with <code>-FilterHashtable</code>, Windows Memory Diagnostic (<code>mdsched.exe</code>), WinPE boot for offline <code>sfc /scannow</code> and <code>chkdsk</code>, ProcMon for process file and registry activity, and <code>netsh winsock reset</code> + <code>netsh int ip reset</code> for network stack corruption</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Microsoft CSS Support case creation with <code>msinfo32</code> export, <code>ProcDump -ma lsass.exe</code> for LSASS crash capture, Sysinternals Process Explorer and Autoruns for malware investigation, and hardware vendor escalation for STOP errors caused by driver or hardware failures</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the Windows boot sequence, service dependency model, and what healthy Event Viewer output looks like for the roles running on the server.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../deploy/">Windows Server — Deploy</a></li>
-<li><a href="../operations/procedures/">Windows Server — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Windows Server — Common Issues</a></li>
-</ul>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience">installation options</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing">Group Policy order</a>,
+<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/enable-psremoting">PowerShell remoting</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement">MDT is retired</a>,
+<a href="https://learn.microsoft.com/en-us/windows/deployment/wds-boot-support">WDS</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-overview">upgrades</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview">Windows LAPS</a>,
+<a href="https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group">Protected Users</a>,
+<a href="https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/">Credential Guard</a></p>
 
 
 
@@ -7372,7 +7358,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

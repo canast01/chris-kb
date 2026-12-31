@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known SQL Server bugs, error codes, and workarounds covering connectivity, AG failover, blocking, and backup.">
+        <meta name="description" content="SQL Server error codes and messages: what they mean and what to check for sign-in, availability groups, blocking and damage.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft SQL Server — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known SQL Server bugs, error codes, and workarounds covering connectivity, AG failover, blocking, and backup.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft SQL Server — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server error codes and messages: what they mean and what to check for sign-in, availability groups, blocking and damage.", "dateModified": "2026-12-31", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Microsoft SQL Server — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known SQL Server bugs, error codes, and workarounds covering connectivity, AG failover, blocking, and backup." />
+<meta property="og:description" content="SQL Server error codes and messages: what they mean and what to check for sign-in, availability groups, blocking and damage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Microsoft SQL Server — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known SQL Server bugs, error codes, and workarounds covering connectivity, AG failover, blocking, and backup." />
+<meta property="twitter:description" content="SQL Server error codes and messages: what they mean and what to check for sign-in, availability groups, blocking and damage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/known-issues.png" />
 </head>
   
@@ -3167,13 +3167,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connectivity" class="md-nav__link">
+  <a href="#connection-and-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connectivity
+        Connection and sign-in
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Connection and sign-in">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#check-the-spn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the SPN
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3181,7 +3198,7 @@
   <a href="#availability-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Availability Groups
+        Availability groups
       
     </span>
   </a>
@@ -3189,10 +3206,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#speed-and-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance
+        Speed and space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#damaged-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Damaged data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7965,115 +8004,203 @@
 
 <h1 id="microsoft-sql-server-known-issues-and-error-codes">Microsoft SQL Server — Known Issues and Error Codes<a class="headerlink" href="#microsoft-sql-server-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known SQL Server bugs, error codes, and workarounds covering connectivity, AG failover, blocking, and backup.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>Look up a SQL Server error, see what it means, and what to check first.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="Microsoft SQL Server — Known Issues and Error Codes" src="../../../../../assets/compute-windows-server-sql-server-troubleshooting-known-issu.svg" /></p>
-<p><img alt="Microsoft SQL Server — Known Issues and Error Codes diagram: Connectivity, Availability Groups, Performance" src="kroki-generated-97e55233-78ed-35d5-a5b3-15b4155d6827.svg" /></p>
+<p><img alt="Microsoft SQL Server — Known Issues and Error Codes diagram: Error number, Which kind?, Connection and sign-in, Availability groups, Speed and space" src="kroki-generated-77f5c186-608d-313e-85f5-b0adfaa80883.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>SQL Server errors appear in SQL Server Management Studio (SSMS) → Management → SQL Server Logs.</li>
-<li>Error log: <code>SELECT * FROM sys.fn_xe_file_target_read_file(...)</code> or view in SSMS.</li>
-<li>Most connectivity errors are port (1433) or authentication (Windows vs SQL auth mode) issues.</li>
+<li>Write down the <strong>number, state and full message</strong>. The state often says more than the text.</li>
+<li>Read the error log:</li>
 </ul>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                      </span><span class="c1">-- the current log</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="s1">'Login failed'</span><span class="p">;</span><span class="w">  </span><span class="c1">-- only lines with this text</span>
+</code></pre></div>
+<ul>
+<li>These are common errors, <strong>not bugs in one version</strong>. For bugs, see the <a href="../../release-notes/">release notes</a> and Microsoft's page for your cumulative update.</li>
+</ul>
+<h2 id="connection-and-sign-in">Connection and sign-in<a class="headerlink" href="#connection-and-sign-in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Error</th>
+<th>What it means</th>
+<th>Check first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Error 10061 <code>No connection could be made</code></td>
-<td>SQL 2019/2022</td>
-<td>SQL Server not listening or TCP 1433 blocked</td>
-<td>Enable TCP in SQL Server Configuration Manager; allow 1433 in Windows Firewall</td>
-<td>N/A</td>
+<td>10061 <code>actively refused</code></td>
+<td>The server answered, but nothing listens on that port</td>
+<td>Is SQL Server running? Is TCP/IP on in SQL Server Configuration Manager? Is it the right port?</td>
 </tr>
 <tr>
-<td><code>Login failed for user NT AUTHORITY\ANONYMOUS LOGON</code></td>
-<td>SQL 2019/2022</td>
-<td>Kerberos double-hop issue; SPN not registered</td>
-<td>Register SPN: <code>setspn -A MSSQLSvc/&lt;host&gt;:1433 &lt;domain&gt;\&lt;svc-account&gt;</code></td>
-<td>N/A</td>
+<td>26 <code>Error Locating Server/Instance Specified</code></td>
+<td>The client can't find the named instance</td>
+<td>SQL Server Browser and UDP 1434, or connect with <code>server,port</code></td>
 </tr>
 <tr>
-<td><code>Cannot open database requested by login</code></td>
-<td>All</td>
-<td>Database offline or user not mapped to database</td>
-<td>Bring database online; check user-database mapping in SSMS</td>
-<td>N/A</td>
+<td>18456 <code>Login failed for user</code></td>
+<td>The sign-in was refused</td>
+<td>The <strong>reason in the server's error log</strong>. The client only gets a general message</td>
+</tr>
+<tr>
+<td>18456 for <code>NT AUTHORITY\ANONYMOUS LOGON</code></td>
+<td>A user's sign-in couldn't be passed on to a second server</td>
+<td>The SPN and Kerberos delegation, below</td>
+</tr>
+<tr>
+<td>4060 <code>Cannot open database</code></td>
+<td>The login works, but not for this database</td>
+<td>Is the database online? Does the login have a user in it? Is the name right?</td>
+</tr>
+<tr>
+<td><code>certificate chain was issued by an authority that is not trusted</code></td>
+<td>A newer driver checks the certificate</td>
+<td><a href="../../architecture/integrations/#new-drivers-encrypt-by-default">Drivers encrypt by default</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="availability-groups">Availability Groups<a class="headerlink" href="#availability-groups" title="Permanent link">&para;</a></h2>
+<h3 id="check-the-spn">Check the SPN<a class="headerlink" href="#check-the-spn" title="Permanent link">&para;</a></h3>
+<p>Kerberos needs one correct service principal name (SPN) on the account that runs SQL Server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>setspn -Q MSSQLSvc/sql01.example.com:1433
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>setspn -X
+</code></pre></div>
+<p>The first command shows who has it. The second looks for duplicates. If it's <strong>missing</strong>, a domain admin adds it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>setspn -S MSSQLSvc/sql01.example.com:1433 EXAMPLE\svc_sql
+</code></pre></div>
+<p>Use <code>-S</code>, because it checks for a duplicate first. If the SPN is on the <strong>wrong account</strong>, remove it there before you add it.</p>
+<h2 id="availability-groups">Availability groups<a class="headerlink" href="#availability-groups" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Error or state</th>
+<th>What it means</th>
+<th>Check first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AG secondary shows <code>Not Synchronizing</code></td>
-<td>SQL 2019/2022</td>
-<td>Endpoint port 5022 blocked between AG replicas</td>
-<td>Verify TCP 5022 between all replica nodes; check AG endpoint: <code>SELECT * FROM sys.database_mirroring_endpoints</code></td>
-<td>N/A</td>
+<td><code>NOT SYNCHRONIZING</code></td>
+<td>The secondary doesn't get changes, or data movement is suspended</td>
+<td>The query below, then the endpoint port between the replicas</td>
 </tr>
 <tr>
-<td>Automatic failover not triggering</td>
-<td>SQL 2019/2022</td>
-<td>Failover mode not set to <code>Automatic</code> or health detection threshold too high</td>
-<td>Set AG failover mode: <code>ALTER AVAILABILITY GROUP ... MODIFY REPLICA ... WITH (FAILOVER_MODE = AUTOMATIC)</code></td>
-<td>N/A</td>
+<td>35250 <code>connection to the primary replica is not active</code></td>
+<td>A database can't join, because the replicas can't talk</td>
+<td>Is the endpoint started on both? Is its port open? Does each service account have <code>CONNECT</code> on it?</td>
 </tr>
 <tr>
-<td><code>AG listener not reachable</code> after failover</td>
-<td>SQL 2019/2022</td>
-<td>Windows Failover Cluster VIP not responding</td>
-<td>Check Windows Failover Cluster Manager → Networks; verify listener VIP moved to new primary</td>
-<td>N/A</td>
+<td>1480</td>
+<td>A replica changed role</td>
+<td>This is information. Find <strong>why</strong> at the same time in the cluster log</td>
+</tr>
+<tr>
+<td>No automatic failover</td>
+<td>One condition wasn't met</td>
+<td><a href="../../architecture/how-it-works/#always-on-availability-groups">The conditions</a></td>
+</tr>
+<tr>
+<td>Listener doesn't answer after a failover</td>
+<td>Its IP address or name isn't online, or DNS is old</td>
+<td>The listener's resources in Failover Cluster Manager, and its port</td>
 </tr>
 </tbody>
 </table>
-<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- run on the primary</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">synchronization_state_desc</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">       </span><span class="n">d</span><span class="p">.</span><span class="n">is_suspended</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">suspend_reason_desc</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">log_send_queue_size</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">redo_queue_size</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_database_replica_states</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Don't force a failover to fix this</p>
+<p>A forced failover can <strong>lose data</strong>. Try it only when the primary is really gone and the data's owner agrees.</p>
+</div>
+<h2 id="speed-and-space">Speed and space<a class="headerlink" href="#speed-and-space" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Error or wait</th>
+<th>What it means</th>
+<th>Check first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>High blocking — <code>SPID waiting on LCK_M_X</code></td>
-<td>All</td>
-<td>Long-running transaction holding lock</td>
-<td>Identify blocker: <code>SELECT * FROM sys.dm_exec_requests WHERE blocking_session_id != 0</code></td>
-<td>N/A</td>
+<td><code>LCK_M_...</code> waits</td>
+<td>A session waits for another one's lock</td>
+<td>Find the first blocker, below</td>
 </tr>
 <tr>
-<td>TempDB contention (<code>PAGELATCH_EX</code>)</td>
-<td>SQL 2019/2022</td>
-<td>TempDB data files too few for concurrent sessions</td>
-<td>Add TempDB files: 1 per logical CPU core (up to 8) via <code>ALTER DATABASE tempdb ADD FILE</code></td>
-<td>N/A</td>
+<td>1205 deadlock</td>
+<td>Two sessions blocked each other, and SQL Server stopped one</td>
+<td>The app should try again. Look at the deadlock graph in the <code>system_health</code> session</td>
+</tr>
+<tr>
+<td>9002 log is full</td>
+<td>The transaction log can't grow</td>
+<td><code>log_reuse_wait_desc</code> in <code>sys.databases</code>. Often a missing <strong>log backup</strong></td>
+</tr>
+<tr>
+<td>701 not enough memory</td>
+<td>A query or the server ran out of memory</td>
+<td><code>max server memory</code>, other programs, and large queries</td>
+</tr>
+<tr>
+<td><code>PAGELATCH_UP</code> or <code>PAGELATCH_EX</code> on <code>2:...</code> pages</td>
+<td>Sessions compete for pages in tempdb</td>
+<td><a href="../../architecture/design-standards/#tempdb">The number and size of tempdb files</a></td>
 </tr>
 </tbody>
 </table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- the sessions that wait, and who blocks them</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="p">,</span><span class="w"> </span><span class="n">wait_resource</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>
+<p>Follow <code>blocking_session_id</code> until you reach a session that nobody blocks. <strong>Ask its owner before you use <code>KILL</code>.</strong> The rollback can take as long as the work did, or longer.</p>
+<h2 id="damaged-data">Damaged data<a class="headerlink" href="#damaged-data" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>823</td>
+<td>Windows reported an error when SQL Server read or wrote the file</td>
+</tr>
+<tr>
+<td>824</td>
+<td>The page was read, but its content is wrong</td>
+</tr>
+<tr>
+<td>825</td>
+<td>A read worked only after several tries. <strong>An early warning that the disk may fail</strong></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Keep all backups. Stop any job that deletes old ones.</li>
+<li>Run <code>DBCC CHECKDB (N'YourDatabase') WITH NO_INFOMSGS;</code> and save the whole result.</li>
+<li>Ask the storage team to check the disks.</li>
+<li><strong>Restore from a good backup.</strong> <code>REPAIR_ALLOW_DATA_LOSS</code> is the last choice, because it can delete data.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>The problem is fixed when the same action works from the <strong>same client</strong>, and the error log shows no new entry for it.</p>
+<p>Nothing here was run on a real SQL Server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-18456-database-engine-error">18456</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-35250-database-engine-error">35250</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/register-a-service-principal-name-for-kerberos-connections">SPNs</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/understand-resolve-blocking">blocking</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/logs/troubleshoot-a-full-transaction-log-sql-server-error-9002">9002</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-823-database-engine-error">823</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-824-database-engine-error">824</a>,
+<a href="https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-825-database-engine-error">825</a>,
+<a href="https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-checkdb-transact-sql">DBCC CHECKDB</a></p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">SQL Server — Common Issues</a></li>
@@ -8102,7 +8229,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     

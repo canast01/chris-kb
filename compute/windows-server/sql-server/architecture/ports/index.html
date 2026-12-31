@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote...">
+        <meta name="description" content="Firewall ports for SQL Server: default and named instances, availability groups, failover clusters, SSIS and mail.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for SQL Server: default and named instances, availability groups, failover clusters, SSIS and mail.", "dateModified": "2026-12-31", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote..." />
+<meta property="og:description" content="Firewall ports for SQL Server: default and named instances, availability groups, failover clusters, SSIS and mail." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote..." />
+<meta property="twitter:description" content="Firewall ports for SQL Server: default and named instances, availability groups, failover clusters, SSIS and mail." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/architecture/ports.png" />
 </head>
   
@@ -2837,10 +2837,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-application-connections" class="md-nav__link">
+  <a href="#clients-to-sql-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client / Application Connections
+        Clients to SQL Server
       
     </span>
   </a>
@@ -2848,10 +2848,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-remote-management-ssms-powershell" class="md-nav__link">
+  <a href="#availability-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Remote Management (SSMS, PowerShell)
+        Availability groups
       
     </span>
   </a>
@@ -2859,10 +2859,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#always-on-availability-groups-ag" class="md-nav__link">
+  <a href="#failover-cluster-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Always On Availability Groups (AG)
+        Failover cluster nodes
       
     </span>
   </a>
@@ -2870,54 +2870,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sql-server-replication-and-linked-servers" class="md-nav__link">
+  <a href="#other-sql-server-services" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SQL Server Replication and Linked Servers
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#sql-agent-mail-database-mail" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SQL Agent Mail (Database Mail)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#sql-server-integration-services-ssis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SQL Server Integration Services (SSIS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#monitoring-and-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monitoring and Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Other SQL Server services
       
     </span>
   </a>
@@ -8052,277 +8008,197 @@
 
 <h1 id="sql-server-ports-and-network-requirements">SQL Server — Ports and Network Requirements<a class="headerlink" href="#sql-server-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Microsoft SQL Server. Covers the default instance, named instances, Always On Availability Groups, mirroring, SSMS remote access, and SQL Agent mail.</p>
-<p><em>Applies to: SQL Server 2019 / 2022</em></p>
+<p>The firewall ports for SQL Server clients, availability groups, failover clusters and related services.</p>
+<p><em>Applies to: SQL Server 2019 / 2022 / 2025 on Windows</em></p>
 </div>
-<p><img alt="SQL Server — Ports and Network Requirements" src="../../../../../assets/compute-windows-server-sql-server-architecture-ports.svg" /></p>
+<p><img alt="SQL Server — Ports and Network Requirements diagram: Apps and admin tools, SQL Server Browser, Primary replica, Secondary replica, UDP 1434: which port?" src="kroki-generated-ca9dd590-5f74-3add-9015-014f4a08475f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>SQL Server default instance listens on TCP 1433 — this is the standard port for all client connections</li>
-<li>Named instances use dynamic ports; SQL Browser (UDP 1434) is required to resolve the dynamic port unless a static port is set per instance</li>
-<li>Always On Availability Groups require TCP 5022 (database mirroring endpoint) to be open between all replicas</li>
-<li>Block 1433 from internet-facing zones; only allow from known application server and management IP ranges</li>
+<li><strong>Find the real ports first.</strong> Only 1433 for a default instance is a default. Named instances and availability groups use ports that someone chose, or that change.</li>
+<li>Allow SQL Server only from the app servers, admin workstations and backup or monitoring servers that need it.</li>
 </ul>
-<hr />
-<h2 id="inbound-client-application-connections">Inbound — Client / Application Connections<a class="headerlink" href="#inbound-client-application-connections" title="Permanent link">&para;</a></h2>
+<h2 id="clients-to-sql-server">Clients to SQL Server<a class="headerlink" href="#clients-to-sql-server" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>What</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Application servers, SSMS admin workstations, Veeam, Commvault, SnapCenter</td>
-<td>SQL Server default instance — client connections</td>
-</tr>
-<tr>
-<td>1434</td>
-<td>UDP</td>
-<td>Clients requiring named instance resolution</td>
-<td>SQL Browser — returns dynamic port for named instances</td>
-</tr>
-</tbody>
-</table>
-<p>For named instances with a static port configured, only 1433 (or the static port) is needed — SQL Browser is optional.</p>
-<hr />
-<h2 id="inbound-remote-management-ssms-powershell">Inbound — Remote Management (SSMS, PowerShell)<a class="headerlink" href="#inbound-remote-management-ssms-powershell" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Admin workstations (SSMS, sqlcmd)</td>
-<td>Direct SQL connection for management</td>
-</tr>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>DCOM/RPC endpoint mapper (remote WMI/DCOM SQL management tools)</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Dynamic RPC (remote server management, SCCM, WMI)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="always-on-availability-groups-ag">Always On Availability Groups (AG)<a class="headerlink" href="#always-on-availability-groups-ag" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5022</td>
-<td>TCP</td>
-<td>SQL Server replicas ↔ SQL Server replicas</td>
-<td>Database Mirroring Endpoint — AG synchronisation (log shipping)</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>AG Listener → Clients</td>
-<td>Client connections to the AG Listener virtual IP</td>
-</tr>
-</tbody>
-</table>
-<p>If using WSFC (Windows Server Failover Cluster):
-- Also open cluster heartbeat ports between cluster nodes: 3343 UDP (WSFC heartbeat), 445 TCP (SMB cluster communication)</p>
-<hr />
-<h2 id="sql-server-replication-and-linked-servers">SQL Server Replication and Linked Servers<a class="headerlink" href="#sql-server-replication-and-linked-servers" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Distribution agent (SQL Server)</td>
-<td>Subscriber SQL Server</td>
-<td>Replication data delivery</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Publisher SQL Server</td>
-<td>Distributor SQL Server</td>
-<td>Log reader agent communication</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="sql-agent-mail-database-mail">SQL Agent Mail (Database Mail)<a class="headerlink" href="#sql-agent-mail-database-mail" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Database Mail — SQL Agent job failure notifications</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="sql-server-integration-services-ssis">SQL Server Integration Services (SSIS)<a class="headerlink" href="#sql-server-integration-services-ssis" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>SSMS / client</td>
-<td>DCOM — SSIS package execution and monitoring</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>SSMS / client</td>
-<td>Dynamic RPC (SSIS service)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="monitoring-and-backup">Monitoring and Backup<a class="headerlink" href="#monitoring-and-backup" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Aria Operations, Zabbix SQL adapter, monitoring</td>
-<td>Performance metrics via SQL queries</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Veeam, Commvault, NetBackup, SnapCenter</td>
-<td>Application-aware backup (VSS, log backup, AAG backup)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>App servers</td>
-<td>SQL Server</td>
-<td>1433</td>
-<td>Primary data access — restrict to known app server IPs</td>
+<td>Default instance</td>
+<td>1433 TCP</td>
+<td></td>
 </tr>
 <tr>
-<td>Admin workstations (SSMS)</td>
-<td>SQL Server</td>
-<td>1433</td>
-<td>Management access — restrict to admin IP range</td>
+<td>Named instance</td>
+<td>A <strong>dynamic</strong> TCP port</td>
+<td>It can change when SQL Server starts. <strong>Give it a fixed port</strong> before you write a firewall rule</td>
 </tr>
 <tr>
-<td>Clients using named instances</td>
-<td>SQL Server</td>
-<td>1434 UDP</td>
-<td>SQL Browser for instance discovery</td>
+<td>SQL Server Browser</td>
+<td>1434 <strong>UDP</strong></td>
+<td>Tells clients the port of a named instance. Not needed if clients connect to the port directly</td>
 </tr>
 <tr>
-<td>SQL Server replicas</td>
-<td>SQL Server replicas</td>
-<td>5022</td>
-<td>Always On AG / Mirroring — bidirectional</td>
+<td>Availability group listener</td>
+<td>The port you chose</td>
+<td>If it isn't 1433, clients must add the port to the connection string</td>
 </tr>
 <tr>
-<td>Monitoring / backup</td>
-<td>SQL Server</td>
-<td>1433</td>
-<td>Read-only access for metrics and backups</td>
-</tr>
-<tr>
-<td>SQL Agent</td>
-<td>SMTP relay</td>
-<td>25</td>
-<td>Database Mail</td>
+<td>Dedicated admin connection</td>
+<td>1434 <strong>TCP</strong> for a default instance</td>
+<td>For emergencies. <strong>Remote use is off by default.</strong> For a named instance, look in the error log</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Management Studio, backup and monitoring tools use the same instance port.</p>
+<h2 id="availability-groups">Availability groups<a class="headerlink" href="#availability-groups" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Between</th>
+<th>Port</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All replicas, both directions</td>
+<td>The database mirroring endpoint's TCP port</td>
+<td><strong>There's no fixed default.</strong> Examples and wizards use 5022</td>
+</tr>
+</tbody>
+</table>
+<p>Each instance has one such endpoint for all its availability groups. <strong>Clients don't use it.</strong> The secondary replicas also need the <a href="#failover-cluster-nodes">cluster ports</a> if the group runs on a Windows failover cluster.</p>
+<h2 id="failover-cluster-nodes">Failover cluster nodes<a class="headerlink" href="#failover-cluster-nodes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3343</td>
+<td><strong>UDP</strong></td>
+<td>Cluster traffic between nodes</td>
+</tr>
+<tr>
+<td>3343</td>
+<td>TCP</td>
+<td>When a node joins</td>
+</tr>
+<tr>
+<td>445</td>
+<td>TCP</td>
+<td>When a node joins, and for cluster validation</td>
+</tr>
+<tr>
+<td>135 and 49152–65535</td>
+<td>TCP</td>
+<td>RPC</td>
+</tr>
+<tr>
+<td>137</td>
+<td>UDP</td>
+<td>Cluster administration</td>
+</tr>
+<tr>
+<td>5985</td>
+<td>TCP</td>
+<td>When you set up a cloud witness</td>
+</tr>
+<tr>
+<td>Ping (ICMP)</td>
+<td></td>
+<td>When a node joins, and for cluster validation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-sql-server-services">Other SQL Server services<a class="headerlink" href="#other-sql-server-services" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Port</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integration Services (SSIS)</td>
+<td>135 TCP, then dynamic RPC</td>
+<td>Only to connect to the service <strong>from another computer</strong></td>
+</tr>
+<tr>
+<td>Analysis Services</td>
+<td>2383 TCP</td>
+<td>A named instance also uses 2382 TCP</td>
+</tr>
+<tr>
+<td>Reporting Services</td>
+<td>80 or 443 TCP</td>
+<td></td>
+</tr>
+<tr>
+<td>Service Broker</td>
+<td>Often 4022 TCP</td>
+<td>No fixed default</td>
+</tr>
+<tr>
+<td>Distributed transactions (MS DTC)</td>
+<td>135 TCP, then dynamic RPC</td>
+<td></td>
+</tr>
+<tr>
+<td>Replication</td>
+<td>The instance port</td>
+<td>Sharing the snapshot folder also needs 445 TCP</td>
+</tr>
+<tr>
+<td>Database Mail</td>
+<td>Your mail server's port</td>
+<td>Often 25 or 587 TCP, <strong>outbound</strong></td>
+</tr>
+</tbody>
+</table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># From app server — test SQL port</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">sql-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1433</span>
+<p>Ask SQL Server which ports it uses:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- the port of your own connection (NULL if you didn't connect over TCP)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">local_tcp_port</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_connections</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@@</span><span class="n">SPID</span><span class="p">;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># From admin workstation — test SSMS connection</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">sqlcmd</span> <span class="n">-S</span> <span class="p">&lt;</span><span class="n">sql-server</span><span class="p">&gt;</span> <span class="n">-Q</span> <span class="s2">"SELECT @@VERSION"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- endpoints, including the one for availability groups</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">state_desc</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">tcp_endpoints</span><span class="p">;</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># From SQL Server — test AG replica connectivity</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">replica-sql-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">5022</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># From SQL Server — check AG health</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Invoke-Sqlcmd</span> <span class="n">-Query</span> <span class="s2">"SELECT replica_server_name, synchronization_health_desc FROM sys.dm_hadr_availability_replica_states r JOIN sys.availability_replicas ar ON r.replica_id = ar.replica_id"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Verify SQL Browser is running (if using named instances)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-Service</span> <span class="n">SQLBrowser</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">-- listener ports</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">dns_name</span><span class="p">,</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_group_listeners</span><span class="p">;</span>
 </code></pre></div>
+<p>Then test from the computer that needs the connection:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">sql01</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">1433</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">sql02</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">5022</span>   <span class="c"># replica to replica, use your port</span>
+</code></pre></div>
+<p><code>Test-NetConnection</code> can't test UDP 1434. If a named instance works with <code>server,port</code> but not with <code>server\instance</code>, check the Browser service and UDP 1434.</p>
+<p>On an availability group, check that the replicas are healthy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">connected_state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rs</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
+</code></pre></div>
+<p>It works when every replica shows <code>CONNECTED</code> and <code>HEALTHY</code>. Run it on the <strong>primary</strong>, because a secondary shows only itself.</p>
+<p>Nothing here was run on a real SQL Server.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access">SQL Server firewall ports</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/database-mirroring/the-database-mirroring-endpoint-sql-server">the mirroring endpoint</a>,
+<a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/listeners-client-connectivity-application-failover">listener ports</a>,
+<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements">cluster ports</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">SQL Server — Architecture</a></li>
-<li><a href="../../operations/">SQL Server — Operations</a></li>
+<li><a href="../how-it-works/">SQL Server — How It Works</a></li>
+<li><a href="../../troubleshooting/common-issues/">SQL Server — Common Issues</a></li>
 <li><a href="../../../architecture/ports/">Windows Server — Ports</a></li>
 <li><a href="../../../active-directory/architecture/ports/">Active Directory — Ports</a></li>
 </ul>
@@ -8348,7 +8224,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
   </span>
 
     
