@@ -67,12 +67,12 @@ PowerMax is Dell's flagship enterprise all-NVMe storage array, purpose-built for
 
 Two models are available:
 
-| Model | Max Engines | Max Raw Capacity | Target Workload |
+| Model | Node pairs | Most effective capacity | Target Workload |
 |---|---|---|---|
-| PowerMax 2500 | 2 engines | ~4 PB | Mid-enterprise; tier-1 databases |
-| PowerMax 8500 | 8 engines | ~9 PB | Large enterprise; SRDF metro clusters, mainframe |
+| PowerMax 2500 | 1 to 2 | 8 PBe | Mid-enterprise; tier-1 databases |
+| PowerMax 8500 | 1 to 8 | 18 PBe | Large enterprise; SRDF metro clusters, mainframe |
 
-The Hypermax OS runs on all director boards simultaneously. There is no single master controller — every director is a fully active processing node sharing the same global state through the crossbar interconnect and global cache. This architecture delivers millions of IOPS at sub-millisecond latency without creating bottlenecks at a centralised controller.
+The PowerMaxOS runs on all director boards simultaneously. There is no single master controller — every director is a fully active processing node sharing the same global state through the crossbar interconnect and global cache. This architecture delivers millions of IOPS at sub-millisecond latency without creating bottlenecks at a centralised controller.
 
 ## Director Architecture
 
@@ -338,7 +338,7 @@ Key points illustrated:
 | FAST | Fully Automated Storage Tiering — automatically migrates data between NVMe tiers (e.g., SCM for hot, eTLC for warm) based on access frequency |
 | Masking View | The access-control object that binds a host initiator group, a port group, and a storage group — determines which devices a host can see |
 | PowerPath | Dell multipathing software installed on hosts; aggregates multiple FA director paths, provides failover and load balancing |
-| Hypermax OS | The operating system running on all PowerMax director boards; manages cache, scheduling, SRDF, and data services |
+| PowerMaxOS | The operating system running on all PowerMax director boards; manages cache, scheduling, SRDF, and data services |
 | RDF Group | A numbered replication group on PowerMax; binds R1 and R2 devices together for SRDF replication on specific RA director ports |
 | Solutions Enabler | Dell's host-based CLI toolkit (SYMCLI) for PowerMax; required for scripted and advanced management operations |
 

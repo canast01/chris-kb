@@ -1,15 +1,14 @@
 ---
 tags:
   - dell
+  - unity
   - troubleshooting
-search:
-  boost: 1.5
-description: "Diagnosing Unity replication failures, host connectivity issues, LUN/share provisioning errors, and drive faults."
+description: "Unity troubleshooting: common issues, known issues, diagnostics and how to open a case with Dell."
 ---
 # Unity — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Unity replication failures, host connectivity issues, LUN/share provisioning errors, and drive faults.
+A LUN or share is gone, replication failed, or a drive is faulted. Start here.
 
 *Applies to: Unity XT*
 </div>
@@ -18,18 +17,22 @@ Diagnosing Unity replication failures, host connectivity issues, LUN/share provi
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Known issues, symptoms, and resolution steps.</span>
+  <span>Symptom, cause and fix.</span>
+</a>
+
+<a class="kb-card" href="known-issues/">
+  <strong>Known Issues</strong>
+  <span>Known faults, and what to do about them.</span>
 </a>
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>Diagnostic commands, log locations, and analysis tools.</span>
+  <span>Commands and logs that show the cause.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>Dell support portal, case opening, SLA tiers, and escalation path.</span>
+  <span>What to send to Dell, and how urgent it is.</span>
 </a>
 
 </div>
-

@@ -1,48 +1,53 @@
 ---
 tags:
   - dell
+  - powerscale
   - operations
-description: "PowerScale day-to-day operations — SMB/NFS share management, SyncIQ replication, snapshots, and quota administration."
+description: "PowerScale daily operations: checks, procedures, commands, upgrades, backup, scripts and short answers."
 ---
 # PowerScale — Operations
 
 <div class="kb-summary">
-PowerScale day-to-day operations — SMB/NFS share management, SyncIQ replication, snapshots, and quota administration.
+Daily work with PowerScale: shares, quotas, snapshots, replication and upgrades.
 
-*Applies to: PowerScale (Isilon) 9.x*
+*Applies to: PowerScale (Isilon), OneFS 9.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
+  <span>Check the cluster, nodes and drives.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
-
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
+  <span>Shares, exports, quotas and other tasks.</span>
 </a>
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
+  <span>The isi commands.</span>
 </a>
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+<a class="kb-card" href="install-upgrade/">
+  <strong>Install and Upgrade</strong>
+  <span>OneFS versions and upgrades.</span>
+</a>
+
+<a class="kb-card" href="backup-restore/">
+  <strong>Backup and Restore</strong>
+  <span>Snapshots, SyncIQ and backup.</span>
+</a>
+
+<a class="kb-card" href="scripts/">
+  <strong>Scripts</strong>
+  <span>Small scripts to reuse.</span>
+</a>
+
+<a class="kb-card" href="faq/">
+  <strong>FAQ</strong>
+  <span>Short answers.</span>
+</a>
+
 </div>

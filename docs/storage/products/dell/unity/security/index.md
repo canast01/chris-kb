@@ -1,13 +1,14 @@
 ---
 tags:
   - dell
+  - unity
   - security
-description: "Unity hardening — management access control, audit logging, replication channel security, and NAS share permissions."
+description: "Unity security: sign-in, access control, encryption and a hardening checklist."
 ---
 # Unity — Security
 
 <div class="kb-summary">
-Unity hardening — management access control, audit logging, replication channel security, and NAS share permissions.
+Who can manage a Unity system, and how its data is protected.
 
 *Applies to: Unity XT*
 </div>
@@ -16,23 +17,22 @@ Unity hardening — management access control, audit logging, replication channe
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>Active Directory, LDAP integration, and audit logging.</span>
+  <span>Directory accounts and sign-in.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles and permissions for Unisphere.</span>
+  <span>Roles in Unisphere.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Data at rest, data in flight, and key management.</span>
+  <span>Data on disk, on the network, and the keys.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security hardening checklist and compliance notes.</span>
+  <span>Checklist for the system.</span>
 </a>
 
 </div>
-

@@ -1,55 +1,69 @@
 ---
 tags:
-  - powerpath
   - dell
-  - multipath
-  - networking
-  - firewall
-  - ports
-description: "Firewall port reference for Dell PowerPath (multipath I/O software). PowerPath runs on hosts as a kernel driver and transparent to the network layer — no..."
+  - powerpath
+  - security
+description: "PowerPath ports: none on the host itself, and 9083, 5989 and 443 for the PowerPath Management Appliance (PPMA)."
 ---
-# Dell PowerPath — Ports and Network Requirements
+# PowerPath — Ports
 
 <div class="kb-summary">
-Firewall port reference for Dell PowerPath (multipath I/O software). PowerPath runs on hosts as a kernel driver and transparent to the network layer — no inbound ports are required. The only port concern is the PowerPath Management Appliance (PPMA) if deployed for centralised license management.
+PowerPath itself needs no open port. Only the optional management appliance does.
 
-*Applies to: PowerPath for Linux / Windows / VMware 6.x*
+*Applies to: PowerPath 7.x, and the PowerPath Management Appliance (PPMA)*
 </div>
-![Dell PowerPath — Ports and Network Requirements](../../../../../assets/storage-dell-powerpath-architecture-ports.svg)
 
-## PowerPath (Host Agent — No Inbound Ports)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Your browser"
+p: "PowerPath\nappliance (PPMA)"
+h: "Linux and\nWindows hosts"
+e: "ESX hosts"
+v: "vCenter"
+a -> p: "443"
+p <-> h: "9083"
+p -> e: "5989"
+p -> v: "443"
+```
 
-PowerPath is a multipath driver installed on hosts. It intercepts I/O to SAN targets (FC, iSCSI). It has no network listener — all paths are via existing SAN connectivity:
+## PowerPath on a host
 
-- **FC paths**: via Fibre Channel fabric (no IP ports)
-- **iSCSI paths**: via iSCSI protocol on port 3260 TCP (same as regular iSCSI — no new rules needed beyond existing iSCSI access)
+No port. It works below the file system, and uses the connections that you already have:
 
-## PowerPath Management Appliance (PPMA) — Optional Centralised Management
+- **Fibre Channel:** no IP ports
+- **iSCSI:** TCP 3260 to the array, the same as without PowerPath
 
-If PPMA is deployed for license management and reporting:
+## The management appliance (PPMA)
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8443 | TCP | Admin browsers | PPMA web UI |
-| 9988 | TCP | PowerPath hosts | PowerPath hosts → PPMA license check and telemetry |
+It's optional, and shows many hosts in one place. For VMware hosts it also handles the licenses.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 9988 | TCP | PowerPath-managed hosts | PPMA appliance | Host-to-PPMA registration and license communication |
-| 443 | TCP | PPMA | *.dell.com | PPMA license validation and support |
+| Port | Between | For |
+|---|---|---|
+| 443 TCP | Your browser → PPMA | Web page |
+| 443 TCP | PPMA → vCenter | List of hosts. You can set another port |
+| 5989 TCP | PPMA → ESX hosts | Management (CIM) |
+| 9083 TCP | PPMA ↔ hosts that aren't ESX | Management. The host's own firewall must allow it too |
+| 27010 TCP | Inside PPMA only | License service. **Don't open it** |
 
-## Firewall Summary
+!!! warning "Our old list was wrong"
+    It named 8443 and 9988. We found no source for them for this product. If you opened them for PPMA, check if anything uses them, and close them.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | PPMA | 8443 | Only if PPMA is deployed |
-| PowerPath hosts | PPMA | 9988 | Only if PPMA is deployed |
-| PPMA | *.dell.com | 443 | License validation |
+The list comes from Dell's article and older guides. PPMA in a container also uses port 20710. **Compare it with the guide for your version** before you change a firewall.
 
-No additional firewall rules are required for PowerPath itself — only for PPMA if deployed.
+## Test
+
+From a Linux host:
+
+```bash
+nc -zv <ppma> 9083
+```
+
+Source: [Dell: port reservation for PPMA](https://www.dell.com/support/kbdoc/en-us/000019506/port-reservation-for-dell-emc-powerpath-management-appliance).
 
 ## See also
 
-- [Dell PowerPath — Architecture](../how-it-works/)
-- [Dell PowerStore — Ports](../../powerstore/architecture/ports.md)
-- [NetApp ONTAP — Ports](../../../netapp/ontap/architecture/ports.md)
+- [How It Works](how-it-works.md)
+- [Hardening](../security/hardening.md)

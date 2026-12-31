@@ -1,60 +1,86 @@
 ---
 tags:
   - dell
+  - powerpath
   - security
-description: "Access Control reference covering RBAC, Sudoers Configuration, Audit Logging."
+description: "PowerPath access control: why root decides, a safe sudo rule for monitoring, and how to see who changed something."
 ---
 # PowerPath — Access Control
 
 <div class="kb-summary">
-Access Control reference covering RBAC, Sudoers Configuration, Audit Logging.
+PowerPath has no roles. The host decides who may use it.
 
-*Applies to: PowerPath*
+*Applies to: PowerPath 7.x, and the PowerPath Management Appliance (PPMA)*
 </div>
-![PowerPath — Access Control](../../../../../assets/storage-dell-powerpath-security-access-control.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+u: "Monitoring\naccount"
+s: "sudo: only\nthese commands"
+r: "root or\nadministrator"
+p: "powermt"
+u -> s -> p: "look"
+r -> p: "look and change"
+```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Test the sudo rule on one host first
+- Keep a second root session open while you change sudo
 
----
+## Who can do what
 
-## RBAC
+| Who | Can |
+|---|---|
+| root (Linux) or administrator (Windows) | Everything, including changes that stop I/O |
+| Monitoring account | Only the commands that you allow with `sudo` |
+| Everyone else | Should have no access |
 
-PowerPath does not have its own RBAC system — access control is delegated entirely to the host OS.
+**So the list of root users is also the list of PowerPath administrators.** Review it.
 
-| Role | OS Mechanism | PowerPath Access |
-|---|---|---|
-| Storage Admin | root (Linux) / Local Administrator (Windows) | Full `powermt` access — can change policy, config, save |
-| Server Admin | Standard OS admin account | Read-only view via `powermt display` (requires root on Linux for most commands) |
-| Read-only monitoring | Non-privileged user | Limited; `powermt display` may require sudo on Linux |
-| Automation service account | Dedicated service account with sudo for `powermt` commands only | Configure via `/etc/sudoers` with specific command allowlist |
+## A sudo rule for monitoring
 
-## Sudoers Configuration
+1. Find where the command is: `command -v powermt`
+2. Open a new file safely with `visudo`, which checks it for mistakes:
 
-Recommended sudoers entry for a monitoring service account on Linux:
-
-```text
-svc-monitoring ALL=(root) NOPASSWD: /usr/sbin/powermt display dev=all, /usr/sbin/powermt display ports class=all, /usr/sbin/powermt check_registration
+```bash
+sudo visudo -f /etc/sudoers.d/powerpath-monitoring
 ```
 
-## Audit Logging
+3. Allow only full commands that show something. Use your own path:
 
-PowerPath does not generate its own audit log, but path state changes are written to the OS syslog. Capture these for operational visibility:
+```text
+svc-monitoring ALL=(root) NOPASSWD: /sbin/powermt display dev=all, /sbin/powermt check_registration
+```
 
-- **Linux**: Events logged to `/var/log/messages` or `journalctl` under the `kernel` facility; keywords include `emcp`, `PowerPath`, `dead path`, `path restored`
-- **Windows**: Events logged to the Windows Event Log under the PowerPath source; forward via Windows Event Forwarding to a SIEM
-- **AIX**: Events logged to `/var/adm/ras/errlog`; use `errpt` to review
+!!! danger "No star in this rule"
+    `powermt *` would also allow `powermt remove` and `powermt set`. Write out every command.
 
-Log `powermt check_registration` and `powermt save` operations as part of any change management process — these are the two highest-impact administrative actions.
+## Who changed something?
 
----
+PowerPath has no list of who did what. Use the host's own logs:
+
+| System | Where |
+|---|---|
+| Linux | `journalctl _COMM=sudo` shows who used sudo. Path events are in the kernel log: `journalctl -k` |
+| Windows | Event Viewer, *System* log |
+| AIX | `errpt` |
+
+Send these logs to a central server, so that they can't be changed on the host.
+
+## Verify
+
+As the monitoring account:
+
+```bash
+sudo -n powermt display dev=all      # works
+sudo -n powermt save                 # must be refused
+```
 
 ## See also
 
-- [Powerpath — Authentication](../authentication/)
-- [Powerpath — Hardening](../hardening/)
-- [Powerpath — Encryption](../encryption/)
+- [Authentication](authentication.md)
+- [Hardening](hardening.md)

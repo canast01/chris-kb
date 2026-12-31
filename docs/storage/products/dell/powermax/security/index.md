@@ -1,38 +1,38 @@
 ---
 tags:
   - dell
+  - powermax
   - security
-description: "PowerMax hardening — user access control, audit logging, encryption at rest, and Unisphere management interface security."
+description: "PowerMax security: sign-in, access control, encryption and a hardening checklist."
 ---
 # PowerMax — Security
 
 <div class="kb-summary">
-PowerMax hardening — user access control, audit logging, encryption at rest, and Unisphere management interface security.
+Who can change a PowerMax, and how its data and management are protected.
 
-*Applies to: PowerMax 2500 / 8500*
+*Applies to: PowerMax 2500 and 8500*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>Active Directory, LDAP integration, and audit logging.</span>
+  <span>Directory accounts and sign-in.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles and permissions for Unisphere and Solutions Enabler.</span>
+  <span>Roles in Unisphere and Solutions Enabler.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Data at rest, data in flight, and key management.</span>
+  <span>Data on disk, on the network, and the keys.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security hardening checklist and compliance notes.</span>
+  <span>Checklist for the array and its management servers.</span>
 </a>
 
 </div>
-

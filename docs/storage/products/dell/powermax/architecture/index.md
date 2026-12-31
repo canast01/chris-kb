@@ -1,95 +1,71 @@
 ---
 tags:
-  - architecture
   - dell
-description: "Dell PowerMax is an enterprise all-flash NVMe-oF array with an active-active director-pair architecture and global memory mirroring. It supports SRDF..."
+  - powermax
+  - architecture
+description: "PowerMax architecture: node pairs, shared cache, capacity of the 2500 and 8500, and replication."
 ---
 # PowerMax — Architecture
 
 <div class="kb-summary">
-Dell PowerMax is an enterprise all-flash NVMe-oF array with an active-active director-pair architecture and global memory mirroring. It supports SRDF synchronous (zero RPO) and asynchronous replication for metro and long-distance DR.
+Many nodes that work together as one array. If one fails, the others go on.
 
-*Applies to: PowerMax 2500 / 8500*
+*Applies to: PowerMax 2500 and 8500*
 </div>
-
-![PowerMax — Architecture — Diagram](../../../../../assets/storage-dell-powermax-architecture-diagram.svg)
-
-```d2
-direction: right
-
-san: FC / NVMe-oF Hosts {shape: rectangle}
-
-engine: PowerMax Engine {
-  da: Director A\n(FE + BE + RDF) {shape: rectangle}
-  db: Director B\n(FE + BE + RDF) {shape: rectangle}
-  gc: Global Memory\n(DRAM · RAID-1 mirrored) {shape: rectangle}
-  da -> gc: shared cache
-  db -> gc: shared cache
-}
-
-nvme: NVMe SSDs\nRAID-5 / RAID-6 {shape: cylinder}
-srdf: Remote PowerMax\n(SRDF partner) {shape: rectangle}
-
-san -> engine.da: FC / NVMe-oF
-san -> engine.db: FC / NVMe-oF
-engine.da -> nvme
-engine.db -> nvme
-engine.da -> srdf: SRDF/S or SRDF/A\nFC / GigE
-engine.db -> srdf: SRDF/S or SRDF/A
-```
-![PowerMax Architecture](../../../../../assets/powermax-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Director-pair HA, SRDF replication modes, NVMe-oF fabric, SnapVX snapshots, and SYMCLI reference.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">VMware VASA/vVols, Oracle RMAN, SQL Server, VPLEX back-end, and Solutions Enabler scripting.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">SRDF topology decisions, director layout, zoning standards, and host connectivity design rules.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>Nodes, cache, SRDF and snapshots.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>VMware, databases, backup and scripts.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Replication, zoning and host connections.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open, and between what.</span>
+</a>
+
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Hosts"
+n1: "Node 1"
+n2: "Node 2"
+c: "Shared cache\n(two copies of new writes)"
+d: "Flash drives" {shape: cylinder}
+r: "PowerMax at\nanother site"
+h -> n1
+h -> n2
+n1 -> c
+n2 -> c
+c -> d: "later"
+c -> r: "SRDF"
+```
+
+A write is safe as soon as two copies are in the cache. **That's why it's fast:** the drives come later.
 
 ## Models
 
-| Model | Engines | Max Raw Capacity | Primary Use Case |
-|---|---|---|---|
-| PowerMax 2500 | 1–2 | ~4 PB | Mid-enterprise; tier-1 databases |
-| PowerMax 8500 | 1–8 | ~9 PB | Large enterprise; SRDF/S metro clusters |
+| | PowerMax 2500 | PowerMax 8500 |
+|---|---|---|
+| Node pairs | 1 to 2 | 1 to 8 |
+| Drives | Up to 96 | Up to 384 |
+| Biggest *effective* capacity | 8 PBe | 18 PBe. A newer Dell page says 20 PBe, from PowerMaxOS 10.4 |
 
-Both models share the same Hypermax OS, SRDF feature set, and NVMe-oF architecture. The 8500 supports more engines and higher drive counts.
+**PBe is an effective number.** It assumes that your data gets smaller through compression and deduplication. Ask for the *usable* capacity, and for the data reduction that Dell promises for **your** data.
 
-## Topology
-
-PowerMax uses a director-pair architecture where every engine contains at least two director boards (Director A and Director B). Both directors share a crossbar interconnect to the same Global Cache DRAM pool — this is the key to its active-active HA model. A director failure does not take the array offline because the surviving director retains full access to the shared cache and drives.
-
-```d2
-direction: right
-
-h: Hosts {shape: rectangle}
-
-engine: Engine (active-active pair) {
-  da: Director A\nFE · BE · RDF roles {shape: rectangle}
-  db: Director B\nFE · BE · RDF roles {shape: rectangle}
-  xbar: Crossbar Interconnect {shape: rectangle}
-  gc: Global Cache (DRAM)\nRAID-1 across DA–DB pair {shape: rectangle}
-  da -> xbar
-  db -> xbar
-  xbar -> gc
-}
-
-flash: NVMe Flash Bays\n(RAID-5 / RAID-6) {shape: cylinder}
-remote: Remote PowerMax\n(SRDF partner) {shape: rectangle}
-
-h -> engine.da: host I/O
-h -> engine.db: host I/O (multipath)
-engine.gc -> flash: destage
-engine.da -> remote: SRDF replication
-```
+Source: [Dell's data sheet for the 2500 and 8500](https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/powermax-2500-8500-spec-sheet.pdf).

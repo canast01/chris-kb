@@ -1,51 +1,73 @@
 ---
 tags:
   - dell
+  - powerpath
   - security
-description: "Hardening reference covering Hardening Checklist, Compliance."
+description: "PowerPath hardening checklist: root access, saved settings, one multipath program, updates, license and appliance."
 ---
 # PowerPath — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Hardening Checklist, Compliance.
+A short checklist for hosts with PowerPath, and for the management appliance.
 
-*Applies to: PowerPath*
+*Applies to: PowerPath 7.x, and the PowerPath Management Appliance (PPMA)*
 </div>
-![PowerPath — Hardening](../../../../../assets/storage-dell-powerpath-security-hardening.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Limit root"
+b: "One multipath\nprogram per disk"
+c: "Update and test"
+d: "Watch paths\nand license"
+a -> b -> c -> d
+```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Run `powermt display dev=all`, and keep the output
+- Work on **one host** first. A mistake can cut it off from its disks
 
----
+## Hosts
 
-## Hardening Checklist
+- [ ] Only a few people are root or administrator
+- [ ] Monitoring uses a [small sudo rule](access-control.md#a-sudo-rule-for-monitoring), and no root password
+- [ ] The saved settings belong to root, and nobody else can write to them:
 
-- [ ] Install PowerPath only on hosts that have a valid support contract and license; do not run unlicensed instances (paths show as `unlic` and are unmanaged)
-- [ ] Restrict `powermt` CLI access to root / administrators only — PowerPath configuration changes can cause I/O disruption if misused
-- [ ] On Linux, ensure the PowerPath configuration file (`/etc/powermt.custom` or equivalent) has permissions `600` owned by root
-- [ ] Keep PowerPath version current — outdated versions may have kernel compatibility issues that can cause I/O errors or kernel panics
-- [ ] Verify DM-Multipath is blacklisting Dell/EMC devices to prevent dual management of the same path (see Integration section)
-- [ ] Include PowerPath host configuration in the host hardening baseline audit; confirm no unauthorised policy changes after maintenance windows
-- [ ] Run `powermt check_registration` after any OS upgrade or license renewal; an expired license causes paths to become `unlic` and is not automatically alerted
+    ```bash
+    ls -l /etc/powermt.custom /etc/powermt_custom.xml 2>/dev/null
+    ```
 
-## Compliance
+- [ ] **Only one program looks after each disk.** If PowerPath has it, DM-Multipath must leave it alone
+- [ ] The PowerPath version supports your operating system **and kernel**. Check this before every kernel update
+- [ ] Security updates for PowerPath are on your patch list
+- [ ] The license is valid: `powermt check_registration`
+- [ ] Monitoring warns when a path is `dead`
 
-PowerPath itself is not a compliance boundary, but as a host-side component it is in scope for:
+## Management appliance
 
-| Framework | Consideration |
-|---|---|
-| CIS Benchmarks (OS level) | Ensure PowerPath kernel module and config files have correct permissions per OS hardening guide |
-| PCI DSS | PowerPath hosts in the CDE must have access controls, patching (version currency), and audit logging per PCI requirements |
-| Change management | Any `powermt set policy` or `powermt config` operation should be performed within an approved change window and documented |
+- [ ] It's in the management network, and only [the ports it needs](../architecture/ports.md) are open
+- [ ] Default passwords are changed, and in your vault
+- [ ] It has its own certificate, and gets updates
+- [ ] If nobody uses it, turn it off
 
----
+## After each change
+
+```bash
+powermt display dev=all
+powermt save
+```
+
+`powermt save` keeps the settings after a restart. Run it only when the first command shows what you want.
+
+## Verify
+
+- Every disk has the number of paths that you expect, through **two** separate networks
+- After a test restart, the settings are still there
 
 ## See also
 
-- [Powerpath — Authentication](../authentication/)
-- [Powerpath — Access Control](../access-control/)
-- [Powerpath — Encryption](../encryption/)
+- [Access Control](access-control.md)
+- [Health Checks](../operations/health-checks.md)

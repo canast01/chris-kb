@@ -1,41 +1,54 @@
 ---
 tags:
   - dell
-description: "Scale-out NAS platform running OneFS — multi-protocol access (NFS, SMB, S3, HDFS), SmartQuotas, SyncIQ replication, SmartPools tiering, and cluster-wide..."
+  - powerscale
+search:
+  boost: 1.5
+description: "Dell PowerScale (Isilon): how OneFS works, deploy, daily operations, security and troubleshooting."
 ---
 # Dell PowerScale
 
 <div class="kb-summary">
-Scale-out NAS platform running OneFS — multi-protocol access (NFS, SMB, S3, HDFS), SmartQuotas, SyncIQ replication, SmartPools tiering, and cluster-wide management for unstructured data at scale.
+File storage that grows by adding nodes. All nodes share one file system, for NFS, SMB, S3 and HDFS.
 
-*Applies to: PowerScale (Isilon) 9.x*
+*Applies to: PowerScale (Isilon), OneFS 9.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>How it works, integrations, and design standards.</span>
+  <span>Nodes, OneFS, network and design.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>Prepare, install and first setup.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, backup, and scripts.</span>
+  <span>Checks, tasks, commands and upgrades.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
+  <span>Sign-in, roles, encryption and hardening.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
+  <span>Find the cause, and call Dell.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>Where to start, in the right order.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>What changed in each version.</span>
 </a>
 
 </div>

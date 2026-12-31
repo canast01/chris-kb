@@ -1,48 +1,57 @@
 ---
 tags:
   - dell
+  - powerpath
   - security
-description: "Encryption reference covering Overview, Encryption Responsibility Matrix."
+description: "PowerPath and encryption: what it passes on unchanged, and where to encrypt data on the host, network and array."
 ---
 # PowerPath — Encryption
 
 <div class="kb-summary">
-Encryption reference covering Overview, Encryption Responsibility Matrix.
+PowerPath chooses the path for your data. It isn't the place where you encrypt it.
 
-*Applies to: PowerPath*
+*Applies to: PowerPath 7.x, and the PowerPath Management Appliance (PPMA)*
 </div>
-![PowerPath — Encryption](../../../../../assets/storage-dell-powerpath-security-encryption.svg)
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "App"
+o: "Encryption on the host\n(LUKS, BitLocker)"
+p: "PowerPath\nchanges nothing"
+n: "Network"
+s: "Encryption\non the array" {shape: cylinder}
+a -> o -> p -> n -> s
+```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+Decide what you want to protect against. That tells you where to encrypt.
 
----
+## Who encrypts what
 
-## Overview
+| Where | With | Protects against | Doesn't protect against |
+|---|---|---|---|
+| Array | The array's own encryption | A stolen or returned drive | Someone who listens on the network |
+| Host | LUKS, BitLocker | Someone who listens, and a stolen drive | Someone who is root on the host |
+| Fibre Channel network | Encryption between switches, if yours can do it | Someone who listens **between those switches** | Someone on the host or array |
 
-PowerPath operates at the block I/O layer and does not encrypt data in transit between the host and array. Encryption at this layer is handled by:
+**Array encryption alone doesn't protect data on its way there.**
 
-- **Array-side encryption**: PowerMax, Unity, and PowerStore provide AES-256 encryption at rest on the array; PowerPath is transparent to this
-- **Host-side encryption**: Use OS-level encryption (dm-crypt/LUKS on Linux, BitLocker on Windows) on top of the PowerPath pseudo device if host-side encryption is required
-- **FC fabric encryption**: Some FC switch vendors (Brocade, Cisco MDS) offer in-flight FC frame encryption; PowerPath is transparent to this
+## Encryption on the host
 
-## Encryption Responsibility Matrix
+- Put it **on top of** the PowerPath device (`/dev/emcpower…`), and never on one single path
+- Encrypted data can't be compressed by the array. **You may need much more space,** so plan for it
+- Keep the keys in another place. Without them, the data is lost
+- Test a restart and a failed path before production
 
-| Encryption Scope | Technology | PowerPath Role |
-|---|---|---|
-| Data at rest on array | AES-256 (PowerMax/Unity/PowerStore) | Transparent — PowerPath passes I/O through |
-| Data in transit (FC fabric) | FC frame encryption (Brocade/Cisco MDS) | Transparent — PowerPath operates above this layer |
-| Host-side data at rest | dm-crypt/LUKS (Linux), BitLocker (Windows) | Applied on top of PowerPath pseudo device |
-| Management plane | Host OS authentication (SSH, RDP) | Out of scope for PowerPath |
+## The management appliance
 
----
+Its web page uses HTTPS. Replace the certificate with one from your own authority, and don't get used to clicking warnings away.
 
 ## See also
 
-- [Powerpath — Hardening](../hardening/)
-- [Powerpath — Authentication](../authentication/)
-- [Powerpath — Access Control](../access-control/)
+- [Hardening](hardening.md)
+- [Ports](../architecture/ports.md)

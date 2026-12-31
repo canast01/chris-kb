@@ -1,68 +1,72 @@
 ---
 tags:
-  - architecture
   - dell
-description: "Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global..."
+  - powerscale
+  - architecture
+description: "PowerScale architecture: how OneFS spreads files over nodes, node families, cluster size and network."
 ---
 # PowerScale — Architecture
 
 <div class="kb-summary">
-Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the OneFS distributed operating system. All nodes are peers sharing a single global namespace under <code>/ifs</code>. Clusters scale from 3 to 252 nodes across NFS, SMB, HDFS, and S3 protocols.
+Every node holds a part of every big file. More nodes give more space and more speed.
 
-*Applies to: PowerScale (Isilon) 9.x*
+*Applies to: PowerScale (Isilon), OneFS 9.x*
 </div>
-
-![PowerScale — Architecture — Diagram](../../../../../assets/storage-dell-powerscale-architecture-diagram.svg)
-
-```d2
-direction: right
-
-N1: "Node 1" {shape: rectangle}
-N2: "Node 2" {shape: rectangle}
-N3: "Node 3" {shape: rectangle}
-NN: "Node N…" {shape: rectangle}
-INT: "InfiniBand / 100GbE\nInternal Cluster Network" {shape: rectangle}
-SC: "SmartConnect\n(DNS-based load balancing" {shape: rectangle}
-NFS: "NFS v3/v4 Clients" {shape: rectangle}
-SMB: "SMB / CIFS Clients" {shape: rectangle}
-HDFS: "HDFS / S3 Clients" {shape: rectangle}
-
-N1 -> N2
-N2 -> N3
-N3 -> NN
-NN -> INT
-INT -> SC
-SC -> NFS
-SC -> SMB
-SC -> HDFS
-```
-![PowerScale Architecture](../../../../../assets/powerscale-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-  <a class="kb-card" href="how-it-works/">
-    <div class="kb-card-icon">⚙️</div>
-    <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">OneFS distributed FS, SmartConnect DNS load balancing, SmartPools tiering, SyncIQ replication, and protection levels.</div>
-  </a>
-  <a class="kb-card" href="integrations/">
-    <div class="kb-card-icon">🔗</div>
-    <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">Hadoop/HDFS, VMware NFS datastores, S3 object API, CloudPools cold tiering, and Active Directory auth.</div>
-  </a>
-  <a class="kb-card" href="design-standards/">
-    <div class="kb-card-icon">📐</div>
-    <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Access zone layout, SmartConnect zone design, protection level selection, and SyncIQ policy standards.</div>
-  </a>
+
+<a class="kb-card" href="how-it-works/">
+  <strong>How It Works</strong>
+  <span>OneFS, protection, SmartConnect and SyncIQ.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Active Directory, VMware, S3 and Hadoop.</span>
+</a>
+
+<a class="kb-card" href="design-standards/">
+  <strong>Design Standards</strong>
+  <span>Zones, names, protection and replication.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Which ports to open, and between what.</span>
+</a>
+
 </div>
 
-## Node Families
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+u: "Users and servers\nNFS, SMB, S3, HDFS"
+s: "SmartConnect:\none name for all nodes"
+n1: "Node 1"
+n2: "Node 2"
+n3: "Node 3 and more"
+f: "One file system: /ifs" {shape: cylinder}
+u -> s
+s -> n1 -> f
+s -> n2 -> f
+s -> n3 -> f
+```
 
-| Family | Models | Storage Type | Primary Use Case |
+## Size
+
+A cluster has **3 to 252 nodes**. You can mix node families in one cluster, but each family needs its own minimum number of nodes.
+
+## Node families
+
+| Family | Examples | Drives | Good for |
 |---|---|---|---|
-| F-series | F600, F900 | All-NVMe SSD | High-IOPS: EDA, genomics, databases |
-| H-series | H700, H7000 | NVMe + SAS HDD hybrid | Mixed: home directories, general NAS |
-| A-series | A300, A3000 | NL-SAS high-density | Archive and cold data retention |
+| F | F210, F710, F910 (older: F200, F600, F900) | All flash | Fast work: AI, video, chip design |
+| H | H700, H7000 | Hard disks, with flash as a cache | Home folders and general files |
+| A | A300, A3000 | Hard disks, with flash as a cache | Archives and data that's rarely read |
 
-## Topology
+H and A nodes come **four in one chassis**.
 
+Sources: [OneFS technical overview](https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview),
+[large clusters](https://www.dell.com/en-us/infohub/articles/dell-powerscale-considerations-and-best-practices-for-large-clusters).

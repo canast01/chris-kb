@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Dell storage overview pages and PowerPath security corrected
+
+- **PowerPath appliance (PPMA): our ports were wrong.** It uses 443, 5989 and 9083, and not 8443 and 9988. [The right list](storage/products/dell/powerpath/architecture/ports.md#the-management-appliance-ppma).
+- **A sudo rule for monitoring** that can't change anything, and [how to test it](storage/products/dell/powerpath/security/access-control.md#verify).
+- **Capacities were too low.** PowerMax 2500 goes up to 8 PBe and the 8500 to 18 PBe. [What PBe means](storage/products/dell/powermax/architecture/index.md#models). The Unity XT 880 goes up to 16 PB raw.
+- **Unity XT:** all-flash models are no longer sold, according to resellers. [What to check](storage/products/dell/unity/index.md).
+- **PowerScale:** the newer all-flash nodes F210, F710 and F910 are on the list.
+- **31 pages** are shorter, with links to known issues, ports and learning paths that were missing.
+- Nothing was run on a real system.
+
 ### 2026-12-31 — VMware upgrade, inventory and certification pages corrected
 
 - **NSX upgrade order:** our pages disagreed with each other. It depends on the version: NSX 4.2 does the Managers **last**, and VCF 9.1 does them **first**. [The right order](virtualization/vmware/reference/upgrade-readiness/nsx-upgrade.md#the-order-depends-on-the-version).

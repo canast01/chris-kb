@@ -79,10 +79,10 @@ Unity XT uses an active-active dual-SP model:
 
 | Model | Max Raw Capacity | Notes |
 |---|---|---|
-| Unity XT 380 | ~2 PB | Entry mid-range; hybrid or all-flash |
-| Unity XT 480 | ~4 PB | Mid-range; higher SP performance |
-| Unity XT 680 | ~8 PB | High-end mid-range |
-| Unity XT 880 | ~12 PB | Maximum scale for mid-range |
+| Unity XT 380 | 2.4 PB | Entry mid-range; hybrid or all-flash |
+| Unity XT 480 | 4 PB | Mid-range; higher SP performance |
+| Unity XT 680 | 8 PB | High-end mid-range |
+| Unity XT 880 | 16 PB | Maximum scale for mid-range |
 | Unity All-Flash (F-series) | Varies | No spinning disk; optimised for low latency |
 | UnityVSA | Software-defined | ESXi-hosted; dev/test and small environments only |
 

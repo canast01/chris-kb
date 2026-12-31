@@ -90,7 +90,7 @@ Every new PowerMax deployment should meet the following baseline before handover
 
 | Dimension | Guidance |
 |---|---|
-| Model selection | PowerMax 2500 for mid-enterprise tier-1 (up to ~4 PB raw); PowerMax 8500 for large enterprise requiring more engines, SRDF metro, or mainframe (up to ~9 PB raw) |
+| Model selection | PowerMax 2500 for mid-enterprise tier-1 (up to 8 PBe effective); PowerMax 8500 for large enterprise requiring more engines, SRDF metro, or mainframe (up to 18 PBe effective) |
 | Global memory | 1.5 TB (2500) to 16 TB (8500); more memory improves write-cache hit rate and reduces drive latency |
 | Drive count | Scale drives per engine based on workload IOPS and capacity requirements; target <70% of raw capacity used |
 | SRDF bandwidth | Size SRDF links at 120% of peak write throughput for SRDF/S; use SRDF/A delta set size to estimate bandwidth for async |
