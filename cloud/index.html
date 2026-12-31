@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Cloud overview: AWS and Azure side by side, the differences that cause mistakes, and the end of Azure Blueprints in January 2027.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cloud", "url": "https://chrisanastasiadis.com/cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-12", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cloud", "url": "https://chrisanastasiadis.com/cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cloud overview: AWS and Azure side by side, the differences that cause mistakes, and the end of Azure Blueprints in January 2027.", "dateModified": "2026-12-31", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cloud - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Cloud overview: AWS and Azure side by side, the differences that cause mistakes, and the end of Azure Blueprints in January 2027." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cloud - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Cloud overview: AWS and Azure side by side, the differences that cause mistakes, and the end of Azure Blueprints in January 2027." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/index.png" />
 </head>
   
@@ -6599,6 +6599,31 @@
   
                   
 
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">aws</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">azure</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">cloud</span>
+      
+    
+  </nav>
+
 
   
   
@@ -6606,112 +6631,114 @@
 
 <h1 id="cloud">Cloud<a class="headerlink" href="#cloud" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cloud infrastructure knowledge base covering AWS, Azure, and cloud AI services (Bedrock, Azure OpenAI, OpenAI API). Includes architecture, IAM, networking, compute, storage, monitoring, backup, security, governance, and cost management — with CLI references and operational procedures.</p>
+<p>AWS, Azure and AI services, and what is different between them.</p>
+<p><em>Applies to: AWS and Azure, checked on 2026-12-31</em></p>
 </div>
-<p><img alt="Cloud Platform Landscape" src="../assets/cloud-landscape-overview.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌──────────────────────────────────────── Cloud Infrastructure ─────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│                                                                                                       │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   │                                        Cloud Management                                       │   │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   │     AWS: Console · CloudWatch · CloudTrail · Organizations · Control Tower · Cost Explorer    │   │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   │    Azure: Portal · Monitor · Log Analytics · Entra ID · Management Groups · Cost Management   │   │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   │            AWS Config + Service Control Policies enforce governance across accounts           │   │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│   │               Azure Policy + Blueprints enforce governance across subscriptions               │   │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│   │           Both platforms expose REST APIs and CLIs (aws-cli / az-cli) for automation          │   │
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│                                                                                                       │
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│    Governance, monitoring, and automation span all resources across both platforms                    │
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│                                                                                                       │
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│                          ▼                                                 ▼                          │
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│                                                                                                       │
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│   │                   AWS IAM                    │  │             Azure Entra ID (AAD)            │   │
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│   │      Users · groups · roles · policies       │  │     Users · groups · service principals     │   │
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│   │     Policy: allow/deny on AWS resources      │  │     RBAC: role assignments on resources     │   │
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>│   │   STS: temporary credentials + AssumeRole    │  │     PIM: just-in-time privileged access     │   │
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│   │      Federation: SAML 2.0 · OIDC · SSO       │  │      Conditional Access: MFA + location     │   │
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│   │    Managed policies · SCPs · permissions     │  │   Service principals · managed identities   │   │
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│                                                                                                       │
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│    Identity controls who can access what — least-privilege IAM is the security foundation             │
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│                                                                                                       │
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│                          ▼                                                 ▼                          │
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│                                                                                                       │
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>│   │                 AWS Compute                  │  │                Azure Compute                │   │
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│   │      EC2: VMs — on-demand/reserved/spot      │  │     VMs: sizes — pay-as-you-go/reserved     │   │
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│   │    Auto Scaling + ALB/NLB load balancers     │  │     VMSS + Azure Load Balancer / App GW     │   │
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│   │      ECS/EKS: container and Kubernetes       │  │       AKS: managed Kubernetes clusters      │   │
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│   │    Lambda: serverless function execution     │  │    Azure Functions: serverless execution    │   │
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│   │    AMI: VM image; instance store/EBS root    │  │     Compute Gallery: VM image versioning    │   │
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│                                                                                                       │
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│    Compute resources run inside VPCs (AWS) or VNets (Azure) for network isolation                     │
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│                                                                                                       │
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│                          ▼                                                 ▼                          │
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│                                                                                                       │
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│   │           AWS Storage &amp; Networking           │  │          Azure Storage &amp; Networking         │   │
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│   │  S3: object storage, lifecycle, versioning   │  │     Blob Storage: hot/cool/archive tiers    │   │
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>│   │      EBS: block volumes attached to EC2      │  │     Managed Disks: block volumes for VMs    │   │
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>│   │    EFS/FSx: managed NFS and SMB services     │  │     Azure Files + NetApp Files (NFS/SMB)    │   │
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>│   │     VPC: subnets · SGs · NACLs · routes      │  │    VNet: subnets · NSGs · UDRs · peering    │   │
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>│   │     Route53 · CloudFront · WAF · Shield      │  │     Azure DNS · Front Door · WAF · DDoS     │   │
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>│                                                                                                       │
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>│    Hybrid connectivity links on-premises data centres to cloud resources                              │
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>│                                                                                                       │
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>│                          ▼                                                 ▼                          │
-<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>│                                                                                                       │
-<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>│   │                                      Hybrid Connectivity                                      │   │
-<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>│   │    AWS Direct Connect · Azure ExpressRoute: dedicated private circuits to cloud (1/10 Gbps)   │   │
-<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>│   │        AWS Site-to-Site VPN · Azure VPN Gateway: IPsec tunnels over the public internet       │   │
-<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>│   │           VPC Peering · VNet Peering: private routing between cloud network segments          │   │
-<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>│   │          AWS Transit Gateway · Azure Virtual WAN: hub-and-spoke WAN topology at scale         │   │
-<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>│                                                                                                       │
-<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>│  Physical Infrastructure (the hardware everything above runs on):                                     │
-<a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>│  Cloud regions and availability zones; data centres owned and operated by AWS and Microsoft           │
-<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>│                                                                                                       │
-<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>│  Key terms:                                                                                           │
-<a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>│                                                                                                       │
-<a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>│  Region       = geographic area containing multiple isolated data centre clusters (AZs)               │
-<a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>│  AZ           = Availability Zone; isolated data centre within a region for fault tolerance           │
-<a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>│  IAM          = Identity and Access Management; controls who can call which AWS API actions           │
-<a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>│  Entra ID     = Azure Active Directory; cloud identity for users and service principals               │
-<a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>│  RBAC         = Role-Based Access Control; Azure permission model built on role assignments           │
-<a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>│  STS          = AWS Security Token Service; issues temporary credentials for AssumeRole calls         │
-<a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a>│  EC2          = Elastic Compute Cloud; AWS virtual machines with many instance type families          │
-<a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a>│  VMSS         = Azure Virtual Machine Scale Set; auto-scaling pool of identical VMs                   │
-<a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>│  VPC          = Virtual Private Cloud; isolated AWS network with subnets and route tables             │
-<a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a>│  VNet         = Azure Virtual Network; isolated Azure network with subnets and NSG rules              │
-<a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a>│  S3           = Simple Storage Service; AWS object store with 11 nines durability guarantee           │
-<a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>│  NSG          = Network Security Group; Azure stateful firewall applied to subnets or NICs            │
-<a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>│  SG           = Security Group; AWS stateful firewall applied to EC2 instances and ENIs               │
-<a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a>│  EKS          = Elastic Kubernetes Service; AWS managed Kubernetes control plane                      │
-<a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a>│  AKS          = Azure Kubernetes Service; Azure managed Kubernetes control plane                      │
-<a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a>│  Direct Connect= Dedicated private circuit from on-prem to AWS — bypasses public internet             │
-<a id="__codelineno-0-84" name="__codelineno-0-84" href="#__codelineno-0-84"></a>│  ExpressRoute = Dedicated private circuit from on-prem to Azure — bypasses public internet            │
-<a id="__codelineno-0-85" name="__codelineno-0-85" href="#__codelineno-0-85"></a>│                                                                                                       │
-<a id="__codelineno-0-86" name="__codelineno-0-86" href="#__codelineno-0-86"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Azure Blueprints ends on 31 January 2027</p>
+<p>Export your blueprints <strong>before that day</strong>. What you didn't export is deleted, and the locks from blueprints <strong>stop working</strong>. The resources themselves stay. Since 31 December 2026, you can't change blueprints any more. Use Deployment Stacks and Template Specs. <a href="https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement">Microsoft's plan</a>.</p>
+</div>
 <div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="aws/">
   <strong>AWS</strong>
-  <span>Amazon Web Services operations, services, and troubleshooting.</span>
+  <span>Networks, servers, access and costs.</span>
 </a>
 
 <a class="kb-card" href="azure/">
   <strong>Azure</strong>
-  <span>Microsoft Azure operations, services, and troubleshooting.</span>
+  <span>Networks, servers, access and costs.</span>
 </a>
 
 <a class="kb-card" href="ai/">
   <strong>Cloud AI</strong>
-  <span>AWS Bedrock, Azure OpenAI, and the OpenAI API — enterprise LLM and AI service reference.</span>
+  <span>Bedrock, Azure OpenAI and the OpenAI API.</span>
 </a>
+
 </div>
+
+<p><img alt="Cloud diagram: Your data centre, Private line or VPN, Network: VPC or VNet, Servers and services, Identity: who may do what, controls" src="kroki-generated-925d6706-ef4d-381c-8846-02c224d3b906.svg" /></p>
+<h2 id="the-same-thing-two-names">The same thing, two names<a class="headerlink" href="#the-same-thing-two-names" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AWS</th>
+<th>Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Servers</td>
+<td>EC2</td>
+<td>Virtual Machines</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>VPC</td>
+<td>Virtual Network (VNet)</td>
+</tr>
+<tr>
+<td>Firewall rules</td>
+<td>Security group</td>
+<td>Network security group (NSG)</td>
+</tr>
+<tr>
+<td>Files as objects</td>
+<td>S3</td>
+<td>Blob Storage</td>
+</tr>
+<tr>
+<td>Disks</td>
+<td>EBS</td>
+<td>Managed Disks</td>
+</tr>
+<tr>
+<td>Sign-in</td>
+<td>IAM, IAM Identity Center</td>
+<td>Microsoft Entra ID</td>
+</tr>
+<tr>
+<td>Rights</td>
+<td>IAM policies</td>
+<td>Azure RBAC</td>
+</tr>
+<tr>
+<td>Rules for the whole company</td>
+<td>Organizations: SCPs</td>
+<td>Management groups: Azure Policy</td>
+</tr>
+<tr>
+<td>Private line</td>
+<td>Direct Connect</td>
+<td>ExpressRoute</td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td>EKS</td>
+<td>AKS</td>
+</tr>
+<tr>
+<td>Who changed what?</td>
+<td>CloudTrail</td>
+<td>Activity log</td>
+</tr>
+<tr>
+<td>VMware</td>
+<td>Amazon EVS</td>
+<td>Azure VMware Solution</td>
+</tr>
+</tbody>
+</table>
+<h2 id="differences-that-cause-mistakes">Differences that cause mistakes<a class="headerlink" href="#differences-that-cause-mistakes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Subnets:</strong> in AWS, a subnet is in <strong>one</strong> availability zone. In Azure, it covers all zones of the region</li>
+<li><strong>Firewall rules:</strong> a security group can only <strong>allow</strong>. An NSG can also <strong>deny</strong>, and the lowest number wins</li>
+<li><strong>Way to the internet:</strong> in new Azure networks, subnets are normally private. A VM there needs its own way out, such as a NAT gateway</li>
+<li><strong>Peering:</strong> if A is connected to B, and B to C, then A still can't reach C. This is true for both</li>
+<li><strong>"Stopped" servers:</strong> if you shut down an Azure VM from inside, you still pay for it. Stop it in Azure, until it says <em>deallocated</em></li>
+</ul>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/architecture/aws-professional/">Azure for AWS experts</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS subnets</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS security groups</a>, <a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview">Azure NSG</a>, <a href="https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access">Azure outbound access</a>, <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing">Azure VM states</a>.</p>
 
 
 
@@ -6734,7 +6761,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 12, 2026 01:00:47 UTC"><span class="timeago" datetime="2026-06-12T01:00:47+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 12, 2026 01:00:47 UTC">2026-06-12</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 21:23:31 UTC"><span class="timeago" datetime="2026-12-31T21:23:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 21:23:31 UTC">2026-12-31</span>
   </span>
 
     

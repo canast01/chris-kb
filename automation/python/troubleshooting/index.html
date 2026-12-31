@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnosing import errors, dependency conflicts, version incompatibilities, and Python automation script failures.">
+        <meta name="description" content="Python automation troubleshooting: read an error from the bottom up, and check which Python and which packages are really used.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Troubleshooting", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing import errors, dependency conflicts, version incompatibilities, and Python automation script failures.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Troubleshooting", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Python automation troubleshooting: read an error from the bottom up, and check which Python and which packages are really used.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Diagnosing import errors, dependency conflicts, version incompatibilities, and Python automation script failures." />
+<meta property="og:description" content="Python automation troubleshooting: read an error from the bottom up, and check which Python and which packages are really used." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Diagnosing import errors, dependency conflicts, version incompatibilities, and Python automation script failures." />
+<meta property="twitter:description" content="Python automation troubleshooting: read an error from the bottom up, and check which Python and which packages are really used." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/index.png" />
 </head>
   
@@ -7332,27 +7332,68 @@
 
 <h1 id="python-automation-troubleshooting">Python Automation — Troubleshooting<a class="headerlink" href="#python-automation-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Diagnosing import errors, dependency conflicts, version incompatibilities, and Python automation script failures.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>A script fails, or works on one computer and not on another.</p>
+<p><em>Applies to: Python 3.11 to 3.15, checked on 2026-12-31</em></p>
 </div>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Environment errors, import failures, and API timeouts.</span>
+  <span>Imports, packages and timeouts.</span>
 </a>
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>Debugging tools, logging, and runtime inspection.</span>
+  <span>Logs, debugger and slow scripts.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>When and how to escalate unresolved issues.</span>
+  <span>When to ask for help, and what to send.</span>
 </a>
 
 </div>
+
+<h2 id="the-first-three-checks">The first three checks<a class="headerlink" href="#the-first-three-checks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys; print(sys.executable, sys.version)"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>--version
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
+</code></pre></div>
+<ol>
+<li><strong>Is it the right Python?</strong> The path should be inside your <code>.venv</code>.</li>
+<li><strong>Is it the right pip?</strong> The path should be in the same folder.</li>
+<li><strong>Do the packages fit together?</strong></li>
+</ol>
+<h2 id="read-the-error-from-the-bottom">Read the error from the bottom<a class="headerlink" href="#read-the-error-from-the-bottom" title="Permanent link">&para;</a></h2>
+<p>The <strong>last</strong> line says what went wrong. Go up from there to the first line that shows <strong>your</strong> file.</p>
+<table>
+<thead>
+<tr>
+<th>Last line</th>
+<th>Usually</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>Wrong environment, or not installed</td>
+</tr>
+<tr>
+<td><code>ImportError: cannot import name</code></td>
+<td>Wrong version, or your file has the same name as the package</td>
+</tr>
+<tr>
+<td><code>SSLCertVerificationError</code></td>
+<td>Your company's CA is missing. Don't turn the check off</td>
+</tr>
+<tr>
+<td><code>ConnectTimeout</code>, <code>ReadTimeout</code></td>
+<td>Network or firewall, or the other system is slow</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Works by hand, but not in cron?</strong> Cron has another <code>PATH</code> and another folder. Use full paths, also for Python: <code>/opt/app/.venv/bin/python /opt/app/run.py</code>.</p>
+<p>Sources: <a href="https://docs.python.org/3/tutorial/errors.html">errors</a>, <a href="https://docs.python.org/3/reference/import.html">modules</a>.</p>
 
 
 
@@ -7375,7 +7416,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 21:23:31 UTC"><span class="timeago" datetime="2026-12-31T21:23:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 21:23:31 UTC">2026-12-31</span>
   </span>
 
     

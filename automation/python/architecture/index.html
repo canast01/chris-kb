@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cross-platform automation language with virtual environment isolation, poetry/venv dependency management, asyncio for concurrent API calls, and Docker...">
+        <meta name="description" content="Python automation architecture: compare venv with pip, uv, Poetry and Pipenv, and choose a way to run many tasks at once.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Architecture", "url": "https://chrisanastasiadis.com/automation/python/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-platform automation language with virtual environment isolation, poetry/venv dependency management, asyncio for concurrent API calls, and Docker...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Architecture", "url": "https://chrisanastasiadis.com/automation/python/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Python automation architecture: compare venv with pip, uv, Poetry and Pipenv, and choose a way to run many tasks at once.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Architecture - Chris KB" />
-<meta property="og:description" content="Cross-platform automation language with virtual environment isolation, poetry/venv dependency management, asyncio for concurrent API calls, and Docker..." />
+<meta property="og:description" content="Python automation architecture: compare venv with pip, uv, Poetry and Pipenv, and choose a way to run many tasks at once." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Architecture - Chris KB" />
-<meta property="twitter:description" content="Cross-platform automation language with virtual environment isolation, poetry/venv dependency management, asyncio for concurrent API calls, and Docker..." />
+<meta property="twitter:description" content="Python automation architecture: compare venv with pip, uv, Poetry and Pipenv, and choose a way to run many tasks at once." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/architecture/index.png" />
 </head>
   
@@ -7332,66 +7332,91 @@
 
 <h1 id="python-automation-architecture">Python Automation — Architecture<a class="headerlink" href="#python-automation-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cross-platform automation language with virtual environment isolation, poetry/venv dependency management, asyncio for concurrent API calls, and Docker container execution; targets cloud APIs, infrastructure APIs, SSH, and databases.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>How a Python project is built, and which tool looks after its packages.</p>
+<p><em>Applies to: Python 3.11 to 3.15, checked on 2026-12-31</em></p>
 </div>
-<p><img alt="Python Automation — Architecture — Diagram" src="../../../assets/automation-python-architecture-diagram.svg" />
-<img alt="Python Architecture" src="../../../assets/python-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>venv/poetry, execution models, asyncio patterns, Docker containerisation, project layout.</span>
+  <span>Virtual environments, asyncio and containers.</span>
 </a>
 
 <a class="kb-card" href="integrations/">
   <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>Connect Python to other systems.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Rules for code that others can look after.</span>
 </a>
 
 </div>
 
-<h2 id="virtual-environment-tools">Virtual Environment Tools<a class="headerlink" href="#virtual-environment-tools" title="Permanent link">&para;</a></h2>
+<p><img alt="Python Automation — Architecture diagram: pyproject.toml what you want, Lock file exact versions, .venv what is installed, Your script, lock, sync, runs it" src="kroki-generated-d89479e8-e6ed-33f5-806c-6447c6e273ae.svg" /></p>
+<h2 id="which-tool-for-packages">Which tool for packages?<a class="headerlink" href="#which-tool-for-packages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Lock file</th>
-<th>Dependency groups</th>
-<th>Build/publish</th>
-<th>Best for</th>
+<th>File with exact versions</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>venv</code> + <code>pip</code></td>
-<td><code>requirements.txt</code> (manual)</td>
-<td>No</td>
-<td>No</td>
-<td>Simple scripts</td>
+<td><code>venv</code> and <code>pip</code></td>
+<td><code>requirements.txt</code>, from <code>pip freeze</code></td>
+<td>Small scripts. Python already has both</td>
 </tr>
 <tr>
-<td><code>pipenv</code></td>
-<td><code>Pipfile.lock</code></td>
-<td>dev vs default</td>
-<td>No</td>
-<td>Application projects</td>
+<td><code>uv</code></td>
+<td><code>uv.lock</code></td>
+<td>New projects. It's fast, and installs Python too</td>
 </tr>
 <tr>
 <td><code>poetry</code></td>
 <td><code>poetry.lock</code></td>
-<td>Multiple groups</td>
-<td>Yes</td>
-<td>Packages and services</td>
+<td>Projects that already use it, and packages for others</td>
+</tr>
+<tr>
+<td><code>pipenv</code></td>
+<td><code>Pipfile.lock</code></td>
+<td>Projects that already use it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="architecture-model">Architecture Model<a class="headerlink" href="#architecture-model" title="Permanent link">&para;</a></h2>
+<p>Use <strong>one</strong> of them in a project, and put the file with the exact versions in Git.</p>
+<h2 id="many-things-at-once">Many things at once<a class="headerlink" href="#many-things-at-once" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Your work</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waits for many APIs</td>
+<td><code>asyncio</code>, or threads if the package can't do async</td>
+</tr>
+<tr>
+<td>Waits for SSH</td>
+<td>Threads, or <code>asyncssh</code></td>
+</tr>
+<tr>
+<td>Calculates a lot</td>
+<td><code>multiprocessing</code></td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>Nothing. Keep it simple</td>
+</tr>
+</tbody>
+</table>
+<p>Always set a limit, such as 10 at a time. Otherwise you can overload the other system.</p>
+<p>Sources: <a href="https://docs.astral.sh/uv/concepts/projects/layout/">uv</a>, <a href="https://python-poetry.org/docs/basic-usage/">Poetry</a>, <a href="https://pipenv.pypa.io/en/latest/">Pipenv</a>, <a href="https://docs.python.org/3/library/concurrency.html">concurrent tasks</a>.</p>
 
 
 
@@ -7414,7 +7439,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 21:23:31 UTC"><span class="timeago" datetime="2026-12-31T21:23:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 21:23:31 UTC">2026-12-31</span>
   </span>
 
     
