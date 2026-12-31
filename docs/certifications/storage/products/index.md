@@ -1,94 +1,86 @@
 ---
 tags:
   - certifications
-description: "Storage Products Reference reference covering Dell Technologies Storage Portfolio, NetApp Storage Portfolio, Pure Storage Portfolio, Product Comparison by..."
+description: "Storage products for the exams: Dell, NetApp and Everpure (Pure Storage) systems, what each one is for, and names that changed."
 ---
-# Storage Products Reference
+# Storage Products for the Exams
 
 <div class="kb-summary">
-Storage Products Reference reference covering Dell Technologies Storage Portfolio, NetApp Storage Portfolio, Pure Storage Portfolio, Product Comparison by Use Case, Study Checklist.
+Which product does what, for three vendors.
+
+*Applies to: Storage certifications, checked on 2026-12-31*
 </div>
 
+## Block, file or object
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-dell_technologies_storage_portfolio: "Dell Technologies Storage Portfolio" {shape: rectangle}
-netapp_storage_portfolio: "NetApp Storage Portfolio" {shape: rectangle}
-pure_storage_portfolio: "Pure Storage Portfolio" {shape: rectangle}
-product_comparison_by_use_case: "Product Comparison by Use Case" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-dell_technologies_storage_portfolio -> netapp_storage_portfolio: uses
-netapp_storage_portfolio -> pure_storage_portfolio: uses
-pure_storage_portfolio -> product_comparison_by_use_case: uses
-product_comparison_by_use_case -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What does the\napp ask for?"
+b: "BLOCK\nPowerMax\nPowerStore\nASA\nFlashArray"
+f: "FILE\nPowerScale\nAFF, FAS\nFlashBlade"
+o: "OBJECT\nECS\nStorageGRID\nFlashBlade"
+q -> b: "a disk"
+q -> f: "a shared folder"
+q -> o: "S3"
 ```
 
-## Dell Technologies Storage Portfolio
+## Dell
 
-| Product | Category | Key Characteristics |
+| Product | For | Remember |
 |---|---|---|
-| PowerMax | All-Flash Enterprise Array | NVMe end-to-end; SRDF replication; 99.9999% availability; Mainframe support |
-| PowerStore | Midrange All-Flash | Scale-up and scale-out; AppsON (run VMs on array); NVMe-oF |
-| PowerScale (Isilon) | Scale-Out NAS | OneFS OS; petabyte scale; HDFS, NFS, SMB, S3 |
-| Unity XT | Midrange | Hybrid or all-flash; block + file; simple management |
-| PowerVault | Entry-level | Direct-attached; RAID controller; SMB use cases |
-| ECS (Elastic Cloud Storage) | Object Storage | S3-compatible; multi-petabyte scale; geo-distribution |
-| PowerProtect | Backup/Recovery | DD (Data Domain) integration; instant access recovery |
+| PowerMax | The most important block data | Copies with **SRDF** |
+| PowerStore | Block and file, medium size | Grows by adding appliances to a cluster |
+| PowerScale | Very large file shares | **OneFS**: one file system over all nodes. Was Isilon |
+| Unity XT | Block and file, medium size | Older line. New projects usually take PowerStore |
+| ECS | Object storage | S3 |
+| Data Domain | Backups | Strong deduplication |
 
-Key Dell exam points:
-- PowerMax uses SRDF (Symmetrix Remote Data Facility) for replication
-- PowerScale/Isilon uses OneFS — a single distributed filesystem across all nodes
-- PowerStore AppsON allows running vSphere VMs directly on the storage controller
+**AppsON** (VMs that run on the array) was only for the PowerStore **X** models, not for all PowerStore systems.
 
-## NetApp Storage Portfolio
+## NetApp
 
-| Product | Category | Key Characteristics |
+| Product | For | Remember |
 |---|---|---|
-| ONTAP (AFF / FAS) | All-Flash/Hybrid | Unified NAS+SAN; SnapMirror replication; dedupe, compression |
-| Cloud Volumes ONTAP | Cloud | ONTAP in AWS/Azure/GCP; same feature set as on-prem |
-| Element (formerly SolidFire) | All-Flash SAN | QoS per-volume guarantees; uniform performance; used in HCI |
-| StorageGRID | Object Storage | S3-compatible; policy-driven tiering; erasure coding |
-| ONTAP Select | Software-defined | ONTAP on commodity hardware / VMware |
+| AFF | Block and file on flash | Runs ONTAP |
+| ASA | Only block, on flash | Runs ONTAP |
+| FAS | Block and file, with hard disks | Runs ONTAP |
+| Cloud Volumes ONTAP, ONTAP Select | ONTAP in the cloud, or as a VM | Same commands |
+| StorageGRID | Object storage | Rules decide where data goes |
 
-Key NetApp exam points:
-- SnapMirror: async or sync replication between ONTAP systems
-- SnapVault: backup-optimized replication (disk-to-disk); more retention copies
-- FlexClone: instant space-efficient clone of a volume; depends on source snapshot
-- FabricPool: auto-tier cold data to object storage (S3) based on access patterns
+- **SnapMirror** copies data to another ONTAP system.
+- **SnapVault** is today a kind of SnapMirror policy that keeps more snapshots at the target.
+- **FabricPool** moves cold blocks to object storage.
 
-## Pure Storage Portfolio
+## Everpure (was Pure Storage)
 
-| Product | Category | Key Characteristics |
-|---|---|---|
-| FlashArray//X | Enterprise All-Flash | NVMe; Evergreen subscription; non-disruptive upgrades |
-| FlashArray//C | Capacity-optimized All-Flash | QLC flash; Evergreen; lower cost per TB |
-| FlashArray//E | Archive tier | High capacity, lower cost; DirectFlash modules |
-| FlashBlade//S | Scale-Out File+Object | NFS, SMB, S3; AI/ML and analytics workloads |
-| FlashBlade//E | High-capacity file+object | Capacity-oriented version of FlashBlade |
-| Portworx | Kubernetes storage | Container-native storage; PersistentVolume orchestration |
+| Product | For |
+|---|---|
+| FlashArray//XL and //X | Fast block and file |
+| FlashArray//C | Much space, lower price |
+| FlashArray//E | Even more space, for data you use rarely |
+| FlashBlade//S | Fast file and object |
+| FlashBlade//E | Large file and object, lower price |
+| FlashBlade//EXA | Very large AI and HPC systems |
+| Portworx | Storage for Kubernetes |
 
-Key Pure exam points:
-- Evergreen model: hardware upgrades without downtime or data migration
-- DirectFlash: Pure's proprietary NVMe module — eliminates SSD translation layer
-- ActiveCluster: symmetric active-active stretch cluster for zero RPO/RTO
-- Pure1: cloud-based management and AI-driven predictive analytics
+- **ActiveCluster:** both sites write, nothing is lost if one fails.
+- **ActiveDR:** the second site follows a moment later.
+- **SafeMode:** nobody can delete the snapshots before their time, not even an admin.
+- **Evergreen:** subscriptions with new controllers without moving data.
 
-## Product Comparison by Use Case
+## Test yourself
 
-| Use Case | Dell | NetApp | Pure |
-|---|---|---|---|
-| Tier-1 enterprise block | PowerMax | AFF A-series | FlashArray//X |
-| Midrange unified storage | Unity XT / PowerStore | FAS / AFF C-series | FlashArray//C |
-| Scale-out NAS | PowerScale | StorageGRID + ONTAP NAS | FlashBlade//S |
-| Object storage | ECS | StorageGRID | FlashBlade//S |
-| Cloud-integrated | PowerProtect + CCP | Cloud Volumes ONTAP | Pure Cloud Block Store |
+- [ ] Name the replication of PowerMax and of ONTAP
+- [ ] Say when to use FlashBlade and not FlashArray
+- [ ] Say which NetApp line is only for block
 
-## Study Checklist
+Sources: [ONTAP family](https://docs.netapp.com/us-en/ontap-family/), [FabricPool](https://docs.netapp.com/us-en/ontap/fabricpool/index.html), [FlashArray](https://www.everpuredata.com/products/unified-block-file-storage.html), [FlashBlade](https://www.everpuredata.com/products/unstructured-data-storage.html).
 
-- [ ] Name Dell's top-tier enterprise array and its replication technology
-- [ ] Explain what ONTAP SnapMirror does and how it differs from SnapVault
-- [ ] Describe Pure Storage's Evergreen model
-- [ ] Know what workload FlashBlade is designed for
-- [ ] Explain the difference between Dell PowerScale and Dell PowerMax
-- [ ] Know what NetApp FabricPool does and what it requires
+## See also
+
+- [Dell storage](../../../storage/products/dell/index.md)
+- [NetApp](../../../storage/products/netapp/index.md)
+- [Everpure](../../../storage/products/pure/index.md)

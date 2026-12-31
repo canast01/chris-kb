@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Azure, VMware and storage exams: what ended and what replaced it
+
+- **Azure AZ-500 has ended.** The security exam is now SC-500, and AZ-400 ends on February 1, 2027. [Azure certifications](certifications/azure/index.md).
+- **VMware has five exams for version 9.** The vSphere 8 exam seems to have ended. [VMware exam tracking](certifications/vmware/exam-tracking/index.md).
+- **Seven pages that were empty templates now have content,** such as [VMware practice notes](certifications/vmware/practice-notes/index.md) and [storage vendor tracks](certifications/storage/vendor-tracks/index.md).
+- **Corrected:** Azure disk speeds, and three of the five [vSphere 8 sample questions](certifications/vmware/vcp-dcv/index.md).
+
 ### 2026-12-31 — AWS and AI exams: what ended and what replaced it
 
 - **AWS support plans change on January 1, 2027:** Developer, Business and Enterprise On-Ramp end. The [Cloud Practitioner plan](certifications/aws/cloud-practitioner/index.md) now has the new ones, and about 80 other corrections: free tier, S3, EBS, Aurora, and services that AWS has closed.

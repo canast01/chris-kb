@@ -1,34 +1,35 @@
 ---
-title: VCP-DCV 8 Exam Reference
 tags:
   - certifications
   - vmware
-description: "Maps VCP-DCV 8 exam objectives (exam code 2V0-21.23) to KB content pages. Use this page to navigate from each exam section to the relevant technical..."
+description: "vSphere 8 topics from the old exam VCP-DCV (2V0-21.23), each with a link to our page, plus five sample questions with explained answers."
 ---
 
-# VCP-DCV 8 — Exam Reference (2V0-21.23)
+# vSphere 8 Topics (VCP-DCV)
 
 <div class="kb-summary">
-Maps VCP-DCV 8 exam objectives (exam code 2V0-21.23) to KB content pages. Use this page to navigate from each exam section to the relevant technical reference. Includes a sample question analysis section that explains correct answers and the reasoning behind them.
+The topics of the vSphere 8 exam, each with the page that explains it, and five sample questions.
+
+*Applies to: vSphere 8. Corrected on 2026-12-31*
 </div>
+
+!!! warning "This exam seems to have ended"
+    People in [Broadcom's forum](https://community.broadcom.com/vci/discussion/exam-2v0-2123-retired) report December 15, 2025 as the last day of 2V0-21.23. We found no official notice. For the exams of today, see [Exam Tracking](../exam-tracking/index.md).
 
 ---
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-exam_overview: "Exam Overview" {shape: rectangle}
-section_1_architecture_and_technolog: "Section 1 — Architecture and Technologies" {shape: rectangle}
-section_2_products_and_solutions: "Section 2 — Products and Solutions" {shape: rectangle}
-section_4_installing_configuring_and: "Section 4 — Installing, Configuring, and Setup" {shape: rectangle}
-section_5_performance_and_upgrades: "Section 5 — Performance and Upgrades" {shape: rectangle}
-section_6_troubleshooting: "Section 6 — Troubleshooting" {shape: rectangle}
-
-exam_overview -> section_1_architecture_and_technolog: uses
-section_1_architecture_and_technolog -> section_2_products_and_solutions: uses
-section_2_products_and_solutions -> section_4_installing_configuring_and: uses
-section_4_installing_configuring_and -> section_5_performance_and_upgrades: uses
-section_5_performance_and_upgrades -> section_6_troubleshooting: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. Basics:\nhosts, storage, networks"
+b: "2. Products:\nVCF, recovery"
+c: "4. Install and\nconfigure"
+d: "5. Performance\nand updates"
+e: "6. Troubleshooting"
+f: "7. Daily tasks"
+a -> b -> c -> d -> e -> f
 ```
 
 ## Exam Overview
@@ -37,15 +38,11 @@ section_5_performance_and_upgrades -> section_6_troubleshooting: uses
 |---|---|
 | **Exam Code** | 2V0-21.23 |
 | **Certification** | VMware Certified Professional — Data Center Virtualization (VCP-DCV) 8 |
-| **Number of Questions** | 70 |
 | **Duration** | 135 minutes |
 | **Passing Score** | 300 out of 500 |
 | **Testing Platform** | Pearson VUE |
-| **Language** | English (and other languages) |
-| **Prerequisite** | VCP-DCV 2023 course requirement (VMware vSphere: Install, Configure, Manage or equivalent) |
-| **Exam Guide** | Available at vmware.com/education-services |
 
-> **VCP-DCV Exam Note:** The score scale of 300/500 does not mean you need 60%. VMware uses a scaled scoring system — the passing threshold is calibrated against question difficulty. Aim to answer approximately 65–70% of questions correctly, though the exact equivalence varies per exam form.
+> **Score:** 300 is a scaled score. VMware doesn't publish how many answers must be right.
 
 ---
 
@@ -60,23 +57,23 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 | KB Reference | Content |
 |---|---|
 | [ESXi Architecture and Operations](../../../virtualization/vmware/products/esxi/) | Host stack, VMkernel, storage adapters, networking adapters |
-| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/) | vCenter Server Appliance topology, PSC integration, SSO |
+| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/) | vCenter Server Appliance and SSO |
 
 ---
 
 ### 1.2 — vCenter Architecture
 
-**Objectives:** Describe vCenter Server components (VCSA, PSC, SSO), vCenter HA (VCHA), Enhanced Linked Mode, and the vCenter Appliance Management Interface (VAMI).
+**Objectives:** Describe vCenter Server components (VCSA and SSO; the separate PSC is gone since vSphere 7), vCenter HA (VCHA), Enhanced Linked Mode, and the vCenter Appliance Management Interface (VAMI).
 
 | KB Reference | Content |
 |---|---|
-| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/architecture/) | VCSA deployment, PSC, SSO, VCHA active/passive/witness |
+| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/architecture/) | VCSA deployment, SSO, VCHA active/passive/witness |
 
 ---
 
 ### 1.3 — Storage Concepts
 
-**Objectives:** Identify and explain NFS, iSCSI, and FC SAN protocols. Understand VAAI, VASA, SPBM, vSAN, vVOLs, RDMs, SIOC, and datastore clusters.
+**Objectives:** Identify and explain NFS, iSCSI, and FC SAN protocols. Understand VAAI, VASA, SPBM, vSAN, vVOLs, RDMs, SIOC, and datastore clusters. *vVols and SIOC are deprecated: learn them, but don't start new projects with them.*
 
 | KB Reference | Content |
 |---|---|
@@ -260,7 +257,7 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 
 | KB Reference | Content |
 |---|---|
-| [vCenter Architecture — How It Works](../../../virtualization/vmware/products/vcenter/architecture/how-it-works/) | VCHA topology, failover triggers, RPO (near-zero) |
+| [vCenter Architecture — How It Works](../../../virtualization/vmware/products/vcenter/architecture/how-it-works.md) | VCHA topology, failover triggers, RPO (near-zero) |
 
 ---
 
@@ -291,7 +288,7 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 | KB Reference | Content |
 |---|---|
 | [PKI and Certificate Management](../../../security/certificates/) | VMCA, certificate replacement, VECS, certificate stores |
-| [vCenter Security](../../../virtualization/vmware/products/vcenter/) | Certificate management from vCenter UI and certmgr |
+| [vCenter Security](../../../virtualization/vmware/products/vcenter/) | Certificate management from the vSphere Client and `certificate-manager` |
 
 ---
 
@@ -307,7 +304,7 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 
 ### 4.16 — Host Profiles
 
-**Objectives:** Create host profiles from a reference host, attach to clusters, run compliance checks, and manage answer files for host-specific settings.
+**Objectives:** Create host profiles from a reference host, attach to clusters, run compliance checks, and manage answer files for host-specific settings. *Deprecated in vSphere 9. New clusters use vSphere Configuration Profiles.*
 
 | KB Reference | Content |
 |---|---|
@@ -321,7 +318,7 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 
 | KB Reference | Content |
 |---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Secure Boot chain, Quick Boot requirements (UEFI, no passthrough) |
+| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Secure Boot chain, Quick Boot requirements (supported server, no passthrough devices) |
 
 ---
 
@@ -390,11 +387,11 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 
 ### 5.11 — Skyline
 
-**Objectives:** Describe Skyline data collection, health checks, advisory recommendations, and how Skyline integrates with VMware support.
+**Skyline Advisor has ended.** Old questions may still ask what it did: it collected data and warned about known problems.
 
 | KB Reference | Content |
 |---|---|
-| [vSphere Monitoring — Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/) | Skyline telemetry, Advisor Pro, Aria Operations comparison |
+| [vSphere Monitoring — Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/) | What ended and what to use now |
 
 ---
 
@@ -481,16 +478,16 @@ The following questions represent the type of scenario-based questions on the 2V
 
 ### Question 1
 
-**A vSphere administrator notices VMs are experiencing high CPU latency. ESXTOP shows %RDY values of 25 ms per 20-second interval on several VMs. What is the most likely cause?**
+**A vSphere administrator notices VMs are experiencing high CPU latency. `esxtop` shows `%RDY` of 25% for each vCPU on several VMs. What is the most likely cause?**
 
 A. The host has insufficient physical RAM
-B. The VMs are CPU-ready due to more vCPUs than physical cores available
+B. The VMs wait for physical cores, because too many vCPUs are active
 C. The storage array is experiencing high latency
 D. The vMotion network is saturated
 
 **Correct Answer: B**
 
-**Explanation:** CPU Ready (%RDY in ESXTOP) measures the time a vCPU was ready to run but could not be scheduled on a physical core. A value of 25 ms per 20-second interval is well above the ~5–10 ms threshold and indicates CPU contention — the host has more active vCPUs than physical cores can service. RAM shortage (A) would show balloon or swap metrics. Storage latency (C) would appear in DAVG/KAVG. vMotion saturation (D) would affect live migration, not general VM CPU performance.
+**Explanation:** `%RDY` is the share of time in which a vCPU was ready but got no physical core. Look closer above about 5% per vCPU. 25% is a clear sign of too many active vCPUs on the host. Too little memory (A) would show ballooning or swapping. Slow storage (C) would show in DAVG and KAVG. A full vMotion network (D) slows down migrations, not the processors. **Note:** the charts in vCenter show ready time in milliseconds. 1,000 ms in a 20-second interval is 5%.
 
 ---
 
@@ -526,7 +523,7 @@ D. Quick Boot is automatically enabled when switching to image-based management
 
 ### Question 4
 
-**A vSphere Distributed Switch is configured with two port groups: PG-Web and PG-DB. The administrator enables Private VLANs. VMs in PG-Web must be able to communicate with each other and with the gateway firewall VM, but must NOT communicate with VMs in PG-DB. Which PVLAN types should be assigned?**
+**A vSphere Distributed Switch is configured with two port groups: PG-Web and PG-DB. The administrator enables Private VLANs. VMs in PG-Web must be able to communicate with each other and with the gateway firewall VM, but must NOT communicate with VMs in PG-DB. VMs in PG-DB must also reach each other. Which PVLAN types should be assigned?**
 
 A. PG-Web: Isolated; PG-DB: Community; Firewall: Promiscuous
 B. PG-Web: Community; PG-DB: Isolated; Firewall: Promiscuous
@@ -535,7 +532,7 @@ D. PG-Web: Community; PG-DB: Community (different community); Firewall: Promiscu
 
 **Correct Answer: D**
 
-**Explanation:** Community ports can communicate with each other (within the same community) and with promiscuous ports — but not with ports in a different community or isolated ports. By placing PG-Web and PG-DB in separate communities with the firewall VM on a promiscuous port: web VMs can reach each other (same community) and can reach the firewall (promiscuous), but cannot reach DB VMs (different community). Option B would use Isolated for PG-Web — isolated ports cannot reach each other, only promiscuous. Option A reverses Web and DB with the wrong isolation direction. Option C incorrectly places the gateway on an Isolated port, which would prevent it from reaching community ports.
+**Explanation:** Community ports can communicate with each other (within the same community) and with promiscuous ports — but not with ports in a different community or isolated ports. By placing PG-Web and PG-DB in separate communities with the firewall VM on a promiscuous port: web VMs can reach each other (same community) and can reach the firewall (promiscuous), but cannot reach DB VMs (different community). Option B puts the DB VMs on Isolated ports. Then they can't reach each other. Option A does the same to the web VMs. Option C incorrectly places the gateway on an Isolated port, which would prevent it from reaching community ports.
 
 ---
 
@@ -544,13 +541,13 @@ D. PG-Web: Community; PG-DB: Community (different community); Firewall: Promiscu
 **An administrator enables vCLS retreat mode on a cluster. Which immediate impact should they expect?**
 
 A. vSphere HA is completely disabled and VMs will not be restarted if a host fails
-B. DRS automation changes to manual mode and HA Optimal Placement is disabled
+B. DRS stops working, and HA may choose a less suitable host
 C. All vCLS agent VMs are migrated to a different cluster
 D. The cluster enters lockdown mode and prevents new VM deployments
 
 **Correct Answer: B**
 
-**Explanation:** vCLS retreat mode powers off and removes the vCLS agent VMs. The immediate impacts are: DRS loses its coordination agent VMs and reverts to manual mode (automated load balancing stops), and HA Optimal Placement is disabled (HA can still restart VMs, but without the optimization logic that vCLS provides). HA is NOT completely disabled (eliminates A) — hosts can still detect failures and restart VMs; they just won't have optimized placement. vCLS VMs are removed, not migrated to another cluster (eliminates C). Lockdown mode is unrelated to vCLS (eliminates D). The exam often attempts to confuse candidates by suggesting HA is fully disabled — it is not.
+**Explanation:** Retreat mode removes the vCLS VMs. DRS needs them, so **DRS stops** until you turn retreat mode off, even if DRS is switched on. HA still restarts VMs after a host failure (so A is wrong), but without the advice of DRS it may pick a less suitable host. The vCLS VMs are removed, not moved (C). Lockdown mode has nothing to do with it (D). In vSphere 9, DRS and HA no longer need vCLS. Source: [Broadcom, retreat mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/vsphere-cluster-services-vcls/putting-a-cluster-in-retreat-mode.html).
 
 ---
 
@@ -561,6 +558,6 @@ D. The cluster enters lockdown mode and prevents new VM deployments
 | Networking | PVLAN types and their communication rules; NIOC traffic types; IP hash vs originating port ID; beacon probing requirements |
 | Storage | SPBM, VAAI vs VASA, SIOC, vVOLs, RDM types (physical vs virtual) |
 | Cluster Services | HA admission control types (percentage vs slot vs dedicated failover hosts); DRS automation levels; FT requirements (max vCPUs, no unsupported features) |
-| Lifecycle | Quick Boot requirements (UEFI, no passthrough); image-based vs baseline mutual exclusivity; answer files for host profiles |
+| Lifecycle | Quick Boot requirements (supported server, no passthrough devices); image-based vs baseline mutual exclusivity; answer files for host profiles |
 | Monitoring | CPU Ready threshold; memory reclamation order (TPS → balloon → compress → swap); log file names and their contents; vCLS retreat mode impact |
-| Security | PVLAN types; vTPM requirements; VM encryption key providers; vSphere Trust Authority topology |
+| Security | vTPM requirements; VM encryption key providers; vSphere Trust Authority topology |

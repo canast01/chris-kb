@@ -2,68 +2,84 @@
 tags:
   - certifications
   - vmware
-description: "VMware Certification reference covering Overview, Core Certification Paths, Daily Study Focus, Useful Commands, Renewal Notes."
+description: "VMware certifications: the five VCP exams for version 9, what happened to VCP-DCV, and pages for planning, notes and weak areas."
 ---
 # VMware Certification
 
 <div class="kb-summary">
-VMware Certification reference covering Overview, Core Certification Paths, Daily Study Focus, Useful Commands, Renewal Notes.
+Pick a VMware exam for version 9, plan it, and practise the parts that people get wrong.
+
+*Applies to: VMware certifications for VCF and vSphere Foundation 9.0, checked on 2026-12-31*
 </div>
 
-<div class="kb-grid kb-grid-1">
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="exam-tracking/">
   <strong>Exam Tracking</strong>
-  <span>Exam scheduling, scores, and certification tracking.</span>
-</a>
-
-<a class="kb-card" href="practice-notes/">
-  <strong>Practice Notes</strong>
-  <span>Practice exam notes and study materials.</span>
-</a>
-
-<a class="kb-card" href="products/">
-  <strong>Products</strong>
-  <span>Product portfolio and certification paths.</span>
+  <span>The five exams, rules and your own results.</span>
 </a>
 
 <a class="kb-card" href="review-plan/">
   <strong>Review Plan</strong>
-  <span>Study plan and review schedule.</span>
+  <span>Ten weeks to VCF Administrator.</span>
 </a>
 
-<a class="kb-card" href="weak-areas/"><strong>Weak Areas</strong><span>Topics needing additional study and focus.</span></a>
-<a class="kb-card" href="vcp-dcv/"><strong>VCP-DCV</strong><span>VMware Certified Professional – Data Center Virtualization study notes and exam prep.</span></a>
+<a class="kb-card" href="practice-notes/">
+  <strong>Practice Notes</strong>
+  <span>From question to answer, and new names.</span>
+</a>
+
+<a class="kb-card" href="products/">
+  <strong>Products</strong>
+  <span>What each part of VCF does.</span>
+</a>
+
+<a class="kb-card" href="weak-areas/">
+  <strong>Weak Areas</strong>
+  <span>Pairs that are easy to mix up.</span>
+</a>
+
+<a class="kb-card" href="vcp-dcv/">
+  <strong>vSphere 8 Topics</strong>
+  <span>Topics of the old exam VCP-DCV, with our pages.</span>
+</a>
 
 </div>
 
-## Overview
+## Where to start
 
-VMware certifications validate skills in virtualization, storage, networking, and cloud infrastructure using VMware platforms.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What do you have?"
+v: "vSphere Foundation"
+c: "Cloud Foundation (VCF)"
+a: "Run it:\nAdministrator"
+s: "Fix it:\nSupport"
+d: "Plan it:\nArchitect"
+q -> v
+q -> c
+v -> a
+v -> s
+c -> a
+c -> s
+c -> d
+```
 
-## Core Certification Paths
+## What happened to VCP-DCV
 
-- VCTA Associate
-- VCP Professional
-- VCAP Advanced Professional
-- VCDX Expert
+The vSphere 8 exam **2V0-21.23** seems to have ended. People in Broadcom's own forum report December 15, 2025 as the last day, and booked exams were cancelled. **We found no official notice.** Check with Pearson VUE before you study for it. The [vSphere 8 topics](vcp-dcv/index.md) are still useful for daily work.
 
-## Daily Study Focus
-
-- Review vSphere architecture
-- Practice host and cluster configuration
-- Study storage and networking design
-- Review troubleshooting scenarios
-
-## Useful Commands
+## Look around on a host
 
 ```bash
 esxcli system version get
-vim-cmd hostsvc/hostsummary
 esxcli network nic list
 esxcli storage core device list
 ```
 
-## Renewal Notes
+These commands only read. They change nothing.
 
-VMware certifications may require continuing education or recertification depending on level.
+Sources: [Administrator](https://docs.broadcom.com/doc/vmware-cloud-foundation-administrator-exam-guide), [Architect](https://docs.broadcom.com/doc/vmware-cloud-foundation-architect-exam-guide), [Support](https://docs.broadcom.com/doc/vmware-cloud-foundation-support-exam-guide), [vSphere Foundation Administrator](https://docs.broadcom.com/doc/vmware-vsphere-foundation-administrator-exam-guide), [vSphere Foundation Support](https://docs.broadcom.com/doc/vmware-vsphere-foundation-support-exam-guide), [forum thread](https://community.broadcom.com/vci/discussion/exam-2v0-2123-retired).

@@ -1,69 +1,76 @@
 ---
 tags:
   - certifications
-description: "Weak Areas (Storage) reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections."
+description: "Storage certification weak areas: IOPS and throughput, RPO and RTO, multipathing, LUN masking and zoning, HA and disaster recovery."
 ---
-# Weak Areas (Storage)
+# Storage Weak Areas
 
 <div class="kb-summary">
-Weak Areas (Storage) reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections.
+Pairs that look the same in a question, and how to tell them apart.
+
+*Applies to: Storage certifications, checked on 2026-12-31*
 </div>
 
+## IOPS, throughput, latency
+
+| Word | Means | Matters for |
+|---|---|---|
+| IOPS | How many operations per second | Databases |
+| Throughput | How much data per second | Backups, video |
+| Latency | How long one operation takes | What users feel |
+
+**Throughput = IOPS × block size.** 10,000 IOPS with 8 KB are about 80 MB/s. With 64 KB they are 640 MB/s.
+
+## RPO or RTO
+
+- **RPO:** how much data you may lose. It depends on how often you copy.
+- **RTO:** how long until it works again. It depends on how fast you can switch or restore.
+
+## HA, disaster recovery, backup
+
+| | Protects against | Doesn't protect against |
+|---|---|---|
+| HA (two controllers) | A broken controller | A lost site, deleted data |
+| Replication | A lost site | Deleted data. **The copy deletes it too** |
+| Snapshot | Deleted or changed files | A lost system |
+| Backup on another system | All of these | It is the slowest way back |
+
+## Zoning or masking
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-purpose: "Purpose" {shape: rectangle}
-common_checks: "Common checks" {shape: rectangle}
-incident_notes: "Incident notes" {shape: rectangle}
-change_notes: "Change notes" {shape: rectangle}
-useful_commands_or_references: "Useful commands or references" {shape: rectangle}
-known_issues: "Known issues" {shape: rectangle}
-
-purpose -> common_checks: uses
-common_checks -> incident_notes: uses
-incident_notes -> change_notes: uses
-change_notes -> useful_commands_or_references: uses
-useful_commands_or_references -> known_issues: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+s: "Server"
+z: "Zoning on the switch:\nwho may talk to whom"
+m: "Masking on the storage:\nwho may see which LUN"
+l: "LUN"
+s -> z -> m -> l
 ```
 
-## Purpose
+A server needs **both**. If it logs in but sees no disk, look at masking. If it doesn't log in, look at cabling and zoning.
 
-Use this page for practical Storage Weak Areas notes, checks, troubleshooting, commands, standards, and field references.
+## Multipathing
 
-## Common checks
+- **Active/active:** all paths are equally good.
+- **ALUA:** some paths are better (*optimized*). The host should use those first.
+- One server needs at least **two paths over two switches (fabrics)**.
+- Without multipath software, the server sees the same disk several times.
 
-- Confirm current state
-- Review recent changes
-- Check logs, alerts, or history
-- Confirm dependencies
-- Capture findings
-- Document next action
+## Usable or effective space
 
-## Incident notes
+- **Raw:** all disks added up.
+- **Usable:** after RAID and spares.
+- **Effective:** after deduplication and compression. **It is an estimate** and depends on your data.
 
-Capture:
+## My weak areas
 
-- Symptom
-- Start time
-- Impact
-- System or service
-- What changed
-- What was checked
-- Action taken
-- Follow-up owner
+| Topic | What I got wrong | Right answer |
+|---|---|---|
+| | | |
 
-## Change notes
+## See also
 
-- Confirm approval
-- Confirm scope
-- Confirm rollback plan
-- Capture current state
-- Validate after the change
-
-## Useful commands or references
-
-Add tested commands, links, or notes here.
-
-## Known issues
-
-Add known issues here as they come up.
+- [Storage practice notes](../practice-notes/index.md)
+- [SAN zoning](../../san/zoning/index.md)

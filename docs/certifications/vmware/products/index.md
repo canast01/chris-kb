@@ -2,69 +2,54 @@
 tags:
   - certifications
   - vmware
-description: "Products reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections."
+description: "VMware products for the exams: what each part of VCF 9 does, what vSphere Foundation includes, and which exam asks about it."
 ---
-# Products
+# VMware Products for the Exams
 
 <div class="kb-summary">
-Products reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections.
+What each part of VCF does, and which exam asks about it.
+
+*Applies to: VMware certifications for VCF and vSphere Foundation 9.0, checked on 2026-12-31*
 </div>
 
+## The parts
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-purpose: "Purpose" {shape: rectangle}
-common_checks: "Common checks" {shape: rectangle}
-incident_notes: "Incident notes" {shape: rectangle}
-change_notes: "Change notes" {shape: rectangle}
-useful_commands_or_references: "Useful commands or references" {shape: rectangle}
-known_issues: "Known issues" {shape: rectangle}
-
-purpose -> common_checks: uses
-common_checks -> incident_notes: uses
-incident_notes -> change_notes: uses
-change_notes -> useful_commands_or_references: uses
-useful_commands_or_references -> known_issues: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+o: "VCF Automation:\nself-service"
+p: "VCF Operations:\nmonitor and manage"
+n: "NSX: networks"
+v: "vCenter: control"
+e: "ESX and vSAN:\nservers and storage"
+o -> v
+p -> v
+n -> v
+v -> e
 ```
 
-## Purpose
+| Product | Does | Our pages |
+|---|---|---|
+| ESX | Runs the VMs | [ESX](../../../virtualization/vmware/products/esxi/index.md) |
+| vCenter | Controls hosts and clusters | [vCenter](../../../virtualization/vmware/products/vcenter/index.md) |
+| vSAN | Makes one storage from the disks in the hosts | [vSAN](../../../virtualization/vmware/products/vsan/index.md) |
+| NSX | Virtual networks, gateways, firewall | [NSX](../../../virtualization/vmware/products/nsx/index.md) |
+| SDDC Manager | Creates and changes domains | [Cloud Foundation](../../../virtualization/vmware/products/vmware-cloud-foundation/index.md) |
+| VCF Operations | Health, capacity, licences, passwords | [Operations](../../../virtualization/vmware/products/aria-operations/index.md) |
+| VCF Automation | Self-service for teams | [Automation](../../../virtualization/vmware/products/aria-automation/index.md) |
+| Supervisor and VKS | Kubernetes on vSphere | [Kubernetes on vSphere](../../../virtualization/vmware/products/tanzu/index.md) |
 
-Use this page for practical VMware Products notes, checks, troubleshooting, commands, standards, and field references.
+## Which exam asks about it
 
-## Common checks
+| | VCF Administrator | vSphere Foundation Administrator |
+|---|---|---|
+| ESX, vCenter, vSAN | Yes | Yes |
+| VCF Operations | Yes | Yes |
+| Kubernetes (Supervisor) | Yes | Yes |
+| Workload domains, VCF Automation | Yes | No |
 
-- Confirm current state
-- Review recent changes
-- Check logs, alerts, or history
-- Confirm dependencies
-- Capture findings
-- Document next action
+**Not in these exams, but often used with them:** [Site Recovery](../../../virtualization/vmware/products/srm/index.md), [vSphere Replication](../../../virtualization/vmware/products/vsphere-replication/index.md), [Horizon](../../../virtualization/vmware/products/horizon/index.md) and [PowerCLI](../../../virtualization/vmware/products/powercli/index.md).
 
-## Incident notes
-
-Capture:
-
-- Symptom
-- Start time
-- Impact
-- System or service
-- What changed
-- What was checked
-- Action taken
-- Follow-up owner
-
-## Change notes
-
-- Confirm approval
-- Confirm scope
-- Confirm rollback plan
-- Capture current state
-- Validate after the change
-
-## Useful commands or references
-
-Add tested commands, links, or notes here.
-
-## Known issues
-
-Add known issues here as they come up.
+Sources: [Administrator](https://docs.broadcom.com/doc/vmware-cloud-foundation-administrator-exam-guide), [vSphere Foundation Administrator](https://docs.broadcom.com/doc/vmware-vsphere-foundation-administrator-exam-guide).

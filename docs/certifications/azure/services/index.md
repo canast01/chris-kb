@@ -2,96 +2,101 @@
 tags:
   - azure
   - certifications
-description: "Azure Services Reference reference covering Compute Services, Networking Services, Identity Services, Storage Services, Monitoring Services and 1 more..."
+description: "Azure services for the exams: compute, network, identity, storage and monitoring, with the fact that exam questions ask about."
 ---
-# Azure Services Reference
+# Azure Services for the Exams
 
 <div class="kb-summary">
-Azure Services Reference reference covering Compute Services, Networking Services, Identity Services, Storage Services, Monitoring Services and 1 more sections.
+One line for each service: what it is, and what the exam asks.
+
+*Applies to: Azure certifications, checked on 2026-12-31*
 </div>
 
+## Pick a compute service
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-compute_services: "Compute Services" {shape: rectangle}
-networking_services: "Networking Services" {shape: rectangle}
-identity_services: "Identity Services" {shape: rectangle}
-storage_services: "Storage Services" {shape: rectangle}
-monitoring_services: "Monitoring Services" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-compute_services -> networking_services: uses
-networking_services -> identity_services: uses
-identity_services -> storage_services: uses
-storage_services -> monitoring_services: uses
-monitoring_services -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "You want to manage\nthe system yourself?"
+v: "Virtual Machines"
+k: "You want\nKubernetes?"
+a: "AKS"
+c: "You have\ncontainers?"
+p: "Container Apps"
+w: "Web app: App Service\nSmall code: Functions"
+q -> v: "yes"
+q -> k: "no"
+k -> a: "yes"
+k -> c: "no"
+c -> p: "yes"
+c -> w: "no"
 ```
 
-## Compute Services
-
-| Service | Category | Key Facts |
-|---|---|---|
-| Azure Virtual Machines | IaaS | Full OS control; B-series for burstable, D-series for general, E-series for memory |
-| Azure Virtual Machine Scale Sets (VMSS) | Auto-scaling VMs | Uniform or Flexible orchestration modes |
-| Azure App Service | PaaS | Managed hosting for web apps, APIs; Windows and Linux |
-| Azure Kubernetes Service (AKS) | Managed Kubernetes | Managed control plane; you manage node pools |
-| Azure Container Instances (ACI) | Serverless containers | No cluster management; per-second billing |
-| Azure Functions | Serverless | Event-driven; consumption plan scales to zero |
-| Azure Batch | HPC batch | Large-scale parallel compute jobs |
-
-## Networking Services
-
-| Service | Purpose | Exam Notes |
-|---|---|---|
-| Virtual Network (VNet) | Isolated private network | Regional; subnets span the VNet |
-| VNet Peering | VNet-to-VNet connectivity | Non-transitive; global peering across regions |
-| VPN Gateway | Site-to-site / P2S VPN | Active-active for HA; requires GatewaySubnet |
-| ExpressRoute | Private dedicated circuit | Not encrypted by default; 50Mbps–100Gbps |
-| Azure Firewall | Managed stateful firewall | Layer 4 + Layer 7; FQDN rules; DNAT |
-| Application Gateway | Layer 7 load balancer | WAF integration; path and host-based routing |
-| Azure Load Balancer | Layer 4 load balancer | Internal or public; Standard vs Basic SKU |
-| Azure Front Door | Global HTTP load balancer | CDN + WAF + global routing |
-| Private Endpoint | Private access to PaaS | Puts a PaaS service on your VNet via private IP |
-| Network Security Group (NSG) | Traffic filtering rules | Applied to subnet or NIC |
-
-## Identity Services
-
-| Service | Purpose |
+| Service | Remember |
 |---|---|
-| Microsoft Entra ID (Azure AD) | Cloud identity provider; SSO, MFA, Conditional Access |
-| Entra ID B2B | Invite external partner/vendor identities to your tenant |
-| Entra ID B2C | Customer-facing identity; social login, custom policies |
-| Managed Identity | Service-to-service auth without credentials; system or user-assigned |
-| Azure AD DS (Domain Services) | Managed Windows Server AD; Kerberos/LDAP for legacy apps |
-| Privileged Identity Management (PIM) | Just-in-time privileged role activation with audit |
+| Virtual Machines | You patch the system |
+| Scale Sets | The same VM many times, with autoscale |
+| App Service | Web apps, Windows or Linux |
+| AKS | Azure runs the control plane, you run the node pools |
+| Container Apps | Containers that can scale to zero |
+| Container Instances | One container, quickly, without a cluster |
+| Functions | Starts on an event |
 
-## Storage Services
+## Network
 
-| Service | Type | Use Case |
-|---|---|---|
-| Azure Blob Storage | Object | Unstructured data; Hot, Cool, Cold, Archive tiers |
-| Azure Files | File (SMB/NFS) | Cloud file shares; Azure File Sync for hybrid |
-| Azure Disk Storage | Block | Managed disks for VMs; Standard HDD, Standard SSD, Premium SSD, Ultra Disk |
-| Azure NetApp Files | Enterprise NFS/SMB | High-performance file storage; SAP, Oracle workloads |
-| Azure Data Lake Storage Gen2 | Hierarchical object | Big data analytics; ADLS is Blob with hierarchical namespace |
-| Azure Queue Storage | Message queue | Simple async messaging between components |
-
-## Monitoring Services
-
-| Service | Purpose |
+| Service | Remember |
 |---|---|
-| Azure Monitor | Metrics, logs, alerts, dashboards — central monitoring platform |
-| Log Analytics Workspace | Store and query log data; Kusto (KQL) query language |
-| Application Insights | APM for apps; traces, exceptions, custom metrics |
-| Azure Alerts | Trigger notifications or actions based on metrics or log queries |
-| Network Watcher | Network diagnostics: packet capture, flow logs, topology |
-| Azure Advisor | Cost, security, reliability, performance recommendations |
+| Virtual network | Stays in one region |
+| NSG | Rules for a subnet or a network card |
+| Azure Firewall | Central, with rules for names (FQDN) |
+| VPN Gateway | Needs a subnet called `GatewaySubnet` |
+| ExpressRoute | Private line. **Not encrypted by default** |
+| Private endpoint | Gives a service a private address in your network |
+| NAT Gateway | Way out to the internet for a subnet |
+| Network Watcher | Tests connections, captures packets |
 
-## Study Checklist
+New networks made with the newest API have **private subnets**: a VM gets no way out to the internet until you add one, such as a NAT Gateway.
 
-- [ ] Distinguish Application Gateway (Layer 7) from Azure Load Balancer (Layer 4)
-- [ ] Know Managed Identity types (system-assigned vs user-assigned) and when to use each
-- [ ] List Blob Storage access tiers and minimum storage durations
-- [ ] Explain VNet Peering transitivity limitation and the solution (hub-and-spoke + Azure Firewall)
-- [ ] Know the difference between NSG and Azure Firewall scope and capabilities
-- [ ] Understand Log Analytics Workspace as the sink for Azure Monitor log data
+NSG flow logs end on September 30, 2027, and you can't create new ones. Use **virtual network flow logs**.
+
+## Identity
+
+| Service | Remember |
+|---|---|
+| Microsoft Entra ID | Sign-in, MFA, Conditional Access |
+| Managed identity | A service signs in without a password. *System-assigned* goes away with the resource, *user-assigned* stays |
+| PIM | Rights for a short time. Needs an Entra ID P2 or Governance licence |
+| Entra Domain Services | Classic domain join, LDAP and Kerberos, run by Microsoft |
+| Entra External ID | Partners and customers |
+
+## Storage
+
+| Tier | For data that you | Keep at least |
+|---|---|---|
+| Hot | Use often | |
+| Cool | Use now and then | 30 days |
+| Cold | Use rarely, but need at once | 90 days |
+| Archive | Almost never need. **Getting it back takes hours** | 180 days |
+
+If you delete earlier, you still pay for the missing days.
+
+| Service | Remember |
+|---|---|
+| Azure Files | Shares with SMB or NFS |
+| Azure File Sync | Keeps a Windows file server and a share the same |
+| Azure NetApp Files | Fast NFS and SMB, on NetApp systems |
+| Data Lake Storage | Blob storage with real folders |
+
+## Monitoring
+
+| Service | Remember |
+|---|---|
+| Azure Monitor | Metrics, logs and alerts |
+| Log Analytics | Holds the logs. You ask with KQL |
+| Application Insights | How your app behaves |
+| Azure Advisor | Tips for cost, security, reliability |
+| Service Health | Problems at Azure that touch you |
+
+Sources: [blob tiers](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview), [private subnets](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access), [flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview), [ExpressRoute encryption](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption).

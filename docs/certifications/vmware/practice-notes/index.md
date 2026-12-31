@@ -2,69 +2,74 @@
 tags:
   - certifications
   - vmware
-description: "Practice Notes reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections."
+description: "VMware practice notes for VCF 9: which component fits which question, vSAN policies and hosts, and new product names."
 ---
-# Practice Notes
+# VMware Practice Notes
 
 <div class="kb-summary">
-Practice Notes reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections.
+From question to answer for VCF 9, plus the names that changed.
+
+*Applies to: VMware certifications for VCF and vSphere Foundation 9.0, checked on 2026-12-31*
 </div>
 
+## From question to answer
+
+| The question says | Answer |
+|---|---|
+| Install a new VCF 9 | VCF Installer |
+| Licences, passwords, certificates, updates in one place | VCF Operations, fleet management |
+| Bring an existing vCenter under VCF | Import it as a workload domain |
+| Teams order their own VMs | VCF Automation |
+| Kubernetes on ESX hosts | Supervisor, with vSphere Kubernetes Service (VKS) |
+| Search the logs of all hosts | VCF Operations for Logs |
+| See network flows between VMs | VCF Operations for Networks |
+| Move many VMs between sites | HCX |
+| One login for all parts | VCF Single Sign-On with Identity Broker |
+
+## How VCF is built
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-purpose: "Purpose" {shape: rectangle}
-common_checks: "Common checks" {shape: rectangle}
-incident_notes: "Incident notes" {shape: rectangle}
-change_notes: "Change notes" {shape: rectangle}
-useful_commands_or_references: "Useful commands or references" {shape: rectangle}
-known_issues: "Known issues" {shape: rectangle}
-
-purpose -> common_checks: uses
-common_checks -> incident_notes: uses
-incident_notes -> change_notes: uses
-change_notes -> useful_commands_or_references: uses
-useful_commands_or_references -> known_issues: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+f: "Fleet: VCF Operations\nand VCF Automation"
+i: "Instance"
+m: "Management domain\n(always the first)"
+w: "Workload domains"
+c: "Clusters of ESX hosts"
+f -> i
+i -> m
+i -> w
+w -> c
 ```
 
-## Purpose
+Each domain has its **own vCenter**. The management domain runs the tools, workload domains run your VMs.
 
-Use this page for practical VMware Practice Notes notes, checks, troubleshooting, commands, standards, and field references.
+## vSAN: how many hosts
 
-## Common checks
+| Policy | Can lose | OSA needs | ESA needs |
+|---|---|---|---|
+| RAID-1, FTT 1 | 1 host | 3 | 3 |
+| RAID-5 | 1 host | 4 | 3 |
+| RAID-6 | 2 hosts | 6 | 6 |
 
-- Confirm current state
-- Review recent changes
-- Check logs, alerts, or history
-- Confirm dependencies
-- Capture findings
-- Document next action
+**One host more** than the minimum lets vSAN repair itself after a failure.
 
-## Incident notes
+## New names
 
-Capture:
+| Old | Now |
+|---|---|
+| ESXi | ESX |
+| Aria Operations | VCF Operations |
+| Aria Automation | VCF Automation |
+| Aria Operations for Logs | VCF Operations for Logs |
+| Tanzu Kubernetes Grid on vSphere | vSphere Kubernetes Service (VKS) |
+| Cloud Builder | VCF Installer |
 
-- Symptom
-- Start time
-- Impact
-- System or service
-- What changed
-- What was checked
-- Action taken
-- Follow-up owner
+Sources: [Administrator](https://docs.broadcom.com/doc/vmware-cloud-foundation-administrator-exam-guide), [VCF 9.0 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0.html), [VCF fleet and domains](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/design/vmware-cloud-foundation-concepts.html).
 
-## Change notes
+## See also
 
-- Confirm approval
-- Confirm scope
-- Confirm rollback plan
-- Capture current state
-- Validate after the change
-
-## Useful commands or references
-
-Add tested commands, links, or notes here.
-
-## Known issues
-
-Add known issues here as they come up.
+- [VMware products](../products/index.md)
+- [VMware weak areas](../weak-areas/index.md)

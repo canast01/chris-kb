@@ -2,88 +2,62 @@
 tags:
   - azure
   - certifications
-description: "Azure Certification Review Plan reference covering Recommended Study Path, 8-Week AZ-104 Study Schedule, Microsoft Learn Resources, Sandbox and Lab..."
+description: "Azure certification review plan: eight weeks to AZ-104 Administrator, with free material, practice assessments and a safe lab."
 ---
 # Azure Certification Review Plan
 
 <div class="kb-summary">
-Azure Certification Review Plan reference covering Recommended Study Path, 8-Week AZ-104 Study Schedule, Microsoft Learn Resources, Sandbox and Lab Options, Practice Assessment Resources and 1 more sections.
+Eight weeks to AZ-104, with free material and a safe place to practise.
+
+*Applies to: Azure certifications, checked on 2026-12-31*
 </div>
 
+## The order
+
 ```d2
-direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-recommended_study_path: "Recommended Study Path" {shape: rectangle}
-8week_az104_study_schedule: "8-Week AZ-104 Study Schedule" {shape: rectangle}
-microsoft_learn_resources: "Microsoft Learn Resources" {shape: rectangle}
-sandbox_and_lab_options: "Sandbox and Lab Options" {shape: rectangle}
-practice_assessment_resources: "Practice Assessment Resources" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> recommended_study_path
-recommended_study_path -> 8week_az104_study_schedule
-8week_az104_study_schedule -> microsoft_learn_resources
-microsoft_learn_resources -> sandbox_and_lab_options
-sandbox_and_lab_options -> practice_assessment_resources
-practice_assessment_resources -> study_checklist
-study_checklist -> generate_report
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "AZ-900\n(you can skip it)"
+b: "AZ-104\nAdministrator"
+c: "AZ-305 Architect\nneeds AZ-104"
+d: "AZ-700 Networks or\nSC-500 Security"
+a -> b
+b -> c
+b -> d
 ```
 
-## Recommended Study Path
+## Eight weeks to AZ-104
 
-| Stage | Exam | Prerequisites | Suggested Duration |
-|---|---|---|---|
-| 1 | AZ-900 Fundamentals | None | 2–4 weeks |
-| 2 | AZ-104 Administrator | AZ-900 or equivalent experience | 6–8 weeks |
-| 3 | AZ-305 Architect Expert | AZ-104 required | 8–10 weeks |
-
-## 8-Week AZ-104 Study Schedule
-
-| Week | Domain | Focus Topics |
+| Week | Learn | You can do |
 |---|---|---|
-| Week 1 | Identity and Governance | AAD/Entra, RBAC, Policy, Management Groups |
-| Week 2 | Identity and Governance | Subscriptions, Cost Management, Locks, Blueprints |
-| Week 3 | Storage | Storage accounts, Blob, File Sync, AzCopy, SAS |
-| Week 4 | Compute | VMs, VMSS, Azure App Service, Container Instances, AKS |
-| Week 5 | Networking | VNets, NSG, ASG, UDR, VPN Gateway, ExpressRoute |
-| Week 6 | Networking + Monitor | Peering, DNS, Network Watcher, Azure Monitor, Log Analytics |
-| Week 7 | Full practice exams | Tutorialsdojo, Whizlabs, Microsoft Learn assessments |
-| Week 8 | Weak area review | Targeted review of lowest-scoring domains |
+| 1 | Entra ID, roles, management groups | Give a group one role on one resource group |
+| 2 | Policy, locks, tags, costs | Block a region with a policy |
+| 3 | Storage accounts, Blob, Files, SAS | Share one file for one hour |
+| 4 | VMs, scale sets, App Service, containers | Build a VM from a Bicep file |
+| 5 | VNets, NSGs, routes, DNS | Send traffic through a firewall |
+| 6 | Peering, VPN, load balancers, private endpoints | Reach a storage account without a public address |
+| 7 | Azure Monitor, backup | Get an alert, restore a VM |
+| 8 | Practice assessments | Explain every wrong answer |
 
-## Microsoft Learn Resources
+The weeks are a suggestion. Take more time where you have no experience.
 
-- **Microsoft Learn paths** (learn.microsoft.com): Free, official; search by exam code (e.g., "AZ-104")
-- **Learning paths include**: Sandbox exercises with free Azure resources (no subscription needed)
-- **Microsoft Applied Skills**: Scenario-based credentials for hands-on labs
-- **Microsoft Official Curriculum (MOC)**: Available through authorized training partners
-- **Exam Study Guide**: Download PDF from the exam page on learn.microsoft.com — always current
+## Material
 
-## Sandbox and Lab Options
+| What | Cost |
+|---|---|
+| Microsoft Learn courses and study guides | Free |
+| Practice assessments from Microsoft | Free, as often as you like |
+| Exam sandbox: try the buttons of the exam | Free |
+| Azure free account | 200 USD credit for 30 days, and some services free for 12 months |
 
-| Platform | Cost | Notes |
-|---|---|---|
-| Microsoft Learn Sandbox | Free | Limited resource types; no subscription required |
-| Azure Free Account | Free 12 months | $200 credit + free tier services; requires credit card |
-| Visual Studio Dev Essentials | Free | Monthly Azure credits ($25–$150 depending on tier) |
-| A Cloud Guru / Pluralsight | Subscription | Guided Azure sandboxes |
-| Tutorialsdojo Labs | Subscription | Scenario-based Azure labs |
+**The free sandboxes inside Microsoft Learn courses are gone.** Use your own test subscription.
 
-## Practice Assessment Resources
+## Keep the lab cheap
 
-- **Microsoft Learn Practice Assessments**: Free, official; 50 questions per exam (learn.microsoft.com/certifications/practice-assessments-for-microsoft-certifications)
-- **Tutorialsdojo Azure exams**: Best third-party option; detailed explanations
-- **Whizlabs Azure**: Good breadth; less detailed explanations
-- **MeasureUp**: Official Microsoft partner practice tests; same format as real exam
-- **Udemy — Alan Rodrigues / Neil Davis**: Popular instructor-based courses with practice exams
+- Put everything in one resource group and delete it the same day.
+- Set a budget with an alert. **A budget doesn't stop spending,** it only sends a message.
+- Don't leave a firewall, VPN gateway or Bastion running. They cost money every hour.
 
-## Study Checklist
-
-- [ ] Download the official exam study guide PDF from Microsoft Learn
-- [ ] Complete the Microsoft Learn path for target exam code
-- [ ] Do all sandbox exercises in Microsoft Learn modules
-- [ ] Complete 3 practice assessment sets; log domain-level scores
-- [ ] Identify the two lowest-scoring domains and do targeted review
-- [ ] Schedule renewal reminder in calendar for 6 months after pass date
-- [ ] Review Microsoft Azure pricing calculator for cost-optimization questions
+Sources: [practice assessments](https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications), [AZ-104 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104), [free account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account), [budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets).

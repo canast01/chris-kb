@@ -1,93 +1,91 @@
 ---
 tags:
   - certifications
-description: "Storage Practice Notes reference covering RAID Level Quick Reference, Thin vs Thick Provisioning, Deduplication vs Compression, Replication Types..."
+description: "Storage practice notes: RAID levels, thin and thick disks, deduplication and compression, replication types, snapshots and clones."
 ---
 # Storage Practice Notes
 
 <div class="kb-summary">
-Storage Practice Notes reference covering RAID Level Quick Reference, Thin vs Thick Provisioning, Deduplication vs Compression, Replication Types, Snapshot vs Clone and 1 more sections.
+The basics that every storage exam asks about.
+
+*Applies to: Storage certifications, checked on 2026-12-31*
 </div>
 
+## RAID
+
+| RAID | Least disks | Can lose | Lost space | Good for |
+|---|---|---|---|---|
+| 0 | 2 | Nothing | None | Data you can lose |
+| 1 | 2 | 1 disk | Half | System disks |
+| 5 | 3 | 1 disk | 1 disk | Mostly reading |
+| 6 | 4 | 2 disks | 2 disks | Large disks |
+| 10 | 4 | 1 disk in each pair | Half | Databases |
+
+- **RAID is not a backup.** It doesn't help against deleted files or ransomware.
+- **Large disks need RAID 6 or better.** A rebuild takes long, and with RAID 5 a second broken disk means lost data.
+- A small write costs about 2 disk operations in RAID 10, 4 in RAID 5 and 6 in RAID 6.
+- NetApp uses RAID-DP (can lose 2 disks) and RAID-TEC (can lose 3).
+
+## Thin or thick
+
+| VMware disk | Space | Zeros are written |
+|---|---|---|
+| Thin | Grows with the data | At first write |
+| Thick, lazy zeroed | All taken at once | At first write |
+| Thick, eager zeroed | All taken at once | When you create it |
+
+With **thin**, you can promise more space than you have. Then you must watch the real space. When the storage is full, writing VMs stop.
+
+## Deduplication or compression
+
+- **Deduplication** stores the same block only once. Good for many similar VMs.
+- **Compression** makes each block smaller. Good for databases and text.
+- **Encrypted data** gains almost nothing from either.
+- **Inline** means before writing, **post-process** means later.
+
+## Replication
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-raid_level_quick_reference: "RAID Level Quick Reference" {shape: rectangle}
-thin_vs_thick_provisioning: "Thin vs Thick Provisioning" {shape: rectangle}
-deduplication_vs_compression: "Deduplication vs Compression" {shape: rectangle}
-replication_types: "Replication Types" {shape: rectangle}
-snapshot_vs_clone: "Snapshot vs Clone" {shape: rectangle}
-study_checklist: "Study Checklist" {shape: rectangle}
-
-raid_level_quick_reference -> thin_vs_thick_provisioning: uses
-thin_vs_thick_provisioning -> deduplication_vs_compression: uses
-deduplication_vs_compression -> replication_types: uses
-replication_types -> snapshot_vs_clone: uses
-snapshot_vs_clone -> study_checklist: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Server writes"
+a: "Storage A"
+b: "Storage B"
+h -> a: "1. write"
+a -> b: "2. copy"
+b -> a: "3. done"
+a -> h: "4. done (synchronous)"
 ```
 
-## RAID Level Quick Reference
-
-| RAID Level | Min Disks | Fault Tolerance | Overhead | Performance | Use Case |
-|---|---|---|---|---|---|
-| RAID 0 | 2 | None | 0% | Best read/write | Temp data, no tolerance needed |
-| RAID 1 | 2 | 1 disk failure | 50% | Good read | OS volumes, small datasets |
-| RAID 5 | 3 | 1 disk failure | 1/n | Good read, slower write | General purpose, cost-efficient |
-| RAID 6 | 4 | 2 disk failures | 2/n | Good read, slowest write | Large capacity groups, compliance |
-| RAID 10 | 4 | 1 disk per mirror | 50% | Best all-around | High-performance databases |
-| RAID 50 | 6 | 1 disk per RAID-5 set | Variable | High | Large-scale mixed workloads |
-| RAID 60 | 8 | 2 disks per RAID-6 set | Variable | High | Very large, high-availability |
-
-Exam gotcha: RAID is NOT a backup. RAID 5 rebuilds become risky on large drives (long rebuild = second failure window). RAID 6 or RAID 10 preferred for modern large-capacity drives.
-
-## Thin vs Thick Provisioning
-
-| Feature | Thin Provisioned | Thick Provisioned (Eager Zeroed) | Thick (Lazy Zeroed) |
-|---|---|---|---|
-| Space allocation | On-demand as data is written | Full allocation at creation, zeros written | Full allocation at creation, zeros on demand |
-| Array side | Space from pool allocated as needed | All space reserved immediately | All space reserved immediately |
-| Oversubscription | Possible (monitor carefully) | Not possible | Not possible |
-| VM performance | Slightly lower initial write | Best (zeros already written) | Slight overhead on first write |
-| Use case | Dev/test, general workloads | High-performance VMs, Fault Tolerance | Standard VMs |
-
-## Deduplication vs Compression
-
-| Feature | Deduplication | Compression |
+| Type | Server waits for the copy | You can lose |
 |---|---|---|
-| Mechanism | Removes duplicate data blocks | Encodes data with fewer bits |
-| Granularity | Block-level (4KB–8KB typical) | Block or byte level |
-| Best data type | Virtual machines, VDI, backups | Databases, logs, general files |
-| CPU overhead | Higher (hash comparison) | Moderate |
-| Inline | Before write — no extra capacity needed | Before write |
-| Post-process | After write — needs extra space temporarily | After write |
-| Typical savings | 2:1 to 10:1 (VDI) | 1.5:1 to 3:1 (general) |
+| Synchronous | Yes | Nothing |
+| Asynchronous | No | The last seconds or minutes |
+| With snapshots | No | Everything since the last snapshot |
 
-## Replication Types
+Light needs about 1 ms for 100 km there and back in fibre. **Synchronous replication adds at least this time to every write.**
 
-| Type | Direction | RPO | Use Case |
-|---|---|---|---|
-| Synchronous | Write acknowledged only after target confirms | Zero (0 RPO) | Tier-1 databases, short distance (<100km) |
-| Asynchronous | Write acknowledged before target confirms | Non-zero (minutes to hours) | DR across long distances |
-| Snapshot-based | Periodic snapshots sent to remote | Snapshot interval | Cost-effective DR, longer RPO acceptable |
-| Continuous Data Protection (CDP) | Every I/O journaled | Seconds | Highest protection, any point-in-time recovery |
+## Snapshot or clone
 
-Latency impact: Synchronous replication adds round-trip latency to every write. At 100km, speed of light latency ≈ 0.5ms one-way = 1ms RTT added to write response time.
-
-## Snapshot vs Clone
-
-| Feature | Snapshot | Clone (Full Copy) |
+| | Snapshot | Full copy |
 |---|---|---|
-| Creation time | Near-instant (pointer/metadata) | Minutes to hours (full data copy) |
-| Space usage | Incremental (redirect-on-write or copy-on-write) | Full copy of source |
-| Independence | Dependent on source — source deletion impacts snapshot | Fully independent |
-| Use case | Recovery points, testing on short timescale | Independent dev/test copy, migration |
-| I/O overhead | Yes (CoW penalty on source writes) | None after creation |
+| Ready | At once | After all data is copied |
+| Space | Only changes | All |
+| Works if the original is lost | **No** | Yes |
 
-## Study Checklist
+- *Copy-on-write* copies the old block before a change. *Redirect-on-write* writes the change to a new place, which is faster.
+- A **thin clone**, such as NetApp FlexClone, is ready at once but still needs its snapshot.
 
-- [ ] State the fault tolerance and overhead of RAID 0, 1, 5, 6, and 10 from memory
-- [ ] Explain thin provisioning oversubscription risk and how to monitor it
-- [ ] Differentiate deduplication from compression — give best use case for each
-- [ ] Compare synchronous vs asynchronous replication RPO impact
-- [ ] Explain snapshot CoW overhead and when a clone is preferable
-- [ ] Know that RAID is not a backup and explain why
+## Test yourself
+
+- [ ] Say for RAID 5, 6 and 10 how many disks can fail
+- [ ] Explain why a snapshot on the same system is not a backup
+- [ ] Explain why synchronous replication has a distance limit
+- [ ] Explain what happens when a thin pool is full
+
+## See also
+
+- [Storage weak areas](../weak-areas/index.md)
+- [SAN practice notes](../../san/practice-notes/index.md)

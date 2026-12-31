@@ -1,69 +1,59 @@
 ---
 tags:
   - certifications
-description: "Vendor Tracks reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections."
+description: "Storage vendor certification tracks: NetApp NCDA and NCIE, Everpure FlashArray exams with codes and prices, and Dell exam codes."
 ---
-# Vendor Tracks
+# Storage Vendor Tracks
 
 <div class="kb-summary">
-Vendor Tracks reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands or references and 1 more sections.
+The exams of three storage vendors, and how sure we are about each code.
+
+*Applies to: Storage certifications, checked on 2026-12-31*
 </div>
 
+## How to choose
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-purpose: "Purpose" {shape: rectangle}
-common_checks: "Common checks" {shape: rectangle}
-incident_notes: "Incident notes" {shape: rectangle}
-change_notes: "Change notes" {shape: rectangle}
-useful_commands_or_references: "Useful commands or references" {shape: rectangle}
-known_issues: "Known issues" {shape: rectangle}
-
-purpose -> common_checks: uses
-common_checks -> incident_notes: uses
-incident_notes -> change_notes: uses
-change_notes -> useful_commands_or_references: uses
-useful_commands_or_references -> known_issues: uses
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "Which system\ndo you work with?"
+n: "ONTAP:\nNetApp NCDA"
+e: "FlashArray:\nEverpure FASP"
+d: "PowerStore, PowerMax,\nPowerScale: Dell"
+c: "Check the code on the\nvendor site, then book"
+w -> n -> c
+w -> e -> c
+w -> d -> c
 ```
 
-## Purpose
+## Everpure (Pure Storage)
 
-Use this page for practical Storage Vendor Tracks notes, checks, troubleshooting, commands, standards, and field references.
+| Exam | Code | Price | Questions | Time |
+|---|---|---|---|---|
+| FlashArray Architect Associate | FAAA_004 | 129 USD | 60 | 120 min |
+| FlashArray Architect Professional | FAAP_004 | 129 USD | 60 | 120 min |
 
-## Common checks
+These numbers come from the official guides. The architect exams are for people who **plan and sell** systems. If you **run** a FlashArray, look at *FlashArray Storage Professional* (FASP). You take the architect exams online, and you book at least 24 hours before.
 
-- Confirm current state
-- Review recent changes
-- Check logs, alerts, or history
-- Confirm dependencies
-- Capture findings
-- Document next action
+## NetApp
 
-## Incident notes
+| Exam | For | Code |
+|---|---|---|
+| NCDA, Data Administrator ONTAP | People who run ONTAP | NS0-165, *not confirmed* |
+| NCIE, Implementation Engineer | People who install SAN or data protection | Changes often, look it up |
 
-Capture:
+The NCDA code comes from training sites, which say it replaced NS0-164. **NetApp's own site couldn't be checked.** Look at the NetApp certification page before you pay.
 
-- Symptom
-- Start time
-- Impact
-- System or service
-- What changed
-- What was checked
-- Action taken
-- Follow-up owner
+## Dell
 
-## Change notes
+Dell exam codes look like `D-PST-DY-23`: product (PowerStore), task (Deploy) and year. *Operate* is `OE`. Codes from the older system, such as `DES-1221`, have been replaced.
 
-- Confirm approval
-- Confirm scope
-- Confirm rollback plan
-- Capture current state
-- Validate after the change
+**Dell replaces these codes regularly,** and we couldn't check the current list. Look at `learning.dell.com` before you study.
 
-## Useful commands or references
+## SNIA
 
-Add tested commands, links, or notes here.
+Older pages list vendor-neutral SNIA exams such as SCSP. **We found no sign that you can still book them.** The free SNIA dictionary is still useful for the words.
 
-## Known issues
-
-Add known issues here as they come up.
+Sources: [Architect Associate guide](https://www.everpuredata.com/content/dam/pdf/en/certifications/cf-flasharray-architect-associate-exam-guide.pdf), [Architect Professional guide](https://www.everpuredata.com/content/dam/pdf/en/certifications/cf-flasharray-architect-professional-exam-guide.pdf), [FASP topics](https://support.everpuredata.com/r/certifications/exam-objectives-and-commonly-referenced-documentation-for-the-flasharray-storage-professional-certification), [SNIA dictionary](https://www.snia.org/education/dictionary).
