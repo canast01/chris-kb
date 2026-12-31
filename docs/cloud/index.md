@@ -1,113 +1,77 @@
+---
+tags:
+  - cloud
+  - aws
+  - azure
+description: "Cloud overview: AWS and Azure side by side, the differences that cause mistakes, and the end of Azure Blueprints in January 2027."
+---
 # Cloud
 
 <div class="kb-summary">
-Cloud infrastructure knowledge base covering AWS, Azure, and cloud AI services (Bedrock, Azure OpenAI, OpenAI API). Includes architecture, IAM, networking, compute, storage, monitoring, backup, security, governance, and cost management — with CLI references and operational procedures.
+AWS, Azure and AI services, and what is different between them.
+
+*Applies to: AWS and Azure, checked on 2026-12-31*
 </div>
 
-![Cloud Platform Landscape](../assets/cloud-landscape-overview.svg)
-
-```text
-┌──────────────────────────────────────── Cloud Infrastructure ─────────────────────────────────────────┐
-│                                                                                                       │
-│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-│   │                                        Cloud Management                                       │   │
-│   │     AWS: Console · CloudWatch · CloudTrail · Organizations · Control Tower · Cost Explorer    │   │
-│   │    Azure: Portal · Monitor · Log Analytics · Entra ID · Management Groups · Cost Management   │   │
-│   │            AWS Config + Service Control Policies enforce governance across accounts           │   │
-│   │               Azure Policy + Blueprints enforce governance across subscriptions               │   │
-│   │           Both platforms expose REST APIs and CLIs (aws-cli / az-cli) for automation          │   │
-│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                                       │
-│    Governance, monitoring, and automation span all resources across both platforms                    │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │                   AWS IAM                    │  │             Azure Entra ID (AAD)            │   │
-│   │      Users · groups · roles · policies       │  │     Users · groups · service principals     │   │
-│   │     Policy: allow/deny on AWS resources      │  │     RBAC: role assignments on resources     │   │
-│   │   STS: temporary credentials + AssumeRole    │  │     PIM: just-in-time privileged access     │   │
-│   │      Federation: SAML 2.0 · OIDC · SSO       │  │      Conditional Access: MFA + location     │   │
-│   │    Managed policies · SCPs · permissions     │  │   Service principals · managed identities   │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│    Identity controls who can access what — least-privilege IAM is the security foundation             │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │                 AWS Compute                  │  │                Azure Compute                │   │
-│   │      EC2: VMs — on-demand/reserved/spot      │  │     VMs: sizes — pay-as-you-go/reserved     │   │
-│   │    Auto Scaling + ALB/NLB load balancers     │  │     VMSS + Azure Load Balancer / App GW     │   │
-│   │      ECS/EKS: container and Kubernetes       │  │       AKS: managed Kubernetes clusters      │   │
-│   │    Lambda: serverless function execution     │  │    Azure Functions: serverless execution    │   │
-│   │    AMI: VM image; instance store/EBS root    │  │     Compute Gallery: VM image versioning    │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│    Compute resources run inside VPCs (AWS) or VNets (Azure) for network isolation                     │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │           AWS Storage & Networking           │  │          Azure Storage & Networking         │   │
-│   │  S3: object storage, lifecycle, versioning   │  │     Blob Storage: hot/cool/archive tiers    │   │
-│   │      EBS: block volumes attached to EC2      │  │     Managed Disks: block volumes for VMs    │   │
-│   │    EFS/FSx: managed NFS and SMB services     │  │     Azure Files + NetApp Files (NFS/SMB)    │   │
-│   │     VPC: subnets · SGs · NACLs · routes      │  │    VNet: subnets · NSGs · UDRs · peering    │   │
-│   │     Route53 · CloudFront · WAF · Shield      │  │     Azure DNS · Front Door · WAF · DDoS     │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│    Hybrid connectivity links on-premises data centres to cloud resources                              │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-│   │                                      Hybrid Connectivity                                      │   │
-│   │    AWS Direct Connect · Azure ExpressRoute: dedicated private circuits to cloud (1/10 Gbps)   │   │
-│   │        AWS Site-to-Site VPN · Azure VPN Gateway: IPsec tunnels over the public internet       │   │
-│   │           VPC Peering · VNet Peering: private routing between cloud network segments          │   │
-│   │          AWS Transit Gateway · Azure Virtual WAN: hub-and-spoke WAN topology at scale         │   │
-│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Physical Infrastructure (the hardware everything above runs on):                                     │
-│  Cloud regions and availability zones; data centres owned and operated by AWS and Microsoft           │
-│                                                                                                       │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  Region       = geographic area containing multiple isolated data centre clusters (AZs)               │
-│  AZ           = Availability Zone; isolated data centre within a region for fault tolerance           │
-│  IAM          = Identity and Access Management; controls who can call which AWS API actions           │
-│  Entra ID     = Azure Active Directory; cloud identity for users and service principals               │
-│  RBAC         = Role-Based Access Control; Azure permission model built on role assignments           │
-│  STS          = AWS Security Token Service; issues temporary credentials for AssumeRole calls         │
-│  EC2          = Elastic Compute Cloud; AWS virtual machines with many instance type families          │
-│  VMSS         = Azure Virtual Machine Scale Set; auto-scaling pool of identical VMs                   │
-│  VPC          = Virtual Private Cloud; isolated AWS network with subnets and route tables             │
-│  VNet         = Azure Virtual Network; isolated Azure network with subnets and NSG rules              │
-│  S3           = Simple Storage Service; AWS object store with 11 nines durability guarantee           │
-│  NSG          = Network Security Group; Azure stateful firewall applied to subnets or NICs            │
-│  SG           = Security Group; AWS stateful firewall applied to EC2 instances and ENIs               │
-│  EKS          = Elastic Kubernetes Service; AWS managed Kubernetes control plane                      │
-│  AKS          = Azure Kubernetes Service; Azure managed Kubernetes control plane                      │
-│  Direct Connect= Dedicated private circuit from on-prem to AWS — bypasses public internet             │
-│  ExpressRoute = Dedicated private circuit from on-prem to Azure — bypasses public internet            │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+!!! danger "Azure Blueprints ends on 31 January 2027"
+    Export your blueprints **before that day**. What you didn't export is deleted, and the locks from blueprints **stop working**. The resources themselves stay. Since 31 December 2026, you can't change blueprints any more. Use Deployment Stacks and Template Specs. [Microsoft's plan](https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement).
 
 <div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="aws/">
   <strong>AWS</strong>
-  <span>Amazon Web Services operations, services, and troubleshooting.</span>
+  <span>Networks, servers, access and costs.</span>
 </a>
 
 <a class="kb-card" href="azure/">
   <strong>Azure</strong>
-  <span>Microsoft Azure operations, services, and troubleshooting.</span>
+  <span>Networks, servers, access and costs.</span>
 </a>
 
 <a class="kb-card" href="ai/">
   <strong>Cloud AI</strong>
-  <span>AWS Bedrock, Azure OpenAI, and the OpenAI API — enterprise LLM and AI service reference.</span>
+  <span>Bedrock, Azure OpenAI and the OpenAI API.</span>
 </a>
+
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+o: "Your data centre"
+l: "Private line or VPN"
+n: "Network: VPC or VNet"
+w: "Servers and services"
+i: "Identity: who may do what"
+o -> l -> n -> w
+i -> w: "controls"
+```
+
+## The same thing, two names
+
+| | AWS | Azure |
+|---|---|---|
+| Servers | EC2 | Virtual Machines |
+| Network | VPC | Virtual Network (VNet) |
+| Firewall rules | Security group | Network security group (NSG) |
+| Files as objects | S3 | Blob Storage |
+| Disks | EBS | Managed Disks |
+| Sign-in | IAM, IAM Identity Center | Microsoft Entra ID |
+| Rights | IAM policies | Azure RBAC |
+| Rules for the whole company | Organizations: SCPs | Management groups: Azure Policy |
+| Private line | Direct Connect | ExpressRoute |
+| Kubernetes | EKS | AKS |
+| Who changed what? | CloudTrail | Activity log |
+| VMware | Amazon EVS | Azure VMware Solution |
+
+## Differences that cause mistakes
+
+- **Subnets:** in AWS, a subnet is in **one** availability zone. In Azure, it covers all zones of the region
+- **Firewall rules:** a security group can only **allow**. An NSG can also **deny**, and the lowest number wins
+- **Way to the internet:** in new Azure networks, subnets are normally private. A VM there needs its own way out, such as a NAT gateway
+- **Peering:** if A is connected to B, and B to C, then A still can't reach C. This is true for both
+- **"Stopped" servers:** if you shut down an Azure VM from inside, you still pay for it. Stop it in Azure, until it says *deallocated*
+
+Sources: [Azure for AWS experts](https://learn.microsoft.com/en-us/azure/architecture/aws-professional/), [AWS subnets](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html), [AWS security groups](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html), [Azure NSG](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview), [Azure outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access), [Azure VM states](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing).

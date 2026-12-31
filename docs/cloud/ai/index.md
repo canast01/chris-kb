@@ -1,27 +1,55 @@
+---
+tags:
+  - cloud
+  - ai
+description: "Cloud AI overview: choose between AWS Bedrock, Azure OpenAI and the OpenAI API, and what to check before you send company data."
+---
 # Cloud AI
 
 <div class="kb-summary">
-Cloud-hosted AI and LLM API services — AWS Bedrock, Azure OpenAI, and the OpenAI API. Covers model access, authentication, private networking, cost management, and security for enterprise AI integration.
+Use AI models through AWS, Azure or OpenAI.
+
+*Applies to: AWS Bedrock, Azure OpenAI and the OpenAI API, checked on 2026-12-31*
 </div>
 
 <div class="kb-grid kb-grid-3">
+
 <a class="kb-card" href="aws-bedrock/">
   <strong>AWS Bedrock</strong>
-  <span>Fully managed service for deploying foundation models (Claude, Llama, Titan) via AWS APIs.</span>
+  <span>Models from several companies, inside AWS.</span>
 </a>
 
 <a class="kb-card" href="azure-openai/">
   <strong>Azure OpenAI</strong>
-  <span>Azure-hosted OpenAI models (GPT-4, embeddings, DALL-E) with private networking and RBAC.</span>
+  <span>OpenAI models, inside Azure.</span>
 </a>
 
 <a class="kb-card" href="openai/">
   <strong>OpenAI API</strong>
-  <span>OpenAI API usage, model selection, prompt patterns, rate limits, and security considerations.</span>
+  <span>OpenAI models, directly from OpenAI.</span>
 </a>
 
 <a class="kb-card" href="../../certifications/ai/">
   <strong>Certifications</strong>
-  <span>AI and ML certification study notes — exam tracking, practice notes, and review plans.</span>
+  <span>Study notes about AI.</span>
 </a>
+
 </div>
+
+## Which one?
+
+| You want | Look at |
+|---|---|
+| Models from Anthropic, Meta, Amazon and others with AWS rights and bills | AWS Bedrock |
+| OpenAI models with Entra ID, private endpoints and Azure bills | Azure OpenAI |
+| The newest OpenAI models first, with little setup | OpenAI API |
+
+## Before you send company data
+
+1. **Ask who may allow it** in your company: security, data protection, and maybe the works council.
+2. **Where is it processed?** Some types send text to other regions. [Azure types](azure-openai/deployments/index.md#which-type)
+3. **How long is it kept,** and may people at the provider read it when something looks like abuse?
+4. **Is it used for training?** Look in the contract, and not in a blog.
+5. Leave out names, passwords and customer data if the task works without them.
+
+**Models end.** Often after one to two years. Keep the name of the model in **one** setting, and look at the end dates every few months.

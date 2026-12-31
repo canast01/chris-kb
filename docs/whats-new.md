@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Azure Blueprints ends on 31 January 2027
+
+- **Export your blueprints before that day.** What you didn't export is deleted, and the locks from blueprints stop working. [Cloud](cloud/index.md).
+- **AWS and Azure side by side,** with the differences that cause mistakes. [Cloud](cloud/index.md#differences-that-cause-mistakes).
+- **Corrected:** only *standard* changes are approved in advance. An emergency change still needs approval. [Change Management](itsm/servicenow/change-management/index.md).
+- **Which tool for which job:** [Automation](automation/index.md), [Python packages](automation/python/architecture/index.md#which-tool-for-packages), [Cloud AI](cloud/ai/index.md) and [ITSM](itsm/index.md).
+
 ### 2026-12-31 — Azure OpenAI: end dates and the v1 API
 
 - **`gpt-4o` version 2024-05-13 ends on Azure on 14 January 2027.** The other `gpt-4o` and `gpt-4.1` versions end on 14 April 2027. [How to change the model](cloud/ai/azure-openai/deployments/index.md#change-the-model).
