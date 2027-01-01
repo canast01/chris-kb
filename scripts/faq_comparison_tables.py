@@ -23,7 +23,8 @@ from pathlib import Path
 from openai import OpenAI, RateLimitError, APIError, APIConnectionError, APITimeoutError
 
 DOCS_DIR = Path(__file__).parent.parent / "docs"
-MODEL = "gpt-4o"
+# gpt-4o stops on 2027-01-14; OpenAI names gpt-6-luna as its replacement
+MODEL = "gpt-6-luna"
 BATCH_SIZE = 10
 SLEEP_BETWEEN_BATCHES = 4.0
 MAX_RETRIES = 3
@@ -120,7 +121,8 @@ def call_openai(client: OpenAI, question: str, answer: str) -> str | None:
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": prompt},
                 ],
-                max_tokens=800,
+                reasoning_effort="none",  # temperature is only accepted without reasoning
+                max_completion_tokens=800,
                 temperature=0.1,
             )
             if not response.choices:

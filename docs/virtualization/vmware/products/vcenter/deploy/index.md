@@ -91,13 +91,13 @@ esxcli system ntp stats get
 
 ### Datastore Space Check
 
-| VCSA Size | Max Hosts | Max VMs | Required Disk |
-|---|---|---|---|
-| Tiny (lab) | 10 | 100 | 415 GB |
-| Small | 100 | 1,000 | 480 GB |
-| Medium | 400 | 4,000 | 700 GB |
-| Large | 1,000 | 10,000 | 1,065 GB |
-| X-Large | 2,000 | 35,000 | 1,805 GB |
+| VCSA Size | Max Hosts | Max VMs | Disk, version 8 | Disk, version 9 |
+|---|---|---|---|---|
+| Tiny (lab) | 10 | 100 | 579 GB | 619 GB |
+| Small | 100 | 1,000 | 694 GB | 734 GB |
+| Medium | 400 | 4,000 | 908 GB | 933 GB |
+| Large | 1,000 | 10,000 | 1,358 GB | 1,383 GB |
+| X-Large | 2,000 | 35,000 | 2,283 GB | 2,308 GB |
 
 ### AD Service Account
 

@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — vSAN repairs, vCenter sizes and smaller diagrams
+
+- **vSAN repairs:** the old page said that a missing copy first becomes "degraded" and is then repaired. That was wrong. A broken disk is repaired **at once**. Only a missing host gets 60 minutes. [Component States](virtualization/vmware/products/vsan/architecture/component-states.md).
+- **[How vSAN works](virtualization/vmware/products/vsan/architecture/how-it-works.md)** is new: RAID-5 needs only 3 hosts with ESA, and vSAN reads from all copies, not first from the host of the machine.
+- **vCenter sizes** were those of version 7, and too small. [The sizes for 8 and 9](virtualization/vmware/products/vcenter/architecture/how-it-works.md).
+- The diagrams of vSAN, vCenter and [NSX](virtualization/vmware/products/nsx/architecture/how-it-works.md) now fit on a phone.
+
 ### 2027-01-01 — CyberArk and Venafi overview pages corrected
 
 - **CyberArk standards:** the old page showed made-up limits as if they were rules. Now you see the vendor's defaults next to a suggestion. [Design Standards](security/products/cyberark/architecture/design-standards/index.md).

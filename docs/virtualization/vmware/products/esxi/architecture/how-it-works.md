@@ -194,7 +194,8 @@ Get-VMHost | ForEach-Object {
 | ESXi Host Client | HTTPS | 443 |
 | vCenter to ESXi (vpxa) | HTTPS | 902 |
 | NFC (migration / backup) | TCP | 902 |
-| vSAN transport | TCP/UDP | 2233 |
+| vSAN data | TCP | 2233 |
+| vSAN cluster membership | UDP | 12321 |
 | CIM (hardware monitoring) | HTTP/HTTPS | 5988 / 5989 |
 
 **Key log files (ESXi host):**

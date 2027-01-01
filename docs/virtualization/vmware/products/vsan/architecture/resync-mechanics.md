@@ -41,7 +41,7 @@ Resync is vSAN's mechanism for maintaining the data protection promises defined 
 
 ### Trigger 1 — Component Lost (Failure-Driven)
 
-When a disk or host fails, some object components become ABSENT. After the `clomRepairDelay` timer expires (default 60 minutes), CLOM marks those components DEGRADED and schedules a rebuild on a healthy host.
+When a disk **breaks**, its components become DEGRADED, and the rebuild starts **at once**. When a host is **just missing**, they become ABSENT. Then vSAN waits 60 minutes, and starts the rebuild if the host is still away. See [Component States](component-states.md).
 
 This is the most common resync trigger. It is reactive — vSAN responds to an infrastructure failure.
 
@@ -53,7 +53,7 @@ When you change a VM's storage policy (e.g. raise FTT from 1 to 2, switch from R
 
 This is policy-driven resync. It runs against VMs that are powered on and running — the VM does not pause.
 
-**Example:** A VM with FTT=1 RAID-1 (2 components + witness) is changed to FTT=2 RAID-6. CLOM must create 5 components (a 4+2 erasure code stripe) and rebuild all existing data into that layout.
+**Example:** A VM with FTT=1 RAID-1 (2 components + witness) is changed to FTT=2 RAID-6. CLOM must create 6 components (a 4+2 erasure code stripe) and rebuild all existing data into that layout.
 
 ### Trigger 3 — Rebalance
 
@@ -92,7 +92,7 @@ Certain cluster-wide changes force a full or partial resync of all objects:
 
 CLOM (Cluster Level Object Manager) runs on the cluster master host. It continuously monitors all objects and component states. When a rebuild is needed, CLOM follows this logic:
 
-1. **Identify degraded objects** — scan all objects for components in DEGRADED or ABSENT-past-timer state.
+1. **Identify degraded objects** — scan all objects for components that are DEGRADED, or ABSENT for more than 60 minutes.
 
 2. **Find a placement target** — select a destination host and disk group that:
    - Has enough free capacity to hold the new component

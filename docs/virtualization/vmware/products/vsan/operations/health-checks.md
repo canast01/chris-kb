@@ -103,8 +103,8 @@ esxcli vsan debug disk list | grep -i "congestion\|Disk Group"
 | State | Meaning | Action |
 |---|---|---|
 | Healthy | Normal operation | None |
-| Degraded | Disk group has a failed component | Replace disk within 60 min window |
-| Absent | Component temporarily missing (host rebooted etc.) | Wait 60 min; if no recovery, replace |
+| Degraded | A disk or controller failed | vSAN repairs at once, if there is space. Replace the part |
+| Absent | A host or disk is missing, and may come back | Bring it back. After 60 minutes, vSAN builds a new copy |
 | Error | LSOM-level I/O error on disk | Immediate — check SMART data, replace |
 
 ---

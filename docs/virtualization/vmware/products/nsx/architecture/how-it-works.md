@@ -42,7 +42,23 @@ MGR --> ADM: Policy enforced
 
 ### NSX 3-Plane Architecture
 
-![NSX 3-Plane Architecture](../../../../../assets/virtualization-vmware-nsx-architecture-how-it-works-mermaid-svg.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+m: "Management: 3 NSX Managers\nstore your settings"
+c: "Control: runs inside the Managers,\nworks out the rules"
+h: "ESXi hosts: switch, route\nand filter"
+e: "Edge nodes: way out,\nNAT and VPN"
+m -> c
+c -> h
+c -> e
+h <-> e: "Geneve tunnels,\n6081 UDP"
+```
+
+If the Managers are down, traffic keeps flowing. You only can't change anything.
 
 ### Edge Node Transport Nodes
 

@@ -3,7 +3,7 @@
 ascii_to_svg.py — Convert ```text ASCII diagram blocks to proper SVG files.
 
 Scans docs/ for ```text blocks containing ≥10 box-drawing characters,
-calls OpenAI gpt-4o to generate clean SVG XML, saves to docs/assets/,
+calls OpenAI gpt-6-luna to generate clean SVG XML, saves to docs/assets/,
 and replaces the ```text block in-place with a Markdown image reference.
 
 Usage:
@@ -63,6 +63,9 @@ CONTENT:
 - Group related components visually
 """
 
+# gpt-4o stops on 2027-01-14; OpenAI names gpt-6-luna as its replacement
+MODEL = 'gpt-6-luna'
+
 client = OpenAI()
 
 
@@ -106,13 +109,14 @@ def call_openai(ascii_art: str, title: str, path_hint: str) -> str | None:
     for attempt in range(3):
         try:
             resp = client.chat.completions.create(
-                model='gpt-4o',
+                model=MODEL,
                 messages=[
                     {'role': 'system', 'content': SYSTEM_PROMPT},
                     {'role': 'user',   'content': user_msg},
                 ],
+                reasoning_effort='none',  # temperature is only accepted without reasoning
                 temperature=0.2,
-                max_tokens=8192,
+                max_completion_tokens=8192,
             )
             if not resp.choices:
                 print(f'    SKIPPED — empty choices (content filtered)', flush=True)
@@ -218,7 +222,7 @@ def process_page(page: Path, content: str, dry_run: bool, force: bool) -> tuple[
             converted += 1
             continue
 
-        print(f'    calling gpt-4o…', flush=True)
+        print(f'    calling {MODEL}…', flush=True)
         raw = call_openai(ascii_art, title, path_hint)
         if raw is None:
             continue

@@ -14,179 +14,104 @@ How vSAN works: the two storage designs, where copies are placed, and the way of
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+vSAN joins the disks inside your hosts into one shared datastore. It keeps copies on different hosts, so that one can fail:
+
 ```d2
-direction: right
-
-cluster: vSAN Cluster {
-  host1: ESXi Host 1 {
-    dg1: "Cache SSD + 3× Capacity" {shape: cylinder}
-  }
-  host2: ESXi Host 2 {
-    dg2: "Cache SSD + 3× Capacity" {shape: cylinder}
-  }
-  host3: ESXi Host 3 {
-    dg3: "Cache SSD + 3× Capacity" {shape: cylinder}
-  }
-}
-
-vcenter: vCenter Server {shape: rectangle}
-witness: Witness Appliance\n(stretched only) {shape: diamond}
-
-vcenter -> cluster.host1: ESXi management
-vcenter -> cluster.host2: ESXi management
-vcenter -> cluster.host3: ESXi management
-
-cluster.host1 -> cluster.host2: vSAN VMkernel (UDP 2233)
-cluster.host2 -> cluster.host3: vSAN VMkernel (UDP 2233)
-cluster.host1 -> cluster.host3: vSAN VMkernel (UDP 2233)
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "Virtual machine"
+o: "Its host sends each write\nto all copies"
+h1: "Host 1:\ncopy"
+h2: "Host 2:\ncopy"
+h3: "Host 3: witness,\nno data"
+v -> o
+o -> h1
+o -> h2
+o -> h3: "only notes"
 ```
 
-## Storage Architecture Modes
+This is a disk with the policy *1 failure, RAID-1*. The witness only decides who is right when the hosts lose each other.
 
-### Original Storage Architecture (OSA) — vSAN 6.x / 7.x
+## The Two Designs: OSA and ESA
 
-OSA uses a two-tier model within each disk group: a dedicated flash cache device and one or more capacity devices.
-
-### Object Placement — FTT=1 RAID-5 (4 hosts minimum)
-
-```text
-VM VMDK Object
-├── Data stripe 1 → ESXi-01
-├── Data stripe 2 → ESXi-02
-├── Data stripe 3 → ESXi-03
-└── Parity stripe → ESXi-04
-```
-
-### FTT and RAID Policy Reference
-
-| FTT | RAID Method | Minimum Hosts | Space Overhead |
-|---|---|---|---|
-| 1 | RAID-1 (Mirroring) | 3 | 2x |
-| 1 | RAID-5 (Erasure Coding) | 4 | 1.33x |
-| 2 | RAID-6 (Erasure Coding) | 6 | 1.5x |
-| 2 | RAID-1 (Mirroring) | 5 | 3x |
-| 3 | RAID-1 (Mirroring) | 7 | 4x |
-
-Erasure Coding (RAID-5/6) is supported on All-Flash and ESA only.
-
----
-
-## Write Path
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "VM / App" as VM
-participant "vSAN Kernel\n(local host)" as KERNEL
-participant "Object Manager\n(OM)" as OM
-participant "CLOM\n(cluster placement)" as CLOM
-participant "DOM\n(distributed I/O)" as DOM
-participant "Cache Tier\n(SSD)" as CACHE
-participant "Capacity Tier\n(HDD / NVMe)" as CAP
-
-VM -> KERNEL: Write I/O
-KERNEL -> OM: Policy-based placement
-OM -> CLOM: FTT compliance check
-CLOM -> DOM: Distribute components across hosts
-DOM -> CACHE: Write to cache (SSD)
-CACHE --> DOM: ACK (write acknowledged to VM)
-DOM --> VM: Write complete
-...async destage...
-CACHE -> CAP: Destage to capacity tier
-@enduml
-```
-
-**OSA write path:**
-
-1. VM issues a write to vSAN VMDK.
-2. DOM receives the write on the owner host.
-3. DOM sends the write to each component's home host via the vSAN VMkernel network.
-4. On each host, LSOM writes to the disk group's cache SSD write buffer.
-5. Once all required components acknowledge, DOM acknowledges the write to the VM.
-6. Data is de-staged from cache to capacity disks asynchronously in the background.
-
-**ESA write path:** DOM routes to component locations; LSOM writes directly to NVMe with inline compression — no cache tier.
-
-**Implication:** Write latency is bounded by the slowest component acknowledgement. FTT=1 RAID-1 requires a round trip to a remote host — vSAN network latency directly contributes to front-end write latency.
-
----
-
-## Read Path
-
-**OSA read path (all-flash):**
-
-1. VM issues a read.
-2. DOM identifies the component owner — preferentially the local copy on the same host as the VM.
-3. LSOM reads from the capacity SSD on the local disk group.
-4. If not local, DOM fetches from a remote host's component via the vSAN network.
-
-**Read locality:** vSAN preferentially reads from the local component copy. After vMotion, read preference follows the new host — minimising cross-host network traffic.
-
-**Hybrid OSA only:** Frequently accessed data may be served from the cache SSD read cache (30% of cache) rather than the HDD capacity tier.
-
----
-
-## Core Components
-
-| Component | Role |
-|---|---|
-| **CLOM** | Cluster Level Object Manager — policy compliance, placement decisions, triggering resyncs |
-| **DOM** | Distributed Object Manager — handles I/O for each vSAN object across hosts |
-| **LSOM** | Local Log-Structured Object Manager — manages on-disk layout within disk groups |
-| **CMMDS** | Cluster Monitoring Membership Directory Service — tracks cluster membership and health metadata |
-| **vSAN Datastore** | Logical datastore namespace visible to vCenter and all cluster hosts |
-| **vSAN Witness** | Lightweight host or appliance holding only metadata for 2-node clusters — tiebreaker arbitration |
-
----
-
-## Ports and Logs
-
-| Use | Protocol | Port |
+| | OSA (Original) | ESA (Express), from vSAN 8 |
 |---|---|---|
-| vSAN transport | TCP/UDP | 2233 |
-| vSAN cluster service | TCP | 12321 |
-| vCenter management | HTTPS | 443 |
-| DNS | TCP/UDP | 53 |
-| NTP | UDP | 123 |
+| Disks | Disk groups: 1 cache disk and 1 to 7 capacity disks | No disk groups. All NVMe disks do both jobs |
+| When a cache disk fails | The whole disk group is gone | Doesn't exist. Only the failed disk is affected |
+| Best protection for most machines | RAID-1 is the fastest | RAID-5 or RAID-6, as fast as RAID-1 |
 
-**Key log files (ESXi host):**
+With OSA, the cache disk is used differently ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/creating-a-virtual-san-cluster/characteristics-of-a-virtual-san-cluster.html)):
 
-- `/var/log/vmkernel.log`
-- `/var/log/vsanmgmt.log`
-- `/var/log/clomd.log`
-- `/var/log/cmmdsd.log`
-- `/var/log/vobd.log`
+- **Hybrid** (flash and hard disks): 70% is for reads and 30% for writes. Broadcom will drop hybrid in a future release.
+- **All-flash:** the cache is only for writes.
 
----
+## Copies and Hosts
 
-## SIOC — Storage I/O Control
+The storage policy says how many failures a disk survives:
 
-vSAN uses SIOC v2 (policy-based I/O control) to enforce per-VM IOPS limits directly via SPBM. Unlike legacy SIOC, limits are embedded in the storage policy and enforced at the DOM layer.
+| Failures | Method | Hosts you need | 100 GB takes |
+|---|---|---|---|
+| 1 | RAID-1, a full copy | 3 | 200 GB |
+| 1 | RAID-5 with OSA | 4 | 133 GB |
+| 1 | RAID-5 with ESA, 3 to 5 hosts | **3** | 150 GB |
+| 1 | RAID-5 with ESA, 6 or more hosts | 6 | 125 GB |
+| 2 | RAID-6 | 6 | 150 GB |
+| 2 | RAID-1 | 5 | 300 GB |
+| 3 | RAID-1 | 7 | 400 GB |
 
-| Property | Detail |
+ESA chooses between the two kinds of RAID-5 by itself. **Plan one host more than you need.** Otherwise vSAN has nowhere to repair to when a host fails. RAID-5 and RAID-6 don't work with hybrid.
+
+## The Way of a Write
+
+**OSA:**
+
+1. The machine writes. Its host sends the data to every host with a copy.
+2. Each host stores it in its cache, and says "done".
+3. When **all** have answered, the machine gets its answer.
+4. Later, the data moves from the cache to the capacity disks.
+
+**ESA:**
+
+1. The data goes to a small log that is mirrored on two hosts, or on three for RAID-6. This is the *performance leg*.
+2. The machine gets its answer.
+3. vSAN collects the data and writes it in large pieces, as RAID-5 or RAID-6. This is the *capacity leg*.
+
+That's why RAID-5 is fast with ESA ([VMware](https://blogs.vmware.com/cloud-foundation/2022/09/02/raid-5-6-with-the-performance-of-raid-1-using-the-vsan-express-storage-architecture)).
+
+**In both:** a write is only as fast as the slowest host that has to answer. So a slow network makes every write slow.
+
+## The Way of a Read
+
+vSAN spreads the reads **over all copies**. It doesn't prefer the host where the machine runs, and a vMotion doesn't move the data ([VMware](https://www.vmware.com/docs/vmw-vsan-faqs)).
+
+Only a **stretched cluster** is different: there, a machine reads from its own site, because the line between the sites is slow ([VMware](https://www.vmware.com/docs/vsan-stretched-cluster-guide)).
+
+## The Parts Inside
+
+You see these names in logs and in support cases:
+
+| Name | Job |
 |---|---|
-| **Policy setting** | `IOPS Limit for Object` in SPBM (0 = unlimited) |
-| **Enforcement point** | DOM owner on each host — queues and throttles when limit reached |
-| **Scope** | Per VMDK object; each disk can have a different limit |
-| **Monitoring** | vCenter → vSAN → Monitor → Performance → Virtual Machines |
-| **Impact** | Protects shared cluster from I/O-hungry VMs; latency increases when limit is hit |
+| **CLOM** | Decides where copies go, and starts repairs |
+| **DOM** | Sends reads and writes to the right hosts |
+| **LSOM** | Stores the data on the disks of its host |
+| **CMMDS** | Knows which hosts and disks are in the cluster |
 
-```bash
-# Check current IOPS limits on a datastore via PowerCLI
-Get-SpbmStoragePolicy | Get-SpbmRule | Where-Object { $_.Capability -like "*IOPS*" }
+Logs on each host: `/var/log/clomd.log`, `/var/log/vsanmgmt.log`, `/var/log/vmkernel.log` and `/var/log/vobd.log`.
 
-# View SIOC stats per VM object via esxcli
-esxcli vsan debug object list | grep -E "Object|IOPS"
-```
+For the network, see [Ports](ports.md): hosts use **2233 TCP** and **12321 UDP** between each other.
 
-**When to set limits:** Noisy-neighbour workloads (backups, bulk transfers) degrading production VMs. Set a low IOPS limit on backup VMs; leave production VMs unlimited or set a floor via shares.
+## Slow Down One Loud Machine
 
----
+The rule *IOPS limit for object* in the storage policy limits each disk of a machine. `0` means no limit. vSAN counts in steps of 32 KB, so one 64 KB read counts as two ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/using-vsan-policies/about-vsan-policies.html)).
+
+At the limit, the machine has to wait, so **its** disks look slow. Check the policy before you search for a fault.
 
 ## See also
 
-- [vSAN — Design Standards](../design-standards/)
-- [vSAN — Deploy](../../deploy/)
-- [vSAN — Integrations](../integrations/)
+- [Component States](component-states.md): what vSAN does when something fails
+- [Resync](resync-mechanics.md): how it copies data again
+- [Design Standards](design-standards.md)

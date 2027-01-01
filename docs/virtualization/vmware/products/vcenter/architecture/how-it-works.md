@@ -15,30 +15,21 @@ How vCenter is built: its services and their start order, vCenter HA, sizes, por
 </div>
 
 ```d2
-direction: right
-
-vcenter: vCenter Server (VCSA) {
-  shape: hexagon
-}
-
-clients: vSphere Clients {shape: person}
-ad: Active Directory {shape: rectangle}
-dns: DNS {shape: rectangle}
-ntp: NTP {shape: rectangle}
-esxi: ESXi Hosts {shape: rectangle}
-vsan: vSAN Datastore {shape: cylinder}
-nsx: NSX Manager {shape: rectangle}
-backup: Backup Target {shape: cylinder}
-
-clients -> vcenter: HTTPS 443
-vcenter -> ad: LDAP/S 389·636
-vcenter -> dns: UDP 53
-vcenter -> ntp: UDP 123
-vcenter -> esxi: TCP 443·902
-esxi -> vsan: vSAN traffic
-vcenter -> nsx: REST API 443
-vcenter -> backup: FTP·FTPS·HTTP·HTTPS·SFTP·NFS·SMB
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "You: browser, scripts,\nbackup software"
+v: "vCenter"
+h: "ESXi hosts"
+n: "Active Directory, DNS,\ntime, backup storage"
+c -> v: "443"
+v -> h: "443, 902"
+v -> n
 ```
+
+All ports are on the [Ports](ports.md) page.
 
 ## Deployment Model
 
@@ -81,7 +72,7 @@ VCHA provides active/passive failover for the VCSA itself. Three nodes required:
 - **Passive** — hot standby, continuously replicates from active
 - **Witness** — tie-breaker for split-brain; can be a small VM (2 vCPU / 1 GB RAM)
 
-Shared storage is **not** required — replication is network-based over a dedicated HA network. Failover is automatic on active node failure; RPO is near-zero, RTO is typically under 60 seconds.
+Shared storage is **not** required — replication is network-based over a dedicated HA network. When the active node fails, the passive one takes over by itself. **vCenter is away for some minutes.** Your virtual machines keep running. Use at least the size *Small*, and less than 10 ms of delay between the nodes ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-availability/vcenter-server-high-availability/plan-the-vcenter-ha-deployment/vcenter-ha-hardware-and-software-requirements.html)).
 
 ---
 
@@ -114,65 +105,17 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 
 ## Sizing
 
-| Deployment Size | Max Hosts | Max VMs | vCPU | RAM | Disk (OS + DB) |
-|---|---|---|---|---|---|
-| Tiny (lab) | 10 | 100 | 2 | 12 GB | 415 GB |
-| Small | 100 | 1,000 | 4 | 19 GB | 480 GB |
-| Medium | 400 | 4,000 | 8 | 28 GB | 700 GB |
-| Large | 1,000 | 10,000 | 16 | 37 GB | 1,065 GB |
-| X-Large | 2,000 | 35,000 | 24 | 56 GB | 1,805 GB |
+| Size | Hosts, up to | VMs, up to | CPUs | Memory | Disk, version 8 | Disk, version 9 |
+|---|---|---|---|---|---|---|
+| Tiny, for a lab | 10 | 100 | 2 | 14 GB | 579 GB | 619 GB |
+| Small | 100 | 1,000 | 4 | 21 GB | 694 GB | 734 GB |
+| Medium | 400 | 4,000 | 8 | 30 GB | 908 GB | 933 GB |
+| Large | 1,000 | 10,000 | 16 | 39 GB | 1,358 GB | 1,383 GB |
+| X-Large | 2,000 (9.0: 2,500) | 35,000 (9.0: 45,000) | 24 | 58 GB | 2,283 GB | 2,308 GB |
 
-Sizing is set at deploy time and can be changed by modifying vCPU/RAM after deployment (requires reboot). Disk partitions can be expanded online.
+Sources: Broadcom for [CPU and memory in 9.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-hardware-requirements.html), [CPU and memory in 8.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-hardware-requirements.html), [disks in 8.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcsa-storage-requirements.html) and [disks in 9.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-requirement-2.html). These are the default disk sizes. Broadcom's 9.0 disk page still says 2,000 hosts for X-Large.
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": "vCenter Sizing — Maximum VMs by Deployment Size",
-  "width": 400,
-  "height": 200,
-  "data": {
-    "values": [
-      {"size": "Tiny",    "max_vms": 100,   "max_hosts": 10},
-      {"size": "Small",   "max_vms": 1000,  "max_hosts": 100},
-      {"size": "Medium",  "max_vms": 4000,  "max_hosts": 400},
-      {"size": "Large",   "max_vms": 10000, "max_hosts": 1000},
-      {"size": "X-Large", "max_vms": 35000, "max_hosts": 2000}
-    ]
-  },
-  "layer": [
-    {
-      "mark": {"type": "bar", "tooltip": true},
-      "encoding": {
-        "x": {
-          "field": "size",
-          "type": "ordinal",
-          "sort": ["Tiny", "Small", "Medium", "Large", "X-Large"],
-          "title": "Deployment Size"
-        },
-        "y": {"field": "max_vms", "type": "quantitative", "title": "Max VMs"},
-        "color": {
-          "field": "size",
-          "type": "nominal",
-          "legend": null,
-          "scale": {"range": ["#64b5f6","#42a5f5","#2196f3","#1e88e5","#1565c0"]}
-        }
-      }
-    },
-    {
-      "mark": {"type": "text", "dy": -6, "fontSize": 11},
-      "encoding": {
-        "x": {
-          "field": "size",
-          "type": "ordinal",
-          "sort": ["Tiny", "Small", "Medium", "Large", "X-Large"]
-        },
-        "y": {"field": "max_vms", "type": "quantitative"},
-        "text": {"field": "max_vms", "type": "quantitative"}
-      }
-    }
-  ]
-}
-```
+A host with more than 512 LUNs and 2,048 paths needs at least *Large*.
 
 ---
 
@@ -185,22 +128,6 @@ Sizing is set at deploy time and can be changed by modifying vCPU/RAM after depl
 | Database failure | vCenter services crash | Restore from last backup |
 | VCHA passive failure | No impact to active; witness still provides quorum | Repair passive before next failover |
 | Partition full (`/storage/log`) | vCenter services may crash or stop logging | Free space; rotate/archive logs |
-
----
-
-## Ports and Protocols
-
-| Use | Protocol | Port |
-|---|---|---|
-| vSphere Client / API | HTTPS | 443 |
-| ESXi host agent heartbeat | TCP/UDP | 902 |
-| VCSA VAMI (appliance management) | HTTPS | 5480 |
-| vCenter HA replication | TCP | 8443 |
-| LDAP | TCP | 389 |
-| LDAPS | TCP | 636 |
-| Syslog | UDP/TCP | 514 |
-| DNS | TCP/UDP | 53 |
-| NTP | UDP | 123 |
 
 ---
 
@@ -305,13 +232,9 @@ Swagger UI: `https://<vcenter>/apiexplorer`
 
 ---
 
-## vCenter HA (VCHA) — Topology
+## Sign In with an External Provider
 
----
-
-## Identity Federation (vSphere 8)
-
-vSphere 8 supports Active Directory Federation Services (AD FS) as an external identity provider via OIDC, replacing the older LDAP bind model. The flow below shows how vSphere Client authenticates a user through an external IdP.
+vCenter can leave the sign-in to another system: AD FS (since 7.0), Okta (8.0 U1), Microsoft Entra ID (8.0 U2) or PingFederate (8.0 U3). In 9.0 this is the preferred way ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on/understanding-vcenter-server-identity-provider-federation.html)). Example with AD FS:
 
 ```plantuml
 @startuml
@@ -340,26 +263,6 @@ SSO --> UI: vCenter session established
 UI --> Admin: vSphere Client dashboard (roles from group mapping)
 @enduml
 ```
-
----
-
-## VM Encryption — Key Hierarchy
-
----
-
-## Content Library — Publish & Subscribe
-
----
-
-## Resource Pools — Shares, Limits & Reservations
-
----
-
-## vMotion Types — Comparison
-
----
-
-## DRS — Placement & Balancing Logic
 
 ## See also
 
