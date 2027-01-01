@@ -1,24 +1,51 @@
 ---
 tags:
-  - aria-operations
-  - monitoring
-description: "Top-10 Aria Operations (vROps) commands for alerts, metrics, policy management, and adapter status via REST API."
+  - reference
+  - vmware
+  - aria
+description: "Aria Operations commands for cloud proxies and content, and the first API calls."
 ---
 # Aria Operations Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 Aria Operations (vROps) commands for alerts, metrics, policy management, and adapter status via REST API.
+Commands for cloud proxies and content, and how to sign in to the API. From Broadcom's 8.18 guide.
+
+*Applies to: VMware Aria Operations 8.18*
 </div>
 
-## REST API (curl examples)
+## Cloud proxy
 
+Run these on the cloud proxy.
 
-!!! danger "API commands that changed alerts and monitoring removed"
-    The old block put passwords in commands and skipped the certificate check. It checked alerts and monitoring, but could also **dismiss an alert** and start a monitoring connection. If anyone used it, check the affected system, **every** dismissed alert and the connection. If a real password was used, tell the security team. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. **Dismissing an alert doesn't fix the problem.** Use the guide for your version, and check with the system's owner before you change anything. This is general safety guidance. It wasn't checked against a vendor guide.
+| Command | What it does |
+|---|---|
+| `cprc-cli -s` | Shows state, version and connection to the cluster |
+| `cprc-cli -v -d all` | Checks installation, network, services and connection |
+| `cprc-cli -cs` | Shows the state of the certificate |
+| `cprc-cli -sb true` | Makes a support bundle, with system logs |
+
+## Content
+
+On an analytics node, `ops-cli.sh` exports and imports content. It is in the folder `tools/opscli`. Add `-h` to see the options.
+
+| Group | Content |
+|---|---|
+| `dashboard` | Dashboards |
+| `view`, `report`, `template` | Views, reports and their templates |
+| `supermetric` | Super metrics |
+
+## API
+
+| Step | Call |
+|---|---|
+| 1. Get a token | `POST /suite-api/api/auth/token/acquire` |
+| 2. Send it with each call | Header `Authorization: OpsToken <token>` |
+| 3. Give it back | `POST /suite-api/api/auth/token/release` |
+
+Every node has the full list of calls at `https://<node>/suite-api/docs/rest/index.html`.
 
 ## See also
 
-- [Aria Operations Procedures](../../../virtualization/vmware/products/aria-operations/operations/procedures/)
-- [Aria Operations Troubleshooting](../../../virtualization/vmware/products/aria-operations/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/aria-operations/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/aria-operations/operations/procedures.md)
+- [Scripts](../../virtualization/vmware/products/aria-operations/operations/scripts.md)

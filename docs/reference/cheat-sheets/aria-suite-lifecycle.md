@@ -1,53 +1,47 @@
 ---
 tags:
-  - aria-suite-lifecycle
-  - operations
-description: "Top-10 Aria Suite Lifecycle (LCM) REST API calls for product installation, upgrades, locker management, and certificate operations."
+  - reference
+  - vmware
+  - aria
+description: "Logs, API addresses and the few shell commands of Aria Suite Lifecycle."
 ---
 # Aria Suite Lifecycle Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 Aria Suite Lifecycle (LCM) REST API calls for product installation, upgrades, locker management, and certificate operations.
+Where to find logs and the API of Aria Suite Lifecycle. Installs, upgrades and certificates are in the web interface.
+
+*Applies to: VMware Aria Suite Lifecycle 8.18*
 </div>
 
-## REST API
+## Where to click
 
-```bash
-BASE="https://lcm/lcm/api"
-CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'Aria Suite Lifecycle password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin@local:%s"\n' "$PW") "$@"; }
+| Task | Where |
+|---|---|
+| Installs, upgrades, power on and off | **Lifecycle Operations > Environments** |
+| Running and failed requests | **Lifecycle Operations > Requests** |
+| Passwords, certificates and licences | **Locker** |
 
-# Environments
-api $BASE/v2/environments | python3 -m json.tool                # all environments
-api "$BASE/v2/environments/<env-id>" | python3 -m json.tool     # environment detail
+## Logs
 
-# Products in an environment
-api "$BASE/v2/environments/<env-id>/products" | python3 -m json.tool
+| Command | What it shows |
+|---|---|
+| `tail -f /var/log/vrlcm/vmware_vrlcm.log` | Main log, live |
+| `less /var/log/vrlcm/vrlcm-server.log` | Log of the engine |
+| `less /var/log/vrlcm/vrlcm-xserver.log` | Log of the service layer |
 
-# Locker (credential store)
-api $BASE/v2/locker/passwords | python3 -m json.tool            # stored password entries: may hold sensitive details, never share the output
-api $BASE/v2/locker/certificates | python3 -m json.tool         # stored certs
-api $BASE/v2/locker/licenses | python3 -m json.tool             # stored licenses
+## API
 
-# Certificates
-api -X POST $BASE/v2/locker/certificates/import \
-  -H "Content-Type: application/json" \
-  -d '{"alias":"my-cert","certificateChain":"-----BEGIN CERTIFICATE-----\n..."}' # import cert
+| Address | Use |
+|---|---|
+| `https://<host>/api/swagger-ui/` | All calls, with a form to try them |
+| `GET /lcm/lcops/api/v2/environments` | Lists environments |
+| `GET /lcm/request/api/v2/requests/<id>` | Shows one request |
 
-# Upgrades
-api $BASE/v2/lcm/upgrades | python3 -m json.tool                # upgrade tasks
-api $BASE/v2/lcm/request/<req-id> | python3 -m json.tool        # request status
-
-# Requests (track async ops)
-api $BASE/v2/requests | python3 -m json.tool                    # all recent requests
-unset PW
-```
+!!! warning "Before an upgrade"
+    Take a snapshot of the Lifecycle appliance and of the product you upgrade. A failed request can often be tried again from **Requests**: read the error first.
 
 ## See also
 
-- [Aria Suite Lifecycle Procedures](../../../virtualization/vmware/products/aria-suite-lifecycle/operations/procedures/)
-- [Aria Suite Lifecycle Troubleshooting](../../../virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/aria-suite-lifecycle/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/aria-suite-lifecycle/operations/procedures.md)
+- [Health checks](../../virtualization/vmware/products/aria-suite-lifecycle/operations/health-checks.md)

@@ -94,7 +94,7 @@ S4 -> S5
 **Read**:
 
 - [Common Issues](../troubleshooting/common-issues/) — Geneve tunnel down between hosts, DFW rule unintentionally blocking application traffic, T0 BGP peer flapping, and transport node preparation stuck or failed
-- [Diagnostics](../troubleshooting/diagnostics/) — Traceflow for overlay path testing, `get logical-router` on Edge CLI, `net-vdl2 -l` on ESXi hosts, and NSX Manager central CLI for cross-node queries
+- [Diagnostics](../troubleshooting/diagnostics/) — Traceflow for overlay path testing, `get logical-routers` on Edge CLI, `net-vdl2 -l` on ESXi hosts, and NSX Manager central CLI for cross-node queries
 - [Escalation](../troubleshooting/escalation/) — NSX support bundle collection (Manager + Edge + host), required BGP and DFW rule exports before opening a GSS case, and physical network team coordination checklist
 
 **Why last**: Troubleshooting makes most sense once you know the normal operating state.

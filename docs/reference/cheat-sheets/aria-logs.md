@@ -1,69 +1,48 @@
 ---
 tags:
-  - aria-logs
-  - monitoring
-description: "Top-10 Aria Logs (Log Insight) commands for agent control, syslog configuration, and log queries via CLI and REST API."
+  - reference
+  - vmware
+  - aria
+description: "The shell commands and first API call of Aria Operations for Logs, from Broadcom's guide."
 ---
-# Aria Logs Cheat Sheet
-
-*Applies to: All products*
+# Aria Operations for Logs Cheat Sheet
 
 <div class="kb-summary">
-Top-10 Aria Logs (Log Insight) commands for agent control, syslog configuration, and log queries via CLI and REST API.
+The few commands on the appliance, and how to start with the API. Most work is in the web interface.
+
+*Applies to: VMware Aria Operations for Logs 8.18*
 </div>
 
-## Log Insight Agent (liagent)
+## On the appliance
 
-```bash
-# Linux agent control
-systemctl status liagent                       # agent service status
-systemctl restart liagent                      # restart agent
-cat /var/log/liagent.log | tail -50            # recent agent log
+Sign in over SSH as root.
 
-# Agent config file: /etc/liagent.ini
-# Key settings:
-#   [server]
-#   hostname = loginsight.lab.local
-#   port = 9543
-#   proto = cfapi
-#   ssl = yes
+| Command | What it does |
+|---|---|
+| `loginsight-support-bundle` | Makes a support bundle in `/storage/var/` |
+| `service loginsight restart` | Restarts the service. **Everyone is signed out** |
+| `li-reset-admin-passwd.sh` | Sets a new admin password and shows it. Only when no administrator can sign in |
+| `shutdown -h now` | Turns off the node |
 
-/usr/lib/loginsight-agent/liagent -d            # debug mode (foreground, verbose)
-```
+## In the web interface
 
-## REST API
+| Task | Where |
+|---|---|
+| State of the nodes, restart | **Management > Cluster** |
+| Search | **Explore Logs** |
 
-```bash
-BASE="https://loginsight/api/v1"
-CA=/path/to/loginsight-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+## API
 
-# Authenticate (the password goes in through a pipe, not on the command line)
-read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
-SESSION=$(printf '{"username":"admin","password":"%s","provider":"Local"}' "$PW" |
-  curl -s --cacert "$CA" -X POST "$BASE/sessions" -H "Content-Type: application/json" --data @- |
-  python3 -c "import sys,json; print(json.load(sys.stdin)['sessionId'])")
-unset PW
-AUTH="Authorization: Bearer $SESSION"
+| Item | Value |
+|---|---|
+| Sign in | `POST /api/v2/sessions` on port 9543 |
+| All calls | `https://<host>/rest-api` on your own appliance |
 
-# Queries
-curl -s --cacert "$CA" -H "$AUTH" "$BASE/events/text/CONTAINS+error?limit=100" | python3 -m json.tool
-
-# Ingestion status
-curl -s --cacert "$CA" -H "$AUTH" "$BASE/cluster/vips" | python3 -m json.tool                # VIP config
-curl -s --cacert "$CA" -H "$AUTH" "$BASE/cluster" | python3 -m json.tool                     # cluster node health
-
-# Alerts
-curl -s --cacert "$CA" -H "$AUTH" "$BASE/alerts" | python3 -m json.tool                      # configured alerts
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the sessionId was successfully extracted by testing `curl -s --cacert "$CA" -X POST $BASE/sessions ... | python3 -c "import sys,json; print(json.load(sys.stdin))"` to confirm valid JSON response before piping to sessionId extraction. |
-    | `curl: (401) Unauthorized` | Confirm the SESSION variable contains a valid token by running `[ -n "$SESSION" ] && echo "SESSION is set"` (don't print the token) and verify the token hasn't expired; re-authenticate if necessary. |
+!!! tip "No logs from a host?"
+    Test the way first: can the host reach the appliance on port 514 (syslog), or port 1514 for syslog with TLS? The [health checks](../../virtualization/vmware/products/aria-operations-for-logs/operations/health-checks.md) have the steps.
 
 ## See also
 
-- [Aria Logs Procedures](../../../virtualization/vmware/products/aria-operations-for-logs/operations/procedures/)
-- [Aria Logs Troubleshooting](../../../virtualization/vmware/products/aria-operations-for-logs/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/aria-operations-for-logs/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/aria-operations-for-logs/operations/procedures.md)
+- [Scripts](../../virtualization/vmware/products/aria-operations-for-logs/operations/scripts.md)

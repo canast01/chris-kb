@@ -1,54 +1,64 @@
 ---
 tags:
+  - reference
+  - vmware
   - vsan
-  - storage
-description: "Top-10 vSAN commands for cluster health, disk groups, object status, and policy via esxcli vsan and PowerCLI."
+description: "vSAN commands for health, objects, resync, disks and network, from the ESXi shell and PowerCLI."
 ---
 # vSAN Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 vSAN commands for cluster health, disk groups, object status, and policy via <code>esxcli vsan</code> and PowerCLI.
+Commands to check vSAN health, objects, disks and network. Nearly all of them only read.
+
+*Applies to: VMware vSAN 8.0, OSA and ESA*
 </div>
 
-## Common commands
+## Is it healthy?
 
-```bash
-# Cluster state (run on any ESXi host in cluster)
-esxcli vsan cluster get                        # cluster UUID, node count, health
-esxcli vsan cluster unicastagent list          # unicast peers for this host
-esxcli vsan network list                       # VMkernel adapter used for vSAN
+Run these on one host in the cluster.
 
-# Disk groups
-esxcli vsan storage list                       # all disks: cache/capacity tier, state
-esxcli vsan storage add -s <cache_naa> -d <cap_naa>   # add disk group
-# Removing a disk group can lose data. Check every object and the evacuation first.
+| Command | What it shows |
+|---|---|
+| `esxcli vsan cluster get` | Is this host in the cluster, and how many members are there? |
+| `esxcli vsan health cluster list` | All health tests and their colour |
+| `esxcli vsan health cluster get -t "<test name>"` | Details of one test. `-t` is needed |
+| `esxcli vsan debug object health summary get` | How many objects are healthy, reduced or inaccessible |
+| `esxcli vsan debug resync summary get` | Data that still has to be copied |
+| `esxcli vsan debug resync list` | The objects being copied |
 
-# Objects and components
-esxcli vsan debug object list                  # all objects: health, policy compliance
-esxcli vsan debug object list -u <object_uuid> # one object, with its components and where they are
+!!! tip "Wait for the resync"
+    Don't put the next host in maintenance mode until the resync summary shows nothing left to copy.
 
-# Health
-esxcli vsan health cluster get                 # overall cluster health summary
-esxcli vsan health cluster list                # per-check health results
-```
+## Disks
 
-## PowerCLI (run against vCenter)
+| Command | What it shows |
+|---|---|
+| `esxcli vsan storage list` | Disks that vSAN uses (OSA) |
+| `esxcli vsan storagepool list` | Disks in the storage pool (ESA) |
+| `esxcli vsan debug disk list` | Health and use of each disk |
+
+!!! danger "Removing a disk"
+    `esxcli vsan storage remove` doesn't move data away unless you ask for it: the default is `noAction`. Use the vSphere Client, or follow the [disk steps](../../virtualization/vmware/products/vsan/operations/procedures.md).
+
+## Network
+
+| Command | What it shows |
+|---|---|
+| `esxcli vsan network list` | VMkernel ports for vSAN |
+| `esxcli vsan cluster unicastagent list` | The other hosts this host talks to |
+| `vmkping -I vmk2 -d -s 8972 <other-host>` | Do large packets (MTU 9000) get through? |
+
+## PowerCLI
 
 ```powershell
-Connect-VIServer vcenter.lab.local
-# Cluster health summary
-Get-VsanView -Id "VsanVcClusterHealthSystem-vsan-cluster-health-system" |
-  ForEach { $_.VsanQueryVcClusterHealthSummary($cluster, $null, $null, $true, $null, $null, "defaultView") }
-
-# Storage policy compliance
-Get-SpbmStoragePolicy -Name "vSAN Default Storage Policy"
-Get-VM | Get-SpbmEntityConfiguration | Where { $_.ComplianceStatus -ne "compliant" }
+Test-VsanClusterHealth -Cluster cluster01
+Get-VsanSpaceUsage -Cluster cluster01
+Get-VsanResyncingComponent -Cluster cluster01
+Get-VsanClusterConfiguration -Cluster cluster01
 ```
 
 ## See also
 
-- [vSAN Operations](../../../virtualization/vmware/products/vsan/operations/procedures/)
-- [vSAN Health Checks](../../../virtualization/vmware/products/vsan/operations/health-checks/)
-- [vSAN Troubleshooting](../../../virtualization/vmware/products/vsan/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/vsan/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/vsan/operations/procedures.md)
+- [Health checks](../../virtualization/vmware/products/vsan/operations/health-checks.md)

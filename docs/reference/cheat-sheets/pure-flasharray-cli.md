@@ -1,83 +1,54 @@
 ---
 tags:
-  - pure-storage
-  - flasharray
-  - cli-reference
+  - reference
   - storage
-description: "Essential Pure Storage FlashArray CLI commands for array status, volume management, snapshots, host connections, protection groups, performance monitoring, and network configuration."
+  - pure
+description: "Purity commands for space, volumes, hosts, protection groups, pods and hardware on FlashArray."
 ---
-# Pure Storage FlashArray CLI Cheat Sheet
-
-*Applies to: All products*
+# Pure FlashArray CLI Cheat Sheet
 
 <div class="kb-summary">
-Essential Pure Storage FlashArray CLI commands for array status, volume management, snapshots, host connections, protection groups, performance monitoring, and network configuration.
+Commands for Purity on FlashArray. The company is now called Everpure; the commands still start with `pure`.
+
+*Applies to: Everpure (Pure Storage) FlashArray, Purity//FA 6.x*
 </div>
 
-## Array Status
+## Look
 
-| Command | Description | Example |
-|---|---|---|
-| `purearray list` | Show array name, model, and version | `purearray list` |
-| `purearray info` | Detailed array info including capacity | `purearray info` |
-| `puredrive list` | List all drives and their status | `puredrive list` |
-| `purehw list` | List hardware components and health | `purehw list` |
+| Command | What it shows |
+|---|---|
+| `purearray list` | Name and version |
+| `purearray list --space` | Space |
+| `purearray list --controller` | Controllers and their state |
+| `purearray list --connect` | Connected arrays |
+| `purealert list` | Alerts |
+| `purehw list` | Hardware |
+| `puredrive list` | Drives |
+| `pureport list` | Ports and their addresses |
+| `purevol list --space` | Volumes and their space |
+| `purevol list --snap` | Snapshots |
+| `purepod list` | Pods |
+| `pureaudit list` | Who changed what |
 
-## Volumes
+## Change something
 
-| Command | Description | Example |
-|---|---|---|
-| `purevol list` | List all volumes and capacity | `purevol list` |
-| `purevol create` | Create a new volume | `purevol create vol1 --size 1T` |
-| `purevol copy` | Copy (clone) a volume | `purevol copy vol1 vol1-clone` |
-| `purevol destroy` | Destroy a volume (moves to eradication pending) | `purevol destroy vol1` |
-| `purevol eradicate` | **Permanently** deletes a destroyed volume. It can't be recovered from the array | No example. Check the owner, backups and legal holds, and get approval |
+| Command | What it does |
+|---|---|
+| `purevol create --size 1T vol01` | Makes a volume |
+| `purehost create --iqnlist <iqn> host01` | Makes a host for iSCSI |
+| `purehost create --wwnlist <wwn> host01` | Makes a host for Fibre Channel |
+| `purehost create --nqnlist <nqn> host01` | Makes a host for NVMe |
+| `purehost connect --vol vol01 host01` | Gives the volume to the host |
+| `purevol add --pgroup pg01 vol01` | Adds the volume to a protection group |
+| `purepgroup snap --replicate-now pg01` | Takes a snapshot and sends it to the other array |
 
-## Snapshots
+Type `purevol create --help` (or any other command with `--help`) to see the options on your version.
 
-| Command | Description | Example |
-|---|---|---|
-| `puresnap list` | List all snapshots | `puresnap list` |
-| `puresnap create` | Create a snapshot of a volume | `puresnap create vol1 --suffix snap1` |
-| `puresnap copy` | Copy a snapshot to a new volume | `puresnap copy vol1.snap1 vol1-restored` |
-| `puresnap destroy` | Destroy a snapshot | `puresnap destroy vol1.snap1` |
+!!! danger "Pods and disaster recovery"
+    `purepod promote` makes a copy writable, and `purepod demote` stops writes. Use them only with the [failover steps](../../storage/products/pure/flasharray/operations/procedures.md).
 
-## Hosts & Connections
+## See also
 
-| Command | Description | Example |
-|---|---|---|
-| `purehost list` | List all hosts and their WWNs/IQNs | `purehost list` |
-| `purehost create` | Create a host definition | `purehost create host1 --wwn 21:00:00:24:ff:ab:cd:ef` |
-| `purehostgroup list` | List all host groups | `purehostgroup list` |
-| `purehost connect` | Connect a volume to a host | `purehost connect --vol vol1 host1` |
-| `purehost disconnect` | Disconnect a volume from a host | `purehost disconnect --vol vol1 host1` |
-
-## Protection Groups
-
-| Command | Description | Example |
-|---|---|---|
-| `purepgroup list` | List all protection groups | `purepgroup list` |
-| `purepgroup create` | Create a new protection group | `purepgroup create pg1` |
-| `purepgroup snap` | Take a protection group snapshot | `purepgroup snap --snap pg1` |
-| `purepgroup setschedule` | Set snapshot schedule for a pgroup | `purepgroup setschedule pg1 --snap-enabled true --snap-frequency 3600` |
-
-## Performance
-
-| Command | Description | Example |
-|---|---|---|
-| `purevolperf list` | Show per-volume IOPS, bandwidth, latency | `purevolperf list` |
-| `purearrayperf list` | Show array-wide performance metrics | `purearrayperf list` |
-
-## Network
-
-| Command | Description | Example |
-|---|---|---|
-| `purenetwork list` | List all network interfaces | `purenetwork list` |
-| `purenetwork interface list` | Show interface details including IP | `purenetwork interface list` |
-| `purenetwork subnet list` | List configured subnets | `purenetwork subnet list` |
-
-## See Also
-
-- [Pure Storage FlashArray Operations](../../../storage/products/pure/flasharray/operations/procedures/)
-- [Pure Storage FlashArray Health Checks](../../../storage/products/pure/flasharray/operations/health-checks/)
-- [Pure Storage FlashArray Troubleshooting](../../../storage/products/pure/flasharray/troubleshooting/common-issues/)
+- [Procedures](../../storage/products/pure/flasharray/operations/procedures.md)
+- [Command reference](../../storage/products/pure/flasharray/operations/cli-reference.md)
+- [Health checks](../../storage/products/pure/flasharray/operations/health-checks.md)

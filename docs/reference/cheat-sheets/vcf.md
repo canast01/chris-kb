@@ -1,60 +1,63 @@
 ---
 tags:
+  - reference
+  - vmware
   - vcf
-  - operations
-description: "Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI."
+description: "VMware Cloud Foundation commands: the sos tool for health and logs, and read-only SDDC Manager API calls."
 ---
 # VCF Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI.
+Check the health of VMware Cloud Foundation, collect logs, and read the inventory of SDDC Manager.
+
+*Applies to: VMware Cloud Foundation 9.0 (the API calls also exist in 5.2)*
 </div>
 
-## SDDC Manager REST API
+## sos: health and logs
+
+Sign in to SDDC Manager over SSH, change to root with `su`, and go to the folder of the tool.
 
 ```bash
-BASE="https://sddc-mgr"
-CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Get bearer token (the password goes in through a pipe, not on the command line)
-read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
-TOKEN=$(printf '{"username":"admin@local","password":"%s"}' "$PW" |
-  curl -s --cacert "$CA" -X POST "$BASE/v1/tokens" -H "Content-Type: application/json" --data @- |
-  python3 -c "import sys,json; print(json.load(sys.stdin)['accessToken'])")
-unset PW
-AUTH="Authorization: Bearer $TOKEN"
-
-# Workload domains
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/domains | python3 -m json.tool          # list domains
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/domains/<id> | python3 -m json.tool     # domain detail
-
-# Hosts
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/hosts | python3 -m json.tool            # commissioned hosts
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/hosts?status=UNASSIGNED | python3 -m json.tool  # free hosts
-
-# LCM bundles and upgrades
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/bundles | python3 -m json.tool          # available bundles
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/upgrades | python3 -m json.tool         # upgrade history
-
-# Cluster operations
-curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool         # all clusters
+cd /opt/vmware/sddc-support
+./sos --health-check --short
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+| Option | What it does |
+|---|---|
+| `--health-check` | Runs all health checks |
+| `--short` | Shows only failures and warnings |
+| `--certificate-health` | Checks certificates |
+| `--ntp-health` | Checks time |
+| `--connectivity-health` | Checks connections |
+| `--services-health` | Checks services |
+| `--sddc-manager-logs` | Collects the logs of SDDC Manager |
+| `--vc-logs`, `--nsx-logs`, `--esx-logs` | Collects logs of one product |
+| `--zip --log-dir <folder>` | Makes a zip file in this folder |
 
-## Password management (SDDC Manager appliance SSH)
+## SDDC Manager API
 
-```bash
-lookup_passwords      # asks for an account with the role ADMIN, then shows the passwords
-```
+First ask for a token with `POST /v1/tokens`. Then send it in the header `Authorization: Bearer <token>`. The [scripts page](../../virtualization/vmware/products/vmware-cloud-foundation/operations/scripts.md) has more.
 
-**This prints passwords on the screen.** Don't save or share the output. To change or rotate a password, use the password page in SDDC Manager, and not the single product. Source: [VCF administration guide](https://docs.vmware.com/en/VMware-Cloud-Foundation/4.4/vcf-admin/GUID-24B42A36-1F37-4407-957D-F1A1C869411D.html).
+| Call | What it shows |
+|---|---|
+| `GET /v1/domains` | Workload domains |
+| `GET /v1/clusters` | Clusters |
+| `GET /v1/hosts?status=ASSIGNED` | Hosts in use |
+| `GET /v1/hosts?status=UNASSIGNED_USEABLE` | Hosts that are free to use |
+| `GET /v1/hosts?status=UNASSIGNED_UNUSEABLE` | Hosts that need a cleanup first |
+| `GET /v1/tasks` | Tasks and their state |
+| `GET /v1/bundles` | Update bundles |
+| `GET /v1/upgrades` | Upgrades |
+
+In a shell, put the address in quotes. Otherwise the shell reads the `?` as its own sign.
+
+!!! danger "Passwords in clear text"
+    `lookup_passwords` and `GET /v1/credentials` show real passwords. Don't run them while you share your screen, and don't save the output.
+
+All calls are in Broadcom's [SDDC Manager API reference](https://developer.broadcom.com/xapis/sddc-manager-api/latest/).
 
 ## See also
 
-- [VCF Operations](../../../virtualization/vmware/products/vmware-cloud-foundation/operations/procedures/)
-- [VCF Troubleshooting](../../../virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/vmware-cloud-foundation/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/vmware-cloud-foundation/operations/procedures.md)
+- [Health checks](../../virtualization/vmware/products/vmware-cloud-foundation/operations/health-checks.md)

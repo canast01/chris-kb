@@ -1,67 +1,64 @@
 ---
 tags:
+  - reference
+  - vmware
   - nsx
-  - networking
-description: "Top-10 NSX commands for transport nodes, segments, T0/T1 gateways, and DFW via the NSX Manager CLI and REST API."
+  - api
+description: "Read-only NSX API calls for cluster, nodes, gateways, segments, firewall, alarms and certificates."
 ---
-# NSX Cheat Sheet
-
-*Applies to: All products*
+# NSX API Cheat Sheet
 
 <div class="kb-summary">
-Top-10 NSX commands for transport nodes, segments, T0/T1 gateways, and DFW via the NSX Manager CLI and REST API.
+Read NSX settings and state with the API. For commands that you type on a node, use the [NSX CLI cheat sheet](nsx-cli.md).
+
+*Applies to: VMware NSX 4.2 and 9.x*
 </div>
 
-## NSX Manager CLI (SSH to NSX Manager)
+## Make a call
 
 ```bash
-get version                                    # NSX version and build
-get cluster status                             # cluster node health
-get transport-nodes                            # all transport nodes and state
-get logical-switch                             # list all logical switches (MP API)
-get bgp neighbor                               # BGP peer state on Edge nodes
-get interface                                  # interfaces on Edge/Manager
-get certificate cluster                        # cluster certificate thumbprint
+NSX=nsx.example.com
+CA=/path/to/nsx-ca.pem   # the certificate authority that signed the NSX certificate
+
+curl -sS --cacert "$CA" -u auditor "https://$NSX/api/v1/cluster/status" | jq .
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Certificate verification failed` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
+`curl` asks for the password, so it doesn't end up in your history. An account with the **Auditor** role is enough for every call on this page.
 
-## REST API (curl examples)
+## State
 
-```bash
-BASE="https://nsx-mgr"
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'NSX admin password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
+| Call | What it shows |
+|---|---|
+| `GET /api/v1/cluster/status` | Manager cluster |
+| `GET /api/v1/transport-nodes/status` | Hosts and Edge nodes |
+| `GET /api/v1/alarms` | Alarms |
+| `GET /api/v1/trust-management/certificates` | Certificates and their end dates |
 
-# Transport nodes
-api $BASE/api/v1/transport-nodes | python3 -m json.tool
+## Settings
 
-# Segments (Policy API)
-api $BASE/policy/api/v1/infra/segments | python3 -m json.tool
+| Call | What it shows |
+|---|---|
+| `GET /policy/api/v1/infra/tier-0s` | Tier-0 gateways |
+| `GET /policy/api/v1/infra/tier-1s` | Tier-1 gateways |
+| `GET /policy/api/v1/infra/segments` | Segments |
+| `GET /policy/api/v1/infra/domains/default/groups` | Groups |
+| `GET /policy/api/v1/infra/domains/default/security-policies` | Distributed firewall policies |
+| `GET /policy/api/v1/infra/domains/default/gateway-policies` | Gateway firewall policies |
 
-# T0 gateways
-api $BASE/policy/api/v1/infra/tier-0s | python3 -m json.tool
+!!! warning "Long lists come in pages"
+    If the answer has a `cursor`, there is more. Ask again with `?cursor=<value>` until there is no cursor. Otherwise a report can miss objects.
 
-# Firewall rules (DFW)
-api $BASE/policy/api/v1/infra/domains/default/security-policies | python3 -m json.tool
+## In NSX Manager
 
-# BGP sessions of a Tier-0 gateway
-api "$BASE/policy/api/v1/infra/tier-0s/<tier0-id>/locale-services/<locale-service-id>/bgp/neighbors/status" | python3 -m json.tool
-unset PW
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+| Page | Use |
+|---|---|
+| **System > Fabric** | Hosts, Edge nodes and Edge clusters |
+| **Networking > Tier-0 Gateways** | Routing and BGP |
+| **Security > Distributed Firewall** | Firewall rules |
+| **Plan & Troubleshoot > Traffic Analysis** | Traceflow: follow one packet through the network |
 
 ## See also
 
-- [NSX Operations](../../../virtualization/vmware/products/nsx/operations/procedures/)
-- [NSX Troubleshooting](../../../virtualization/vmware/products/nsx/troubleshooting/common-issues/)
-- [NSX Health Checks](../../../virtualization/vmware/products/nsx/operations/health-checks/)
+- [Health checks](../../virtualization/vmware/products/nsx/operations/health-checks.md)
+- [Scripts](../../virtualization/vmware/products/nsx/operations/scripts.md)
+- [Procedures](../../virtualization/vmware/products/nsx/operations/procedures.md)

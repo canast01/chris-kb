@@ -1,90 +1,78 @@
 ---
 tags:
+  - reference
+  - vmware
   - nsx
-  - nsx-t
-  - networking
-  - cli-reference
-description: "Essential NSX-T CLI commands for NSX Manager, transport nodes, logical networking, Distributed Firewall, and Edge node operations — plus curl REST API examples for key queries."
+  - cli
+description: "NSX commands for Manager nodes, Edge nodes and ESXi hosts, checked against Broadcom's CLI guide."
 ---
-# NSX-T CLI Cheat Sheet
-
-*Applies to: All products*
+# NSX CLI Cheat Sheet
 
 <div class="kb-summary">
-Essential NSX-T CLI commands for NSX Manager, transport nodes, logical networking, Distributed Firewall, and Edge node operations — plus curl REST API examples for key queries.
+Commands that you type on an NSX Manager, an Edge node or a host. All of them only read, except the packet capture, which can write a file.
+
+*Applies to: VMware NSX 4.2 and 9.x*
 </div>
 
-## NSX Manager CLI (SSH to NSX Manager)
+Sign in over SSH as `admin`. On an ESXi host, sign in as root and type `nsxcli`.
 
-| Command | Description | Example |
-|---|---|---|
-| `get managers` | List NSX Manager cluster members and state | `get managers` |
-| `get certificate api` | Show the API certificate thumbprint | `get certificate api` |
-| `get cluster config` | Display cluster configuration | `get cluster config` |
-| `get controller` | Show controller service status | `get controller` |
-| `get services` | List all running services and their status | `get services` |
+## On a Manager
 
-## Transport Nodes
+| Command | What it shows |
+|---|---|
+| `get cluster status` | Health of the cluster and its groups |
+| `get cluster status verbose` | The same, with the leaders |
+| `get cluster vip` | Virtual IP address |
+| `get services` | All services |
+| `get nodes` | Hosts and Edge nodes |
+| `get transport-nodes status` | State of hosts and Edge nodes |
+| `get certificate api` | Web certificate |
+| `get ntp-servers` | Time servers |
 
-| Command | Description | Example |
-|---|---|---|
-| `get transport-nodes` | List all transport nodes and state | `get transport-nodes` |
-| `get host-switch-profiles` | Show host switch profile assignments | `get host-switch-profiles` |
-| `get fabric-nodes` | List all fabric (compute) nodes | `get fabric-nodes` |
+## On an Edge node
 
-## Logical Networking
+| Command | What it shows |
+|---|---|
+| `get edge-cluster status` | Is this node up in its Edge cluster? |
+| `get managers` | Connection to the Managers |
+| `get controllers` | Connection to the controllers |
+| `get logical-routers` | Gateways on this node, with their VRF number |
+| `get bfd-sessions` | Tunnels and BFD state |
+| `get interfaces` | Network cards and addresses |
 
-| Command | Description | Example |
-|---|---|---|
-| `get logical-switches` | List all logical switches | `get logical-switches` |
-| `get logical-routers` | List all logical routers (T0/T1) | `get logical-routers` |
-| `get logical-router ports` | Show ports for all logical routers | `get logical-router ports` |
+For routing, first go into the gateway. Take the VRF number of the `SERVICE_ROUTER_TIER0` line.
 
-## Distributed Firewall
-
-| Command | Description | Example |
-|---|---|---|
-| `get firewall stats` | Show DFW statistics | `get firewall stats` |
-| `get firewall rules` | List DFW rules on this node | `get firewall rules` |
-| `get security-groups` | List security group membership | `get security-groups` |
-
-## REST API Examples (curl)
-
-```bash
-BASE="https://nsx-mgr"
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'NSX admin password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-
-# List transport zones
-api $BASE/api/v1/transport-zones | python3 -m json.tool
-
-# List segments (Policy API)
-api $BASE/policy/api/v1/infra/segments | python3 -m json.tool
-
-# Get DFW rule count
-api $BASE/policy/api/v1/infra/domains/default/security-policies \
-  | python3 -c "import sys,json; d=json.load(sys.stdin); print('Policies:', d['result_count'])"
-unset PW
+```text
+get logical-routers
+vrf 1
+get bgp neighbor summary
+get route
+get route bgp
+get high-availability status
+exit
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+## On an ESXi host
 
-## Edge Node
+| Command | What it shows |
+|---|---|
+| `get managers` | Connection to the Managers |
+| `get controllers` | Connection to the controllers |
+| `get logical-switches` | Segments on this host |
+| `get firewall status` | Is the distributed firewall on? |
+| `get firewall vifs` | VM network cards with firewall rules |
+| `get firewall <vif-uuid> ruleset rules` | The rules on one network card |
 
-| Command | Description | Example |
-|---|---|---|
-| `get uplinks` | Show Edge uplink interface status | `get uplinks` |
-| `get arp table` | Display the ARP table on this Edge | `get arp table` |
-| `get route table` | Show the routing table | `get route table` |
-| `get bgp neighbor` | List BGP neighbors and session state | `get bgp neighbor` |
+## Capture packets on an Edge node
 
-## See Also
+```text
+start capture interface fp-eth0 direction dual count 100 expression ip 10.0.0.1
+```
 
-- [NSX-T Operations](../../../virtualization/vmware/products/nsx/operations/procedures/)
-- [NSX-T Health Checks](../../../virtualization/vmware/products/nsx/operations/health-checks/)
-- [NSX-T Troubleshooting](../../../virtualization/vmware/products/nsx/troubleshooting/common-issues/)
+Add `file bgp.pcap` before `count` to write a file that you can open in Wireshark. The expression must come last.
+
+## See also
+
+- [Command reference](../../virtualization/vmware/products/nsx/operations/cli-reference.md)
+- [Health checks](../../virtualization/vmware/products/nsx/operations/health-checks.md)
+- [Procedures](../../virtualization/vmware/products/nsx/operations/procedures.md)

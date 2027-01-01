@@ -312,9 +312,12 @@ ssh admin@<edge-ip>
 get support-bundle file edge-bundle.tgz
 
 # Cluster status snapshot for the SR
-nsxcli
-get cluster status > /tmp/cluster-status.txt
-get transport-nodes status >> /tmp/cluster-status.txt
+# Sign in to an NSX Manager, then copy the output from your window
+ssh admin@<nsx-manager>
+get cluster status verbose
+get services
+get nodes
+get transport-nodes status
 ```
 
 ```text title="Expected output"

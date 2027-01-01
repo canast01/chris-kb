@@ -1,57 +1,50 @@
 ---
 tags:
-  - aria-networks
-  - networking
-description: "Top-10 Aria Networks (vRNI) REST API calls for network entity queries, path analysis, flow data, and event management."
+  - reference
+  - vmware
+  - aria
+description: "consoleuser commands and API calls for Aria Operations for Networks."
 ---
-# Aria Networks Cheat Sheet
-
-*Applies to: All products*
+# Aria Operations for Networks Cheat Sheet
 
 <div class="kb-summary">
-Top-10 Aria Networks (vRNI) REST API calls for network entity queries, path analysis, flow data, and event management.
+Commands on the platform and collector VMs, and the first API calls.
+
+*Applies to: VMware Aria Operations for Networks 6.14 (VCF Operations for networks in VCF 9)*
 </div>
 
-## REST API
+## On a platform or collector VM
 
-```bash
-BASE="https://vrni/api/ni"
-CA=/path/to/vrni-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+Sign in as `consoleuser`. Press Tab to complete a command, or add `-h` for help.
 
-# Authenticate (the password goes in through a pipe, not on the command line)
-read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
-TOKEN=$(printf '{"username":"admin@local","password":"%s","domain":{"domain_type":"LOCAL"}}' "$PW" |
-  curl -s --cacert "$CA" -X POST "$BASE/auth/token" -H "Content-Type: application/json" --data @- |
-  python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
-unset PW
-AUTH="Authorization: NetworkInsight $TOKEN"
+| Command | What it shows |
+|---|---|
+| `show-service-status` | State of the services |
+| `show-connectivity-status` | Connection to the platform and to support |
+| `show-version` | Version |
+| `show-config` | Settings of this VM |
+| `disk-usage` | Disk space |
+| `ping <host>`, `nslookup <name>` | Network and DNS |
+| `support-bundle list` | Support bundles on this VM |
 
-# Entity queries
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" "$BASE/entities/problems" | python3 -m json.tool             # active problems
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" -X POST "$BASE/search" \
-  -d '{"query":"vm where name = myvm"}' | python3 -m json.tool             # entity search
+`support-bundle create` makes a new bundle. `services restart all` restarts all services: the web interface is away for a while.
 
-# Path analysis
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" -X POST "$BASE/micro-seg/paths" \
-  -d '{"source":{"entity":{"entity_id":"<src-id>"}},"destination":{"entity":{"entity_id":"<dst-id>"}}}' \
-  | python3 -m json.tool
+## API
 
-# Flows
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" -X POST "$BASE/groups/flows" \
-  -d '{"time_range":{"start_time":1700000000,"end_time":1700003600}}' \
-  | python3 -m json.tool
+A token is valid for 5 hours. The [scripts page](../../virtualization/vmware/products/aria-operations-for-networks/operations/scripts.md) shows how to get one without typing the password in the command.
 
-# Data sources
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" "$BASE/data-sources/vcenters" | python3 -m json.tool         # vCenter sources
-curl -s --cacert "$CA" -H "$AUTH" -H "Content-Type: application/json" "$BASE/data-sources/nsxv-managers" | python3 -m json.tool    # NSX sources
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+| Call | What it does |
+|---|---|
+| `GET /api/ni/info/version` | Shows the version |
+| `GET /api/ni/infra/nodes` | Lists platform and collector nodes |
+| `GET /api/ni/data-sources/vcenters` | Lists the connected vCenters |
+| `GET /api/ni/groups/applications` | Lists applications |
+| `POST /api/ni/search` | Searches, like the search bar |
+| `POST /api/ni/micro-seg/recommended-rules` | Suggests firewall rules from real traffic |
+| `DELETE /api/ni/auth/token` | Signs out |
 
 ## See also
 
-- [Aria Networks Procedures](../../../virtualization/vmware/products/aria-operations-for-networks/operations/procedures/)
-- [Aria Networks Troubleshooting](../../../virtualization/vmware/products/aria-operations-for-networks/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/aria-operations-for-networks/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/aria-operations-for-networks/operations/procedures.md)
+- [Health checks](../../virtualization/vmware/products/aria-operations-for-networks/operations/health-checks.md)

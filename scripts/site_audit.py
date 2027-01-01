@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 85 checks.
+KB site audit — 87 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -2002,6 +2002,23 @@ for _p in all_md():
     for _c, _r in dict.fromkeys(_aws_problems(open(_p, encoding='utf-8').read(), _aws_ref)):
         warn(issues, f'{os.path.relpath(_p, DOCS)}: {_c} {_r}')
 
+# ── Check 86: NSX command line and govc commands ─────────────────────────────
+# Found 2026-12-31: the cheat sheets had NSX commands that don't exist.
+issues = check(86, "NSX CLI and govc commands that the official lists don't have")
+from cli_guide_check import problems as _guide_problems, nsx_file as _guide_nsx
+for _p in all_md():
+    _t = open(_p, encoding='utf-8').read()
+    for _c, _r in _guide_problems(_t, _guide_nsx(os.path.relpath(_p, DOCS), _t)):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_c} {_r}')
+
+# ── Check 87: pages that claim to be for every product ───────────────────────
+# Found 2026-12-31: 15 cheat sheets said this, and nobody had checked them.
+issues = check(87, 'Pages that say "Applies to: All products"')
+for _p in all_md():
+    if os.path.relpath(_p, DOCS) == 'whats-new.md':  # about the whole site
+        continue
+    if re.search(r'^\*Applies to: All products\.?\*\s*$', open(_p, encoding='utf-8').read(), re.M):
+        warn(issues, os.path.relpath(_p, DOCS))
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

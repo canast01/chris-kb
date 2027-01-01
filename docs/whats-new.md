@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Cheat sheets rewritten
+
+- **15 [cheat sheets](reference/cheat-sheets/index.md) are new:** vSphere, vSAN, NSX, VCF, Kubernetes, the Aria products, ONTAP and Pure FlashArray. Commands that only read are apart from commands that change something.
+- **Pure FlashArray:** six commands on the old sheet aren't in any public guide, for example those for snapshots and performance. They're gone.
+- **NSX:** seven commands on the old sheets don't exist. The two NSX sheets now have their own jobs: one for the API, one for the command line.
+- **ONTAP:** the sheet now warns that restoring a snapshot removes everything written after it.
+- **Two new checks** compare NSX and `govc` commands with the official lists, and stop pages that claim to be for every product.
+
 ### 2026-12-31 — Day-one guides and decision pages rewritten
 
 - **Day-one guides** for [NSX](reference/quick-start/nsx-day1.md), [Pure FlashArray](reference/quick-start/pure-flasharray-day1.md) and [Veeam](reference/quick-start/veeam-day1.md): what to look at in the first hour, without changing anything.

@@ -1,37 +1,47 @@
 ---
 tags:
-  - aria-automation
-  - automation
-description: "Top-10 Aria Automation (vRA) commands for deployment lifecycle, ABX actions, and catalog management via REST API and vra-cli."
+  - reference
+  - vmware
+  - aria
+description: "vracli commands for status, logs, disk, network and certificates on the Aria Automation appliance."
 ---
 # Aria Automation Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 Aria Automation (vRA) commands for deployment lifecycle, ABX actions, and catalog management via REST API and vra-cli.
+Commands on the Aria Automation appliance, from Broadcom's 8.18 guide. Sign in over SSH as root.
+
+*Applies to: VMware Aria Automation 8.18*
 </div>
 
-## vra-cli
+## Look
 
-```bash
-read -rsp 'vRA password: ' VRA_PW; echo   # typed, not saved in shell history
-vra-cli login --server vra.lab.local --username configadmin --password "$VRA_PW"
-unset VRA_PW
-vra-cli get deployment                         # list all deployments
-vra-cli get deployment --name myapp            # deployment detail
-vra-cli get catalog-item                       # available catalog items
-vra-cli get cloud-account                      # cloud accounts (vCenter, AWS, etc.)
-vra-cli get project                            # projects and members
-```
+| Command | What it shows |
+|---|---|
+| `vracli status` | State of the appliance and the cluster |
+| `kubectl get pods --all-namespaces` | State of the services. Most run in the namespace `prelude` |
+| `vracli disk-mgr` | Disk space |
+| `vracli ntp status` | Time settings |
+| `vracli proxy show` | Internet proxy |
 
-## REST API
+## Change something
 
+| Command | What it does |
+|---|---|
+| `vracli log-bundle` | Makes a log bundle of all nodes. Run it on one node |
+| `vracli disk-mgr resize` | Uses the new space after you made a disk bigger |
+| `vracli network dns set` | Changes the DNS servers |
+| `vracli proxy set` | Changes the proxy |
+| `vracli certificate ingress` | Works with the web certificate |
+| `/opt/scripts/deploy.sh --shutdown` | **Stops the services on all nodes** |
+| `/opt/scripts/deploy.sh` | Starts the services on all nodes |
 
-!!! danger "API commands that could delete a deployment removed"
-    The old block put a password in a command and skipped the certificate check. It listed deployments, then included a command to **delete one**. If anyone used it, find out what was deleted, and contact the app and backup teams. **Don't recreate or restore anything** until they know what was lost. If a real password was used, tell the security team. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Use the guide for your version. Before any delete, check the exact deployment, its owner, its data and a tested backup, then get approval. This is general safety guidance. It wasn't checked against a vendor guide.
+Add `--help` to a command to see its options on your version.
+
+!!! note "Deployments and catalog items"
+    You can't manage these with `vracli`. Use Service Broker or the API.
 
 ## See also
 
-- [Aria Automation Procedures](../../../virtualization/vmware/products/aria-automation/operations/procedures/)
-- [Aria Automation Troubleshooting](../../../virtualization/vmware/products/aria-automation/troubleshooting/common-issues/)
+- [Command reference](../../virtualization/vmware/products/aria-automation/operations/cli-reference.md)
+- [Procedures](../../virtualization/vmware/products/aria-automation/operations/procedures.md)
+- [Health checks](../../virtualization/vmware/products/aria-automation/operations/health-checks.md)
