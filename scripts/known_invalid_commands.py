@@ -4718,4 +4718,8 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  # paths lp1, 2026-12-31
  {'scope': 'virtualization/vmware', 'pattern': 'Host Transport Nodes → DFW Exclusion List', 'wrong': 'Host Transport Nodes → DFW Exclusion List', 'right': 'Security → Distributed Firewall → Settings', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/manage-a-firewall-exclusion-list.html'},
  {'scope': 'virtualization/vmware', 'pattern': '≥5 hosts for RAID-5', 'wrong': '≥5 hosts for RAID-5', 'right': 'RAID-5 needs 4 hosts with OSA and 3 with ESA', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/building-a-virtual-san-cluster/vsan-deployment-options.html'},
+ # CyberArk cy1, 2026-12-31
+ {'scope': 'security/products/cyberark', 'pattern': '(?i)Dual-control enforcement \\| Required for all PROD', 'wrong': '(?i)Dual-control enforcement \\| Required for all PROD', 'right': 'Approval is off by default and is a choice for each platform, not a rule for every production Safe.', 'source': 'https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/the-master-policy.htm'},
+ {'scope': 'security/products/cyberark', 'pattern': '(?i)Max safe member count', 'wrong': '(?i)Max safe member count', 'right': 'The vendor gives no such limit. Give rights to groups and review them.', 'source': 'https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/the-master-policy.htm'},
+ {'scope': 'security/products/cyberark', 'pattern': '(?i)Privileged Web Access \\(PVWA\\)', 'wrong': '(?i)Privileged Web Access \\(PVWA\\)', 'right': 'PVWA is Password Vault Web Access.', 'source': 'https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/the-master-policy.htm'},
 ]

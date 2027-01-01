@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — CyberArk and Venafi overview pages corrected
+
+- **CyberArk standards:** the old page showed made-up limits as if they were rules. Now you see the vendor's defaults next to a suggestion. [Design Standards](security/products/cyberark/architecture/design-standards/index.md).
+- **CyberArk 14.4 and 14.0 are at the end of support.** [Overview](security/products/cyberark/index.md).
+- **How the parts connect**, and how many servers to start with. [Architecture](security/products/cyberark/architecture/index.md).
+- **Venafi has a new name:** Trust Protection Foundation. [Which name is which](security/products/venafi/index.md).
+- Nothing was run on a real system.
+
 ### 2027-01-01 — Learning paths and overview pages rewritten
 
 - **13 learning paths** are now short: what to read, what to try on a test system, and how to know that you're ready. Start with [VMware](virtualization/vmware/topics/learning-path/index.md), [Terraform](automation/terraform/learning-path/index.md), [Python](automation/python/learning-path/index.md) or [PowerShell](automation/powershell/learning-path/index.md).

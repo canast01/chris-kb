@@ -2,99 +2,98 @@
 tags:
   - learning-path
   - security
-description: "Recommended reading order for CyberArk Privileged Access Management. Follow these stages in order to build a complete mental model before working with it in production."
+  - cyberark
+description: "Learn CyberArk PAM Self-Hosted in five stages: how it works, build one, run it, secure it and fix it."
 ---
-# CyberArk PAM — Learning Path
+# CyberArk — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for CyberArk Privileged Access Management. Follow these stages in order to build a complete mental model before working with it in production.
+The order to read the CyberArk pages in, and what you should be able to do after each stage.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "1. How it works"
+b: "2. Build one"
+c: "3. Run it"
+d: "4. Secure it"
+e: "5. Fix it"
+a -> b -> c -> d -> e
 ```
 
 ## Before you begin
 
-- **Access:** an administrator account for the system that you change
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+**Practise only on a test system.** A mistake on the real one can lock everybody out. CyberArk has no free version for this, so ask your company or the vendor for a lab.
 
----
+## Stage 1: how it works
 
-## Stage 1 — Architecture
+**Read:** [How It Works](../architecture/how-it-works/index.md), [Design Standards](../architecture/design-standards/index.md), [Integrations](../architecture/integrations/index.md), [Ports](../architecture/ports.md)
 
-**Goal**: Understand the CyberArk component model — Vault, CPM, PVWA, PSM, and AIM — and how they work together to secure, rotate, and mediate privileged access.
+**Remember:**
 
-**Read in this order**:
+- The **Vault** stores, the **PVWA** shows, the **CPM** changes, and the **PSM** connects and records.
+- You give rights for a whole **Safe**, not for one account.
+- A **platform** says how the password of one type of system is changed.
 
-- [How It Works](../architecture/how-it-works/) — CyberArk Digital Vault as the credential store, Central Policy Manager (CPM) for automated credential rotation, Privileged Web Access (PVWA) as the user-facing portal, Privileged Session Manager (PSM) for session isolation and recording, Application Identity Manager (AIM) for app credential injection without hardcoded passwords
-- [Design Standards](../architecture/design-standards/) — Safe hierarchy design (by team, system class, environment), platform assignment for credential types, CPM rotation schedule design, PSM connection component selection, DR Vault placement and replication topology
-- [Integrations](../architecture/integrations/) — Active Directory for user authentication and managed account discovery, LDAP, RADIUS, SAML/SSO, syslog to SIEM for audit events, Conjur for cloud-native app secrets, REST API for DevOps pipeline integration
+**You're ready when** you can say what still works if the CPM is down, and what doesn't if the Vault is down.
 
-**Why first**: CyberArk's safe and platform model determines every operational workflow — who can access what, how credentials are rotated, and where sessions are recorded. Misdesigning safes early causes painful restructuring later.
+## Stage 2: build one
 
----
+**Read:** [Deploy](../deploy/index.md), [Install & Upgrade](../operations/install-upgrade/index.md)
 
-## Stage 2 — Deployment
+**Remember:**
 
-**Goal**: Install and connect all CyberArk components, onboard initial accounts, and validate the rotation-access-record cycle end-to-end.
+- The Vault has its own server, outside the domain, with nothing else on it.
+- The order matters: each part needs the one before it.
+- Look after the **Operator** and **Master** keys before you install anything.
 
-**Read**:
+**You're ready when** you can add an account, connect through the PSM and play the recording.
 
-- [Deploy](../deploy/) — Vault server installation, PVWA web app deployment, CPM and PSM component installation, Vault-to-CPM-to-PSM connectivity validation, initial platform and safe configuration, DR Vault pairing
-- [Install & Upgrade](../operations/install-upgrade/) — CyberArk version upgrade sequence (Vault first, then components), upgrade validation, DR Vault upgrade coordination
+## Stage 3: run it
 
----
+**Read:** [Health Checks](../operations/health-checks/index.md), [Procedures](../operations/procedures/index.md), [Backup & Restore](../operations/backup-restore/index.md), [CLI Reference](../operations/cli-reference/index.md), [Scripts](../operations/scripts/index.md)
 
-## Stage 3 — Operations
+**Remember:**
 
-**Goal**: Onboard accounts, manage safe membership, monitor CPM rotation health, respond to session recording requests, and manage AIM credential retrieval.
+- Look every day for accounts where the password change failed.
+- Before the CPM changes a service account, find everything that uses it.
+- A backup without the keys is useless.
 
-**Read in this order**:
+**You're ready when** you have switched to the DR Vault **and back** in a test system.
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check CPM rotation failures, accounts with rotation exceptions, PSM session queue, Vault replication lag to DR, PVWA service health
-- [CLI Reference](../operations/cli-reference/) — CyberArk REST API: account onboard, password retrieve, safe member add/remove, session list; `PrivateArk Client` for Vault admin; `PACli` for scripted operations
-- [Procedures](../operations/procedures/) — Onboard a new privileged account (Windows local admin, Linux root, network device), add a safe member, investigate a CPM rotation failure, retrieve a session recording, configure a dual-control approval workflow
-- [Backup & Restore](../operations/backup-restore/) — Vault backup (metadata + encrypted credential store), DR Vault failover procedure, Vault restore from backup, CPM configuration recovery
-- [Scripts](../operations/scripts/) — Bulk account onboarding via REST API, rotation failure alerting, safe membership audit reports, session recording expiry management
+## Stage 4: secure it
 
----
+**Read:** [Authentication](../security/authentication/index.md), [Access Control](../security/access-control/index.md), [Encryption](../security/encryption/index.md), [Hardening](../security/hardening/index.md)
 
-## Stage 4 — Security
+**Remember:**
 
-**Goal**: Harden the Vault, enforce least-privilege safe access, and ensure session recordings are tamper-proof.
+- Everybody signs in with MFA.
+- *Use* is enough for most people. *Retrieve* shows the password.
+- *Manage Safe members* is as strong as all other rights together.
+- Send the logs to a system that CyberArk administrators can't change.
 
-**Read**:
+**You're ready when** you can explain who could read one password today, and how you would notice.
 
-- [Access Control](../security/access-control/) — Safe permission model (List Accounts, Retrieve Password, Add Accounts, Manage Safe Members), owner vs user vs auditor role patterns, dual-control approval for sensitive accounts
-- [Authentication](../security/authentication/) — PVWA authentication methods (AD, LDAP, RADIUS, SAML), PKI certificate authentication, MFA enforcement for privileged access, Vault admin account MFA
-- [Encryption](../security/encryption/) — Vault server-side encryption (AES-256), server key and recovery key management, TLS for all component communications, session recording encryption at rest
-- [Hardening](../security/hardening/) — Vault OS hardening (minimal services, dedicated server), firewall rules (only required ports to/from Vault), disable Vault debug mode in production, SIEM integration for Vault audit trail
+## Stage 5: fix it
 
----
+**Read:** [Common Issues](../troubleshooting/common-issues/index.md), [Diagnostics](../troubleshooting/diagnostics/index.md), [Known Issues](../troubleshooting/known-issues.md), [Escalation](../troubleshooting/escalation/index.md)
 
-## Stage 5 — Troubleshooting
+**Remember:**
 
-**Goal**: Diagnose CPM rotation failures, PSM connection errors, PVWA login issues, and AIM retrieval failures.
+- Find out which **part** fails first. The person sees the same message for many causes.
+- If a password change fails, check the target, the network and the rights of the account before you try again. **Many tries can lock the account.**
+- Only one Vault may be active.
 
-**Read**:
+**You're ready when** you can find the cause of a failed password change from the log.
 
-- [Common Issues](../troubleshooting/common-issues/) — CPM cannot rotate (account locked, password policy conflict, target unreachable), PSM connection failing (RDP/SSH proxy error), PVWA login loop after AD change, AIM app not retrieving credential (safe permission missing)
-- [Diagnostics](../troubleshooting/diagnostics/) — CPM trace logs (`PM_Error.log`), PSM session logs, PVWA IIS application event logs, Vault audit log (`italog.log`), AIM CyberArk Provider service log
-- [Escalation](../troubleshooting/escalation/) — CyberArk support case process, Vault diagnostic info export, component version matrix for support, DR Vault failover as last resort for Vault unavailability
+## See also
 
-**Why last**: Most CyberArk operational failures are permission or connectivity problems between components — diagnosed much faster once you understand the component trust model from the Architecture stage.
+- [CyberArk — Release Notes](../release-notes.md)
+- [Venafi — Learning Path](../../venafi/learning-path/index.md)
+
+Source: [the vendor's documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm)

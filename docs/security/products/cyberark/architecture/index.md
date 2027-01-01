@@ -2,67 +2,74 @@
 tags:
   - architecture
   - security
-description: "PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface."
+  - cyberark
+description: "CyberArk architecture: the Vault, PVWA, CPM and PSM, how they connect, design standards, integrations and ports."
 ---
 # CyberArk — Architecture
 
 <div class="kb-summary">
-PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface; primary and DR Vault pair with asynchronous replication.
+The parts of CyberArk, how they connect, and how to plan them.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
-
-![CyberArk — Architecture — Diagram](../../../../assets/security-cyberark-architecture-diagram.svg)
-
-![CyberArk Architecture](../../../../assets/cyberark-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>Component roles, network topology, credential checkout, HA, and DR activation.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>What each part does, and what happens if it fails.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Safes, names, rules and the number of servers.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Active Directory, MFA, SIEM, Ansible and others.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports for every part.</span>
 </a>
 
 </div>
 
-## Component Overview
-
-| Component | Role | Typical Count |
-|---|---|---|
-| Digital Vault | Encrypted credential store, core engine | 2 (primary + DR) |
-| CPM (Central Policy Manager) | Automated password rotation | 1–2 per site |
-| PSM (Privileged Session Manager) | Session proxy, recording, isolation | 2+ (load-balanced) |
-| PVWA (Password Vault Web Access) | Web UI and REST API | 2+ (load-balanced) |
-| PSMP | SSH proxy for Linux privileged access | 1–2 per site |
-| DR Vault | Asynchronous replication replica of Vault | 1 per DR site |
-
-## PAM Component Topology
+## How the parts connect
 
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-(* <-> *)[*].style.font-size: 24
-u: "Administrator"
-w: "PVWA:\nweb page"
-s: "PSM: opens and\nrecords the session"
-v: "Vault:\nall passwords"
-c: "CPM: changes\npasswords"
-t: "Servers"
-u -> w -> v
-u -> s -> t
-s -> v: "gets password"
+p: "Person"
+w: "PVWA\n(website and API)"
+s: "PSM\n(opens and records\nsessions)"
+c: "CPM\n(changes\npasswords)"
+v: "Vault"
+t: "Your systems"
+p -> w
+p -> s
+w -> v
+s -> v
 c -> v
+s -> t
 c -> t
 ```
+
+- PVWA, PSM and CPM all talk to the Vault on **TCP 1858**. Nothing else may reach it.
+- People never connect to the Vault, and with the PSM they never see the password.
+
+## How many servers
+
+| Part | Start with | Why |
+|---|---|---|
+| Vault | 1, plus **1 DR Vault at another site** | Without the Vault, nobody gets a password |
+| PVWA | 2 behind a load balancer | One can fail or be updated |
+| PSM | 2 or more behind a load balancer | One can fail. The number depends on sessions at the same time |
+| CPM | 1 for each network area | If it stops, people can still work |
+| PSM for SSH | 2, if you use it | One can fail |
+
+Ask the vendor for the size of each server. It depends on your accounts and sessions.
