@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage.">
+        <meta name="description" content="Everyday ONTAP tasks: create, grow and move volumes, NFS and SMB shares, LUNs, storage VMs and addresses, with a check after each.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Procedures", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Procedures", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Everyday ONTAP tasks: create, grow and move volumes, NFS and SMB shares, LUNs, storage VMs and addresses, with a check after each.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Procedures - Chris KB" />
-<meta property="og:description" content="ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage." />
+<meta property="og:description" content="Everyday ONTAP tasks: create, grow and move volumes, NFS and SMB shares, LUNs, storage VMs and addresses, with a check after each." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Procedures - Chris KB" />
-<meta property="twitter:description" content="ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage." />
+<meta property="twitter:description" content="Everyday ONTAP tasks: create, grow and move volumes, NFS and SMB shares, LUNs, storage VMs and addresses, with a check after each." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/procedures.png" />
 </head>
   
@@ -2366,7 +2366,7 @@
   <span class="md-ellipsis">
     
   
-    ONTAP — Install &amp; Upgrade
+    ONTAP — Upgrade
   
 
     
@@ -2458,222 +2458,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#svm-volume-lun-hierarchy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SVM / Volume / LUN Hierarchy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#change-readiness" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Change Readiness
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rolling-node-upgrade-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rolling Node Upgrade Sequence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#maintenance-window" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Maintenance Window
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-change-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Change Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#incident-triage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Incident Triage
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#svm-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SVM Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SVM Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#list-svms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        List SVMs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#svm-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SVM Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#create-an-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create an SVM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#lif-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LIF Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dns-configuration-per-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DNS Configuration per SVM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#nis-ldap-lookup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NIS / LDAP Lookup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stop-start-an-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stop / Start an SVM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#delete-an-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Delete an SVM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#svm-common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SVM Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#volume-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Volume Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Volume Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#list-volumes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        List Volumes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#volume-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Volume Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#create-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2683,63 +2467,74 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#resize-a-volume" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#grow-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resize a Volume
+        Grow a Volume
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#volume-autosize" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#move-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Volume Autosize
+        Move a Volume
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#volume-efficiency-deduplication-compression" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#nfs-let-a-server-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Volume Efficiency (Deduplication / Compression)
+        NFS: Let a Server In
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#move-a-volume-between-aggregates" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#smb-create-a-share" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Move a Volume (Between Aggregates)
+        SMB: Create a Share
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#take-a-volume-offline-online" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#iscsi-or-fc-give-a-server-a-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Take a Volume Offline / Online
+        iSCSI or FC: Give a Server a Disk
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#create-a-storage-vm-and-an-address" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create a Storage VM and an Address
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#delete-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2747,116 +2542,6 @@
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#volume-common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Volume Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#protocols" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protocols
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Protocols">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#nfs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NFS
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#smbcifs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SMB/CIFS
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#iscsi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        iSCSI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fcp-fibre-channel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FCP (Fibre Channel)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#protocol-on-lif-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protocol on LIF Verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#enabledisable-a-protocol-on-an-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enable/Disable a Protocol on an SVM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#protocol-common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protocol Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -8848,7 +8533,7 @@
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">ONTAP — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">ONTAP — Upgrade</span>
     </a>
     
 
@@ -8881,6 +8566,13 @@
       
       
       
+        <span class="md-tag">ontap</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">operations</span>
       
     
@@ -8893,613 +8585,127 @@
 
 <h1 id="ontap-procedures">ONTAP — Procedures<a class="headerlink" href="#ontap-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage.</p>
-<p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
+<p>Everyday tasks, with the check after each one.</p>
+<p><em>Applies to: ONTAP 9</em></p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>Commands and options were compared with NetApp's <a href="https://docs.netapp.com/us-en/ontap-cli/index.html">ONTAP command reference</a>. Nothing here was run on a real cluster. <strong>ASA r2</strong> systems (such as ASA A70) work differently, so use NetApp's own pages for them.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <code>readonly</code> role is enough to look. Changes need <code>admin</code>, or <code>vsadmin</code> inside one SVM</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <code>admin</code> for the whole cluster, or <code>vsadmin</code> for one storage VM (SVM)</li>
+<li><strong>Check the name of the cluster</strong> in the prompt. Production and test often look the same</li>
+<li><strong>Before a change:</strong> run the <a href="../health-checks/">Health Checks</a>, and save the output</li>
+<li>The names are examples: SVM <code>svm1</code>, volume <code>vol_app01</code>, local tier <code>aggr1_node1</code></li>
 </ul>
-<hr />
-<h2 id="svm-volume-lun-hierarchy">SVM / Volume / LUN Hierarchy<a class="headerlink" href="#svm-volume-lun-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="SVM / Volume / LUN Hierarchy diagram: Cluster, Node A, Node B, Aggregate (aggr1), Aggregate (aggr2), SVM: svm-nas, SVM: svm-san" src="kroki-generated-4be32f7a-673e-38ac-9ab9-8c6dc66d664f.svg" /></p>
-<h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All aggregates have at least 15% free capacity to absorb workload shifts during the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA failover is operational on both nodes (<code>storage failover show</code> shows <code>true</code> for takeover-enabled)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror lag is within RPO on all critical relationships before quiescing</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No active volume move or aggregate rebalance jobs: <code>volume move show</code> and <code>storage aggregate relocation show</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport is working — send a start-of-maintenance message: <code>system node autosupport invoke -node * -type all -message "Starting maintenance"</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No open disk rebuild operations: <code>storage disk show -broken</code> is clean</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshots taken of affected volumes before change: <code>volume snapshot create -vserver &lt;svm&gt; -volume &lt;vol&gt; -snapshot pre-change</code></li>
+<p><img alt="Before you begin diagram: Storage VM (SVM), Volume, NFS export policy or SMB share, LUN, mapped to an igroup, Users and Linux servers, Servers with iSCSI or FC" src="kroki-generated-c92f7d44-53c8-32aa-96e0-05b4b48c335d.svg" /></p>
+<h2 id="create-a-volume">Create a Volume<a class="headerlink" href="#create-a-volume" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>500GB<span class="w"> </span>-junction-path<span class="w"> </span>/vol_app01<span class="w"> </span>-policy<span class="w"> </span>app01<span class="w"> </span>-space-guarantee<span class="w"> </span>none
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-fields<span class="w"> </span>state,size,junction-path,policy,space-guarantee
+</code></pre></div>
+<ul>
+<li><strong><code>-space-guarantee</code>:</strong> <code>none</code> takes space only when it's needed (<em>thin</em>). <code>volume</code> reserves everything at once. All-flash systems use <code>none</code> by default, and others use <code>volume</code></li>
+<li><strong>With <code>none</code>, watch the local tier.</strong> If it fills up, writes fail, even in volumes that look half empty</li>
+<li><strong><code>-policy</code>:</strong> without it, the volume gets the policy <code>default</code>, which has <strong>no rules</strong> at first. So no NFS client gets in</li>
 </ul>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Aggregate free capacity ≥ 15%</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>HA takeover enabled on all nodes</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>SnapMirror lag within RPO</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>No active volume moves</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>AutoSupport start message sent</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="rolling-node-upgrade-sequence">Rolling Node Upgrade Sequence<a class="headerlink" href="#rolling-node-upgrade-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Rolling Node Upgrade Sequence diagram" src="kroki-generated-4821ef22-3ad4-31cc-9ee8-f7cc9ae95b6d.svg" /></p>
-<h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
+<h2 id="grow-a-volume">Grow a Volume<a class="headerlink" href="#grow-a-volume" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-fields<span class="w"> </span>size,percent-used,aggregate
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-new-size<span class="w"> </span>+100GB
+</code></pre></div>
+<p>The <code>+</code> matters: <code>+100GB</code> adds 100 GB, and <code>100GB</code> sets the size <strong>to</strong> 100 GB.</p>
+<p><strong>Grow by itself:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>autosize<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-mode<span class="w"> </span>grow<span class="w"> </span>-maximum-size<span class="w"> </span>800GB
+</code></pre></div>
+<p>Always set a maximum. Without one, it's 120% of the current size.</p>
+<h2 id="move-a-volume">Move a Volume<a class="headerlink" href="#move-a-volume" title="Permanent link">&para;</a></h2>
+<p>Users keep working. ONTAP copies the data, and then switches over.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node2<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>volume<span class="w"> </span>move<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-destination-aggregate<span class="w"> </span>aggr1_node2
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>volume<span class="w"> </span>move<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01
+</code></pre></div>
+<ul>
+<li>Start it in a quiet hour, because copying takes performance</li>
+<li>For iSCSI and FC, check that the servers also have paths to the <strong>new</strong> node</li>
+</ul>
+<h2 id="nfs-let-a-server-in">NFS: Let a Server In<a class="headerlink" href="#nfs-let-a-server-in" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-policyname<span class="w"> </span>app01
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-policyname<span class="w"> </span>app01<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-protocol<span class="w"> </span>nfs<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>none
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-policy<span class="w"> </span>app01
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+</code></pre></div>
+<ul>
+<li><strong><code>check-access</code> tests it without the server.</strong> It shows each step on the path, so you see where it fails</li>
+<li><strong>The root volume counts too:</strong> the client needs at least read access to the root volume of the SVM</li>
+<li><strong><code>-superuser sys</code></strong> gives <code>root</code> on that server full rights. Use it only if the app needs it</li>
+</ul>
+<h2 id="smb-create-a-share">SMB: Create a Share<a class="headerlink" href="#smb-create-a-share" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-share-name<span class="w"> </span>app01<span class="w"> </span>-path<span class="w"> </span>/vol_app01
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-share<span class="w"> </span>app01
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-share<span class="w"> </span>app01<span class="w"> </span>-user-or-group<span class="w"> </span><span class="s2">"EXAMPLE\App01-Users"</span><span class="w"> </span>-permission<span class="w"> </span>Change
+</code></pre></div>
+<p><strong>Look at the second answer.</strong> If the share gives <code>Everyone</code> <em>Full Control</em>, remove that after you've added your own group:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-share<span class="w"> </span>app01<span class="w"> </span>-user-or-group<span class="w"> </span>Everyone
+</code></pre></div>
+<p>File permissions (NTFS) apply too. The stricter of the two wins.</p>
+<h2 id="iscsi-or-fc-give-a-server-a-disk">iSCSI or FC: Give a Server a Disk<a class="headerlink" href="#iscsi-or-fc-give-a-server-a-disk" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>lun<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-path<span class="w"> </span>/vol/vol_app01/lun01<span class="w"> </span>-size<span class="w"> </span>200GB<span class="w"> </span>-ostype<span class="w"> </span>linux
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-igroup<span class="w"> </span>app01<span class="w"> </span>-protocol<span class="w"> </span>iscsi<span class="w"> </span>-ostype<span class="w"> </span>linux<span class="w"> </span>-initiator<span class="w"> </span>iqn.1994-05.com.redhat:app01
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>lun<span class="w"> </span>mapping<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-path<span class="w"> </span>/vol/vol_app01/lun01<span class="w"> </span>-igroup<span class="w"> </span>app01
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-igroup<span class="w"> </span>app01
+</code></pre></div>
+<ul>
+<li><strong><code>-ostype</code></strong> must match the server, for example <code>linux</code>, <code>windows_2008</code> or <code>vmware</code>. It sets how data is lined up on the disk. <code>lun create -ostype ?</code> lists all values</li>
+<li><strong>One server, one igroup.</strong> Only servers in a cluster may share a disk</li>
+</ul>
+<h2 id="create-a-storage-vm-and-an-address">Create a Storage VM and an Address<a class="headerlink" href="#create-a-storage-vm-and-an-address" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-rootvolume<span class="w"> </span>svm1_root<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-rootvolume-security-style<span class="w"> </span>unix
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-domains<span class="w"> </span>example.com<span class="w"> </span>-name-servers<span class="w"> </span><span class="m">192</span>.0.2.10,192.0.2.11
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1<span class="w"> </span>-service-policy<span class="w"> </span>default-data-files<span class="w"> </span>-home-node<span class="w"> </span>node1<span class="w"> </span>-home-port<span class="w"> </span>a0a-20<span class="w"> </span>-address<span class="w"> </span><span class="m">192</span>.0.2.60<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+</code></pre></div>
+<ul>
+<li>An address is called a <strong>LIF</strong>. It isn't fixed to a port, so it can move when a node fails</li>
+<li>For iSCSI, use the policy <code>default-data-blocks</code>, and create <strong>one LIF on each node</strong>. The server finds the way by itself</li>
+<li>A route is often missing: <code>network route create -vserver svm1 -destination 0.0.0.0/0 -gateway 192.0.2.1</code></li>
+</ul>
+<p><strong>Bring addresses home</strong> after an outage or upgrade:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1
+</code></pre></div>
+<h2 id="delete-a-volume">Delete a Volume<a class="headerlink" href="#delete-a-volume" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This can delete data for good</p>
+<p>Get the owner's approval <strong>in writing</strong>. Have a second person check the cluster, the SVM and the volume name. Check that there are no clients, LUNs, clones, SnapMirror relationships, backups or legal holds.</p>
+</div>
 <ol>
-<li>Send AutoSupport start-of-maintenance: <code>system node autosupport invoke -node * -type all -message "Maintenance window starting"</code></li>
-<li>Quiesce SnapMirror relationships on volumes involved in the change: <code>snapmirror quiesce -destination-path &lt;svm:vol&gt;</code></li>
-<li>For rolling node upgrade — upgrade the non-epsilon node first; initiate takeover on the partner: <code>storage failover takeover -ofnode &lt;node&gt;</code></li>
-<li>Monitor takeover completion: <code>storage failover show</code> should show <code>In Takeover</code> then the node comes back up</li>
-<li>Run <code>storage failover giveback -ofnode &lt;node&gt;</code> after the upgraded node is back online; confirm <code>Waiting for Giveback</code> transitions to normal</li>
-<li>Validate cluster health after each node: <code>cluster show</code>, <code>system health alert show</code></li>
-<li>Resume SnapMirror relationships after all changes are complete: <code>snapmirror resume -destination-path &lt;svm:vol&gt;</code></li>
-<li>Send AutoSupport close-of-maintenance: <code>system node autosupport invoke -node * -type all -message "Maintenance window complete"</code></li>
+<li><strong>Look who uses it:</strong> <code>vserver nfs connected-clients show -vserver svm1</code>, <code>vserver cifs session file show -vserver svm1</code> and <code>lun mapping show -vserver svm1</code></li>
+<li>
+<p><strong>Take it offline, and wait some days.</strong> If someone calls, you can bring it back at once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01
+</code></pre></div>
+</li>
+<li>
+<p><strong>Delete it</strong> when nobody has missed it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01
+</code></pre></div>
+</li>
 </ol>
-<h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>cluster show</code> — all nodes healthy, HA pairs intact</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>storage failover show</code> — all nodes show giveback-enabled true, no takeover active</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>storage disk show -broken</code> — no new disk failures introduced during maintenance</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>snapmirror show -fields lag-time,healthy</code> — all relationships resumed and healthy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>volume show -fields state,percent-used</code> — all volumes online, no state changes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>network interface show -status-oper down</code> — no LIFs went offline during the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>system health alert show</code> — no new alerts generated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm storage is serving I/O to applications — verify from host side or application monitoring</li>
-</ul>
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>cluster show</code> first — identify any nodes in degraded or removed state</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>system health alert show</code> — review all active alerts for severity and subsystem</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>storage disk show -broken</code> — identify any disk failures driving the incident</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>storage failover show</code> — check whether any HA takeover has occurred</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>snapmirror show -fields lag-time,healthy</code> — check if replication is healthy or contributing to the symptom</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check specific protocol: <code>network interface show</code>, <code>vserver iscsi session show</code>, or <code>vserver fcp initiator show</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review recent EMS events for the affected node: <code>event log show -node &lt;nodename&gt; -severity error</code></li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which node or aggregate is affected?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is HA takeover currently active?</td>
-<td></td>
-</tr>
-<tr>
-<td>Are any disks broken or rebuilding?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is SnapMirror lag outside RPO?</td>
-<td></td>
-</tr>
-<tr>
-<td>Which protocol is the workload using?</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="svm-management">SVM Management<a class="headerlink" href="#svm-management" title="Permanent link">&para;</a></h2>
-<p>SVMs are logical storage containers within an ONTAP cluster. Each SVM has its own namespaces, LIFs, and protocol configurations.</p>
-<h3 id="list-svms">List SVMs<a class="headerlink" href="#list-svms" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vserver<span class="w"> </span>show
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vserver<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>type,state,admin-state
-</code></pre></div>
-<h3 id="svm-health">SVM Health<a class="headerlink" href="#svm-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Confirm all SVMs are running</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vserver<span class="w"> </span>show<span class="w"> </span>-operational-state<span class="w"> </span>!running
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check SVM root volume health</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;svm_name&gt;_root
-</code></pre></div>
-<h3 id="create-an-svm">Create an SVM<a class="headerlink" href="#create-an-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vserver<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>-rootvolume<span class="w"> </span>&lt;svm_name&gt;_root<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>-rootvolume-security-style<span class="w"> </span>unix
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Vserver "&lt;svm_name&gt;" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="lif-management">LIF Management<a class="headerlink" href="#lif-management" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List LIFs for an SVM</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Create a data LIF</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span>-service-policy<span class="w"> </span>default-data-files<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span>-home-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Migrate a LIF to a different port</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>network<span class="w"> </span>interface<span class="w"> </span>migrate<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-destination-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-destination-port<span class="w"> </span>&lt;port&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Cannot migrate LIF "nfs_lif_01" because it is currently hosting an active connection.</code></td>
-<td>Migrate during a maintenance window; see the <a href="https://docs.netapp.com/us-en/ontap-cli/network-interface-migrate.html">network interface migrate reference</a> for the <code>-force</code> option.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="dns-configuration-per-svm">DNS Configuration per SVM<a class="headerlink" href="#dns-configuration-per-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>-domains<span class="w"> </span>&lt;domain&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>-name-servers<span class="w"> </span>&lt;dns_ip1&gt;,&lt;dns_ip2&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: DNS create failed: Name servers already configured</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="nis-ldap-lookup">NIS / LDAP Lookup<a class="headerlink" href="#nis-ldap-lookup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<h3 id="stop-start-an-svm">Stop / Start an SVM<a class="headerlink" href="#stop-start-an-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vserver<span class="w"> </span>stop<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vserver<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: This operation is not permitted: Vserver is in Disaster Recovery relationship</code></td>
-<td><strong>Stop. Don't break or pause replication just to stop the SVM.</strong> Check what uses it and its DR copy, then contact the storage team or NetApp support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="delete-an-svm">Delete an SVM<a class="headerlink" href="#delete-an-svm" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">SVM delete command removed</p>
-<p>It was in the same block as the check, so it ran before anyone could read the results. <strong>Don't delete volumes, stop services or disconnect clients to clear the way.</strong> Check the exact cluster and SVM with a second person. Find out what uses it, including SnapMirror, backups, retention and legal holds. Protect the data and test a restore. Get approval in writing, then use NetApp's guide for your version. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>This command only lists its volumes. An empty list doesn't prove that the SVM is safe to delete:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by system.
-</code></pre></div>
-<h3 id="svm-common-issues">SVM Common Issues<a class="headerlink" href="#svm-common-issues" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SVM not running</td>
-<td>Admin-state</td>
-<td><code>vserver start</code></td>
-</tr>
-<tr>
-<td>LIF not reachable</td>
-<td>LIF status / port</td>
-<td>Migrate LIF or fix port</td>
-</tr>
-<tr>
-<td>Protocol not serving</td>
-<td>Service enabled?</td>
-<td><code>vserver nfs create</code> or equivalent</td>
-</tr>
-<tr>
-<td>DNS resolution failing</td>
-<td>SVM DNS config</td>
-<td>Verify DNS server IPs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="volume-management">Volume Management<a class="headerlink" href="#volume-management" title="Permanent link">&para;</a></h2>
-<h3 id="list-volumes">List Volumes<a class="headerlink" href="#list-volumes" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>volume<span class="w"> </span>show
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used,state
-</code></pre></div>
-<h3 id="volume-health">Volume Health<a class="headerlink" href="#volume-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show offline or restricted volumes</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Show volumes nearing capacity</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;80<span class="w"> </span>-fields<span class="w"> </span>percent-used,available
-</code></pre></div>
-<h3 id="create-a-volume">Create a Volume<a class="headerlink" href="#create-a-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>volume<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span>-size<span class="w"> </span>500G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;vol_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span>-security-style<span class="w"> </span>unix
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Junction path already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="resize-a-volume">Resize a Volume<a class="headerlink" href="#resize-a-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-new-size<span class="w"> </span>1T
-</code></pre></div>
-<h3 id="volume-autosize">Volume Autosize<a class="headerlink" href="#volume-autosize" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>volume<span class="w"> </span>autosize<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span>-mode<span class="w"> </span>grow_shrink<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span>-maximum-size<span class="w"> </span>2T<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span>-grow-threshold-percent<span class="w"> </span><span class="m">85</span>
-</code></pre></div>
-<h3 id="volume-efficiency-deduplication-compression">Volume Efficiency (Deduplication / Compression)<a class="headerlink" href="#volume-efficiency-deduplication-compression" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Check efficiency state</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Enable efficiency</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>on<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Run deduplication manually</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-</code></pre></div>
-<h3 id="move-a-volume-between-aggregates">Move a Volume (Between Aggregates)<a class="headerlink" href="#move-a-volume-between-aggregates" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>volume<span class="w"> </span>move<span class="w"> </span>start<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span>-destination-aggregate<span class="w"> </span>&lt;dest_aggr&gt;
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>volume<span class="w"> </span>move<span class="w"> </span>show
-</code></pre></div>
-<h3 id="take-a-volume-offline-online">Take a Volume Offline / Online<a class="headerlink" href="#take-a-volume-offline-online" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Offline and online commands removed</p>
-<p>They were in one block, so pasting it cut off everyone using the volume. Find out who and what uses it, stop the apps safely, and get approval for a change window. If a volume is <strong>already</strong> offline, find out why before you bring it online. Protect the data, and get help from the storage team or NetApp support. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>This command only shows the volume's state:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-fields<span class="w"> </span>state
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by system.
-</code></pre></div>
-<h3 id="delete-a-volume">Delete a Volume<a class="headerlink" href="#delete-a-volume" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Check before you delete</p>
-<p>Get the data owner's approval <strong>in writing</strong>, and have another administrator check the
-cluster, SVM and volume names. Make sure there's a tested backup if the data is still
-needed. Also check that <strong>no clients, LUNs, namespaces, clones, SnapMirror
-relationships, backups, legal holds or retention rules</strong> need the volume. If anything
-is unclear, stop.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Offline first</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Delete</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There are mounted LUNs in the volume.</code></td>
-<td><strong>Stop.</strong> Find out who uses the LUNs, and get their approval first. Don't delete snapshots to clear this error.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="volume-common-issues">Volume Common Issues<a class="headerlink" href="#volume-common-issues" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Volume full</td>
-<td>Percent-used</td>
-<td>Resize or enable autosize</td>
-</tr>
-<tr>
-<td>Volume offline</td>
-<td>State</td>
-<td>Bring online or investigate</td>
-</tr>
-<tr>
-<td>Poor efficiency</td>
-<td>Dedup/compress off</td>
-<td>Enable volume efficiency</td>
-</tr>
-<tr>
-<td>Mount fails</td>
-<td>Junction path</td>
-<td>Verify <code>-junction-path</code> set</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="protocols">Protocols<a class="headerlink" href="#protocols" title="Permanent link">&para;</a></h2>
-<p>ONTAP supports NFS, SMB/CIFS, iSCSI, FCP (Fibre Channel), and NVMe over Fabrics. Protocol access is configured per SVM.</p>
-<h3 id="nfs">NFS<a class="headerlink" href="#nfs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Check NFS service status per SVM</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># List NFS exports</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Show NFS clients connected</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html">vserver-nfs-connected-clients-show</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: nfs</code></td>
-<td>Ensure you are connected to the ONTAP cluster CLI (not the node shell) and use the full path <code>vserver nfs show -vserver &lt;svm_name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="smbcifs">SMB/CIFS<a class="headerlink" href="#smbcifs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Check CIFS server status</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># List CIFS shares</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Show active CIFS sessions</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: cifs</code></td>
-<td>Use the full command path <code>vserver cifs show -vserver &lt;svm_name&gt;</code>; CIFS commands live under the <code>vserver cifs</code> directory.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="iscsi">iSCSI<a class="headerlink" href="#iscsi" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Check iSCSI service status</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># List iSCSI LIFs</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-data-protocol<span class="w"> </span>iscsi
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c1"># Show connected iSCSI initiators</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>initiator<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c1"># Show iSCSI LIFs with their target portal groups (TPGroup column)</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-iscsi-interface-show.html">vserver-iscsi-interface-show</a>.</p>
-<h3 id="fcp-fibre-channel">FCP (Fibre Channel)<a class="headerlink" href="#fcp-fibre-channel" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Check FCP service status</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># List FCP LIFs (FC target ports)</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-data-protocol<span class="w"> </span>fcp
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Show connected FC initiators</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>initiator<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="c1"># Show FC target adapter status</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>system<span class="w"> </span>node<span class="w"> </span>hardware<span class="w"> </span>unified-connect<span class="w"> </span>show
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: No FC target adapters found</code></td>
-<td>Confirm FC adapters are installed and licensed with <code>system license show</code> and <code>network fcp adapter show</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="protocol-on-lif-verification">Protocol on LIF Verification<a class="headerlink" href="#protocol-on-lif-verification" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Show all data LIFs and their protocols</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-data*<span class="w"> </span>-fields<span class="w"> </span>vserver,lif,address,service-policy
-</code></pre></div>
-<h3 id="enabledisable-a-protocol-on-an-svm">Enable/Disable a Protocol on an SVM<a class="headerlink" href="#enabledisable-a-protocol-on-an-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Enable NFS</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Enable CIFS (creates the CIFS server and joins it to AD)</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-cifs-server<span class="w"> </span>&lt;netbios_name&gt;<span class="w"> </span>-domain<span class="w"> </span>&lt;ad_domain_fqdn&gt;
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Enable iSCSI</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-create.html">vserver-cifs-create</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CIFS server cannot join the domain</td>
-<td>Configure DNS on the SVM with <code>vserver services name-service dns create</code> so the AD domain resolves, then rerun <code>vserver cifs create</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="protocol-common-issues">Protocol Common Issues<a class="headerlink" href="#protocol-common-issues" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NFS mount fails</td>
-<td>Export policy rules</td>
-<td>Verify client IP matches export rule</td>
-</tr>
-<tr>
-<td>CIFS share inaccessible</td>
-<td>CIFS server joined to AD</td>
-<td>Re-join AD if needed</td>
-</tr>
-<tr>
-<td>iSCSI sessions dropping</td>
-<td>LIF and network status</td>
-<td>Check LIF availability and switch ports</td>
-</tr>
-<tr>
-<td>FC initiator not logging in</td>
-<td>Zoning and WWPN masking</td>
-<td>Verify SAN zoning and LUN masking</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><strong>Deleted the wrong one?</strong> Stop, and call NetApp at once. For a limited time the volume can still be in the <em>recovery queue</em>: <code>volume recovery-queue show</code> (diagnostic rights).</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>system health alert show</code> lists nothing new</li>
-<li><code>storage failover show</code> says that takeover is possible</li>
-<li><code>volume show -state !online</code> lists nothing unexpected</li>
+<li><code>volume show</code>, <code>lun show</code> or <code>network interface show</code> lists the new object as <code>online</code> or <code>up</code></li>
+<li>The user or server can write <strong>and</strong> read a test file</li>
+<li>The <a href="../health-checks/">Health Checks</a> show nothing new</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Ontap — Health Checks</a></li>
-<li><a href="../cli-reference/">Ontap — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ontap — Common Issues</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
+<li><a href="../backup-restore/">Backup and Restore</a></li>
+<li><a href="../../../snapmirror/operations/procedures/">SnapMirror Procedures</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -9523,7 +8729,7 @@ is unclear, stop.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
   </span>
 
     
@@ -9560,7 +8766,7 @@ is unclear, stop.</p>
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">ONTAP — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">ONTAP — Upgrade</span>
     </a>
     
 
@@ -9580,7 +8786,7 @@ is unclear, stop.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: ONTAP — Install &amp; Upgrade">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: ONTAP — Upgrade">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9612,7 +8818,7 @@ is unclear, stop.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ONTAP — Install &amp;amp; Upgrade">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ONTAP — Upgrade">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9622,7 +8828,7 @@ is unclear, stop.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                ONTAP — Install &amp; Upgrade
+                ONTAP — Upgrade
               </div>
             </div>
           </a>

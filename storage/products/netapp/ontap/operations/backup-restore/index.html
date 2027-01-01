@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup and restore in ONTAP is built around native snapshot technology.">
+        <meta name="description" content="Snapshots in ONTAP: schedules, getting files back, testing with a clone, and what protects you when the whole system is lost.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup and restore in ONTAP is built around native snapshot technology.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Snapshots in ONTAP: schedules, getting files back, testing with a clone, and what protects you when the whole system is lost.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Backup and restore in ONTAP is built around native snapshot technology." />
+<meta property="og:description" content="Snapshots in ONTAP: schedules, getting files back, testing with a clone, and what protects you when the whole system is lost." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Backup and restore in ONTAP is built around native snapshot technology." />
+<meta property="twitter:description" content="Snapshots in ONTAP: schedules, getting files back, testing with a clone, and what protects you when the whole system is lost." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/backup-restore.png" />
 </head>
   
@@ -2318,82 +2318,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#snapshot-based-restore" class="md-nav__link">
+  <a href="#snapshot-schedule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Snapshot-Based Restore
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Snapshot-Based Restore">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#snapshot-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Snapshot Policies
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#listing-and-reviewing-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Listing and Reviewing Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restoring-a-single-file-or-directory" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restoring a Single File or Directory
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restoring-a-full-volume-to-a-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restoring a Full Volume to a Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#flexclone-for-non-destructive-test-restore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FlexClone for Non-Destructive Test Restore
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapmirror-relationship-types" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapMirror Relationship Types
+        Snapshot Schedule
       
     </span>
   </a>
@@ -2401,132 +2329,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#snapmirror-failover-dr-restore" class="md-nav__link">
+  <a href="#get-one-file-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SnapMirror Failover (DR Restore)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SnapMirror Failover (DR Restore)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#dr-failover-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DR Failover Sequence
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#standard-failover-procedure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Standard Failover Procedure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resync-after-primary-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resync After Primary Recovery
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#svm-dr-full-svm-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SVM DR (Full SVM Failover)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapvault-long-term-retention" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapVault (Long-Term Retention)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SnapVault (Long-Term Retention)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#snapvault-relationship-setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapVault Relationship Setup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#snapvault-policy-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapVault Policy Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manual-snapvault-update" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manual SnapVault Update
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restoring-from-snapvault" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restoring from SnapVault
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapcenter-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapCenter Integration
+        Get One File Back
       
     </span>
   </a>
@@ -2534,10 +2340,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#veeam-integration" class="md-nav__link">
+  <a href="#get-a-whole-volume-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Veeam Integration
+        Get a Whole Volume Back
       
     </span>
   </a>
@@ -2545,52 +2351,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-validation-procedures" class="md-nav__link">
+  <a href="#settings-of-the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Validation Procedures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Backup Validation Procedures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#monthly-validation-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monthly Validation Checklist
+        Settings of the Cluster
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#restore-test-procedure-flexclone-based" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#test-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore Test Procedure (FlexClone-Based)
+        Test It
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rpo-and-rto-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RPO and RTO Reference
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2723,7 +2501,7 @@
   <span class="md-ellipsis">
     
   
-    ONTAP — Install &amp; Upgrade
+    ONTAP — Upgrade
   
 
     
@@ -8755,6 +8533,13 @@
       
       
       
+        <span class="md-tag">ontap</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">operations</span>
       
     
@@ -8767,371 +8552,116 @@
 
 <h1 id="ontap-backup-restore">ONTAP — Backup &amp; Restore<a class="headerlink" href="#ontap-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Backup and restore in ONTAP is built around native snapshot technology. Snapshots are the on-array recovery primitive; SnapMirror and SnapVault extend recovery to remote systems and long-term retention; application-aware tools (SnapCenter, Veeam) add consistency coordination.</p>
-<p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
+<p>Get files back from a snapshot, and know what a snapshot does not protect.</p>
+<p><em>Applies to: ONTAP 9</em></p>
 </div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>Commands and options were compared with NetApp's <a href="https://docs.netapp.com/us-en/ontap-cli/index.html">ONTAP command reference</a>. Nothing here was run on a real cluster. <strong>ASA r2</strong> systems (such as ASA A70) work differently, so use NetApp's own pages for them.</p>
+</div>
+<p><strong>A snapshot isn't a backup.</strong> It's in the same volume, on the same disks. For a lost system, you need a copy somewhere else.</p>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A file was deleted or changed</td>
+<td>Snapshot</td>
+</tr>
+<tr>
+<td>A whole volume is wrong</td>
+<td>Snapshot, first as a <strong>clone</strong></td>
+</tr>
+<tr>
+<td>The system or site is lost</td>
+<td><a href="../../../snapmirror/operations/procedures/#failover-procedure">SnapMirror</a></td>
+</tr>
+<tr>
+<td>You need data from last year</td>
+<td>Long-term copy (<a href="../../../snapmirror/operations/backup-restore/">SnapMirror vault</a>) or backup software</td>
+</tr>
+<tr>
+<td>An attacker with admin rights</td>
+<td>Copies that nobody can delete, such as locked snapshots or offline copies</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="ONTAP — Backup &amp; Restore diagram: What is wrong?, Copy it from .snapshot, Clone the snapshot, check, copy back, SnapMirror or backup software, one file" src="kroki-generated-2c852a3c-1c3a-3710-988e-849857f26354.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <code>readonly</code> role is enough to look. Changes need <code>admin</code>, or <code>vsadmin</code> inside one SVM</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> users can get files back themselves. The other steps need <code>admin</code> or <code>vsadmin</code></li>
+<li><strong>Stop the damage first:</strong> if data is still being changed or encrypted, disconnect that server</li>
+<li><strong>Don't delete snapshots</strong> to make room while you look for data</li>
 </ul>
-<hr />
-<h2 id="snapshot-based-restore">Snapshot-Based Restore<a class="headerlink" href="#snapshot-based-restore" title="Permanent link">&para;</a></h2>
-<p>ONTAP snapshots are read-only, space-efficient point-in-time copies stored within the volume they protect. They are near-instant to create and consume space only for changed blocks after the snapshot is taken. Snapshots are the first line of recovery for accidental deletions, data corruption, and test/dev rollback.</p>
-<h3 id="snapshot-policies">Snapshot Policies<a class="headerlink" href="#snapshot-policies" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List existing snapshot policies</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show the policy assigned to a specific volume</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot-policy
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Create a snapshot policy (daily schedule, 7 copies retained)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-policy<span class="w"> </span>daily-7<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>add-schedule<span class="w"> </span>-policy<span class="w"> </span>daily-7<span class="w"> </span>-schedule<span class="w"> </span>daily<span class="w"> </span>-count<span class="w"> </span><span class="m">7</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Assign a policy to a volume</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot-policy<span class="w"> </span>daily-7
+<h2 id="snapshot-schedule">Snapshot Schedule<a class="headerlink" href="#snapshot-schedule" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>snapshot-policy,percent-snapshot-space
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "daily-7" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Recommended snapshot schedule for production volumes:</p>
-<table>
-<thead>
-<tr>
-<th>Schedule</th>
-<th>Retention</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Hourly</td>
-<td>24 copies</td>
-<td>Active development, frequent change workloads</td>
-</tr>
-<tr>
-<td>Daily</td>
-<td>7 copies</td>
-<td>Standard production data volumes</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td>4 copies</td>
-<td>Slower-changing data, compliance retention</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>12 copies</td>
-<td>Long-term on-array retention (use SnapVault for &gt;12 months)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="listing-and-reviewing-snapshots">Listing and Reviewing Snapshots<a class="headerlink" href="#listing-and-reviewing-snapshots" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all snapshots for a volume</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Show snapshot details including size and creation time</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>size,create-time,busy,owners
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Check total snapshot space consumption on a volume</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot-percent,size,used
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Access snapshots directly from an NFS client (read-only)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>ls<span class="w"> </span>/mnt/vol/.snapshot/
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Access snapshots from an SMB client (read-only)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Navigate to \\server\share\~snapshot\ in Windows Explorer</span>
+<p>The policy <code>default</code> keeps <strong>6 hourly, 2 daily and 2 weekly</strong> snapshots. If that's too short:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-policy<span class="w"> </span>daily14<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-schedule1<span class="w"> </span>hourly<span class="w"> </span>-count1<span class="w"> </span><span class="m">24</span><span class="w"> </span>-schedule2<span class="w"> </span>daily<span class="w"> </span>-count2<span class="w"> </span><span class="m">14</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-snapshot-policy<span class="w"> </span>daily14
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01
 </code></pre></div>
-<h3 id="restoring-a-single-file-or-directory">Restoring a Single File or Directory<a class="headerlink" href="#restoring-a-single-file-or-directory" title="Permanent link">&para;</a></h3>
-<p>Clients can access snapshots directly and copy files back without storage administrator intervention:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># NFS client — copy a file from a snapshot back to the live volume</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cp<span class="w"> </span>/mnt/vol/.snapshot/daily.2026-05-01_0010/important_file.txt<span class="w"> </span>/mnt/vol/important_file.txt
-</code></pre></div>
-<p>For files exposed via SMB, Windows clients can use the Previous Versions tab on any file or folder to restore directly from ONTAP snapshots.</p>
-<h3 id="restoring-a-full-volume-to-a-snapshot">Restoring a Full Volume to a Snapshot<a class="headerlink" href="#restoring-a-full-volume-to-a-snapshot" title="Permanent link">&para;</a></h3>
-<p>A volume snapshot restore reverts the entire volume to the state at snapshot creation. This is destructive — all changes after the snapshot are lost. Always verify the snapshot contains the required data before proceeding.</p>
-<div class="admonition danger">
-<p class="admonition-title">Full volume restore steps removed: they could lose newer data</p>
-<p>They were all in one block, with no approval or check that the data was protected. <strong>Never force a volume offline, or disconnect clients to clear an error.</strong> Their safety copy was a snapshot on the <strong>same volume</strong>. Don't rely on that, because it might not survive the restore. Keep a tested copy somewhere separate. Restore to a <strong>new</strong> volume or clone first, and have the data owner check it. Check any SnapMirror relationships too. Before anything replaces live data, get approval and use NetApp's guide for your version, or contact NetApp support. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>This command only lists snapshots:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by system.
-</code></pre></div>
-<h3 id="flexclone-for-non-destructive-test-restore">FlexClone for Non-Destructive Test Restore<a class="headerlink" href="#flexclone-for-non-destructive-test-restore" title="Permanent link">&para;</a></h3>
-<p>FlexClone creates an instant writable copy of a volume from a snapshot without consuming additional space. Use this to validate restore content before committing to a production restore:</p>
-<div class="admonition danger">
-<p class="admonition-title">Clone delete commands removed</p>
-<p>They were in the same block that creates the clone. If someone used the name of an existing volume, they could delete live data. Choose a new clone name, and mount it only on an isolated test host. Keep the clone until the data owner has checked it and approves its removal. Then have a second person check the <strong>exact</strong> name, and make sure that it's a clone and nothing uses it. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Create a FlexClone from a production snapshot</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>-flexclone<span class="w"> </span>&lt;clone_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>-parent-volume<span class="w"> </span>&lt;source_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span>-parent-snapshot<span class="w"> </span>&lt;snap_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;clone_name&gt;
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Mount and verify the data</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Volume "clone_name" already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Junction path "/&lt;clone_name&gt;" is already in use</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="snapmirror-relationship-types">SnapMirror Relationship Types<a class="headerlink" href="#snapmirror-relationship-types" title="Permanent link">&para;</a></h2>
-<p><img alt="SnapMirror Relationship Types" src="../../../../../../assets/storage-netapp-ontap-operations-backup-restore-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="snapmirror-failover-dr-restore">SnapMirror Failover (DR Restore)<a class="headerlink" href="#snapmirror-failover-dr-restore" title="Permanent link">&para;</a></h2>
-<p>SnapMirror replicates volumes asynchronously to a destination cluster or SVM. The destination volume is read-only under normal operation. Failover (breaking the relationship) makes it writable for disaster recovery.</p>
-<h3 id="dr-failover-sequence">DR Failover Sequence<a class="headerlink" href="#dr-failover-sequence" title="Permanent link">&para;</a></h3>
-<p>This shows an <strong>unplanned</strong> failover, when the source is down.</p>
-<p><img alt="DR Failover Sequence diagram" src="kroki-generated-5fe60da1-8483-3ea9-87f2-8981671504b1.svg" /></p>
-<h3 id="standard-failover-procedure">Standard Failover Procedure<a class="headerlink" href="#standard-failover-procedure" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">For a planned failover, use the SnapMirror steps</p>
-<p>If the source still works, follow the
-<a href="../../../snapmirror/operations/procedures/">planned failover steps</a>. Stop all writes,
-then run a final update and check that it worked <strong>before</strong> the break. Without this,
-<strong>newer data could be missing from the destination</strong>. If the source is down, use the
-unplanned failover steps on that page.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Failover commands removed: both copies could be used at once</p>
-<p>They didn't check that the source was stopped or cut off. Losing contact with it <strong>doesn't prove</strong> it's off. Follow the <a href="../../../snapmirror/operations/procedures/#failover-procedure">failover steps</a> in order, and stop if you aren't sure. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<h3 id="resync-after-primary-recovery">Resync After Primary Recovery<a class="headerlink" href="#resync-after-primary-recovery" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Resync can delete newer data</p>
-<p>The old steps ran a resync and then a break, without stopping writes to the DR copy or
-running a final update. <strong>Newer data could be lost.</strong> Before you resync, confirm which
-copy has the correct data, and keep a separate backup.</p>
-</div>
-<p>Follow the <a href="../../../snapmirror/operations/procedures/">SnapMirror resync and failback steps</a>.</p>
-<h3 id="svm-dr-full-svm-failover">SVM DR (Full SVM Failover)<a class="headerlink" href="#svm-dr-full-svm-failover" title="Permanent link">&para;</a></h3>
-<p>SVM DR replicates the entire SVM configuration — namespace, NFS exports, CIFS shares, LIF configuration, and data volumes — to a destination SVM. This enables full site failover including protocol configuration, not just volume data.</p>
-<div class="admonition danger">
-<p class="admonition-title">SVM failover command removed: it left out important steps</p>
-<p>It ran <code>break</code> on its own. SVM failover uses a <strong>different order</strong> from a volume, and both SVMs could be active. Follow the <a href="../../../snapmirror/operations/procedures/#svm-disaster-recovery">SVM disaster recovery steps</a> and NetApp's guide for your version. If you aren't sure, stop and contact NetApp support.</p>
-</div>
-<hr />
-<h2 id="snapvault-long-term-retention">SnapVault (Long-Term Retention)<a class="headerlink" href="#snapvault-long-term-retention" title="Permanent link">&para;</a></h2>
-<p>SnapVault uses the XDP (Extended Data Protection) relationship type to create independent backup copies with configurable long-term retention policies. Destination snapshots are independent of the source — source snapshots can be deleted without affecting SnapVault copies.</p>
-<h3 id="snapvault-relationship-setup">SnapVault Relationship Setup<a class="headerlink" href="#snapvault-relationship-setup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Create a SnapVault relationship (XDP type)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>-source-path<span class="w"> </span>&lt;src_svm&gt;:&lt;src_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>-type<span class="w"> </span>XDP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span>-policy<span class="w"> </span>XDPDefault
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Initialize (baseline transfer)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Monitor initialization progress</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-fields<span class="w"> </span>status,total-progress
-</code></pre></div>
-<h3 id="snapvault-policy-configuration">SnapVault Policy Configuration<a class="headerlink" href="#snapvault-policy-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show SnapMirror/SnapVault policies</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Show retention rules (rule names and keep values) on the default XDP policy</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span>-policy<span class="w"> </span>XDPDefault<span class="w"> </span>-instance
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Create a custom vault policy with 90-day retention</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span>-type<span class="w"> </span>vault
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>add-rule<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span>-snapmirror-label<span class="w"> </span>daily<span class="w"> </span>-keep<span class="w"> </span><span class="m">90</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Apply custom policy to a SnapVault relationship</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>snapmirror<span class="w"> </span>modify<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d
-</code></pre></div>
-<h3 id="manual-snapvault-update">Manual SnapVault Update<a class="headerlink" href="#manual-snapvault-update" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Trigger an immediate backup (manual update)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show vault relationship status</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>XDP
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Show snapshots on the vault destination</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vault_vol&gt;
-</code></pre></div>
-<h3 id="restoring-from-snapvault">Restoring from SnapVault<a class="headerlink" href="#restoring-from-snapvault" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Restore command removed: it wrote to the live source volume</p>
-<p>It could replace newer data. Protect the current data, and restore to a <strong>new, separate</strong> volume if you can. Have the data owner check it. Use the <a href="../../../snapmirror/operations/backup-restore/">restore steps</a>, and get approval before anything is written to a live volume. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="snapcenter-integration">SnapCenter Integration<a class="headerlink" href="#snapcenter-integration" title="Permanent link">&para;</a></h2>
-<p>SnapCenter provides application-consistent backup orchestration for ONTAP. It coordinates pre/post quiesce hooks with VMware, Oracle, SQL Server, SAP HANA, and other applications before triggering ONTAP snapshot creation, ensuring backup consistency beyond crash-consistent.</p>
-<p>SnapCenter capabilities relevant to ONTAP:
-- Application-consistent snapshot creation with pre-quiesce/post-quiesce hooks
-- SnapVault replication of application-consistent backups for long-term retention
-- Granular restore: file-level, LUN-level, or full volume restore from SnapCenter UI
-- Clone workflows: writable FlexClone provisioning from backups for dev/test</p>
-<p>See the <a href="../../../snapcenter/">SnapCenter section</a> for full configuration and restore procedures.</p>
-<hr />
-<h2 id="veeam-integration">Veeam Integration<a class="headerlink" href="#veeam-integration" title="Permanent link">&para;</a></h2>
-<p>Veeam Backup &amp; Replication integrates with ONTAP via the Veeam Storage Integration plugin, enabling backup directly from ONTAP storage snapshots. This avoids VM stun during backup — Veeam orchestrates ONTAP snapshots and reads backup data directly from the snapshot, bypassing the production I/O path.</p>
-<p>Key configuration points:
-- Register the ONTAP cluster in Veeam under <strong>Storage Infrastructure</strong> using the cluster-management LIF
-- Use a dedicated <code>vsadmin</code> service account with minimum required RBAC permissions
-- Configure SnapVault as the secondary target for Veeam backup jobs requiring off-array retention</p>
-<p>See the <a href="../../architecture/integrations/">Integrations</a> page for configuration commands.</p>
-<hr />
-<h2 id="backup-validation-procedures">Backup Validation Procedures<a class="headerlink" href="#backup-validation-procedures" title="Permanent link">&para;</a></h2>
-<p>Backup configurations must be validated periodically — not just configured and forgotten. Test restores confirm that backup data is usable and that the restore process is understood before an incident occurs.</p>
-<h3 id="monthly-validation-checklist">Monthly Validation Checklist<a class="headerlink" href="#monthly-validation-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot policies are configured and running on all protected volumes: <code>volume snapshot policy show</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> At least one snapshot exists from within the last 24 hours on all protected volumes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror relationships are healthy and lag is within RPO: <code>snapmirror show -fields lag-time,healthy</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapVault relationships have updated within the expected backup window: <code>snapmirror show -type XDP</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restore test: create a FlexClone from a recent production snapshot and verify data integrity</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DR test: confirm SnapMirror destination can be activated by running a break on a non-production relationship in a scheduled DR test</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapCenter or Veeam backup jobs showing success in the backup console</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport delivering successfully: <code>system node autosupport history show</code></li>
+<ul>
+<li><strong>Longer means more space.</strong> Each snapshot keeps the old version of what has changed</li>
+<li><strong>Databases and VMs</strong> need software that pauses the app, such as <a href="../../../snapcenter/">SnapCenter</a>. Without it, the copy is like after a power cut</li>
 </ul>
-<h3 id="restore-test-procedure-flexclone-based">Restore Test Procedure (FlexClone-Based)<a class="headerlink" href="#restore-test-procedure-flexclone-based" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Test clone delete commands removed</p>
-<p>They were in the same block that creates the clone, so it could be deleted before anyone checked it. A wrong name could delete live data. Mount the clone only on an isolated test host. Keep it until the test is recorded and the owner approves its removal. Then have a second person check the <strong>exact</strong> name, and make sure that it's a clone and nothing uses it. <strong>Don't paste this whole block.</strong> Run one step at a time. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. Identify the most recent snapshot on a production volume</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1">#    Choose the newest by its date</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. Create a FlexClone from the most recent snapshot</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>-flexclone<span class="w"> </span>&lt;vol&gt;-restore-test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>-parent-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span>-parent-snapshot<span class="w"> </span>&lt;most_recent_snap&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;vol&gt;-restore-test
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># 3. Mount the clone and verify data</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># (mount from an NFS client or attach to a test host)</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># 4. Record the restore test result and timestamp</span>
+<h2 id="get-one-file-back">Get One File Back<a class="headerlink" href="#get-one-file-back" title="Permanent link">&para;</a></h2>
+<p><strong>The user can do it:</strong></p>
+<ul>
+<li><strong>Linux:</strong> <code>cp -p /mnt/app01/.snapshot/daily.2026-12-30_0010/report.txt /mnt/app01/report-restored.txt</code></li>
+<li><strong>Windows:</strong> right-click the folder, then <em>Properties → Previous Versions</em></li>
+</ul>
+<p><strong>The administrator</strong> can also restore it inside ONTAP. This is quick, even for a very large file or a LUN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>restore-file<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-snapshot<span class="w"> </span>daily.2026-12-30_0010<span class="w"> </span>-path<span class="w"> </span>/report.txt<span class="w"> </span>-restore-path<span class="w"> </span>/report-restored.txt
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: FlexClone "vol-restore-test" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.</code></td>
-<td><strong>Stop. Don't unmount it to clear this error.</strong> Check the exact name and find out who's using it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Always use <code>-restore-path</code></p>
+<p>Without it, the current file is <strong>overwritten</strong>. Folders can't be restored this way.</p>
 </div>
-<h3 id="rpo-and-rto-reference">RPO and RTO Reference<a class="headerlink" href="#rpo-and-rto-reference" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Recovery Method</th>
-<th>RPO</th>
-<th>RTO</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Local snapshot restore (single file)</td>
-<td>Hourly (policy-dependent)</td>
-<td>Minutes</td>
-<td>Single file or directory</td>
-</tr>
-<tr>
-<td>Local snapshot restore (full volume)</td>
-<td>Hourly (policy-dependent)</td>
-<td>Minutes (small), hours (large)</td>
-<td>Full volume</td>
-</tr>
-<tr>
-<td>SnapMirror failover (volume DR)</td>
-<td>Minutes to hours (lag-dependent)</td>
-<td>15–30 minutes</td>
-<td>Volume(s); requires DR SVM</td>
-</tr>
-<tr>
-<td>SVM DR failover</td>
-<td>Minutes to hours (lag-dependent)</td>
-<td>30–60 minutes</td>
-<td>Full SVM including protocol config</td>
-</tr>
-<tr>
-<td>SnapVault restore</td>
-<td>Hours (last backup transfer)</td>
-<td>Hours (transfer time from vault)</td>
-<td>Full volume or selected files</td>
-</tr>
-<tr>
-<td>SnapCenter application restore</td>
-<td>Hours (last job run)</td>
-<td>Minutes to hours</td>
-<td>Application-consistent; granular</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="get-a-whole-volume-back">Get a Whole Volume Back<a class="headerlink" href="#get-a-whole-volume-back" title="Permanent link">&para;</a></h2>
+<p><strong>Don't start with a full restore.</strong> <code>volume snapshot restore</code> puts the whole volume back, and everything newer is lost. A clone shows you the old data <strong>next to</strong> the new data:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_app01<span class="w"> </span>-fields<span class="w"> </span>create-time
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-flexclone<span class="w"> </span>vol_app01_check<span class="w"> </span>-parent-volume<span class="w"> </span>vol_app01<span class="w"> </span>-parent-snapshot<span class="w"> </span>daily.2026-12-30_0010<span class="w"> </span>-junction-path<span class="w"> </span>/vol_app01_check
+</code></pre></div>
+<ol>
+<li>Mount the clone on a <strong>test server</strong>, and have the owner of the data check it</li>
+<li>Copy back only what's needed</li>
+<li>If really everything must go back, get approval, protect the newer data first, and follow NetApp's <a href="https://docs.netapp.com/us-en/ontap/data-protection/restore-contents-volume-snapshot-task.html">restore steps</a>. If the volume has SnapMirror copies, they must be updated straight afterwards</li>
+<li>Remove the clone later. Have a second person check the <strong>exact</strong> name, because it looks like the real volume</li>
+</ol>
+<h2 id="settings-of-the-cluster">Settings of the Cluster<a class="headerlink" href="#settings-of-the-cluster" title="Permanent link">&para;</a></h2>
+<p>ONTAP saves its own settings by itself, and stores them <a href="https://docs.netapp.com/us-en/ontap/system-admin/config-backup-file-concept.html">on several nodes</a>. <strong>No user data is in it.</strong> Send a copy to another place too (advanced rights):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>advanced
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>system<span class="w"> </span>configuration<span class="w"> </span>backup<span class="w"> </span>show
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>system<span class="w"> </span>configuration<span class="w"> </span>backup<span class="w"> </span>settings<span class="w"> </span>modify<span class="w"> </span>-destination<span class="w"> </span>https://backup.example.com/ontap/<span class="w"> </span>-username<span class="w"> </span>ontapbackup
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>system<span class="w"> </span>configuration<span class="w"> </span>backup<span class="w"> </span>settings<span class="w"> </span>set-password
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>admin
+</code></pre></div>
+<p><strong>Restoring them</strong> is a job for NetApp Support.</p>
+<h2 id="test-it">Test It<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<p>Once a quarter, and write down how long it took:</p>
+<ol>
+<li>Get one file back from a snapshot</li>
+<li>Clone a volume, and open the data on a test server</li>
+<li>Test the <a href="../../../snapmirror/operations/procedures/#test-failover">SnapMirror failover</a></li>
+</ol>
+<p><strong>How much you can lose</strong> is the time since the last snapshot or transfer. <strong>How long it takes</strong> is what your test shows, not what a table says.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>system health alert show</code> lists nothing new</li>
-<li><code>storage failover show</code> says that takeover is possible</li>
-<li><code>volume show -state !online</code> lists nothing unexpected</li>
+<li>The owner has opened the restored data</li>
+<li><code>volume snapshot show</code> lists a snapshot from today for each important volume</li>
+<li><code>snapmirror show -healthy false</code> lists nothing</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Ontap — Procedures</a></li>
-<li><a href="../health-checks/">Ontap — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ontap — Common Issues</a></li>
+<li><a href="../../../snapmirror/">SnapMirror</a></li>
+<li><a href="../../../snapcenter/">SnapCenter</a></li>
+<li><a href="../procedures/">Procedures</a></li>
 </ul>
 
 
@@ -9155,7 +8685,7 @@ copy has the correct data, and keep a separate backup.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed.">
+        <meta name="description" content="ONTAP commands that find nothing when a cluster is healthy, what to compare before and after a change, and when to act.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP commands that find nothing when a cluster is healthy, what to compare before and after a change, and when to act.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Health Checks - Chris KB" />
-<meta property="og:description" content="Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed." />
+<meta property="og:description" content="ONTAP commands that find nothing when a cluster is healthy, what to compare before and after a change, and when to act." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed." />
+<meta property="twitter:description" content="ONTAP commands that find nothing when a cluster is healthy, what to compare before and after a change, and when to act." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/health-checks.png" />
 </head>
   
@@ -2413,148 +2413,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#health-check-decision-flow" class="md-nav__link">
+  <a href="#if-something-is-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Health Check Decision Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#daily-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Daily Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cluster-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Cluster Health
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Cluster Health">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#node-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Node Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ha-pair-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HA Pair Status
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#disk-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disk Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#aggregate-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Aggregate Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#volume-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Volume Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#interface-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Interface Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ems-events-recent-errors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        EMS Events (Recent Errors)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pre-change-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pre-Change Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-summary-table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Summary Table
+        If Something Is Wrong
       
     </span>
   </a>
@@ -2606,7 +2468,7 @@
   <span class="md-ellipsis">
     
   
-    ONTAP — Install &amp; Upgrade
+    ONTAP — Upgrade
   
 
     
@@ -8616,7 +8478,7 @@
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">ONTAP — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">ONTAP — Upgrade</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8638,6 +8500,13 @@
       
       
       
+        <span class="md-tag">ontap</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">operations</span>
       
     
@@ -8650,287 +8519,111 @@
 
 <h1 id="ontap-health-checks">ONTAP — Health Checks<a class="headerlink" href="#ontap-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed.</p>
-<p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
+<p>Ask only for what is wrong. On a healthy cluster, the answer is empty.</p>
+<p><em>Applies to: ONTAP 9</em></p>
+</div>
+<p>For the daily look, use the <a href="../morning-health-check/">Morning Check</a>. This page is for a full check, such as <strong>before and after a change</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>Commands and options were compared with NetApp's <a href="https://docs.netapp.com/us-en/ontap-cli/index.html">ONTAP command reference</a>. Nothing here was run on a real cluster. <strong>ASA r2</strong> systems (such as ASA A70) work differently, so use NetApp's own pages for them.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <code>readonly</code> role is enough to look. Changes need <code>admin</code>, or <code>vsadmin</code> inside one SVM</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> the <code>readonly</code> role is enough</li>
+<li><strong>Risk:</strong> none. These commands only read</li>
+<li><strong>Compare:</strong> save the output before a change, and compare it afterwards</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Cluster health</strong> — <code>cluster show -health true</code> — all nodes should return Healthy</li>
-<li><strong>Node status</strong> — <code>system node show</code> — all nodes should be Online</li>
-<li><strong>Volume health</strong> — <code>volume show -state !online</code> — should return no entries</li>
-<li><strong>Aggregate status</strong> — <code>storage aggregate show -state !online</code> — should return no entries</li>
-<li><strong>Disk health</strong> — <code>storage disk show -broken</code> — should return no entries</li>
-<li><strong>SVM status</strong> — <code>vserver show -operational-state !running</code> — all SVMs should be Running</li>
-<li><strong>SnapMirror health</strong> — <code>snapmirror show -healthy false</code> — should return empty</li>
-<li><strong>NVRAM battery</strong> — <code>system node environment sensors show -type battery-life</code> — no sensor outside its normal range</li>
-</ol>
-<h2 id="health-check-decision-flow">Health Check Decision Flow<a class="headerlink" href="#health-check-decision-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Health Check Decision Flow diagram: cluster show storage failover show, storage disk show -broken, storage aggregate show, snapmirror show" src="kroki-generated-5240d086-dff3-3db9-b0be-e254865d26d8.svg" /></p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p>These should all say <code>There are no entries matching your query.</code></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>show<span class="w"> </span>-health<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-raidstatus<span class="w"> </span>!*normal*<span class="w"> </span>-fields<span class="w"> </span>raidstatus
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span><span class="w"> </span>-fields<span class="w"> </span>state,status,lag-time,unhealthy-reason
+</code></pre></div>
+<p><strong>An error isn't a good answer.</strong> If a command fails, that check hasn't been done.</p>
+<p>These always show something, so read the lines:</p>
 <table>
 <thead>
 <tr>
-<th>Check</th>
 <th>Command</th>
-<th>Notes</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>[ ] Run <code>cluster show</code></td>
-<td><code>cluster show</code></td>
-<td>verify all nodes are healthy and HA pairs are configured</td>
+<td><code>storage failover show</code></td>
+<td><em>Takeover Possible</em> is <code>true</code>, and <em>State</em> says <code>Connected to</code> the partner</td>
 </tr>
 <tr>
-<td>[ ] Run <code>storage disk show -broken</code></td>
-<td><code>storage disk show -broken</code></td>
-<td>confirm zero broken or failed disks</td>
+<td><code>storage aggregate show-spare-disks</code></td>
+<td>There are spare disks of each type in use</td>
 </tr>
 <tr>
-<td>[ ] Run <code>storage aggregate show -fields percent-used</code></td>
 <td><code>storage aggregate show -fields percent-used</code></td>
-<td>flag any aggregate above 85% used</td>
+<td>Below your own limit, for example 85%</td>
 </tr>
 <tr>
-<td>[ ] Run <code>snapmirror show -fields lag-time,healthy</code></td>
-<td><code>snapmirror show -fields lag-time,healthy</code></td>
-<td>confirm all relationships healthy and lag within RPO</td>
+<td><code>volume show -percent-used &gt;85 -fields percent-used,available</code></td>
+<td>Only volumes that you know about</td>
 </tr>
 <tr>
-<td>[ ] Run <code>system health alert show</code></td>
-<td><code>system health alert show</code></td>
-<td>review and action any active health alerts</td>
+<td><code>system node autosupport history show</code></td>
+<td>The newest messages say <code>sent-successful</code></td>
 </tr>
 <tr>
-<td>[ ] Run <code>storage failover show</code></td>
-<td><code>storage failover show</code></td>
-<td>confirm HA takeover state is normal on all nodes</td>
-</tr>
-<tr>
-<td>[ ] Run <code>volume show -fields volume,state,percent-used</code></td>
-<td><code>volume show -fields volume,state,percent-used</code></td>
-<td>confirm all volumes are online and below threshold</td>
-</tr>
-<tr>
-<td>[ ] Run <code>event log show -message-name callhome.*</code></td>
-<td><code>event log show -message-name callhome.*</code></td>
-<td>check for any callhome EMS events since last check</td>
+<td><code>event log show -severity EMERGENCY|ALERT|ERROR -time &gt;1d</code></td>
+<td>Nothing that you can't explain</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster node count and status match expected inventory</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every node shows <code>true</code> for takeover possible: <code>storage failover show</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No aggregates above 85% used (warning) or 90% (critical)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All SnapMirror relationships show <code>healthy: true</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No active health alerts with severity <code>error</code> or higher</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All SVMs are running: <code>svm show -state running</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Network interfaces all online: <code>network interface show -status-oper down</code> returns no results</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport last sent within expected interval: <code>system node autosupport history show</code></li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Cluster node and HA status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Aggregate capacity — flag anything above 85%</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>aggregate,percent-used,state
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Volume space usage across all SVMs</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>volume,state,percent-used
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># SnapMirror relationship health and lag time</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy,state
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Broken or failed disks</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Active health alerts</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>system<span class="w"> </span>health<span class="w"> </span>alert<span class="w"> </span>show
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Recent callhome EMS events</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>callhome.*
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># SVM and LIF status</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>svm<span class="w"> </span>show
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-</code></pre></div>
-<h2 id="cluster-health">Cluster Health<a class="headerlink" href="#cluster-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cluster<span class="w"> </span>show
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># All nodes should show health: true and eligibility: true</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>show
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Overall status should be: ok</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="if-something-is-wrong">If Something Is Wrong<a class="headerlink" href="#if-something-is-wrong" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Node prod-node-02 health: false</code></td>
-<td>Check node logs with <code>system node run -node prod-node-02 -command syslog tail</code> and resolve hardware or software faults before proceeding.</td>
+<td>A node was taken over</td>
+<td><a href="../../troubleshooting/common-issues/#a-node-was-taken-over">A node was taken over</a></td>
+</tr>
+<tr>
+<td>A broken disk</td>
+<td><a href="../../troubleshooting/common-issues/#a-disk-failed">A disk failed</a></td>
+</tr>
+<tr>
+<td>A full volume or local tier</td>
+<td><a href="../../troubleshooting/common-issues/#a-volume-is-full">A volume is full</a></td>
+</tr>
+<tr>
+<td>An address that's down or not at home</td>
+<td><a href="../../troubleshooting/common-issues/#an-address-is-down-or-in-the-wrong-place">Address in the wrong place</a></td>
+</tr>
+<tr>
+<td>A volume that's offline</td>
+<td><strong>Find out why first.</strong> Someone may have done it on purpose</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="node-health">Node Health<a class="headerlink" href="#node-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>system<span class="w"> </span>node<span class="w"> </span>show
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># All nodes should be: up</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>uptime,health
-</code></pre></div>
-<h3 id="ha-pair-status">HA Pair Status<a class="headerlink" href="#ha-pair-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Both nodes should show: Connected, Not in takeover</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Connected, Not in takeover</td>
-<td>Healthy — HA active</td>
-</tr>
-<tr>
-<td>Connected, Waiting for giveback</td>
-<td>Node in takeover; manual giveback may be needed</td>
-</tr>
-<tr>
-<td>Disconnected</td>
-<td>HA link down; investigate immediately</td>
-</tr>
-</tbody>
-</table>
-<h3 id="disk-health">Disk Health<a class="headerlink" href="#disk-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Any output here requires investigation</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>spare
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Confirm spare disks are available for RAID rebuild</span>
-</code></pre></div>
-<h3 id="aggregate-health">Aggregate Health<a class="headerlink" href="#aggregate-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Should return no output if all aggregates are healthy</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-raidstatus<span class="w"> </span>!*normal*<span class="w"> </span>-fields<span class="w"> </span>raidstatus
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Read any line that this shows</span>
-</code></pre></div>
-<h3 id="volume-health">Volume Health<a class="headerlink" href="#volume-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Should return no output under normal conditions</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;85<span class="w"> </span>-fields<span class="w"> </span>percent-used,available
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: invalid field name "state"</code></td>
-<td>Verify the field name is correct for your ONTAP version; use <code>volume show -fields ?</code> to list available fields.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="interface-health">Interface Health<a class="headerlink" href="#interface-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Any interfaces down should be investigated</span>
-</code></pre></div>
-<h3 id="ems-events-recent-errors">EMS Events (Recent Errors)<a class="headerlink" href="#ems-events-recent-errors" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-</code></pre></div>
-<h2 id="pre-change-checklist">Pre-Change Checklist<a class="headerlink" href="#pre-change-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All nodes <code>health: true</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA pair connected, not in takeover</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No broken disks; spares available</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All aggregates online</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All volumes online</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No critical EMS events in past 24 hours</li>
-</ul>
-<h2 id="health-summary-table">Health Summary Table<a class="headerlink" href="#health-summary-table" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Command</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cluster</td>
-<td><code>cluster show</code></td>
-<td>health: true</td>
-</tr>
-<tr>
-<td>HA</td>
-<td><code>storage failover show</code></td>
-<td>Connected</td>
-</tr>
-<tr>
-<td>Disks</td>
-<td><code>storage disk show -broken</code></td>
-<td>No output</td>
-</tr>
-<tr>
-<td>Aggregates</td>
-<td><code>storage aggregate show -state !online</code></td>
-<td>No output</td>
-</tr>
-<tr>
-<td>Volumes</td>
-<td><code>volume show -state !online</code></td>
-<td>No output</td>
-</tr>
-<tr>
-<td>EMS</td>
-<td><code>event log show -severity EMERGENCY</code>, then the same with <code>ALERT</code> and <code>ERROR</code></td>
-<td>No events listed. A command error isn't a pass</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><strong>Two problems at once?</strong> Start with the node, then the disks, then space, then replication.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>system health alert show</code> lists nothing new</li>
-<li><code>storage failover show</code> says that takeover is possible</li>
-<li><code>volume show -state !online</code> lists nothing unexpected</li>
+<li>Every command gave an answer, and none an error</li>
+<li>You can explain each line that was shown</li>
+<li>After a change: nothing is new, compared with before</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Ontap — Procedures</a></li>
-<li><a href="../cli-reference/">Ontap — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ontap — Common Issues</a></li>
+<li><a href="../morning-health-check/">Morning Check</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -8954,7 +8647,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
   </span>
 
     
@@ -9002,7 +8695,7 @@
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">ONTAP — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">ONTAP — Upgrade</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9021,7 +8714,7 @@
     </a>
 
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: ONTAP — Install &amp; Upgrade">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: ONTAP — Upgrade">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9060,13 +8753,13 @@
         
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: ONTAP — Install &amp;amp; Upgrade">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: ONTAP — Upgrade">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                ONTAP — Install &amp; Upgrade
+                ONTAP — Upgrade
               </div>
             </div>
             <div class="md-footer__button md-icon">

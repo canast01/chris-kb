@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about ONTAP: versions, thin volumes, full local tiers, snapshots, upgrades and slow storage.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-12-31", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about ONTAP: versions, thin volumes, full local tiers, snapshots, upgrades and slow storage.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp ONTAP — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about ONTAP: versions, thin volumes, full local tiers, snapshots, upgrades and slow storage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp ONTAP — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about ONTAP: versions, thin volumes, full local tiers, snapshots, upgrades and slow storage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/operations/faq.png" />
 </head>
   
@@ -2363,10 +2363,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#general" class="md-nav__link">
+  <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        General
+        Versions
       
     </span>
   </a>
@@ -2374,10 +2374,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
+  <a href="#space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration
+        Space
       
     </span>
   </a>
@@ -2385,10 +2385,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#operations" class="md-nav__link">
+  <a href="#data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Operations
+        Data
       
     </span>
   </a>
@@ -2396,21 +2396,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#trouble" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-and-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup and Recovery
+        Trouble
       
     </span>
   </a>
@@ -2421,7 +2410,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -2479,7 +2468,7 @@
   <span class="md-ellipsis">
     
   
-    ONTAP — Install &amp; Upgrade
+    ONTAP — Upgrade
   
 
     
@@ -8529,39 +8518,45 @@
 
 
 <h1 id="netapp-ontap-frequently-asked-questions">NetApp ONTAP — Frequently Asked Questions<a class="headerlink" href="#netapp-ontap-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: NetApp ONTAP 9.18.1–9.20.1</em></p>
 <div class="kb-summary">
-<p>Common questions about NetApp ONTAP operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers, with links to the steps.</p>
+<p><em>Applies to: ONTAP 9</em></p>
 </div>
-<h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What ONTAP version is recommended for new deployments?</strong>
-A: The current release is ONTAP 9.20.1 (November 2026); 9.19.1 (July 2026) and 9.18.1 (November 2025) are the previous releases (<a href="https://docs.netapp.com/us-en/ontap/release-notes/release-support-reference.html">ONTAP 9 release support</a>). Choose a release supported on your hardware (NetApp Hardware Universe) and apply its latest patch release; NetApp publishes Minimum Recommended ONTAP releases on the NetApp Support Site. Check with <code>version</code> from ONTAP CLI or System Manager → Cluster → Software. Always apply the latest patch release.</p>
-<p><strong>Q: How do I check the current NetApp ONTAP version?</strong>
-A: <code>version</code></p>
-<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default volume guarantee and when should it change?</strong>
-A: Default is <code>volume</code> guarantee (thick provisioning). Switch to <code>none</code> (thin provisioning) to allow overcommitment: <code>volume modify -volume vol1 -space-guarantee none</code>. Monitor aggregate space carefully when thin provisioning.</p>
-<p><strong>Q: How do I enable ONTAP inline deduplication and compression?</strong>
-A: <code>volume efficiency on -volume vol1</code> enables inline dedup and compression. Verify: <code>volume efficiency show -volume vol1</code>. For AFF arrays, both are enabled by default. Expected savings: 2-5x for typical workloads.</p>
-<h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I perform an ONTAP rolling upgrade without downtime?</strong>
-A: Use ONTAP automated non-disruptive upgrade (ANDU): download the image with <code>cluster image package get -url &lt;url&gt;</code>, then start the update with <code>cluster image update -version &lt;version&gt;</code>. ANDU upgrades nodes one at a time, taking over and giving back storage. Monitor with <code>cluster image show-update-progress</code> and verify with <code>cluster image show</code>.</p>
-<p><strong>Q: What is the correct procedure to create a new SVM and NFS export?</strong>
-A: <code>vserver create -vserver nfs_svm -rootvolume root -rootvolume-security-style unix</code>. Add data LIF. Create volume. Add export policy. Verify: <code>vserver show -vserver nfs_svm</code>. Test mount from a client.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: ONTAP shows 'Aggregate is nearly full'. What does it mean?</strong>
-A: Aggregate space usage is above 90%. ONTAP restricts new volume creation and thin-provisioned writes above 98%. Add drives, move volumes to another aggregate, or delete snapshots to reclaim space immediately.</p>
-<p><strong>Q: NFS/iSCSI latency increased — where do I start?</strong>
-A: Check <code>qos statistics performance show</code> for workload latency breakdown. Review <code>statistics show -object volume</code> for per-volume IOPS. Check aggregate disk busy % with <code>storage aggregate show-space</code>. Review network with <code>network interface show</code>.</p>
-<h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up ONTAP configuration?</strong>
-A: ONTAP automatically backs up configuration to all nodes. Manual export: <code>system configuration backup upload</code>. For disaster recovery, configure SnapMirror for data and MetroCluster for HA. Test failover quarterly.</p>
-<p><strong>Q: Can I restore a single file from an ONTAP snapshot?</strong>
-A: Yes — access the <code>.snapshot</code> directory in any NFS mount (<code>ls /mnt/vol1/.snapshot</code>). Copy the file directly from the snapshot directory. For block (iSCSI/FC), use SnapRestore: <code>volume snapshot restore-file -volume vol -snapshot snap -path /file</code>.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Which version should I use?</strong>
+The newest patch of a version that your hardware and servers support. The newest is 9.20.1 (November 2026). See <a href="../install-upgrade/#which-steps-are-allowed">the dates and steps</a>.</p>
+<p><strong>Q: How do I see my version?</strong>
+<code>version</code>, or <code>cluster image show</code> for each node.</p>
+<p><strong>Q: Does an upgrade stop the service?</strong>
+Not with two or more nodes. There are short pauses. With a single node, yes. <a href="../install-upgrade/">Upgrade</a></p>
+<h2 id="space">Space<a class="headerlink" href="#space" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Are volumes thin or thick?</strong>
+On all-flash systems, new volumes are <strong>thin</strong> (<code>-space-guarantee none</code>). On others, they're thick (<code>volume</code>). You can choose for each volume.</p>
+<p><strong>Q: What happens when a local tier is full?</strong>
+Writes to thin volumes <strong>fail</strong>, even if the volume itself has room. Act early. <a href="../../troubleshooting/common-issues/#a-local-tier-aggregate-is-full">A local tier is full</a></p>
+<p><strong>Q: Why is space still used after I deleted files?</strong>
+The snapshots still hold them. The space comes back when the last snapshot with those files is gone.</p>
+<p><strong>Q: How much does deduplication save?</strong>
+It depends on your data. Look at your own numbers: <code>storage aggregate show-efficiency</code>.</p>
+<h2 id="data">Data<a class="headerlink" href="#data" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Is a snapshot a backup?</strong>
+No. It's on the same disks. <a href="../backup-restore/">What protects from what</a></p>
+<p><strong>Q: Can I get one file back?</strong>
+Yes, from the hidden folder <code>.snapshot</code>, or <em>Previous Versions</em> in Windows. <a href="../backup-restore/#get-one-file-back">Get one file back</a></p>
+<p><strong>Q: Can I move a volume while it's in use?</strong>
+Yes, inside the cluster. <a href="../procedures/#move-a-volume">Move a volume</a></p>
+<h2 id="trouble">Trouble<a class="headerlink" href="#trouble" title="Permanent link">&para;</a></h2>
+<p><strong>Q: A new NFS client gets "access denied". Why?</strong>
+Most often the export policy. The policy <code>default</code> has no rules at first. Test it with <a href="../procedures/#nfs-let-a-server-in">check-access</a>.</p>
+<p><strong>Q: Storage is slow. Where do I start?</strong>
+With <code>qos statistics volume latency show</code>. It shows in which part the time is lost. <a href="../../troubleshooting/common-issues/#storage-is-slow">Storage is slow</a></p>
+<p><strong>Q: What are LIF, SVM and aggregate?</strong>
+A <strong>LIF</strong> is an address that can move between ports. An <strong>SVM</strong> is a storage server inside the cluster. An <strong>aggregate</strong> is a group of disks, and is now called a <em>local tier</em>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">NetApp ONTAP Operations</a></li>
-<li><a href="../../../../../troubleshooting/">NetApp ONTAP Troubleshooting</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../health-checks/">Health Checks</a></li>
+<li><a href="../../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
 
@@ -8585,7 +8580,7 @@ A: Yes — access the <code>.snapshot</code> directory in any NFS mount (<code>l
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
   </span>
 
     
