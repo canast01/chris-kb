@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup.">
+        <meta name="description" content="First actions when files are being encrypted: disconnect, call security, save evidence, protect the backups and restore only clean data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "First actions when files are being encrypted: disconnect, call security, save evidence, protect the backups and restore only clean data.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="INC-003: Ransomware / Crypto Attack Detected - Chris KB" />
-<meta property="og:description" content="P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup." />
+<meta property="og:description" content="First actions when files are being encrypted: disconnect, call security, save evidence, protect the backups and restore only clean data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/ransomware-detection.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="INC-003: Ransomware / Crypto Attack Detected - Chris KB" />
-<meta property="twitter:description" content="P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup." />
+<meta property="twitter:description" content="First actions when files are being encrypted: disconnect, call security, save evidence, protect the backups and restore only clean data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/ransomware-detection.png" />
 </head>
   
@@ -6262,10 +6262,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#first-fifteen-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        First Fifteen Minutes
       
     </span>
   </a>
@@ -6273,60 +6273,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#immediate-response-first-15-minutes" class="md-nav__link">
+  <a href="#signs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Immediate Response (First 15 Minutes)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Immediate Response (First 15 Minutes)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#step-1-isolate-affected-hosts-from-network" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 1 — Isolate affected hosts from network
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#step-2-notify-immediately" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 2 — Notify immediately
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#step-3-do-not-pay-ransom" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 3 — Do NOT pay ransom
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#isolate-determine-scope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Isolate — Determine Scope
+        Signs
       
     </span>
   </a>
@@ -6334,10 +6284,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#preserve-evidence" class="md-nav__link">
+  <a href="#dont" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Preserve Evidence
+        Don't
       
     </span>
   </a>
@@ -6345,10 +6295,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#assess-clean-backups" class="md-nav__link">
+  <a href="#evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Assess Clean Backups
+        Evidence
       
     </span>
   </a>
@@ -6356,49 +6306,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-options" class="md-nav__link">
+  <a href="#which-copies-are-still-good" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Options
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Recovery Options">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#option-a-pure-safemode-restore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option A — Pure SafeMode Restore
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#option-b-veeam-restore-from-hardened-repository" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option B — Veeam Restore from Hardened Repository
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#communication-template" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Communication Template
+        Which Copies Are Still Good?
       
     </span>
   </a>
@@ -6406,10 +6317,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-incident" class="md-nav__link">
+  <a href="#restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Incident
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -6420,7 +6342,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7020,154 +6942,100 @@
 
 
 <h1 id="inc-003-ransomware-crypto-attack-detected">INC-003: Ransomware / Crypto Attack Detected<a class="headerlink" href="#inc-003-ransomware-crypto-attack-detected" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup. Do NOT reboot affected systems before evidence capture.</p>
+<p>Files are being encrypted, or a ransom note appears. Disconnect the systems, call security, protect the backups. Restore comes much later.</p>
+<p><em>Applies to: VMware, storage and backup environments</em></p>
 </div>
-<p><img alt="INC-003: Ransomware / Crypto Attack Detected" src="../../../assets/reference-incident-response-ransomware-detection.svg" /></p>
-<blockquote>
-<p><strong>Severity: P0</strong> — Engage security team and management immediately. Contact cyber insurance before taking any recovery actions.</p>
-</blockquote>
-<p><img alt="INC-003: Ransomware / Crypto Attack Detected diagram: Responder, Incident Response System, Dependent System" src="kroki-generated-c1107b2d-9185-3965-b102-976f1d66c805.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Mass file rename or encryption across shared datastores</li>
-<li>Changed file extensions (<code>.locked</code>, <code>.encrypted</code>, random strings)</li>
-<li>Ransom note file found on shared storage or VM desktops</li>
-<li>Sudden spike in CPU and storage write I/O across multiple VMs</li>
-<li>Antivirus / EDR alerts for known ransomware signatures</li>
-<li>NSX DFW alert: high-volume lateral movement between VMs</li>
-</ul>
-<h2 id="immediate-response-first-15-minutes">Immediate Response (First 15 Minutes)<a class="headerlink" href="#immediate-response-first-15-minutes" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p><strong>Do NOT reboot affected VMs</strong> — memory forensics may be possible and rebooting destroys evidence.</p>
-</blockquote>
-<h3 id="step-1-isolate-affected-hosts-from-network">Step 1 — Isolate affected hosts from network<a class="headerlink" href="#step-1-isolate-affected-hosts-from-network" title="Permanent link">&para;</a></h3>
-<p>Via NSX DFW (preferred) — add an emergency block rule for the affected VM IP range:
-NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from affected IP range.</p>
-<p>Via physical network if NSX unavailable: notify network team to isolate the port-group or VLAN at the switch level.</p>
-<h3 id="step-2-notify-immediately">Step 2 — Notify immediately<a class="headerlink" href="#step-2-notify-immediately" title="Permanent link">&para;</a></h3>
+<p><img alt="INC-003: Ransomware / Crypto Attack Detected diagram: Disconnect from the network, Call security. Use the phone, Protect backups and snapshots, Save evidence" src="kroki-generated-e1c08a91-e514-3a08-a0df-ecbc29f128cb.svg" /></p>
+<p><strong>This is a P1 from the first minute,</strong> also at night, and also if you aren't sure.</p>
+<h2 id="first-fifteen-minutes">First Fifteen Minutes<a class="headerlink" href="#first-fifteen-minutes" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Security team lead</li>
-<li>IT management / CISO</li>
-<li>Cyber insurance provider — <strong>call before any recovery action</strong> as this may affect your claim</li>
+<li><strong>Disconnect the affected systems from the network.</strong> Leave them switched on: the memory can hold evidence, and sometimes a key.<ul>
+<li>A VM: <em>Edit Settings</em>, then clear <em>Connected</em> at its network adapter</li>
+<li>Many systems: ask the network team to cut them off at the switch</li>
+<li><strong>Only if you can't disconnect a system,</strong> switch it off (<a href="https://www.cisa.gov/stopransomware/ive-been-hit-ransomware">CISA</a>)</li>
+</ul>
+</li>
+<li><strong>Call the security team and your manager.</strong> Use the phone. The attacker may read your mail and chat.</li>
+<li><strong>Let security lead.</strong> They tell you who else must know: management, lawyers, the insurer, the police, the data protection authority. Some of these have deadlines.</li>
+<li><strong>Protect the backups.</strong> Disconnect the backup server and the repositories if they aren't affected yet. Stop jobs that delete old restore points.</li>
+<li><strong>Stop replication</strong> if security agrees. It can copy the damage to the other site.</li>
+<li><strong>Write down</strong> every step with the time.</li>
 </ol>
-<h3 id="step-3-do-not-pay-ransom">Step 3 — Do NOT pay ransom<a class="headerlink" href="#step-3-do-not-pay-ransom" title="Permanent link">&para;</a></h3>
+<h2 id="signs">Signs<a class="headerlink" href="#signs" title="Permanent link">&para;</a></h2>
 <ul>
-<li>No guarantee of decryption key delivery</li>
-<li>Marks the organisation as a paying target</li>
-<li>May violate sanctions regulations depending on threat actor</li>
+<li>Many files get new names or endings, or can't be opened</li>
+<li>Notes that ask for money</li>
+<li>Snapshots or backups disappear, or somebody changed the backup jobs</li>
+<li>Very high write load on many VMs at once</li>
+<li>Alerts from the virus scanner, the storage or the backup software</li>
 </ul>
-<h2 id="isolate-determine-scope">Isolate — Determine Scope<a class="headerlink" href="#isolate-determine-scope" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># List all VMs and datastore usage</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span><span class="n">PowerState</span><span class="p">,@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Datastore'</span><span class="p">;</span><span class="n">e</span><span class="p">={(</span><span class="nb">Get-Datastore</span> <span class="n">-VM</span> <span class="nv">$_</span><span class="p">).</span><span class="n">Name</span><span class="p">}}</span> <span class="p">|</span> <span class="nb">Sort </span><span class="n">Datastore</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Check if backup repos are reachable</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span><span class="n">FriendlyPath</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span> <span class="n">Name</span><span class="p">=</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Reachable</span><span class="p">=(</span><span class="nb">Test-Path</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FriendlyPath</span><span class="p">)</span> <span class="p">}</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
-</code></pre></div>
-<p>Questions to answer:
-- Which VMs are actively encrypting? (check write IOPS per VM in vCenter)
-- Which datastores are impacted?
-- Has the encryption reached backup repositories?</p>
-<h2 id="preserve-evidence">Preserve Evidence<a class="headerlink" href="#preserve-evidence" title="Permanent link">&para;</a></h2>
-<p>Before any recovery action:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Snapshot affected VMs with memory capture</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s2">"AffectedVM"</span> <span class="p">|</span> <span class="nb">New-Snapshot</span> <span class="n">-Name</span> <span class="s2">"Forensic-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmm</span><span class="p">)</span><span class="s2">"</span> <span class="n">-Memory</span><span class="p">:</span><span class="nv">$true</span> <span class="n">-Quiesce</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
+<h2 id="dont">Don't<a class="headerlink" href="#dont" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">These mistakes can't be undone</p>
 <ul>
-<li>Export NSX flow logs: NSX Manager → Operations → Flow Monitoring → Export last 24h</li>
-<li>Capture Windows Event logs from unaffected domain controllers before they are targeted</li>
-<li>Record the exact time of first observed symptoms</li>
+<li><strong>Don't delete snapshots,</strong> and don't go back to one. You would destroy evidence and newer data</li>
+<li><strong>Don't clean up, scan or patch</strong> affected systems before security has their copy</li>
+<li><strong>Don't sign in to affected systems with an admin account.</strong> The attacker can steal it</li>
+<li><strong>Don't connect a backup</strong> to a network where the attacker may still be</li>
+<li><strong>Don't answer the attacker,</strong> and don't pay, on your own. That's a decision for management, lawyers and the police</li>
 </ul>
-<h2 id="assess-clean-backups">Assess Clean Backups<a class="headerlink" href="#assess-clean-backups" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Find restore points before suspected infection time</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$infectionTime</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="s2">"2026-06-21 08:00"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-VBRRestorePoint</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-lt</span> <span class="nv">$infectionTime</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span><span class="n">CreationTime</span><span class="p">,@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'SizeGB'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">ApproxSize</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span> <span class="p">|</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-</code></pre></div>
-<p>Check Pure SafeMode snapshots (immutable — cannot be deleted by ransomware):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>puresnapshot<span class="w"> </span>list<span class="w"> </span>--pgrouplist<span class="w"> </span>&lt;pgroup&gt;<span class="w"> </span>--sort<span class="w"> </span>created<span class="w"> </span>--reverse
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Verify eradication period (default 24h) has not expired</span>
-</code></pre></div></p>
-<p>Check Veeam Hardened Repository: confirm immutability lock is active and unexpired.</p>
-<h2 id="recovery-options">Recovery Options<a class="headerlink" href="#recovery-options" title="Permanent link">&para;</a></h2>
+</div>
+<h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
+<p>Security decides what they need. The steps for memory, disks and logs, with commands: <a href="../../../security/incident-handling/operations/procedures/#save-evidence">Save evidence</a>.</p>
+<p>A VM snapshot <strong>with memory</strong> can help them, but it needs space on the datastore. Check that first, and ask.</p>
+<h2 id="which-copies-are-still-good">Which Copies Are Still Good?<a class="headerlink" href="#which-copies-are-still-good" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>RPO</th>
-<th>Complexity</th>
-<th>When to Use</th>
+<th>Copy</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pure SafeMode snapshot restore</td>
-<td>Depends on the snapshot</td>
-<td>High</td>
-<td>Only with approval from the security team, to a <strong>new, isolated</strong> volume</td>
+<td>Backups that can't be changed</td>
+<td>Is the lock still active? When does it end?</td>
 </tr>
 <tr>
-<td>Veeam Hardened Repo restore</td>
-<td>Hours</td>
-<td>Medium</td>
-<td>VM-level encryption</td>
+<td>Copies that are offline, such as tape</td>
+<td>Keep them offline</td>
 </tr>
 <tr>
-<td>VM snapshot revert</td>
-<td>Depends on the snapshot</td>
-<td>High</td>
-<td><strong>Not for an affected VM until evidence is safe.</strong> It discards newer data. Get approval from security and the data owner</td>
+<td>Storage snapshots that are locked (Pure SafeMode, ONTAP SnapLock)</td>
+<td>How long are they kept? Ask the vendor to help you keep them longer</td>
 </tr>
 <tr>
-<td>Rebuild from template</td>
-<td>Zero</td>
-<td>High</td>
-<td>Patient zero VMs with no clean snapshot</td>
+<td>Normal snapshots</td>
+<td>The attacker may have deleted or changed them</td>
 </tr>
 </tbody>
 </table>
-<h3 id="option-a-pure-safemode-restore">Option A — Pure SafeMode Restore<a class="headerlink" href="#option-a-pure-safemode-restore" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Overwrite command removed: it could destroy evidence and current data</p>
-<p><strong>Don't use saved copies, or overwrite any volume.</strong> A snapshot from before the first symptom <strong>isn't proof that it's clean</strong>. Protect the evidence and every copy. With approval from the security team and data owner, contact Pure support and restore to a <strong>new</strong> volume on an isolated system. Have security scan it and the data owner check it before it's used.</p>
-<p>Replication may have copied the damage. Don't force an update, fail over or resync until security has checked both copies. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<h3 id="option-b-veeam-restore-from-hardened-repository">Option B — Veeam Restore from Hardened Repository<a class="headerlink" href="#option-b-veeam-restore-from-hardened-repository" title="Permanent link">&para;</a></h3>
+<p><strong>Older than the first sign doesn't mean clean.</strong> Attackers are often in the network for days or weeks before. Veeam can look for the <a href="../../../backup/products/veeam/security/malware-detection/#find-the-last-clean-restore-point">last clean restore point</a>.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<p>Only when security says that the attacker is out:</p>
 <ol>
-<li>Veeam Console → Home → Backups → Disk</li>
-<li>Right-click job → Restore → Entire VM</li>
-<li>Select restore point from <strong>before</strong> the infection timestamp</li>
-<li>Restore to isolated network first, validate, then reconnect</li>
+<li><strong>Build a separate network</strong> for the restore.</li>
+<li><strong>Start with</strong> Active Directory, DNS and vCenter. Everything else needs them.</li>
+<li><strong>Restore as new VMs or volumes,</strong> never over the old ones.</li>
+<li><strong>Scan them</strong> during the restore: <a href="../../../backup/products/veeam/security/malware-detection/#secure-restore">Secure Restore</a>.</li>
+<li><strong>Change the passwords</strong> of all admin and service accounts before you connect anything.</li>
+<li>The app owner checks the data. Then you connect it.</li>
 </ol>
-<h2 id="communication-template">Communication Template<a class="headerlink" href="#communication-template" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Status: Contained / Investigating / Recovering
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Affected systems: [list]
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Impact: [describe user/service impact]
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Actions taken: [isolation steps, backup assessment, recovery plan]
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Next update: [time]
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Incident commander: [name/channel]
-</code></pre></div>
-<h2 id="post-incident">Post-Incident<a class="headerlink" href="#post-incident" title="Permanent link">&para;</a></h2>
-<p>After recovery is confirmed and validated:</p>
-<ol>
-<li><strong>Forensics handoff</strong> — preserve snapshots and logs for investigation team</li>
-<li><strong>Root cause</strong> — identify patient zero: phishing email, exposed RDP, unpatched service</li>
-<li><strong>Remediation</strong> — patch the vulnerability, reset all credentials, review NSX DFW rules</li>
-<li><strong>Backup validation</strong> — run SureBackup against all restored VMs</li>
-<li><strong>Lessons learned</strong> — document full timeline, response quality, gaps identified</li>
-</ol>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Security has closed the way in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All restored systems are scanned, and are patched</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Old passwords and keys no longer work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New backups run, to a place that can't be changed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The report is written: what happened, and what would have shown it earlier</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../virtualization/vmware/products/nsx/security/">NSX Security Operations</a></li>
-<li><a href="../../../backup/products/veeam/operations//">Veeam Backup Operations</a></li>
-<li><a href="../../../storage/products/pure/flasharray/operations//">Pure FlashArray Operations</a></li>
-<li><a href="../../../storage/runbooks/dr-failover-vmware-srm-snapmirror/">DR Failover Runbook</a></li>
+<li><a href="../../../security/incident-handling/operations/procedures/">Incident handling, step by step</a></li>
+<li><a href="../../../security/incident-handling/operations/">Be ready before it happens</a></li>
+<li><a href="https://www.cisa.gov/stopransomware/ransomware-guide">#StopRansomware Guide (CISA)</a></li>
+<li><a href="../">Incident playbooks</a></li>
 </ul>
 
 
@@ -7191,7 +7059,7 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:20:40 UTC"><span class="timeago" datetime="2027-01-01T03:20:40+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:20:40 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status.">
+        <meta name="description" content="First actions when vCenter does not answer: what still works, how to find the failed layer, and what not to do before the cause is known.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-001: vCenter Server Unreachable", "url": "https://chrisanastasiadis.com/reference/incident-response/vcenter-unreachable/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-001: vCenter Server Unreachable", "url": "https://chrisanastasiadis.com/reference/incident-response/vcenter-unreachable/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "First actions when vCenter does not answer: what still works, how to find the failed layer, and what not to do before the cause is known.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="INC-001: vCenter Server Unreachable - Chris KB" />
-<meta property="og:description" content="P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status." />
+<meta property="og:description" content="First actions when vCenter does not answer: what still works, how to find the failed layer, and what not to do before the cause is known." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/vcenter-unreachable.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/incident-response/vcenter-unreachable/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="INC-001: vCenter Server Unreachable - Chris KB" />
-<meta property="twitter:description" content="P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status." />
+<meta property="twitter:description" content="First actions when vCenter does not answer: what still works, how to find the failed layer, and what not to do before the cause is known." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/vcenter-unreachable.png" />
 </head>
   
@@ -6346,10 +6346,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#first-ten-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        First Ten Minutes
       
     </span>
   </a>
@@ -6357,10 +6357,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#immediate-triage-first-5-min" class="md-nav__link">
+  <a href="#look-before-you-restart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Immediate Triage (first 5 min)
+        Look Before You Restart
       
     </span>
   </a>
@@ -6368,10 +6368,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#isolate" class="md-nav__link">
+  <a href="#dont" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Isolate
+        Don't
       
     </span>
   </a>
@@ -6379,91 +6379,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#diagnose" class="md-nav__link">
+  <a href="#restore-is-the-last-choice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnose
+        Restore Is the Last Choice
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Diagnose">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#check-vcenter-vm-in-vsphere-host-client" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check vCenter VM in vSphere Host Client
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#check-vcenter-logs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check vCenter logs
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#fix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Fix
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Fix">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#procedure-a-restart-vcenter-services-scenario-b" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Procedure A: Restart vCenter services (scenario B)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#procedure-b-restart-vcenter-vm-scenario-a" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Procedure B: Restart vCenter VM (scenario A)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#procedure-c-restore-from-backup-catastrophic-failure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Procedure C: Restore from backup (catastrophic failure)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -6479,10 +6401,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-incident" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Incident
+        See also
       
     </span>
   </a>
@@ -6998,170 +6920,104 @@
 
 
 <h1 id="inc-001-vcenter-server-unreachable">INC-001: vCenter Server Unreachable<a class="headerlink" href="#inc-001-vcenter-server-unreachable" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status.</p>
+<p>vCenter doesn't answer. The VMs keep running, so you have time to look before you restart anything.</p>
+<p><em>Applies to: vSphere 8 and 9</em></p>
 </div>
-<p><img alt="INC-001: vCenter Server Unreachable" src="../../../assets/reference-incident-response-vcenter-unreachable.svg" /></p>
-<p><strong>Severity:</strong> P1<br />
-<strong>Typical resolution time:</strong> 15–60 min (service restart) / 2–4 hr (VM restore) / 4–8 hr (backup restore)</p>
-<hr />
-<p><img alt="INC-001: vCenter Server Unreachable diagram: Responder, Incident Response System, Dependent System" src="kroki-generated-a6adc946-d880-3889-a60e-31261d2d0aa5.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
-<ul>
-<li>vSphere Client returns "503 Service Unavailable" or connection timeout</li>
-<li>PowerCLI <code>Connect-VIServer</code> fails with authentication or unreachable errors</li>
-<li>vCenter IP not responding to HTTPS on port 443</li>
-<li>Monitoring alerts for <code>vc.vmware.com</code> service down</li>
-<li>HA/DRS events stopped appearing in event log</li>
-<li>Scheduled tasks and alarms silent</li>
-</ul>
-<hr />
-<h2 id="immediate-triage-first-5-min">Immediate Triage (first 5 min)<a class="headerlink" href="#immediate-triage-first-5-min" title="Permanent link">&para;</a></h2>
-<p><strong>1. Ping vCenter from your workstation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ping<span class="w"> </span>vcenter.corp.local
-</code></pre></div>
-<p><strong>2. Attempt HTTPS connectivity:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-s<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://vcenter.corp.local
-</code></pre></div>
-<p>Expected: <code>200</code> or <code>302</code>. Anything else means the web service is down.</p>
-<p><strong>3. Check from a different host (rule out network segmentation):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># From an ESXi host via SSH</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span><span class="m">192</span>.168.1.10<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span><span class="m">192</span>.168.1.10<span class="w"> </span><span class="m">5480</span>
-</code></pre></div>
-<p><strong>4. SSH to vCenter appliance and check service status:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ssh<span class="w"> </span>root@vcenter.corp.local
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>service-control<span class="w"> </span>--status
-</code></pre></div>
-<p>Look for services in <code>stopped</code> state, especially <code>vpxd</code>, <code>vmware-vpostgres</code>, <code>vmware-rhttpproxy</code>.</p>
-<hr />
-<h2 id="isolate">Isolate<a class="headerlink" href="#isolate" title="Permanent link">&para;</a></h2>
-<p>Determine which of three scenarios applies before proceeding:</p>
-<p><img alt="INC-001: vCenter Server Unreachable — Diagram" src="../../../assets/reference-incident-response-vcenter-unreachable-diagram.svg" /></p>
-<hr />
-<h2 id="diagnose">Diagnose<a class="headerlink" href="#diagnose" title="Permanent link">&para;</a></h2>
-<h3 id="check-vcenter-vm-in-vsphere-host-client">Check vCenter VM in vSphere Host Client<a class="headerlink" href="#check-vcenter-vm-in-vsphere-host-client" title="Permanent link">&para;</a></h3>
-<p>If the vCenter VM is inaccessible via vCenter (circular dependency), connect directly to the ESXi host running the vCenter VM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>https://&lt;esxi-host-ip&gt;/ui
-</code></pre></div>
-<p>Find the vCenter VM → confirm power state, console, and resource health.</p>
-<h3 id="check-vcenter-logs">Check vCenter logs<a class="headerlink" href="#check-vcenter-logs" title="Permanent link">&para;</a></h3>
-<p>SSH to the vCenter appliance and inspect the primary service log:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmware/vpxd/vpxd.log
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fatal\|exception"</span><span class="w"> </span>/var/log/vmware/vpxd/vpxd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="INC-001: vCenter Server Unreachable diagram: Does https://vcenter:5480 open?, Is the vCenter VM on? Look on its ESXi host, Power it on, Network or DNS" src="kroki-generated-8514c54e-0b02-393b-bd6b-ba58dcd6be19.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Works</th>
+<th>Doesn't work</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>tail: cannot open '/var/log/vmware/vpxd/vpxd.log' for reading: No such file or directory</code></td>
-<td>Verify vCenter is installed and running with <code>systemctl status vmware-vpxd</code>, or check the service with <code>service-control --status vmware-vpxd</code> from the appliance shell.</td>
+<td>Running VMs, storage, vSAN</td>
+<td>vMotion, DRS, new VMs from templates</td>
+</tr>
+<tr>
+<td>HA still restarts VMs after a host failure</td>
+<td>Backup jobs usually fail. Tell the backup team</td>
+</tr>
+<tr>
+<td>Each host at <code>https://&lt;host&gt;/ui</code></td>
+<td>Automation and monitoring that log in to vCenter</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Check the reverse proxy log if HTTPS is not responding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/rhttpproxy/rhttpproxy.log
-</code></pre></div>
-<p>Check database connectivity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>/opt/vmware/vpostgres/current/bin/psql<span class="w"> </span>-U<span class="w"> </span>vc<span class="w"> </span>-d<span class="w"> </span>VCDB<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT 1;"</span>
-</code></pre></div>
-<p>If the DB query returns <code>ERROR: could not connect to server</code>, the database service is the root cause.</p>
-<hr />
-<h2 id="fix">Fix<a class="headerlink" href="#fix" title="Permanent link">&para;</a></h2>
-<h3 id="procedure-a-restart-vcenter-services-scenario-b">Procedure A: Restart vCenter services (scenario B)<a class="headerlink" href="#procedure-a-restart-vcenter-services-scenario-b" title="Permanent link">&para;</a></h3>
-<p>This is the least disruptive fix. Restarts all vCenter services without rebooting the VM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-</code></pre></div>
-<p>Monitor startup progress:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>service-control<span class="w"> </span>--status
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="s1">'service-control --status | grep -E "stopped|running"'</span>
-</code></pre></div>
-<p>Services take 3–8 minutes to fully start. <code>vpxd</code> is the last to become healthy.</p>
-<h3 id="procedure-b-restart-vcenter-vm-scenario-a">Procedure B: Restart vCenter VM (scenario A)<a class="headerlink" href="#procedure-b-restart-vcenter-vm-scenario-a" title="Permanent link">&para;</a></h3>
-<p>If the VM is powered off or unresponsive:</p>
+<h2 id="first-ten-minutes">First Ten Minutes<a class="headerlink" href="#first-ten-minutes" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Connect to the ESXi host running vCenter via Host Client</li>
-<li>Right-click the vCenter VM → <strong>Power On</strong> (or <strong>Reset</strong> if hung)</li>
-<li>Wait for the VM to boot — console will show login prompt when ready</li>
-<li>Verify services automatically start on boot:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ssh<span class="w"> </span>root@vcenter.corp.local
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>service-control<span class="w"> </span>--status
+<li><strong>Try another computer</strong> and the full name of vCenter, not a bookmark.</li>
+<li>
+<p><strong>Check DNS in both directions.</strong> Both answers must match:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nslookup<span class="w"> </span>&lt;vcenter-fqdn&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>&lt;vcenter-ip&gt;
 </code></pre></div>
-<h3 id="procedure-c-restore-from-backup-catastrophic-failure">Procedure C: Restore from backup (catastrophic failure)<a class="headerlink" href="#procedure-c-restore-from-backup-catastrophic-failure" title="Permanent link">&para;</a></h3>
-<p>If services cannot be recovered:</p>
-<ol>
-<li>Power off the vCenter VM</li>
-<li>Deploy a new vCenter from VCSA ISO or OVF backup using the <strong>File-Based Backup</strong> restore wizard:</li>
-<li>VAMI: <code>https://vcenter.corp.local:5480</code> → <strong>Backup</strong> → <strong>Restore</strong></li>
-<li>Restore from the most recent backup. Verify the backup timestamp before restoring.</li>
-<li>After restore, validate inventory, licenses, and HA cluster state.</li>
+</li>
+<li>
+<p><strong>Open <code>https://&lt;vcenter-fqdn&gt;:5480</code></strong> and sign in as <code>root</code>. Look at the disks and services there.</p>
+</li>
+<li><strong>It doesn't open?</strong> Go to the ESXi host that runs the vCenter VM: <code>https://&lt;host&gt;/ui</code>. Is the VM on? What does its console show?</li>
+<li><strong>Ask what changed:</strong> patches, certificates, DNS, firewall, storage.</li>
 </ol>
-<hr />
+<h2 id="look-before-you-restart">Look Before You Restart<a class="headerlink" href="#look-before-you-restart" title="Permanent link">&para;</a></h2>
+<p>Connect with SSH as <code>root</code>. These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>df<span class="w"> </span>-h
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>date
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'error|fatal'</span><span class="w"> </span>/var/log/vmware/vpxd/vpxd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+</code></pre></div>
+<p>Save the output. After a restart, the cause can be gone.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A disk is full</td>
+<td>The article for <strong>that</strong> disk: <a href="https://knowledge.broadcom.com/external/article/318953">KB 318953</a>. <code>/storage/archive</code> above 80% is normal</td>
+</tr>
+<tr>
+<td>A service is stopped</td>
+<td><a href="../../../virtualization/vmware/operations/runbooks/vcenter-outage/#step-3-are-the-services-running">Start only this service</a></td>
+</tr>
+<tr>
+<td>Expired certificate, or login fails</td>
+<td><a href="../../../virtualization/vmware/operations/runbooks/certificate-rotation/#step-1-check-the-dates">Check the dates</a></td>
+</tr>
+<tr>
+<td>The time is wrong</td>
+<td><a href="../../../virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate/">Repair the time</a> first</td>
+</tr>
+</tbody>
+</table>
+<h2 id="dont">Don't<a class="headerlink" href="#dont" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Don't delete log or database files</strong> to make space</li>
+<li><strong>Don't go back to an old snapshot</strong> of vCenter. The hosts have moved on</li>
+<li><strong>Never run two copies.</strong> Switch the old vCenter off before you start a restored one</li>
+</ul>
+<h2 id="restore-is-the-last-choice">Restore Is the Last Choice<a class="headerlink" href="#restore-is-the-last-choice" title="Permanent link">&para;</a></h2>
+<p>Open a Broadcom case first. A restore starts from the <strong>vCenter installer</strong> (<em>Restore</em>), not from the page on port 5480, and needs the installer of the same version, the backup and its password: <a href="../../../virtualization/vmware/products/vcenter/operations/backup-restore/">steps</a>. You lose changes made since the backup.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<p>Once services are running, verify the full stack:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Connect via PowerCLI</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Connect-VIServer<span class="w"> </span>-Server<span class="w"> </span>vcenter.corp.local<span class="w"> </span>-User<span class="w"> </span>administrator@vsphere.local<span class="w"> </span>-Password<span class="w"> </span><span class="s1">'yourpass'</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Check cluster status</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Get-Cluster<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>HAEnabled,<span class="w"> </span>DrsEnabled
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Check recent alarms</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Get-AlarmDefinition<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.Enabled<span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Measure-Object
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ul>
-<li>Confirm vSphere Client loads and inventory is visible</li>
-<li>Confirm no active critical alarms on the cluster</li>
-<li>Confirm HA and DRS are active on all clusters</li>
-<li>Confirm scheduled tasks resumed</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can sign in with a normal account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <strong>Connected</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA and DRS are on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next vCenter backup works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup, monitoring and automation can sign in again</li>
 </ul>
-<hr />
-<h2 id="post-incident">Post-Incident<a class="headerlink" href="#post-incident" title="Permanent link">&para;</a></h2>
-<p><strong>Document in the incident ticket:</strong></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Root cause (service crash / VM power off / disk full / DB corruption)</li>
-<li>Time of outage and time of recovery</li>
-<li>Which VMs were affected (HA-restarted VMs, if any)</li>
-<li>Services restarted or VMs rebooted</li>
+<li><a href="../../../virtualization/vmware/operations/runbooks/vcenter-outage/">vCenter Outage Runbook</a></li>
+<li><a href="../../../virtualization/vmware/topics/scenarios/vcenter-down/">vCenter down, step by step</a></li>
+<li><a href="../">Incident playbooks</a></li>
 </ul>
-<p><strong>Prevent recurrence:</strong></p>
-<ul>
-<li>Review vCenter VM resource allocation — disk, memory, CPU (min 4 vCPU / 16 GB RAM for VCSA 7/8)</li>
-<li>Verify VCSA file-based backup is scheduled and recent backup exists</li>
-<li>Set up monitoring alert for <code>vpxd</code> service health via <code>/api/vcenter/health/messages</code></li>
-<li>Check <code>/storage/log</code> and <code>/storage/db</code> disk usage — fill causes service crashes:</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/storage/log<span class="w"> </span>/storage/db<span class="w"> </span>/storage/seat
-</code></pre></div>
-<p>Alert threshold: &gt;80% on any vCenter storage partition.</p>
 
 
 
@@ -7184,7 +7040,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:20:40 UTC"><span class="timeago" datetime="2027-01-01T03:20:40+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:20:40 UTC">2027-01-01</span>
   </span>
 
     

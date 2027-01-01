@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose the largest consumers, then expand or relocate.">
+        <meta name="description" content="First actions when a datastore, volume or storage array is full: find which layer is full, make space safely, and start the stopped VMs again.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-002: Storage Array / Datastore Full", "url": "https://chrisanastasiadis.com/reference/incident-response/storage-array-full/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose the largest consumers, then expand or relocate.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-002: Storage Array / Datastore Full", "url": "https://chrisanastasiadis.com/reference/incident-response/storage-array-full/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "First actions when a datastore, volume or storage array is full: find which layer is full, make space safely, and start the stopped VMs again.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="INC-002: Storage Array / Datastore Full - Chris KB" />
-<meta property="og:description" content="P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose the largest consumers, then expand or relocate." />
+<meta property="og:description" content="First actions when a datastore, volume or storage array is full: find which layer is full, make space safely, and start the stopped VMs again." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/storage-array-full.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/incident-response/storage-array-full/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="INC-002: Storage Array / Datastore Full - Chris KB" />
-<meta property="twitter:description" content="P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose the largest consumers, then expand or relocate." />
+<meta property="twitter:description" content="First actions when a datastore, volume or storage array is full: find which layer is full, make space safely, and start the stopped VMs again." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/incident-response/storage-array-full.png" />
 </head>
   
@@ -6318,10 +6318,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#first-ten-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        First Ten Minutes
       
     </span>
   </a>
@@ -6329,10 +6329,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#immediate-triage-first-510-min" class="md-nav__link">
+  <a href="#make-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Immediate Triage (first 5–10 min)
+        Make Space
       
     </span>
   </a>
@@ -6340,149 +6340,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stop-the-bleeding" class="md-nav__link">
+  <a href="#dont" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stop the Bleeding
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Stop the Bleeding">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pause-all-snapshot-policies-on-affected-datastores" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pause all snapshot policies on affected datastores
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#find-large-files-on-vmfs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Find large files on VMFS
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dont-pause-replication-to-save-space" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Don't Pause Replication to Save Space
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#diagnose" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnose
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Diagnose">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#identify-top-space-consumers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Identify top space consumers
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#fix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Fix
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Fix">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#option-a-delete-stale-snapshots-fastest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option A: Delete stale snapshots (fastest)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#option-b-storage-vmotion-to-a-datastore-with-free-space" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option B: Storage vMotion to a datastore with free space
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#option-c-expand-the-datastore-lun-extend-ontap-vmfs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option C: Expand the datastore — LUN extend (ONTAP + VMFS)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#option-d-add-a-new-datastore-extent" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Option D: Add a new datastore extent
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ontap-specific-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ONTAP-Specific Checks
+        Don't
       
     </span>
   </a>
@@ -6490,10 +6351,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-specific-checks" class="md-nav__link">
+  <a href="#vsan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN-Specific Checks
+        vSAN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-the-cause" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find the Cause
       
     </span>
   </a>
@@ -6512,10 +6384,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-incident" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Incident
+        See also
       
     </span>
   </a>
@@ -7059,181 +6931,87 @@
 
 
 <h1 id="inc-002-storage-array-datastore-full">INC-002: Storage Array / Datastore Full<a class="headerlink" href="#inc-002-storage-array-datastore-full" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose the largest consumers, then expand or relocate.</p>
+<p>A datastore, a volume or the whole array is full. VMs stop, or can no longer write. Make space first, and only then clean up.</p>
+<p><em>Applies to: vSphere 8 and 9 · VMFS, NFS and vSAN · NetApp ONTAP 9</em></p>
 </div>
-<p><img alt="INC-002: Storage Array / Datastore Full" src="../../../assets/reference-incident-response-storage-array-full.svg" /></p>
-<p><strong>Severity:</strong> P1 if VMs are paused or write I/O is failing; P2 if approaching threshold but still running<br />
-<strong>Typical resolution time:</strong> 15–30 min (snapshot cleanup) / 1–2 hr (Storage vMotion) / 2–4 hr (LUN expansion)</p>
-<hr />
-<p><img alt="INC-002: Storage Array / Datastore Full diagram: Responder, Incident Response System, Dependent System" src="kroki-generated-35a0f23a-de56-340f-ae99-be82a67d894b.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
-<ul>
-<li>VMs in vCenter show "Virtual machine disk consolidation is needed" warning</li>
-<li>VMs paused with "Out of disk space" or "No space left on device" event</li>
-<li>Snapshot operations fail with "Not enough space" error</li>
-<li>Application writes failing inside guest OS (<code>df -h</code> shows 100%)</li>
-<li>ONTAP <code>volume show</code> shows <code>percent-used</code> at 95%+</li>
-<li>vSAN health shows "Slack space" warning below 30%</li>
-</ul>
-<hr />
-<h2 id="immediate-triage-first-510-min">Immediate Triage (first 5–10 min)<a class="headerlink" href="#immediate-triage-first-510-min" title="Permanent link">&para;</a></h2>
-<p><strong>Identify which datastore is full:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># PowerCLI — list datastores sorted by free space</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="n">1</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span> <span class="p">|</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Sort-Object</span> <span class="n">UsedPct</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-</code></pre></div>
-<p><strong>Check current fill rate (ONTAP):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used,available
-</code></pre></div>
-<p><strong>Identify rate of growth:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ONTAP: check recent space events</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-event<span class="w"> </span>*vol*<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="INC-002: Storage Array / Datastore Full diagram: Which layer is full?, Datastore, Volume or array, vSAN, Add space, or move a VM away, Add space on the array" src="kroki-generated-982ca0a6-4e04-3eae-a60d-2fc765b88b91.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Situation</th>
+<th>Priority</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: No matching events found</code></td>
-<td>Check a longer period (for example, <code>-time &gt;24h</code>) or remove the severity filter to broaden the search.</td>
+<td>VMs have stopped, or can't write</td>
+<td><strong>P1</strong></td>
+</tr>
+<tr>
+<td>Less than 10% free</td>
+<td><strong>P2</strong>, and act today</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="stop-the-bleeding">Stop the Bleeding<a class="headerlink" href="#stop-the-bleeding" title="Permanent link">&para;</a></h2>
-<p>The priority is to stop growth immediately before attempting permanent fixes.</p>
-<h3 id="pause-all-snapshot-policies-on-affected-datastores">Pause all snapshot policies on affected datastores<a class="headerlink" href="#pause-all-snapshot-policies-on-affected-datastores" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI — find all snapshots on VMs in the affected datastore</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$ds</span> <span class="p">=</span> <span class="nb">Get-Datastore</span> <span class="n">-Name</span> <span class="s2">"DATASTORE-NAME"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
+<h2 id="first-ten-minutes">First Ten Minutes<a class="headerlink" href="#first-ten-minutes" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Stop what grows.</strong> Pause new VMs, copies and large jobs. Ask the backup team before you stop a backup.</li>
+<li>
+<p><strong>Look at both layers.</strong> With thin storage, the array can be full while the datastore still shows free space (<a href="https://knowledge.broadcom.com/external/article/409314">KB 409314</a>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">)}},</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'UsedPct'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="n">1</span><span class="p">-</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">))}}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Sort-Object</span> <span class="n">UsedPct</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 </code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume show -vserver &lt;svm&gt; -volume &lt;volume&gt; -fields size,available,percent-used
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>storage aggregate show -fields size,availsize,percent-used
+</code></pre></div>
+</li>
+<li>
+<p><strong>Did something grow very fast?</strong> Ransomware writes a lot. If files have new names or endings, go to the <a href="../ransomware-detection/">ransomware playbook</a>.</p>
+</li>
+</ol>
+<h2 id="make-space">Make Space<a class="headerlink" href="#make-space" title="Permanent link">&para;</a></h2>
+<p>From safest to riskiest:</p>
+<ol>
+<li><strong>Add space.</strong> Grow the volume or LUN on the array, then the datastore: <em>Actions → Increase Datastore Capacity</em>. ONTAP: <a href="../../../storage/products/netapp/ontap/operations/procedures/#grow-a-volume">Grow a volume</a></li>
+<li><strong>Move a VM away</strong> with Storage vMotion. Take one without snapshots</li>
+<li><strong>Delete files that you know,</strong> such as old ISO images</li>
+</ol>
+<p>When there is space again, open each stopped VM and answer its question with <strong>Retry</strong>. <em>Cancel</em> switches the VM off.</p>
+<h2 id="dont">Don't<a class="headerlink" href="#dont" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Bulk delete removed: it chose snapshots by age, not size</p>
-<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../virtualization/vmware/products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Don't start with snapshots</p>
+<p>Removing a snapshot needs free space too. Broadcom advises 1.5 times its size (<a href="https://knowledge.broadcom.com/external/article/392530">KB 392530</a>). On a full datastore it can fail and stop the VM.</p>
 </div>
-<h3 id="find-large-files-on-vmfs">Find large files on VMFS<a class="headerlink" href="#find-large-files-on-vmfs" title="Permanent link">&para;</a></h3>
-<p>SSH to an ESXi host with access to the datastore:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Find files larger than 10 GB</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-size<span class="w"> </span>+10G<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List top 20 largest files</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>sort<span class="w"> </span>-rh<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-</code></pre></div>
-<h3 id="dont-pause-replication-to-save-space">Don't Pause Replication to Save Space<a class="headerlink" href="#dont-pause-replication-to-save-space" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Pause and resync steps removed</p>
-<p>Pausing SnapMirror stops updates to the DR copy. Its snapshots may still have to be kept, so it might not free any space. Don't delete those snapshots. Find the cause first. Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code>, <code>release</code> or <code>abort</code> just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at <strong>both</strong> sites. Work out which copy is correct, then contact the storage team and NetApp support. Use <a href="../../../storage/products/netapp/snapmirror/operations/procedures/#resync-procedure">the SnapMirror steps</a> for your exact situation. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="diagnose">Diagnose<a class="headerlink" href="#diagnose" title="Permanent link">&para;</a></h2>
-<h3 id="identify-top-space-consumers">Identify top space consumers<a class="headerlink" href="#identify-top-space-consumers" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># PowerCLI — VM disk usage on affected datastore</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Disk"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CapacityGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  <span class="n">StorageFormat</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CapacityGB</span> <span class="n">-Descending</span>
-</code></pre></div>
-<p><strong>Check for failed snapshot consolidations:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">ExtraConfig</span> <span class="p">|</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="o">-eq</span> <span class="s2">"checkpoint.vmState"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="o">-ne</span> <span class="s2">""</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span>
-</code></pre></div>
-<p>These VMs have stale snapshot chains consuming hidden space. Consolidate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s2">"VM-NAME"</span> <span class="p">|</span> <span class="nb">Invoke-VMScript</span> <span class="n">-GuestCredential</span> <span class="nv">$cred</span> <span class="n">-ScriptText</span> <span class="s2">"echo done"</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c"># Then in vCenter: right-click VM → Snapshots → Consolidate</span>
-</code></pre></div>
-<hr />
-<h2 id="fix">Fix<a class="headerlink" href="#fix" title="Permanent link">&para;</a></h2>
-<h3 id="option-a-delete-stale-snapshots-fastest">Option A: Delete stale snapshots (fastest)<a class="headerlink" href="#option-a-delete-stale-snapshots-fastest" title="Permanent link">&para;</a></h3>
-<p>Already covered in Stop the Bleeding. After async removal completes, verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">-Property</span> <span class="n">SizeGB</span> <span class="n">-Sum</span>
-</code></pre></div>
-<h3 id="option-b-storage-vmotion-to-a-datastore-with-free-space">Option B: Storage vMotion to a datastore with free space<a class="headerlink" href="#option-b-storage-vmotion-to-a-datastore-with-free-space" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Find target datastore with sufficient free space</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="o">-gt</span> <span class="n">200</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">FreeSpaceGB</span> <span class="n">-Descending</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c"># Migrate VM storage (live, no downtime)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"VM-NAME"</span><span class="p">)</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"TARGET-DS"</span><span class="p">)</span> <span class="n">-RunAsync</span>
-</code></pre></div>
-<h3 id="option-c-expand-the-datastore-lun-extend-ontap-vmfs">Option C: Expand the datastore — LUN extend (ONTAP + VMFS)<a class="headerlink" href="#option-c-expand-the-datastore-lun-extend-ontap-vmfs" title="Permanent link">&para;</a></h3>
-<p><strong>Step 1 — Expand the ONTAP volume and LUN:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Extend the volume first</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-size<span class="w"> </span>+500g
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Then extend the LUN</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>lun<span class="w"> </span>resize<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-path<span class="w"> </span>/vol/vol_name/lun_name<span class="w"> </span>-size<span class="w"> </span>+500g
-</code></pre></div>
-<p><strong>Step 2 — Rescan storage on ESXi hosts:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostStorage</span> <span class="n">-RescanAllHba</span>
-</code></pre></div>
-<p><strong>Step 3 — Expand the VMFS datastore in vCenter:</strong></p>
 <ul>
-<li>Storage → Datastores → Right-click datastore → <strong>Increase Datastore Capacity</strong></li>
-<li>Select the expanded LUN and follow the wizard</li>
+<li><strong>Don't delete <code>snapmirror</code> or <code>vserverdr</code> snapshots</strong> on ONTAP. The copy at the other site needs them</li>
+<li><strong>Don't delete files just because no VM uses them.</strong> They can belong to a template, a backup or another vCenter</li>
+<li><strong>Don't take a disk out of vSAN.</strong> That makes it smaller</li>
 </ul>
-<h3 id="option-d-add-a-new-datastore-extent">Option D: Add a new datastore extent<a class="headerlink" href="#option-d-add-a-new-datastore-extent" title="Permanent link">&para;</a></h3>
-<p>If the LUN cannot be expanded, add a new LUN as an extent to the existing VMFS-5 datastore, or create a new datastore and vMotion VMs.</p>
-<hr />
-<h2 id="ontap-specific-checks">ONTAP-Specific Checks<a class="headerlink" href="#ontap-specific-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Volume space breakdown (data, snapshots, reserves)</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>volume<span class="w"> </span>show-space<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Snapshot usage per volume</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-fields<span class="w"> </span>size,create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort-by<span class="w"> </span>size
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Delete old snapshots to reclaim space immediately</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Check if snapshot autodelete is configured</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>autodelete<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
+<h2 id="vsan">vSAN<a class="headerlink" href="#vsan" title="Permanent link">&para;</a></h2>
+<p>vSAN needs free space to repair itself, and it stops some work earlier than other datastores. Use <a href="../../../virtualization/vmware/topics/scenarios/vsan-capacity-alarm/">its own page</a>.</p>
+<h2 id="find-the-cause">Find the Cause<a class="headerlink" href="#find-the-cause" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="s1">'&lt;datastore&gt;'</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SizeGB</span><span class="p">,</span> <span class="n">Created</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="s1">'&lt;datastore&gt;'</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">UsedSpaceGB</span> <span class="n">-Descending</span> <span class="p">|</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">Name</span><span class="p">,</span> <span class="n">UsedSpaceGB</span><span class="p">,</span> <span class="n">ProvisionedSpaceGB</span>
 </code></pre></div>
-<hr />
-<h2 id="vsan-specific-checks">vSAN-Specific Checks<a class="headerlink" href="#vsan-specific-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Check vSAN datastore capacity</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
-</code></pre></div>
-<p><strong>vSAN slack space rule:</strong> vSAN requires at least 30% free (slack space) to rebuild after disk failure. If below 30%, DO NOT add more VMs — resolve space first.</p>
-<p><strong>Don't remove a disk to get space back.</strong> It makes the vSAN datastore smaller, and vSAN must first copy the disk's data to the others, which are full too. Delete or move data, or add disks or a host.</p>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<p>After remediation, confirm all checks pass:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># All datastores above 20% free</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c"># No VMs in paused or invalid state</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"Suspended"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-ne</span> <span class="s2">"connected"</span><span class="p">}</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c"># No pending snapshot consolidations</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span><span class="p">}</span>
-</code></pre></div>
-<p>Confirm with storage team that ONTAP volume is below 80% used and snapshot policy is re-enabled.</p>
-<hr />
-<h2 id="post-incident">Post-Incident<a class="headerlink" href="#post-incident" title="Permanent link">&para;</a></h2>
-<p><strong>Document:</strong></p>
-<ul>
-<li>Which datastore / volume filled, when, and why (unexpected VM growth, failed consolidation, orphaned snapshots)</li>
-<li>Space freed and how</li>
-<li>Any VMs that paused and when they recovered</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> At least 20% is free again, on the datastore <strong>and</strong> on the array</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No VM waits for an answer</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No VM needs consolidation</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know what grew, and it has an owner</li>
 </ul>
-<p><strong>Prevent recurrence:</strong></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Set vCenter alarm: datastore free space &lt; 15% → alert; &lt; 10% → critical</li>
-<li>Set ONTAP event: <code>volume modify -percent-snapshot-space 20</code> to cap snapshot reserve</li>
-<li>Enable ONTAP snapshot autodelete policy for all production volumes at 85% threshold</li>
-<li>Review VM snapshot retention policy — never exceed 72 hours for production VMs</li>
+<li><a href="../../../virtualization/vmware/topics/scenarios/datastore-full-capacity-alarm/">Datastore full, step by step</a></li>
+<li><a href="../../../virtualization/vmware/operations/runbooks/snapshot-cleanup/">Snapshot Cleanup Runbook</a></li>
+<li><a href="../../monitoring-thresholds/">Monitoring thresholds</a></li>
+<li><a href="../">Incident playbooks</a></li>
 </ul>
 
 
@@ -7257,7 +7035,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:51:19 UTC"><span class="timeago" datetime="2027-01-01T01:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:51:19 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:20:40 UTC"><span class="timeago" datetime="2027-01-01T03:20:40+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:20:40 UTC">2027-01-01</span>
   </span>
 
     
