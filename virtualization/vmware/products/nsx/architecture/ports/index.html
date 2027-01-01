@@ -2009,10 +2009,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-manager-to-transport-nodes-esxi-and-bare-metal" class="md-nav__link">
+  <a href="#hosts-and-edge-nodes-to-the-nsx-managers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX Manager to Transport Nodes (ESXi and Bare Metal)
+        Hosts and Edge Nodes to the NSX Managers
       
     </span>
   </a>
@@ -2020,10 +2020,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-manager-cluster-internal" class="md-nav__link">
+  <a href="#between-the-nsx-managers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX Manager Cluster (Internal)
+        Between the NSX Managers
       
     </span>
   </a>
@@ -9236,8 +9236,8 @@
 </tbody>
 </table>
 <hr />
-<h2 id="nsx-manager-to-transport-nodes-esxi-and-bare-metal">NSX Manager to Transport Nodes (ESXi and Bare Metal)<a class="headerlink" href="#nsx-manager-to-transport-nodes-esxi-and-bare-metal" title="Permanent link">&para;</a></h2>
-<p>The Management Plane Agent (MPA) on each transport node connects <strong>outbound</strong> to NSX Manager. These ports are initiated from transport nodes, but open them bidirectionally on any perimeter firewall.</p>
+<h2 id="hosts-and-edge-nodes-to-the-nsx-managers">Hosts and Edge Nodes to the NSX Managers<a class="headerlink" href="#hosts-and-edge-nodes-to-the-nsx-managers" title="Permanent link">&para;</a></h2>
+<p><strong>The hosts and Edge nodes open these connections</strong>, to <strong>every</strong> Manager, not only to the shared address (VIP). Sources: Broadcom KB <a href="https://knowledge.broadcom.com/external/article/393591/connection-between-esxi-and-nsx-controll.html">393591</a>, <a href="https://knowledge.broadcom.com/external/article/447321/nsx-vib-installation-or-upgrade-fails-du.html">447321</a> and <a href="https://knowledge.broadcom.com/external/article/444526/esxi-host-transport-nodes-disconnected-f.html">444526</a>.</p>
 <table>
 <thead>
 <tr>
@@ -9250,80 +9250,32 @@
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>ESXi / Edge management IP</td>
-<td>NSX Manager cluster IPs and VIP</td>
-<td>MPA — Management Plane Agent connection</td>
-</tr>
-<tr>
 <td>1234</td>
 <td>TCP</td>
-<td>NSX Manager</td>
-<td>ESXi / Edge management IP</td>
-<td>Controller ↔ transport node channel</td>
+<td>ESXi and Edge management IP</td>
+<td>Every NSX Manager</td>
+<td>Settings and status</td>
 </tr>
 <tr>
 <td>1235</td>
 <td>TCP</td>
-<td>NSX Manager</td>
-<td>ESXi / Edge management IP</td>
-<td>Controller ↔ transport node channel (backup)</td>
+<td>ESXi and Edge management IP</td>
+<td>Every NSX Manager</td>
+<td>Controller: which VM is where</td>
 </tr>
-<tr>
-<td>5671</td>
-<td>TCP</td>
-<td>ESXi management IP</td>
-<td>NSX Manager</td>
-<td>RabbitMQ — messaging bus (MPA config sync)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="nsx-manager-cluster-internal">NSX Manager Cluster (Internal)<a class="headerlink" href="#nsx-manager-cluster-internal" title="Permanent link">&para;</a></h2>
-<p>NSX Manager nodes communicate with each other on the management network:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>Manager nodes</td>
-<td>Cross-manager REST API</td>
-</tr>
-<tr>
-<td>9092</td>
-<td>TCP</td>
-<td>Manager nodes</td>
-<td>Kafka message bus (internal configuration events)</td>
-</tr>
-<tr>
-<td>9443</td>
-<td>TCP</td>
-<td>Manager nodes</td>
-<td>Manager cluster control plane</td>
-</tr>
-<tr>
-<td>2380</td>
-<td>TCP</td>
-<td>Manager nodes</td>
-<td>etcd peer communication</td>
-</tr>
-<tr>
-<td>12345</td>
-<td>TCP</td>
-<td>Manager nodes</td>
-<td>NSX messaging</td>
+<td>Both directions</td>
+<td>ESXi and every NSX Manager</td>
+<td>Install, upgrade, certificates</td>
 </tr>
 </tbody>
 </table>
+<p>Older versions also used 5671 (RabbitMQ) from the hosts. In 4.x, the hosts use 1234 instead.</p>
+<hr />
+<h2 id="between-the-nsx-managers">Between the NSX Managers<a class="headerlink" href="#between-the-nsx-managers" title="Permanent link">&para;</a></h2>
+<p>Put the three Managers in one network, with <strong>no firewall between them</strong>. If there must be one, take the list for your exact version from <a href="https://ports.broadcom.com/home/NSX">Broadcom's port tool</a>. It opens in a browser only.</p>
 <hr />
 <h2 id="geneve-overlay-tep-to-tep">Geneve Overlay — TEP to TEP<a class="headerlink" href="#geneve-overlay-tep-to-tep" title="Permanent link">&para;</a></h2>
 <p>All transport nodes (ESXi hosts and NSX Edge nodes) use Geneve encapsulation for overlay traffic. TEP VMkernel adapters communicate on a dedicated TEP VLAN.</p>
@@ -9355,9 +9307,15 @@
 <td>Edge TEP ↔ Edge TEP</td>
 <td>Geneve — Edge cluster inter-node</td>
 </tr>
+<tr>
+<td>3784, 3785, 4784</td>
+<td>UDP</td>
+<td>TEP ↔ TEP, hosts and Edges</td>
+<td>BFD: checks if the tunnels work</td>
+</tr>
 </tbody>
 </table>
-<p>TEP MTU must be ≥1600 bytes to accommodate Geneve header overhead on a 1500-byte inner frame.</p>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/455157/edge-to-host-transport-node-overlay-tunn.html">KB 455157</a>. The MTU must be at least 1600. Broadcom advises at least 1700, and best 9000.</p>
 <hr />
 <h2 id="bgp-t0-gateway-external-uplinks">BGP (T0 Gateway External Uplinks)<a class="headerlink" href="#bgp-t0-gateway-external-uplinks" title="Permanent link">&para;</a></h2>
 <p>When NSX T0 Gateway peers with physical routers via BGP:</p>
@@ -9510,33 +9468,33 @@
 <td>vCenter plugin and integration</td>
 </tr>
 <tr>
-<td>ESXi management IP</td>
-<td>NSX Manager</td>
-<td>443, 5671</td>
-<td>MPA and RabbitMQ</td>
+<td>ESXi and Edge management IP</td>
+<td>Every NSX Manager</td>
+<td>443, 1234, 1235</td>
+<td>Settings and controller</td>
 </tr>
 <tr>
 <td>NSX Manager</td>
 <td>ESXi management IP</td>
-<td>1234, 1235</td>
-<td>Controller channel</td>
+<td>443</td>
+<td>Install and certificates</td>
 </tr>
 <tr>
 <td>NSX Manager nodes</td>
 <td>NSX Manager nodes</td>
-<td>443, 9092, 2380</td>
-<td>Cluster internal</td>
+<td>All</td>
+<td>No firewall between them</td>
 </tr>
 <tr>
 <td>ESXi TEP vmk</td>
 <td>ESXi TEP vmk</td>
-<td>6081 UDP</td>
+<td>6081, 3784, 3785, 4784 UDP</td>
 <td>Geneve overlay — dedicated TEP VLAN</td>
 </tr>
 <tr>
 <td>ESXi TEP vmk</td>
 <td>Edge TEP interface</td>
-<td>6081 UDP</td>
+<td>6081, 3784, 3785, 4784 UDP</td>
 <td>North-south overlay traffic</td>
 </tr>
 <tr>
@@ -9566,21 +9524,22 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># From admin workstation — test NSX Manager API</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;nsx-manager-vip&gt;/api/v1/cluster/status
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># From ESXi SSH — test MPA connectivity to NSX Manager</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># From ESXi SSH: test the connection to every NSX Manager</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">5671</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From ESXi SSH — check TEP VMkernel adapter</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>tep
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>&lt;tep-vmk&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># From ESXi SSH — verify Geneve connectivity (ping remote TEP IP)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>-I<span class="w"> </span>&lt;tep-vmk&gt;<span class="w"> </span>&lt;remote-tep-ip&gt;
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># -d = do-not-fragment; -s 1572 = checks jumbo frame path</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># From NSX Manager — check transport node status</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Via API:</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/transport-nodes<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s1">'"state"'</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">1234</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">1235</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From ESXi SSH — check TEP VMkernel adapter</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>tep
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>&lt;tep-vmk&gt;
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># From ESXi SSH — verify Geneve connectivity (ping remote TEP IP)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>-I<span class="w"> </span>&lt;tep-vmk&gt;<span class="w"> </span>&lt;remote-tep-ip&gt;
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># -d = do-not-fragment; -s 1572 = checks jumbo frame path</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># From NSX Manager — check transport node status</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Via API:</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/transport-nodes<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s1">'"state"'</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9630,7 +9589,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:03:59 UTC"><span class="timeago" datetime="2027-01-01T20:03:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:03:59 UTC">2027-01-01</span>
   </span>
 
     
