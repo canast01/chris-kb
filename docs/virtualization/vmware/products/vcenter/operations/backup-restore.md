@@ -4,176 +4,128 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Restore vCenter from its file backup in stages, and decide when a repair is better than a restore."
+description: "Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step."
 ---
 # vCenter — Backup & Restore
 
 <div class="kb-summary">
-Restore vCenter from its file backup in stages, and decide when a repair is better than a restore.
+Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-## Restore from File-Based Backup
+**If vCenter is down, the VMs go on running**, and HA still restarts them. You can't manage them, and DRS stops. So take the time to do this right.
 
-### Prerequisites
-
-- Encryption password (from your password vault)
-- Access to the backup target (SFTP/FTP/HTTPS server with backup files)
-- A target ESXi host or cluster to deploy the new VCSA onto
-- VCSA ISO for the **same version** as the backup (or a supported upgrade version)
-- DNS record for the vCenter FQDN pointing to the new IP (if changing)
-
-### Stage 1 — Deploy the New VCSA
-
-1. Mount the VCSA ISO on a Windows/Linux/macOS workstation
-2. Launch the installer:
-   - Windows: `\vcsa-ui-installer\win32\installer.exe`
-   - Linux: `./vcsa-ui-installer/lin64/installer`
-3. Select **Restore**
-4. Step through the installer wizard:
-   - Provide the target ESXi host credentials
-   - Accept the SSL certificate of the target host
-   - Configure network settings (IP, FQDN, gateway, DNS)
-   - Set a new root password for the appliance
-
-### Stage 2 — Import Backup Data
-
-5. On the **Backup Details** screen:
-   - Enter backup server protocol, address, and path
-   - Enter backup server credentials
-   - Enter the encryption password
-   - Select the specific backup timestamp to restore from
-6. The installer will connect to the backup target and validate the backup file
-7. Confirm the restore preview and click **Finish**
-8. The installer deploys the appliance, imports the backup, and starts services (typically 30–60 minutes)
-
-### Stage 3 — Post-Restore Validation
-
-```bash
-# SSH to restored vCenter appliance
-
-# Confirm all services started
-service-control --status --all
-
-# Check for any service failures
-service-control --status vmware-vpxd
-service-control --status vmware-vpostgres
-service-control --status vmware-stsd
-
-# Check disk usage
-df -h
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "vCenter doesn't work"
+a: "Disk full or certificate\nexpired: repair it"
+b: "Damaged or deleted:\nrestore it"
+c: "Turn off the old one"
+e: "Stage 1: new appliance,\nsame version"
+f: "Stage 2: copy the data"
+g: "Check hosts, backup,\nconnected products"
+q -> a
+q -> b
+b -> c
+c -> e
+e -> f
+f -> g
 ```
-
-```powershell
-# PowerCLI — confirm connection and inventory
-Connect-VIServer -Server <vcenter-fqdn>
-Get-VMHost | Select-Object Name, ConnectionState, PowerState
-Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled
-```
-
-Post-restore checklist:
-
-- [ ] vSphere Client accessible at `https://<vcenter>/ui`
-- [ ] SSO login working for both `administrator@vsphere.local` and AD accounts
-- [ ] All ESXi hosts show Connected in vCenter
-- [ ] DRS and HA active on all clusters
-- [ ] Backup job reconfigured and tested on restored appliance
-- [ ] NSX, Aria, and Veeam integrations verified
-- [ ] VAMI accessible at `https://<vcenter>:5480`
-
----
 
 ## Before you begin
 
-- **Access:** *Read-only* is enough to look. For changes, use a role with only the rights you need
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** root of the appliance, `administrator@vsphere.local`, and root of one ESX host
+- **Passwords:** the one for the backup server, and the **encryption password** of the backup. Without it, the backup is useless. Keep them **outside** vCenter
+- **VCF:** if VCF manages this vCenter, follow the VCF guide. SDDC Manager must fit too
 
----
+## Set Up the Backup
 
-## Recovery Scenarios
+1. Open `https://<vcenter>:5480`, and sign in as root.
+2. **Backup → Configure.**
+3. Enter the place, for example `sftp://backup.example.com/vcenter`. SFTP, FTPS, HTTPS, NFS and SMB work. **FTP and HTTP aren't secure.**
+4. Set the time, once a day.
+5. Set an **encryption password**. The backup contains secrets, also the keys of a Native Key Provider.
+6. Enter how many to keep.
+7. Click **Backup Now** once, and wait for *Complete*.
 
-### When to Troubleshoot In Place
+Also do these:
 
-Troubleshoot first if:
-- A single service (vmware-vpxd, vmware-stsd) can be restarted successfully
-- Disk space can be freed to restore normal function
-- A single certificate or SSO issue can be repaired using `certificate-manager`
-- Database is accessible and only needs a service restart
+- **Distributed switches:** export their settings now and after each change. A restore can lose changes made after the backup
+- **Key providers:** back up a *Native Key Provider* to a file once
+- Write down which ESX host vCenter runs on. Keep the **installer ISO of your exact version**
 
-### When to Restore from Backup
+**vCenter HA isn't a backup.** It copies mistakes and damage to the second node.
 
-Restore from backup if:
-- PostgreSQL database is corrupt (vpxd fails to start with DB connection errors)
-- STS signing certificate is expired and cannot be repaired in place
-- Multiple services fail to start after full service restart attempt
-- The appliance VM is unrecoverable (hardware failure, corrupt disk)
-- Partition table or Photon OS is corrupt
+Source: [Schedule a file-based backup](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/schedule-a-file-based-backup.html).
 
-### Recovery Time Estimates
+## Repair or Restore?
 
-| Recovery Path | Estimated RTO |
+| What you see | Do this |
 |---|---|
-| Service restart (vpxd, STS) | 5–15 minutes |
-| In-place certificate replacement | 30–60 minutes + maintenance window |
-| Full restore from backup (small environment) | 60–90 minutes |
-| Full restore from backup (large environment) | 2–4 hours |
+| A disk of the appliance is full | Repair. Look with `df -h`, and find out what filled it |
+| Login fails, *Signing certificate is not valid* | Repair. **Expired certificates aren't fixed by a restore**: the old ones come back |
+| One service is down | Repair. Look at its log first |
+| *No healthy upstream* | Check disk space and certificates first |
+| The appliance doesn't start any more, or the database is damaged | Support case, then usually restore |
+| Someone deleted many things | Often **don't** restore everything. Ask support |
 
----
+**Certificates:** Broadcom's tool is **vCert**. It shows which certificates have expired, and replaces them. Take a backup or a snapshot first: [KB 385107](https://knowledge.broadcom.com/external/article/385107). Linked vCenters: turn them **all** off before you take snapshots.
 
-## Certificates to Track Before Any Restore
+Services, read-only:
 
-| Certificate | Location | Risk if Expired |
-|---|---|---|
-| vCenter Machine SSL | VAMI → Certificate Management | Browser warnings, API failures |
-| VMCA Root Certificate | VAMI → Certificate Management | Breaks all VMCA-issued certs |
-| STS Certificate | vSphere Client → SSO → Certificates | Login failures platform-wide |
-| Solution User Certificates | VAMI → Certificate Management | Service-to-service auth failures |
-| NSX Manager Certificate | NSX Manager → System | NSX UI and API failures |
-| Aria Endpoint Certificates | Aria Suite Lifecycle | Integration and access failures |
+```bash
+service-control --status --all
+df -h
+```
 
-Review all certificate expiration dates monthly. Flag certificates expiring within 60 days for planned replacement. Escalate certificates expiring within 30 days as urgent.
+## Restore vCenter
 
----
+!!! danger "The time goes back"
+    Everything that changed in vCenter since the backup is lost: cluster members, DRS rules, resource pools, permissions. The VMs and their data aren't touched.
 
-## vCenter High Availability (vCHA) vs. Backup
+1. **Open a support case.**
+2. **vSAN?** First do [these steps](../../vsan/operations/backup-restore.md#restore-vcenter-without-breaking-vsan).
+3. **Linked vCenters (Enhanced Linked Mode)?** Another one must be running. Never go back to a snapshot of only one of them.
+4. Check DNS for the name, **in both directions**.
+5. **Turn off the old vCenter.** Don't delete it. Change its name, for example to `vcenter-old`.
+6. Mount the **ISO of the same version and build** as the backup. Start the installer in `vcsa-ui-installer`, and choose **Restore**.
+7. **Stage 1:** enter the backup place and passwords, then an ESX host. The host can't be in maintenance or lockdown mode, or in a cluster with fully automated DRS. Use the **same name and IP address** as before.
+8. **Stage 2:** check the details, then **Finish**. Don't interrupt it.
+9. **It failed?** Turn off and delete the **new**, half-restored VM, then start again.
 
-vCHA provides active/passive failover but is **not a substitute for file-based backup**:
+The network needs care: a new vCenter can't connect to a distributed switch port that only the old vCenter can give out. Have a standard switch or an *ephemeral* port group ready.
 
-| Scenario | vCHA Protects? | Backup Protects? |
-|---|---|---|
-| Active node hardware failure | Yes — failover to passive | Yes (via restore) |
-| Database corruption on active | No — replicated to passive | Yes |
-| Accidental mass permission deletion | No — replicated to passive | Yes |
-| Ransomware/OS corruption | No | Yes (if backup is offsite) |
-| Site-level failure (both nodes) | No | Yes |
+Sources: [Stage 1](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/file-based-vcenter-server-appliance-restore/file-based-restore-stage-1.html), [Stage 2](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/file-based-vcenter-server-appliance-restore/file-based-restore-stage-2.html), [Considerations](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/restore-considerations-and-limitations.html).
 
-If vCHA is deployed, maintain file-based backup regardless. The backup encryption password must be stored off-site and separate from vCenter access.
+## After the Restore
 
----
-
-## Backup Audit Evidence
-
-For compliance or audit:
-- Export backup history screenshot from VAMI → Backup
-- Document backup target, schedule, retention, and encryption password storage location
-- Record annual restore test results (date, time taken, issues found, validated by)
-- Store all evidence in your ITSM or change management system
-
-Recovery test cadence: test restore to a non-production environment at minimum annually, ideally every 6 months. Document time taken and any issues encountered.
-
----
-
-## See also
-
-- [vCenter — Procedures](../procedures/)
-- [vCenter Troubleshooting — Common Issues](../../troubleshooting/common-issues/)
-- [vCenter — Health Checks](../health-checks/)
+- **Missing VMs:** if a VM was moved or made after the backup, it can be missing or *orphaned*. It still runs on its host. Find it there, and register it again. **Don't delete anything that looks orphaned**
+- **Distributed switch:** compare it with your export
+- **vCenter HA:** it must be set up again
+- **Content libraries:** look for missing items
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] You can sign in, with the local account and with a normal one
+- [ ] All hosts are *Connected*, and the number of VMs is right
+- [ ] HA and DRS are on, and their rules are right
+- [ ] No certificate expires soon
+- [ ] Backup software, NSX, monitoring and VCF connect again
+- [ ] vSAN health is good
+- [ ] **A new backup works**
+- [ ] The old VM is deleted only after some days
+
+Test a restore once or twice a year, in a **closed network**. A second vCenter with the same name must never reach the real hosts.
+
+Nothing here was run on a production system.
+
+## See also
+
+- [vCenter — Procedures](procedures.md)
+- [vCenter — Common Issues](../troubleshooting/common-issues.md)
+- [vCenter — Health Checks](health-checks.md)

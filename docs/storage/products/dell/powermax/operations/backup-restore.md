@@ -2,276 +2,154 @@
 tags:
   - dell
   - operations
-description: "PowerMax snapshots with SnapVX: create, list, link and delete them, use them for backups, and restore from them."
+description: "PowerMax snapshots with SnapVX: what they protect, how many you can have, snapshot policies, looking inside one, and what a restore does."
 ---
 # PowerMax — Backup & Restore
 
 <div class="kb-summary">
-PowerMax snapshots with SnapVX: create, list, link and delete them, use them for backups, and restore from them.
+PowerMax snapshots with SnapVX: what they protect, how many you can have, how to look inside one, and what a restore does.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-!!! danger "Don't use change commands from this page"
-    **This page still needs a full safety review.** Other commands here could affect data or
-    a host's access to storage. Follow the [PowerMax safety
-    steps](procedures.md#before-any-powermax-change) and Dell's guide for your version.
+**A snapshot isn't a backup.** It's on the same array. If the array is lost, so are its snapshots. Keep a tested backup on another system.
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Production volumes"
+s: "Snapshot"
+l: "Other volumes,\nfor a test server"
+o: "Backup on\nanother system"
+p -> s: "policy"
+s -> l: "link: safe to look"
+s -> p: "restore: overwrites"
+l -> o
+```
 
 ## Before you begin
 
 - **Access:** the *Monitor* role is enough to look. Changes need *Storage Admin*
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Read first:** [Before any PowerMax change](procedures.md#before-any-powermax-change). With replication, also the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change)
+- **Names:** check the array ID, the storage group and the snapshot **twice**
 
----
+The facts come from Dell's guides, as quoted in web search. Check the guide for your version.
 
-## Overview
+## How Many Snapshots
 
-PowerMax backup strategy centres on SnapVX (formerly TimeFinder/SnapVX) for local point-in-time copies and integration with enterprise backup platforms for offsite data protection. Because PowerMax is all-NVMe with sub-millisecond latency, snapshots are instantaneous and space-efficient — the array only allocates additional capacity for changed blocks. All snapshots are linked via masking views to backup proxy or media server hosts so production I/O is never disrupted during backup jobs.
+| Limit | Number |
+|---|---|
+| Snapshots per volume, **all together** | 1,024 |
+| Made by a **snapshot policy** | up to 1,024 |
+| Made by hand, in Unisphere or with SYMCLI | 256 |
+| Linked target volumes per source volume | 1,024 |
 
-## SnapVX Architecture
+Older versions of this page said 256 for everything, and 8 linked targets. That was wrong.
 
-SnapVX is the native snapshot engine on PowerMax. A snapshot captures a point-in-time view of all devices in a storage group simultaneously. Snapshots are crash-consistent by default; application-consistent snapshots require host-side quiesce (VSS on Windows, Oracle RMAN freeze, or FSFreeze on Linux) before the `establish` call.
+Source: [Snapshot policies](https://www.dell.com/en-us/infohub/articles/dell-emc-powermax-and-vmax-all-flash-snapshot-policies-2), [Oracle on PowerMax](https://www.dell.com/en-us/infohub/articles/dell-powermax-2500-and-8500-best-practices-for-mission-critical-oracle-databases).
 
-![SnapVX Architecture](../../../../../assets/storage-dell-powermax-operations-backup-restore-mermaid-svg.svg)
+## Make Snapshots on a Schedule
 
-| Parameter | Value | Description |
-|---|---|---|
-| Maximum snapshots per device | 256 | Hard limit enforced by PowerMaxOS |
-| Maximum snapshots per storage group | 256 | Applied across all member devices simultaneously |
-| Snapshot space | Thin, space-efficient | Only changed tracks from point-in-time are allocated |
-| Snapshot generations | 0–255 | Generation 0 is the newest; older generations increment |
-| Linked clone behaviour | Space-efficient by default | `-copy` flag creates a full independent copy |
-| Retention | No automatic expiry (unless set) | Must be managed via backup software or SYMCLI scripts |
-| Max link targets per snapshot | 8 | Limit on concurrent linked clones per snapshot generation |
+Use a **snapshot policy** in Unisphere. It makes the snapshots, deletes old ones, and warns you if some are missing.
 
-## Creating and Managing Snapshots
+1. Choose how often. The shortest time is 10 minutes.
+2. Choose how many to keep, or how long.
+3. Add the storage groups.
+4. Turn on the **compliance alert**.
 
-### Establish a Snapshot
+**Snapshots made by hand stay forever** unless you set a *time to live*. Always set one.
 
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+A policy makes snapshots that look like after a power failure (*crash-consistent*). Most databases can start from that. For more, let the backup software prepare the app first.
 
-### List and Inspect Snapshots
+### Secure Snapshots
 
-```bash
-# List all snapshots across the array
-symsnapvx -sid <SID> list
+Nobody can delete a *secure* snapshot before its time is over. That helps against attackers. But:
 
-# List snapshots for a specific storage group
-symsnapvx -sid <SID> list -sg MY_PROD_SG
+- **You can't delete it either**, only with Dell Support. You can make the time longer, never shorter
+- **When the array is full, it stays**, and writes of your hosts can fail instead
 
-# Verbose listing — shows generation, creation time, linked status
-symsnapvx -sid <SID> list -sg MY_PROD_SG -detail
+So start with a **short time**, and watch the space.
 
-# Show details of a specific snapshot name
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 show
+Source: [PowerMax cybersecurity](https://www.dell.com/en-us/infohub/articles/dell-powermax-cybersecurity-4), [Secure snaps rules](https://www.dell.com/support/manuals/en-us/solutions-enabler/esd_p_se_tf_cli_user_guide_snapvx_10/secure-snaps?guid=guid-b7ce3f16-4a99-4258-bb5d-0cc81ad2f0f9).
 
-# Check snapshot generation count (warn if approaching 256)
-symsnapvx -sid <SID> list -sg MY_PROD_SG | grep -c "Name"
+## Look at Snapshots
+
+These only read:
+
+```text
+symsnapvx -sid <SymmID> list
+symsnapvx -sid <SymmID> -sg <storage_group> list -detail
+symcfg -sid <SymmID> list -srp -detail
 ```
 
-### Terminate (Delete) a Snapshot
+*Generation* 0 is the **newest** one with that name. When a new one is made, all numbers move up by one. So look again right before you use a number. In scripts, use the **snapshot ID**: it never changes.
 
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+## Get Back Some Files
 
-### Rename and Expire
+This is the safe way. Production doesn't change.
 
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+1. Have a storage group with **empty** volumes of the same size, for a **test server**. What's on them is lost.
+2. **Link** the snapshot to these volumes, in Unisphere.
+3. Mount them on the test server. **Never on the original server**: the disks look the same there, and it can mix them up.
+4. Copy what you need.
+5. Unmount, then unlink.
 
-## Linking Snapshots for Backup or Restore
+A snapshot with a link can't be deleted. If its time is over, it waits until the last link is gone.
 
-Linking a snapshot creates a target storage group that presents the snapshot data as readable (and optionally writable) volumes to a host. This is how backup media servers access snapshot data without touching production volumes.
+Source: [Link a snapshot](https://www.dell.com/support/manuals/en-us/solutions-enabler/esd_p_se_tf_cli_user_guide_snapvx_10/link-a-snapvx-snapshot?guid=guid-1ab40282-b742-4033-947d-b3ee6bfe9000).
 
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+## Restore Whole Volumes
 
-> **Warning:** Never terminate a snapshot while a linked clone target is still mounted by a host. Unlink and unmount the target storage group first, then terminate the snapshot.
+!!! danger "This overwrites production"
+    Everything written **since the snapshot** is lost. Look inside the snapshot first, with a link. Get the approval of the owner in writing.
 
-## Restore Procedure
+What happens, so that you can plan it. Use Dell's steps for your version, and a second person:
 
-Restoring from a SnapVX snapshot overwrites the source (production) devices. This is a disruptive operation requiring host I/O to be stopped before the restore begins.
+1. Stop the app, and **unmount the volumes on all hosts**.
+2. **Make a new snapshot of how it is now.** Then you can still come back.
+3. With SRDF: **stop, and plan it with Dell Support.** The old data can also go to the other site.
+4. Restore the storage group from the chosen snapshot. Check name, generation **and time**.
+5. The volumes can be used when the command is finished. The rest is copied in the background.
+6. Mount, and let the owner check the data. Then start the app.
+7. Later, **end the restore session**. Only then can the snapshot be deleted. This is a different action than deleting the snapshot. **Mix them up, and your snapshot is gone.**
 
-### Restore a Storage Group from a Snapshot
+Source: [Restore production volumes](https://www.dell.com/support/manuals/en-us/solutions-enabler/esd_p_se_tf_cli_user_guide_snapvx_10/create-targetless-snapvx-snapshots-and-restore-production-volumes?guid=guid-1b60d6d1-24e4-4848-bbd9-d31e541976d6).
 
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+## Backup Software
 
-> **Critical:** A restore copies old data back over the original devices. **With SRDF, it can also affect R2. Don't suspend or resume SRDF to get around this.** Check both copies and the copy direction, protect the newest data, and follow the [PowerMax safety steps](procedures.md#before-any-powermax-change). Get Dell Support's help with your SRDF setup.
-
-### Restore a Single File (File-Level Restore)
-
-Full volume restores are destructive. For file-level recovery:
-
-1. Link the snapshot to a target storage group on a restore proxy host.
-2. Present the target SG to the restore host via a masking view.
-3. Mount the volume read-only on the proxy host.
-4. Copy the specific file(s) back to the production filesystem.
-5. Unmount and unlink the target SG.
-6. Terminate the snapshot if it is no longer needed.
-
-## Integration with Veeam Backup & Replication
-
-Veeam integrates with PowerMax via the **Dell PowerMax Plugin for Veeam** (also called the Dell Storage Plugin). This allows Veeam to orchestrate SnapVX snapshots as backup proxy sources instead of relying on agent-based backup I/O.
-
-### Veeam Integration Components
-
-| Component | Description |
+| Software | Good to know |
 |---|---|
-| Veeam Backup Server | Orchestrates all backup jobs and snapshot lifecycle |
-| Veeam Proxy | Host connected to PowerMax via FC/iSCSI; receives linked clone volumes |
-| Dell Storage Plugin | Veeam plugin that communicates with Unisphere REST API |
-| Unisphere for PowerMax | Receives API calls from Veeam plugin to establish/link/unlink SnapVX |
-| Target Storage Group | Pre-provisioned SG on PowerMax connected to Veeam proxy |
+| **Veeam** | Needs the *Dell PowerMax Plug-In*. FC or iSCSI only, **not NVMe-oF**. It skips RDM disks **without an error**, and doesn't do vVols. Each proxy needs exactly one storage group whose name starts with `VEEAM_` |
+| **Commvault** | *IntelliSnap* supports PowerMax over FC, and iSCSI with SnapVX |
+| **Others** | Follow the guide of the vendor for your versions |
 
-### Configuration Steps
+Each tool deletes its own snapshots. **Don't delete them by hand** while a job is running. Check now and then that none are left behind.
 
-1. Install the Dell Storage Plugin on the Veeam Backup Server.
-2. Add the PowerMax array in Veeam → Storage Infrastructure → Add Storage → Dell → PowerMax.
-3. Supply Unisphere credentials (use a dedicated service account with `StorageAdmin` role).
-4. Set the array SID and confirm Veeam can enumerate storage groups.
-5. In the backup job, set the backup mode to **Storage Snapshot** and select the PowerMax SG as the source.
-6. Veeam will establish a SnapVX snapshot, link it to the proxy's target SG, mount it, back up, then unlink and terminate the snapshot.
+Sources: [Veeam KB 4200](https://www.veeam.com/kb4200), [Dell's guide to the plug-in](https://www.delltechnologies.com/assetlink/doc/en-us/h18694-powermax-veeam-plug-in-en-dl1lkrv-original.pdf), [Commvault](https://documentation.commvault.com/saas/dell_emc_powermax_vmax3_vmax_symmetrix_for_snapshot_storage.html).
 
-### Veeam Snapshot Retention
+## Watch the Space
 
-| Retention Setting | Impact on PowerMax |
-|---|---|
-| Restore points | Each restore point = one snapshot generation per source SG |
-| Keep snapshots on storage | If enabled, SnapVX snapshots are retained on the array independent of Veeam backup chain |
-| Merge behaviour | Veeam manages snapshot chain; monitor snapshot count via `symsnapvx list` |
+Snapshots only keep what changed. But a busy database changes a lot, and **many old snapshots fill the array**. Then normal snapshots fail first.
 
-> Watch the snapshot count. If Veeam retains 14 daily + 4 weekly restore points, you consume 18 snapshot generations per SG. With multiple SGs, approach the 256-per-device limit quickly if snapshot cleanup is delayed.
-
-## Integration with Veritas NetBackup
-
-NetBackup integrates with PowerMax via the **NetBackup for Dell EMC VMAX/PowerMax Snapshot Client**.
-
-### Configuration
-
-1. Install the NetBackup Media Server and SYMCLI on the same host.
-2. Configure the NetBackup Snapshot Client policy with the PowerMax array as the snapshot source.
-3. In the NetBackup policy, select the storage group as the backup selection.
-4. Set the snapshot method to `SnapVX` in the policy advanced settings.
-5. NetBackup will call SYMCLI to establish a snapshot, link it to the alternate client (proxy), run the backup from the linked clone, then unlink and terminate.
-
-### NetBackup SYMCLI Integration Points
-
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
-
-## Integration with CommVault IntelliSnap
-
-CommVault IntelliSnap orchestrates PowerMax SnapVX snapshots via the Unisphere REST API.
-
-### Configuration
-
-1. In CommVault → Storage → Arrays, add a new array entry.
-2. Select **Dell PowerMax** as the array vendor.
-3. Enter the Unisphere host address, port (8443), and credentials.
-4. Test connectivity — CommVault will query the array and list available storage groups.
-5. Associate the array with subclient policies to enable snapshot-based backups.
-6. CommVault manages snapshot establish, link, backup, unlink, and expiry automatically per the retention policy.
-
-### CommVault Snapshot Jobs
-
-| Job Phase | PowerMax Operation |
-|---|---|
-| Pre-backup | `symsnapvx establish` against the source SG |
-| Mount | `symsnapvx link` to the MediaAgent proxy SG |
-| Backup | Data streamed from linked clone volumes |
-| Post-backup | `symsnapvx unlink` from proxy SG |
-| Expiry | `symsnapvx terminate` when retention period lapses |
-
-## Snapshot Capacity Planning
-
-Monitor snapshot space consumption to avoid pool exhaustion and snapshot failures.
-
-```bash
-# Show SRP (Storage Resource Pool) capacity — includes snapshot space
-symcfg -sid <SID> list -srp
-
-# Detailed SRP view
-symcfg -sid <SID> list -srp -detail
-
-# Count total snapshots across all SGs
-symsnapvx -sid <SID> list | grep -c "Name"
-
-# Show per-SG snapshot count — identify SGs approaching limits
-for sg in $(symsg list -sid <SID> | awk 'NR>2{print $1}'); do
-  count=$(symsnapvx -sid <SID> list -sg "$sg" 2>/dev/null | grep -c "Name" || echo 0)
-  echo "$sg: $count snapshots"
-done | sort -t: -k2 -rn | head -20
-```
-
-| Threshold | Action |
-|---|---|
-| > 200 snapshots per SG | Review retention; terminate stale snapshots immediately |
-| SRP > 75% consumed | Expand SRP or reduce snapshot retention in backup software |
-| SRP > 85% consumed | Critical — SnapVX sessions will fail; immediate action required |
-| Any device at 256 snapshots | SYMCLI will refuse new `establish` calls until count reduces |
-
-## Best Practices
-
-| Practice | Detail |
-|---|---|
-| Use application-consistent snapshots | Always quiesce Oracle, SQL Server, and SAP HANA before establishing a SnapVX snapshot. Use VSS on Windows, Oracle RMAN begin backup mode, or fsfreeze on Linux. |
-| Pre-create target storage groups | Create the target SG and masking view to the backup proxy before backup windows. Linking is instantaneous; creating masking views is not. |
-| Limit snapshot retention on the array | Rely on backup software to manage the archive copy. Terminate SnapVX snaps once the data has been written to backup media to free array capacity. |
-| Set snapshot expiry | Use `symsnapvx set ttl -delta <days>` to auto-terminate snapshots that backup software fails to clean up — prevents runaway snapshot accumulation. |
-| Monitor snapshot counts daily | Add snapshot count to daily health checks. Alert at 200+ per SG to provide time to react before the 256 limit is reached. |
-| Use SRDF/A with snapshots for combined DR + backup | Maintain SRDF/A to a remote site and take SnapVX snaps on the R2 side using Split + Snap workflow to avoid production impact. |
-| Test restores quarterly | Regularly link a snapshot to a test host and validate data integrity. Do not assume the backup is good until a restore has been validated end-to-end. |
-| Use -copy for long-term clones | If a snapshot needs to persist for compliance retention (90+ days), link with `-copy` to create a fully independent clone not subject to the 256-generation source limit. |
-
-## Snapshot-Based DR with SRDF + SnapVX
-
-An advanced pattern for combined DR and backup is to use SRDF/A to replicate to a remote PowerMax, then take SnapVX snapshots on the R2 side (DR site). This provides:
-
-![Snapshot-Based DR with SRDF + SnapVX](../../../../../assets/storage-dell-powermax-operations-backup-restore-mermaid-svg-1.svg)
-
-- Zero production I/O impact (snapshots taken at DR site)
-- RPO = SRDF/A cycle time (typically 10–30 seconds)
-- Local recovery at DR site without repatriation
-
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
-
-The split window is typically 2–5 seconds for a consistent delta set handoff. SRDF/A will resynchronize after `resume` by transmitting the delta tracks accumulated during the split.
-
----
+- Set an alert on the storage pool (SRP) well before it's full
+- Look for snapshots without a time to live
+- **Don't delete snapshots just to get space back.** Ask who needs them. It may be the last good copy
 
 ## Verify
 
-- Unisphere shows no new alerts
-- The hosts see their devices, on all paths
-- For snapshots: `symsnapvx list` shows the state that you expect
+- [ ] Each important storage group has a policy, and it's *compliant*
+- [ ] No snapshot is older than it should be
+- [ ] The backup on the other system is good, too
+- [ ] Someone linked a snapshot this quarter, and checked the data
+- [ ] After a restore: the owner has checked the data, the restore session is ended, and new snapshots are made
 
----
+Nothing here was run on a real array.
 
 ## See also
 
-- [Powermax — Procedures](../procedures/)
-- [Powermax — Health Checks](../health-checks/)
-- [Powermax — Common Issues](../../troubleshooting/common-issues/)
+- [PowerMax — Procedures](procedures.md)
+- [PowerMax — Health Checks](health-checks.md)
+- [PowerMax — Common Issues](../troubleshooting/common-issues.md)

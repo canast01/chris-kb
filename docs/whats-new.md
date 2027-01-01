@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Backup and restore for vSAN, vCenter and PowerMax, rewritten
+
+- **[vSAN](virtualization/vmware/products/vsan/operations/backup-restore.md):** **corrected.** Veeam has no direct NFS mode for vSAN. Use a proxy VM with its own disks on vSAN. New: how to restore vCenter without breaking the vSAN cluster.
+- **[vCenter](virtualization/vmware/products/vcenter/operations/backup-restore.md):** the page now also says how to set up the backup. And when not to restore: expired certificates come back with it.
+- **[PowerMax](storage/products/dell/powermax/operations/backup-restore.md):** the limits were wrong. A volume can have 1,024 snapshots in all, and 256 made by hand. Also new: what secure snapshots do when the array is full.
+
 ### 2027-01-01 — NSX tasks, backup and upgrades, rewritten
 
 - **[NSX tasks](virtualization/vmware/products/nsx/operations/procedures.md):** much shorter, and step by step in NSX Manager. **Corrected:** tags set with PowerCLI are vCenter tags. NSX groups don't see them, so a rule could protect nothing. Check your groups if you used that command.

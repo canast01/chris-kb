@@ -4,220 +4,149 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter."
+description: "Back up and restore VMs on vSAN: what vSAN itself protects, how Veeam reads the data, vSAN snapshots, and restoring vCenter safely."
 ---
 # vSAN — Backup & Restore
 
 <div class="kb-summary">
-Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter.
+Back up and restore VMs on vSAN: what vSAN protects by itself and what it does not, how backup software reads the data, and how to restore vCenter without breaking the cluster.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-## Backup Tool Integration
+**vSAN isn't a backup.** It keeps more than one copy of each block, so a broken disk or host loses nothing. But a deleted VM is gone from all copies. So is a VM that an attacker encrypts.
 
-**Reset CBT if incremental backups are failing:**
-
-```bash
-# From PowerCLI — disable, snapshot, delete snapshot, re-enable
-$vm = Get-VM <vmname>
-$spec = New-Object VMware.Vim.VirtualMachineConfigSpec
-$spec.changeTrackingEnabled = $false
-$vm.ExtensionData.ReconfigVM($spec)
-
-$snap = New-Snapshot -VM $vm -Name "CBT-Reset"
-# Check that this is the CBT-Reset snapshot, then read the confirmation
-Remove-Snapshot -Snapshot $snap
-
-$spec.changeTrackingEnabled = $true
-$vm.ExtensionData.ReconfigVM($spec)
-```
-
-### Veeam Backup & Replication
-
-Veeam is the most widely deployed backup tool for vSAN environments. It uses VADP and supports vSAN-specific transport modes.
-
-**Recommended transport mode for vSAN:**
-
-- **Direct NFS transport (vSAN):** Veeam mounts vSAN datastores directly via the vSAN NFS interface. Eliminates LAN traffic for backup — most efficient for large vSAN clusters.
-- **Network mode (NBD):** Backup data traverses the management or vSAN network. Use when Direct NFS is not available.
-
-**Veeam job configuration for vSAN:**
-
-1. Create a backup job targeting the vSAN cluster or specific VMs.
-2. Set **Transport Mode** to `Automatic` (Veeam will select Direct NFS if available).
-3. Enable **Application-aware processing** for VMs running SQL, Exchange, or AD.
-4. Enable **Changed Block Tracking** in job settings.
-5. Set a retention policy aligned with RPO/RTO requirements.
-
-**Verify Veeam proxy access to vSAN:**
-
-The Veeam proxy VM must be hosted on a host with access to the vSAN datastore. For Direct NFS, the proxy must have a vmkernel adapter on the vSAN network.
-
-### Commvault IntelliSnap
-
-Commvault supports vSAN through VADP. IntelliSnap creates application-consistent snapshots and integrates with vSAN for granular file-level and VM-level recovery.
-
-**Key configuration points:**
-
-- Install the Commvault Virtual Server Agent (VSA) on a proxy VM hosted on a vSAN cluster host.
-- Configure the vCenter as a hypervisor client in the Commvault CommCell.
-- Enable IntelliSnap for vSAN by selecting the vSAN datastore in the subclient.
-
-### Zerto
-
-Zerto provides continuous data protection (CDP) for vSAN-backed VMs. It replicates at the hypervisor level, journal-based, and supports near-zero RPO.
-
-- Zerto Virtual Replication Appliance (ZRA) is deployed per host.
-- Compatible with vSAN datastores on both source and target.
-- Does not use VADP — replicates at the virtual disk I/O level.
-
----
+| Lost | What helps |
+|---|---|
+| A disk or host | vSAN itself |
+| A deleted or damaged VM | Backup, or vSAN snapshots |
+| vCenter | The vCenter file backup. The VMs go on running |
+| The whole cluster | Backup **on other storage** |
+| A site | A backup or copy at the other site. A stretched cluster helps too, but it also copies mistakes |
 
 ## Before you begin
 
-- **Access:** *Read-only* in vCenter is enough to look. Changes need cluster and host rights, and `esxcli` needs SSH to the host
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Read-only* in vCenter is enough to look. A restore needs the restore role in the backup software
+- **Space:** a restore needs room for the VM **and its copies**. With RAID-1 that's twice its size
+- **Health:** look at **Cluster → Monitor → vSAN → Skyline Health** first. Don't start while objects are being rebuilt, unless it's urgent
+- **Approval:** a restore to the original place overwrites data. The owner must agree
 
----
+## Backup with Veeam
 
-## vSAN Configuration Backup
+!!! warning "There's no \"Direct NFS\" for vSAN"
+    Older versions of this page recommended it. Veeam lists *direct storage access* as **not supported** for vSAN. These two ways work:
 
-vSAN cluster configuration is stored in vCenter. The vSAN configuration itself (disk groups, policies, cluster settings) is not separately backed up — it is recovered by rebuilding the cluster from vCenter configuration.
+| Mode | How | When |
+|---|---|---|
+| **Virtual appliance** (HotAdd) | A backup proxy **VM** in the vSAN cluster attaches the disks | The normal choice |
+| **Network** (NBD) | The ESX host sends the data over the network | Small sites, or when there's no proxy VM. Best with 10 Gb or more |
 
-**What to back up:**
+For *virtual appliance*:
 
-| Item | Backup method |
+1. Put the proxy VM on a host **of this vSAN cluster**.
+2. **Its own disks must be on the vSAN datastore too.** Otherwise it doesn't work.
+3. Big cluster, or a busy network? Use one proxy VM for each host. Veeam then chooses the one that has most of the data nearby.
+4. Leave the mode on **Automatic**.
+
+Sources: [Transport modes](https://helpcenter.veeam.com/docs/vbr/userguide/transport_modes.html), [vSAN rules](https://helpcenter.veeam.com/docs/vbr/userguide/virtual_appliance_mode_vsan.html). Commvault and others also read the data through vCenter. Use their own guide.
+
+## vSAN Snapshots (ESA Only)
+
+With the **Express Storage Architecture**, vSAN can make its own snapshots on a schedule: *vSAN data protection*. Version 9 has more names for it, for example *Protection and Recovery*.
+
+- It needs an extra appliance, the *Snapshot Service*
+- VMs are put in a **protection group**, with up to 10 schedules
+- **Immutability mode** stops anyone from deleting the snapshots, also an administrator. **You can't turn it off again**
+- A deleted VM can come back too
+
+**Restore:** right-click the VM → **Snapshots → Snapshot Management**, choose one, then **Restore VM**. **It replaces the VM as it is now.** To only look inside, use **Clone VM**.
+
+The snapshots are on the same disks as the VM. So they're fast, but **they don't replace a backup**.
+
+Source: [Using vSAN data protection](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/using-vsan-data-protection.html).
+
+## What Else to Save
+
+| What | How |
 |---|---|
-| vCenter Server Appliance (VCSA) | VCSA File-Based Backup (SFTP/FTP/HTTP) |
-| Storage policies (SPBM) | Export via PowerCLI |
-| vSAN advanced settings | Document in change records |
-| Stretched cluster configuration | Document fault domain layout and witness details |
+| vCenter | Its own file backup, each day. See [vCenter backup](../../vcenter/operations/backup-restore.md) |
+| **Key provider** | If vSAN or VMs are encrypted: **without the keys, the data is lost.** Back up the *Native Key Provider* to a file, and keep file and password apart |
+| Storage policies | They're in the vCenter backup. Also keep a readable list |
+| Stretched cluster | Write down the fault domains, the witness and its addresses |
 
-**Export storage policies via PowerCLI:**
+A list of the policies, read-only, with PowerCLI:
 
 ```powershell
-Connect-VIServer <vcenter>
-
-# Export all storage policies to a text report
-Get-SpbmStoragePolicy | Select Name, Description, @{N='Rules';E={
-    $_.AnyOfRuleSets | ForEach-Object { $_.AllOfRules | Select Name, Value }
-}} | ConvertTo-Json | Out-File "vsan_policies_$(Get-Date -Format yyyyMMdd).json"
+Get-SpbmStoragePolicy |
+  Select-Object Name, Description, AnyOfRuleSets |
+  Export-Csv vsan-policies.csv -NoTypeInformation
 ```
 
-**VCSA File-Based Backup (recommended — schedule daily):**
+Source: [Back up a Native Key Provider](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/configuring-and-managing-vsphere-native-key-provider/back-up-a-vsphere-native-key-provider.html).
 
-```bash
-# From VCSA shell — backup to SFTP target
-/usr/lib/applmgmt/backup_restore/py/vmwareappliance/backup.py \
-  --location sftp://backup-server/vcsa-backups \
-  --username backupuser \
-  --password <password> \
-  --backuptype SEAT \
-  --comment "daily-backup"
-```
+## Restore a VM
 
-Or configure the backup schedule via vSphere Client: **vCenter → Administration → Backup → Schedule**
+1. **Stop and think after an attack.** Talk to the security team first. Which restore point is clean?
+2. Restore **to a new name**, without network. Then the original stays.
+3. Choose the **vSAN storage policy** that the original had. Not every tool sets it by itself.
+4. Start it, and let the owner check the data.
+5. Turn the old VM off, connect the network of the new one, and change the name.
 
----
+Only some files missing? Restore only those. The steps for both are in [Veeam — Backup and Restore](../../../../../backup/products/veeam/operations/backup-restore/index.md).
 
-## Restore Procedures
+**Going back to a VM snapshot isn't a restore.** You lose everything since then. See [snapshots with PowerCLI](../../powercli/operations/procedures.md#remove-one-snapshot).
 
-### Restore Individual VM (Veeam)
+## Restore vCenter Without Breaking vSAN
 
-1. In the Veeam console, navigate to **Backups** and locate the target VM.
-2. Right-click the VM → **Restore** → **Entire VM**.
-3. Select the restore point (date/time).
-4. Choose the target: restore to original location or to a new vSAN datastore.
-5. Select the target storage policy for the restored VM.
-6. Power on the VM after restore completes.
-7. Verify guest OS boot and application health.
+The VMs run without vCenter. But when an **old** vCenter comes back, it can send the hosts an old list of cluster members. Then hosts may lose contact with each other.
 
-**File-level restore (Veeam FLR):**
+1. Was a host added or removed since the backup? **Call support before you go on.**
+2. On **every** vSAN host, tell it to ignore lists from vCenter:
 
-1. Right-click the VM backup → **Restore guest files** → **Microsoft Windows** or **Linux**.
-2. Mount the restore point as a disk — browse the file system.
-3. Copy the required files back to the production VM.
+    ```bash
+    esxcfg-advcfg -s 1 /VSAN/IgnoreClusterMemberListUpdates
+    ```
 
-### Restore Individual VM (PowerCLI + Snapshot Rollback)
+3. Restore vCenter. See [the steps](../../vcenter/operations/backup-restore.md#restore-vcenter).
+4. Check that vCenter shows **all** hosts in the vSAN cluster, and that Skyline Health is good. On a host, `esxcli vsan cluster get` shows the number of members.
+5. Then set it back, **on every host**:
 
-!!! danger "This discards newer changes"
-    Going back to a snapshot isn't the same as restoring a backup. You lose **everything the
-    VM has changed since the snapshot was taken**. Back up the current data, check exactly
-    which VM and snapshot you're using, and get the app owner's approval.
+    ```bash
+    esxcfg-advcfg -s 0 /VSAN/IgnoreClusterMemberListUpdates
+    esxcfg-advcfg -g /VSAN/IgnoreClusterMemberListUpdates
+    ```
 
-Use the vSphere Client's snapshot manager, so you can see the **whole snapshot tree** and
-its confirmation. Afterwards, check the app before you remove any snapshots. Then use
-[the safe snapshot steps](../../powercli/operations/procedures.md#remove-one-snapshot) for
-one at a time. Don't use `-RemoveChildren` for cleanup.
+**Don't forget step 5.** A host that stays on 1 doesn't hear about new hosts. That can split the cluster later.
 
-### Recover vCenter from VCSA Backup
+Sources: [KB 392235](https://knowledge.broadcom.com/external/article/392235), [KB 317830](https://knowledge.broadcom.com/external/article/317830). No backup of vCenter at all? [KB 326849](https://knowledge.broadcom.com/external/article/326849) explains how to move the cluster to a new one.
 
-If vCenter is lost (and therefore vSAN health monitoring is lost), existing VMs continue running — vSAN data plane is independent of vCenter. Recovering vCenter restores management plane access.
+## Backup Problems
 
-**VCSA recovery procedure:**
+| Problem | Check |
+|---|---|
+| The proxy doesn't use HotAdd | Is the proxy on a host of this cluster, **with its own disks on vSAN**? |
+| Each backup reads the whole disk | Changed block tracking (CBT) is broken. See below |
+| A snapshot stays after the backup | Is the disk still attached to the proxy VM? Detach it there, **don't delete it** |
+| Backup makes the cluster slow | Fewer VMs at a time, or more proxies |
 
-1. Deploy a new VCSA OVA to a standalone ESXi host (not the vSAN cluster — use a separate management host).
-2. During VCSA setup, choose **Restore from backup**.
-3. Provide the SFTP/FTP backup location and credentials.
-4. Select the most recent backup.
-5. After restore, the VCSA reconnects to all ESXi hosts and the vSAN cluster becomes visible again.
+**Reset CBT** only if the backup vendor or the log says so. Broadcom's way needs the VM turned off and without snapshots, and the next backup reads everything. Steps: [KB 339974](https://knowledge.broadcom.com/external/article/339974).
 
-### Rebuild Disk Group After Drive Failure
+## A Failed Disk or Disk Group
 
-If a disk group has been lost due to cache SSD failure:
-
-!!! danger "Rebuild commands removed: one targeted the wrong disk"
-    The step to remove the failed disk group used the **replacement** SSD. Removing the wrong disk group can cause data loss. **Don't use saved copies.** Don't remove any disks. Protect the current data, then contact Broadcom support and use the guide for your exact version. vSAN OSA and ESA use different steps. Have a second person check the host and each disk ID. This is a general safety rule, not a vendor procedure.
-
----
-
-## Backup Validation and Testing
-
-Untested backups are assumptions. Test restores on a schedule:
-
-| Test Type | Frequency | Method |
-|---|---|---|
-| Individual VM restore | Monthly | Restore to isolated network, verify boot |
-| Application-consistent restore | Quarterly | Restore DB or AD VM, verify application start |
-| Full site restore (DR test) | Annually | Restore full cluster from backup to DR site |
-| CBT integrity check | After each ESXi upgrade | Disable/re-enable CBT, run full backup |
-
-**Common backup failure points on vSAN:**
-
-| Failure | Cause | Fix |
-|---|---|---|
-| CBT errors on incremental backup | Stale CBT after snapshot orphan | Reset CBT (disable/enable cycle with snapshot) |
-| Snapshot stuck or delta disk growing | High write I/O during backup | Schedule backup during off-peak hours; increase snapshot quiesce timeout |
-| Backup proxy cannot access vSAN datastore | Proxy not on vSAN network segment | Move proxy VM to a host with vSAN vmkernel connectivity |
-| Backup job slow on large VMs | Network mode instead of Direct NFS | Reconfigure Veeam proxy transport mode |
-
----
-
-## Recovery Point and Recovery Time Objectives
-
-Document RPO and RTO per workload tier before deploying backup:
-
-| Workload Tier | RPO Target | RTO Target | Backup Method |
-|---|---|---|---|
-| Tier-1 Databases | < 1 hour | < 2 hours | Veeam application-aware + Zerto CDP |
-| Tier-2 General VMs | < 4 hours | < 4 hours | Veeam daily backup |
-| Dev/Test | < 24 hours | < 8 hours | Veeam daily backup or snapshot |
-
-vSAN stretched cluster does not improve RPO for logical failures — it only protects against site-level hardware failure. Backup remains required regardless of stretched cluster configuration.
-
----
-
-## See also
-
-- [vSAN — Procedures](../procedures/)
-- [vSAN — Common Issues](../../troubleshooting/common-issues/)
-- [vSAN — Health Checks](../health-checks/)
+That's a **repair**, not a restore. vSAN rebuilds the data from the other copies. **Don't remove a disk group by hand** because something looks wrong. Start here: [vSAN — Common Issues](../troubleshooting/common-issues.md).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] The last backup of each important VM is good
+- [ ] Someone restored a VM this month, and wrote down the time
+- [ ] The backup is on **other storage**, and one copy can't be changed
+- [ ] The key backup and its password were found by someone else, too
+- [ ] `IgnoreClusterMemberListUpdates` is **0** on every host
+
+Nothing here was run on a production system.
+
+## See also
+
+- [vSAN — Procedures](procedures.md)
+- [vSAN — Common Issues](../troubleshooting/common-issues.md)
+- [vSAN — Health Checks](health-checks.md)
