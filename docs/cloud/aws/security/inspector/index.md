@@ -66,7 +66,7 @@ aws inspector2 list-findings --filter-criteria '{
   "findingStatus":[{"comparison":"EQUALS","value":"ACTIVE"}],
   "exploitAvailable":[{"comparison":"EQUALS","value":"YES"}],
   "fixAvailable":[{"comparison":"EQUALS","value":"YES"}]}' \
-  --sort-criteria field=INSPECTOR_SCORE,sortOrder=DESC --max-results 25 \
+  --sort-criteria field=INSPECTOR_SCORE,sortOrder=DESC --max-items 25 \
   --query 'findings[].[inspectorScore,packageVulnerabilityDetails.vulnerabilityId,resources[0].id,packageVulnerabilityDetails.vulnerablePackages[0].fixedInVersion]' --output table
 ```
 

@@ -1,53 +1,64 @@
 ---
 tags:
   - horizon
-  - operations
-description: "Top-10 Horizon commands for desktop pool management, agent control, and session operations via vdmadmin and PowerShell."
+  - vmware
+  - cli-reference
+description: "Omnissa Horizon 8 commands to look at health, machines, users and agents with vdmadmin, and at pools and sessions with PowerShell."
 ---
 # Horizon Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Top-10 Horizon commands for desktop pool management, agent control, and session operations via <code>vdmadmin</code> and PowerShell.
+Commands to look at Horizon 8: health, machines, users, agents, pools and sessions. All of them only read. Syntax from Omnissa.
+
+*Applies to: Omnissa Horizon 8 (administration guide 2606)*
 </div>
 
-## vdmadmin (Connection Server command line)
+## vdmadmin
 
-```bash
-# Run on Connection Server as Administrator
-vdmadmin -L                                    # list all pools and desktops
-vdmadmin -S -pool_id mypool                    # summary of pool mypool
-vdmadmin -N -pools                             # entitlements (user→pool mappings)
+Run these on a Connection Server, as an administrator. The program is in `C:\Program Files\Omnissa\Horizon\Server\tools\bin`.
 
-# Agent and machine ops
-vdmadmin -A -dns desktop01.lab.local          # machine detail (state, pool, user)
-```
+| Command | What it shows |
+|---|---|
+| `vdmadmin -H -list -xml` | Health monitors |
+| `vdmadmin -H -list -monitorid VCMonitor -xml` | Health of the vCenter connections |
+| `vdmadmin -M -m desktop01 -csv` | One machine: pool, state, assigned user, path |
+| `vdmadmin -M -u CORP\jo -d pool01 -xml` | The machine of one user in a pool |
+| `vdmadmin -U -u CORP\jo -xml` | One user: groups, desktops, administrator roles |
+| `vdmadmin -A -getstatus -d pool01 -m desktop01` | Status of Horizon Agent |
+| `vdmadmin -A -getversion -d pool01` | Version of Horizon Agent |
+| `vdmadmin -O -lu` | Desktops of users who no longer have the right to use them |
+| `vdmadmin -I -list` | Reports that you can create |
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Machine desktop01 is currently in use by domain\username` | **Stop. Don't log the user off to remove the machine.** Check with them, protect their data and get help from the Horizon team. |
+`-M` doesn't show whether a user is connected. Look in Horizon Console for that.
 
-## PowerShell (VMware.Hv.Helper module)
+!!! danger "These letters change something"
+    - `-S` **removes a Connection Server** from the configuration. It isn't a summary
+    - `-L` assigns a desktop to a user, or takes it away. It isn't a list
+    - `-N` changes which domains users can select
 
-!!! danger "Commands removed from this page"
-    They could end sessions, remove or delete desktops, or take away a user's assigned desktop. That can lose unsaved work or user data. Protect the data and get help from the Horizon team first. This is a general safety rule, not a vendor procedure.
+## PowerShell
+
+You need two modules from Omnissa. The first one connects, the second one has the other commands and is on [GitHub](https://github.com/euc-oss/euc-samples/tree/main/Horizon-Samples/Omnissa.Horizon.Helper).
 
 ```powershell
-Import-Module VMware.Hv.Helper
-Connect-HVServer -Server cs.lab.local -Credential (Get-Credential)
+Import-Module Omnissa.VimAutomation.HorizonView
+Import-Module Omnissa.Horizon.Helper
+Connect-HVServer -Server cs01.example.com -Credential (Get-Credential)
 
-# Pools and desktops
-Get-HVPool                                     # list all desktop and app pools
-Get-HVMachine -PoolName mypool                 # machines in a pool
-Get-HVLocalSession                             # active sessions on this CS
+Get-HVPool                            # all desktop pools
+Get-HVPool -PoolName pool01           # one pool
+Get-HVMachine -PoolName pool01        # machines in a pool
+Get-HVMachineSummary -PoolName pool01 # the same, shorter
+Get-HVLocalSession                    # sessions in this pod
 
-# Machine lifecycle
-Add-HVMachine -PoolName mypool -MachineCount 5 # add machines to pool
+Disconnect-HVServer -Server cs01.example.com
 ```
+
+Commands that start with `Remove-`, `Reset-` or `Set-` can end sessions or delete desktops. A user can lose unsaved work. Talk to the user and the Horizon team first.
 
 ## See also
 
-- [Horizon Operations](../../../virtualization/vmware/products/horizon/operations/procedures/)
-- [Horizon Troubleshooting](../../../virtualization/vmware/products/horizon/troubleshooting/common-issues/)
+- [Horizon: commands](../../virtualization/vmware/products/horizon/operations/cli-reference.md)
+- [Horizon: health checks](../../virtualization/vmware/products/horizon/operations/health-checks.md)
+- [All vdmadmin options (Omnissa)](https://docs.omnissa.com/Horizon-Administration-V2606/vdmadminCommandOptions/)
+- [PowerShell commands (Omnissa)](https://developer.omnissa.com/horizon-powercli/)

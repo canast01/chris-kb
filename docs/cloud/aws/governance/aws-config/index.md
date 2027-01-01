@@ -69,7 +69,7 @@ A **conformance pack** is a set of rules, for example for CIS. A *managed* pack 
 
 ```bash
 aws configservice get-resource-config-history --resource-type AWS::EC2::SecurityGroup --resource-id <group-id> \
-  --limit 5 --query 'configurationItems[].[configurationItemCaptureTime,configurationItemStatus]' --output table
+  --max-items 5 --query 'configurationItems[].[configurationItemCaptureTime,configurationItemStatus]' --output table
 ```
 
 In the console, the **timeline** of a resource shows the difference and the CloudTrail event with the name of the person.

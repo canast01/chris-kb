@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — AWS and Horizon: commands checked
+
+- **Horizon:** the [cheat sheet](reference/cheat-sheets/horizon.md) is new. The old one showed `vdmadmin -S` as a summary, but that option removes a Connection Server.
+- **AWS:** more than 400 AWS commands were compared with AWS's own pages. All of them exist. Four pages got a small fix.
+- **Amazon EVS:** the command for the [add-on depot](cloud/aws/evs/operations/install-upgrade.md) now needs the environment, and there's a way to replace an address that others have seen.
+- **A new check** finds wrong AWS commands from now on.
+
 ### 2026-12-31 — PowerShell: Windows and Veeam commands checked
 
 - **Windows:** all PowerShell commands in code blocks were compared with Microsoft's own pages. Only one of them doesn't exist, and it's fixed.

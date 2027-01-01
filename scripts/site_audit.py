@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 84 checks.
+KB site audit — 85 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1991,6 +1991,15 @@ from powershell_cli_check import problems as _ps_problems, load as _ps_load
 _ps_ref = _ps_load()
 for _p in all_md():
     for _c, _r in dict.fromkeys(_ps_problems(open(_p, encoding='utf-8').read(), _ps_ref)):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_c} {_r}')
+
+# ── Check 85: AWS CLI commands ───────────────────────────────────────────────
+# Found 2026-12-31: aws evs get-depot-url now needs --environment-id.
+issues = check(85, "AWS CLI commands and options AWS doesn't list")
+from aws_cli_check import problems as _aws_problems, load as _aws_load
+_aws_ref = _aws_load()
+for _p in all_md():
+    for _c, _r in dict.fromkeys(_aws_problems(open(_p, encoding='utf-8').read(), _aws_ref)):
         warn(issues, f'{os.path.relpath(_p, DOCS)}: {_c} {_r}')
 
 # ── Report ────────────────────────────────────────────────────────────────────

@@ -69,10 +69,10 @@ ESX on EC2 needs drivers from AWS. They come as an add-on, not from Broadcom. An
 1. Get the address of the depot:
 
     ```bash
-    aws evs get-depot-url
+    aws evs get-depot-url --environment-id <environment-id>
     ```
 
-    The address has an access token in it. Treat it like a password.
+    The address has an access token in it. Treat it like a password. If others have seen it, run the command again with `--rotate`. The old address stops working within 5 minutes, so enter the new one in vCenter.
 
 2. In the vSphere Client: Lifecycle Manager → Settings → Patch Setup → New. Enter the address.
 3. Actions → Sync Updates.

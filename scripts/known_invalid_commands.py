@@ -4679,4 +4679,8 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': '', 'pattern': 'Get-VBRViInstantRecovery|Get-VBRInstantRecoverySession|Stop-VBRRestoreVM\\b', 'wrong': 'Get-VBRViInstantRecovery|Get-VBRInstantRecoverySession|Stop-VBRRestoreVM\\b', 'right': 'Get-VBRInstantRecovery, Stop-VBRInstantRecovery', 'source': 'https://helpcenter.veeam.com/docs/vbr/powershell/get-vbrinstantrecovery.html'},
  {'scope': '', 'pattern': 'Start-VBRBackupCopyJob', 'wrong': 'Start-VBRBackupCopyJob', 'right': 'Sync-VBRBackupCopyJob', 'source': 'https://helpcenter.veeam.com/docs/vbr/powershell/sync-vbrbackupcopyjob.html'},
  {'scope': '', 'pattern': '(?<![\\w-])Set-GPO\\b', 'wrong': '(?<![\\w-])Set-GPO\\b', 'right': 'Get-GPO, then set its Description', 'source': 'https://learn.microsoft.com/en-us/powershell/module/grouppolicy/get-gpo'},
+ # AWS Horizon aw1, 2026-12-31
+ {'scope': '', 'pattern': 'Add-HVMachine\\b', 'wrong': 'Add-HVMachine\\b', 'right': 'Add-HVDesktop (manual pools)', 'source': 'https://developer.omnissa.com/horizon-powercli/'},
+ {'scope': '', 'pattern': 'vdmadmin -S -pool_id|vdmadmin -N -pools|vdmadmin -A -dns', 'wrong': 'vdmadmin -S -pool_id|vdmadmin -N -pools|vdmadmin -A -dns', 'right': 'vdmadmin -M, -U and -A -getstatus', 'source': 'https://docs.omnissa.com/Horizon-Administration-V2606/vdmadminCommandOptions/'},
+ {'scope': '', 'pattern': 'aws evs get-depot-url(?! --environment-id)(?!\\.html)[`\\n]', 'wrong': 'aws evs get-depot-url(?! --environment-id)(?!\\.html)[`\\n]', 'right': 'aws evs get-depot-url --environment-id', 'source': 'https://docs.aws.amazon.com/cli/latest/reference/evs/get-depot-url.html'},
 ]

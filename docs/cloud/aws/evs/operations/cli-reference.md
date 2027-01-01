@@ -78,7 +78,7 @@ aws evs get-environment --environment-id $ENV_ID --query 'environment.vcfHostnam
 | Delete a host | `aws evs delete-environment-host` | Only after decommissioning. [Steps](procedures.md#remove-a-host) |
 | Add a connector | `aws evs create-environment-connector` | Read-only account |
 | Change a connector | `aws evs update-environment-connector` | |
-| Address of the ESX add-on | `aws evs get-depot-url` | The output has a token in it |
+| Address of the ESX add-on | `aws evs get-depot-url --environment-id <id>` | The output has a token in it |
 | Elastic IP address for HCX | `aws evs associate-eip-to-vlan` | Only for the `hcx` VLAN |
 | Delete the environment | `aws evs delete-environment` | No way back |
 
