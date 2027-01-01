@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations.">
+        <meta name="description" content="How vSAN works with vCenter, NSX, the witness host, File Service and VCF Operations.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Integrations", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Integrations", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vSAN works with vCenter, NSX, the witness host, File Service and VCF Operations.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Integrations - Chris KB" />
-<meta property="og:description" content="vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations." />
+<meta property="og:description" content="How vSAN works with vCenter, NSX, the witness host, File Service and VCF Operations." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Integrations - Chris KB" />
-<meta property="twitter:description" content="vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations." />
+<meta property="twitter:description" content="How vSAN works with vCenter, NSX, the witness host, File Service and VCF Operations." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/integrations.png" />
 </head>
   
@@ -2435,10 +2435,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#nsx-integration" class="md-nav__link">
+  <a href="#vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX Integration
+        vCenter
       
     </span>
   </a>
@@ -2446,10 +2446,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stretched-cluster-witness" class="md-nav__link">
+  <a href="#nsx-and-other-traffic" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stretched Cluster Witness
+        NSX and Other Traffic
       
     </span>
   </a>
@@ -2457,10 +2457,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#file-services" class="md-nav__link">
+  <a href="#the-witness" class="md-nav__link">
     <span class="md-ellipsis">
       
-        File Services
+        The Witness
       
     </span>
   </a>
@@ -2468,10 +2468,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcf-operations-formerly-aria-operations" class="md-nav__link">
+  <a href="#file-service" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VCF Operations (formerly Aria Operations)
+        File Service
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vcf-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VCF Operations
       
     </span>
   </a>
@@ -2512,7 +2523,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN — Ports and Network Requirements
+    vSAN — Ports
   
 
     
@@ -9102,7 +9113,7 @@
 
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">vSAN — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">vSAN — Ports</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9134,13 +9145,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9150,138 +9154,117 @@
 
 <h1 id="vsan-integrations">vSAN — Integrations<a class="headerlink" href="#vsan-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations.</p>
-<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>How vSAN works together with vCenter, NSX, the witness, file shares and monitoring.</p>
+<p><em>Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
-<p>Key vCenter-managed vSAN functions:</p>
+<p><img alt="vSAN — Integrations diagram: vCenter: settings and health, vSAN hosts: the data, Witness: has a vote, no data, File Service: NFS and SMB" src="kroki-generated-9524175e-5960-3c18-852d-f6a2cf29cd03.svg" /></p>
+<h2 id="vcenter">vCenter<a class="headerlink" href="#vcenter" title="Permanent link">&para;</a></h2>
+<p>You set up vSAN in vCenter, but the hosts store the data by themselves. <strong>If vCenter is down, the virtual machines keep running.</strong> You just can't change settings or see the health page. On a host, <code>esxcli vsan health cluster list</code> still works.</p>
+<h2 id="nsx-and-other-traffic">NSX and Other Traffic<a class="headerlink" href="#nsx-and-other-traffic" title="Permanent link">&para;</a></h2>
+<p>vSAN and NSX often share the same two network cards.</p>
 <ul>
-<li>Cluster creation and disk group claim</li>
-<li>Storage policy creation and assignment</li>
-<li>vSAN health service (Skyline Health)</li>
-<li>Stretched cluster configuration</li>
-<li>File Services configuration</li>
-<li>vSAN upgrade via vLCM</li>
+<li>Give each its own VLAN</li>
+<li>Use 25 Gbit/s or more if they share</li>
+<li>Give vSAN high <strong>shares</strong> in Network I/O Control. Shares only count when the cable is full. Reservations hold back bandwidth all the time</li>
+<li>Never put a limit on vSAN traffic</li>
 </ul>
-<p>If vCenter is unavailable, existing VMs continue running (vSAN data plane is independent of vCenter), but no configuration changes can be made and health monitoring is unavailable.</p>
-<h2 id="nsx-integration">NSX Integration<a class="headerlink" href="#nsx-integration" title="Permanent link">&para;</a></h2>
-<p>vSAN and NSX coexist on the same ESXi hosts and share the vSphere Distributed Switch (vDS). Careful NIC planning is required to avoid contention.</p>
-<p><strong>NIC allocation considerations:</strong></p>
+<h2 id="the-witness">The Witness<a class="headerlink" href="#the-witness" title="Permanent link">&para;</a></h2>
+<p>A stretched cluster or a two-node cluster needs a third vote. The witness gives it. It holds small pieces of information, but no data of your virtual machines.</p>
 <table>
 <thead>
 <tr>
-<th>Traffic Type</th>
-<th>Recommended NIC Allocation</th>
+<th>Question</th>
+<th>Answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN vmkernel</td>
-<td>Dedicated NIC pair (25 GbE or higher)</td>
+<td>Where does it run?</td>
+<td>At a <strong>third</strong> place, on a licensed host. Not in one of the two data sites</td>
 </tr>
 <tr>
-<td>NSX TEP vmkernel</td>
-<td>Separate NIC pair or shared with vMotion on lower-bandwidth environments</td>
+<td>Which vCenter?</td>
+<td><strong>The same</strong> one that manages the cluster</td>
 </tr>
 <tr>
-<td>Management vmkernel</td>
-<td>Shared with a management NIC pair</td>
+<td>Extra licence?</td>
+<td>No. The appliance brings its own. A physical witness host is another matter: ask Broadcom</td>
+</tr>
+<tr>
+<td>Other virtual machines on it?</td>
+<td>No</td>
 </tr>
 </tbody>
 </table>
-<p>If NICs are shared between vSAN and NSX TEP traffic, use NIOC (Network I/O Control) on the vDS to set bandwidth reservations:</p>
-<ul>
-<li>vSAN: minimum 50% reservation.</li>
-<li>NSX TEP: minimum 25% reservation.</li>
-<li>vMotion: minimum 25% reservation.</li>
-</ul>
-<p>Verify that NSX TEP and vSAN vmkernel adapters are on separate VLANs and separate port groups, even if they share the same physical NICs.</p>
-<h2 id="stretched-cluster-witness">Stretched Cluster Witness<a class="headerlink" href="#stretched-cluster-witness" title="Permanent link">&para;</a></h2>
-<p>The vSAN Stretched Cluster requires a witness host at a third site to provide split-brain arbitration.</p>
-<p><strong>Witness options:</strong></p>
+<p>Don't replace the licence that came with the appliance. You can't choose it again later (<a href="https://knowledge.broadcom.com/external/article/443841">KB 443841</a>).</p>
+<p>Set it up under <em>cluster → Configure → vSAN → Fault Domains</em>.</p>
+<h2 id="file-service">File Service<a class="headerlink" href="#file-service" title="Permanent link">&para;</a></h2>
+<p>vSAN can offer file shares, without a separate file server.</p>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Description</th>
+<th>Topic</th>
+<th>Rule</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN Witness Appliance</td>
-<td>Lightweight OVA deployed on an existing vSphere host at the witness site</td>
+<td>Protocols</td>
+<td>NFS 3, NFS 4.1, SMB 2.1 and SMB 3. A share uses NFS <strong>or</strong> SMB, not both</td>
 </tr>
 <tr>
-<td>Physical ESXi host</td>
-<td>Full ESXi host with minimal resources; holds only metadata</td>
+<td>Hosts</td>
+<td>At least 3, or a two-node cluster with a witness</td>
+</tr>
+<tr>
+<td>Addresses</td>
+<td>Fixed ones in one subnet. The best is one for each host</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Forward and reverse entry for each address</td>
+</tr>
+<tr>
+<td>Port group</td>
+<td>Its own one. vSAN changes its security settings</td>
 </tr>
 </tbody>
 </table>
-<p>The witness host does not run production VMs and requires only minimal resources (the Witness Appliance is a small VM).</p>
-<p><strong>Licensing:</strong> The witness host requires a separate vCenter instance or a free vSphere Hypervisor licence. It cannot be managed by the same vCenter as the production cluster without an additional licence.</p>
-<p><strong>Configuration:</strong> The stretched cluster and witness are configured from vCenter via Cluster &gt; Configure &gt; vSAN &gt; Fault Domains. vCenter creates the fault domains (Site A, Site B, Witness) and manages witness communication automatically.</p>
-<h2 id="file-services">File Services<a class="headerlink" href="#file-services" title="Permanent link">&para;</a></h2>
-<p>vSAN File Services extends the vSAN datastore to provide NFS and SMB file shares, enabling file-level access for containerised workloads, legacy applications, and multi-writer scenarios.</p>
-<p><strong>Supported protocols:</strong> NFS v3, NFS v4.1, SMB 2.x/3.x</p>
-<p><strong>Requirements:</strong></p>
-<ul>
-<li>Minimum 3-node vSAN cluster.</li>
-<li>File Service Agent VMs are automatically deployed by vCenter (one per host hosting a file share).</li>
-<li>A dedicated IP pool for File Service Agent VMs.</li>
-<li>DNS entry for the file service VDI endpoint.</li>
-</ul>
-<p><strong>Enabling File Services:</strong></p>
-<p>vSphere Client &gt; Cluster &gt; Configure &gt; vSAN &gt; File Service &gt; Enable</p>
-<p>Specify the IP pool, subnet, gateway, and DNS. vCenter deploys the File Service Agent VMs automatically.</p>
-<p>File Services is suited for:</p>
-<ul>
-<li>Kubernetes persistent volumes (ReadWriteMany) using NFS.</li>
-<li>Legacy applications requiring SMB file shares without a separate NAS.</li>
-<li>Multi-VM shared storage scenarios.</li>
-</ul>
-<h2 id="vcf-operations-formerly-aria-operations">VCF Operations (formerly Aria Operations)<a class="headerlink" href="#vcf-operations-formerly-aria-operations" title="Permanent link">&para;</a></h2>
-<p>In VCF/VVF 9.x the operations product is VCF Operations (formerly Aria Operations, and vROps before that; <a href="https://knowledge.broadcom.com/external/article/438533">Broadcom KB 438533</a>). Its vSAN management pack provides detailed visibility into vSAN performance, capacity, and health.</p>
-<p><strong>Metrics available:</strong></p>
+<p>Don't use these NFS shares as datastores for ESXi. That isn't supported.</p>
+<p>Turn it on under <em>cluster → Configure → vSAN → Services</em>. Before an upgrade, look at the <a href="../../troubleshooting/known-issues/">known issues</a>: there was a serious one in 2025.</p>
+<h2 id="vcf-operations">VCF Operations<a class="headerlink" href="#vcf-operations" title="Permanent link">&para;</a></h2>
+<p>VCF Operations used to be called Aria Operations. It gets the vSAN numbers through vCenter.</p>
+<p>Useful alerts:</p>
 <table>
 <thead>
 <tr>
-<th>Category</th>
-<th>Metrics</th>
+<th>Alert</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster</td>
-<td>Read/write IOPS, throughput, latency, resync throughput</td>
+<td>An object has reduced availability</td>
+<td>One more failure could cost data</td>
 </tr>
 <tr>
-<td>Host</td>
-<td>Per-host IOPS, latency, disk group utilisation</td>
+<td>Used space above 70%</td>
+<td>Plan more space. Repairs need free space</td>
 </tr>
 <tr>
-<td>Disk Group</td>
-<td>Cache hit ratio, write buffer utilisation, capacity per disk group</td>
+<td>Resync runs longer than usual</td>
+<td>A disk or host may have failed</td>
 </tr>
 <tr>
-<td>Capacity</td>
-<td>Used/free/reserved capacity with forecast</td>
-</tr>
-<tr>
-<td>Health</td>
-<td>Health score from Skyline Health, degraded object count</td>
+<td>A health check is red</td>
+<td>Look at it the same day</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Alerting:</strong> Configure alerts in VCF Operations for:</p>
-<ul>
-<li>Resync throughput above threshold (indicates recovery in progress).</li>
-<li>Health score below 80%.</li>
-<li>Object non-compliance count &gt; 0 for more than 1 hour.</li>
-<li>Capacity utilisation above 70%.</li>
-</ul>
-<p>The vSAN management pack connects through the vCenter adapter; no separate vSAN credentials are required.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">vSAN — How It Works</a></li>
+<li><a href="../ports/">vSAN — Ports</a></li>
 <li><a href="../../deploy/">vSAN — Deploy</a></li>
 </ul>
 
@@ -9306,7 +9289,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     
@@ -9354,7 +9337,7 @@
 
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">vSAN — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">vSAN — Ports</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9373,7 +9356,7 @@
     </a>
 
     
-    <a href="../ports/" class="kb-mobile-nav__btn" title="Next: vSAN — Ports and Network Requirements">
+    <a href="../ports/" class="kb-mobile-nav__btn" title="Next: vSAN — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9412,13 +9395,13 @@
         
         
           
-          <a href="../ports/" class="md-footer__link md-footer__link--next" aria-label="Next: vSAN — Ports and Network Requirements">
+          <a href="../ports/" class="md-footer__link md-footer__link--next" aria-label="Next: vSAN — Ports">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                vSAN — Ports and Network Requirements
+                vSAN — Ports
               </div>
             </div>
             <div class="md-footer__button md-icon">

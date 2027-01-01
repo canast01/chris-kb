@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic.">
+        <meta name="description" content="Which firewall ports vSAN needs between hosts, to the witness, to vCenter and for file shares.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSAN — Ports and Network Requirements - Chris KB</title>
+        <title>vSAN — Ports - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Ports", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which firewall ports vSAN needs between hosts, to the witness, to vCenter and for file shares.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSAN — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic." />
+<meta property="og:title" content="vSAN — Ports - Chris KB" />
+<meta property="og:description" content="Which firewall ports vSAN needs between hosts, to the witness, to vCenter and for file shares." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSAN — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic." />
+<meta property="twitter:title" content="vSAN — Ports - Chris KB" />
+<meta property="twitter:description" content="Which firewall ports vSAN needs between hosts, to the witness, to vCenter and for file shares." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/ports.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsan-ports-and-network-requirements" class="md-skip">
+        <a href="#vsan-ports" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSAN — Ports and Network Requirements
+              vSAN — Ports
             
           </span>
         </div>
@@ -2419,7 +2419,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN — Ports and Network Requirements
+    vSAN — Ports
   
 
     
@@ -2437,7 +2437,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN — Ports and Network Requirements
+    vSAN — Ports
   
 
     
@@ -2463,10 +2463,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#the-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        The Ports
       
     </span>
   </a>
@@ -2474,10 +2474,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#intra-cluster-traffic-esxi-host-to-esxi-host" class="md-nav__link">
+  <a href="#limits-for-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Intra-Cluster Traffic (ESXi host to ESXi host)
+        Limits for the Network
       
     </span>
   </a>
@@ -2485,76 +2485,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stretched-cluster-witness-appliance-traffic" class="md-nav__link">
+  <a href="#which-network-card-does-the-witness-use" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stretched Cluster — Witness Appliance Traffic
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#stretched-cluster-inter-site-traffic" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stretched Cluster — Inter-Site Traffic
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsan-health-service" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN Health Service
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsan-iscsi-target-optional" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN iSCSI Target (Optional)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hci-mesh-cross-cluster-storage-vsan-70" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HCI Mesh — Cross-Cluster Storage (vSAN 7.0+)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsan-file-service-vsan-70" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN File Service (vSAN 7.0+)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Which Network Card Does the Witness Use?
       
     </span>
   </a>
@@ -9183,21 +9117,14 @@
       
       
       
-        <span class="md-tag">firewall</span>
+        <span class="md-tag">architecture</span>
       
     
       
       
       
       
-        <span class="md-tag">networking</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">ports</span>
+        <span class="md-tag">vmware</span>
       
     
       
@@ -9207,27 +9134,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere-7</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9235,336 +9141,139 @@
   
 
 
-<h1 id="vsan-ports-and-network-requirements">vSAN — Ports and Network Requirements<a class="headerlink" href="#vsan-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
+<h1 id="vsan-ports">vSAN — Ports<a class="headerlink" href="#vsan-ports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic. Required for any L3 boundary in the vSAN path.</p>
-<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>The ports vSAN uses, and how to test them. You only need this if a firewall stands between the hosts.</p>
+<p><em>Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>For standard vSAN clusters, place all vSAN VMkernel adapters on a dedicated L2 network (same VLAN, no firewall) — L3 filtering between nodes introduces latency variance that can impact performance</li>
-<li>For stretched clusters and witness traffic, ports below must be open on the L3 boundary (inter-site firewall and witness firewall)</li>
-<li>vSAN traffic must use dedicated VMkernel adapters — never share with management or vMotion VMkernels</li>
-<li>HCI Mesh cross-cluster traffic (vSAN 7.0+) also requires these ports across the cluster boundary</li>
-</ul>
-<hr />
-<h2 id="intra-cluster-traffic-esxi-host-to-esxi-host">Intra-Cluster Traffic (ESXi host to ESXi host)<a class="headerlink" href="#intra-cluster-traffic-esxi-host-to-esxi-host" title="Permanent link">&para;</a></h2>
-<p>Open on L3 boundaries only (standard clusters on L2 require no firewall rules):</p>
+<p><img alt="vSAN — Ports diagram: Site A hosts, Site B hosts, Witness host, vCenter, 12321 UDP 2233 TCP, 443, 8080 TCP" src="kroki-generated-b3e8a39e-f6d7-3908-8a60-0c76d740134b.svg" /></p>
+<h2 id="the-ports">The Ports<a class="headerlink" href="#the-ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
 <th>Between</th>
-<th>Purpose</th>
+<th>What it's for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>12345</td>
-<td>UDP</td>
-<td>vSAN VMkernel adapters</td>
-<td>CMMDS — Cluster Monitoring, Membership and Directory Service (metadata and heartbeat)</td>
+<td><strong>12321 UDP</strong></td>
+<td>All hosts, and the witness</td>
+<td>Cluster membership. If it's blocked, the host is alone</td>
 </tr>
 <tr>
-<td>12346</td>
-<td>UDP</td>
-<td>vSAN VMkernel adapters</td>
-<td>CMMDS — unicast heartbeat (node-to-node)</td>
+<td><strong>2233 TCP</strong></td>
+<td>All hosts, and the witness</td>
+<td>The data itself</td>
 </tr>
 <tr>
-<td>2233</td>
-<td>TCP</td>
-<td>vSAN VMkernel adapters</td>
-<td>RDT — Reliable Datagram Transport (vSAN data I/O)</td>
+<td>443 TCP</td>
+<td>vCenter and the hosts</td>
+<td>Management and health checks</td>
+</tr>
+<tr>
+<td>8080 TCP</td>
+<td>vCenter to the hosts</td>
+<td>Storage provider: tells vCenter about policies</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="stretched-cluster-witness-appliance-traffic">Stretched Cluster — Witness Appliance Traffic<a class="headerlink" href="#stretched-cluster-witness-appliance-traffic" title="Permanent link">&para;</a></h2>
-<p>The witness appliance uses its <strong>management IP</strong> for vSAN witness traffic (not a separate VMkernel).</p>
+<p>Open the first two <strong>in both directions</strong>. ESXi sets its own firewall when you turn on vSAN. You only need to care about firewalls in between.</p>
+<div class="admonition warning">
+<p class="admonition-title">Open 12345 and 23451 UDP too</p>
+<p>Broadcom's own pages disagree here. The <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/troubleshooting-the-vsan-network.html">vSAN manual</a> says these two ports belong to multicast, which vSAN no longer uses. But in <a href="https://knowledge.broadcom.com/external/article/430705">KB 430705</a>, a witness only came back after they were opened. <a href="https://knowledge.broadcom.com/external/article?legacyId=2039095">KB 2039095</a> lists them as well.</p>
+<p>So open them between all hosts and the witness. It costs nothing, and saves you a long search.</p>
+</div>
+<p>Extra services:</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>From</th>
+<th>Service</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>12345</td>
-<td>UDP</td>
-<td>Site A/B ESXi vSAN vmk</td>
-<td>Witness appliance management IP</td>
-<td>CMMDS witness heartbeat</td>
-</tr>
-<tr>
-<td>12346</td>
-<td>UDP</td>
-<td>Site A/B ESXi vSAN vmk</td>
-<td>Witness appliance management IP</td>
-<td>CMMDS unicast</td>
-</tr>
-<tr>
-<td>2233</td>
-<td>TCP</td>
-<td>Site A/B ESXi vSAN vmk</td>
-<td>Witness appliance management IP</td>
-<td>RDT witness traffic</td>
-</tr>
-<tr>
-<td>8080</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>Witness appliance management IP</td>
-<td>vSAN witness REST API (provisioning and health queries)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="stretched-cluster-inter-site-traffic">Stretched Cluster — Inter-Site Traffic<a class="headerlink" href="#stretched-cluster-inter-site-traffic" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>12345</td>
-<td>UDP</td>
-<td>Site A vSAN vmk ↔ Site B vSAN vmk</td>
-<td>CMMDS cross-site metadata</td>
-</tr>
-<tr>
-<td>12346</td>
-<td>UDP</td>
-<td>Site A vSAN vmk ↔ Site B vSAN vmk</td>
-<td>CMMDS cross-site heartbeat</td>
-</tr>
-<tr>
-<td>2233</td>
-<td>TCP</td>
-<td>Site A vSAN vmk ↔ Site B vSAN vmk</td>
-<td>RDT cross-site data synchronisation</td>
-</tr>
-</tbody>
-</table>
-<p>Latency requirement: ≤5 ms RTT between sites for standard stretched cluster; ≤200 ms RTT to witness.</p>
-<hr />
-<h2 id="vsan-health-service">vSAN Health Service<a class="headerlink" href="#vsan-health-service" title="Permanent link">&para;</a></h2>
-<p>The vSAN health service communicates through the management network, not the vSAN VMkernel:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>ESXi management IP</td>
-<td>vSAN health queries and proactive tests</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>ESXi management IP</td>
-<td>vCenter Server</td>
-<td>Health service callback</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>Broadcom / VMware cloud health service</td>
-<td>Cloud Health (CEIP, proactive support) — outbound</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsan-iscsi-target-optional">vSAN iSCSI Target (Optional)<a class="headerlink" href="#vsan-iscsi-target-optional" title="Permanent link">&para;</a></h2>
-<p>When vSAN iSCSI target service is enabled (remote compute use case):</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>iSCSI initiator hosts</td>
-<td>ESXi vSAN VMkernel IP</td>
+<td>3260 TCP</td>
+<td>iSCSI clients</td>
 <td>vSAN iSCSI target</td>
 </tr>
-</tbody>
-</table>
-<p>The iSCSI target service listens on the vSAN VMkernel adapter, not the management IP. Verify with:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>iscsi<span class="w"> </span>target<span class="w"> </span>list
-</code></pre></div></p>
-<hr />
-<h2 id="hci-mesh-cross-cluster-storage-vsan-70">HCI Mesh — Cross-Cluster Storage (vSAN 7.0+)<a class="headerlink" href="#hci-mesh-cross-cluster-storage-vsan-70" title="Permanent link">&para;</a></h2>
-<p>HCI Mesh allows one vSAN cluster to mount another cluster's vSAN datastore as a remote datastore. Requires the same vSAN data plane ports across the cluster boundary:</p>
-<table>
-<thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>12345</td>
-<td>UDP</td>
-<td>Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk</td>
-<td>CMMDS</td>
-</tr>
-<tr>
-<td>12346</td>
-<td>UDP</td>
-<td>Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk</td>
-<td>CMMDS</td>
-</tr>
-<tr>
-<td>2233</td>
-<td>TCP</td>
-<td>Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk</td>
-<td>RDT data</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsan-file-service-vsan-70">vSAN File Service (vSAN 7.0+)<a class="headerlink" href="#vsan-file-service-vsan-70" title="Permanent link">&para;</a></h2>
-<p>When vSAN File Service is enabled (NFS/SMB shares on vSAN):</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2049</td>
-<td>TCP/UDP</td>
+<td>2049 and 111</td>
 <td>NFS clients</td>
-<td>NFS v3/v4 file access</td>
+<td>File Service, NFS shares</td>
 </tr>
 <tr>
-<td>445</td>
-<td>TCP</td>
+<td>445 TCP</td>
 <td>SMB clients</td>
-<td>SMB file access</td>
+<td>File Service, SMB shares</td>
 </tr>
 <tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>NFS clients</td>
-<td>rpcbind</td>
+<td>Your key server's port, often 5696 TCP</td>
+<td>vCenter <strong>and every host</strong></td>
+<td>Encryption with an external key server</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<p>For the full and current list, see <a href="https://ports.broadcom.com/home/vSAN">Broadcom Ports and Protocols</a>.</p>
+<h2 id="limits-for-the-network">Limits for the Network<a class="headerlink" href="#limits-for-the-network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Connection</th>
+<th>Delay there and back</th>
+<th>Speed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ESXi vSAN vmk</td>
-<td>ESXi vSAN vmk</td>
-<td>12345/12346 UDP, 2233 TCP</td>
-<td>Same L2 = no firewall needed</td>
+<td>Site to site</td>
+<td>Less than 5 ms</td>
+<td>10 Gbit/s or more</td>
 </tr>
 <tr>
-<td>ESXi vSAN vmk (both sites)</td>
-<td>Witness appliance mgmt IP</td>
-<td>12345/12346 UDP, 2233 TCP</td>
-<td>Must cross inter-site/witness firewall</td>
+<td>Site to witness, up to 10 hosts per site</td>
+<td>Less than 200 ms</td>
+<td>2 Mbit/s for every 1,000 components</td>
 </tr>
 <tr>
-<td>Site A vSAN vmk</td>
-<td>Site B vSAN vmk</td>
-<td>12345/12346 UDP, 2233 TCP</td>
-<td>Inter-site firewall; ≤5 ms RTT</td>
+<td>Site to witness, 11 to 15 hosts per site</td>
+<td>Less than 100 ms</td>
+<td>The same</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>Witness appliance</td>
-<td>8080 TCP</td>
-<td>vSAN witness REST API</td>
-</tr>
-<tr>
-<td>iSCSI initiators</td>
-<td>ESXi vSAN vmk</td>
-<td>3260 TCP</td>
-<td>vSAN iSCSI target (if enabled)</td>
-</tr>
-<tr>
-<td>NFS clients</td>
-<td>vSAN File Service IP</td>
-<td>2049, 111</td>
-<td>vSAN File Service (if enabled)</td>
+<td>Two-node cluster to witness</td>
+<td>Less than 500 ms</td>
+<td>The same</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="which-network-card-does-the-witness-use">Which Network Card Does the Witness Use?<a class="headerlink" href="#which-network-card-does-the-witness-use" title="Permanent link">&para;</a></h2>
+<ul>
+<li>On the <strong>witness host</strong>, tag one VMkernel adapter for <em>vSAN</em> traffic. Never tag it as <em>witness</em></li>
+<li>On the <strong>data hosts</strong>, you can send witness traffic over another adapter, often the management one. It's tagged as <em>witness</em></li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From ESXi SSH — verify vSAN VMkernel adapter</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># From ESXi SSH — test connectivity to another host's vSAN vmk</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>&lt;peer-vsan-vmk-ip&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># From ESXi SSH — test connectivity to witness appliance</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>&lt;witness-mgmt-ip&gt;
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># From ESXi SSH — check vSAN cluster health</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># From ESXi SSH — check CMMDS status</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>vmdk<span class="w"> </span>list
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># From vCenter PowerCLI — vSAN network config</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Get-VsanView<span class="w"> </span>-Id<span class="w"> </span><span class="s2">"VsanVcNetworkConfigSystem-vsan-vc-network-config-system"</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>Invoke-Method<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"VsanQueryVcNetworkConfig"</span>
+<p>On a host. Look for <code>Traffic Type</code> to see which adapter does what:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
 </code></pre></div>
-<hr />
+<p><code>Sub-Cluster Member Count</code> must be the number of all hosts, plus the witness.</p>
+<p>Test the way to another host, with large packets. Use <code>-s 1472</code> if you don't use jumbo frames:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;address_of_other_host&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nc<span class="w"> </span>-z<span class="w"> </span>&lt;address_of_other_host&gt;<span class="w"> </span><span class="m">2233</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>nc<span class="w"> </span>-u<span class="w"> </span>-z<span class="w"> </span>&lt;address_of_other_host&gt;<span class="w"> </span><span class="m">12321</span>
+</code></pre></div>
+<p><code>vmkping</code> can work while the ports are blocked. So also look at the health check:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+</code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../esxi/architecture/ports/">ESXi — Ports</a></li>
 <li><a href="../../../vcenter/architecture/ports/">vCenter — Ports</a></li>
-<li><a href="../how-it-works/">vSAN — Architecture</a></li>
-<li><a href="../../deploy/">vSAN — Deploy</a></li>
-<li><a href="../../operations/">vSAN — Operations</a></li>
+<li><a href="../how-it-works/">vSAN — How It Works</a></li>
 </ul>
 
 
@@ -9588,7 +9297,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

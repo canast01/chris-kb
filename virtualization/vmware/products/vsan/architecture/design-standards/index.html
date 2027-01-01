@@ -2634,7 +2634,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN — Ports and Network Requirements
+    vSAN — Ports
   
 
     
@@ -9288,7 +9288,7 @@
 <tbody>
 <tr>
 <td>Minimum nodes</td>
-<td>3 (FTT=1 RAID-1); 4 for RAID-5; 6 for RAID-6</td>
+<td>3 for RAID-1; 4 for RAID-5 (3 with ESA); 6 for RAID-6. Plan one more, so that vSAN can repair itself</td>
 </tr>
 <tr>
 <td>vSAN vmkernel adapter</td>
@@ -9330,8 +9330,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Minimum hosts</td>
-<td>2 per site (4 total) + 1 witness</td>
+<td>Hosts</td>
+<td>2 or more per site + 1 witness</td>
 </tr>
 <tr>
 <td>Witness</td>
@@ -9392,7 +9392,7 @@
 <td>1</td>
 <td>RAID-5</td>
 <td>Enabled</td>
-<td>4+ node cluster required</td>
+<td>4 hosts with OSA, 3 with ESA</td>
 </tr>
 <tr>
 <td>Dev/Test</td>
@@ -9434,9 +9434,21 @@
 </tr>
 <tr>
 <td>1</td>
-<td>RAID-5 (Erasure Coding)</td>
+<td>RAID-5, OSA (3 data + 1 parity)</td>
 <td>4</td>
 <td>1.33×</td>
+</tr>
+<tr>
+<td>1</td>
+<td>RAID-5, ESA with 6 or more hosts (4 + 1)</td>
+<td>6</td>
+<td>1.25×</td>
+</tr>
+<tr>
+<td>1</td>
+<td>RAID-5, ESA with 3 to 5 hosts (2 + 1)</td>
+<td>3</td>
+<td>1.5×</td>
 </tr>
 <tr>
 <td>2</td>
@@ -9530,12 +9542,8 @@
 </tbody>
 </table>
 <p><strong>Capacity reserve (slack):</strong></p>
-<p>Always maintain a minimum 30% free capacity:</p>
-<ul>
-<li>10% for vSAN operations reserve (internal metadata and resync)</li>
-<li>10% for resync buffer during host maintenance (one host's worth of data must be resynced)</li>
-<li>10% operational headroom</li>
-</ul>
+<p>vSAN needs free space to repair itself after a failure, and to move data. Turn on <em>Operations reserve</em> and <em>Host rebuild reserve</em> under <em>cluster → Configure → vSAN → Services</em>. vCenter then works out the right amount. They need at least four hosts, and don't work with stretched clusters, two-node clusters or fault domains.</p>
+<p>For a first plan, keep about 30% free.</p>
 <p><strong>Monitoring commands:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check cluster capacity from any ESXi host</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
@@ -9615,7 +9623,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Raw storage per VM = usable storage × FTT overhead multiplier
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>FTT overhead:
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  RAID-1 (FTT=1): 2× (each object stored twice)
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  RAID-5 (FTT=1): 1.33× (4 data + 1 parity stripe; 33% overhead)
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  RAID-5 (FTT=1): OSA 1.33× (3 data + 1 parity); ESA 1.25× (4 + 1) or 1.5× (2 + 1)
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  RAID-6 (FTT=2): 1.5×  (4 data + 2 parity; 50% overhead)
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Total raw storage = VM count × storage per VM × FTT multiplier
@@ -9657,7 +9665,7 @@
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Total IOPS needed = VM count × peak IOPS per VM × write amplification
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Write amplification (RAID-1 FTT=1) = 2× (write goes to 2 hosts)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Write amplification (RAID-5 FTT=1) = ~1.33× (parity compute overhead)
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Write amplification (RAID-5 FTT=1, OSA) = 4× for small writes (read data and parity, write both)
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>IOPS per host = total IOPS / host count
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Disk groups per host = IOPS per host / per-disk IOPS
@@ -9740,20 +9748,9 @@
 <td>Capacity disks per disk group (OSA)</td>
 <td>7</td>
 </tr>
-<tr>
-<td>VMs per cluster</td>
-<td>6,400</td>
-</tr>
-<tr>
-<td>Objects per cluster</td>
-<td>45,000</td>
-</tr>
-<tr>
-<td>Clusters per vCenter</td>
-<td>128</td>
-</tr>
 </tbody>
 </table>
+<p>For all other limits, choose your version in <a href="https://configmax.broadcom.com/">Broadcom's configuration maximums</a>.</p>
 <p>Do not size clusters close to these maximums — leave at least 20% headroom for growth and operational overhead.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9782,7 +9779,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

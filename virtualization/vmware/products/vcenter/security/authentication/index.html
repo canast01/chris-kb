@@ -2511,93 +2511,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-configuration" class="md-nav__link">
+  <a href="#tls-and-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="TLS Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#certificate-modes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Modes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#certificate-replacement-machine-ssl-vcsa" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Replacement — Machine SSL (VCSA)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#certificate-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Monitoring
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificates-to-track" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificates to Track
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-replacement-process" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Replacement Process
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-after-replacement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation After Replacement
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#emergency-escalation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Emergency Escalation
+        TLS and Certificates
       
     </span>
   </a>
@@ -2710,7 +2627,7 @@
   <span class="md-ellipsis">
     
   
-    vCenter Security — Encryption
+    vCenter — Certificates and Encryption
   
 
     
@@ -9186,7 +9103,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">vCenter Security — Encryption</span>
+      <span class="kb-topnav__title">vCenter — Certificates and Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9246,132 +9163,9 @@
 <hr />
 <h2 id="sso-login-flow">SSO Login Flow<a class="headerlink" href="#sso-login-flow" title="Permanent link">&para;</a></h2>
 <p><img alt="SSO Login Flow diagram: Admin Browser, vSphere Client, SSO / STS, Identity Source (AD / LDAP), vCenter Server" src="kroki-generated-2e9f737d-241f-3114-bc63-7713694db973.svg" /></p>
-<h2 id="tls-configuration">TLS Configuration<a class="headerlink" href="#tls-configuration" title="Permanent link">&para;</a></h2>
-<p>vCenter enforces TLS 1.2 minimum by default (vSphere 7.0+). TLS 1.0 and 1.1 are disabled.</p>
-<h3 id="certificate-modes">Certificate Modes<a class="headerlink" href="#certificate-modes" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Description</th>
-<th>When to Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VMCA (default)</td>
-<td>vCenter acts as CA; signs all vCenter/host certs</td>
-<td>Lab, small deployments</td>
-</tr>
-<tr>
-<td>Custom CA</td>
-<td>Enterprise CA signs all certs; VMCA subordinate to enterprise CA</td>
-<td>Enterprise/compliance</td>
-</tr>
-<tr>
-<td>Hybrid</td>
-<td>VMCA for machine SSL; custom CA for solution user certs</td>
-<td>Transitional</td>
-</tr>
-<tr>
-<td>External CA — all custom</td>
-<td>All certs replaced with enterprise CA-signed certs</td>
-<td>Strict compliance</td>
-</tr>
-</tbody>
-</table>
-<h3 id="certificate-replacement-machine-ssl-vcsa">Certificate Replacement — Machine SSL (VCSA)<a class="headerlink" href="#certificate-replacement-machine-ssl-vcsa" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On VCSA shell</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Option 1: Generate CSR signed by external CA</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Option 5: Replace machine SSL certificate</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to VMware Certificate Authority. Please check VMCA service status.</code></td>
-<td>Verify the VMware Certificate Service is running with <code>service-control --status vmcad</code> (KB 344633) and start it if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Replacement requires vCenter services restart. Plan a maintenance window.</p>
-<h3 id="certificate-monitoring">Certificate Monitoring<a class="headerlink" href="#certificate-monitoring" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># PowerCLI — check vCenter endpoint certificate expiry</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$req</span> <span class="p">=</span> <span class="no">[Net.HttpWebRequest]</span><span class="p">::</span><span class="n">Create</span><span class="p">(</span><span class="s2">"https://&lt;vcenter&gt;"</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$req</span><span class="p">.</span><span class="n">GetResponse</span><span class="p">()</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nv">$req</span><span class="p">.</span><span class="n">ServicePoint</span><span class="p">.</span><span class="n">Certificate</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="no">[DateTime]</span><span class="p">::</span><span class="n">Parse</span><span class="p">(</span><span class="nv">$cert</span><span class="p">.</span><span class="n">GetExpirationDateString</span><span class="p">())</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check certificate expiry from outside VCSA</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># List certificates in VECS store on VCSA (SSH)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span>--text<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Alias|Not After"</span>
-</code></pre></div>
-<h2 id="certificates-to-track">Certificates to Track<a class="headerlink" href="#certificates-to-track" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Certificate</th>
-<th>Location</th>
-<th>Risk if Expired</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter Machine SSL</td>
-<td>VAMI → Certificate Management</td>
-<td>Browser warnings, API failures</td>
-</tr>
-<tr>
-<td>VMCA Root Certificate</td>
-<td>VAMI → Certificate Management</td>
-<td>Breaks all VMCA-issued certs</td>
-</tr>
-<tr>
-<td>STS Certificate</td>
-<td>vSphere Client → SSO → Certificates</td>
-<td>Login failures platform-wide</td>
-</tr>
-<tr>
-<td>Solution User Certificates</td>
-<td>VAMI → Certificate Management</td>
-<td>Service-to-service auth failures</td>
-</tr>
-</tbody>
-</table>
-<h2 id="certificate-replacement-process">Certificate Replacement Process<a class="headerlink" href="#certificate-replacement-process" title="Permanent link">&para;</a></h2>
-<p><img alt="Certificate Replacement Process diagram: Identify expiring cert (VAMI / openssl check), Confirm vCenter backup is current, Schedule maintenance window" src="kroki-generated-282aa0c4-22c1-3fd8-b461-3cdfa53f6c51.svg" /></p>
-<ol>
-<li>Identify the certificate and replacement method (VMCA, custom CA, or self-signed)</li>
-<li>Confirm backup of vCenter is current</li>
-<li>Schedule a maintenance window</li>
-<li>Replace the certificate using the appropriate method</li>
-<li>Restart affected services</li>
-<li>Validate all integrations and logins</li>
-</ol>
-<h2 id="validation-after-replacement">Validation After Replacement<a class="headerlink" href="#validation-after-replacement" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Browser access to vCenter confirmed with no certificate warning</li>
-<li>All ESXi hosts Connected</li>
-<li>SSO login working for both local and AD accounts</li>
-<li>Aria, NSX, and backup integrations confirmed working</li>
-</ul>
-<h2 id="emergency-escalation">Emergency Escalation<a class="headerlink" href="#emergency-escalation" title="Permanent link">&para;</a></h2>
-<p>If certificate expiry causes a login or service failure:
-- Check if the local administrator account (<code>administrator@vsphere.local</code>) still works
-- Engage VMware support if SSO or STS cannot be recovered in place</p>
+<h2 id="tls-and-certificates">TLS and Certificates<a class="headerlink" href="#tls-and-certificates" title="Permanent link">&para;</a></h2>
+<p>vCenter 8.0 and later only accept TLS 1.2 and newer.</p>
+<p>To check, renew or replace certificates, see <a href="../encryption/">Certificates and Encryption</a>. If the STS certificate ends, <strong>nobody can log in</strong>, so check its date every month.</p>
 <hr />
 <h2 id="identity-provider-federation">Identity Provider Federation<a class="headerlink" href="#identity-provider-federation" title="Permanent link">&para;</a></h2>
 <p>vCenter can send users to an outside identity provider to sign in. vCenter then never sees the password, and the provider can require MFA. It uses <strong>OpenID Connect</strong>, not SAML.</p>
@@ -9442,39 +9236,39 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Connect to multiple vCenters simultaneously</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter-lon</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span><span class="p">,</span> <span class="n">vcenter-ams</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># List all VMs across both vCenters</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"vCenter"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Uid</span><span class="p">.</span><span class="n">Split</span><span class="p">(</span><span class="s1">':'</span><span class="p">)[</span><span class="n">0</span><span class="p">]}},</span> <span class="n">PowerState</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Disconnect all</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Disconnect-VIServer</span> <span class="p">*</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Connect to multiple vCenters simultaneously</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter-lon</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span><span class="p">,</span> <span class="n">vcenter-ams</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># List all VMs across both vCenters</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"vCenter"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Uid</span><span class="p">.</span><span class="n">Split</span><span class="p">(</span><span class="s1">':'</span><span class="p">)[</span><span class="n">0</span><span class="p">]}},</span> <span class="n">PowerState</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Disconnect all</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Disconnect-VIServer</span> <span class="p">*</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
 <hr />
 <h2 id="unlocking-accounts">Unlocking Accounts<a class="headerlink" href="#unlocking-accounts" title="Permanent link">&para;</a></h2>
 <h3 id="unlock-administratorvspherelocal">Unlock administrator@vsphere.local<a class="headerlink" href="#unlock-administratorvspherelocal" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># KB 326186: unlock from the vSphere Client as another SSO administrator</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">#   Administration &gt; Single Sign-On &gt; Users and Groups &gt; Users &gt; select account &gt; More &gt; Unlock</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># If no other SSO administrator exists or the password is forgotten, reset it from the VCSA Bash shell:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>shell.set<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w">    </span><span class="c1"># in the appliance shell, then type: shell</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>/usr/lib/vmware-vmdir/bin/vdcadmintool
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Select option 3 (Reset account password); Account UPN: administrator@vsphere.local</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Log in with the generated temporary password and change it</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># KB 326186: unlock from the vSphere Client as another SSO administrator</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">#   Administration &gt; Single Sign-On &gt; Users and Groups &gt; Users &gt; select account &gt; More &gt; Unlock</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># If no other SSO administrator exists or the password is forgotten, reset it from the VCSA Bash shell:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>shell.set<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w">    </span><span class="c1"># in the appliance shell, then type: shell</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>/usr/lib/vmware-vmdir/bin/vdcadmintool
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Select option 3 (Reset account password); Account UPN: administrator@vsphere.local</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Log in with the generated temporary password and change it</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment and build; see https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html (vdcadmintool shows a menu; option 3 prints a temporary password). In Enhanced Linked Mode the new password replicates to all linked vCenters.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment and build; see https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html (vdcadmintool shows a menu; option 3 prints a temporary password). In Enhanced Linked Mode the new password replicates to all linked vCenters.
 </code></pre></div>
 <h3 id="unlock-an-ad-account-from-vcenter">Unlock an AD Account (from vCenter)<a class="headerlink" href="#unlock-an-ad-account-from-vcenter" title="Permanent link">&para;</a></h3>
 <p>AD account lockouts caused by vCenter (e.g. cached wrong password in identity source):
 1. Check if the bind account password has changed — update in <strong>SSO → Identity Sources → Edit</strong>
 2. Unlock the AD account from Active Directory Users and Computers or PowerShell:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># On a domain controller</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="n">jsmith</span>
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># On a domain controller</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Unlock-ADAccount</span> <span class="n">-Identity</span> <span class="n">jsmith</span>
 </code></pre></div>
 3. If authentication state still looks stale, restart the Security Token Service (stop, then start — KB 344633):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>vmware-stsd<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-stsd
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>vmware-stsd<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-stsd
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html
 </code></pre></div>
 <hr />
 <h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
@@ -9509,7 +9303,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     
@@ -9557,7 +9351,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">vCenter Security — Encryption</span>
+      <span class="kb-topnav__title">vCenter — Certificates and Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9576,7 +9370,7 @@
     </a>
 
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: vCenter Security — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: vCenter — Certificates and Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9615,13 +9409,13 @@
         
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: vCenter Security — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: vCenter — Certificates and Encryption">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                vCenter Security — Encryption
+                vCenter — Certificates and Encryption
               </div>
             </div>
             <div class="md-footer__button md-icon">

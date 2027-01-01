@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with vim-cmd hostsvc/firmware/backup_config, and restore procedure.">
+        <meta name="description" content="Save and restore the settings of an ESXi host with PowerCLI, and what to do with a TPM.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>ESXi Backup & Restore - Chris KB</title>
+        <title>ESXi — Backup & Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with vim-cmd hostsvc/firmware/backup_config, and restore procedure.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Save and restore the settings of an ESXi host with PowerCLI, and what to do with a TPM.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="ESXi Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with vim-cmd hostsvc/firmware/backup_config, and restore procedure." />
+<meta property="og:title" content="ESXi — Backup &amp; Restore - Chris KB" />
+<meta property="og:description" content="Save and restore the settings of an ESXi host with PowerCLI, and what to do with a TPM." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="ESXi Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with vim-cmd hostsvc/firmware/backup_config, and restore procedure." />
+<meta property="twitter:title" content="ESXi — Backup &amp; Restore - Chris KB" />
+<meta property="twitter:description" content="Save and restore the settings of an ESXi host with PowerCLI, and what to do with a TPM." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/backup-restore.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ESXi Backup &amp; Restore
+              ESXi — Backup &amp; Restore
             
           </span>
         </div>
@@ -1905,7 +1905,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Backup &amp; Restore
+    ESXi — Backup &amp; Restore
   
 
     
@@ -1923,7 +1923,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Backup &amp; Restore
+    ESXi — Backup &amp; Restore
   
 
     
@@ -1960,10 +1960,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-level-backup" class="md-nav__link">
+  <a href="#save-the-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM-Level Backup
+        Save the Settings
       
     </span>
   </a>
@@ -1971,10 +1971,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#save-the-recovery-key" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Save the Recovery Key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
       
     </span>
   </a>
@@ -1986,6 +1997,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -2043,7 +2065,7 @@
   <span class="md-ellipsis">
     
   
-    VMware ESXi — Frequently Asked Questions
+    ESXi — Questions
   
 
     
@@ -2099,7 +2121,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Install &amp; Upgrade
+    ESXi — Install &amp; Upgrade
   
 
     
@@ -9147,13 +9169,6 @@
         <span class="md-tag">vmware</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9161,39 +9176,78 @@
   
 
 
-<h1 id="esxi-backup-restore">ESXi Backup &amp; Restore<a class="headerlink" href="#esxi-backup-restore" title="Permanent link">&para;</a></h1>
+<h1 id="esxi-backup-restore">ESXi — Backup &amp; Restore<a class="headerlink" href="#esxi-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with <code>vim-cmd hostsvc/firmware/backup_config</code>, and restore procedure.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>Save the settings of a host, and bring them back after a new installation.</p>
+<p><em>Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
-<p>ESXi Backup &amp; Restore Flow</p>
-<p>The configuration bundle includes network settings, storage policies, service state, and advanced settings. It does not include VMFS datastores or VM data.</p>
+<p><img alt="ESXi — Backup &amp; Restore diagram: Save the settings, The host breaks, Install the same build, Restore the settings, Check" src="kroki-generated-84986561-fa5e-3f24-b798-05f06704dc8d.svg" /></p>
+<p>This saves the <strong>host</strong>, such as its network, storage settings and passwords. It doesn't save the virtual machines. For those you need a backup tool, see <a href="../../architecture/integrations/">Backup</a>.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Administrator</em> on the host</li>
+<li><strong>Same build:</strong> you can only restore to exactly the same ESXi build. Write it down with each backup</li>
+<li><strong>Same server:</strong> the ID of the server must match too</li>
+<li><strong>Private:</strong> the file holds secrets, such as password hashes. Keep it like a password, and never in Git</li>
+<li><strong>When:</strong> before each update, and after each change of the settings</li>
 </ul>
-<hr />
-<h2 id="vm-level-backup">VM-Level Backup<a class="headerlink" href="#vm-level-backup" title="Permanent link">&para;</a></h2>
-<p>VM backup is handled by the backup solution (e.g., Veeam Backup &amp; Replication) using VMware VADP. See the <a href="../../architecture/integrations/">integration page</a> for transport mode details.</p>
-<p>Key requirements:
-- Changed Block Tracking (CBT) enabled on VMs
-- Snapshot quiescing configured for consistent backups of databases
-- Backup proxy with sufficient throughput for the backup window</p>
-<hr />
+<p>Do you manage the cluster with a <a href="../../architecture/design-standards/#one-configuration-for-the-cluster">configuration profile</a>? Then it's often faster to install the host again, and apply the profile.</p>
+<h2 id="save-the-settings">Save the Settings<a class="headerlink" href="#save-the-settings" title="Permanent link">&para;</a></h2>
+<p>One host, or all of them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$folder</span> <span class="p">=</span> <span class="s1">'C:\ESXi-Backup'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$folder</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionState</span> <span class="o">-ne</span> <span class="s1">'NotResponding'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="nb">Get-VMHostFirmware</span> <span class="n">-VMHost</span> <span class="nv">$_</span> <span class="n">-BackupConfiguration</span> <span class="n">-DestinationPath</span> <span class="nv">$folder</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"$folder\builds.csv"</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>It needs ports 80 and 443 to the hosts. Without PowerCLI, on the host itself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vim-cmd<span class="w"> </span>hostsvc/firmware/sync_config
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vim-cmd<span class="w"> </span>hostsvc/firmware/backup_config
+</code></pre></div>
+<p>The second command shows a web address. Replace the <code>*</code> in it with the address of the host, and download the file soon.</p>
+<h2 id="save-the-recovery-key">Save the Recovery Key<a class="headerlink" href="#save-the-recovery-key" title="Permanent link">&para;</a></h2>
+<p>A host with a TPM encrypts its settings. If the TPM or the mainboard is replaced, the host only starts with this key:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>recovery<span class="w"> </span>list
+</code></pre></div>
+<p>Keep the key in your password safe, together with the host name.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">The host restarts at once</p>
+<p>The restore replaces <strong>all</strong> settings, also the root password. The host must be in maintenance mode.</p>
+</div>
+<ol>
+<li>Install exactly the same build, and give the host its old address.</li>
+<li>Connect PowerCLI <strong>directly to the host</strong>, not to vCenter.</li>
+<li>
+<p>Restore:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Set-VMHost</span> <span class="n">-State</span> <span class="n">Maintenance</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Set-VMHostFirmware</span> <span class="n">-VMHost</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span> <span class="n">-Restore</span> <span class="n">-SourcePath</span> <span class="n">C</span><span class="p">:\</span><span class="n">ESXi-Backup</span><span class="p">\&lt;</span><span class="n">file</span><span class="p">&gt;.</span><span class="n">tgz</span>
+</code></pre></div>
+</li>
+<li>
+<p>It asks for the root login, then restarts the host.</p>
+</li>
+<li>Connect the host in vCenter again.</li>
+</ol>
+<p>New mainboard? Then the ID is different. Add <code>-Force</code>, and check afterwards that no other host uses the same ID. Broadcom describes it all in <a href="https://knowledge.broadcom.com/external/article/313510">KB 313510</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is connected in vCenter, in the right cluster</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All VMkernel adapters answer</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All datastores are there</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Time and logs work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test machine can move to the host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host has left maintenance mode</li>
+</ul>
+<p>Test the restore once a year on a spare host. Only then do you know that it works.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../install-upgrade/">ESXi — Install &amp; Upgrade</a></li>
 <li><a href="../procedures/">ESXi — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">ESXi — Common Issues</a></li>
-<li><a href="../health-checks/">ESXi — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li><a href="../../../vcenter/operations/backup-restore/">vCenter — Backup &amp; Restore</a></li>
 </ul>
 
 
@@ -9217,7 +9271,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

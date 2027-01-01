@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back.">
+        <meta name="description" content="Update or upgrade ESXi hosts with an image: checks, steps, vSAN, and how to go back.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>ESXi Install & Upgrade - Chris KB</title>
+        <title>ESXi — Install & Upgrade - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Update or upgrade ESXi hosts with an image: checks, steps, vSAN, and how to go back.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="ESXi Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back." />
+<meta property="og:title" content="ESXi — Install &amp; Upgrade - Chris KB" />
+<meta property="og:description" content="Update or upgrade ESXi hosts with an image: checks, steps, vSAN, and how to go back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="ESXi Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back." />
+<meta property="twitter:title" content="ESXi — Install &amp; Upgrade - Chris KB" />
+<meta property="twitter:description" content="Update or upgrade ESXi hosts with an image: checks, steps, vSAN, and how to go back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/install-upgrade.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ESXi Install &amp; Upgrade
+              ESXi — Install &amp; Upgrade
             
           </span>
         </div>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Backup &amp; Restore
+    ESXi — Backup &amp; Restore
   
 
     
@@ -1952,7 +1952,7 @@
   <span class="md-ellipsis">
     
   
-    VMware ESXi — Frequently Asked Questions
+    ESXi — Questions
   
 
     
@@ -2017,7 +2017,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Install &amp; Upgrade
+    ESXi — Install &amp; Upgrade
   
 
     
@@ -2035,7 +2035,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi Install &amp; Upgrade
+    ESXi — Install &amp; Upgrade
   
 
     
@@ -2072,93 +2072,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-and-patching-readiness-checklist" class="md-nav__link">
+  <a href="#check-the-hardware" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade and Patching Readiness Checklist
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Upgrade and Patching Readiness Checklist">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#current-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Current State
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#target-image-or-baseline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Target Image or Baseline
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#cluster-capacity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Cluster Capacity
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#backup-and-config-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup and Config Export
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#remediation-order" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remediation Order
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#post-patch-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Patch Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#driver-and-firmware-lifecycle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Driver and Firmware Lifecycle
+        Check the Hardware
       
     </span>
   </a>
@@ -2166,10 +2083,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rollback-considerations" class="md-nav__link">
+  <a href="#update-a-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rollback Considerations
+        Update a Cluster
       
     </span>
   </a>
@@ -2177,10 +2094,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#with-vsan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        With vSAN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go Back
       
     </span>
   </a>
@@ -2192,6 +2120,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9241,13 +9180,6 @@
         <span class="md-tag">vmware</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9255,90 +9187,74 @@
   
 
 
-<h1 id="esxi-install-upgrade">ESXi Install &amp; Upgrade<a class="headerlink" href="#esxi-install-upgrade" title="Permanent link">&para;</a></h1>
+<h1 id="esxi-install-upgrade">ESXi — Install &amp; Upgrade<a class="headerlink" href="#esxi-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>Update or upgrade ESXi hosts one by one, without downtime for the virtual machines.</p>
+<p><em>Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
+<p><img alt="ESXi — Install &amp; Upgrade diagram: Check versions and hardware, vCenter is done, One test host, The other hosts, one at a time, Check" src="kroki-generated-2fa44001-215a-3d2c-a2ff-29af0abe7a26.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Administrator</em> on the cluster</li>
+<li><strong>vCenter first:</strong> it must have the same version or a newer one</li>
+<li><strong>Space:</strong> can the cluster run without one host?</li>
+<li><strong>DRS:</strong> fully automated. Otherwise you have to move the virtual machines by hand</li>
+<li><strong>vSAN:</strong> everything is green, and no resync is running</li>
+<li><strong>Way back:</strong> <a href="../backup-restore/">save the settings of each host</a></li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode</p>
-<p>ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.</p>
-</div>
-<h2 id="upgrade-and-patching-readiness-checklist">Upgrade and Patching Readiness Checklist<a class="headerlink" href="#upgrade-and-patching-readiness-checklist" title="Permanent link">&para;</a></h2>
-<h3 id="current-state">Current State<a class="headerlink" href="#current-state" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current ESXi version and build on all hosts</li>
-<li>Note any hosts on a different version than the cluster standard</li>
-</ul>
-<h3 id="target-image-or-baseline">Target Image or Baseline<a class="headerlink" href="#target-image-or-baseline" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Identify the target ESXi image or patch baseline</li>
-<li>ESX 9.x hosts must be lifecycle-managed with vLCM images: baselines (VUM) cannot patch 9.x hosts and ISO-based upgrades are blocked from vSphere 9.0 (<a href="https://knowledge.broadcom.com/external/article/379388">Broadcom KB 379388</a>)</li>
-<li>Confirm the image is compatible with the hardware (HCL)</li>
-<li>Confirm driver and firmware compatibility for NIC, HBA, and storage adapters</li>
-</ul>
-<h3 id="cluster-capacity">Cluster Capacity<a class="headerlink" href="#cluster-capacity" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm the cluster has sufficient headroom to evacuate one host at a time</li>
-<li>Confirm DRS is enabled and set to at least Partially Automated</li>
-</ul>
-<h3 id="backup-and-config-export">Backup and Config Export<a class="headerlink" href="#backup-and-config-export" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm vCenter file-based backup is current</li>
-<li>Export ESXi host configuration if required for the change record</li>
-</ul>
-<h3 id="remediation-order">Remediation Order<a class="headerlink" href="#remediation-order" title="Permanent link">&para;</a></h3>
-<p>For clusters with multiple hosts:
-1. Patch one host at a time
-2. Wait for each host to return from maintenance mode and vSAN to stabilize before patching the next
-3. Do not patch all hosts simultaneously</p>
-<h3 id="post-patch-validation">Post-Patch Validation<a class="headerlink" href="#post-patch-validation" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm host is Connected in vCenter</li>
-<li>Confirm ESXi version matches the target</li>
-<li>Confirm no new hardware or service alerts</li>
-<li>Confirm vSAN health is green if vSAN is used</li>
-<li>Confirm VMs are running normally</li>
-</ul>
-<h2 id="driver-and-firmware-lifecycle">Driver and Firmware Lifecycle<a class="headerlink" href="#driver-and-firmware-lifecycle" title="Permanent link">&para;</a></h2>
-<p>ESXi drivers (NIC, HBA, RAID) must match the versions in the VMware HCL for the ESXi version in use. Driver updates are delivered as:</p>
-<ul>
-<li><strong>VIBs</strong> within the ESXi patch bundle</li>
-<li><strong>Vendor Add-on</strong> packages in vLCM (e.g., Dell OpenManage, HPE SPP)</li>
-<li><strong>Async driver release</strong> — standalone VIB from vendor (e.g., Broadcom bnxt_en, Intel igbn)</li>
-</ul>
-<p>Firmware updates (BIOS, NIC firmware, HBA firmware) are handled out-of-band via:
-- Dell iDRAC / Repository Manager
-- HPE iLO / SPP (Service Pack for ProLiant)
-- Server management tools (Lenovo XClarity, Cisco UCS Manager)</p>
-<h2 id="rollback-considerations">Rollback Considerations<a class="headerlink" href="#rollback-considerations" title="Permanent link">&para;</a></h2>
-<p>ESXi does not support in-place downgrade. Options if a patch causes issues:</p>
+<h2 id="check-the-hardware">Check the Hardware<a class="headerlink" href="#check-the-hardware" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Stateless ESXi (Auto Deploy)</strong>: Re-deploy with previous image profile — fast rollback</li>
-<li><strong>Stateful ESXi</strong>: Restore from ESXi backup (not standard) or reinstall — time-consuming</li>
-<li><strong>vLCM</strong>: Remove the new component/VIB from the cluster image and remediate — reverts the specific change</li>
+<li>Look up the server, network cards and storage cards in the <a href="https://compatibilityguide.broadcom.com/">Broadcom Compatibility Guide</a>, for the <strong>new</strong> version.</li>
+<li>Update the firmware as the server maker says. Driver and firmware must fit together.</li>
+<li><strong>Going to 9.x?</strong> Some older cards no longer work at all. The host then loses its network or storage. Check your cards against <a href="https://knowledge.broadcom.com/external/article/391170">KB 391170</a> first.</li>
+<li>Is the target really newer? A late patch of 8.0 can be newer than an early 9.0. For example, 8.0 U3i to 9.0.2.0 isn't supported: <a href="https://knowledge.broadcom.com/external/article/457561">KB 457561</a>.</li>
 </ol>
-<p>For vSAN clusters: if ESXi 8.x is rolled back, vSAN on-disk format may need downgrade — contact VMware Support before attempting.</p>
-<hr />
+<h2 id="update-a-cluster">Update a Cluster<a class="headerlink" href="#update-a-cluster" title="Permanent link">&para;</a></h2>
+<p>ESXi 9.x only works with <strong>images</strong>. Baselines are gone (<a href="https://knowledge.broadcom.com/external/article/379388">KB 379388</a>). On 8.0, change the cluster to an image now: <em>cluster → Updates → Image</em>.</p>
+<ol>
+<li>Open <em>cluster → Updates → Image</em>, and choose <em>Edit</em>.</li>
+<li>Choose the ESXi version, the add-on of your server maker, and drivers if you need them.</li>
+<li>Choose <em>Validate</em>, then <em>Save</em>.</li>
+<li><em>Check compliance</em> shows what will change on each host.</li>
+<li><em>Run pre-check</em>, and fix what it finds.</li>
+<li><strong>Remediate a single host first.</strong> Watch it for a day.</li>
+<li>Then choose <em>Remediate all</em>. It takes one host at a time.</li>
+</ol>
+<p>For each host, Lifecycle Manager moves the virtual machines away, installs the image, restarts, and brings the host back.</p>
+<div class="admonition warning">
+<p class="admonition-title">What stops it</p>
+<p>A host can't be emptied if a virtual machine can't move: a connected ISO, a device passed through, a local disk, or a rule that leaves it no other host.</p>
+</div>
+<h2 id="with-vsan">With vSAN<a class="headerlink" href="#with-vsan" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Lifecycle Manager waits for the health check between the hosts. Don't push it</li>
+<li><em>Ensure accessibility</em> is the normal choice. For a longer absence, use <em>Full data migration</em></li>
+<li>After all hosts are done, you can upgrade the disk format. <strong>There's no way back from that,</strong> so wait a few weeks</li>
+</ul>
+<h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
+<p>ESXi keeps the version from before the last change on its start disk. So you can go back, also from 9.0 to 8.0:</p>
+<ol>
+<li>Put the host into maintenance mode, and restart it.</li>
+<li>When the bar appears at the start, press <strong>Shift+R</strong>, several times if needed.</li>
+<li>Check the build number, and press <strong>Y</strong>, then <strong>Enter</strong>.</li>
+</ol>
+<p>This is <a href="https://knowledge.broadcom.com/external/article/316592">KB 316592</a>. It only works <strong>once</strong>, and only if nothing else was installed after the update. With an image, set the cluster back to the old image too. Otherwise the host shows as not compliant.</p>
+<p>If that doesn't work: install the old version, and <a href="../backup-restore/">bring back the settings</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>esxcli system version get</code> shows the new build</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is connected, without new alarms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All paths to the storage are there: <code>esxcli storage core path list</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All network cards are up: <code>esxcli network nic list</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN is green, and no resync is running</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test machine can move to the host and back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster is compliant</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">ESXi — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">ESXi — Common Issues</a></li>
-<li><a href="../procedures/">ESXi — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li><a href="../backup-restore/">ESXi — Backup &amp; Restore</a></li>
+<li><a href="../../troubleshooting/known-issues/">ESXi — Known Issues</a></li>
+<li><a href="../../../vcenter/operations/install-upgrade/">vCenter — Install &amp; Upgrade</a></li>
 </ul>
 
 
@@ -9362,7 +9278,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

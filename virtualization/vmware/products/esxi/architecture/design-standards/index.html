@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size.">
+        <meta name="description" content="Rules for ESXi hosts: start disk, time, packages, storage paths, access, settings and cluster size.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>ESXi — Design Standards - Chris KB</title>
+        <title>ESXi — Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Design Standards", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Standards", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for ESXi hosts: start disk, time, packages, storage paths, access, settings and cluster size.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="ESXi — Design Standards - Chris KB" />
-<meta property="og:description" content="Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size." />
+<meta property="og:title" content="ESXi — Standards - Chris KB" />
+<meta property="og:description" content="Rules for ESXi hosts: start disk, time, packages, storage paths, access, settings and cluster size." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="ESXi — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size." />
+<meta property="twitter:title" content="ESXi — Standards - Chris KB" />
+<meta property="twitter:description" content="Rules for ESXi hosts: start disk, time, packages, storage paths, access, settings and cluster size." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/design-standards.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#esxi-design-standards" class="md-skip">
+        <a href="#esxi-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ESXi — Design Standards
+              ESXi — Standards
             
           </span>
         </div>
@@ -1711,7 +1711,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi — Design Standards
+    ESXi — Standards
   
 
     
@@ -1729,7 +1729,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi — Design Standards
+    ESXi — Standards
   
 
     
@@ -1755,10 +1755,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ntp-configuration" class="md-nav__link">
+  <a href="#the-standard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NTP Configuration
+        The Standard
       
     </span>
   </a>
@@ -1766,10 +1766,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vib-acceptance-levels" class="md-nav__link">
+  <a href="#time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VIB Acceptance Levels
+        Time
       
     </span>
   </a>
@@ -1777,10 +1777,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-path-configuration" class="md-nav__link">
+  <a href="#packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Path Configuration
+        Packages
       
     </span>
   </a>
@@ -1788,10 +1788,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#host-profile-baseline" class="md-nav__link">
+  <a href="#storage-paths" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Host Profile Baseline
+        Storage Paths
       
     </span>
   </a>
@@ -1799,10 +1799,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-shell-and-ssh-policy" class="md-nav__link">
+  <a href="#one-configuration-for-the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Shell and SSH Policy
+        One Configuration for the Cluster
       
     </span>
   </a>
@@ -1810,10 +1810,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cluster-sizing-reference" class="md-nav__link">
+  <a href="#ssh-and-shell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster Sizing Reference
+        SSH and Shell
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cluster-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cluster Size
       
     </span>
   </a>
@@ -9096,13 +9107,6 @@
         <span class="md-tag">vmware</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9110,226 +9114,180 @@
   
 
 
-<h1 id="esxi-design-standards">ESXi — Design Standards<a class="headerlink" href="#esxi-design-standards" title="Permanent link">&para;</a></h1>
+<h1 id="esxi-standards">ESXi — Standards<a class="headerlink" href="#esxi-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>What every ESXi host in a cluster should have in common, and why.</p>
+<p><em>Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
-<p>ESXi Host Design Checklist — Standard Layout</p>
-<hr />
-<h2 id="ntp-configuration">NTP Configuration<a class="headerlink" href="#ntp-configuration" title="Permanent link">&para;</a></h2>
-<p>All ESXi hosts must synchronise to the same NTP sources as vCenter. Clock skew &gt; 5 minutes causes authentication failures.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check NTP status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Set NTP servers</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="o">=</span>ntp1.example.com<span class="w"> </span>--server<span class="o">=</span>ntp2.example.com<span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by host (current time; NTP enabled state and servers). The set command
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>returns no output on success. See the ESXCLI reference:
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="ESXi — Standards diagram: Same hardware, Same image, Same settings, Regular check: is it still the same?" src="kroki-generated-600ab9cd-bd2a-38b3-844e-66842bf17ba3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">These are suggestions</p>
+<p>Your company's rules come first. Write down each exception, with an owner and an end date.</p>
+</div>
+<h2 id="the-standard">The Standard<a class="headerlink" href="#the-standard" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Area</th>
+<th>Standard</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Unknown option</code></td>
-<td>The documented options are <code>--server</code> / <code>-s</code> (one or more NTP servers) and <code>--enabled</code> / <code>-e</code>; check spelling against <code>esxcli system ntp set --help</code>.</td>
+<td>Hardware</td>
+<td>In the <a href="https://compatibilityguide.broadcom.com/">Broadcom Compatibility Guide</a>, for <strong>this</strong> ESXi version. All hosts in a cluster are the same</td>
+</tr>
+<tr>
+<td>Start disk</td>
+<td>Two mirrored SSD or M.2 disks, 128 GB or more. No USB sticks or SD cards</td>
+</tr>
+<tr>
+<td>Security chip</td>
+<td>TPM 2.0, with Secure Boot on</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Forward and reverse DNS work</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>At least two time servers, the same as for vCenter</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Two cards or more, on two switches</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Sent to a central server</td>
+</tr>
+<tr>
+<td>Access</td>
+<td>Lockdown mode on, SSH off. See <a href="../../security/access-control/">Access Control</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="vib-acceptance-levels">VIB Acceptance Levels<a class="headerlink" href="#vib-acceptance-levels" title="Permanent link">&para;</a></h2>
-<p>ESXi enforces VIB acceptance levels. Production hosts should accept only:</p>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
+<p>If the clock is wrong, logins, certificates and logs go wrong too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="o">=</span>&lt;ntp1&gt;<span class="w"> </span>--server<span class="o">=</span>&lt;ntp2&gt;<span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
+</code></pre></div>
+<h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
+<p>ESXi packages are called VIBs. The acceptance level says who checked them:</p>
 <table>
 <thead>
 <tr>
 <th>Level</th>
-<th>Description</th>
-<th>Production Use</th>
+<th>Checked by</th>
+<th>In production</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VMwareCertified</td>
-<td>VMware-signed and certified</td>
+<td>Broadcom, with full tests</td>
 <td>Yes</td>
 </tr>
 <tr>
 <td>VMwareAccepted</td>
-<td>Partner-signed, VMware accepted</td>
+<td>A partner, and Broadcom looked at the tests</td>
 <td>Yes</td>
 </tr>
 <tr>
 <td>PartnerSupported</td>
-<td>Vendor-signed only</td>
-<td>Review case-by-case</td>
+<td>A partner</td>
+<td>Yes. Most drivers of the server makers have this</td>
 </tr>
 <tr>
 <td>CommunitySupported</td>
-<td>No signing</td>
-<td>Not in production</td>
+<td>Nobody</td>
+<td><strong>No</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check acceptance level</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Set minimum to VMwareAccepted</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="o">=</span>VMwareAccepted
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="o">=</span>PartnerSupported
 </code></pre></div>
-<hr />
-<h2 id="storage-path-configuration">Storage Path Configuration<a class="headerlink" href="#storage-path-configuration" title="Permanent link">&para;</a></h2>
+<p>A stricter level can block the drivers of your server maker.</p>
+<h2 id="storage-paths">Storage Paths<a class="headerlink" href="#storage-paths" title="Permanent link">&para;</a></h2>
+<p>Newer ESXi versions already know the right settings for most arrays. <strong>Look first, and only change something if the maker of the array says so:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Array Type</th>
-<th>Recommended PSP</th>
-<th>Notes</th>
+<th>Array</th>
+<th>Should show</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pure Storage FlashArray</td>
-<td>Round Robin</td>
-<td>Set I/O ops limit to 1 (not 1000) for Pure</td>
+<td>Pure FlashArray</td>
+<td>Round robin with <code>policy=latency</code>. It's the default from 7.0</td>
 </tr>
 <tr>
 <td>Dell PowerStore</td>
-<td>Round Robin</td>
-<td></td>
+<td>Round robin with <code>iops=1</code>. The rule is built in from 7.0</td>
 </tr>
 <tr>
-<td>NetApp AFF</td>
-<td>Round Robin</td>
-<td>Use NetApp DSM for advanced features</td>
+<td>NetApp ONTAP</td>
+<td>Round robin. NetApp now prefers <code>latency</code>, which is the default in 9.x</td>
 </tr>
 <tr>
-<td>EMC VMAX / PowerMax</td>
-<td>Round Robin</td>
-<td></td>
-</tr>
-<tr>
-<td>Active/Passive legacy</td>
-<td>MRU</td>
-<td>Do not use RR on A/P arrays</td>
+<td>Others</td>
+<td>What the maker's guide says</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Configure Round Robin with I/O ops limit of 1</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>psp<span class="w"> </span>roundrobin<span class="w"> </span>deviceconfig<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-d<span class="w"> </span>&lt;device-naa&gt;<span class="w"> </span>--type<span class="o">=</span>iops<span class="w"> </span>--iops<span class="o">=</span><span class="m">1</span>
-</code></pre></div>
-<hr />
-<h2 id="host-profile-baseline">Host Profile Baseline<a class="headerlink" href="#host-profile-baseline" title="Permanent link">&para;</a></h2>
-<p>Every cluster host must conform to the Host Profile applied from vCenter. A Host Profile captures:</p>
+<p>To change it for all disks of one array, use a claim rule. A setting on a single disk is forgotten for the next new one. See <a href="../../operations/cli-reference/">Cluster and Storage Commands</a>.</p>
+<h2 id="one-configuration-for-the-cluster">One Configuration for the Cluster<a class="headerlink" href="#one-configuration-for-the-cluster" title="Permanent link">&para;</a></h2>
+<p>Manage the settings for the whole cluster, not host by host.</p>
 <ul>
-<li>VMkernel adapter configuration (IP, services, MTU)</li>
-<li>NTP servers</li>
-<li>DNS settings</li>
-<li>Firewall ruleset</li>
-<li>VIB acceptance level</li>
-<li>SATP/PSP rules for storage</li>
-<li>SSH/ESXi Shell state (disabled in profile)</li>
-<li>Syslog server address</li>
+<li><strong>vSphere Configuration Profiles</strong> are the way to go: <em>cluster → Configure → Desired State → Configuration</em>. The cluster must use an image in Lifecycle Manager. On 8.0 U3, it also works with baselines</li>
+<li><strong>Host Profiles</strong> still work in 9.x, but they're deprecated. Don't start with them now</li>
 </ul>
-<p>After any host change, run <strong>Check Compliance</strong> in vCenter before marking the change as complete.</p>
-<hr />
-<h2 id="esxi-shell-and-ssh-policy">ESXi Shell and SSH Policy<a class="headerlink" href="#esxi-shell-and-ssh-policy" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Production State</th>
-<th>Maintenance State</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ESXi Shell</td>
-<td>Stopped / Disabled</td>
-<td>Allowed temporarily</td>
-</tr>
-<tr>
-<td>SSH</td>
-<td>Stopped / Disabled</td>
-<td>Allowed temporarily</td>
-</tr>
-<tr>
-<td>DCUI</td>
-<td>Running</td>
-<td>Running</td>
-</tr>
-</tbody>
-</table>
-<p>Set shell timeout to limit exposure if left enabled:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">600</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellInteractiveTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">300</span>
+<p>Check once a month which hosts are different.</p>
+<h2 id="ssh-and-shell">SSH and Shell<a class="headerlink" href="#ssh-and-shell" title="Permanent link">&para;</a></h2>
+<p>Both stay off. Turn them on for a task, and off again. This turns them off by itself after 10 minutes, and logs out idle users after 5:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">600</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellInteractiveTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">300</span>
 </code></pre></div>
-<hr />
-<h2 id="cluster-sizing-reference">Cluster Sizing Reference<a class="headerlink" href="#cluster-sizing-reference" title="Permanent link">&para;</a></h2>
+<h2 id="cluster-size">Cluster Size<a class="headerlink" href="#cluster-size" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Cluster Type</th>
-<th>Min Hosts</th>
-<th>Storage</th>
-<th>HA Capacity</th>
+<th>Cluster</th>
+<th>At least</th>
+<th>Better</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standalone</td>
-<td>1</td>
-<td>Any</td>
-<td>None</td>
+<td>With shared storage</td>
+<td>2 hosts</td>
+<td>3, so that one can fail during maintenance</td>
 </tr>
 <tr>
-<td>Standard (N+1)</td>
-<td>3</td>
-<td>Shared SAN/NAS</td>
-<td>Survive 1 host failure</td>
-</tr>
-<tr>
-<td>Standard (N+2)</td>
-<td>5</td>
-<td>Shared SAN/NAS</td>
-<td>Survive 2 host failures</td>
-</tr>
-<tr>
-<td>vSAN (FTT=1 RAID-1)</td>
-<td>3</td>
-<td>Pooled (vSAN)</td>
-<td>Survive 1 host failure</td>
-</tr>
-<tr>
-<td>vSAN (FTT=1 RAID-5)</td>
+<td>vSAN, RAID-1</td>
+<td>3 hosts</td>
 <td>4</td>
-<td>Pooled (vSAN)</td>
-<td>Survive 1 host failure</td>
 </tr>
 <tr>
-<td>vSAN (FTT=2 RAID-6)</td>
-<td>6</td>
-<td>Pooled (vSAN)</td>
-<td>Survive 2 host failures</td>
+<td>vSAN, RAID-6</td>
+<td>6 hosts</td>
+<td>7</td>
 </tr>
 </tbody>
 </table>
-<p><strong>CPU overcommit guidance:</strong> 4:1 vCPU:pCPU ratio for general workloads; 2:1 for latency-sensitive (databases, real-time). Monitor CPU Ready — sustained &gt; 5% indicates overcommitment.</p>
-<p><strong>Memory overcommit guidance:</strong> Size physical RAM to cover peak active memory across all VMs. Balloon and swap are performance impacts, not design targets. Include 10–15% overhead for VMkernel and VM metadata.</p>
+<p>For more about vSAN, see <a href="../../../vsan/operations/faq/">Questions</a>.</p>
+<p><strong>Processor:</strong> 4 virtual CPUs for each core is a fair start for normal servers. The real test is <em>CPU Ready</em>. If it stays above 5% per virtual CPU, there's too much on the host.</p>
+<p><strong>Memory:</strong> plan so that the active memory still fits when one host is missing. If the hosts swap, everything gets slow.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">ESXi — How It Works</a></li>
-<li><a href="../../deploy/">ESXi Host Deployment</a></li>
+<li><a href="../../deploy/">ESXi — Deploy</a></li>
+<li><a href="../../security/hardening/">ESXi — Hardening</a></li>
 </ul>
 
 
@@ -9353,7 +9311,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

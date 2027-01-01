@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ESXi with the products around it: network, backup and monitoring.">
+        <meta name="description" content="How ESXi works with storage arrays, network switches, backup tools, log servers and monitoring.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Integrations", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi with the products around it: network, backup and monitoring.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Integrations", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ESXi works with storage arrays, network switches, backup tools, log servers and monitoring.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Integrations - Chris KB" />
-<meta property="og:description" content="ESXi with the products around it: network, backup and monitoring." />
+<meta property="og:description" content="How ESXi works with storage arrays, network switches, backup tools, log servers and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Integrations - Chris KB" />
-<meta property="twitter:description" content="ESXi with the products around it: network, backup and monitoring." />
+<meta property="twitter:description" content="How ESXi works with storage arrays, network switches, backup tools, log servers and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/integrations.png" />
 </head>
   
@@ -1702,7 +1702,7 @@
   <span class="md-ellipsis">
     
   
-    ESXi — Design Standards
+    ESXi — Standards
   
 
     
@@ -1811,10 +1811,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#network-integration" class="md-nav__link">
+  <a href="#storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Integration
+        Storage
       
     </span>
   </a>
@@ -1822,10 +1822,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-integration" class="md-nav__link">
+  <a href="#network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Integration
+        Network
       
     </span>
   </a>
@@ -1833,10 +1833,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring-integration" class="md-nav__link">
+  <a href="#backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring Integration
+        Backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring
       
     </span>
   </a>
@@ -9063,13 +9085,6 @@
         <span class="md-tag">vmware</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9079,85 +9094,126 @@
 
 <h1 id="esxi-integrations">ESXi — Integrations<a class="headerlink" href="#esxi-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>ESXi with the products around it: network, backup and monitoring.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>How ESXi works together with storage, switches, backup, log servers and monitoring.</p>
+<p><em>Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
-<p>Ensure the NFS vmkernel adapter is on the correct VLAN and the NFS server export allows the ESXi management/NFS IP.</p>
-<p><strong>NVMe/FC:</strong> NVMe over Fabrics adapters appear as <code>vmhba</code> devices; configure via <code>esxcli nvme</code> subcommands. Requires NVMe-capable HBA and array.</p>
-<p><strong>VAAI (vStorage APIs for Array Integration):</strong> Offloads clone, zero, and lock primitives to compatible arrays (Pure Storage, Dell PowerStore, NetApp ONTAP). Verify VAAI is active:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>plugin<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>NMP
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkfstools<span class="w"> </span>-P<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;
-</code></pre></div>
-<p>VAAI primitives (XCOPY, WRITE_SAME, ATS) significantly reduce ESXi CPU overhead during cloning and provisioning.</p>
-<h2 id="network-integration">Network Integration<a class="headerlink" href="#network-integration" title="Permanent link">&para;</a></h2>
-<p>ESXi networking uses either Standard vSwitch (vSS) or Distributed vSwitch (vDS). vDS is managed from vCenter and provides advanced features including LACP, LLDP, NetFlow, and port mirroring.</p>
-<p><strong>vmkernel adapters</strong> are created for each traffic type:</p>
+<p><img alt="ESXi — Integrations diagram: ESXi host, Storage array, Network switches, Backup tool, Log server, FC, iSCSI, NFS, NVMe, reads disks, logs" src="kroki-generated-368db5e3-a04b-36e2-baf3-2fc0f8985416.svg" /></p>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>vmkernel</th>
-<th>Traffic Type</th>
-<th>Typical IP</th>
+<th>Type</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vmk0</td>
-<td>Management</td>
-<td>Management subnet</td>
+<td>Fibre Channel</td>
+<td>Zones on the switch, then rescan the host</td>
 </tr>
 <tr>
-<td>vmk1</td>
-<td>vMotion</td>
-<td>vMotion subnet</td>
+<td>iSCSI</td>
+<td>Two VMkernel adapters, bound to the iSCSI adapter</td>
 </tr>
 <tr>
-<td>vmk2</td>
-<td>vSAN</td>
-<td>vSAN subnet</td>
+<td>NFS</td>
+<td>The export must allow the address of the VMkernel adapter</td>
 </tr>
 <tr>
-<td>vmk3</td>
-<td>NFS/iSCSI</td>
-<td>Storage subnet</td>
+<td>NVMe over FC or TCP</td>
+<td>Host and array must support it. Commands start with <code>esxcli nvme</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>LACP/LAG:</strong> On vDS, configure a Link Aggregation Group for uplink bonding. Requires LACP support on the upstream physical switch. Configure via vCenter &gt; vDS &gt; Configure &gt; LACP.</p>
-<p><strong>CDP/LLDP:</strong> ESXi supports Cisco Discovery Protocol (CDP) and Link Layer Discovery Protocol (LLDP) for upstream switch discovery. View neighbour information:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>get<span class="w"> </span>--nic-name<span class="o">=</span>vmnic0
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># CDP/LLDP info visible in vSphere Client &gt; host &gt; Configure &gt; Physical Adapters</span>
+<p>With <strong>VAAI</strong>, the array does work such as copying and zeroing by itself. See if it's active:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>vaai<span class="w"> </span>status<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>&lt;device&gt;
 </code></pre></div>
-<h2 id="backup-integration">Backup Integration<a class="headerlink" href="#backup-integration" title="Permanent link">&para;</a></h2>
-<p><strong>Veeam Backup &amp; Replication</strong> uses the VMware VADP (vStorage APIs for Data Protection) framework. A Backup Proxy VM (Windows-based) connects to ESXi hosts and the vCenter API to read VM data.</p>
-<p>Changed Block Tracking (CBT) must be enabled on VMs for incremental backups:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check CBT status via PowerCLI</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Get-VM<span class="w"> </span>&lt;VMname&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-View<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>-ExpandProperty<span class="w"> </span>Config<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>ChangeTrackingEnabled
-</code></pre></div>
-<p>CBT is enabled per VM in the VM's advanced settings (<code>ctkEnabled = TRUE</code>). Veeam enables this automatically when the first backup job runs.</p>
-<p><strong>Transport modes:</strong></p>
+<p><code>ATS</code>, <code>Clone</code>, <code>Zero</code> and <code>Delete</code> should say <code>supported</code>.</p>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>VMkernel adapter for</th>
+<th>Own VLAN?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Management</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>vMotion</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>vSAN</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>iSCSI or NFS</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>Hot-add:</strong> Backup proxy VM is on the same ESXi host; VMDKs are attached directly — most efficient.</li>
-<li><strong>Network (NBD):</strong> VMDKs are read over the network via ESXi NFC port (TCP 902); used when hot-add is unavailable.</li>
-<li><strong>Direct SAN:</strong> Backup proxy reads VMDKs directly from FC/iSCSI LUNs; requires shared storage access.</li>
+<li>Use a distributed switch if you have more than a few hosts. You set it up once in vCenter</li>
+<li><strong>LACP</strong> needs settings on the distributed switch <strong>and</strong> on the physical switch. In most cases you don't need it: <em>Route based on physical NIC load</em> is simpler</li>
+<li>To see which switch port a card is plugged into, turn on <strong>LLDP</strong> on the distributed switch. Look at <em>host → Configure → Physical adapters</em></li>
 </ul>
-<h2 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h2>
-<p><strong>Aria Operations for Logs (Log Insight):</strong> Forward ESXi syslog to a central log server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>tcp://loginsight.example.com:514
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
+<p>Backup tools such as Veeam take a snapshot, read the disks, and delete the snapshot. After the first time, <strong>Changed Block Tracking</strong> tells them which blocks are new.</p>
+<p>How the backup server reads the disks:</p>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>How</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HotAdd</td>
+<td>A proxy machine attaches the disks</td>
+<td>Most sites. The proxy must run on a host that <strong>sees the datastore</strong>. It doesn't have to be the same host</td>
+</tr>
+<tr>
+<td>Network (NBD)</td>
+<td>Through the host's management network, port 902</td>
+<td>Simple, always works, slower</td>
+</tr>
+<tr>
+<td>Direct from storage</td>
+<td>The proxy reads from the array</td>
+<td>Large amounts of data</td>
+</tr>
+</tbody>
+</table>
+<p>Is Changed Block Tracking on?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s1">'&lt;vm&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CBT'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">ChangeTrackingEnabled</span><span class="p">}}</span>
 </code></pre></div>
-<p>The Aria Operations for Logs VMware vSphere content pack parses ESXi syslog fields automatically.</p>
-<p><strong>SNMP:</strong> Configure SNMP traps for alerting to a monitoring platform:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--communities<span class="o">=</span>public<span class="w"> </span>--targets<span class="o">=</span>monitor.example.com@162/public
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span>get
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>Send them to a central server. Otherwise they may be gone after a crash:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s1">'ssl://&lt;log_server&gt;:1514'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="o">=</span>syslog<span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>mark<span class="w"> </span>--message<span class="o">=</span><span class="s2">"log test"</span>
 </code></pre></div>
-<p><strong>Aria Operations (vROps):</strong> The ESXi adapter connects through vCenter. Add vCenter as an account in Aria Operations and the ESXi adapter automatically discovers all managed hosts. Metrics include CPU ready, memory balloon, storage latency, and network utilisation per host.</p>
+<p>Then look for the test message on the log server. <code>ssl://</code> encrypts, and needs a certificate that the host trusts. <code>tcp://&lt;log_server&gt;:514</code> sends plain text.</p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>VCF Operations</strong> (once Aria Operations) reads all hosts through vCenter. You don't add them one by one</li>
+<li><strong>Hardware:</strong> watch it through the management board of the server, such as iDRAC or iLO. The old CIM service was removed in 9.0</li>
+<li><strong>SNMP:</strong> use version 3. In versions 1 and 2, the password travels as plain text. Never leave it at <code>public</code></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span>get
+</code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">ESXi — How It Works</a></li>
-<li><a href="../../deploy/">ESXi Host Deployment</a></li>
+<li><a href="../ports/">ESXi — Ports</a></li>
+<li><a href="../../operations/procedures/">Send logs to a central server</a></li>
 </ul>
 
 
@@ -9181,7 +9237,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     

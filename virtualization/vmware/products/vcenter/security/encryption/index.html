@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them.">
+        <meta name="description" content="Check and replace vCenter certificates, save the Native Key Provider and encrypt virtual machines.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vCenter Security — Encryption - Chris KB</title>
+        <title>vCenter — Certificates and Encryption - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Security — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Certificates and Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check and replace vCenter certificates, save the Native Key Provider and encrypt virtual machines.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vCenter Security — Encryption - Chris KB" />
-<meta property="og:description" content="vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them." />
+<meta property="og:title" content="vCenter — Certificates and Encryption - Chris KB" />
+<meta property="og:description" content="Check and replace vCenter certificates, save the Native Key Provider and encrypt virtual machines." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vCenter Security — Encryption - Chris KB" />
-<meta property="twitter:description" content="vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them." />
+<meta property="twitter:title" content="vCenter — Certificates and Encryption - Chris KB" />
+<meta property="twitter:description" content="Check and replace vCenter certificates, save the Native Key Provider and encrypt virtual machines." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/security/encryption.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vcenter-security-encryption" class="md-skip">
+        <a href="#vcenter-certificates-and-encryption" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vCenter Security — Encryption
+              vCenter — Certificates and Encryption
             
           </span>
         </div>
@@ -2473,7 +2473,7 @@
   <span class="md-ellipsis">
     
   
-    vCenter Security — Encryption
+    vCenter — Certificates and Encryption
   
 
     
@@ -2491,7 +2491,7 @@
   <span class="md-ellipsis">
     
   
-    vCenter Security — Encryption
+    vCenter — Certificates and Encryption
   
 
     
@@ -2528,10 +2528,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-trust-authority-vta" class="md-nav__link">
+  <a href="#which-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Trust Authority (vTA)
+        Which Certificates?
       
     </span>
   </a>
@@ -2539,132 +2539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-management" class="md-nav__link">
+  <a href="#renew-the-machine-ssl-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Certificate Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#certificates-to-track" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificates to Track
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#expiration-tracking-schedule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Expiration Tracking Schedule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#certificate-replacement-process" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Replacement Process
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#validation-after-replacement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation After Replacement
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#emergency-escalation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Emergency Escalation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-replacement-procedures" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Replacement Procedures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Certificate Replacement Procedures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#machine-ssl-certificate-vmca-signed-renewal" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Machine SSL Certificate (VMCA-Signed Renewal)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#machine-ssl-certificate-custom-ca" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Machine SSL Certificate (Custom CA)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sts-signing-certificate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        STS Signing Certificate
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nkp-backup-and-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NKP Backup and Recovery
+        Renew the Machine SSL Certificate
       
     </span>
   </a>
@@ -2672,10 +2550,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-encryption-storage-policy" class="md-nav__link">
+  <a href="#renew-the-sts-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Encryption Storage Policy
+        Renew the STS Certificate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-afterwards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Afterwards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#save-the-native-key-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Save the Native Key Provider
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encrypt-a-virtual-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encrypt a Virtual Machine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vsphere-trust-authority-is-gone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vSphere Trust Authority Is Gone
       
     </span>
   </a>
@@ -9196,13 +9118,6 @@
         <span class="md-tag">vmware</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9210,207 +9125,171 @@
   
 
 
-<h1 id="vcenter-security-encryption">vCenter Security — Encryption<a class="headerlink" href="#vcenter-security-encryption" title="Permanent link">&para;</a></h1>
+<h1 id="vcenter-certificates-and-encryption">vCenter — Certificates and Encryption<a class="headerlink" href="#vcenter-certificates-and-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them.</p>
-<p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>Check and renew the vCenter certificates, save the keys for encryption, and encrypt virtual machines.</p>
+<p><em>Applies to: vCenter 9.x (VCF/VVF 9) and vCenter 8.0 U3 (support ends 2027-10-11)</em></p>
 </div>
+<p><img alt="vCenter — Certificates and Encryption diagram: Check the end dates, Back up vCenter, Renew one certificate, Test logins, hosts, backup" src="kroki-generated-791e7d43-741b-3bbe-8e05-32e5a4cdec2f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <em>Administrator</em> role, at the level that you change</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Access:</strong> <em>Administrator</em> in vCenter, and root on the appliance for the command line</li>
+<li><strong>Way back:</strong> a new file-based backup, and a snapshot of the vCenter machine. Several vCenters in one login domain? Then take them of all, at the same time, switched off</li>
+<li><strong>Encryption:</strong> the saved file of the key provider, and its password</li>
 </ul>
-<hr />
-<h2 id="vsphere-trust-authority-vta">vSphere Trust Authority (vTA)<a class="headerlink" href="#vsphere-trust-authority-vta" title="Permanent link">&para;</a></h2>
-<p>vSphere Trust Authority (vTA), available from vSphere 7.0+, provides hardware-attested trust for ESXi hosts. A dedicated Trust Authority cluster attests that ESXi hosts are running trusted firmware and software before they are allowed to receive encryption keys.</p>
-<p>Use cases:
-- Prevent rogue or compromised ESXi hosts from decrypting encrypted VMs
-- Enable attestation-based key release (hosts must pass TPM 2.0 attestation)
-- Meets requirements for regulated environments requiring hardware root of trust</p>
-<p>Configuration is more complex than NKP — requires a dedicated Trust Authority cluster and proper TPM 2.0 hardware on all compute hosts.</p>
-<hr />
-<h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
-<h3 id="certificates-to-track">Certificates to Track<a class="headerlink" href="#certificates-to-track" title="Permanent link">&para;</a></h3>
+<h2 id="which-certificates">Which Certificates?<a class="headerlink" href="#which-certificates" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Certificate</th>
-<th>Location</th>
-<th>Risk if Expired</th>
+<th>If it ends</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter Machine SSL</td>
-<td>VAMI → Certificate Management</td>
-<td>Browser warnings, API failures</td>
+<td><strong>Machine SSL</strong></td>
+<td>Browsers and other products refuse the connection</td>
 </tr>
 <tr>
-<td>VMCA Root Certificate</td>
-<td>VAMI → Certificate Management</td>
-<td>Breaks all VMCA-issued certs</td>
+<td><strong>STS signing</strong></td>
+<td><strong>Nobody can log in,</strong> and services stop</td>
 </tr>
 <tr>
-<td>STS Certificate</td>
-<td>vSphere Client → SSO → Certificates</td>
-<td>Login failures platform-wide</td>
+<td>Solution users</td>
+<td>The services of vCenter can't talk to each other</td>
 </tr>
 <tr>
-<td>Solution User Certificates</td>
-<td>VAMI → Certificate Management</td>
-<td>Service-to-service auth failures</td>
-</tr>
-<tr>
-<td>NSX Manager Certificate</td>
-<td>NSX Manager → System</td>
-<td>NSX UI and API failures</td>
-</tr>
-<tr>
-<td>Aria Endpoint Certificates</td>
-<td>Aria Suite Lifecycle</td>
-<td>Integration and access failures</td>
+<td>VMCA root</td>
+<td>Everything that it signed becomes invalid, also on the hosts</td>
 </tr>
 </tbody>
 </table>
-<h3 id="expiration-tracking-schedule">Expiration Tracking Schedule<a class="headerlink" href="#expiration-tracking-schedule" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Review all certificate expiration dates monthly</li>
-<li>Flag certificates expiring within 60 days — plan replacement</li>
-<li>Escalate certificates expiring within 30 days — urgent action required</li>
-<li>Document next renewal date after each replacement</li>
-</ul>
-<h3 id="certificate-replacement-process">Certificate Replacement Process<a class="headerlink" href="#certificate-replacement-process" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Identify the certificate and replacement method (VMCA, custom CA, or self-signed)</li>
-<li>Confirm backup of vCenter is current</li>
-<li>Schedule a maintenance window</li>
-<li>Replace the certificate using the appropriate method</li>
-<li>Restart affected services</li>
-<li>Validate all integrations and logins</li>
-</ol>
-<h3 id="validation-after-replacement">Validation After Replacement<a class="headerlink" href="#validation-after-replacement" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Browser access to vCenter confirmed with no certificate warning</li>
-<li>All ESXi hosts Connected</li>
-<li>SSO login working for both local and AD accounts</li>
-<li>Aria, NSX, and backup integrations confirmed working</li>
-</ul>
-<h3 id="emergency-escalation">Emergency Escalation<a class="headerlink" href="#emergency-escalation" title="Permanent link">&para;</a></h3>
-<p>If certificate expiry causes a login or service failure:
-- Check if the local administrator account (<code>administrator@vsphere.local</code>) still works
-- Engage VMware support if SSO or STS cannot be recovered in place</p>
-<hr />
-<h2 id="certificate-replacement-procedures">Certificate Replacement Procedures<a class="headerlink" href="#certificate-replacement-procedures" title="Permanent link">&para;</a></h2>
-<h3 id="machine-ssl-certificate-vmca-signed-renewal">Machine SSL Certificate (VMCA-Signed Renewal)<a class="headerlink" href="#machine-ssl-certificate-vmca-signed-renewal" title="Permanent link">&para;</a></h3>
-<p>The simplest replacement — use when VMCA is the CA and no custom CA is required:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to VCSA</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Select option 6: Replace Machine SSL certificate with VMCA Certificate</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Enter administrator@vsphere.local credentials</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Accept default certificate parameters or customise CN/SAN</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># The tool will replace the cert and restart required services</span>
+<p>You find them in the vSphere Client: <em>Administration → Certificates → Certificate Management</em>. Check each month, and plan the change 60 days before the end. For the STS certificate, Broadcom says 6 months.</p>
+<p>From another computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;vcenter&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="renew-the-machine-ssl-certificate">Renew the Machine SSL Certificate<a class="headerlink" href="#renew-the-machine-ssl-certificate" title="Permanent link">&para;</a></h2>
+<p><strong>In the vSphere Client:</strong> <em>Certificate Management → Machine SSL → Actions → Renew</em>. The services restart, and you're logged out for some minutes.</p>
+<p><strong>With your company's own certificate authority:</strong></p>
+<ol>
+<li>Choose <em>Generate Certificate Signing Request</em>. The names must include the full name of the vCenter.</li>
+<li>Let your certificate authority sign it.</li>
+<li>Choose <em>Import and Replace Certificate</em>. You need the certificate and the whole chain up to the root.</li>
+</ol>
+<p><strong>On the command line,</strong> if the client doesn't work any more:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Option</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Service restart timeout: vmware-vpxd did not respond within 120 seconds</code></td>
-<td>Wait 2-3 minutes for services to stabilize, then stop and start all services with <code>service-control --stop --all &amp;&amp; service-control --start --all</code> (KB 344633) if the issue persists.</td>
+<td>1</td>
+<td>Machine SSL with a certificate from your own authority. It also makes the request</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Makes your own certificate the VMCA root, and replaces all others</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Machine SSL with a new one from VMCA</td>
+</tr>
+<tr>
+<td>4</td>
+<td>New VMCA root, and replaces <strong>all</strong> certificates</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Solution users with your own certificates</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Solution users with new ones from VMCA</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Goes back to the last state</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Resets <strong>all</strong> certificates</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>After renewal:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify new certificate dates</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Confirm services recovered</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
-</code></pre></div></p>
-<h3 id="machine-ssl-certificate-custom-ca">Machine SSL Certificate (Custom CA)<a class="headerlink" href="#machine-ssl-certificate-custom-ca" title="Permanent link">&para;</a></h3>
-<p>When your organisation uses an enterprise CA (Microsoft CA, DigiCert, etc.):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Step 1 — Generate a CSR</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Select option 1: Generate Certificate Signing Request(s) and Key(s) for Machine SSL certificate</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># The tool outputs a CSR file at /tmp/vmca_issued_csr.csr</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Submit this CSR to your enterprise CA</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Step 2 — After receiving the signed certificate</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Place the cert chain and key in a temp location on VCSA</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Step 3 — Replace the certificate</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Select option 5: Replace Machine SSL certificate with Custom Certificate</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Provide path to: certificate file, key file, and root CA chain</span>
-</code></pre></div>
-<h3 id="sts-signing-certificate">STS Signing Certificate<a class="headerlink" href="#sts-signing-certificate" title="Permanent link">&para;</a></h3>
-<p>The STS (Security Token Service) signing certificate is the most impactful — its expiry causes complete login failure for all vSphere accounts. It has a 10-year validity by default but may have been set shorter on older installations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check STS certificate expiry</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>STS_INTERNAL_SSL_CERT<span class="w"> </span>--text<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Alias|Not After"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># If expired — this requires special recovery steps</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># See VMware KB 2112283 for the STS certificate renewal procedure</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Summary:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># 1. Stop all services</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 2. Run the certificate-manager STS renewal</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># 3. Restart all services</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Select option 8: Reset all certificates</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-</code></pre></div>
-<p><strong>Warning</strong>: If the STS certificate is already expired, the <code>certificate-manager</code> may not be able to authenticate. In this case, use the <code>fix_sts_cert.py</code> script from VMware KB 79248 or engage VMware Support directly.</p>
-<hr />
-<h2 id="nkp-backup-and-recovery">NKP Backup and Recovery<a class="headerlink" href="#nkp-backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p>The Native Key Provider key material is embedded in vCenter. If vCenter is restored from backup or rebuilt, the NKP must also be restored for encrypted VMs to be accessible.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Backup procedure (do this immediately after creating NKP, and after any key rotation)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># vSphere Client → vCenter → Configure → Key Providers → &lt;NKP name&gt; → Back Up</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Download the backup file and store securely (offline or in a separate secrets manager)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># The backup is password-protected — store the password separately from the file</span>
-</code></pre></div>
-<p>Recovery procedure:
-1. Deploy new VCSA (or restore from vCenter backup)
-2. <strong>vCenter → Configure → Key Providers → Restore Key Provider</strong>
-3. Provide the backup file and the backup password
-4. Encrypted VMs will become accessible once the NKP is restored</p>
-<p>If the NKP backup is lost and vCenter cannot be restored: encrypted VM disks are permanently inaccessible. This is by design — encryption without key recovery is irreversible.</p>
-<hr />
-<h2 id="vm-encryption-storage-policy">VM Encryption Storage Policy<a class="headerlink" href="#vm-encryption-storage-policy" title="Permanent link">&para;</a></h2>
-<p>VM encryption is applied through a Storage Policy:</p>
+<p><a href="https://knowledge.broadcom.com/external/article/318946">Broadcom describes each option</a>. Take the smallest one that solves the problem.</p>
+<h2 id="renew-the-sts-certificate">Renew the STS Certificate<a class="headerlink" href="#renew-the-sts-certificate" title="Permanent link">&para;</a></h2>
+<p><strong>While you can still log in:</strong> <em>Certificate Management → STS Signing Certificate → Actions → Refresh with vCenter certificate</em>.</p>
+<p><strong>If it's already over,</strong> use Broadcom's tool <strong>vCert</strong>. The older scripts <code>checksts</code> and <code>fixsts</code> are replaced by it.</p>
 <ol>
-<li>Create a storage policy: <strong>vCenter → Policies and Profiles → VM Storage Policies → Create</strong></li>
-<li>In the policy rules, enable <strong>Encryption</strong> and select the key provider</li>
-<li>Apply the policy to a VM: <strong>VM → Edit Settings → VM Options → Encryption → Encrypt VM</strong></li>
+<li>Take a backup and a snapshot.</li>
+<li>Download it from <a href="https://knowledge.broadcom.com/external/article/385107">KB 385107</a>, and copy it to the vCenter.</li>
+<li>Start <code>./vCert.py</code>, and choose <em>3. Manage Certificates</em>, then <em>8. STS signing certificates</em>.</li>
+<li>Restart the services when it asks.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Check VM encryption status across the environment</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="nv">$encrypted</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">KeyId</span> <span class="o">-ne</span> <span class="nv">$null</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        <span class="n">Name</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">Encrypted</span> <span class="p">=</span> <span class="nv">$encrypted</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">KeyId</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">KeyId</span><span class="p">.</span><span class="n">KeyId</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">ProviderId</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">KeyId</span><span class="p">.</span><span class="n">ProviderId</span><span class="p">.</span><span class="n">Id</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">}</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Encrypted</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
+<p>Scheduled tasks that you made in vCenter may stop working. You then have to make them again.</p>
+<h2 id="test-afterwards">Test Afterwards<a class="headerlink" href="#test-afterwards" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The browser shows the new end date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logins work, for a domain user and for <code>administrator@vsphere.local</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are connected</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup, NSX and monitoring still work. Many of them ask you to accept the new certificate</li>
+</ul>
+<h2 id="save-the-native-key-provider">Save the Native Key Provider<a class="headerlink" href="#save-the-native-key-provider" title="Permanent link">&para;</a></h2>
+<p>The Native Key Provider makes the keys for encrypted virtual machines, vTPM and vSAN encryption. <strong>Without its key, the data is lost for good.</strong></p>
+<ul>
+<li>vCenter only lets you use it after the first backup: <em>vCenter → Configure → Security → Key Providers → Back up</em></li>
+<li>It's one <code>.p12</code> file. Set a password, and keep file and password in two different places. Neither should be on the encrypted storage</li>
+<li>The file-based backup of vCenter contains it too. So protect that backup as well</li>
+</ul>
+<p>To bring it back: <em>Key Providers → Restore</em>, choose the file, and enter the password. You don't need this after you restore vCenter from its file-based backup: the provider comes with it.</p>
+<h2 id="encrypt-a-virtual-machine">Encrypt a Virtual Machine<a class="headerlink" href="#encrypt-a-virtual-machine" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Switch it off, and delete its snapshots.</li>
+<li><em>Edit Settings → VM Options → Encryption</em>, and choose the policy <em>VM Encryption Policy</em>.</li>
+<li>For a big disk, this takes a while and needs free space.</li>
+</ol>
+<p>See what's encrypted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">KeyId</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Provider'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">KeyId</span><span class="p">.</span><span class="n">ProviderId</span><span class="p">.</span><span class="n">Id</span><span class="p">}}</span>
 </code></pre></div>
-<p>vSAN encryption is preferred over per-VM encryption in all-vSAN environments — it is more performant and simpler to manage at scale.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Encrypt the machine</th>
+<th>Encrypt vSAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protects</td>
+<td>Single machines, on any storage</td>
+<td>All data on the vSAN disks</td>
+</tr>
+<tr>
+<td>Deduplication and compression</td>
+<td>Hardly work on the array</td>
+<td>Still work</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>A few sensitive machines</td>
+<td>A whole vSAN cluster</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vsphere-trust-authority-is-gone">vSphere Trust Authority Is Gone<a class="headerlink" href="#vsphere-trust-authority-is-gone" title="Permanent link">&para;</a></h2>
+<p>It was deprecated in vSphere 8.0 U3, and <strong>vCenter 9.0 removed it</strong>. If you use it, move your encrypted machines to another key provider before the upgrade. See the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vsphere.html">vSphere 9.0 notes</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">vCenter Security — Hardening</a></li>
-<li><a href="../../operations/health-checks/">vCenter — Health Checks</a></li>
+<li><a href="../hardening/">vCenter — Hardening</a></li>
+<li><a href="../../operations/backup-restore/">vCenter — Backup &amp; Restore</a></li>
+<li><a href="../../../vsan/security/encryption/">vSAN — Encryption</a></li>
 </ul>
 
 
@@ -9434,7 +9313,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:48:22 UTC"><span class="timeago" datetime="2027-01-01T04:48:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:48:22 UTC">2027-01-01</span>
   </span>
 
     
