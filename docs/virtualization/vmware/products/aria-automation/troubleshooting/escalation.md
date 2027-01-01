@@ -21,9 +21,17 @@ Escalating VMware Aria Automation problems to Broadcom Support: the log bundle, 
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page gave support tiers and commands we couldn't check; they've been removed.
 
-```mermaid
-flowchart LR
-    A["vracli log-bundle"] --> B["Deployment and<br/>request details"] --> C["Open case at<br/>support.broadcom.com"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vracli log-bundle"
+n_b: "Deployment and\nrequest details"
+n_c: "Open case at\nsupport.broadcom.com"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Collect

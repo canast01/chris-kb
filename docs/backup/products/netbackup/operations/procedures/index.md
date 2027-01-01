@@ -13,7 +13,7 @@ How to do the common tasks, one by one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Look at\nthe state"
 b: "Change\none thing"
 c: "Test it"

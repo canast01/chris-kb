@@ -13,7 +13,7 @@ Four scripts for regular work. They stop if something is unclear, instead of rep
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Read"
 c: "Check each record,\nand the number"

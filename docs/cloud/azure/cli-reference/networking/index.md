@@ -14,7 +14,7 @@ Look at networks, firewall rules and routes, and test why a connection doesn't w
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM"
 nsg: "NSG of the network card\nand of the subnet"

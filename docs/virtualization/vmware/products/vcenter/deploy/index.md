@@ -23,7 +23,7 @@ End-to-end deployment guide for VMware vCenter Server Appliance (VCSA). Covers p
 ---
 
 ```d2
-direction: right
+direction: down
 
 s0: "Before you begin" {shape: rectangle}
 s1: "Phase 1 — Pre-Deployment Checks" {shape: rectangle}

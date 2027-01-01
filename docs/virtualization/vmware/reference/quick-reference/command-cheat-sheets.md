@@ -14,7 +14,7 @@ The ESXi commands you need most. Everything here only reads, except the last sec
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Host:\nversion, state"
 b: "Network:\ncards, ping"

@@ -13,7 +13,7 @@ How to move your certificate authority to a newer Windows version, and keep the 
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "Back up"
 r: "Remove the\nold CA role"
 i: "Install with\nthe same key"

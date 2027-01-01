@@ -13,7 +13,7 @@ Microsoft updates the platform. The operating system in your VMs, the Kubernetes
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Test servers"
 w: "One week"

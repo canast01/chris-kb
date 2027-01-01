@@ -17,9 +17,17 @@ FlashArray release information from Everpure's public REST API table: Purity//FA
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    P["Purity//FA release"] --> R["REST API version"] --> N["Release notes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "Purity//FA release"
+n_r: "REST API version"
+n_n: "Release notes"
+n_p -> n_r
+n_r -> n_n
 ```
 
 ## Releases

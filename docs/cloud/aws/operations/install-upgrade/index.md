@@ -13,7 +13,7 @@ AWS updates its own platform, but you have to upgrade the versions of Kubernetes
 </div>
 
 ```d2
-direction: right
+direction: down
 
 l: "List of versions\nwith their end"
 t: "Test environment"

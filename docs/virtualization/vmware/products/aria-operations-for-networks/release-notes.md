@@ -18,9 +18,19 @@ Release information for Aria Operations for Networks: these pages use version 6.
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page had a release table we couldn't check; it's been replaced.
 
-```mermaid
-flowchart LR
-    A["vRealize Network<br/>Insight"] --> B["Aria Operations<br/>for Networks 6.x"] --> C["6.14"] --> D["VCF Operations<br/>for networks (VCF 9)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vRealize Network\nInsight"
+n_b: "Aria Operations\nfor Networks 6.x"
+n_c: "6.14"
+n_d: "VCF Operations\nfor networks (VCF 9)"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Item | Detail |

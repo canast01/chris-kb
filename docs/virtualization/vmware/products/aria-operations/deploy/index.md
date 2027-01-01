@@ -25,9 +25,21 @@ Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](
 - Give every node a static IP address and a resolvable host name.
 - Check the media's checksum after download, as the hardening chapter asks.
 
-```mermaid
-flowchart LR
-    A["Deploy OVF<br/>in vCenter"] --> B["Express or<br/>New Installation"] --> C["Add data nodes"] --> D["Add cloud proxies"] --> E["Add vCenter<br/>account"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Deploy OVF\nin vCenter"
+n_b: "Express or\nNew Installation"
+n_c: "Add data nodes"
+n_d: "Add cloud proxies"
+n_e: "Add vCenter\naccount"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Steps

@@ -19,9 +19,21 @@ How VMware Aria Operations works: adapters on cloud proxies or analytics nodes c
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Adapter instance<br/>(for example vCenter)"] --> C["Cloud proxy or<br/>collector group"] --> N["Analytics nodes"] --> P["Policies: alerts,<br/>capacity, compliance"] --> U["Dashboards, views,<br/>reports"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Adapter instance\n(for example vCenter)"
+n_c: "Cloud proxy or\ncollector group"
+n_n: "Analytics nodes"
+n_p: "Policies: alerts,\ncapacity, compliance"
+n_u: "Dashboards, views,\nreports"
+n_a -> n_c
+n_c -> n_n
+n_n -> n_p
+n_p -> n_u
 ```
 
 | Part | What it does |

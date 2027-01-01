@@ -18,9 +18,21 @@ vSphere Supervisor 8.0 releases follow vCenter 8.0 updates (latest in Broadcom's
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["8.0 U3<br/>Jun 2024"] --> B["8.0 U3e<br/>Apr 2025"] --> C["8.0 U3h<br/>Dec 2025"] --> D["8.0 U3j<br/>May 2026"] --> E["9.0: part<br/>of VCF"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "8.0 U3\nJun 2024"
+n_b: "8.0 U3e\nApr 2025"
+n_c: "8.0 U3h\nDec 2025"
+n_d: "8.0 U3j\nMay 2026"
+n_e: "9.0: part\nof VCF"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 | vCenter release | Date | Notes from Broadcom's release notes |

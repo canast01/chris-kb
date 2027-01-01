@@ -20,9 +20,19 @@ Documented Omnissa Horizon 8 issues and fixes: install or upgrade blocked by a m
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Check Omnissa's release notes for issues in your exact version.
 
-```mermaid
-flowchart LR
-    E["Error"] --> T["Find in table"] --> F["Apply fix"] --> V["Verify health"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Error"
+n_t: "Find in table"
+n_f: "Apply fix"
+n_v: "Verify health"
+n_e -> n_t
+n_t -> n_f
+n_f -> n_v
 ```
 
 | Issue | Cause | Fix |

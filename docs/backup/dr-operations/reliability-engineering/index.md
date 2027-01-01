@@ -14,7 +14,7 @@ Make failures rarer, smaller and shorter. The ideas come from Google's site reli
 ## How it fits together
 
 ```d2
-direction: right
+direction: down
 
 slo: "Set a target\nfor the service"
 m: "Measure what\nusers get"

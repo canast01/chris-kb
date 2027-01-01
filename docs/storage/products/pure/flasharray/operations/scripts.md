@@ -18,9 +18,19 @@ Scripting FlashArray with Everpure's Python client (py-pure-client) and REST API
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    T["API token<br/>(prompt)"] --> C["flasharray.Client"] --> G["get_alerts,<br/>get_arrays_space"] --> R["Report"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_t: "API token\n(prompt)"
+n_c: "flasharray.Client"
+n_g: "get_alerts,\nget_arrays_space"
+n_r: "Report"
+n_t -> n_c
+n_c -> n_g
+n_g -> n_r
 ```
 
 - Install the client: `pip3 install py-pure-client`. Use a readonly user's API token.

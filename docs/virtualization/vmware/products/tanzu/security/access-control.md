@@ -19,9 +19,17 @@ Access control in vSphere Supervisor: vSphere Namespaces have three roles (Can v
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    G["SSO user or group"] --> R["Namespace role"] --> C["RoleBinding on<br/>each cluster"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "SSO user or group"
+n_r: "Namespace role"
+n_c: "RoleBinding on\neach cluster"
+n_g -> n_r
+n_r -> n_c
 ```
 
 ## Namespace Roles

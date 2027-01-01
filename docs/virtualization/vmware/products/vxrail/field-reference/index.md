@@ -17,9 +17,19 @@ A one-page VxRail field reference: where to look in the vSphere Client, the VxRa
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    U["vSphere Client<br/>VxRail views"] --> A["VxRail API"] --> T["/mystic tools"] --> D["SolVe, Dell Support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "vSphere Client\nVxRail views"
+n_a: "VxRail API"
+n_t: "/mystic tools"
+n_d: "SolVe, Dell Support"
+n_u -> n_a
+n_a -> n_t
+n_t -> n_d
 ```
 
 | Need | Where |

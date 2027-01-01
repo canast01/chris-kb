@@ -19,9 +19,19 @@ FlashArray deployment, as far as public documents go: Everpure or a partner inst
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    I["Install by Everpure<br/>or partner"] --> N["DNS, NTP,<br/>directory"] --> H["Hosts, volumes"] --> P["Protection groups"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Install by Everpure\nor partner"
+n_n: "DNS, NTP,\ndirectory"
+n_h: "Hosts, volumes"
+n_p: "Protection groups"
+n_i -> n_n
+n_n -> n_h
+n_h -> n_p
 ```
 
 - Physical installation and first-time setup are done by Everpure or a certified partner.

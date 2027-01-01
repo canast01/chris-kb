@@ -23,10 +23,17 @@ Networking for vSphere Supervisor from Broadcom's guide: choose VDS networking w
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. The port tables differ by topology; use the requirements page for yours.
 
-```mermaid
-flowchart LR
-    S["Supervisor"] --> V["VDS + Avi or HAProxy"]
-    S --> N["NSX (+ optional Avi)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Supervisor"
+n_v: "VDS + Avi or HAProxy"
+n_n: "NSX (+ optional Avi)"
+n_s -> n_v
+n_s -> n_n
 ```
 
 | Option | Load balancer |

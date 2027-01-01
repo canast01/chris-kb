@@ -13,7 +13,7 @@ An alert is good if somebody must do something now. Everything else belongs in a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Alert rule:\nCPU over 90%"
 f: "Alert fires"

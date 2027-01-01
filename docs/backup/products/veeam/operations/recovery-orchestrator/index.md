@@ -14,7 +14,7 @@ Write your disaster plan once, test it often, and run it with one click.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Plan"
 b: "2. Readiness\ncheck"
 c: "3. Malware\nscan"

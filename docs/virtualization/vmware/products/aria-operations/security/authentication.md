@@ -19,10 +19,19 @@ How users sign in to VMware Aria Operations 8.18: the built-in admin account and
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    L["Local users<br/>(including admin)"] --> O["Aria Operations"]
-    D["Directory"] --> S["Authentication<br/>source"] --> O
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "Local users\n(including admin)"
+n_o: "Aria Operations"
+n_d: "Directory"
+n_s: "Authentication\nsource"
+n_l -> n_o
+n_d -> n_s
+n_s -> n_o
 ```
 
 ## Authentication Sources

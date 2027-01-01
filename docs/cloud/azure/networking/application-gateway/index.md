@@ -13,7 +13,7 @@ Application Gateway receives web requests, looks at the address in them, and sen
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User"
 gw: "Application Gateway" {

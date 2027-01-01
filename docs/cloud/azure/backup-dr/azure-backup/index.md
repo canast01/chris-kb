@@ -14,7 +14,7 @@ Azure Backup makes copies of VMs, databases and file shares, and keeps them in a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM"
 s: "Snapshot\n(some days)"

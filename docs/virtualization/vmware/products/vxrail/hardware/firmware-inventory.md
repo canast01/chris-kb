@@ -17,9 +17,17 @@ Checking VxRail firmware: the VxRail API's /hosts call lists each node's BIOS, B
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["GET /rest/vxm/v1/hosts"] --> B["BIOS, BMC, disk,<br/>NIC firmware"] --> C["Compare with<br/>release notes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "GET /rest/vxm/v1/hosts"
+n_b: "BIOS, BMC, disk,\nNIC firmware"
+n_c: "Compare with\nrelease notes"
+n_a -> n_b
+n_b -> n_c
 ```
 
 - Each VxRail release's package software lists node firmware (for example BIOS and iDRAC) along with ESXi and vCenter,

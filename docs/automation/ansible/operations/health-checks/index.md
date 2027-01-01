@@ -13,7 +13,7 @@ A short routine that shows if Ansible still reaches everything and if your secre
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Daily\nservers and failed jobs"
 w: "Weekly\ndrift and disk"
 m: "Monthly\nversions, keys, access"

@@ -14,7 +14,7 @@ Check that vSphere is healthy **before** you change it. If something is already 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "Healthy?"
 b: "Backup\nworks?"

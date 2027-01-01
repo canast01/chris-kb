@@ -16,7 +16,7 @@ Everyday Jira tasks, for teams and for admins.
 </div>
 
 ```d2
-direction: right
+direction: down
 e: "Epic\nbig goal"
 s: "Story, task or bug\na few days"
 t: "Sub-task\none step"

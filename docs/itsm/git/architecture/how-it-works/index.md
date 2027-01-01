@@ -13,7 +13,7 @@ Where your work is, what a branch really is, and what happens when you push.
 </div>
 
 ```d2
-direction: right
+direction: down
 w: "Your files"
 s: "Staging area"
 l: "Your repository\nthe full history"

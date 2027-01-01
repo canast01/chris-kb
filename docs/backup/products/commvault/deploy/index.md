@@ -13,7 +13,7 @@ From an empty server to the first tested restore.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Prepare"
 b: "2. CommServe"
 c: "3. Storage\nand plan"

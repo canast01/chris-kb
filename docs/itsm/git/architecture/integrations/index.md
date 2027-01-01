@@ -13,7 +13,7 @@ How to connect GitLab or GitHub to other tools, safely.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "GitLab or GitHub"
 i: "LDAP or SAML\nwho you are"
 c: "Pipelines"

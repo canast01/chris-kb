@@ -14,7 +14,7 @@ Each topic of the NetBackup exam COH-284, and the page to read for it.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Configure\n31 %"
 b: "Monitor and\nmaintain 36 %"
 c: "Tune\n10 %"

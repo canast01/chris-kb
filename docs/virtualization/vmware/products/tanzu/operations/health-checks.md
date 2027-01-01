@@ -20,9 +20,19 @@ Health checks for vSphere Supervisor from Broadcom's guide: Supervisor status in
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Earlier versions of this page used commands and expected output we couldn't find in Broadcom's
 documents; they've been replaced. Sign in first ([CLI Reference](cli-reference.md)).
 
-```mermaid
-flowchart LR
-    A["Workload Management:<br/>Supervisor Running"] --> B["kubectl get cluster"] --> C["kubectl get machines"] --> D["Cluster API<br/>controllers"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Workload Management:\nSupervisor Running"
+n_b: "kubectl get cluster"
+n_c: "kubectl get machines"
+n_d: "Cluster API\ncontrollers"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

@@ -12,7 +12,7 @@ A role has two parts: the trust policy says **who** may use it, and the permissi
 </div>
 
 ```d2
-direction: right
+direction: down
 
 w: "Who?\nEC2, Lambda, person,\nother account"
 t: "Trust policy\nmay I use the role?"

@@ -13,7 +13,7 @@ What to read in which order, depending on whether you work **with** ServiceNow o
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Everybody:\nhow it works"
 w: "I work with it:\nincidents, changes"

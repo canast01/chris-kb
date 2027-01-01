@@ -13,7 +13,7 @@ A security group is the firewall of a server. It only has rules that allow, and 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Internet"
 lb: "Group sg-lb\nload balancer"

@@ -13,7 +13,7 @@ The commands that you need most. The dangerous ones have a mark.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "Look\nstatus, log, diff"
 c: "Change\nadd, commit, switch"
 s: "Share\nfetch, pull, push"

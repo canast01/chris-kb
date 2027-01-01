@@ -19,9 +19,19 @@ Running VMware Aria Suite Lifecycle day to day: watching requests and notificati
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Sign in as admin@local or a user with the LCM Cloud Admin role.
 
-```mermaid
-flowchart LR
-    A["Requests:<br/>no failures"] --> B["Notifications"] --> C["Environments<br/>in sync"] --> D["Locker: certs<br/>and passwords valid"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Requests:\nno failures"
+n_b: "Notifications"
+n_c: "Environments\nin sync"
+n_d: "Locker: certs\nand passwords valid"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Routine

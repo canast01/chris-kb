@@ -12,7 +12,7 @@ Over the network, Windows checks two lists: the share and the folder (NTFS). A u
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User over\nthe network"
 s: "Share rights\nallow it?" {shape: diamond}

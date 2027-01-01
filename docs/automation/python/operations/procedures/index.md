@@ -13,7 +13,7 @@ Put a script into production, run it on a schedule, and change it safely.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Write and test"
 b: "Review in Git"
 c: "Put on the server"

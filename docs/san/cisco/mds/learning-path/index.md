@@ -13,7 +13,7 @@ Learn Cisco MDS in five steps, without touching a production switch.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1\nBasics"
 b: "2\nRead a\nswitch"
 c: "3\nZones"

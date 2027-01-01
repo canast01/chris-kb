@@ -20,9 +20,19 @@ Procedures for VMware Aria Operations for Logs 8.18 from Broadcom's documentatio
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Use the web interface as a Super Admin user. Restarting closes every user session; removing a node loses
 its data.
 
-```mermaid
-flowchart LR
-    A["Check health"] --> B["Change approved"] --> C["One change"] --> D["Check health again"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check health"
+n_b: "Change approved"
+n_c: "One change"
+n_d: "Check health again"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 **Restart the service**

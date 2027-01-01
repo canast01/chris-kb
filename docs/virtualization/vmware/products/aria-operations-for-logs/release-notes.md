@@ -18,9 +18,19 @@ VMware Aria Operations for Logs 8.18 maintenance releases listed in Broadcom's 8
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["8.18"] --> B["8.18.1 ... 8.18.7"] --> C["8.18.8<br/>(Nov 2026)"] --> D["VCF 9.x<br/>VCF Operations"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "8.18"
+n_b: "8.18.1 ... 8.18.7"
+n_c: "8.18.8\n(Nov 2026)"
+n_d: "VCF 9.x\nVCF Operations"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Release | Date or build | Source |

@@ -19,9 +19,19 @@ Design standards for VMware Aria Suite Lifecycle 8.18 from Broadcom's documentat
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Size appliance"] --> B["Check interop<br/>matrix"] --> C["Plan environments"] --> D["vIDM 3.3<br/>in global env"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Size appliance"
+n_b: "Check interop\nmatrix"
+n_c: "Plan environments"
+n_d: "vIDM 3.3\nin global env"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Item | Broadcom's minimum |

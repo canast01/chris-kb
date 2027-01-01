@@ -13,7 +13,7 @@ The Terraform commands you need, and which ones are risky.
 </div>
 
 ```d2
-direction: right
+direction: down
 i: "init"
 v: "validate"
 p: "plan"

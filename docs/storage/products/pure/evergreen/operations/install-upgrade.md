@@ -18,9 +18,17 @@ Installing and upgrading under Evergreen: Everpure or a partner installs the arr
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    I["Install"] --> P["Purity upgrades"] --> M["Ever Modern"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Install"
+n_p: "Purity upgrades"
+n_m: "Ever Modern"
+n_i -> n_p
+n_p -> n_m
 ```
 
 ## Where to Go

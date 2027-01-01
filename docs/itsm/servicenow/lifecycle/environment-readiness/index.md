@@ -13,7 +13,7 @@ Before you build a new system: is there room, network, sign-in, backup, and some
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Capacity"
 n: "Network\nand names"

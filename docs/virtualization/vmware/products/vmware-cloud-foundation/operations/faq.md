@@ -19,9 +19,17 @@ Answers to common VMware Cloud Foundation 9.0 questions from Broadcom's document
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    Q["Question"] --> F["This FAQ"] --> G["Broadcom documentation"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_q: "Question"
+n_f: "This FAQ"
+n_g: "Broadcom documentation"
+n_q -> n_f
+n_f -> n_g
 ```
 
 ### What replaced Cloud Builder?

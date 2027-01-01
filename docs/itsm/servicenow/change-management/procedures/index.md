@@ -21,7 +21,7 @@ Everyday work with changes in ServiceNow, step by step: create, approve, impleme
 | Manage templates and rules | `change_manager` |
 
 ```d2
-direction: right
+direction: down
 
 c: "Create"
 k: "Conflicts\nand risk"

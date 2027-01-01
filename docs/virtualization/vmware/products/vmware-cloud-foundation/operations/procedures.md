@@ -20,10 +20,18 @@ Procedures for VCF 9.0 from Broadcom's guide: update, remediate and rotate passw
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used SDDC Manager API calls that don't exist and basic authentication; they've
 been replaced with Broadcom's workflows. Check no workflows are running before password changes.
 
-```mermaid
-flowchart LR
-    A["Fleet Management ><br/>Passwords"] --> B["Update or<br/>Remediate"]
-    C["Administration ><br/>SDDC Manager"] --> D["Backup Settings"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Fleet Management >\nPasswords"
+n_b: "Update or\nRemediate"
+n_c: "Administration >\nSDDC Manager"
+n_d: "Backup Settings"
+n_a -> n_b
+n_c -> n_d
 ```
 
 **Update a password**

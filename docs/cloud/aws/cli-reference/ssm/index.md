@@ -12,7 +12,7 @@ With `aws ssm`, you log in to servers, run commands on many of them, and store s
 </div>
 
 ```d2
-direction: right
+direction: down
 
 y: "You"
 s: "Systems Manager"

@@ -16,7 +16,7 @@ Five steps from first concepts to solving hard problems. Each step has something
 ---
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Understand"
 b: "2. Operate"

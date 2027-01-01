@@ -13,7 +13,7 @@ The tasks that come up most, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "Which servers?\n--list-hosts"
 c: "What changes?\n--check --diff"
 o: "One server\n--limit"

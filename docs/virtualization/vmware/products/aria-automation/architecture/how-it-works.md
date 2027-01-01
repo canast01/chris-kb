@@ -19,10 +19,25 @@ How VMware Aria Automation works: cloud accounts connect endpoints, cloud zones 
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    CA["Cloud accounts"] --> CZ["Cloud zones"] --> P["Projects"] --> T["Cloud templates<br/>(Assembler)"] --> SB["Catalog<br/>(Service Broker)"] --> D["Deployments"]
-    X["Orchestrator, ABX"] -.-> D
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_ca: "Cloud accounts"
+n_cz: "Cloud zones"
+n_p: "Projects"
+n_t: "Cloud templates\n(Assembler)"
+n_sb: "Catalog\n(Service Broker)"
+n_d: "Deployments"
+n_x: "Orchestrator, ABX"
+n_ca -> n_cz
+n_cz -> n_p
+n_p -> n_t
+n_t -> n_sb
+n_sb -> n_d
+n_x -> n_d {style.stroke-dash: 4}
 ```
 
 | Service | What it does |

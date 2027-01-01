@@ -13,7 +13,7 @@ What good looks like, and where to see it. If something differs, follow the link
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Look at\na number"
 b: "Same as on\na good day?" {shape: diamond}

@@ -12,7 +12,7 @@ Find old snapshots, ask who needs them, and remove them one at a time.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 l: "List old\nsnapshots"
 o: "Ask the owner and\nthe backup team"

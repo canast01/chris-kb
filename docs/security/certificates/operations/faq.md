@@ -14,7 +14,7 @@ Short answers to common questions about certificates.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Question"
 a: "Short answer"
 p: "Page with\nthe steps"

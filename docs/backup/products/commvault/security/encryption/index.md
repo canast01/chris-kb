@@ -13,7 +13,7 @@ How to encrypt backups, and how not to lose the keys.
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Server"
 m: "MediaAgent"
 s: "Storage"

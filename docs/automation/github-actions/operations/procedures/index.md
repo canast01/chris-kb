@@ -13,7 +13,7 @@ Everyday tasks with GitHub Actions, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 w: "Write\non a branch"
 c: "Check it\nactionlint"
 r: "Run it\npull request"

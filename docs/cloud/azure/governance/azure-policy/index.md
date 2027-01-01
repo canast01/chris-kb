@@ -13,7 +13,7 @@ A policy checks each resource against a rule. It can report, forbid, or repair b
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Somebody creates\na resource"
 p: "Policy checks"

@@ -13,7 +13,7 @@ Once a month: which rules are broken, by whom, and is it getting better?
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "1. Numbers"
 t: "2. List for\neach team"

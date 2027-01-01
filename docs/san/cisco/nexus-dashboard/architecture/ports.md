@@ -13,7 +13,7 @@ Which ports to open in the firewall, and in which direction.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Admin"
 n: "Nexus\nDashboard"
 s: "MDS\nswitches"

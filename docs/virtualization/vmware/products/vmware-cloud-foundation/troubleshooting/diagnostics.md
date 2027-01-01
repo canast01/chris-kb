@@ -21,9 +21,17 @@ Collecting diagnostics for VCF 9.0 from Broadcom's guide: sos on SDDC Manager (o
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used an invented sos path; Broadcom's path is `/opt/vmware/sddc-support`.
 
-```mermaid
-flowchart LR
-    A["SSH, su to root"] --> B["cd /opt/vmware/<br/>sddc-support"] --> C["./sos --collect-all-logs<br/>--zip"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "SSH, su to root"
+n_b: "cd /opt/vmware/\nsddc-support"
+n_c: "./sos --collect-all-logs\n--zip"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Collect Logs

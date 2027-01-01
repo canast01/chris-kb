@@ -14,7 +14,7 @@ The commands that you need most, with what each one changes.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "qlogin"
 q: "qlist\n(looks)"
 o: "qoperation\n(does)"

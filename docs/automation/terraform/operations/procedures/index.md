@@ -13,7 +13,7 @@ Make a change safely, and take over, rename or release objects.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Branch"
 b: "Plan"
 c: "Review"

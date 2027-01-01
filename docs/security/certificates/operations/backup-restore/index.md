@@ -11,7 +11,7 @@ How to back up and restore your certificate authority, and why losing its key is
 </div>
 
 ```d2
-direction: right
+direction: down
 ca: "CA"
 b: "Key, database,\nsettings"
 e: "Encrypted copy\nin another place"

@@ -13,7 +13,7 @@ Three read-only PowerShell scripts for checking many servers at once.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "servers.txt"
 b: "Script on your admin computer"
 c: "Each server, over WinRM"

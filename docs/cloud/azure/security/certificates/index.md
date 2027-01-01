@@ -13,7 +13,7 @@ Expired certificates are one of the most common reasons for an outage. Let Azure
 </div>
 
 ```d2
-direction: right
+direction: down
 
 ca: "Certificate authority"
 kv: "Key Vault"

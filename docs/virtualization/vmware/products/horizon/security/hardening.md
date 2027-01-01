@@ -19,9 +19,19 @@ Hardening Omnissa Horizon 8 based on Omnissa's guides: CA-signed certificates, s
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Earlier versions of this page had settings we couldn't find in Omnissa's documents; they've been removed.
 
-```mermaid
-flowchart LR
-    A["CA-signed certs"] --> B["Strong ciphers"] --> C["FIPS if required"] --> D["Ports, backups,<br/>syslog, roles"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "CA-signed certs"
+n_b: "Strong ciphers"
+n_c: "FIPS if required"
+n_d: "Ports, backups,\nsyslog, roles"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

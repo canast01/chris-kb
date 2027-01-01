@@ -13,7 +13,7 @@ Hardening means: turn off everything that nobody needs. This page is a list to w
 </div>
 
 ```d2
-direction: right
+direction: down
 
 f: "1. Find\nopen doors"
 c: "2. Close\none after another"

@@ -13,7 +13,7 @@ Amazon Elastic VMware Service (EVS) runs VMware Cloud Foundation (VCF) on bare-m
 </div>
 
 ```d2
-direction: right
+direction: down
 
 op: "Your data center"
 tgw: "Transit gateway"

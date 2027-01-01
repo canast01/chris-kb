@@ -13,7 +13,7 @@ What to check each day, each week and each month.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Each day\n5 minutes"
 w: "Each week"
 m: "Each month"

@@ -19,10 +19,19 @@ How VxRail works: VxRail Manager runs as a VM and vCenter plug-in, discovers new
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    L["Loudmouth discovery<br/>(IPv6 multicast)"] --> M["VxRail Manager VM"] --> C["Cluster build,<br/>expansion, LCM"]
-    M --> H["Hardware health,<br/>CVS drift"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "Loudmouth discovery\n(IPv6 multicast)"
+n_m: "VxRail Manager VM"
+n_c: "Cluster build,\nexpansion, LCM"
+n_h: "Hardware health,\nCVS drift"
+n_l -> n_m
+n_m -> n_c
+n_m -> n_h
 ```
 
 | Component | Role |

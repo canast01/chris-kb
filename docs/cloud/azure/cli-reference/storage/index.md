@@ -14,7 +14,7 @@ Work with storage accounts and files in them. Managing an account and reading it
 </div>
 
 ```d2
-direction: right
+direction: down
 
 y: "You"
 a: "Storage account\n(settings)"

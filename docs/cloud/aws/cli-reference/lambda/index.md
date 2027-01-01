@@ -12,7 +12,7 @@ Publish a version before each change, and let an alias point to it. Then you can
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Caller"
 a: "Alias prod"

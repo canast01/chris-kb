@@ -13,7 +13,7 @@ With an endpoint, servers reach AWS services without the internet. The gateway e
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Server in a\nprivate subnet"
 g: "Gateway endpoint\nroute table entry"

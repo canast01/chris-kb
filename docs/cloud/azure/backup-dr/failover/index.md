@@ -13,7 +13,7 @@ Failover means: the servers start in the second region. First practise it with a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Problem"
 q: "Longer than\nallowed?"

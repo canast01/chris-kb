@@ -13,7 +13,7 @@ What happens when you run a playbook, and which variable wins.
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Control node\nAnsible is installed here"
 i: "Inventory\nthe list of servers"
 p: "Playbook\nwhat to do"

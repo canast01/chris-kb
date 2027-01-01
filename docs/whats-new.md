@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Diagrams you can read on a phone, and SANnav
+
+- **About 1,000 diagrams** now run from top to bottom. Before, they went sideways, and the text was tiny on a phone. Only the direction changed, not the content.
+- **[How SANnav works](san/brocade/sannav/architecture/how-it-works.md)** is new. It explains why alerts can arrive while the charts stay empty: performance data uses its own ports. A list of inner services without a source is gone.
+
 ### 2027-01-01 — See when a page was last checked, and what ends soon
 
 - **Last checked:** about 1,400 pages now show the day they were last compared with the vendor's documentation. No date means it hasn't been checked that way yet.

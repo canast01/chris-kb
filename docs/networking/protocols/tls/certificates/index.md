@@ -12,7 +12,7 @@ A certificate connects a name with a public key, and a CA signs it. Clients only
 </div>
 
 ```d2
-direction: right
+direction: down
 
 k: "1. Private key\nstays on the server"
 r: "2. Request (CSR)\nnames and public key"

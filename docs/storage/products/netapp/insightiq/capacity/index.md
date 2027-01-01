@@ -15,9 +15,17 @@ Sizing the Dell InsightIQ 6.4 datastore from Dell's installation guide: space by
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    N["Monitored nodes"] --> E["Datastore estimate<br/>(six months)"] --> C["Local disk<br/>or NFS export"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_n: "Monitored nodes"
+n_e: "Datastore estimate\n(six months)"
+n_c: "Local disk\nor NFS export"
+n_n -> n_e
+n_e -> n_c
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Estimates assume six months of history.
 

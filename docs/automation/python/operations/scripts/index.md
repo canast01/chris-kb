@@ -13,7 +13,7 @@ Tested scripts that you can copy: a job template, a certificate check and a web 
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Start"
 l: "Lock"
 w: "Do the work\nfor each item"

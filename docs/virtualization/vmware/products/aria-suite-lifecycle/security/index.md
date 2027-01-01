@@ -19,9 +19,19 @@ Security for VMware Aria Suite Lifecycle 8.18: the admin@local account and VMwar
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Lifecycle holds credentials for every product it manages, so protect its accounts carefully.
 
-```mermaid
-flowchart LR
-    U["Admins"] --> A["admin@local or<br/>vIDM users"] --> L["Aria Suite Lifecycle"] --> K["Locker: certs,<br/>licenses, passwords"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Admins"
+n_a: "admin@local or\nvIDM users"
+n_l: "Aria Suite Lifecycle"
+n_k: "Locker: certs,\nlicenses, passwords"
+n_u -> n_a
+n_a -> n_l
+n_l -> n_k
 ```
 
 ## Pages

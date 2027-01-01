@@ -12,7 +12,7 @@ Patch Manager looks for missing updates and installs them on a schedule. A basel
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Patch baseline\nwhat is approved"
 p: "Patch policy\nwhen and where"

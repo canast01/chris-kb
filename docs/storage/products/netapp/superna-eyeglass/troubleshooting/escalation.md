@@ -21,9 +21,17 @@ Escalating Superna Eyeglass problems to Superna Support: what to collect, sendin
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Earlier versions of this page gave version numbers, commands and support tiers we couldn't check; they've
 been removed.
 
-```mermaid
-flowchart LR
-    A["Collect details"] --> B["Support Backup<br/>or phone-home upload"] --> C["Open case at<br/>support.superna.net"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Collect details"
+n_b: "Support Backup\nor phone-home upload"
+n_c: "Open case at\nsupport.superna.net"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Collect

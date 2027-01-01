@@ -13,7 +13,7 @@ With tags you can say which team or application causes which costs. That works o
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Tag at the\nresource group"
 i: "Inheritance in\nCost Management"

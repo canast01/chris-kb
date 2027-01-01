@@ -13,7 +13,7 @@ Protect management traffic and links: HTTPS certificates, strong SSH and TLS, SN
 </div>
 
 ```d2
-direction: right
+direction: down
 adm: "Admin computer"
 mon: "Monitoring server"
 s1: "Switch A"

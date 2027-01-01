@@ -13,7 +13,7 @@ The activity log says who created, changed or deleted something in Azure. It doe
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Person or program"
 arm: "Azure\n(create, change, delete)"

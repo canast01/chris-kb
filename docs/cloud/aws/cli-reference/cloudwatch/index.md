@@ -12,7 +12,7 @@ Metrics and alarms belong to `aws cloudwatch`, and logs to `aws logs`. For a qui
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "aws cloudwatch\nmetrics, alarms"
 l: "aws logs\nlog groups"

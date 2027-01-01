@@ -14,7 +14,7 @@ Look at disks, make them larger, take a snapshot, and find disks that nobody use
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Disk"
 s: "Snapshot"

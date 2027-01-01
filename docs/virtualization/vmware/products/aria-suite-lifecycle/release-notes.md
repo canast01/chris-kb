@@ -18,9 +18,19 @@ VMware Aria Suite Lifecycle 8.18 releases listed in Broadcom's documentation: 8.
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["8.18"] --> B["Product support pack"] --> C["Patches 1 to 10"] --> D["VCF 9.x"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "8.18"
+n_b: "Product support pack"
+n_c: "Patches 1 to 10"
+n_d: "VCF 9.x"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Release | Notes | Source |

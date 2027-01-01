@@ -18,9 +18,17 @@ A read-only script that saves ObjectScale (formerly ECS) health data from the Ma
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["ecs-health.sh"] -->|"GET only"| M["Management REST API :4443"] --> F["Dated JSON files"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "ecs-health.sh"
+n_m: "Management REST API :4443"
+n_f: "Dated JSON files"
+n_s -> n_m: "GET only"
+n_m -> n_f
 ```
 
 - Earlier versions of this page used an `ecscli` tool.

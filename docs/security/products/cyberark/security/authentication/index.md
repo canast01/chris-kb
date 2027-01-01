@@ -12,7 +12,7 @@ How people, scripts and the CyberArk servers sign in.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Person"
 i: "SAML or RADIUS\nwith MFA"
 w: "PVWA"

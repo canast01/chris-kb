@@ -19,9 +19,17 @@ The igls commands from Superna's Eyeglass CLI guide that most admins need: healt
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Full list: Superna's [CLI guide](https://docs.superna.io/dellcyber/disasterrecovery/reference/cli_guide/).
 The status, readiness and failback commands that earlier versions of this page showed aren't in Superna's guide.
 
-```mermaid
-flowchart LR
-    R["Read-only:<br/>admin health, version,<br/>schedules, auth"] --> D["Diagnostics:<br/>appliance report"] --> C["Changes:<br/>schedules set, app restore"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_r: "Read-only:\nadmin health, version,\nschedules, auth"
+n_d: "Diagnostics:\nappliance report"
+n_c: "Changes:\nschedules set, app restore"
+n_r -> n_d
+n_d -> n_c
 ```
 
 ## Read-only

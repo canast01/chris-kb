@@ -19,9 +19,21 @@ Backing up and restoring VMware Aria Operations for Logs with VM-level backup or
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Aria Operations for Logs has no built-in backup. Use your VM backup or replication tool, and check its own
 documentation.
 
-```mermaid
-flowchart LR
-    A["Back up all nodes<br/>at the same time"] --> B["Restore primary<br/>first"] --> C["Then workers"] --> D["Then forwarders<br/>and agents"] --> E["Verify"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Back up all nodes\nat the same time"
+n_b: "Restore primary\nfirst"
+n_c: "Then workers"
+n_d: "Then forwarders\nand agents"
+n_e: "Verify"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Back Up

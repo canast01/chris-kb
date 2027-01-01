@@ -15,7 +15,7 @@ Do these steps in small changes and test after each one. A wrong firewall rule o
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "1. Network ACL"
 f: "2. NSX firewall"

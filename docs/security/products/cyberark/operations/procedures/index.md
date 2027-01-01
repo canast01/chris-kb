@@ -13,7 +13,7 @@ The most common tasks in CyberArk, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "Create a Safe"
 m: "Add groups"
 a: "Add an account"

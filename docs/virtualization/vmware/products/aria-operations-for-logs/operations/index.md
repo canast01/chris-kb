@@ -19,9 +19,19 @@ Running VMware Aria Operations for Logs day to day: checking cluster and resourc
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Most tasks use the web interface as a Super Admin user, or a role with the right permissions.
 
-```mermaid
-flowchart LR
-    A["Cluster nodes<br/>connected"] --> B["System Monitor<br/>resources"] --> C["Hosts still<br/>sending"] --> D["Retention and<br/>archive OK"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Cluster nodes\nconnected"
+n_b: "System Monitor\nresources"
+n_c: "Hosts still\nsending"
+n_d: "Retention and\narchive OK"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Routine

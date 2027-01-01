@@ -14,7 +14,7 @@ Texts to copy for the most common infrastructure changes. Adapt what is in angle
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Template"
 a: "Adapt it"

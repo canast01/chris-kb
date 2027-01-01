@@ -22,9 +22,17 @@ Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026
 - Before the first backup (and after each upgrade), copy `recoveryBundle.zip` to the primary datastore.
 - The backup script restarts services when it finishes, and some features may be unavailable while it runs.
 
-```mermaid
-flowchart LR
-    A["Recovery bundle<br/>to datastore"] --> B["vxm_backup_restore.py -b"] --> C["Schedule policy<br/>(SFTP optional)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Recovery bundle\nto datastore"
+n_b: "vxm_backup_restore.py -b"
+n_c: "Schedule policy\n(SFTP optional)"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Manual Backup

@@ -15,7 +15,7 @@ Common DNS problems, each with its cause and solution. To find an unknown cause,
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Client\ncache, hosts file,\nwrong server"
 r: "Resolver\ncache, forwarder,\nDNSSEC"

@@ -13,7 +13,7 @@ A VM is a server in Azure. You choose the size, and you look after the operating
 </div>
 
 ```d2
-direction: right
+direction: down
 
 you: "Administrator"
 b: "Bastion"

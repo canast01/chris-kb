@@ -19,11 +19,19 @@ How users sign in to vSphere Supervisor: with vCenter Single Sign-On through the
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Earlier versions of this page used `--username`; Broadcom's flag is `--vsphere-username`.
 
-```mermaid
-flowchart LR
-    U["User"] --> M{"Method"}
-    M -->|"vCenter SSO"| K["kubectl vsphere login<br/>(token in kubeconfig)"]
-    M -->|"external IdP"| T["Tanzu CLI"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "User"
+n_m: "Method" {shape: diamond}
+n_k: "kubectl vsphere login\n(token in kubeconfig)"
+n_t: "Tanzu CLI"
+n_u -> n_m
+n_m -> n_k: "vCenter SSO"
+n_m -> n_t: "external IdP"
 ```
 
 ## vCenter Single Sign-On

@@ -29,7 +29,7 @@ Text is better than a screenshot, because you can search and compare it.
 ## How it moves
 
 ```d2
-direction: right
+direction: down
 
 c: "Collect\nwith date and time"
 r: "Remove secrets\nand personal data"

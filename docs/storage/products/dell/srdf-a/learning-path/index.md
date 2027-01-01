@@ -13,7 +13,7 @@ Learn SRDF/A step by step: what to read, and a question to check that you unders
 </div>
 
 ```d2
-direction: right
+direction: down
 h: "Host"
 r1: "R1: collects writes in cycles"
 q: "Cycles waiting to be sent"

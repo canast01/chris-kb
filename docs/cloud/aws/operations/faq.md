@@ -14,7 +14,7 @@ Short answers to questions that are asked again and again, with links to the ful
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "Question"
 a: "Short answer here"

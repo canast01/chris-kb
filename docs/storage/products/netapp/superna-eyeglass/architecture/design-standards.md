@@ -17,9 +17,19 @@ Design standards for Superna Eyeglass Disaster Recovery Edition 2.15.1: applianc
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Size the appliance"] --> B["Check OneFS<br/>support"] --> C["Choose failover<br/>type"] --> D["Plan and<br/>rehearse"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Size the appliance"
+n_b: "Check OneFS\nsupport"
+n_c: "Choose failover\ntype"
+n_d: "Plan and\nrehearse"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Item | Superna's requirement |

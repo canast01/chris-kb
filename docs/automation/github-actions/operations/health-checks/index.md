@@ -13,7 +13,7 @@ What to look at each day, week and month, and what is normal.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "GitHub itself\nworks?"
 f: "Failed runs?"
 q: "Waiting runs?"

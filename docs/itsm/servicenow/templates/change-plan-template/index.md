@@ -16,7 +16,7 @@ A plan for larger changes to copy, already filled in with an example, so that yo
 For everyday changes, the short texts under [Change Templates](../change-templates/index.md) are enough. Use this one if several people or several hours are involved.
 
 ```d2
-direction: right
+direction: down
 
 g: "Goal and\naffected services"
 p: "Preparation"

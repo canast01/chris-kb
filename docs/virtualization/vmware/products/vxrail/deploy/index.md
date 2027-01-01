@@ -26,9 +26,21 @@ partner often performs the initial deployment; Dell publishes the full procedure
   Planning Guide**.
 - Configure the top-of-rack switches, including IPv6 multicast on the management VLAN for node discovery.
 
-```mermaid
-flowchart LR
-    A["Plan network"] --> B["Rack nodes,<br/>switches"] --> C["Set VxRail<br/>Manager IP"] --> D["Dry run"] --> E["Day 1 bring-up"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Plan network"
+n_b: "Rack nodes,\nswitches"
+n_c: "Set VxRail\nManager IP"
+n_d: "Dry run"
+n_e: "Day 1 bring-up"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Day 1 Bring-Up through the API

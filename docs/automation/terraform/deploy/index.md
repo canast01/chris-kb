@@ -15,7 +15,7 @@ Set up Terraform for a team, from the first install to safe changes in productio
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Install"
 b: "Store the state"
 c: "Write and plan"

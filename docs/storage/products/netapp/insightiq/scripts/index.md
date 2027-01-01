@@ -15,10 +15,18 @@ The maintenance scripts Dell ships with InsightIQ 6.4 in /usr/share/storagemonit
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    L["log_collection.sh"] --> S["Dell Support"]
-    R["restart.sh"] --> I["InsightIQ containers"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "log_collection.sh"
+n_s: "Dell Support"
+n_r: "restart.sh"
+n_i: "InsightIQ containers"
+n_l -> n_s
+n_r -> n_i
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 

@@ -13,7 +13,7 @@ A scale set manages many VMs as a group: it creates new ones when there's much t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Load over 70%"
 a: "Autoscale"

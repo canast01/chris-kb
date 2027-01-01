@@ -18,9 +18,21 @@ A runnable FlashArray health routine using commands and REST paths from Everpure
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Alerts"] --> H["Controllers,<br/>hardware, drives"] --> C["Capacity"] --> R["Replication"] --> P["Pure1"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Alerts"
+n_h: "Controllers,\nhardware, drives"
+n_c: "Capacity"
+n_r: "Replication"
+n_p: "Pure1"
+n_a -> n_h
+n_h -> n_c
+n_c -> n_r
+n_r -> n_p
 ```
 
 - Read-only checks; a readonly role is enough.

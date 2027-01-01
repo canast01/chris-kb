@@ -13,7 +13,7 @@ A safe template, and small scripts that you can use today.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the input"
 b: "Check it"
 c: "Do one item\nat a time"

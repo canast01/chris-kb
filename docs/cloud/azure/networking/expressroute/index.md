@@ -13,7 +13,7 @@ ExpressRoute is a private line between your data center and Azure. It doesn't go
 </div>
 
 ```d2
-direction: right
+direction: down
 
 dc: "Your data\ncenter"
 l1: "Location 1" {

@@ -13,7 +13,7 @@ The commands for a node, and which ones are dangerous.
 </div>
 
 ```d2
-direction: right
+direction: down
 r: "Only read:\nhealth, show,\nversion, ntp show"
 s: "Stop a node:\nreboot, shutdown"
 e: "Erase a node:\nreboot clean,\nfactory-reset" {style.bold: true}

@@ -13,7 +13,7 @@ A subscription is a border: for the bill, for rights and for limits. It costs no
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Billing account"
 s1: "Production"

@@ -4760,4 +4760,6 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'virtualization/vmware/products/vsan', 'pattern': '(?i)at least 3 remaining healthy hosts|^\\s*- Minimum 4 hosts\\.', 'wrong': '(?i)at least 3 remaining healthy hosts|^\\s*- Minimum 4 hosts\\.', 'right': 'A standard vSAN cluster, also with ESA, needs three hosts; four are recommended', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/requirements-for-creating-a-virtual-san-cluster/cluster-requirements.html'},
  # start page sb1, 2027-01-01
  # dates cd1, 2027-01-01
+ # howitworks hw6, 2027-01-01
+ {'scope': 'san/brocade/sannav', 'pattern': 'InfluxDB', 'wrong': 'InfluxDB', 'right': "no Broadcom guide names an InfluxDB in SANnav; don't list inner services", 'source': 'https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24250417.html'},
 ]

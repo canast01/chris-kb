@@ -21,9 +21,19 @@ Diagnostic tools in VMware Aria Operations for Logs 8.18: the System Monitor, th
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["System Monitor"] --> B["Hosts and Agents"] --> C["Configuration<br/>and log files"] --> D["Support bundle"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "System Monitor"
+n_b: "Hosts and Agents"
+n_c: "Configuration\nand log files"
+n_d: "Support bundle"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

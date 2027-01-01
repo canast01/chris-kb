@@ -13,7 +13,7 @@ Always restore **next to** the damaged system, never over it. Check the data, an
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Stop writing\nto the old system"
 f: "Find the right time\nbefore the damage"

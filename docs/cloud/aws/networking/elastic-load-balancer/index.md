@@ -13,7 +13,7 @@ A load balancer spreads requests over several servers and leaves out broken ones
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User"
 l: "Listener 443\ncertificate"

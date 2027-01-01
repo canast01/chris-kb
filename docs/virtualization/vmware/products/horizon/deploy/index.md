@@ -27,9 +27,21 @@ Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade
 - A CA-signed TLS certificate for production, and a **data recovery password** stored safely: you need it to restore
   encrypted backups.
 
-```mermaid
-flowchart LR
-    A["Prepare AD, vCenter<br/>user, certificates"] --> B["Install standard<br/>Connection Server"] --> C["Install replicas"] --> D["Horizon Console:<br/>licence, add vCenter"] --> E["Pools and<br/>entitlements"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Prepare AD, vCenter\nuser, certificates"
+n_b: "Install standard\nConnection Server"
+n_c: "Install replicas"
+n_d: "Horizon Console:\nlicence, add vCenter"
+n_e: "Pools and\nentitlements"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Steps

@@ -19,9 +19,19 @@ Procedures for VMware Aria Suite Lifecycle 8.18 from Broadcom's documentation: p
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Take snapshots of the products you change. Each action runs as a request; follow it in **Requests**.
 
-```mermaid
-flowchart LR
-    A["Snapshot"] --> B["Start action<br/>on product card"] --> C["Follow request"] --> D["Verify product"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Snapshot"
+n_b: "Start action\non product card"
+n_c: "Follow request"
+n_d: "Verify product"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 **Patch a product**

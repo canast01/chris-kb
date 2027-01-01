@@ -16,9 +16,21 @@ PowerScale (OneFS 9.13) procedures from Dell's OneFS CLI Administration Guide an
 
 <!-- b1-ps -->
 
-```mermaid
-flowchart LR
-    A["Safety steps"] --> B["Checks before"] --> C["One change"] --> D["Checks after"] --> E["Owner confirms"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Safety steps"
+n_b: "Checks before"
+n_c: "One change"
+n_d: "Checks after"
+n_e: "Owner confirms"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 Commands and steps come from Dell's **PowerScale OneFS 9.13 CLI Administration Guide** and **CLI Command Reference**.
 Nothing was run on a real cluster. Check the guide for your OneFS version before you use them.

@@ -13,7 +13,7 @@ What does the failure mean for the company? With that you decide who has to know
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Failed system"
 d: "What depends\non it?"

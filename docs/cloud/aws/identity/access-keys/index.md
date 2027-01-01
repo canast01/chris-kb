@@ -12,7 +12,7 @@ An access key works from anywhere, without MFA, and until somebody deletes it. R
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Key 1 active"
 b: "Create key 2"

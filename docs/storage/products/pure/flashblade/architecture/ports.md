@@ -21,10 +21,18 @@ Network ports for FlashBlade: management over HTTPS (GUI and REST API), and the 
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Admins"] -->|"HTTPS"| M["Management"]
-    C["Clients"] -->|"NFS, SMB, S3"| D["Data VIPs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Admins"
+n_m: "Management"
+n_c: "Clients"
+n_d: "Data VIPs"
+n_a -> n_m: "HTTPS"
+n_c -> n_d: "NFS, SMB, S3"
 ```
 
 ## Ports

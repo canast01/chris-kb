@@ -19,10 +19,17 @@ Getting started with Everpure storage: deployment steps are on each product's pa
 <!-- b1-ps -->
 These shared pages point to the product sections, which were rewritten from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official REST API specifications. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    FA["FlashArray deploy"] --> P["Pure1 setup"]
-    FB["FlashBlade deploy"] --> P
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_fa: "FlashArray deploy"
+n_p: "Pure1 setup"
+n_fb: "FlashBlade deploy"
+n_fa -> n_p
+n_fb -> n_p
 ```
 
 - Earlier versions of this page repeated deployment steps that are now on the product pages,

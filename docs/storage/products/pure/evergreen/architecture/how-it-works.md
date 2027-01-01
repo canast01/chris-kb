@@ -18,10 +18,19 @@ How Evergreen works: with Evergreen//Forever and //Foundation you own a FlashArr
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    B["Buy and own<br/>the array"] --> S["Evergreen subscription"] --> M["Ever Modern<br/>on renewal"]
-    S --> A["Ever Agile,<br/>trade-in credits"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_b: "Buy and own\nthe array"
+n_s: "Evergreen subscription"
+n_m: "Ever Modern\non renewal"
+n_a: "Ever Agile,\ntrade-in credits"
+n_b -> n_s
+n_s -> n_m
+n_s -> n_a
 ```
 
 - Earlier versions of this page said Evergreen is a hardware lease, that it covers FlashArray only,

@@ -13,7 +13,7 @@ The Python commands you need most, and what each one does.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "venv"
 b: "pip install"
 c: "Run"

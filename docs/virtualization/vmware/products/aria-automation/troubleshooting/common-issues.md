@@ -20,9 +20,17 @@ Common VMware Aria Automation 8.18 problems from Broadcom's guide: failed deploy
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> T["Table below"] --> G["Guide section"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_t: "Table below"
+n_g: "Guide section"
+n_s -> n_t
+n_t -> n_g
 ```
 
 | Symptom | Cause or fix from the guide |

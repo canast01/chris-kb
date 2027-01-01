@@ -18,9 +18,17 @@ Accounts and permissions in VCF 9.0: VCF Operations manages passwords for manage
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Administrator"] --> P["Fleet Management:<br/>Passwords:Manage"] --> A["Update, Remediate"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Administrator"
+n_p: "Fleet Management:\nPasswords:Manage"
+n_a: "Update, Remediate"
+n_u -> n_p
+n_p -> n_a
 ```
 
 ## Managed Accounts

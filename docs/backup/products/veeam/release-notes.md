@@ -13,7 +13,7 @@ Which Veeam version should you run, and what did the last updates fix?
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "12.3.1 or later"
 b: "12.3.2 P5\nnow"
 c: "13.0, 13.1"

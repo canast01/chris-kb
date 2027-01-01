@@ -12,7 +12,7 @@ CloudTrail records who did what in AWS. The last 90 days are there without any s
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Person, program\nor service"
 a: "AWS API"

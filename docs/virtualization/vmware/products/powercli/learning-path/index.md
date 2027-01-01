@@ -14,7 +14,7 @@ A suggested order for learning VCF PowerCLI, from connections to troubleshooting
 </div>
 
 ```d2
-direction: right
+direction: down
 
 S1: "Architecture" {shape: rectangle}
 S2: "Deploy" {shape: rectangle}

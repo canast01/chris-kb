@@ -18,11 +18,19 @@ Scripting checks against Superna Eyeglass: wrapping the read-only igls admin com
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Earlier versions of this page used igls commands that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["igls admin health"] --> B{"success true?"}
-    B -->|"yes"| C["OK"]
-    B -->|"no, error or timeout"| D["UNKNOWN / alert"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "igls admin health"
+n_b: "success true?" {shape: diamond}
+n_c: "OK"
+n_d: "UNKNOWN / alert"
+n_a -> n_b
+n_b -> n_c: "yes"
+n_b -> n_d: "no, error or timeout"
 ```
 
 ## Guidance

@@ -20,9 +20,19 @@ Command-line tools Dell documents for VxRail 8.0.x: log in to VxRail Manager as 
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used `esxcli` commands that don't exist, a PowerCLI cmdlet that doesn't exist
 and an undocumented system-info tool; they've been removed. For vSphere and vSAN commands, use Broadcom's documentation.
 
-```mermaid
-flowchart LR
-    S["VxRail Manager<br/>console or SSH"] --> M["mystic"] --> R["su root"] --> C["/mystic tools"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "VxRail Manager\nconsole or SSH"
+n_m: "mystic"
+n_r: "su root"
+n_c: "/mystic tools"
+n_s -> n_m
+n_m -> n_r
+n_r -> n_c
 ```
 
 ## VxRail Manager Commands

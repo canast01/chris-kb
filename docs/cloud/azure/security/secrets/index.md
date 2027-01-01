@@ -13,7 +13,7 @@ A secret is a password, connection string or token. The best secret is the one y
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "Can the service use\na managed identity?"
 no: "No secret needed"

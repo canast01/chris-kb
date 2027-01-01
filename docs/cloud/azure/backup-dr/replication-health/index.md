@@ -13,7 +13,7 @@ The copy in the second region is only useful if it's up to date. Check this ever
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM"
 m: "Mobility service"

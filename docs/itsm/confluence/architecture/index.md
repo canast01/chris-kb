@@ -22,7 +22,7 @@ The parts of Confluence Data Center, and how they work together.
 ## How the Parts Fit Together
 
 ```d2
-direction: right
+direction: down
 u: "People"
 lb: "Load balancer"
 n: "Confluence nodes"

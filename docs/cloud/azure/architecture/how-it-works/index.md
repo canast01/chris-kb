@@ -15,7 +15,7 @@ Everything in Azure goes through one door: Azure Resource Manager. It checks who
 ## The way of a command
 
 ```d2
-direction: right
+direction: down
 
 u: "Portal, CLI,\nTerraform"
 e: "Entra ID:\nwho are you?"
@@ -67,7 +67,7 @@ More: [Availability Zones](../../compute/availability-zones/index.md).
 ## The usual network
 
 ```d2
-direction: right
+direction: down
 
 o: "Office"
 hub: "Hub:\nfirewall, VPN,\nBastion, DNS"

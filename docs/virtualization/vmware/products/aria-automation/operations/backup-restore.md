@@ -19,9 +19,17 @@ Backing up VMware Aria Automation: Broadcom points to its Aria Suite backup and 
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page used backup and restore commands that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["VM-level backup<br/>(Aria Suite guides)"] --> B["Snapshots before<br/>changes"] --> C["Templates and<br/>pipelines in Git"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VM-level backup\n(Aria Suite guides)"
+n_b: "Snapshots before\nchanges"
+n_c: "Templates and\npipelines in Git"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## What Broadcom's Guide Says

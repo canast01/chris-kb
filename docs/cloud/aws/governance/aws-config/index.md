@@ -12,7 +12,7 @@ AWS Config writes down every change of your resources and checks them against ru
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Resource changes"
 c: "Recorder\nin each Region"

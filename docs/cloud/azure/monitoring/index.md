@@ -13,7 +13,7 @@ Monitoring answers three questions: Does it work now? What happened? Who gets a 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Your resources"
 m: "Metrics\n(numbers)"

@@ -18,9 +18,19 @@ FlashArray access control: four built-in roles (readonly, ops_admin, storage_adm
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    G["Directory group"] -->|"pureds role setattr"| R["Role"] --> A["Actions"] --> L["Audit trail"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "Directory group"
+n_r: "Role"
+n_a: "Actions"
+n_l: "Audit trail"
+n_g -> n_r: "pureds role setattr"
+n_r -> n_a
+n_a -> n_l
 ```
 
 - Give people the lowest role that fits their job; keep array_admin for a small group.

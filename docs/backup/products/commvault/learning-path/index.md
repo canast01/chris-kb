@@ -13,7 +13,7 @@ Learn Commvault in five steps, from the first look to recovering the main server
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Parts"
 b: "2. Build\na lab"
 c: "3. Restore"

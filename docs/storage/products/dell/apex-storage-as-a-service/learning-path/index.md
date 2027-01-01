@@ -13,7 +13,7 @@ Learn APEX Storage as a Service step by step, and find out who does what.
 </div>
 
 ```d2
-direction: right
+direction: down
 y: "You: users, data, backups"
 s: "Storage system at your site"
 g: "Support gateway"

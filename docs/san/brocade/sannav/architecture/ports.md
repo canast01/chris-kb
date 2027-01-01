@@ -17,7 +17,7 @@ The firewall ports that SANnav 3.0.1x needs, from Broadcom, and how to test them
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "Browser or script"
 s: "SANnav"
 w: "Switches"

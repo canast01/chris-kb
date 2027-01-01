@@ -19,10 +19,18 @@ Running Aria Operations for Networks 6.14: the consoleuser CLI on each VM (show-
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["consoleuser CLI"] --> B["show-service-status"]
-    U["Settings > Infrastructure<br/>and Support"] --> H["Health, collectors,<br/>support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "consoleuser CLI"
+n_b: "show-service-status"
+n_u: "Settings > Infrastructure\nand Support"
+n_h: "Health, collectors,\nsupport"
+n_a -> n_b
+n_u -> n_h
 ```
 
 ## Pages

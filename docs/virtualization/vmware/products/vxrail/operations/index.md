@@ -18,9 +18,19 @@ Running VxRail 8.0.x day to day from Dell's guide: monitor health in the vSphere
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    H["Health in<br/>vSphere Client"] --> U["LCM + Update<br/>Advisor Report"] --> B["VxRail Manager<br/>backup"] --> L["Log bundles"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_h: "Health in\nvSphere Client"
+n_u: "LCM + Update\nAdvisor Report"
+n_b: "VxRail Manager\nbackup"
+n_l: "Log bundles"
+n_h -> n_u
+n_u -> n_b
+n_b -> n_l
 ```
 
 ## Pages

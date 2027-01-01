@@ -12,7 +12,7 @@ A plan has rules (when, how long, where) and a selection (what). Select by tag, 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Scheduled\n03:00 UTC"
 w1: "Start window\nmust begin by 04:00"

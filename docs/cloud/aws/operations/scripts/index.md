@@ -13,7 +13,7 @@ Three small scripts that only read and never change anything. Use a role with th
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Schedule\nfor example each morning"
 r: "Role\nReadOnlyAccess"

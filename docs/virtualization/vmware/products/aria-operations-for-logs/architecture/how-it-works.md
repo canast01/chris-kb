@@ -23,10 +23,19 @@ Sources send events over syslog (514 UDP/TCP, or 1514/6514 with TLS) or the Inge
 Windows and Linux agents use the API. Clients should send to the integrated load balancer (ILB) address, which spreads
 traffic across the nodes and keeps accepting it if a node fails.
 
-```mermaid
-flowchart LR
-    A["Event arrives<br/>(syslog or API)"] --> B["Index partition<br/>(filter + retention)"] --> C["Search, dashboards,<br/>alerts"]
-    B -->|"after retention,<br/>if archiving is on"| D["NFS archive"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Event arrives\n(syslog or API)"
+n_b: "Index partition\n(filter + retention)"
+n_c: "Search, dashboards,\nalerts"
+n_d: "NFS archive"
+n_a -> n_b
+n_b -> n_c
+n_b -> n_d: "after retention,\nif archiving is on"
 ```
 
 ## Retention and Archiving

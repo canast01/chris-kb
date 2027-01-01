@@ -13,7 +13,7 @@ Most attacks on Azure use stolen accounts and open doors, not clever tricks. So 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Accounts\nMFA, few admins"
 n: "2. Doors\nno open ports"

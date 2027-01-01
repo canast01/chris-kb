@@ -13,7 +13,7 @@ Learn to run Jira in six steps, with an exercise for each.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1 Ideas"
 b: "2 Install"
 c: "3 Daily work"

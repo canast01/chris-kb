@@ -13,7 +13,7 @@ Flow logs record who talked to whom, on which port, and whether it was allowed. 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "Network interfaces\nin the VPC"
 f: "Flow log"

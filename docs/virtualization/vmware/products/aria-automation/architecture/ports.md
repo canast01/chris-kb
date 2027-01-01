@@ -22,12 +22,23 @@ Ports for VMware Aria Automation 8.18 from Broadcom's reference architecture: HT
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Users"] -->|"443"| LB["Automation VIP"] -->|"443, health 8008"| A["Automation appliances"]
-    A -->|"443"| I["vIDM VIP"]
-    L["Lifecycle"] -->|"22, 443"| A
-    A <-->|"cluster ports"| A2["Other appliances"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users"
+n_lb: "Automation VIP"
+n_a: "Automation appliances"
+n_i: "vIDM VIP"
+n_l: "Lifecycle"
+n_a2: "Other appliances"
+n_u -> n_lb: "443"
+n_lb -> n_a: "443, health 8008"
+n_a -> n_i: "443"
+n_l -> n_a: "22, 443"
+n_a <-> n_a2: "cluster ports"
 ```
 
 | From | To | Ports |

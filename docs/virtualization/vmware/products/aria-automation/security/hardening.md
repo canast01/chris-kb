@@ -20,9 +20,19 @@ Hardening VMware Aria Automation 8.18: protect and track the root password (Broa
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page had hardening commands we couldn't find in Broadcom's guide; they've been
 removed.
 
-```mermaid
-flowchart LR
-    A["Root password<br/>in a vault"] --> B["SSH for admins<br/>only"] --> C["Documented<br/>ports only"] --> D["FIPS if<br/>required"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Root password\nin a vault"
+n_b: "SSH for admins\nonly"
+n_c: "Documented\nports only"
+n_d: "FIPS if\nrequired"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

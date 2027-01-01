@@ -19,9 +19,17 @@ Answers to common VMware Aria Automation questions from Broadcom's 8.18 document
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    Q["Question"] --> F["This FAQ"] --> G["Broadcom 8.18 guide"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_q: "Question"
+n_f: "This FAQ"
+n_g: "Broadcom 8.18 guide"
+n_q -> n_f
+n_f -> n_g
 ```
 
 ### How is it installed?

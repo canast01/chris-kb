@@ -23,7 +23,7 @@ Ollama runs open AI models on your own computer or server, so your prompts stay 
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Your program"
 o: "Ollama\nport 11434"
 m: "Model on disk"

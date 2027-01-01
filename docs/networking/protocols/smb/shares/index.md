@@ -12,7 +12,7 @@ Set the NTFS rights on the folder first, and create the share after that. Then n
 </div>
 
 ```d2
-direction: right
+direction: down
 
 g: "1. Groups"
 f: "2. Folder with\nNTFS rights"

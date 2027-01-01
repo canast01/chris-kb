@@ -13,7 +13,7 @@ With a savings plan, you promise to spend a certain amount each hour on computin
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "Computing costs\nof one hour"
 r: "1. Reservations"

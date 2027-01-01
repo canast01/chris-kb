@@ -13,7 +13,7 @@ How to upgrade Confluence, with or without downtime, and how to go back.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Choose the\nversion"
 b: "Test on a\ncopy"
 c: "Back up"

@@ -12,7 +12,7 @@ EBS volumes are the disks of EC2 instances. Use gp3 for almost everything. You c
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Snapshot"
 v: "1. Make the volume larger\nin AWS"

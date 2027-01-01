@@ -27,7 +27,7 @@ What to change after a cluster is built, in a safe order, and how to avoid locki
 - Make one change at a time, on a test cluster first.
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Passwords\nand management ports"
 b: "2. Directory\nand roles"

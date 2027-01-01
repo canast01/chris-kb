@@ -20,9 +20,19 @@ Documented vSphere Supervisor issues and workarounds from Broadcom's 8.0 release
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Check the release notes for your exact vCenter version.
 
-```mermaid
-flowchart LR
-    E["Error"] --> T["Find in table"] --> F["Workaround"] --> V["Verify"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Error"
+n_t: "Find in table"
+n_f: "Workaround"
+n_v: "Verify"
+n_e -> n_t
+n_t -> n_f
+n_f -> n_v
 ```
 
 | Issue | Workaround |

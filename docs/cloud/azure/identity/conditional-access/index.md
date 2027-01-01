@@ -13,7 +13,7 @@ Conditional Access rules say when somebody may sign in: with a second factor, fr
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Sign-in"
 c: "All matching rules\nare collected"

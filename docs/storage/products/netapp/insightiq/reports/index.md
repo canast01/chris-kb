@@ -15,9 +15,17 @@ Dell InsightIQ reports and File System Analytics (FSA): what the 6.4.0 installat
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    C["Cluster: NFS on,<br/>ports open"] --> F["File System<br/>Analytics"] --> R["Reports"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "Cluster: NFS on,\nports open"
+n_f: "File System\nAnalytics"
+n_r: "Reports"
+n_c -> n_f
+n_f -> n_r
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 

@@ -13,7 +13,7 @@ Did it work, and is everything else still working? Measure before the change, so
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Before:\nmeasure"
 c: "Change"

@@ -16,10 +16,17 @@ InsightIQ architecture from Dell's 6.4.0 installation guide: InsightIQ Simple (o
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    S["InsightIQ Simple<br/>(OVA)"] --> P["PowerScale<br/>clusters"]
-    C["InsightIQ Scale<br/>(Linux)"] --> P
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "InsightIQ Simple\n(OVA)"
+n_p: "PowerScale\nclusters"
+n_c: "InsightIQ Scale\n(Linux)"
+n_s -> n_p
+n_c -> n_p
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 

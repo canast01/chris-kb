@@ -14,7 +14,7 @@ One day before, you can still solve problems. One hour before, you can only post
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Day before:\nstill time to repair"
 h: "Last hour"

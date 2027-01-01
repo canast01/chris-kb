@@ -13,7 +13,7 @@ What to check each week, each month, and twice a year.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Day: jobs\nand space"
 w: "Week: SureBackup,\nupdates"
 m: "Month: copies,\nconfiguration"

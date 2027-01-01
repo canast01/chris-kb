@@ -15,7 +15,7 @@ Look up a message, and see what to do.
 </div>
 
 ```d2
-direction: right
+direction: down
 m: "Your message"
 t: "Table on this page"
 c: "Cause and fix"

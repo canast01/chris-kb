@@ -12,7 +12,7 @@ Volumes are the disks, snapshots are their backups, and an image (AMI) is a temp
 </div>
 
 ```d2
-direction: right
+direction: down
 
 v: "Volume"
 s: "Snapshot"

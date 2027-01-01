@@ -76,7 +76,7 @@ Google's recommended start for a 99.9% target:
 | Open a ticket | 1 | 3 days | 6 hours | 10% |
 
 ```d2
-direction: right
+direction: down
 
 l: "Long window\nabove the burn rate?" {shape: diamond}
 s: "Short window\nabove it too?" {shape: diamond}

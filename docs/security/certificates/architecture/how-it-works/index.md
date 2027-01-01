@@ -89,7 +89,7 @@ A **standalone** CA has no templates, and waits for approval. That's good for a 
 ## The Life of a Certificate
 
 ```d2
-direction: right
+direction: down
 k: "Make a key"
 c: "Make a request\n(CSR)"
 s: "CA checks\nand signs"

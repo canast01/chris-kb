@@ -14,7 +14,7 @@ Two different tools: Azure Backup brings back data from last week. Site Recovery
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "Your VMs"
 b: "Azure Backup\n(copies of days, months)"

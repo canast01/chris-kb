@@ -13,7 +13,7 @@ Short answers to the questions that come up most often, with a link to the full 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "Question"
 a: "Short answer"

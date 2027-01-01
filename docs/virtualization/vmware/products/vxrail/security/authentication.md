@@ -19,10 +19,19 @@ Sign-in for VxRail 8.0.x: administrators use vCenter SSO (which can integrate wi
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Admin"] --> S["vCenter SSO<br/>(AD or IdP)"] --> V["vSphere Client,<br/>VxRail API"]
-    U --> M["VxRail Manager:<br/>mystic, root"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Admin"
+n_s: "vCenter SSO\n(AD or IdP)"
+n_v: "vSphere Client,\nVxRail API"
+n_m: "VxRail Manager:\nmystic, root"
+n_u -> n_s
+n_s -> n_v
+n_u -> n_m
 ```
 
 ## Accounts

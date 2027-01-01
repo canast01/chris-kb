@@ -17,9 +17,17 @@ Logs for VxRail Manager: collect them as log bundles (VxRail Manager only, or fu
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["UI, CLI or API"] --> B["VxRail Manager<br/>log bundle"] --> C["Dell SR"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "UI, CLI or API"
+n_b: "VxRail Manager\nlog bundle"
+n_c: "Dell SR"
+n_a -> n_b
+n_b -> n_c
 ```
 
 - Dell support works from log bundles; collect one before changing anything.

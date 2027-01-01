@@ -14,7 +14,7 @@ Short answers about versions, memory, availability groups, updates and backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Choose a supported version"
 b: "Test your backups"
 c: "Update the secondaries first"

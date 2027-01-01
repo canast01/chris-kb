@@ -13,7 +13,7 @@ Know at any time what you own, where it is, who uses it and in which state it is
 </div>
 
 ```d2
-direction: right
+direction: down
 
 o: "On order"
 s: "In stock"

@@ -15,7 +15,7 @@ From nothing to a first playbook that works, without shortcuts that you regret l
 </div>
 
 ```d2
-direction: right
+direction: down
 i: "1. Install\nwith pipx"
 k: "2. Key and account\non each server"
 h: "3. Check\nhost keys"

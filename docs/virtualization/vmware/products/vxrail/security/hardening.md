@@ -20,9 +20,19 @@ Hardening VxRail 8.0.x based on Dell's Security Configuration Guide: keep the cl
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had iDRAC settings we couldn't check against Dell's guide; they've been removed.
 VxRail Manager itself has no extra security settings beyond those Dell documents.
 
-```mermaid
-flowchart LR
-    A["Restricted<br/>management network"] --> B["Isolate iDRAC"] --> C["Rotate passwords"] --> D["STIG package"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Restricted\nmanagement network"
+n_b: "Isolate iDRAC"
+n_c: "Rotate passwords"
+n_d: "STIG package"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

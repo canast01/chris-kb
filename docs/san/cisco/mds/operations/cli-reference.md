@@ -13,7 +13,7 @@ The commands that you need most, and the ones that can do damage.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "show\nonly reads"
 c: "configure terminal\nchanges things now"
 z: "activate and\ncommit"

@@ -21,9 +21,17 @@ Common Omnissa Horizon 8 problems and first checks from Omnissa's guides: a Conn
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Earlier versions of this page used PowerShell cmdlets that aren't in Omnissa's documents; they've been
 removed.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> H["Monitor ><br/>Infrastructure"] --> F["Fix in the table"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_h: "Monitor >\nInfrastructure"
+n_f: "Fix in the table"
+n_s -> n_h
+n_h -> n_f
 ```
 
 | Symptom | First check |

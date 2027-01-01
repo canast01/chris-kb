@@ -12,7 +12,7 @@ A community is a password that everyone shares and that crosses the network as p
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Monitoring system\n10.10.0.20"
 o: "Any other computer"

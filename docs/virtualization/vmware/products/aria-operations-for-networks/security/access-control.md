@@ -19,9 +19,17 @@ Roles in Aria Operations for Networks 6.14: Admin has complete access, Member ha
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Admin:<br/>complete access"] --> M["Member:<br/>limited"] --> R["Auditor:<br/>read-only"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Admin:\ncomplete access"
+n_m: "Member:\nlimited"
+n_r: "Auditor:\nread-only"
+n_a -> n_m
+n_m -> n_r
 ```
 
 ## Roles

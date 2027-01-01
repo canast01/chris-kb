@@ -12,7 +12,7 @@ Protect the servers that hold all your passwords.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Vault alone:\nno domain, no agents"
 b: "Few admins,\nall with MFA"
 c: "Harden PVWA,\nCPM, PSM"

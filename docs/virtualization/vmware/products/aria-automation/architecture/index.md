@@ -19,12 +19,23 @@ How VMware Aria Automation is built: one or three appliances running services on
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Users"] --> LB["Load balancer VIP<br/>(clustered only)"] --> A["Aria Automation<br/>appliances (1 or 3)"]
-    A --> I["Workspace ONE<br/>Access"]
-    L["Aria Suite Lifecycle"] --> A
-    A --> C["Cloud accounts:<br/>vCenter, NSX, clouds"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users"
+n_lb: "Load balancer VIP\n(clustered only)"
+n_a: "Aria Automation\nappliances (1 or 3)"
+n_i: "Workspace ONE\nAccess"
+n_l: "Aria Suite Lifecycle"
+n_c: "Cloud accounts:\nvCenter, NSX, clouds"
+n_u -> n_lb
+n_lb -> n_a
+n_a -> n_i
+n_l -> n_a
+n_a -> n_c
 ```
 
 - [How It Works](how-it-works.md): services and objects

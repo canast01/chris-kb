@@ -22,7 +22,7 @@ What the gateway does, how systems connect through it, and where to go next.
 The gateway is a virtual machine that sits between your Dell systems and Dell. Your systems send it alerts and health data, and it passes them on. Dell Support can also use it to reach a system remotely, **if you allow it**. It replaced Secure Remote Services (ESRS) and SupportAssist Enterprise.
 
 ```d2
-direction: right
+direction: down
 sys: "Your Dell systems"
 gw: "Secure Connect Gateway"
 pm: "Policy Manager (optional)"

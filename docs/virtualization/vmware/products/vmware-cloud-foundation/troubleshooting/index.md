@@ -21,9 +21,19 @@ Troubleshooting VCF 9.0: check Fleet Management tasks, run sos health checks on 
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Fleet Management<br/>> Tasks"] --> B["sos health"] --> C["Logs"] --> D["Broadcom case"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Fleet Management\n> Tasks"
+n_b: "sos health"
+n_c: "Logs"
+n_d: "Broadcom case"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Pages

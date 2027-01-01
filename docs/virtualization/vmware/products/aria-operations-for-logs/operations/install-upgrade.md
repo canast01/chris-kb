@@ -23,9 +23,23 @@ Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentatio
 - Take a snapshot or backup of every node, and download the `.pak` file for the target release.
 - Note any nodes in maintenance mode: the upgrade brings them all back online.
 
-```mermaid
-flowchart LR
-    A["Check path"] --> B["Snapshot all nodes"] --> C["Management > Cluster:<br/>Upgrade from PAK"] --> D["Accept EULA"] --> E["Workers upgrade<br/>automatically"] --> F["Verify"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check path"
+n_b: "Snapshot all nodes"
+n_c: "Management > Cluster:\nUpgrade from PAK"
+n_d: "Accept EULA"
+n_e: "Workers upgrade\nautomatically"
+n_f: "Verify"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Install

@@ -13,7 +13,7 @@ The commands for Venafi: vcert for certificates, and the tools on the server.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "Get a token"
 e: "Request"
 p: "Pick up"

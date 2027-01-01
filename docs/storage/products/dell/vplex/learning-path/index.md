@@ -17,9 +17,21 @@ Recommended reading order for Dell VPLEX, from how it works to troubleshooting. 
 The pages below were rewritten from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00,
 April 2026) and the **6.2 SP2 P1 release notes**. Practise on a lab system, not production.
 
-```mermaid
-flowchart LR
-    S1["1. Architecture"] --> S2["2. Deployment"] --> S3["3. Operations"] --> S4["4. Security"] --> S5["5. Troubleshooting"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s1: "1. Architecture"
+n_s2: "2. Deployment"
+n_s3: "3. Operations"
+n_s4: "4. Security"
+n_s5: "5. Troubleshooting"
+n_s1 -> n_s2
+n_s2 -> n_s3
+n_s3 -> n_s4
+n_s4 -> n_s5
 ```
 
 ## Stage 1 — Architecture

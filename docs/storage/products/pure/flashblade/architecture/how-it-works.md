@@ -18,10 +18,19 @@ How FlashBlade works: a scale-out platform running Purity//FB that serves file (
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    C["NFS, SMB,<br/>S3 clients"] -->|"data VIP"| FB["FlashBlade,<br/>Purity//FB"] --> O["File systems,<br/>buckets"]
-    FB -->|"telemetry"| P["Pure1"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "NFS, SMB,\nS3 clients"
+n_fb: "FlashBlade,\nPurity//FB"
+n_o: "File systems,\nbuckets"
+n_p: "Pure1"
+n_c -> n_fb: "data VIP"
+n_fb -> n_o
+n_fb -> n_p: "telemetry"
 ```
 
 ## Building Blocks

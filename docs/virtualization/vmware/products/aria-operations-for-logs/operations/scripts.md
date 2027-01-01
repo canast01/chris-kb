@@ -18,10 +18,19 @@ Guidance for scripting against VMware Aria Operations for Logs: use the REST API
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page had scripts built on API endpoints we couldn't check; they've been removed.
 
-```mermaid
-flowchart LR
-    A["POST /api/v2/sessions<br/>(port 9543)"] --> B["Bearer token"] --> C["API call from<br/>the /rest-api reference"]
-    C -->|"error or timeout"| D["UNKNOWN, alert"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "POST /api/v2/sessions\n(port 9543)"
+n_b: "Bearer token"
+n_c: "API call from\nthe /rest-api reference"
+n_d: "UNKNOWN, alert"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d: "error or timeout"
 ```
 
 ## Guidance

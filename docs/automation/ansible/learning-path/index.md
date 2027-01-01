@@ -13,7 +13,7 @@ Learn Ansible in six steps. Each step has something to do and a way to know that
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. First run"
 b: "2. Playbooks"
 c: "3. Roles"

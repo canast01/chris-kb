@@ -18,9 +18,21 @@ Hardening steps for a Superna Eyeglass appliance drawn from Superna's documentat
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Change default<br/>passwords"] --> B["AD groups<br/>for roles"] --> C["Limit ports"] --> D["Patch OS"] --> E["Backups off<br/>the appliance"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Change default\npasswords"
+n_b: "AD groups\nfor roles"
+n_c: "Limit ports"
+n_d: "Patch OS"
+n_e: "Backups off\nthe appliance"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Checklist

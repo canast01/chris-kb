@@ -13,7 +13,7 @@ Give access to groups, never to single people. Then you see at once who has acce
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "People"
 g1: "Group: shop team"

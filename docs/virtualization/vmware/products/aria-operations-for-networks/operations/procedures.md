@@ -20,10 +20,18 @@ Procedures for Aria Operations for Networks 6.14 from Broadcom's guide: add, edi
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page edited nginx files and used scripts that aren't documented; they've been
 removed.
 
-```mermaid
-flowchart LR
-    A["Settings > Accounts<br/>and Data Sources"] --> B["Add, edit,<br/>migrate, delete"]
-    C["consoleuser CLI"] --> D["services, custom-cert,<br/>modify-password"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Settings > Accounts\nand Data Sources"
+n_b: "Add, edit,\nmigrate, delete"
+n_c: "consoleuser CLI"
+n_d: "services, custom-cert,\nmodify-password"
+n_a -> n_b
+n_c -> n_d
 ```
 
 **Add a data source**

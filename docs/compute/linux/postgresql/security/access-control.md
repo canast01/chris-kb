@@ -13,7 +13,7 @@ Give people and apps only the rights they need, check who has what, and remove a
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Person or app role"
 b: "Group role"
 c: "Database, schema and tables"

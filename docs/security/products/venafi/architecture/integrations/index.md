@@ -13,7 +13,7 @@ What can Venafi connect to, and what does each connection need?
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "People and tools:\nKubernetes, Vault,\nTerraform"
 v: "Venafi server:\nchecks the rules"

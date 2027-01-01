@@ -21,9 +21,19 @@ Diagnostic sources for VMware Aria Suite Lifecycle 8.18: request details, the en
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page used commands that aren't in Broadcom's guide; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Request details"] --> B["vrlcm-server.log"] --> C["vrlcm-xserver.log"] --> D["Product logs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Request details"
+n_b: "vrlcm-server.log"
+n_c: "vrlcm-xserver.log"
+n_d: "Product logs"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

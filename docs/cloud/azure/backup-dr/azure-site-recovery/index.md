@@ -13,7 +13,7 @@ Site Recovery copies your VMs all the time to a second region or zone. If the fi
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Region 1" {
   vm: "VM"

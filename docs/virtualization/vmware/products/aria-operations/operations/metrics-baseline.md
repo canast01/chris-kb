@@ -19,10 +19,19 @@ How VMware Aria Operations 8.18 learns normal behavior: dynamic thresholds calcu
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Dynamic thresholds are calculated by default at 2:00 am each day.
 
-```mermaid
-flowchart LR
-    H["Metric history"] --> D["Dynamic threshold<br/>(daily at 2:00 am)"] --> S["Symptoms and<br/>anomalies"]
-    M["Super metrics"] --> S
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_h: "Metric history"
+n_d: "Dynamic threshold\n(daily at 2:00 am)"
+n_s: "Symptoms and\nanomalies"
+n_m: "Super metrics"
+n_h -> n_d
+n_d -> n_s
+n_m -> n_s
 ```
 
 ## Baselines

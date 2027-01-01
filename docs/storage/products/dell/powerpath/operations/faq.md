@@ -14,7 +14,7 @@ Short answers about dead paths, policies, upgrades and saved settings.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "App: one disk"
 p: "PowerPath"
 x: "Path 1"

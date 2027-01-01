@@ -25,9 +25,21 @@ Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** document
 - Static IPs, DNS, NTP (or secure NTP) and, if needed, a web proxy for each VM.
 - A licence key from the Broadcom Support portal.
 
-```mermaid
-flowchart LR
-    A["Platform OVA"] --> B["setup on console"] --> C["Activate licence,<br/>admin@local password"] --> D["Shared secret"] --> E["Collector OVA"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Platform OVA"
+n_b: "setup on console"
+n_c: "Activate licence,\nadmin@local password"
+n_d: "Shared secret"
+n_e: "Collector OVA"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Platform

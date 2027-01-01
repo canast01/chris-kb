@@ -14,7 +14,7 @@ The vault keeps your backups. An attacker who gets into it can destroy everythin
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VMs"
 v: "Vault" {

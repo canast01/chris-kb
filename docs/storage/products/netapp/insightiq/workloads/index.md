@@ -15,12 +15,21 @@ Matching Dell InsightIQ to the PowerScale estate it monitors: Simple for up to 1
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    E["PowerScale estate"] --> S{"Size"}
-    S --> A["Simple"]
-    S --> B["Scale"]
-    S --> C["More instances"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "PowerScale estate"
+n_s: "Size" {shape: diamond}
+n_a: "Simple"
+n_b: "Scale"
+n_c: "More instances"
+n_e -> n_s
+n_s -> n_a
+n_s -> n_b
+n_s -> n_c
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 

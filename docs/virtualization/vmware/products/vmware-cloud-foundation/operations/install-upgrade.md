@@ -21,9 +21,21 @@ Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](
 - The management domain must be on VCF 5.0 or later; older versions upgrade to 5.x first.
 - Snapshot management VMs, and back up everything, before you start.
 
-```mermaid
-flowchart LR
-    A["VCF Operations,<br/>fleet mgmt, collector<br/>on 9"] --> B["SDDC Manager"] --> C["NSX"] --> D["vCenter"] --> E["ESX hosts"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VCF Operations,\nfleet mgmt, collector\non 9"
+n_b: "SDDC Manager"
+n_c: "NSX"
+n_d: "vCenter"
+n_e: "ESX hosts"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Install

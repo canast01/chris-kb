@@ -13,7 +13,7 @@ Azure DNS keeps your names: public ones for the internet, and private ones that 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 o: "Server in\nthe office"
 d: "Office DNS"

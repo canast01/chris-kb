@@ -13,7 +13,7 @@ Shut down a server for good, in steps that can be undone. Only the last one can'
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "Who still\nuses it?"
 a: "Archive data"

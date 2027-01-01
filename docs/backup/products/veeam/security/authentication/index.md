@@ -13,7 +13,7 @@ How do people and tools sign in to Veeam, and how do you make that safe?
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "People"
 t: "Scripts and\nmonitoring"
 m: "Password\nand MFA"

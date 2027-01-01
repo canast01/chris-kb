@@ -13,7 +13,7 @@ Commands and API examples for Data Center and Cloud.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Token in\na file"
 b: "api command"
 c: "Confluence"

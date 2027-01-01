@@ -14,7 +14,7 @@ Find what slows the backups down, then change one thing.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Do jobs wait\nin the queue?"
 l: "Look at the\njob limits"
 s: "Look at the client,\nnetwork and disk"

@@ -13,7 +13,7 @@ With PIM, nobody is an administrator all the time. People turn on the right when
 </div>
 
 ```d2
-direction: right
+direction: down
 
 e: "Eligible\n(may turn it on)"
 q: "Request: second factor,\nreason, approval"

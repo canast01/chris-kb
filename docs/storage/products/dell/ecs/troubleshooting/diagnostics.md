@@ -20,9 +20,19 @@ Collecting ObjectScale (formerly ECS) diagnostics without changing anything: che
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    W["whoami"] --> A["Alerts and events"] --> T["Temporary failed zones"] --> S["S3 error code"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_w: "whoami"
+n_a: "Alerts and events"
+n_t: "Temporary failed zones"
+n_s: "S3 error code"
+n_w -> n_a
+n_a -> n_t
+n_t -> n_s
 ```
 
 - Earlier versions of this page used an `ecscli` tool, REST paths that aren't in Dell's guide, and long node command lists that couldn't be verified.

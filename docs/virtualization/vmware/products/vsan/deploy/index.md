@@ -23,7 +23,7 @@ End-to-end deployment guide from bare metal to a validated vSAN cluster. Phases 
 ---
 
 ```d2
-direction: right
+direction: down
 
 plan: "Plan" {shape: oval}
 phase_1_physical_layer: "Phase 1 — Physical Layer" {shape: rectangle}

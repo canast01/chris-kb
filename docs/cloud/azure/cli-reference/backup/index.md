@@ -14,7 +14,7 @@ Check that backups run, start one by hand, and restore a VM next to the old one.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 v: "VM"
 s: "Snapshot\n(fast, some days)"

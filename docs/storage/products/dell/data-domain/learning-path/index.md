@@ -13,7 +13,7 @@ What to read first, and what to read next.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 S1: "Architecture" {shape: rectangle}
 S2: "Deploy" {shape: rectangle}

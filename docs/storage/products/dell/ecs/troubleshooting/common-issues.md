@@ -20,9 +20,17 @@ Common ObjectScale (formerly ECS) problems explained by the Data Access Guide: e
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["Cause"] --> F["Fix"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "Cause"
+n_f: "Fix"
+n_s -> n_c
+n_c -> n_f
 ```
 
 - Earlier versions of this page used an `ecscli` tool and causes the guide doesn't support.

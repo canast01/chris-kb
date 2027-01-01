@@ -13,7 +13,7 @@ Network Watcher answers the question "Why can't A reach B?" and records which co
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "A can't\nreach B"
 f: "1 Rules"

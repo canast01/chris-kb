@@ -14,7 +14,7 @@ The NetApp exam topics on data protection, and the page to read for each one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "NCDA\nNS0-165\none part of it"
 b: "NCIE Data Protection\nNS0-528\nall of it"
 a -> b: "first pass this one"

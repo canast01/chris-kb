@@ -20,9 +20,21 @@ Standards for building VMware Aria Operations dashboards: clone instead of editi
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. The standards below are good practice built on what the guide says; the one hard rule is that upgrades
 overwrite edits to predefined content.
 
-```mermaid
-flowchart LR
-    A["Clone, don't edit<br/>predefined"] --> B["One purpose"] --> C["Reuse views"] --> D["Share by group"] --> E["Export"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Clone, don't edit\npredefined"
+n_b: "One purpose"
+n_c: "Reuse views"
+n_d: "Share by group"
+n_e: "Export"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Standards

@@ -17,7 +17,7 @@ Safe steps for APEX incidents, maintenance, capacity requests, data protection a
 ---
 
 ```d2
-direction: right
+direction: down
 
 check: "Check hosts and health" {shape: rectangle}
 owner: "Confirm who does the task" {shape: rectangle}

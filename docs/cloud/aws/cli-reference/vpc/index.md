@@ -12,7 +12,7 @@ These commands show how a network is built and why a connection fails. All comma
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Whose address?\ndescribe-network-interfaces"
 r: "Way there?\ndescribe-route-tables"

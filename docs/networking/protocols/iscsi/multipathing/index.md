@@ -12,7 +12,7 @@ Multipathing joins several connections to one disk. If a cable, switch or contro
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Server" {
   n1: "Network card 1\n10.10.1.21"

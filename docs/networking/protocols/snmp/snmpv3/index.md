@@ -14,7 +14,7 @@ SNMPv3 has users with a password for the sign-in and a second one for encryption
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User: monitor"
 a: "Password 1\nSHA-256: who are you?"

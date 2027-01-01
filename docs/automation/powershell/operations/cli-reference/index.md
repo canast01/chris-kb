@@ -13,7 +13,7 @@ The PowerShell commands you need most, and what each one does.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "Get-..."
 w: "Where-Object"
 s: "Select-Object"

@@ -13,7 +13,7 @@ Daily tasks in Veeam, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Look: is a job\nor restore running?"
 b: "Change"
 c: "Run one job"

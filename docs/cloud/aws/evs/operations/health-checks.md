@@ -15,7 +15,7 @@ EVS checks only a few things by itself: the connection, the number of hosts and 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 aws: "AWS side" {
   s: "EVS status"

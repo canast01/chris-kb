@@ -18,9 +18,19 @@ FlashArray authentication from Everpure's public documents: local users and API 
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["User or script"] --> D["Directory (pureds)<br/>or local user"] --> T["API token"] --> S["REST session<br/>x-auth-token"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "User or script"
+n_d: "Directory (pureds)\nor local user"
+n_t: "API token"
+n_s: "REST session\nx-auth-token"
+n_u -> n_d
+n_d -> n_t
+n_t -> n_s
 ```
 
 - Use LDAPS and verify the server certificate. Use a dedicated bind account with read-only rights.

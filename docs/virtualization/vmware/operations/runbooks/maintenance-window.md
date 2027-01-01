@@ -12,7 +12,7 @@ A checklist for planned work on hosts, clusters, vCenter, NSX, Aria or VxRail.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Before\nhealth, backup, plan"
 g: "Go or no-go?" {shape: diamond}

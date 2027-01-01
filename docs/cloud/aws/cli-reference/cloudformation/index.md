@@ -12,7 +12,7 @@ Always create a change set first and look for the word *Replacement*. It means t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Template"
 v: "Check it"

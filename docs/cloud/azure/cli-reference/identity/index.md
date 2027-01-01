@@ -14,7 +14,7 @@ See who has access to what, and give rights to groups instead of single people. 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Person"
 g: "Group"

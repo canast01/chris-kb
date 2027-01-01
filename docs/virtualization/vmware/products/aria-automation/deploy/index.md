@@ -26,9 +26,19 @@ Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](
 - Prepare DNS names, IP addresses, NTP, certificates and load balancer VIPs; avoid the reserved `10.244.0.0/22` and
   `10.244.4.0/22` ranges.
 
-```mermaid
-flowchart LR
-    A["Easy Installer or<br/>Lifecycle environment"] --> B["Workspace ONE Access<br/>(new or imported)"] --> C["Deploy Aria<br/>Automation"] --> D["Cloud accounts,<br/>zones, projects"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Easy Installer or\nLifecycle environment"
+n_b: "Workspace ONE Access\n(new or imported)"
+n_c: "Deploy Aria\nAutomation"
+n_d: "Cloud accounts,\nzones, projects"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

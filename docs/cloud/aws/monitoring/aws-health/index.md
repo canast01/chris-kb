@@ -12,7 +12,7 @@ AWS Health shows problems and planned work at AWS that affect your own resources
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "AWS Health"
 p: "Problems now"

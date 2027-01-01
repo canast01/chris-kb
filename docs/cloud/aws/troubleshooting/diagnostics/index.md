@@ -15,7 +15,7 @@ Work through the steps from the top. All commands on this page only read, except
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Where am I?"
 b: "2. What was changed?"

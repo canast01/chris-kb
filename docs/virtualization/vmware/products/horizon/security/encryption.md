@@ -18,9 +18,19 @@ TLS certificates and ciphers in Omnissa Horizon 8: replace each Connection Serve
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Certificate changes affect client connections; plan a window.
 
-```mermaid
-flowchart LR
-    A["CA-signed cert<br/>with private key"] --> B["Import to Windows<br/>computer store"] --> C["Friendly name<br/>vdm"] --> D["Repeat on every<br/>Connection Server"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "CA-signed cert\nwith private key"
+n_b: "Import to Windows\ncomputer store"
+n_c: "Friendly name\nvdm"
+n_d: "Repeat on every\nConnection Server"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Connection Server Certificates

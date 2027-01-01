@@ -12,7 +12,7 @@ A snapshot is a backup of a volume. Only changed blocks are stored, but each sna
 </div>
 
 ```d2
-direction: right
+direction: down
 
 v: "Volume\nzone a"
 s1: "Snapshot 1\neverything"

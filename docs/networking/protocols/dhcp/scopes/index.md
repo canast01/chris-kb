@@ -59,7 +59,7 @@ Reservations also work inside an exclusion range.
 The router or switch takes the broadcast and sends it to the DHCP server. It writes its own address into the request. The server uses this address to choose the scope.
 
 ```d2
-direction: right
+direction: down
 
 c: "Client\n192.168.10.0/24"
 r: "Router\n192.168.10.1"

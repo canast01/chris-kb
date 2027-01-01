@@ -14,7 +14,7 @@ The Commvault certifications, the courses, and the page to read for each topic.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Practitioner"
 b: "Specialist"
 c: "Professional"

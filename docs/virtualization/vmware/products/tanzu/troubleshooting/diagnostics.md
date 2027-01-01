@@ -21,9 +21,17 @@ Collecting diagnostics for vSphere Supervisor from Broadcom's guide: follow wcps
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Exporting logs needs the **Global > Diagnostics** privilege.
 
-```mermaid
-flowchart LR
-    A["wcpsvc.log<br/>(vCenter)"] --> B["Cluster API<br/>controllers"] --> C["Export Logs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "wcpsvc.log\n(vCenter)"
+n_b: "Cluster API\ncontrollers"
+n_c: "Export Logs"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Workload Management Log

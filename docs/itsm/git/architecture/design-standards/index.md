@@ -13,7 +13,7 @@ Our rules for a repository that is safe and easy to work with.
 </div>
 
 ```d2
-direction: right
+direction: down
 m: "main\nprotected"
 f: "short branch\nfix/dns-timeout"
 r: "Review\nand tests"

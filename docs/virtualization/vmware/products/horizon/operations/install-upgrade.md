@@ -20,9 +20,23 @@ Upgrading Omnissa Horizon 8 in Omnissa's order: clients, then prepare and upgrad
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Check upgrade paths in the Product Interoperability Matrix. After upgrading a Connection Server you can't
 downgrade it.
 
-```mermaid
-flowchart LR
-    A["Clients"] --> B["Connection Servers<br/>(one at a time)"] --> C["Edge appliances"] --> D["GPO templates"] --> E["vCenter, ESXi"] --> F["Horizon Agents"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Clients"
+n_b: "Connection Servers\n(one at a time)"
+n_c: "Edge appliances"
+n_d: "GPO templates"
+n_e: "vCenter, ESXi"
+n_f: "Horizon Agents"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Install

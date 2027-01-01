@@ -12,7 +12,7 @@ A target is the storage side of iSCSI. It has a name, one or more addresses, and
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Server\niqn...:server01"
 t: "Target\niqn...:array1" {

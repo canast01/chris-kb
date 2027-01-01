@@ -12,7 +12,7 @@ An expired certificate stops a service from one second to the next. Public certi
 </div>
 
 ```d2
-direction: right
+direction: down
 
 f: "Find all\ncertificates"
 r: "Renew\nautomatically"

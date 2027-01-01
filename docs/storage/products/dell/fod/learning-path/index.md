@@ -17,9 +17,19 @@ Reading order for Dell Flex On Demand: what the payment model is, how to plan Co
 <!-- b1-codfod -->
 Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-```mermaid
-flowchart LR
-    S1["1. How it works"] --> S2["2. Planning"] --> S3["3. Tracking usage"] --> S4["4. Questions and support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s1: "1. How it works"
+n_s2: "2. Planning"
+n_s3: "3. Tracking usage"
+n_s4: "4. Questions and support"
+n_s1 -> n_s2
+n_s2 -> n_s3
+n_s3 -> n_s4
 ```
 
 ## Stages

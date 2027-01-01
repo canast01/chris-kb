@@ -19,9 +19,19 @@ How Omnissa Horizon 8 works: the Connection Server authenticates users through A
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["User signs in"] --> CS["Connection Server:<br/>AD auth, entitlements"] --> M["Pick entitled<br/>machine"] --> S["Blast or PCoIP<br/>session to agent"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "User signs in"
+n_cs: "Connection Server:\nAD auth, entitlements"
+n_m: "Pick entitled\nmachine"
+n_s: "Blast or PCoIP\nsession to agent"
+n_u -> n_cs
+n_cs -> n_m
+n_m -> n_s
 ```
 
 | Component | Role |

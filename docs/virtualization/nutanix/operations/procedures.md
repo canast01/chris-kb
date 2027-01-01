@@ -39,7 +39,7 @@ ncc health_checks run_all
 ## Put a host in maintenance mode
 
 ```d2
-direction: right
+direction: down
 
 a: "Resiliency OK?"
 b: "Enter maintenance\nin Prism"

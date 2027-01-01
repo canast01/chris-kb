@@ -25,9 +25,21 @@ Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([
 - Size the appliance (2 vCPU, 6 GB, 78 GB thick) and reserve its IP address and DNS name.
 - Open the [required ports](../architecture/ports.md).
 
-```mermaid
-flowchart LR
-    A["Mount<br/>vra-lcm-installer.iso"] --> B["Run vrlcm-ui-installer<br/>(win32, lin64 or mac)"] --> C["Deploy Lifecycle<br/>(+ Automation, vIDM)"] --> D["Sign in as<br/>admin@local"] --> E["Add data center<br/>(vCenter)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Mount\nvra-lcm-installer.iso"
+n_b: "Run vrlcm-ui-installer\n(win32, lin64 or mac)"
+n_c: "Deploy Lifecycle\n(+ Automation, vIDM)"
+n_d: "Sign in as\nadmin@local"
+n_e: "Add data center\n(vCenter)"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Steps

@@ -12,7 +12,7 @@ Is the data encrypted, and can you still open it if a server is lost?
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Data"
 r: "At rest:\ndisk or database"

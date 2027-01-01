@@ -20,9 +20,17 @@ Protecting VMware Aria Suite Lifecycle and the products it manages: snapshots be
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page described backup commands and APIs we couldn't find in Broadcom's guide;
 they've been removed.
 
-```mermaid
-flowchart LR
-    A["Snapshot before<br/>changes"] --> B["Export environment<br/>configuration"] --> C["VM-level backup<br/>(your tool)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Snapshot before\nchanges"
+n_b: "Export environment\nconfiguration"
+n_c: "VM-level backup\n(your tool)"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## What Broadcom's Guide Says

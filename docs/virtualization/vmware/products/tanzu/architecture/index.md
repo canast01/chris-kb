@@ -19,12 +19,21 @@ How vSphere Supervisor is built: control plane VMs on a vSphere cluster (one zon
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    VC["vCenter<br/>(Workload Management)"] --> SV["Supervisor control<br/>plane VMs"]
-    SV --> NS["vSphere Namespaces"]
-    NS --> K["VKS clusters"]
-    NS --> P["vSphere Pods, VMs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_vc: "vCenter\n(Workload Management)"
+n_sv: "Supervisor control\nplane VMs"
+n_ns: "vSphere Namespaces"
+n_k: "VKS clusters"
+n_p: "vSphere Pods, VMs"
+n_vc -> n_sv
+n_sv -> n_ns
+n_ns -> n_k
+n_ns -> n_p
 ```
 
 - [How It Works](how-it-works.md): Supervisor, namespaces and clusters

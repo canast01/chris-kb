@@ -13,7 +13,7 @@ The most common status codes, and what to do.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Failed job"
 d: "Job details:\nlast lines"
 c: "Status code"

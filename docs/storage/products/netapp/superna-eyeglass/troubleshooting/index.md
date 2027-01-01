@@ -20,9 +20,21 @@ Troubleshooting Superna Eyeglass Disaster Recovery Edition: checking the applian
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Make a Support Backup before changing anything.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> H["igls admin health"] --> R["igls appliance report"] --> D["DR Dashboard detail"] --> E["Superna Support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_h: "igls admin health"
+n_r: "igls appliance report"
+n_d: "DR Dashboard detail"
+n_e: "Superna Support"
+n_s -> n_h
+n_h -> n_r
+n_r -> n_d
+n_d -> n_e
 ```
 
 - [Common Issues](common-issues.md)

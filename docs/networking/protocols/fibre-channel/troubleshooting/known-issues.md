@@ -16,7 +16,7 @@ Common Fibre Channel problems, each with its cause and solution. For an unknown 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 l: "Link\noptic, cable, speed"
 f: "Fabric\nlogin, zone, ISL"

@@ -34,7 +34,7 @@ Decide beforehand whether planned maintenance counts. Users notice it either way
 ## Measure it
 
 ```d2
-direction: right
+direction: down
 
 p: "Checks from\nseveral places"
 s: "The service\n/health page" {shape: rectangle}

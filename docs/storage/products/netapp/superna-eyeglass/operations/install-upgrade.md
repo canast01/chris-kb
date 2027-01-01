@@ -19,11 +19,21 @@ Installing and upgrading Superna Eyeglass Disaster Recovery Edition: the OVF or 
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Read the release notes for the target version, and Superna's
 [upgrade guide](https://docs.superna.io/dellcyber/disasterrecovery/installation_guide/upgrade_guide/).
 
-```mermaid
-flowchart LR
-    A["Read release notes"] --> B["Snapshot the VM"] --> C{"In place or<br/>new appliance?"}
-    C -->|"In place"| D["Run .run installer"]
-    C -->|"New"| E["igls app pull-config"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Read release notes"
+n_b: "Snapshot the VM"
+n_c: "In place or\nnew appliance?" {shape: diamond}
+n_d: "Run .run installer"
+n_e: "igls app pull-config"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d: "In place"
+n_c -> n_e: "New"
 ```
 
 ## Install

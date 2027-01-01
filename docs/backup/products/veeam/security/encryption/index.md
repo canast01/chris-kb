@@ -13,7 +13,7 @@ How do you encrypt backups, and how do you make sure that you can still open the
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Job"
 k: "Password\nor KMS key"
 r: "Encrypted\nbackup"

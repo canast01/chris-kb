@@ -12,7 +12,7 @@ Anomaly detection learns what's normal for you and reports unusual costs. It's f
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Costs of each service"
 m: "Monitor\nlearns the pattern"

@@ -12,7 +12,7 @@ Test a name the right way: ask the server that the client uses, then the server 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Application"
 l: "Hosts file and\ncache on the computer"

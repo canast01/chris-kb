@@ -15,10 +15,17 @@ The Dell InsightIQ version these pages are based on, InsightIQ 6.4.0 (installati
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    G["6.4.0 installation guide"] --> K["These pages"]
-    R["Dell release notes"] --> K
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "6.4.0 installation guide"
+n_k: "These pages"
+n_r: "Dell release notes"
+n_g -> n_k
+n_r -> n_k
 ```
 | Version | Source | Date on the guide |
 |---|---|---|

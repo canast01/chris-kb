@@ -19,9 +19,21 @@ Installing and upgrading VMware Aria Automation 8.18: both are done through Aria
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. The Aria Automation guide refers upgrades to "Upgrading Aria Suite Lifecycle and Aria Suite Products".
 
-```mermaid
-flowchart LR
-    A["Check interop<br/>matrix"] --> B["Upgrade Lifecycle<br/>if needed"] --> C["Snapshot"] --> D["Upgrade from<br/>Lifecycle environment"] --> E["Check pods"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check interop\nmatrix"
+n_b: "Upgrade Lifecycle\nif needed"
+n_c: "Snapshot"
+n_d: "Upgrade from\nLifecycle environment"
+n_e: "Check pods"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Install

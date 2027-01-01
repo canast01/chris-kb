@@ -13,7 +13,7 @@ RecoverPoint commands, split into those that only read and those that change som
 </div>
 
 ```d2
-direction: right
+direction: down
 ssh: "Sign in with SSH"
 read: "Read: safe to start with"
 chg: "Change: needs approval"

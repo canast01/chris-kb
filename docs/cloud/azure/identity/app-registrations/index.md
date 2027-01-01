@@ -13,7 +13,7 @@ An app registration is the account of an application that runs outside Azure, or
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "App registration\n(what the app is)"
 sp: "Service principal\n(the app in your tenant)"

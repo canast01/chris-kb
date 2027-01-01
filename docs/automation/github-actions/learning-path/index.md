@@ -13,7 +13,7 @@ Learn GitHub Actions in five steps. At each step you try something, and then you
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Understand"
 b: "2. Try"
 c: "3. Use"

@@ -13,7 +13,7 @@ Metrics are numbers that Azure measures every minute, for example CPU or request
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Resource"
 m: "Metrics\n(93 days)"

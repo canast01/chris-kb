@@ -23,11 +23,19 @@ The ports VMware Aria Suite Lifecycle 8.18 needs, from Broadcom's tables: 443 an
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Every appliance also needs NTP and DNS. ICMP must be allowed between Aria Suite Lifecycle and the products
 it manages.
 
-```mermaid
-flowchart LR
-    U["Admins"] -->|"443, 22"| L["Aria Suite Lifecycle"]
-    L -->|"443 outbound"| C["VMware cloud services"]
-    L -->|"see table"| P["Managed products,<br/>vCenter, ESXi"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Admins"
+n_l: "Aria Suite Lifecycle"
+n_c: "VMware cloud services"
+n_p: "Managed products,\nvCenter, ESXi"
+n_u -> n_l: "443, 22"
+n_l -> n_c: "443 outbound"
+n_l -> n_p: "see table"
 ```
 
 | Port | Use |

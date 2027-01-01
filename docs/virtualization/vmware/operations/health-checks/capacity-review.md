@@ -14,7 +14,7 @@ Check how full the platform is, and when you need more. Do it each month, and be
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Measure"
 f: "Can one host\nfail?"

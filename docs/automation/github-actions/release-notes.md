@@ -12,7 +12,7 @@ What changed in GitHub Actions, and what you must do. There are no version numbe
 </div>
 
 ```d2
-direction: right
+direction: down
 n: "GitHub writes\nin the changelog"
 b: "Short tests:\nit fails for some hours"
 e: "The change is final"

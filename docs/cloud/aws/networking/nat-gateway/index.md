@@ -13,7 +13,7 @@ A NAT gateway lets servers in private subnets reach the internet, but nobody fro
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Server\n10.20.16.10"
 r: "Route\n0.0.0.0/0"

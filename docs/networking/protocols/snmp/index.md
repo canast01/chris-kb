@@ -14,7 +14,7 @@ With SNMP, a monitoring system reads values from devices, and devices report ala
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Monitoring system"
 d: "Device\n(SNMP agent)"

@@ -13,7 +13,7 @@ Three read-only Bash scripts for checking your servers.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "servers.txt"
 s: "Script on your\nadmin computer"
 h: "Each server,\nover SSH"

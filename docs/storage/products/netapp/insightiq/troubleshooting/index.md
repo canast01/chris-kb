@@ -19,9 +19,19 @@ Troubleshooting Dell InsightIQ 6.4 with what Dell's installation guide says: log
 <!-- b1-iiq -->
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Collect logs before changing anything.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> L["Collect logs<br/>(log_collection.sh)"] --> C["Check the table below"] --> E["Dell Support<br/>if unresolved"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_l: "Collect logs\n(log_collection.sh)"
+n_c: "Check the table below"
+n_e: "Dell Support\nif unresolved"
+n_s -> n_l
+n_l -> n_c
+n_c -> n_e
 ```
 
 ## Common Problems

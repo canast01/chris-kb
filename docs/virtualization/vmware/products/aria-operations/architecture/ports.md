@@ -24,10 +24,19 @@ Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](
 so this page doesn't copy a table that could go out of date. Earlier versions of this page had a
 table we couldn't trace to Broadcom's documents; it's been removed.
 
-```mermaid
-flowchart LR
-    U["Users and API"] -->|"443"| LB["Load balancer<br/>(optional)"] -->|"443"| N["Analytics nodes"]
-    CP["Cloud proxies"] -->|"one-way to cluster"| N
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users and API"
+n_lb: "Load balancer\n(optional)"
+n_n: "Analytics nodes"
+n_cp: "Cloud proxies"
+n_u -> n_lb: "443"
+n_lb -> n_n: "443"
+n_cp -> n_n: "one-way to cluster"
 ```
 
 ## What the Guide Shows

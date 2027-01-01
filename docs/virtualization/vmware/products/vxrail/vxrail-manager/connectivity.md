@@ -17,10 +17,17 @@ VxRail Manager connectivity: service connectivity to Dell (direct or through sec
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    V["VxRail Manager"] -->|"direct or<br/>secure connect gateway"| D["Dell backend"]
-    V --> C["vCenter"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "VxRail Manager"
+n_d: "Dell backend"
+n_c: "vCenter"
+n_v -> n_d: "direct or\nsecure connect gateway"
+n_v -> n_c
 ```
 
 - Connected clusters get upgrade bundle information and prechecks automatically; disconnected ones need manual uploads.

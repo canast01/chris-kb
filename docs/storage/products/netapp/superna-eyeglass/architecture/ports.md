@@ -22,11 +22,19 @@ The network ports Superna Eyeglass Disaster Recovery Edition needs, from Superna
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    B["Admin browser"] -->|"443 (80 redirects), 2011, 2012, 22"| E["Eyeglass"]
-    E -->|"8080 API, 22 SSH, 445 SMB"| P["PowerScale"]
-    E -->|"53, 123, 25, 80, 443"| O["DNS, NTP, mail,<br/>patches, phone-home"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_b: "Admin browser"
+n_e: "Eyeglass"
+n_p: "PowerScale"
+n_o: "DNS, NTP, mail,\npatches, phone-home"
+n_b -> n_e: "443 (80 redirects), 2011, 2012, 22"
+n_e -> n_p: "8080 API, 22 SSH, 445 SMB"
+n_e -> n_o: "53, 123, 25, 80, 443"
 ```
 
 | Port | From → to | Purpose |

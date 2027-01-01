@@ -22,9 +22,17 @@ Collecting diagnostics for Aria Operations for Networks 6.14 from Broadcom's gui
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page used tcpdump, journalctl and Linux service commands as `ubuntu`; they've
 been replaced with the documented tools.
 
-```mermaid
-flowchart LR
-    A["CLI status"] --> B["Support bundle<br/>(UI or CLI)"] --> C["Download"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "CLI status"
+n_b: "Support bundle\n(UI or CLI)"
+n_c: "Download"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## CLI Checks

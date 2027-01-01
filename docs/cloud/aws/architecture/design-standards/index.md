@@ -13,7 +13,7 @@ A standard only helps if something checks it. This page is an example that you c
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Standard\nwritten down"
 t: "Terraform module\nright from the start"

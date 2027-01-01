@@ -13,7 +13,7 @@ An exemption says: this rule doesn't apply to this resource, for this reason, un
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Request:\nreason, end date"
 c: "Security team\ndecides"

@@ -13,7 +13,7 @@ One tested script that checks your fabrics, and how to use the API safely.
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Scheduled\njob"
 s: "nd_check.py"
 n: "Nexus\nDashboard"

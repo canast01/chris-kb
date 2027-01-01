@@ -13,7 +13,7 @@ EVS has no version number of its own. What changes is the list of VCF versions, 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Aug 2025\nFirst release\nVCF 5.2.1"
 b: "Jan 2026\nVCF 5.2.2"

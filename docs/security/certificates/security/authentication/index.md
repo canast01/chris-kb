@@ -12,7 +12,7 @@ How people, computers and programs can sign in with a certificate instead of a p
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Client\ncertificate and key"
 s: "Server"
 ca: "Trusted CA\nfor clients"

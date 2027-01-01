@@ -19,9 +19,17 @@ Answers to common VMware Aria Operations for Logs questions from Broadcom's 8.18
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    Q["Question"] --> F["This FAQ"] --> G["Broadcom 8.18 guide"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_q: "Question"
+n_f: "This FAQ"
+n_g: "Broadcom 8.18 guide"
+n_q -> n_f
+n_f -> n_g
 ```
 
 ### What was it called before?

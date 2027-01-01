@@ -13,7 +13,7 @@ A list for a new or an old account. Check first, and then change one thing after
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Account\nroot, MFA, no old keys"
 l: "Logs\nCloudTrail, Config, flow logs"

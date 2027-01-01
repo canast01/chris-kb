@@ -27,9 +27,17 @@ There's nothing COD-specific to learn from a checked source. Start with the arra
 | A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
 | The terms of any capacity agreement you have | Your contract and your Dell account team |
 
-```mermaid
-flowchart LR
-    S1["Array capacity basics"] --> S2["Flex On Demand"] --> S3["Your agreement"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s1: "Array capacity basics"
+n_s2: "Flex On Demand"
+n_s3: "Your agreement"
+n_s1 -> n_s2
+n_s2 -> n_s3
 ```
 
 ---

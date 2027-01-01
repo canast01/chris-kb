@@ -19,9 +19,17 @@ Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (
 
 ## Agree the Capacities
 
-```mermaid
-flowchart LR
-    A["Agree Committed and<br/>Buffer Capacity"] --> B["Review usage<br/>monthly"] --> C["Buffer mostly used?<br/>Request more"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Agree Committed and\nBuffer Capacity"
+n_b: "Review usage\nmonthly"
+n_c: "Buffer mostly used?\nRequest more"
+n_a -> n_b
+n_b -> n_c
 ```
 
 With your Dell or DFS account manager, set the **Committed Capacity** (what you need now) and the **Buffer Capacity**

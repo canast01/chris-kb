@@ -13,7 +13,7 @@ The most common tasks in Venafi, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 r: "Request"
 a: "Approve\nif needed"
 i: "Install"

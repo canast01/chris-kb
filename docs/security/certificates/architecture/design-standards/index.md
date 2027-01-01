@@ -13,7 +13,7 @@ A simple standard that you can copy and change: lifetimes, keys, names, owners a
 </div>
 
 ```d2
-direction: right
+direction: down
 o: "Every certificate\nhas an owner"
 s: "Short lifetime"
 a: "Automatic renewal"

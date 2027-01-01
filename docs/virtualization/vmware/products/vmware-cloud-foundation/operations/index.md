@@ -19,9 +19,19 @@ Running VMware Cloud Foundation 9.0 day to day: most tasks move into VCF Operati
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["VCF Operations<br/>console"] --> B["Passwords,<br/>backups"] --> C["Upgrades in order"] --> D["sos health<br/>checks"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VCF Operations\nconsole"
+n_b: "Passwords,\nbackups"
+n_c: "Upgrades in order"
+n_d: "sos health\nchecks"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Pages

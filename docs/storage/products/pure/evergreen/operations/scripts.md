@@ -18,10 +18,18 @@ Where Evergreen scripts live: subscription and contract scripts are on the Scrip
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Subscription scripts"] --> E["Evergreen Scripts"]
-    A["Array scripts"] --> F["FlashArray, FlashBlade"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Subscription scripts"
+n_e: "Evergreen Scripts"
+n_a: "Array scripts"
+n_f: "FlashArray, FlashBlade"
+n_s -> n_e
+n_a -> n_f
 ```
 
 - Earlier versions of this page had array scripts with fields that don't exist.

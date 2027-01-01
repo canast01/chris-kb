@@ -15,7 +15,7 @@ Find the cause step by step. All commands here only read, unless a line says som
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. What does\nthe server send?"
 b: "2. Is it\ncorrect?"
 c: "3. Is the CRL\ngood?"

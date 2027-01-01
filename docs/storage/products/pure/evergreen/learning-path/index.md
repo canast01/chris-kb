@@ -18,9 +18,19 @@ Learning Evergreen: no Everpure exam is about Evergreen alone; a few objectives 
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    T["Types"] --> M["Ever Modern"] --> A["Ever Agile,<br/>consolidation"] --> F["Flex"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_t: "Types"
+n_m: "Ever Modern"
+n_a: "Ever Agile,\nconsolidation"
+n_f: "Flex"
+n_t -> n_m
+n_m -> n_a
+n_a -> n_f
 ```
 
 ## Study Order

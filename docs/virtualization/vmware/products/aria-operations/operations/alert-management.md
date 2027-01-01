@@ -19,9 +19,19 @@ Managing VMware Aria Operations alerts day to day: working the alert list, cance
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Clone out-of-the-box alert definitions before changing them: upgrades overwrite changes to the defaults.
 
-```mermaid
-flowchart LR
-    A["Operations > Alerts"] --> B["Triage by<br/>criticality"] --> C["Fix or<br/>cancel"] --> D["Tune in policy<br/>or clone"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Operations > Alerts"
+n_b: "Triage by\ncriticality"
+n_c: "Fix or\ncancel"
+n_d: "Tune in policy\nor clone"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

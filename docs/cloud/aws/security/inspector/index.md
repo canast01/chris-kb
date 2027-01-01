@@ -13,7 +13,7 @@ Inspector looks for known security holes in servers, container images and Lambda
 </div>
 
 ```d2
-direction: right
+direction: down
 
 e: "EC2 servers"
 c: "Images in ECR"

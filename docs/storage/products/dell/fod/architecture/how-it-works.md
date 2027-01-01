@@ -25,10 +25,17 @@ written) PowerOne converged infrastructure.
 
 The flyer describes three steps:
 
-```mermaid
-flowchart LR
-    A["1. Project and select<br/>Agree Committed and<br/>Buffer Capacity"] --> B["2. Use it<br/>Everything installed<br/>on day one"]
-    B --> C["3. Flex<br/>Usage keeps near the top?<br/>Option to add buffer"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "1. Project and select\nAgree Committed and\nBuffer Capacity"
+n_b: "2. Use it\nEverything installed\non day one"
+n_c: "3. Flex\nUsage keeps near the top?\nOption to add buffer"
+n_a -> n_b
+n_b -> n_c
 ```
 
 | Term | Meaning (from the flyer) |

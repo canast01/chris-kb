@@ -13,7 +13,7 @@ From the request to the replacement: who does what, which state it has in Servic
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Requested"
 o: "On order"

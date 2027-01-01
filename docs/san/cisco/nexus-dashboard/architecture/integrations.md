@@ -13,7 +13,7 @@ What Nexus Dashboard can connect to, and what it can send there.
 </div>
 
 ```d2
-direction: right
+direction: down
 i: "Sign-in:\nLDAP, Entra ID"
 v: "CyberArk,\nvCenter"
 n: "Nexus\nDashboard"

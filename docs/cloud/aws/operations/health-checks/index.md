@@ -14,7 +14,7 @@ A check of five minutes for the start of the day. Each command shows **only prob
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "AWS itself\nHealth events"
 b: "Alarms"

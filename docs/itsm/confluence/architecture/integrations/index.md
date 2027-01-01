@@ -13,7 +13,7 @@ How to connect Confluence to other systems, and what to check first.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Jira"
 d: "Directory and\nsign-in service"
 c: "Confluence"

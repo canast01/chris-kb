@@ -13,7 +13,7 @@ Most attacks on AWS begin with a stolen access key or an open port, not with a c
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Prevent\nMFA, roles, closed ports,\nencryption, SCP"
 f: "Find\nGuardDuty, Inspector,\nSecurity Hub"

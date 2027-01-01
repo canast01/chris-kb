@@ -13,7 +13,7 @@ When to call Veeam support, and what to have ready.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Restore blocked,\nor under attack?"
 b: "Case now,\nthen call"
 c: "Try for\n1 hour"

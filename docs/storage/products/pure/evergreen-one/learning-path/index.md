@@ -18,9 +18,19 @@ Learning Evergreen//One: no Everpure exam is about it alone; a few objectives in
 <!-- b1-e1 -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    M["Model"] --> T["Tiers"] --> B["Billing"] --> S["SLAs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_m: "Model"
+n_t: "Tiers"
+n_b: "Billing"
+n_s: "SLAs"
+n_m -> n_t
+n_t -> n_b
+n_b -> n_s
 ```
 
 ## Study Order

@@ -13,7 +13,7 @@ Short answers to common questions.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "DCNM"
 b: "NDFC"
 c: "Nexus Dashboard 4.x"

@@ -14,7 +14,7 @@ Which GPU numbers matter, and how to get an alert before users notice.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "GPU"
 d: "DCGM exporter\nport 9400"
 p: "Prometheus"

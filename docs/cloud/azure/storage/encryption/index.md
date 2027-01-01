@@ -13,7 +13,7 @@ Azure encrypts everything it stores, without a setting. Your decision is only wh
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Your data"
 k: "Data key"

@@ -14,7 +14,7 @@ A backup is only good if the restore works. Test it regularly, and write down ho
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Backup"
 n: "Separate network\n(no way to the real one)"

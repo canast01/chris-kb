@@ -14,7 +14,7 @@ Servers, storage and scanners send their alarms by email. Let them all send to o
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Devices" {
   a: "Storage alarms"

@@ -15,9 +15,21 @@ Standards for building Dell InsightIQ 6.4: deployment choice, sizing and network
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    A["Choose Simple<br/>or Scale"] --> B["Size datastore"] --> C["Open ports"] --> D["Check clusters"] --> E["Handover"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Choose Simple\nor Scale"
+n_b: "Size datastore"
+n_c: "Open ports"
+n_d: "Check clusters"
+n_e: "Handover"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. The detailed sizing table and checklist are on
 [Architecture: Design Standards](../architecture/design-standards.md).

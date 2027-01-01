@@ -15,7 +15,7 @@ People sign in twice: to AWS and to the VMware systems. Connect both to the same
 </div>
 
 ```d2
-direction: right
+direction: down
 
 idp: "Your directory\n(Entra ID, Okta, AD)"
 ic: "IAM Identity Center"

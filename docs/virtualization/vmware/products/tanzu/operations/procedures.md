@@ -21,9 +21,19 @@ Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https
 field; they've been replaced with Broadcom's v1beta1 workflow. Namespace Owners can also
 create namespaces with kubectl.
 
-```mermaid
-flowchart LR
-    A["New Namespace<br/>(vSphere Client)"] --> B["Permissions,<br/>storage, VM classes"] --> C["kubectl apply<br/>Cluster v1beta1"] --> D["kubectl get cluster"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "New Namespace\n(vSphere Client)"
+n_b: "Permissions,\nstorage, VM classes"
+n_c: "kubectl apply\nCluster v1beta1"
+n_d: "kubectl get cluster"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 **Create a vSphere Namespace**

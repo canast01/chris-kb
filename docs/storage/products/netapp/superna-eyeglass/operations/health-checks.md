@@ -18,9 +18,19 @@ Health checks for Superna Eyeglass Disaster Recovery Edition: appliance health w
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. These commands only read state. Run them over SSH on the appliance.
 
-```mermaid
-flowchart LR
-    A["igls admin health"] --> B["igls admin version"] --> C["igls admin schedules"] --> D["DR Dashboard"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "igls admin health"
+n_b: "igls admin version"
+n_c: "igls admin schedules"
+n_d: "DR Dashboard"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

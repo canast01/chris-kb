@@ -18,9 +18,19 @@ Sign-in for VCF 9.0: VCF Identity Broker connects an identity provider to the fl
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["User"] --> IdP["Identity provider"] --> B["VCF Identity Broker"] --> C["vCenter, NSX,<br/>VCF Operations, Automation"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "User"
+n_idp: "Identity provider"
+n_b: "VCF Identity Broker"
+n_c: "vCenter, NSX,\nVCF Operations, Automation"
+n_u -> n_idp
+n_idp -> n_b
+n_b -> n_c
 ```
 
 ## Single Sign-On

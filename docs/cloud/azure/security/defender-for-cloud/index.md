@@ -13,7 +13,7 @@ Defender for Cloud does two things: it shows what's set up badly, and it raises 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Your subscriptions"
 f: "Free:\nadvice, score"

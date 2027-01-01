@@ -16,7 +16,7 @@ Upgrade Jira Data Center safely, with a way back.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Check apps\nand platform"
 b: "Practice on a\ntest copy"
 c: "Back up"

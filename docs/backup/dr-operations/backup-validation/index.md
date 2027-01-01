@@ -17,7 +17,7 @@ A green backup job shows that data was written. It doesn't show that you can res
 ## What each check proves
 
 ```d2
-direction: right
+direction: down
 
 a: "Job succeeded\ndata was written"
 b: "Integrity check\nthe file isn't damaged"

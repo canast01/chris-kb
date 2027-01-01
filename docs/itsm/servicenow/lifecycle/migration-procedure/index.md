@@ -13,7 +13,7 @@ Move a system without losing data: copy early, stop the application, copy the re
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Copy while\nit's running"
 s: "Stop the\napplication"

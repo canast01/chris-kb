@@ -15,9 +15,21 @@ Recommended reading order for Dell PowerScale (OneFS 9.10 and 9.13): architectur
 ## Stage 1: Architecture
 
 <!-- b1-ps -->
-```mermaid
-flowchart LR
-    S1["Architecture"] --> S2["Deploy"] --> S3["Operations"] --> S4["Security"] --> S5["Troubleshoot"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s1: "Architecture"
+n_s2: "Deploy"
+n_s3: "Operations"
+n_s4: "Security"
+n_s5: "Troubleshoot"
+n_s1 -> n_s2
+n_s2 -> n_s3
+n_s3 -> n_s4
+n_s4 -> n_s5
 ```
 
 - [How It Works](../architecture/how-it-works.md): nodes, `/ifs`, suggested protection, SmartConnect, access zones and data services.

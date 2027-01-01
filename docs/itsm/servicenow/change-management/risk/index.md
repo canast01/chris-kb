@@ -13,7 +13,7 @@ How bad would it be, and how likely is it? Two numbers that decide how carefully
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Impact\n1 to 5"
 l: "Likelihood\n1 to 5"

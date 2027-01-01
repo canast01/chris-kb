@@ -14,7 +14,7 @@ Only change a system that's healthy, and only when you know how to go back. Othe
 ## Timeline
 
 ```d2
-direction: right
+direction: down
 
 d: "1 day before\nhealth, backup, notice"
 h: "30 minutes before\ngo or no-go"

@@ -17,9 +17,19 @@ The Evergreen//One contract lifecycle: reserve billed in advance, on-demand bill
 <!-- b1-e1 -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Start"] --> B["Billing:<br/>reserve + on-demand"] --> G["Growth,<br/>notice"] --> R["Renewal"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Start"
+n_b: "Billing:\nreserve + on-demand"
+n_g: "Growth,\nnotice"
+n_r: "Renewal"
+n_s -> n_b
+n_b -> n_g
+n_g -> n_r
 ```
 
 - Earlier versions of this page said burst use is billed monthly, that 30 days' notice is needed,

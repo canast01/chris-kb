@@ -12,7 +12,7 @@ How Venafi protects private keys and passwords, and what you must do yourself.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Private keys\nand passwords"
 k: "Software key\nor HSM key"
 d: "SQL database"

@@ -16,7 +16,7 @@ Back up Jira, restore it without destroying what you have, and test it.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Jira"
 db: "Database"
 fs: "Shared home"

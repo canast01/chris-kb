@@ -13,7 +13,7 @@ Install an update, or move from MySQL 8.0 to 8.4 to 9.7, with a tested way back.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "5.7"
 b: "8.0"
 c: "8.4 LTS"

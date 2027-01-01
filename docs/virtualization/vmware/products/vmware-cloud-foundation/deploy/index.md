@@ -29,9 +29,21 @@ replaces them with the VCF Installer.
   (dl.broadcom.com).
 - The installer needs 4 vCPUs, 16 GB RAM and 914 GB storage, a static IP and FQDN, DNS and NTP.
 
-```mermaid
-flowchart LR
-    A["Image ESX hosts"] --> B["Deploy VCF Installer"] --> C["Download binaries"] --> D["Deployment wizard"] --> E["Complete platform"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Image ESX hosts"
+n_b: "Deploy VCF Installer"
+n_c: "Download binaries"
+n_d: "Deployment wizard"
+n_e: "Complete platform"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Steps

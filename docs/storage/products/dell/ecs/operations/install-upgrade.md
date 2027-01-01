@@ -18,9 +18,15 @@ Installing and upgrading ObjectScale (formerly ECS): Dell installs and upgrades 
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["ECS 3.8.x"] -->|"software-only update"| B["ObjectScale 4.0"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "ECS 3.8.x"
+n_b: "ObjectScale 4.0"
+n_a -> n_b: "software-only update"
 ```
 
 - Earlier versions of this page listed a 3.9 release, wrong release dates and upgrade commands that aren't in Dell's guides.

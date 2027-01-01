@@ -15,7 +15,7 @@ Save PowerPath settings, keep a dated copy, and bring them back after a problem 
 **This doesn't back up your data.** It saves only PowerPath's settings, such as the policy and device names.
 
 ```d2
-direction: right
+direction: down
 c: "Settings in use"
 f: "Saved settings file" {shape: cylinder}
 k: "Dated copy on another system" {shape: cylinder}

@@ -13,7 +13,7 @@ Service Health tells you about problems and planned work at Microsoft that affec
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Azure status:\nthe whole world"
 h: "Service Health:\nyour subscriptions"

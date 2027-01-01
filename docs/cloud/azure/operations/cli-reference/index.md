@@ -13,7 +13,7 @@ The Azure CLI commands for daily operations on one page. More for each service i
 </div>
 
 ```d2
-direction: right
+direction: down
 
 l: "az login"
 s: "az account set"

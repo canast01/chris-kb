@@ -13,7 +13,7 @@ Failback means: going back to the first region after a failover. It's a planned 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Runs in\nregion 2"
 b: "Re-protect:\n2 copies to 1"

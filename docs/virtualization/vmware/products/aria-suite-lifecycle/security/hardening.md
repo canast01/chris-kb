@@ -19,9 +19,19 @@ Hardening VMware Aria Suite Lifecycle 8.18 following Broadcom's Security Hardeni
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Passwords:<br/>sha512, expiry"] --> B["SSH off<br/>when not needed"] --> C["sshd settings"] --> D["Only required<br/>ports"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Passwords:\nsha512, expiry"
+n_b: "SSH off\nwhen not needed"
+n_c: "sshd settings"
+n_d: "Only required\nports"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

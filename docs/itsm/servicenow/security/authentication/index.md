@@ -13,7 +13,7 @@ People sign in with single sign-on and MFA. Programs use OAuth with their own ac
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Person"
 i: "Identity provider\nwith MFA"

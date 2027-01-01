@@ -22,7 +22,7 @@ Work from the outside in: scope, health, alerts, then logs. Most problems are fo
 - Logs are overwritten after a while. Collect them early.
 
 ```d2
-direction: right
+direction: down
 
 s: "1. Scope\none VM, host or all?"
 h: "2. Health\nservices, NCC"

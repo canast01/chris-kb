@@ -13,7 +13,7 @@ Turn on encryption by default, so nobody has to think about it. Existing volumes
 </div>
 
 ```d2
-direction: right
+direction: down
 
 o: "Old volume or database\nnot encrypted"
 s: "Snapshot"

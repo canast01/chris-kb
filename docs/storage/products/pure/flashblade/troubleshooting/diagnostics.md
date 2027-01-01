@@ -20,9 +20,19 @@ FlashBlade diagnostics to gather before escalation: open alerts, hardware and bl
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Alerts, audits"] --> H["Hardware"] --> N["Network"] --> S["Support test"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Alerts, audits"
+n_h: "Hardware"
+n_n: "Network"
+n_s: "Support test"
+n_a -> n_h
+n_h -> n_n
+n_n -> n_s
 ```
 
 - Phone home sends logs to Everpure; check the support connection first.

@@ -13,7 +13,7 @@ Agree on these standards before the first project. Later, each team has its own 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Design"
 c: "Checklist"

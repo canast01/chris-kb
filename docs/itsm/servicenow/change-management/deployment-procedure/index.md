@@ -13,7 +13,7 @@ The evening of the change: four phases, with a log you can copy.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 g: "1. Go or no-go"
 s: "2. Save"

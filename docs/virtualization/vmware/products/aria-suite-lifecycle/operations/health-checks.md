@@ -19,9 +19,21 @@ Health checks for VMware Aria Suite Lifecycle 8.18: requests, notifications, hea
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. The shell check needs SSH as root.
 
-```mermaid
-flowchart LR
-    A["Requests"] --> B["Notifications"] --> C["Stack health"] --> D["Locker expiry"] --> E["Engine log"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Requests"
+n_b: "Notifications"
+n_c: "Stack health"
+n_d: "Locker expiry"
+n_e: "Engine log"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Run This Routine

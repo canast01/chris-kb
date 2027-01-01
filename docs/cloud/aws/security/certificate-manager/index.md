@@ -13,7 +13,7 @@ Certificate Manager (ACM) gives you free certificates for load balancers and Clo
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Request"
 d: "CNAME record\nin DNS"

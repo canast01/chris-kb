@@ -13,7 +13,7 @@ The tasks that come up again and again, each with its risk, the commands and the
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Prepare:\nsnapshot, state"
 c: "Change"

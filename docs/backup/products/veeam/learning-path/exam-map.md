@@ -14,7 +14,7 @@ Each objective of the VMCE+ v13 exam, and the page to read for it.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Fundamentals\n14 %"
 b: "Deploy and\nsecure 20 %"
 c: "Protect and\nmaintain 26 %"

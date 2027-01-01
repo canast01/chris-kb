@@ -17,9 +17,17 @@ Evergreen//One scripts read subscription data from the Pure1 REST API with Everp
 <!-- b1-e1 -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    C["pure1.Client"] --> L["get_subscription_licenses"] --> R["Report"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "pure1.Client"
+n_l: "get_subscription_licenses"
+n_r: "Report"
+n_c -> n_l
+n_l -> n_r
 ```
 
 - Earlier versions of this page used capacity fields and API paths that don't exist.

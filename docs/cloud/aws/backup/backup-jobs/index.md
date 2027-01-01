@@ -12,7 +12,7 @@ Every backup, copy and restore is a job. Look for failed and expired ones every 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "CREATED"
 p: "PENDING"

@@ -13,7 +13,7 @@ Read the pages in this order. If you know VMware, spend most of your time on the
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Idea\nand limits"
 b: "2. Network"

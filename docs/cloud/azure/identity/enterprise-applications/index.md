@@ -13,7 +13,7 @@ Here you connect software from other companies to your sign-in. People need no e
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Person"
 a: "Application"

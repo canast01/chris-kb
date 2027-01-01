@@ -13,7 +13,7 @@ Azure Monitor is the name for everything that collects, stores and shows monitor
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM with agent"
 dcr: "Data collection rule:\nwhat, how often, where to"

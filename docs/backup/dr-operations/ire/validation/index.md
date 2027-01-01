@@ -14,7 +14,7 @@ Four approvals stand between a restored system and production: security, technic
 ## Four approvals
 
 ```d2
-direction: right
+direction: down
 
 s: "Security\nno sign of the attacker"
 t: "Technical\nthe system works"

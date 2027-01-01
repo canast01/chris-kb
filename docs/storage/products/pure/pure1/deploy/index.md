@@ -20,9 +20,19 @@ Setting up Pure1: arrays appear once phone home is on; give people access throug
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    T["Phone home"] --> A["IAM access"] --> N["Notifications"] --> K["API registration"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_t: "Phone home"
+n_a: "IAM access"
+n_n: "Notifications"
+n_k: "API registration"
+n_t -> n_a
+n_a -> n_n
+n_n -> n_k
 ```
 
 - Pure1 is a cloud service; there's nothing to install for the portal itself.

@@ -14,7 +14,7 @@ NFS lets Linux and Unix servers, and ESXi, use a folder on another server as if 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 app: "Program\nopens a file"
 cl: "NFS client\ncache in memory"

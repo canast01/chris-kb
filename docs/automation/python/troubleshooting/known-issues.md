@@ -15,7 +15,7 @@ Changes in Python that break older scripts, and what to do.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the error"
 b: "Find it here"
 c: "Fix the code"

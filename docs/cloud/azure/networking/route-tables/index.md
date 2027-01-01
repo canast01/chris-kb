@@ -13,7 +13,7 @@ A route table changes the way that traffic takes. Mostly you use it to send ever
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Application A"
 fw: "Firewall\n10.100.0.4"

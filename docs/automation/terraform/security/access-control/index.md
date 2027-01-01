@@ -13,7 +13,7 @@ Decide who can read the state, who can plan, and who can apply.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Developer"
 p: "Plan role:\nreads only"
 r: "Reviewer"

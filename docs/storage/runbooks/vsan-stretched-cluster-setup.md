@@ -22,7 +22,7 @@ Set up one vSAN cluster across two sites, with a witness at a third, and test th
     The facts come from published excerpts of Broadcom's vSAN 8.0 guides, read in December 2026. **Nothing was run on a real cluster.** Try it in a test environment first.
 
 ```d2
-direction: right
+direction: down
 a: "Site A\n(preferred)\nfull copy of the data"
 b: "Site B\n(secondary)\nfull copy of the data"
 w: "Site C\nwitness\nonly votes, no VM data"

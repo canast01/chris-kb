@@ -12,7 +12,7 @@ Notes for people who run servers, networks and data in Microsoft Azure. Each pag
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Who?\nEntra ID"
 g: "Rules\nGovernance"

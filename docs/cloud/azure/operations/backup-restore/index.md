@@ -13,7 +13,7 @@ Something is gone. Find out which kind of backup you have, and get it back next 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Stop:\nwho did what?"
 f: "Which backup\nis there?"

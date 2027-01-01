@@ -19,11 +19,21 @@ How VMware Aria Operations is built: an analytics cluster (primary, primary repl
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    E["vCenter, NSX,<br/>other endpoints"] --> CP["Cloud proxies<br/>(adapters)"] --> AC["Analytics cluster:<br/>primary, replica, data"]
-    W["Witness node<br/>(CA only)"] -.-> AC
-    U["Users"] --> AC
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "vCenter, NSX,\nother endpoints"
+n_cp: "Cloud proxies\n(adapters)"
+n_ac: "Analytics cluster:\nprimary, replica, data"
+n_w: "Witness node\n(CA only)"
+n_u: "Users"
+n_e -> n_cp
+n_cp -> n_ac
+n_w -> n_ac {style.stroke-dash: 4}
+n_u -> n_ac
 ```
 
 - [How It Works](how-it-works.md): nodes, adapters, collector groups and policies

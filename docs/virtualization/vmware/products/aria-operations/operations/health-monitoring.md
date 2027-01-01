@@ -19,9 +19,19 @@ Monitoring the health of VMware Aria Operations itself and what it watches: clus
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Cluster and nodes<br/>(admin UI)"] --> B["Administrative alerts"] --> C["Cloud proxy health"] --> D["Object health,<br/>risk, efficiency"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Cluster and nodes\n(admin UI)"
+n_b: "Administrative alerts"
+n_c: "Cloud proxy health"
+n_d: "Object health,\nrisk, efficiency"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Aria Operations Itself

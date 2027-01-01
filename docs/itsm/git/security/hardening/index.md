@@ -13,7 +13,7 @@ What to do when a password is in Git, and how to make the server safer.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Secret found"
 b: "1. Replace it now"
 c: "2. Look who used it"

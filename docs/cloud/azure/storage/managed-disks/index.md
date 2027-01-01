@@ -13,7 +13,7 @@ A managed disk is the drive of a VM. Type and size decide the speed, and the VM 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 app: "Application"
 vm: "VM limit"

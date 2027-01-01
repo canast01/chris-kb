@@ -19,9 +19,17 @@ Access control in Omnissa Horizon 8: role-based delegated administration with pr
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    G["AD user or group"] --> R["Role"] --> AG["Access group<br/>(root or narrower)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "AD user or group"
+n_r: "Role"
+n_ag: "Access group\n(root or narrower)"
+n_g -> n_r
+n_r -> n_ag
 ```
 
 ## Predefined Roles

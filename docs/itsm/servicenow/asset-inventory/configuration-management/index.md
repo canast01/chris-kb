@@ -13,7 +13,7 @@ Two questions: does the CMDB show what really exists? And is each server set up 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Reality:\nservers, network"
 d: "Discovery and\nother sources"

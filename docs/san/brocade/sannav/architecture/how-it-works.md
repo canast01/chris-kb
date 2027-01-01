@@ -2,97 +2,86 @@
 tags:
   - architecture
   - san
-description: "How SANnav is built: its services, what it needs from the network and the VM, and which switches it can manage."
+description: "How SANnav finds your switches, collects alerts and performance data, and what still works when it is down."
 ---
-# SANnav — How It Works
+# Brocade SANnav — How It Works
 
 <div class="kb-summary">
-How SANnav is built: its services, what it needs from the network and the VM, and which switches it can manage.
+How SANnav finds your switches, collects alerts and performance data, and what still works when it is down.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade SANnav Management Portal 3.0.x*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Brocade\nFabric Switch" as SW
-participant "SANnav\nManagement Portal" as SNV
-participant "Analytics\nEngine" as ANA
-participant "Alert\nService" as ALT
-actor "SAN Admin" as ADM
-
-== 1. Continuous monitoring & alerting ==
-SW -> SNV: SNMP traps + REST telemetry
-SNV -> ANA: Ingest metrics (IOPS / latency / errors)
-ANA -> ANA: Baseline + anomaly detection
-ANA -> ALT: Threshold breach
-ALT -> ADM: Email / SNMP alert
-
-== 2. Admin-initiated config change ==
-ADM -> SNV: View topology map
-SNV -> SW: REST config push (zoning / QoS)
-SW --> SNV: Config applied
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "You, in the browser"
+n: "SANnav"
+w: "Brocade switches"
+a -> n: "HTTPS"
+n -> w: "asks and changes"
+w -> n: "alerts and\nperformance data"
 ```
 
-## Overview
+SANnav is only the **control desk**. The data between servers and storage goes through the switches, never through SANnav.
 
-Brocade SANnav is a SAN management platform delivered in two variants:
+**If SANnav is down, storage traffic normally keeps going.** The zones are stored on the switches. But you get no alerts through it, and the charts have a gap. So let important switches also send their logs straight to your log tool.
 
-- **SANnav Management Portal** — single-fabric or multi-fabric management for day-to-day operations: zoning, firmware management, MAPS policies, performance dashboards, inventory, and event management. Deployed as a standalone virtual appliance (OVA/ISO).
-- **SANnav Global View** — aggregation layer for large environments with multiple portal instances. Provides a consolidated dashboard, cross-fabric health summary, and centralised alert aggregation.
+## How a Fabric Gets In
 
-## Deployment Topology
+1. You enter the address and the login of **one** switch, the *seed switch*.
+2. SANnav asks it for the rest of the fabric and adds all its switches.
+3. If the seed switch can't be reached two times, SANnav tries to choose another one by itself. It records event `SSMP-DISC-3013` when it loses the switch, and `SSMP-DISC-3009` when it changes to another.
 
-## Supported Hardware
+**Using FC routing?** Add the backbone fabric and each edge fabric separately. SANnav doesn't find one through the other.
 
-SANnav 3.0.1 manages Gen 6, Gen 7 and Gen 8 switches, and a few Gen 5 extension models. Each one needs a minimum Fabric OS version, so check the table in the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) before you upgrade. The switches and their ports are in the [model list](../../fabric-os/index.md#models).
+Source: [discovery](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-0x/Monitoring/v26396502.html).
 
-## Network Requirements
+## How Data Arrives
 
-| Communication | Protocol | Port | Direction |
-|---|---|---|---|
-| SANnav → switch | HTTPS | 443 | Outbound from SANnav |
-| SANnav → switch | SNMP v3 | 161/UDP | Outbound from SANnav |
-| Switch → SANnav | SNMP trap | 162/UDP | Inbound to SANnav |
-| Browser → SANnav | HTTPS | 443 | Inbound to SANnav |
-| SANnav → LDAP | LDAPS | 636 | Outbound from SANnav |
-| Portal → Global View | HTTPS | 443 | Outbound from Portal |
+| What | How | Port on SANnav |
+|---|---|---|
+| Alerts | SNMP traps and syslog | 162 UDP, and 6514 or 514 |
+| Performance data | The switch sends a stream (Fabric OS 9.0.1 and later) | 18082 and 19094 (19095 for IPv6) |
+| Settings and state | SANnav asks the switch | None. It goes out to 443, 22 and 161 on the switch |
 
-## VM Sizing
+**This explains a common puzzle:** alerts arrive, but the charts stay empty. Then it's usually port 18082 or 19094, because performance data takes its own way. All ports: [Ports](ports.md).
 
-SANnav is sized by switch **ports**, and not by switches. See [the sizes for version 3.0.1](index.md#size-of-the-management-portal-version-301).
+Source: [when performance data is missing](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-0x/v26513544/troubleshooting-snmp-and-telemetry-failures.html).
 
-## Internal Services
+## What's Inside
 
-![Internal Services](../../../../assets/san-brocade-sannav-architecture-how-it-works-mermaid-svg.svg)
+SANnav consists of many small services in containers, all on one server. You start and stop them together, with SANnav's own tools. **Don't change single containers.** See [Procedures](../operations/procedures.md).
 
-| Service | Role |
-|---|---|
-| Discovery engine | Continuous fabric topology polling via HTTPS/SNMP |
-| Event engine | SNMP trap processing, alert evaluation, email/SNMP forwarding |
-| MAPS analytics | MAPS policy violation monitoring and trending |
-| SAN analytics | I/O performance data ingestion and visualisation |
-| Image management | Firmware repository, staged upgrades |
-| Zone manager | Zoning configuration push, alias management |
-| Time-series DB | Performance metric retention (internal InfluxDB) |
-| PostgreSQL | Configuration, inventory, user, and event data |
+You get it as a ready-made VM (OVA), or install it on your own Linux server.
 
-## Integrations
+## Management Portal or Global View?
 
-| System | Integration |
-|---|---|
-| VMware vCenter | Pulls host WWN data for end-to-end path visibility |
-| ServiceNow / ticketing | Alert forwarding via email or webhook (HTTPS POST) |
-| SIEM | Syslog forwarding from SANnav; SNMP trap forwarding |
-| Active Directory / LDAP | User authentication and group-based role assignment |
+| | Management Portal | Global View |
+|---|---|---|
+| Job | Manages switches | Shows several portals together |
+| Needed? | Yes | Only if you have several portals |
+| Size | Up to 15,000 switch ports | Up to 20 portals |
 
----
+Sizes for the server: [Architecture](index.md#size-of-the-management-portal-version-301).
+
+Source: [the two products](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24250417.html).
+
+## If the Server Is Lost
+
+SANnav has a **disaster recovery** function with a second server on standby. Without it, you install SANnav again and restore the backup. A backup on the same server doesn't help you then. See [Backup & Restore](../operations/backup-restore.md).
+
+## Which Switches?
+
+SANnav 3.0.1 manages Gen 6, Gen 7 and Gen 8 switches, and a few Gen 5 extension models. Each needs a minimum version of Fabric OS. Check the table in the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) **before** you upgrade SANnav or a switch. Models: [Fabric OS](../../fabric-os/index.md#models).
+
+It doesn't replace the command line of the switches. For some repairs you still need it.
 
 ## See also
 
-- [Sannav — Design Standards](../design-standards/)
-- [Sannav — Integrations](../integrations/)
-- [Sannav — Deploy](../../deploy/)
+- [Brocade SANnav — Design Standards](design-standards.md)
+- [Brocade SANnav — Integrations](integrations.md)
+- [Fabric OS — How It Works](../../fabric-os/architecture/how-it-works.md)

@@ -18,9 +18,17 @@ Day-to-day Pure1 work: review alerts and health, watch capacity and performance,
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Daily: alerts"] --> W["Weekly: capacity,<br/>protection"] --> M["Monthly: security,<br/>lifecycle"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Daily: alerts"
+n_w: "Weekly: capacity,\nprotection"
+n_m: "Monthly: security,\nlifecycle"
+n_d -> n_w
+n_w -> n_m
 ```
 
 ## Routine

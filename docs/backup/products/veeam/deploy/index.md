@@ -15,7 +15,7 @@ From an empty server to the first backup that you have restored.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Backup\nserver"
 b: "vCenter"
 c: "Proxy and\nrepository"

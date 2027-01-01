@@ -12,7 +12,7 @@ An SCP sets the outer limit for whole accounts. It never gives rights. Not even 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Root SCP\nallows"
 o: "OU SCP\nallows"

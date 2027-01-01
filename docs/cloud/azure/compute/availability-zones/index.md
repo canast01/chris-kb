@@ -13,7 +13,7 @@ A zone is one or more data centers with their own power, cooling and network. If
 </div>
 
 ```d2
-direction: right
+direction: down
 
 lb: "Load balancer\n(all zones)"
 z1: "Zone 1" {

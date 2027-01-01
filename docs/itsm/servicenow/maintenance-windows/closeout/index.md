@@ -14,7 +14,7 @@ The last 20 minutes decide whether Monday is quiet. Check, switch monitoring bac
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Tests are good"
 m: "Monitoring on\nand green"

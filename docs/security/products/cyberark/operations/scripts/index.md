@@ -13,7 +13,7 @@ PowerShell scripts for common CyberArk jobs.
 </div>
 
 ```d2
-direction: right
+direction: down
 t: "Scheduled task"
 l: "Sign in"
 w: "Do one job"

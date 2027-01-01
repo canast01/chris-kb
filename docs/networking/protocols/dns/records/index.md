@@ -52,7 +52,7 @@ Always give `-RecordData` when you remove a record. Without it, **all** records 
 ## Change an address without an outage
 
 ```d2
-direction: right
+direction: down
 
 a: "Lower the TTL\nto 5 minutes"
 b: "Wait as long as\nthe OLD TTL"

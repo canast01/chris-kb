@@ -13,7 +13,7 @@ Sign your commits, check who made a tag, and protect connections and backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Your private key"
 b: "Signed commit"
 c: "List of trusted\npublic keys"

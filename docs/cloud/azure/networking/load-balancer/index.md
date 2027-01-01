@@ -13,7 +13,7 @@ The Azure load balancer spreads TCP and UDP connections over several servers. It
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Client"
 lb: "Load balancer\n10.100.9.10:1433"

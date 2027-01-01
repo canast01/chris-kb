@@ -13,7 +13,7 @@ How AWS works together with the systems you already have. In all cases, use a ro
 </div>
 
 ```d2
-direction: right
+direction: down
 
 ad: "Active Directory,\nEntra ID"
 dc: "Data center"

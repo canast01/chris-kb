@@ -12,7 +12,7 @@ Check after SAN, array, cabling or host work that every host still has all its p
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "ESXi host"
 a1: "Adapter 1"

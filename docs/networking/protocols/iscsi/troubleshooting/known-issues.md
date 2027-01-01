@@ -15,7 +15,7 @@ Common iSCSI problems, each with its cause and solution. For an unknown cause, s
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "Network\nVLAN, MTU, port 3260"
 l: "Login\nIQN, CHAP"

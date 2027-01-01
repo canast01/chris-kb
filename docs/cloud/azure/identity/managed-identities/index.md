@@ -13,7 +13,7 @@ An application in Azure can sign in without any password. Azure creates the iden
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM or app"
 i: "Token service\n169.254.169.254"

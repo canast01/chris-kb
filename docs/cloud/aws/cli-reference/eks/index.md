@@ -12,7 +12,7 @@ The AWS CLI manages the cluster, its nodes and its access. Everything inside the
 </div>
 
 ```d2
-direction: right
+direction: down
 
 y: "You\nIAM role"
 e: "Access entry"

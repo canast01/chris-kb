@@ -12,7 +12,7 @@ Who can see, use and change passwords, and who must approve it.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Person"
 g: "Group in\nActive Directory"
 s: "Rights on\nthe Safe"

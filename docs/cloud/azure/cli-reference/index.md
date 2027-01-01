@@ -13,7 +13,7 @@ The Azure CLI (`az`) does nearly everything that the portal does, and you can re
 </div>
 
 ```d2
-direction: right
+direction: down
 
 you: "You\n(with second factor)"
 app: "Script\n(managed identity)"

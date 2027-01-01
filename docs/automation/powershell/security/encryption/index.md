@@ -13,7 +13,7 @@ What PowerShell encrypts by itself, and what you must do.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Password"
 e: "Encrypted\nfile"
 s: "Script"

@@ -19,9 +19,19 @@ Running VMware Aria Automation day to day: checking pods and services, starting 
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Shell tasks need SSH or console access to an appliance as root.
 
-```mermaid
-flowchart LR
-    A["Pods healthy"] --> B["Logs forwarded"] --> C["Upgrades via<br/>Lifecycle"] --> D["Backups"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Pods healthy"
+n_b: "Logs forwarded"
+n_c: "Upgrades via\nLifecycle"
+n_d: "Backups"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Pages

@@ -21,9 +21,17 @@ Common VCF 9.0 problems and first checks from Broadcom's guide: deployment valid
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["First check"] --> F["Fix"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "First check"
+n_f: "Fix"
+n_s -> n_c
+n_c -> n_f
 ```
 
 | Symptom | First check |

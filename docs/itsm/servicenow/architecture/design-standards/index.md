@@ -13,7 +13,7 @@ Agreements that make the system understandable for everybody: names, priorities,
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Use the\nstandard"
 c: "Configure"

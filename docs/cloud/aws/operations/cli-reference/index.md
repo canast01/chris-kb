@@ -13,7 +13,7 @@ One page with the commands for a normal day. More commands for each service, wit
 </div>
 
 ```d2
-direction: right
+direction: down
 
 w: "Who and where?"
 a: "Alarms"

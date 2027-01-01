@@ -13,7 +13,7 @@ What to check in Venafi each day, week and month.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "Servers run"
 e: "No errors"
 x: "Nothing ends\nsoon"

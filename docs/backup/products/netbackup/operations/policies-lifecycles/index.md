@@ -13,7 +13,7 @@ What a backup policy decides, and how a storage lifecycle policy makes the extra
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Policy:\nwho, what, when"
 b: "First copy\non disk"
 d: "Second copy\nin the same domain"

@@ -13,7 +13,7 @@ The commands that you need most, by task.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "Look\ninventory, doc, config"
 t: "Test\n--syntax-check, --check"
 r: "Run\nansible-playbook"

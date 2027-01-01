@@ -13,7 +13,7 @@ A VPN gateway connects your office with Azure through an encrypted tunnel over t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 o: "Office" {
   r1: "Firewall 1"

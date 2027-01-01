@@ -24,7 +24,7 @@ Who may enter the recovery environment, how two people control the risky steps, 
 ## How access works
 
 ```d2
-direction: right
+direction: down
 
 u: "Named person\nclean workstation"
 m: "Multifactor sign-in\nIRE account"

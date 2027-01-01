@@ -13,7 +13,7 @@ A key in Key Vault never leaves the vault. Programs and services send something 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 st: "Storage or disk"
 dk: "Data key\n(encrypts the data)"

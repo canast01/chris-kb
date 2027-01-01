@@ -18,7 +18,7 @@ The AWS API needs only port 443 to the outside. Servers don't need an open port 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Internet"
 o: "Your office"

@@ -15,7 +15,7 @@ How EVS connects to your data center, to other VPCs and to AWS services. Everyth
 </div>
 
 ```d2
-direction: right
+direction: down
 
 dc: "Data center"
 dx: "Direct Connect\ngateway"

@@ -22,9 +22,19 @@ Collecting diagnostics for Omnissa Horizon 8: Log Collection in Horizon Console,
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Sign in to a Connection Server as a user in the Administrators role. Console log collection needs the
 Collection Operation Logs privilege.
 
-```mermaid
-flowchart LR
-    A["Raise log level"] --> B["Reproduce"] --> C["Generate bundle<br/>(vdm-sdct)"] --> D["Reset level"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Raise log level"
+n_b: "Reproduce"
+n_c: "Generate bundle\n(vdm-sdct)"
+n_d: "Reset level"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Horizon Console

@@ -22,7 +22,7 @@ Look at vCenter, the hosts, vSAN, NSX and monitoring at the start of your shift.
 Prefer commands? Use the [Daily Health Check](../health-checks/daily-health-check.md) instead. You don't need both.
 
 ```d2
-direction: right
+direction: down
 
 v: "1. vCenter"
 e: "2. ESXi"

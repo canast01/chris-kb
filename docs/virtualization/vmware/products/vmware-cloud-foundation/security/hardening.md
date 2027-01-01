@@ -19,9 +19,19 @@ Hardening VCF 9.0 based on Broadcom's guide: CA-signed certificates with automat
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page had settings we couldn't find in Broadcom's documents; they've been removed.
 
-```mermaid
-flowchart LR
-    A["CA-signed certs"] --> B["Password policy"] --> C["External SFTP<br/>backups"] --> D["sos checks"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "CA-signed certs"
+n_b: "Password policy"
+n_c: "External SFTP\nbackups"
+n_d: "sos checks"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

@@ -14,7 +14,7 @@ Short answers about versions, updates, restarts, Remote Desktop and backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Supported version"
 b: "Monthly updates"
 c: "Tested backups"

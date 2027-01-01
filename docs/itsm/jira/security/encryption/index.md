@@ -15,7 +15,7 @@ Protect Jira data on the network, in the database, in files and in backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "People"
 p: "Proxy"
 j: "Jira"

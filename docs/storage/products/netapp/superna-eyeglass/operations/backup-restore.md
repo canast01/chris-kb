@@ -18,10 +18,19 @@ Backing up and restoring the Superna Eyeglass appliance: the daily automatic bac
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. This protects the Eyeglass configuration, not your PowerScale data (SyncIQ and snapshots do that).
 
-```mermaid
-flowchart LR
-    A["Daily backup<br/>2:00 am"] --> B["/opt/superna/var/backup<br/>(7 days)"] --> C["Copy off<br/>the appliance"]
-    C --> D["Restore on a<br/>clean appliance"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Daily backup\n2:00 am"
+n_b: "/opt/superna/var/backup\n(7 days)"
+n_c: "Copy off\nthe appliance"
+n_d: "Restore on a\nclean appliance"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Backups

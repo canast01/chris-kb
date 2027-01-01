@@ -13,7 +13,7 @@ Every system has a person who decides about it. Without one, nobody updates it a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "New system"
 o: "Two owners"

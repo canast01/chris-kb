@@ -15,7 +15,7 @@ Common problems, their usual cause and the safe fix. Includes old fixes that you
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Symptom"
 b: "Read the log\nand the events"

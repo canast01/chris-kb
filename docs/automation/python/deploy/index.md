@@ -15,7 +15,7 @@ Set up a clean place for your Python scripts, on your computer and on a server.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Install Python"
 b: "Create a\nvirtual environment"
 c: "Install pinned\npackages"

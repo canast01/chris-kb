@@ -14,7 +14,7 @@ Look at VMs, start and stop them, change the size, and run a command without a n
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Running\n(you pay)"
 s: "Stopped\n(you still pay)"

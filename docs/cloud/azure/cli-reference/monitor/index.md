@@ -14,7 +14,7 @@ Find out who changed something, read metrics, search logs and create alerts. The
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Activity log\n(who changed what)"
 m: "Metrics\n(numbers)"

@@ -13,7 +13,7 @@ A new server is only ready when it is secured, monitored, backed up and recorded
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Base:\nname, time, updates"
 s: "Secure"

@@ -19,11 +19,21 @@ Forecasting capacity with VMware Aria Operations 8.18: how time remaining is pro
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Forecasts need enough history to be useful; new installations show less accurate projections at first.
 
-```mermaid
-flowchart LR
-    H["Usage history"] --> F["Forecast"] --> T["Time remaining"]
-    P["Policy: model,<br/>buffers"] --> T
-    T --> W["What-If plans"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_h: "Usage history"
+n_f: "Forecast"
+n_t: "Time remaining"
+n_p: "Policy: model,\nbuffers"
+n_w: "What-If plans"
+n_h -> n_f
+n_f -> n_t
+n_p -> n_t
+n_t -> n_w
 ```
 
 ## How It Works

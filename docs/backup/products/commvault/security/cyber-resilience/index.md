@@ -13,7 +13,7 @@ Find out whether a backup is clean, and practice a recovery in a place that atta
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Anomaly:\nsomething is\nunusual"
 t: "Threat Scan:\nis it infected?"
 k: "Keep the old\nbackups"

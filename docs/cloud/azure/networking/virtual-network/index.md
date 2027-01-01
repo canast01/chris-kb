@@ -13,7 +13,7 @@ A virtual network is your own private network in Azure. Servers in it can talk t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 hub: "Hub\n10.0.0.0/22" {
   gw: "Gateway"

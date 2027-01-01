@@ -12,7 +12,7 @@ A checklist to protect your certificate authority. Start with the templates, bec
 </div>
 
 ```d2
-direction: right
+direction: down
 t: "Templates\nwho may ask for what"
 c: "CA settings"
 w: "Old web pages"

@@ -21,10 +21,18 @@ Known limits of VMware Aria Operations 8.18 stated in Broadcom's documentation, 
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Broadcom's documents and have been
 removed.
 
-```mermaid
-flowchart LR
-    L["Limit"] --> G["8.18 guide"]
-    R["Release issues"] --> N["Release notes<br/>8.18.0 to 8.18.8"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "Limit"
+n_g: "8.18 guide"
+n_r: "Release issues"
+n_n: "Release notes\n8.18.0 to 8.18.8"
+n_l -> n_g
+n_r -> n_n
 ```
 
 | Limit | Details |

@@ -12,7 +12,7 @@ Which versions exist, and what changed in them.
 </div>
 
 ```d2
-direction: right
+direction: down
 o: "24.1 or older"
 m: "25.1"
 d: "24.3, 25.1,\n25.3, 26.1"

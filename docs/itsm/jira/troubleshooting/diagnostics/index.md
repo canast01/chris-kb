@@ -14,7 +14,7 @@ Collect the facts that explain a Jira problem.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Time and\nsymptom"
 b: "Logs"
 c: "Thread dumps"

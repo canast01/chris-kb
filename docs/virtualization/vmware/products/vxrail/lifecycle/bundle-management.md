@@ -16,11 +16,21 @@ Handling VxRail upgrade bundles: connected clusters get bundle information and p
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["Connected:<br/>automatic"] --> R["Update Advisor<br/>Report"]
-    B["Disconnected:<br/>2 small files"] --> R
-    R --> F["Full bundle"] --> U["Upgrade"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Connected:\nautomatic"
+n_r: "Update Advisor\nReport"
+n_b: "Disconnected:\n2 small files"
+n_f: "Full bundle"
+n_u: "Upgrade"
+n_a -> n_r
+n_b -> n_r
+n_r -> n_f
+n_f -> n_u
 ```
 
 - Back up VxRail Manager first; after the upgrade, replace the recovery bundle (`recoveryBundle.zip`) on the datastore.

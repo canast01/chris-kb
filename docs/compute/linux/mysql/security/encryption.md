@@ -13,7 +13,7 @@ Encrypt MySQL connections, tables and backups, and keep the keys safe.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "App"
 b: "MySQL"
 c: "Encrypted tables"

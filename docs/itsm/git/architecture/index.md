@@ -22,7 +22,7 @@ The parts of a Git setup, and how they work together.
 ## How the Parts Fit Together
 
 ```d2
-direction: right
+direction: down
 p: "Your computer\na full copy"
 s: "GitLab or GitHub\nthe shared copy"
 c: "Pipeline\ntests and releases"

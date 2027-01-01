@@ -15,7 +15,7 @@ The order for a new start: secure the root user, create accounts, set up sign-in
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Management account\nroot with MFA"
 b: "2. Organization\nand accounts"

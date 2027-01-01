@@ -13,7 +13,7 @@ Back up the database and the encryption key. One without the other is useless.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "SQL database"
 k: "Encryption key"
 b: "Backup storage"

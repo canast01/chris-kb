@@ -13,7 +13,7 @@ How to upgrade without breaking your playbooks, and how to get to platform versi
 </div>
 
 ```d2
-direction: right
+direction: down
 r: "Read the\nporting guide"
 n: "Install next\nto the old one"
 t: "Test with\n--check"

@@ -20,11 +20,19 @@ Role-based access control in VMware Aria Operations for Logs 8.18: users, predef
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Manage access in **Management > Access Control** as a Super Admin user, or a role with the Access control
 permission at Edit level.
 
-```mermaid
-flowchart LR
-    U["User or<br/>AD group"] --> R["Role"]
-    R --> P["Permissions"]
-    R --> D["Data sets<br/>(filters)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "User or\nAD group"
+n_r: "Role"
+n_p: "Permissions"
+n_d: "Data sets\n(filters)"
+n_u -> n_r
+n_r -> n_p
+n_r -> n_d
 ```
 
 ## How It Works

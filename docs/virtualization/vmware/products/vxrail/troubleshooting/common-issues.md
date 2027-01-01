@@ -21,9 +21,17 @@ Common VxRail 8.0.x problems and first checks from Dell's guide: health monitori
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["First check"] --> F["Fix"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "First check"
+n_f: "Fix"
+n_s -> n_c
+n_c -> n_f
 ```
 
 | Symptom | First check |

@@ -16,7 +16,7 @@ Which ports to open for requesting certificates, checking if they are revoked, a
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Clients"
 ca: "Issuing CA"
 w: "Web server\nCRL and CA files"

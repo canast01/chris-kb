@@ -19,9 +19,19 @@ How vSphere Supervisor works: enabling Workload Management turns a vSphere clust
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["vSphere admin:<br/>enable Supervisor"] --> B["Create vSphere<br/>Namespace"] --> C["Developer: kubectl<br/>vsphere login"] --> D["Create Cluster<br/>(v1beta1)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vSphere admin:\nenable Supervisor"
+n_b: "Create vSphere\nNamespace"
+n_c: "Developer: kubectl\nvsphere login"
+n_d: "Create Cluster\n(v1beta1)"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Part | What it is |

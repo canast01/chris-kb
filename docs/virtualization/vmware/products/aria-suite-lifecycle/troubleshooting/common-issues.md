@@ -21,9 +21,17 @@ Problems VMware Aria Suite Lifecycle 8.18's troubleshooting chapter documents, w
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Each row names the section of Broadcom's troubleshooting chapter that has the fix.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> T["Table below"] --> G["Guide section"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_t: "Table below"
+n_g: "Guide section"
+n_s -> n_t
+n_t -> n_g
 ```
 
 | Symptom | Guide section |

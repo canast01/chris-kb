@@ -18,9 +18,19 @@ FlashBlade design points from Everpure's public documentation: separate data VIP
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    N["Subnets,<br/>data VIPs"] --> P["Protocols:<br/>NFS, SMB, S3"] --> I["Identity"] --> R["Snapshots,<br/>replication"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_n: "Subnets,\ndata VIPs"
+n_p: "Protocols:\nNFS, SMB, S3"
+n_i: "Identity"
+n_r: "Snapshots,\nreplication"
+n_n -> n_p
+n_p -> n_i
+n_i -> n_r
 ```
 
 ## Design Points

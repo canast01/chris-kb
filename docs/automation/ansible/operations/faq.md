@@ -14,7 +14,7 @@ Short answers to the questions that people ask most.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Your question"
 a: "Short answer here"
 p: "Full page"

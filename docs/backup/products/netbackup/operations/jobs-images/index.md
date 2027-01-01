@@ -13,7 +13,7 @@ Control running jobs, and check, copy, bring back or remove the backups that the
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Job"
 i: "Backup image\nin the catalog"
 v: "Verify"

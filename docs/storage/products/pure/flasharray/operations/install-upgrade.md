@@ -18,9 +18,21 @@ Upgrading Purity//FA from Everpure's public guides: Pure1 self-service is the re
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    L["puresw list --catalog"] --> C["puresw check"] --> D["puresw download"] --> U["puresw upgrade"] --> V["Verify"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "puresw list --catalog"
+n_c: "puresw check"
+n_d: "puresw download"
+n_u: "puresw upgrade"
+n_v: "Verify"
+n_l -> n_c
+n_c -> n_d
+n_d -> n_u
+n_u -> n_v
 ```
 
 - Everpure recommends upgrading from Pure1 (self-service). Some upgrades are assisted by Everpure.

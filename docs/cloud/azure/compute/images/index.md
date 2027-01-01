@@ -13,7 +13,7 @@ An image is a template for new servers. With your own, every new server starts w
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Image from\nMicrosoft"
 b: "Build VM:\nupdates, settings"

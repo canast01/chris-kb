@@ -19,9 +19,19 @@ Design standards for VMware Aria Operations 8.18 from Broadcom's guide: size wit
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Sizing Guidelines<br/>KB 2093783"] --> N["Same-size<br/>analytics nodes"] --> H["HA or continuous<br/>availability"] --> D["DR with Site<br/>Recovery Manager"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Sizing Guidelines\nKB 2093783"
+n_n: "Same-size\nanalytics nodes"
+n_h: "HA or continuous\navailability"
+n_d: "DR with Site\nRecovery Manager"
+n_s -> n_n
+n_n -> n_h
+n_h -> n_d
 ```
 
 - Use the **Sizing Guidelines (KB 2093783)** for node sizes and object counts; the guide doesn't list them.

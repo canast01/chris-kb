@@ -15,7 +15,7 @@ AWS doesn't back up anything inside EVS. vSAN copies protect you from a failed h
 </div>
 
 ```d2
-direction: right
+direction: down
 
 evs: "EVS (zone A)" {
   a: "vCenter, NSX,\nSDDC Manager"

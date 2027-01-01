@@ -13,7 +13,7 @@ Learn certificates in five steps. Each step has pages to read, and one thing to 
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Understand"
 b: "2. Use"
 c: "3. Build"

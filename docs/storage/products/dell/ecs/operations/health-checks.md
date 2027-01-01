@@ -18,9 +18,21 @@ Daily ObjectScale (formerly ECS) checks through the Management REST API on port 
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    L["GET /login"] --> D["/dashboard/zones/localzone"] --> A["/vdc/alerts"] --> C["/object/capacity"] --> T["/tempfailedzone/"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "GET /login"
+n_d: "/dashboard/zones/localzone"
+n_a: "/vdc/alerts"
+n_c: "/object/capacity"
+n_t: "/tempfailedzone/"
+n_l -> n_d
+n_d -> n_a
+n_a -> n_c
+n_c -> n_t
 ```
 
 - Earlier versions of this page used an `ecscli` tool and REST paths that aren't in Dell's guide.

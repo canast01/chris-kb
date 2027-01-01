@@ -19,9 +19,17 @@ Access control in VMware Aria Automation 8.18: organization roles (Owner, Member
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    O["Organization role<br/>(Owner, Member)"] --> S["Service roles<br/>(Administrator, User, Viewer)"] --> P["Project roles<br/>(Administrator, Member, Viewer)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_o: "Organization role\n(Owner, Member)"
+n_s: "Service roles\n(Administrator, User, Viewer)"
+n_p: "Project roles\n(Administrator, Member, Viewer)"
+n_o -> n_s
+n_s -> n_p
 ```
 
 ## Role Types

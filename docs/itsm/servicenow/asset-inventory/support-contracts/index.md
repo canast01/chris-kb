@@ -13,7 +13,7 @@ Which contract covers which device, until when, and who renews it. So that nobod
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Draft"
 a: "Active"

@@ -18,9 +18,19 @@ FlashBlade authentication: directory services for management users (roles mapped
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Admin or script"] --> D["Directory or<br/>local user"] --> T["API token"] --> S["x-auth-token<br/>session"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Admin or script"
+n_d: "Directory or\nlocal user"
+n_t: "API token"
+n_s: "x-auth-token\nsession"
+n_u -> n_d
+n_d -> n_t
+n_t -> n_s
 ```
 
 - Use LDAPS and a read-only bind account.

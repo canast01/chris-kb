@@ -14,7 +14,7 @@ Every backup and every restore is a job. Look every day which ones failed, and w
 </div>
 
 ```d2
-direction: right
+direction: down
 
 j: "Job failed"
 e: "Read the error"

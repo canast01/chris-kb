@@ -21,9 +21,17 @@ Examples of known and fixed VxRail 8.0.x issues from Dell's release notes, such 
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Check Dell's release notes for your exact version; these are examples.
 
-```mermaid
-flowchart LR
-    E["Issue ID"] --> T["Release notes"] --> F["Fixed in version"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Issue ID"
+n_t: "Release notes"
+n_f: "Fixed in version"
+n_e -> n_t
+n_t -> n_f
 ```
 
 | Issue | Summary | Status |

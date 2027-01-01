@@ -12,7 +12,7 @@ Tags answer three questions: who owns it, who pays, and how important is it? Fiv
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Code\nTerraform, CloudFormation"
 s: "SCP\nrefuses without the tag"

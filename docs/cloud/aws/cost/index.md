@@ -12,7 +12,7 @@ First turn off what nobody needs, then choose the right size, and only then comm
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "1. See\nCost Explorer, tags"
 w: "2. Get warned\nbudgets, anomalies"

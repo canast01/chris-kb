@@ -13,7 +13,7 @@ Who may run what, and why the Ansible account is as powerful as root.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "Git\nwho may change playbooks"
 c: "Control node or platform\nwho may start them"
 a: "Ansible account\nroot on the servers"

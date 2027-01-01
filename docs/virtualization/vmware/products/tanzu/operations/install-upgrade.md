@@ -24,9 +24,19 @@ Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https
 - Updating a Supervisor can start a rolling update of its VKS clusters.
 - A Supervisor with Tiny control plane VMs should be scaled to Small first (see [Known Issues](../troubleshooting/known-issues.md)).
 
-```mermaid
-flowchart LR
-    A["Check release<br/>notes"] --> B["Upgrade vCenter"] --> C["Workload Management ><br/>Namespaces > Updates"] --> D["Update VKS<br/>service, clusters"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check release\nnotes"
+n_b: "Upgrade vCenter"
+n_c: "Workload Management >\nNamespaces > Updates"
+n_d: "Update VKS\nservice, clusters"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Install

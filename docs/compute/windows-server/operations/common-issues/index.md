@@ -13,7 +13,7 @@ Dated changes in Windows Server that can break something, and what to do about e
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the list"
 b: "Find the servers it affects"
 c: "Test the fix"

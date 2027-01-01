@@ -14,7 +14,7 @@ Test the API, measure the speed, and compare models fairly.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Does it answer?"
 b: "Is it fast enough?"
 c: "Is the answer good?"

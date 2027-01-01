@@ -13,7 +13,7 @@ How to back up repositories and servers, what each backup leaves out, and how to
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "Git server"
 b: "Backup\nother storage"
 s: "Secrets\nkept apart"

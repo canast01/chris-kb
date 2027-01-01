@@ -16,7 +16,7 @@ Which users and permissions RecoverPoint has, and how to limit who can start a f
     There are two products: **RecoverPoint** (classic, with appliances called RPAs) and **RecoverPoint for VMs** (RP4VMs, with virtual appliances). Their steps differ. This page uses copies of the vendor's guides, **some of them old**. Nothing here was run on a real system.
 
 ```d2
-direction: right
+direction: down
 u: "Person"
 r: "Role: a set of permissions"
 g: "Only the groups they need"

@@ -15,7 +15,7 @@ Set up PowerShell for automation, on your computer and on a server.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Install\nPowerShell 7"
 b: "Add modules"
 c: "Allow your\nscripts"

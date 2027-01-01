@@ -18,9 +18,19 @@ Hardening FlashBlade: directory login with roles, short-lived API tokens, manage
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    I["Identity"] --> A["Access policies"] --> L["Logging, NTP"] --> S["SafeMode, WORM"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Identity"
+n_a: "Access policies"
+n_l: "Logging, NTP"
+n_s: "SafeMode, WORM"
+n_i -> n_a
+n_a -> n_l
+n_l -> n_s
 ```
 
 - Earlier versions of this page used a `purefb` CLI that doesn't exist.

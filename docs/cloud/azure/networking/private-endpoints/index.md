@@ -13,7 +13,7 @@ A private endpoint gives an Azure service, for example a storage account, an add
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM"
 dns: "Private zone\nprivatelink.blob..."

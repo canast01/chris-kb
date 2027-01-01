@@ -12,7 +12,7 @@ IAM commands work the same in every Region. Before you delete a user, role or po
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Who am I?\nget-caller-identity"
 r: "Which rights?\nlist-attached-role-policies"

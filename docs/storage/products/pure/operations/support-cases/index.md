@@ -18,9 +18,17 @@ Opening an Everpure support case: check that phone home works, collect alerts an
 <!-- b1-ps -->
 These shared pages point to the product sections, which were rewritten from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official REST API specifications. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Diagnostics"] --> C["Pure1 Support Center"] --> R["Remote assist<br/>if asked"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Diagnostics"
+n_c: "Pure1 Support Center"
+n_r: "Remote assist\nif asked"
+n_d -> n_c
+n_c -> n_r
 ```
 
 - Earlier versions of this page used a `purecli` CLI and FlashBlade commands that don't exist.

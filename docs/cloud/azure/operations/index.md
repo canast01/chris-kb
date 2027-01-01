@@ -13,7 +13,7 @@ What to do every day, every week and every month, and where to find the commands
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Daily:\nalerts, backup"
 w: "Weekly:\nAdvisor, costs"

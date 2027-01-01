@@ -19,12 +19,21 @@ How VCF 9.0 is organised: a VCF private cloud holds one or more fleets; a fleet 
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    F["VCF fleet:<br/>VCF Operations, VCF Automation"] --> I1["VCF Instance:<br/>SDDC Manager, NSX, vCenter"]
-    F --> I2["VCF Instance"]
-    I1 --> M["Management domain"]
-    I1 --> W["Workload domains"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_f: "VCF fleet:\nVCF Operations, VCF Automation"
+n_i1: "VCF Instance:\nSDDC Manager, NSX, vCenter"
+n_i2: "VCF Instance"
+n_m: "Management domain"
+n_w: "Workload domains"
+n_f -> n_i1
+n_f -> n_i2
+n_i1 -> n_m
+n_i1 -> n_w
 ```
 
 - [How It Works](how-it-works.md): constructs and component nodes

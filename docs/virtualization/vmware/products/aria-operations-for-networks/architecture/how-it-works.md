@@ -19,10 +19,19 @@ How Aria Operations for Networks 6.14 works: collector VMs are paired with the p
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Shared secret<br/>from platform UI"] --> C["Collector VM"] -->|"paired"| P["Platform"]
-    F["Flows: IPFIX,<br/>NetFlow, sFlow"] --> C
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Shared secret\nfrom platform UI"
+n_c: "Collector VM"
+n_p: "Platform"
+n_f: "Flows: IPFIX,\nNetFlow, sFlow"
+n_s -> n_c
+n_c -> n_p: "paired"
+n_f -> n_c
 ```
 
 | Component | Role |

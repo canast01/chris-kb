@@ -14,7 +14,7 @@ After a larger incident: what happened, why, and what do we change? With a templ
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Timeline"
 w: "Why?\nSeveral times"

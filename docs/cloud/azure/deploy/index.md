@@ -14,7 +14,7 @@ A *landing zone* is the prepared ground: order, rules, network, logs and access 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "1. Access"
 m: "2. Groups"

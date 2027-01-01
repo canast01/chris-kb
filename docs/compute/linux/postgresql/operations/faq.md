@@ -14,7 +14,7 @@ Short answers about versions, memory, upgrades, replicas and backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Choose a supported version"
 b: "Test your backups"
 c: "Watch replicas and disk"

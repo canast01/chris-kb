@@ -14,7 +14,7 @@ Short answers to common questions about running Linux servers.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Supported version"
 b: "Regular updates"
 c: "Tested backups"

@@ -18,9 +18,19 @@ VxRail design requirements from Dell's guides: pick a cluster type (3–64 node 
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had rules we couldn't find in Dell's documents (for example that every node must be the
 same model); they've been replaced.
 
-```mermaid
-flowchart LR
-    A["Cluster type"] --> B["vCenter option"] --> C["Network plan"] --> D["LCM-only updates"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Cluster type"
+n_b: "vCenter option"
+n_c: "Network plan"
+n_d: "LCM-only updates"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Requirements

@@ -20,9 +20,17 @@ Common VMware Aria Operations for Logs 8.18 problems from Broadcom's troubleshoo
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> T["Table below"] --> G["Broadcom guide<br/>section"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_t: "Table below"
+n_g: "Broadcom guide\nsection"
+n_s -> n_t
+n_t -> n_g
 ```
 
 | Symptom | What Broadcom's guide says |

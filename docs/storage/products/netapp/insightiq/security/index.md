@@ -17,9 +17,19 @@ Security for Dell InsightIQ 6.4 from Dell's installation guide: the built-in adm
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    A["Strong passwords"] --> B["Verify OVA"] --> C["Limit ports"] --> D["LDAPS sign-in"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Strong passwords"
+n_b: "Verify OVA"
+n_c: "Limit ports"
+n_d: "LDAPS sign-in"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 

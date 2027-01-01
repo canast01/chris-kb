@@ -13,7 +13,7 @@ The most common tasks with the AWS CLI. For systems that will stay, write the sa
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Check the account,\nmake a backup"
 d: "Do it"

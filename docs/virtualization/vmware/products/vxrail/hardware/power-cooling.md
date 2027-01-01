@@ -17,9 +17,19 @@ Checking VxRail power and cooling: VxRail Manager's physical health views includ
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["VxRail Manager:<br/>power supplies"] --> B["Hardware events"] --> C["iDRAC detail"] --> D["SolVe procedure"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VxRail Manager:\npower supplies"
+n_b: "Hardware events"
+n_c: "iDRAC detail"
+n_d: "SolVe procedure"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 - Dell says to generate a SolVe Online for VxRail procedure before replacing hardware; without it there's a risk of data loss.

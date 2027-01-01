@@ -14,7 +14,7 @@ When does it hurt least, and how long does it really take? With a calculation an
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Prepare\n15 min"
 w: "Work\n60 min"

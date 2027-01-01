@@ -13,7 +13,7 @@ How to connect Jira to other systems, and what to check first.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "Git and builds"
 d: "Directory and\nsign-in service"
 j: "Jira"

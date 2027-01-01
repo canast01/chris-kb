@@ -12,7 +12,7 @@ A compliance review compares the rules with reality. Tools find the gaps. People
 </div>
 
 ```d2
-direction: right
+direction: down
 
 f: "Findings\nSecurity Hub, Config"
 s: "Sort by risk"

@@ -17,10 +17,19 @@ Dell ObjectScale (formerly ECS) is Dell's software-defined object storage: S3, S
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    C["S3 / Swift / Atmos / CAS clients"] --> V["VDC (site)"]
-    V --> RG["Replication group"] --> B["Namespaces and buckets"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "S3 / Swift / Atmos / CAS clients"
+n_v: "VDC (site)"
+n_rg: "Replication group"
+n_b: "Namespaces and buckets"
+n_c -> n_v
+n_v -> n_rg
+n_rg -> n_b
 ```
 
 <div class="kb-grid kb-grid-3">

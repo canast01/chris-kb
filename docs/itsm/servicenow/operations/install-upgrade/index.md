@@ -13,7 +13,7 @@ You don't install an instance yourself. Your work in an upgrade is the test: wha
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Clone production\nto test"
 t: "Upgrade test,\nresolve skipped records"

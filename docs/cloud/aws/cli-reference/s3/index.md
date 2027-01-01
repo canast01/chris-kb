@@ -12,7 +12,7 @@ description: "AWS CLI for S3: list and copy files, sync safely with dryrun, temp
 </div>
 
 ```d2
-direction: right
+direction: down
 
 l: "Local folder"
 b: "Bucket"

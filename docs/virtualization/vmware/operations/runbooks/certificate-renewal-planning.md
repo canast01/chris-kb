@@ -12,7 +12,7 @@ Plan here first. Then do the work with the [Certificate Rotation Runbook](certif
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Which certificate?\nWhen does it expire?"
 b: "2. Who signs it?\nVMCA or your own CA"

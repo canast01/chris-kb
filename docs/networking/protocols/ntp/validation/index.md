@@ -12,7 +12,7 @@ Check three things: a selected source, a small offset, and more than one source 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Source\nselected?"
 b: "Offset\nsmall?"

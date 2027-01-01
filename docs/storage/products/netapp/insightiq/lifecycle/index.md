@@ -15,9 +15,19 @@ Upgrade paths for Dell InsightIQ from Dell's 6.4.0 installation guide: direct fr
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    A["6.0.1 / 6.0.2"] --> B["6.1.0"] --> C["6.2.0 or 6.3.0"] --> D["6.4.0"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "6.0.1 / 6.0.2"
+n_b: "6.1.0"
+n_c: "6.2.0 or 6.3.0"
+n_d: "6.4.0"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Earlier versions of this page gave a version matrix and support dates we couldn't check; they've been
 removed.

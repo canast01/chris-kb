@@ -13,7 +13,7 @@ Copy a full storage VM with its shares and settings, switch to the copy, and go 
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "svm1\nclients work here"
 b: "svm1_dr\nstopped"
 a -> b: "1. data and settings"

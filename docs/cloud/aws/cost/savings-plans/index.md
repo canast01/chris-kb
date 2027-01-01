@@ -12,7 +12,7 @@ With a Savings Plan, you promise to spend a certain amount per hour for one or t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Usage in one hour"
 p: "Savings Plan\n10 dollars per hour"

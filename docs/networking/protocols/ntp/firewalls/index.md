@@ -12,7 +12,7 @@ A client needs one rule: UDP to port 123 of the time server. Don't limit the cli
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Client\nany port above 1023"
 f: "Firewall"

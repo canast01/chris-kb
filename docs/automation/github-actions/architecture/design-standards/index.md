@@ -13,7 +13,7 @@ Our rules for workflows that are safe, easy to read, and don't surprise you.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Few rights\npermissions"
 v: "Fixed versions\nlockfile or SHA"
 t: "Time limit\ntimeout-minutes"

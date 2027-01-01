@@ -13,7 +13,7 @@ A policy does nothing until you assign it. The assignment says where it applies,
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Definition or\ninitiative"
 a: "Assignment:\nplace, values, mode"

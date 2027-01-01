@@ -13,7 +13,7 @@ A network security group (NSG) is a list of rules: who may talk to whom, on whic
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Internet"
 s: "Rules of\nthe subnet"

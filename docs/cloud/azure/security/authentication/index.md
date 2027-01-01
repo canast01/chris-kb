@@ -13,7 +13,7 @@ A password alone no longer protects anything. This page shows which second facto
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User"
 e: "Entra ID"

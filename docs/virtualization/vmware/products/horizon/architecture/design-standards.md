@@ -19,10 +19,19 @@ Design standards for Omnissa Horizon 8 from Omnissa's architecture guide: 4,000 
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Check Omnissa's Configuration Maximums for current numbers.
 
-```mermaid
-flowchart LR
-    CS["Connection Server:<br/>4,000 sessions"] --> P["Pod: up to 7 CS,<br/>20,000 sessions"] --> B["Resource blocks<br/>(vCenter each)"]
-    P --> CPA["Cloud Pod Architecture:<br/>up to 250,000 sessions"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_cs: "Connection Server:\n4,000 sessions"
+n_p: "Pod: up to 7 CS,\n20,000 sessions"
+n_b: "Resource blocks\n(vCenter each)"
+n_cpa: "Cloud Pod Architecture:\nup to 250,000 sessions"
+n_cs -> n_p
+n_p -> n_b
+n_p -> n_cpa
 ```
 
 | Item | Limit or guidance |

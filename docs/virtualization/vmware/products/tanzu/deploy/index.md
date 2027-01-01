@@ -27,9 +27,21 @@ Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https
 - A networking stack ready: NSX, or a vSphere Distributed Switch with Avi or HAProxy
   ([Networking](../architecture/ports.md)).
 
-```mermaid
-flowchart LR
-    A["Cluster: HA, DRS,<br/>shared storage"] --> B["Storage policies"] --> C["NSX or VDS +<br/>load balancer"] --> D["Workload Management<br/>> Get Started"] --> E["Licence"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Cluster: HA, DRS,\nshared storage"
+n_b: "Storage policies"
+n_c: "NSX or VDS +\nload balancer"
+n_d: "Workload Management\n> Get Started"
+n_e: "Licence"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Steps

@@ -34,7 +34,7 @@ A service can't be better than what it depends on. If a tier 1 application needs
 ## Choose a strategy
 
 ```d2
-direction: right
+direction: down
 
 a: "Backup and restore\nrebuild, then restore"
 b: "Pilot light\ndata live, servers off"

@@ -13,7 +13,7 @@ Before you search at your own place: is Azure itself all right? Then look at wha
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "1. Service Health:\nis it Microsoft?"
 a: "2. Activity log:\nwhat changed?"

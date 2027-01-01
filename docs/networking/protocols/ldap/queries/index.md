@@ -12,7 +12,7 @@ A query has a starting point, a depth, a filter, and a list of attributes. Keep 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Base DN\nwhere to start"
 s: "Scope\nhow deep"

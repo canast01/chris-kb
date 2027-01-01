@@ -12,7 +12,7 @@ How the Vault encrypts data, and how to look after its keys.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Password"
 k: "Its own key\n(AES-256)"
 s: "Server key\n(Operator)"

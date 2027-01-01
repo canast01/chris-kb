@@ -13,7 +13,7 @@ The `gh` commands for GitHub Actions. Most of them only read.
 </div>
 
 ```d2
-direction: right
+direction: down
 l: "gh run list\nfind the run"
 v: "gh run view\nsee the error"
 r: "gh run rerun\ntry again"

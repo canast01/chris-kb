@@ -23,7 +23,7 @@ What to have ready before you hand a problem to another team or to vendor suppor
     **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ```d2
-direction: right
+direction: down
 
 i: "Who is affected?\nImpact"
 f: "Facts\ntime, objects, error"

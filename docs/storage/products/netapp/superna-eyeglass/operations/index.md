@@ -18,9 +18,19 @@ Running Superna Eyeglass Disaster Recovery Edition day to day: watching DR readi
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Sign in to the web interface with Chrome, or over SSH for igls commands.
 
-```mermaid
-flowchart LR
-    A["Appliance healthy"] --> B["DR Dashboard<br/>all OK"] --> C["Replication jobs<br/>running"] --> D["Backups kept"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Appliance healthy"
+n_b: "DR Dashboard\nall OK"
+n_c: "Replication jobs\nrunning"
+n_d: "Backups kept"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Daily

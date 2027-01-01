@@ -18,9 +18,19 @@ Working with Dell support for VxRail: register a Dell Support account and link i
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used commands and API paths that aren't in Dell's documents; they've been
 removed.
 
-```mermaid
-flowchart LR
-    A["Dell Support<br/>account"] --> B["Link in<br/>VxRail Manager"] --> C["Service connectivity"] --> D["SRs, updates"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Dell Support\naccount"
+n_b: "Link in\nVxRail Manager"
+n_c: "Service connectivity"
+n_d: "SRs, updates"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Setup

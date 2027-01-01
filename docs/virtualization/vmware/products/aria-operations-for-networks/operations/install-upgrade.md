@@ -25,9 +25,21 @@ Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** document
 - Raise **Settings > System Configuration > User Session Timeout** to at least two hours.
 - Note counts to compare afterwards (VMs, firewall rules, security groups).
 
-```mermaid
-flowchart LR
-    A["Back up,<br/>snapshot"] --> B["Check space"] --> C["Upload bundle,<br/>check MD5"] --> D["Upgrade"] --> E["Compare counts"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Back up,\nsnapshot"
+n_b: "Check space"
+n_c: "Upload bundle,\ncheck MD5"
+n_d: "Upgrade"
+n_e: "Compare counts"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Install

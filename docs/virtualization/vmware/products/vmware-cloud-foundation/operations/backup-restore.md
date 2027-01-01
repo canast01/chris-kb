@@ -23,10 +23,18 @@ Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](
   Broadcom lists (256-bit ECDSA, 2048-bit RSA, SHA-2 host key algorithms); SHA-1 isn't supported.
 - Take extra backups before upgrades, after recoveries and after fixing failed workflows.
 
-```mermaid
-flowchart LR
-    A["SFTP target"] --> B["SDDC Manager,<br/>NSX, vCenter"]
-    C["Image-based"] --> D["VCF Operations,<br/>logs, networks"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "SFTP target"
+n_b: "SDDC Manager,\nNSX, vCenter"
+n_c: "Image-based"
+n_d: "VCF Operations,\nlogs, networks"
+n_a -> n_b
+n_c -> n_d
 ```
 
 ## Methods

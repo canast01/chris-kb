@@ -13,7 +13,7 @@ When to ask Cohesity for help, and what to send.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "Save\nevidence"
 c: "Open\na case"
 u: "Send\nthe files"

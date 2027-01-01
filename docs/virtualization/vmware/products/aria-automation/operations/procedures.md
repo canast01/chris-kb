@@ -20,9 +20,21 @@ Procedures for VMware Aria Automation 8.18 from Broadcom's guide: shutting down 
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Run shell commands over SSH or the VM console as root. Broadcom says to avoid `vracli reset vidm`: it resets
 Workspace ONE Access settings and breaks the link between users and their resources.
 
-```mermaid
-flowchart LR
-    A["deploy.sh --shutdown"] --> B["Power off<br/>appliances"] --> C["Start vIDM and<br/>load balancers"] --> D["Power on, run<br/>deploy.sh"] --> E["Check pods"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "deploy.sh --shutdown"
+n_b: "Power off\nappliances"
+n_c: "Start vIDM and\nload balancers"
+n_d: "Power on, run\ndeploy.sh"
+n_e: "Check pods"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 **Shut down**

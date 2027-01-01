@@ -13,7 +13,7 @@ The network in Azure: address ranges, rules for who may talk to whom, ways to th
 </div>
 
 ```d2
-direction: right
+direction: down
 
 office: "Your office"
 hub: "Hub network" {

@@ -12,7 +12,7 @@ EC2 instances are virtual machines. Most problems come from three things: networ
 </div>
 
 ```d2
-direction: right
+direction: down
 
 ami: "AMI\nimage"
 i: "Instance\nm7g.large"

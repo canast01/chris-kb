@@ -102,15 +102,26 @@ recovery:
 
 How the objects build on each other (from Dell's CLI guide):
 
-```mermaid
-flowchart LR
-    A["Back-end LUN"] -->|"storage-volume claim"| A2["Claimed storage volume"]
-    A2 -->|"extent create"| B["Extent"]
-    B -->|"local-device create"| C["Local device"]
-    C -->|"ds dd create (Metro)"| D["Distributed device"]
-    C -->|"virtual-volume create"| E["Virtual volume"]
-    D -->|"virtual-volume create"| E
-    E -->|"export storage-view addvirtualvolume"| F["Host sees the volume"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Back-end LUN"
+n_a2: "Claimed storage volume"
+n_b: "Extent"
+n_c: "Local device"
+n_d: "Distributed device"
+n_e: "Virtual volume"
+n_f: "Host sees the volume"
+n_a -> n_a2: "storage-volume claim"
+n_a2 -> n_b: "extent create"
+n_b -> n_c: "local-device create"
+n_c -> n_d: "ds dd create (Metro)"
+n_c -> n_e: "virtual-volume create"
+n_d -> n_e: "virtual-volume create"
+n_e -> n_f: "export storage-view addvirtualvolume"
 ```
 
 Each step changes the configuration. Check names and paths with `ll` before you start.

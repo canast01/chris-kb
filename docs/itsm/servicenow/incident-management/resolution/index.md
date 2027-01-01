@@ -13,7 +13,7 @@ The service runs again. Now confirm it, write it down so that others find it, an
 </div>
 
 ```d2
-direction: right
+direction: down
 
 f: "Service runs again"
 c: "User confirms"

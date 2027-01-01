@@ -19,9 +19,17 @@ Access control in VMware Aria Suite Lifecycle 8.18: admin@local, the LCM Cloud A
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["vIDM user<br/>or group"] --> R["Lifecycle role"] --> S["Services they<br/>can use"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "vIDM user\nor group"
+n_r: "Lifecycle role"
+n_s: "Services they\ncan use"
+n_u -> n_r
+n_r -> n_s
 ```
 
 ## Roles

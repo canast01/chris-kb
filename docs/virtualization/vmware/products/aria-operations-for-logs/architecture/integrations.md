@@ -19,13 +19,23 @@ What VMware Aria Operations for Logs 8.18 connects to, from Broadcom's documenta
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    V["vSphere"] --> L["Aria Operations<br/>for Logs"]
-    A["Agents"] --> L
-    L --> O["Aria Operations<br/>(alerts, launch in context)"]
-    L --> F["Forwarding<br/>destinations"]
-    D["AD / Workspace ONE"] --> L
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "vSphere"
+n_l: "Aria Operations\nfor Logs"
+n_a: "Agents"
+n_o: "Aria Operations\n(alerts, launch in context)"
+n_f: "Forwarding\ndestinations"
+n_d: "AD / Workspace ONE"
+n_v -> n_l
+n_a -> n_l
+n_l -> n_o
+n_l -> n_f
+n_d -> n_l
 ```
 
 | Integration | What it does |

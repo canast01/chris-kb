@@ -22,9 +22,19 @@ Collecting diagnostics for VxRail 8.0.x from Dell's guide: log bundles from VxRa
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used commands that aren't in Dell's documents; they've been removed. A full
 bundle can take a long time.
 
-```mermaid
-flowchart LR
-    A["UI, CLI or API"] --> B["Log bundle"] --> C["/tmp/mystic/dc/"] --> D["Attach to SR"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "UI, CLI or API"
+n_b: "Log bundle"
+n_c: "/tmp/mystic/dc/"
+n_d: "Attach to SR"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## From the CLI

@@ -13,7 +13,7 @@ Short answers to common questions about Veeam.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Question"
 b: "Short answer\nhere"
 c: "Page with\nthe steps"

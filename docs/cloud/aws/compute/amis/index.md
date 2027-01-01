@@ -12,7 +12,7 @@ An AMI is the template for new servers. Build your own regularly from a patched 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "AWS image\nnewest version"
 p: "Pipeline\npatches, agents, settings"

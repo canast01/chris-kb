@@ -15,10 +15,17 @@ Command-line tools for Dell InsightIQ 6.4 that Dell's installation guide documen
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    A["SSH to InsightIQ host"] --> B["scripts in<br/>/usr/share/storagemonitoring/scripts"]
-    A --> C["showupg"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "SSH to InsightIQ host"
+n_b: "scripts in\n/usr/share/storagemonitoring/scripts"
+n_c: "showupg"
+n_a -> n_b
+n_a -> n_c
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Earlier versions of this page showed service commands and API calls we couldn't check; they've been removed.
 

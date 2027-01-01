@@ -16,7 +16,7 @@ Check vSphere once a day with commands. Every command here only reads.
 Prefer to click? Use the [Morning Health Check](../morning-health-check/index.md) instead. You don't need both.
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Hosts\nand clusters"
 b: "2. Datastores"

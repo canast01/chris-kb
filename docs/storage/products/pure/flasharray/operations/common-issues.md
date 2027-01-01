@@ -18,9 +18,17 @@ Common FlashArray operational issues and first checks from Everpure's public gui
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["First check"] --> F["Fix or<br/>Everpure support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "First check"
+n_f: "Fix or\nEverpure support"
+n_s -> n_c
+n_c -> n_f
 ```
 
 - Collect the facts first: alerts, recent changes and the affected hosts.

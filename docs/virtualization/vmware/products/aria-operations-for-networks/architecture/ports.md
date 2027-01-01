@@ -23,12 +23,20 @@ Interfaces for Aria Operations for Networks 6.14: the web UI and /api/ni REST AP
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page listed API paths that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Admin"] -->|"HTTPS 443"| P["Platform UI, /api/ni"]
-    A -->|"SSH, consoleuser"| P
-    C["Collector"] --> P
-    E["Flow exporters"] -->|"IPFIX, NetFlow, sFlow"| C
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 18
+(* <-> *)[*].style.font-size: 18
+n_a: "Admin"
+n_p: "Platform UI, /api/ni"
+n_c: "Collector"
+n_e: "Flow exporters"
+n_a -> n_p: "HTTPS 443"
+n_a -> n_p: "SSH, consoleuser"
+n_c -> n_p
+n_e -> n_c: "IPFIX, NetFlow, sFlow"
 ```
 
 | Interface | Where |

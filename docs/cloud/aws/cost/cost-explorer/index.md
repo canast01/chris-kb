@@ -12,7 +12,7 @@ Cost Explorer shows what you paid, for which service, in which account and on wh
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Costs are higher"
 d: "By day:\nsince when?"

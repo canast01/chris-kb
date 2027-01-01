@@ -13,7 +13,7 @@ Tags are small labels on resources: who owns it, what is it for, who pays. A few
 </div>
 
 ```d2
-direction: right
+direction: down
 
 rg: "Resource group\nowner, environment"
 p: "Policy copies\nthe tags"

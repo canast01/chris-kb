@@ -13,7 +13,7 @@ Give each job its own account, with only the rights that it needs.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "One job"
 l: "Its own account\non the server"
 a: "Its own account\nin the target"

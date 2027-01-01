@@ -17,7 +17,7 @@ Which ports to open for GitLab and GitHub Enterprise Server, and how to test the
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Users and runners"
 g: "Git server"
 a: "Admins"

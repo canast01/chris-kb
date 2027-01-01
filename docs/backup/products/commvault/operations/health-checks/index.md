@@ -14,7 +14,7 @@ What to check each day, week and month, and what a good result looks like.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Failed jobs"
 d: "DR backup"
 m: "MediaAgents"

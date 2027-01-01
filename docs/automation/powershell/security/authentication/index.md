@@ -13,7 +13,7 @@ How PowerShell checks who you are, and how scripts get their passwords.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Your computer"
 b: "Server B"
 c: "File share C"

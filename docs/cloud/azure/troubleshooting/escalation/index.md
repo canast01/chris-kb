@@ -13,7 +13,7 @@ When to open a case with Microsoft, how quickly they answer, and what they need 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Collect facts"
 s: "Check for\nsecrets"

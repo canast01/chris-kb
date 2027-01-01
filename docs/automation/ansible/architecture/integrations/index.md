@@ -13,7 +13,7 @@ Connect Ansible to other systems without putting passwords in the wrong place.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Git, GitHub Actions\nor Jenkins"
 a: "Ansible"

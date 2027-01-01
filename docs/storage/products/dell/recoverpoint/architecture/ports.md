@@ -21,7 +21,7 @@ Which ports RecoverPoint needs between sites, inside a cluster, and to other ser
     The old lists on this site **were wrong and didn't match each other**. If you used one for a firewall rule, compare the rule with Dell's Security Configuration Guide for your version. **Don't remove a live rule until the network owner has checked what uses it.**
 
 ```d2
-direction: right
+direction: down
 adm: "Admin computers"
 a: "RecoverPoint cluster: site A"
 b: "RecoverPoint cluster: site B"

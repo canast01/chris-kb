@@ -20,9 +20,17 @@ Escalating FlashBlade issues to Everpure Technical Services: check the support c
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Diagnostics"] --> C["Open case"] --> R["Remote assist<br/>if asked"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Diagnostics"
+n_c: "Open case"
+n_r: "Remote assist\nif asked"
+n_d -> n_c
+n_c -> n_r
 ```
 
 ## Steps

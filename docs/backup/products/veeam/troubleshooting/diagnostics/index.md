@@ -13,7 +13,7 @@ Where to look, in which order, and how to collect logs.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Job\nstatistics"
 b: "2. Task\nlog"
 c: "3. Name\nand port"

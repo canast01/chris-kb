@@ -13,7 +13,7 @@ What to check each day, week and month on a Git server, and in one repository.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Each day\nservices, backup, disk"
 w: "Each week\nerrors, runners"
 m: "Each month\nupdate, restore test"

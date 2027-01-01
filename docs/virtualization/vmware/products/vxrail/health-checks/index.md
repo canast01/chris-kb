@@ -17,9 +17,19 @@ A runnable VxRail health routine from Dell's documentation: VxRail health and ev
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["vSphere Client<br/>VxRail views"] --> B["API /system,<br/>/hosts"] --> C["Heartbeat, drift"] --> D["Backup"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vSphere Client\nVxRail views"
+n_b: "API /system,\n/hosts"
+n_c: "Heartbeat, drift"
+n_d: "Backup"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

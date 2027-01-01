@@ -18,9 +18,19 @@ Common FlashBlade tasks with commands from Everpure's public documents: create a
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    V["Data VIP"] --> F["File system"] --> P["Protocols"] --> S["S3 account,<br/>user, bucket"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "Data VIP"
+n_f: "File system"
+n_p: "Protocols"
+n_s: "S3 account,\nuser, bucket"
+n_v -> n_f
+n_f -> n_p
+n_p -> n_s
 ```
 
 - Earlier versions of this page used a `purefb` CLI that doesn't exist.

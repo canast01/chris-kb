@@ -12,7 +12,7 @@ A tag on a resource isn't on the bill yet. You have to turn it on in the managem
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "1. Resource gets\nthe tag cost-center"
 w: "2. Wait up to\n24 hours"

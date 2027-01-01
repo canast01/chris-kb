@@ -13,7 +13,7 @@ Roles say what somebody may do. Access rules (ACLs) check it on every table and 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Person"
 g: "Group"

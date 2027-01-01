@@ -12,7 +12,7 @@ A budget warns you, but it doesn't stop anything. The data is some hours old, so
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Costs\nupdated up to\n3 times a day"
 b: "Budget\n1,000 per month"

@@ -15,7 +15,7 @@ What the messages of GitHub Actions mean, and what to do. Search this page for a
 </div>
 
 ```d2
-direction: right
+direction: down
 m: "Copy a part of\nthe message"
 s: "Search this page"
 d: "Not here?\nDiagnostics"

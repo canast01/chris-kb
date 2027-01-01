@@ -18,9 +18,21 @@ A study path to the Everpure Certified FlashBlade Storage Professional (FBSP) ex
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Array admin 20%"] --> P["Protocols 30%"] --> M["Monitoring 10%"] --> C["Resilience 20%"] --> T["Troubleshooting 20%"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Array admin 20%"
+n_p: "Protocols 30%"
+n_m: "Monitoring 10%"
+n_c: "Resilience 20%"
+n_t: "Troubleshooting 20%"
+n_a -> n_p
+n_p -> n_m
+n_m -> n_c
+n_c -> n_t
 ```
 
 ## FBSP Exam

@@ -19,10 +19,18 @@ Security for Aria Operations for Networks 6.14: local, LDAP and VMware Identity 
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Local, LDAP,<br/>vIDM users"] --> R["Admin, Member,<br/>Auditor"]
-    C["Certificates"] --> V["Data source validation,<br/>custom UI cert"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Local, LDAP,\nvIDM users"
+n_r: "Admin, Member,\nAuditor"
+n_c: "Certificates"
+n_v: "Data source validation,\ncustom UI cert"
+n_u -> n_r
+n_c -> n_v
 ```
 
 ## Pages

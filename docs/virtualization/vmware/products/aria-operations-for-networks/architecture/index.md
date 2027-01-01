@@ -19,9 +19,19 @@ Aria Operations for Networks 6.14 has two VM types: collectors gather data from 
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Data sources:<br/>vCenter, NSX, devices,<br/>NetFlow/IPFIX"] --> C["Collector VMs"] --> P["Platform VM(s)"] --> U["Web UI and<br/>/api/ni API"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Data sources:\nvCenter, NSX, devices,\nNetFlow/IPFIX"
+n_c: "Collector VMs"
+n_p: "Platform VM(s)"
+n_u: "Web UI and\n/api/ni API"
+n_d -> n_c
+n_c -> n_p
+n_p -> n_u
 ```
 
 - [How It Works](how-it-works.md): platform, collectors, data sources

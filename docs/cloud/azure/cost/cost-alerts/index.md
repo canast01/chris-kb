@@ -13,7 +13,7 @@ A budget notices that the month becomes too expensive. An anomaly alert notices 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Costs of the day"
 f: "Expected from\nthe last 60 days"

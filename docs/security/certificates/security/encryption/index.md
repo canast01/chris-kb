@@ -12,7 +12,7 @@ How to keep private keys safe, and which keys and TLS versions to use.
 </div>
 
 ```d2
-direction: right
+direction: down
 h: "HSM\nkey can't leave"
 s: "Software key\ncan't be exported"
 f: "Key in a file\neasy to copy"

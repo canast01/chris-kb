@@ -18,9 +18,19 @@ RASR (Rapid Appliance Self Recovery) reinstalls a VxRail node from a factory ima
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had a step-by-step procedure we couldn't check against Dell's documents; it's
 been removed. Use Dell's SolVe Online procedure for your exact version.
 
-```mermaid
-flowchart LR
-    A["Node needs<br/>reimage"] --> B["Dell SR"] --> C["SolVe RASR<br/>procedure"] --> D["Add node back"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Node needs\nreimage"
+n_b: "Dell SR"
+n_c: "SolVe RASR\nprocedure"
+n_d: "Add node back"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## What We Know from Dell's Documents

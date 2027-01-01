@@ -19,9 +19,17 @@ Answers to common Superna Eyeglass Disaster Recovery Edition questions from Supe
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    Q["Question"] --> F["This FAQ"] --> S["docs.superna.io"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_q: "Question"
+n_f: "This FAQ"
+n_s: "docs.superna.io"
+n_q -> n_f
+n_f -> n_s
 ```
 
 ### Is Superna Eyeglass a NetApp product?

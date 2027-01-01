@@ -13,7 +13,7 @@ How APEX storage fits together: deployment types, shared responsibilities, suppo
 </div>
 
 ```d2
-direction: right
+direction: down
 
 apps: "Your applications" {shape: rectangle}
 array: "Storage system" {shape: rectangle}

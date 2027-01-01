@@ -21,9 +21,17 @@ Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https
 Supervisor's control plane address. Earlier versions of this page used a `--username` flag; Broadcom's flag is
 `--vsphere-username`.
 
-```mermaid
-flowchart LR
-    L["kubectl vsphere login"] --> C["kubectl config<br/>use-context"] --> G["kubectl get ..."]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "kubectl vsphere login"
+n_c: "kubectl config\nuse-context"
+n_g: "kubectl get ..."
+n_l -> n_c
+n_c -> n_g
 ```
 
 ## Sign In

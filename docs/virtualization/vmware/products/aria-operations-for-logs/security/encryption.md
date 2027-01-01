@@ -19,11 +19,19 @@ Encryption in VMware Aria Operations for Logs 8.18: custom SSL certificates for 
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Certificate and FIPS settings need a Super Admin user. Once turned on, FIPS can't be turned off.
 
-```mermaid
-flowchart LR
-    S["Sources"] -->|"TLS: 1514, 6514, 9543"| L["Nodes"]
-    U["Users"] -->|"HTTPS 443"| L
-    L -->|"Thrift over SSL<br/>(with FIPS)"| L2["Other nodes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 18
+(* <-> *)[*].style.font-size: 18
+n_s: "Sources"
+n_l: "Nodes"
+n_u: "Users"
+n_l2: "Other nodes"
+n_s -> n_l: "TLS: 1514, 6514, 9543"
+n_u -> n_l: "HTTPS 443"
+n_l -> n_l2: "Thrift over SSL\n(with FIPS)"
 ```
 
 ## Certificates

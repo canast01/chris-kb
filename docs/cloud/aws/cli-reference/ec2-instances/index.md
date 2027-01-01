@@ -12,7 +12,7 @@ Find the right server by its name or address first, and then work with its ID. S
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "running"
 s: "stopped\nno costs for the server,\nbut for the disks"

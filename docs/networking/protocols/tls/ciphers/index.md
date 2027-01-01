@@ -12,7 +12,7 @@ A cipher suite says how client and server agree on a key and encrypt the data. W
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "ECDHE-RSA-AES128-GCM-SHA256" {
   a: "ECDHE\nagree on a new key"

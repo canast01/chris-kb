@@ -13,7 +13,7 @@ The internet gateway connects a VPC with the internet. It has no speed limit, ca
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Internet"
 g: "1. Internet gateway\nattached to the VPC"

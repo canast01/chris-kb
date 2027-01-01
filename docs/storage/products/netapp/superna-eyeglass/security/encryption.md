@@ -18,9 +18,17 @@ Encryption in Superna Eyeglass Disaster Recovery Edition: HTTPS for the web inte
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    B["Browser"] -->|"HTTPS 443"| E["Eyeglass"] -->|"TLS 1.2, 8080"| P["PowerScale API"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_b: "Browser"
+n_e: "Eyeglass"
+n_p: "PowerScale API"
+n_b -> n_e: "HTTPS 443"
+n_e -> n_p: "TLS 1.2, 8080"
 ```
 
 ## In Transit

@@ -21,9 +21,17 @@ Escalating VMware Aria Suite Lifecycle problems to Broadcom Support: what to col
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page gave support tiers and commands we couldn't check; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Collect details"] --> B["Logs"] --> C["Open case at<br/>support.broadcom.com"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Collect details"
+n_b: "Logs"
+n_c: "Open case at\nsupport.broadcom.com"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Collect

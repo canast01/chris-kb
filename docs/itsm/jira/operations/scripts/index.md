@@ -15,7 +15,7 @@ Small, tested scripts for Jira Data Center.
 </div>
 
 ```d2
-direction: right
+direction: down
 t: "Token in a\nprivate file"
 s: "Script"
 j: "Jira API"

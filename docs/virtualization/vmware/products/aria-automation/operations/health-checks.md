@@ -19,9 +19,19 @@ Health checks for VMware Aria Automation 8.18 using commands from Broadcom's gui
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Run the commands over SSH as root on any appliance.
 
-```mermaid
-flowchart LR
-    A["vracli status"] --> B["kubectl get pods<br/>--all-namespaces"] --> C["vracli disk-mgr"] --> D["LB health 8008"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vracli status"
+n_b: "kubectl get pods\n--all-namespaces"
+n_c: "vracli disk-mgr"
+n_d: "LB health 8008"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

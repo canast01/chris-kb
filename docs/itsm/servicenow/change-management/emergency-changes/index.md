@@ -13,7 +13,7 @@ An emergency change is for when waiting does more damage than the risk of the ch
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "New"
 a: "Authorize:\nemergency approval"

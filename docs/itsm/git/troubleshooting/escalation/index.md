@@ -15,7 +15,7 @@ When to call for help, who to call, and what to send.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Status page"
 b: "Save the facts"
 c: "Your Git admin"

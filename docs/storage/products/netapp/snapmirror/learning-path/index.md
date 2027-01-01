@@ -15,7 +15,7 @@ Learn SnapMirror step by step: what to read, what to try, and how to check that 
 Learn this picture first:
 
 ```d2
-direction: right
+direction: down
 a: "Source cluster" {
   v: "Volume: people work here"
 }

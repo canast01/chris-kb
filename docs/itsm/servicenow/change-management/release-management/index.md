@@ -13,7 +13,7 @@ A release bundles several changes that belong together. This page shows how to p
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Plan:\nwhat's in it"
 b: "Build\nand test"

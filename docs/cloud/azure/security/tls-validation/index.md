@@ -13,7 +13,7 @@ TLS protects data on its way. Check two things for each service: which versions 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Browser or program"
 g: "Application Gateway\nor Front Door"

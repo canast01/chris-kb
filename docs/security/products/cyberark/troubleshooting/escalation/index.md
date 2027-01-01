@@ -13,7 +13,7 @@ When to call support, what to collect, and what to leave alone.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Is it an attack?"
 s: "Security team first"
 b: "Is the Vault down?"

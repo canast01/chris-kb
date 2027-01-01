@@ -18,9 +18,19 @@ Hardening VMware Aria Operations 8.18 following Broadcom's guide: check installa
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Check media<br/>checksum"] --> B["Root password<br/>and expiry"] --> C["SSH off"] --> D["FIPS and<br/>firewall hardening"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check media\nchecksum"
+n_b: "Root password\nand expiry"
+n_c: "SSH off"
+n_d: "FIPS and\nfirewall hardening"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

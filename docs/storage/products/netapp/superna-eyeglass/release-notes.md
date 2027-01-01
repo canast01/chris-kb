@@ -16,10 +16,17 @@ Where to find Superna Eyeglass Disaster Recovery Edition release notes and suppo
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    R["Superna release notes"] --> K["These pages (2.15.1)"]
-    P["Platform support page"] --> K
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_r: "Superna release notes"
+n_k: "These pages (2.15.1)"
+n_p: "Platform support page"
+n_r -> n_k
+n_p -> n_k
 ```
 
 | Release | Notes | Source |

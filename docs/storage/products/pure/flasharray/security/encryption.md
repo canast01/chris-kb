@@ -17,10 +17,18 @@ FlashArray encrypts all data at rest with AES-256. The cryptographic module hold
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Data"] -->|"AES-256"| F["Flash"]
-    K["KMIP server"] -.->|"rapid data locking"| A["Array keys"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Data"
+n_f: "Flash"
+n_k: "KMIP server"
+n_a: "Array keys"
+n_d -> n_f: "AES-256"
+n_k -> n_a: "rapid data locking" {style.stroke-dash: 4}
 ```
 
 - Encryption at rest is always on; there is nothing to enable.

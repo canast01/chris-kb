@@ -20,9 +20,19 @@ Health checks for Aria Operations for Networks 6.14 from Broadcom's guide: show-
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page used `systemctl` and Linux service names over SSH as `ubuntu`; the product's
 documented interface is the `consoleuser` CLI, used below.
 
-```mermaid
-flowchart LR
-    A["show-service-status"] --> B["disk-usage"] --> C["show-connectivity-status"] --> D["UI: Overall Health"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "show-service-status"
+n_b: "disk-usage"
+n_c: "show-connectivity-status"
+n_d: "UI: Overall Health"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

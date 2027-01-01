@@ -48,7 +48,7 @@ Prism Central may be newer than the clusters it manages. Upgrade it first.
 ## Plan an upgrade
 
 ```d2
-direction: right
+direction: down
 
 a: "Check\nend-of-support date"
 b: "Pick the target\nupgrade paths page"

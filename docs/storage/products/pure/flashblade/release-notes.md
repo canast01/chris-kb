@@ -17,9 +17,17 @@ FlashBlade release information from Everpure's public S3 API table: Object Store
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    P["Purity//FB release"] --> S["S3 API version"] --> N["Release notes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "Purity//FB release"
+n_s: "S3 API version"
+n_n: "Release notes"
+n_p -> n_s
+n_s -> n_n
 ```
 
 ## Releases

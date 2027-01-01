@@ -14,7 +14,7 @@ With a good template, the first message already contains what the next person ne
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "New"
 p: "In Progress"

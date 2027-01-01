@@ -12,7 +12,7 @@ The server has to send its own certificate and all intermediate certificates. Th
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Server sends" {
   a: "www.example.com"

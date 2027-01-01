@@ -14,7 +14,7 @@ A finding only helps if somebody solves it. Give each one a priority, one named 
 ## From finding to finished
 
 ```d2
-direction: right
+direction: down
 
 f: "Finding"
 p: "Priority"

@@ -13,7 +13,7 @@ The most common certificate tasks, step by step: request, install, renew and rev
 </div>
 
 ```d2
-direction: right
+direction: down
 k: "Key and request\non the server"
 c: "CA issues"
 i: "Install"

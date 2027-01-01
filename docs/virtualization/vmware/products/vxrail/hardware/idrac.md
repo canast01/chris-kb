@@ -17,9 +17,17 @@ Managing iDRAC on VxRail nodes from VxRail Manager: set IPv4/IPv6 and VLAN setti
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["Host > Configure"] --> B["VxRail > iDRAC<br/>Configuration"] --> C["IP, VLAN,<br/>users"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Host > Configure"
+n_b: "VxRail > iDRAC\nConfiguration"
+n_c: "IP, VLAN,\nusers"
+n_a -> n_b
+n_b -> n_c
 ```
 
 - Dell's security guide recommends isolating iDRAC interfaces and using strong passwords.

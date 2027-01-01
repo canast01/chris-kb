@@ -21,10 +21,18 @@ Known limits of VMware Aria Suite Lifecycle 8.18 stated in Broadcom's documentat
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Broadcom's documents and have been
 removed.
 
-```mermaid
-flowchart LR
-    L["Limit"] --> G["8.18 guide"]
-    P["Patch issues"] --> R["Patch release notes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "Limit"
+n_g: "8.18 guide"
+n_p: "Patch issues"
+n_r: "Patch release notes"
+n_l -> n_g
+n_p -> n_r
 ```
 
 | Limit | Details |

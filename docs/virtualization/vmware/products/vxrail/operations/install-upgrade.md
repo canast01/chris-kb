@@ -22,9 +22,19 @@ Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026
 - Back up VxRail Manager and vCenter, and check health.
 - Read the release notes and the Update Advisor Report for the target version.
 
-```mermaid
-flowchart LR
-    P["Plan: Update<br/>Advisor Report"] --> R["Remediate"] --> U["Run upgrade"] --> V["Validate"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "Plan: Update\nAdvisor Report"
+n_r: "Remediate"
+n_u: "Run upgrade"
+n_v: "Validate"
+n_p -> n_r
+n_r -> n_u
+n_u -> n_v
 ```
 
 ## Install

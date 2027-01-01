@@ -13,7 +13,7 @@ Three tested scripts that only read. They need just the role Backup Viewer.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Application:\nBackup Viewer"
 s: "Scripts"
 v: "Backup server"

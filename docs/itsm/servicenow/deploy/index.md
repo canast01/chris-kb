@@ -13,7 +13,7 @@ Set up a new instance in an order that saves work later: basics, sign-in, people
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Basics"
 s: "Sign-in\nwith SSO"

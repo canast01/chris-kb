@@ -22,9 +22,17 @@ Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** document
 - Only Admin (API) and Console (CLI) users can configure backup and restore; Auditors can only see that it exists.
 - Restore needs the **same version** and a **fresh deployment**; snapshot the VMs first.
 
-```mermaid
-flowchart LR
-    A["Config file<br/>on platform node"] --> B["backup-restore backup<br/>--action add"] --> C["Local, SSH<br/>or FTP"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Config file\non platform node"
+n_b: "backup-restore backup\n--action add"
+n_c: "Local, SSH\nor FTP"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Targets

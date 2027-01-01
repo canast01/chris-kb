@@ -18,11 +18,19 @@ Quick reference for VxRail commands Dell documents: VxRail Manager tools under /
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used PowerShell cmdlets and API paths that aren't in Dell's documents; they've
 been replaced. The fuller page is [CLI Reference](../operations/cli-reference.md).
 
-```mermaid
-flowchart LR
-    A["/mystic tools"] --> D["VxRail Manager"]
-    B["REST API<br/>/rest/vxm/v1"] --> D
-    C["PowerShell module"] --> B
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "/mystic tools"
+n_d: "VxRail Manager"
+n_b: "REST API\n/rest/vxm/v1"
+n_c: "PowerShell module"
+n_a -> n_d
+n_b -> n_d
+n_c -> n_b
 ```
 
 ## VxRail Manager

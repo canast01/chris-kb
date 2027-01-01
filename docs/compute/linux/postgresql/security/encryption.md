@@ -13,7 +13,7 @@ Encrypt PostgreSQL connections, disks and backups, and know what each one does a
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "App"
 b: "PostgreSQL"
 c: "Encrypted disk"

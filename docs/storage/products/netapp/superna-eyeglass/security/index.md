@@ -18,9 +18,21 @@ Security for Superna Eyeglass Disaster Recovery Edition: the built-in users and 
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Users"] --> A["Authentication<br/>(local or AD)"] --> R["Roles"] --> E["Eyeglass"] -->|"eyeglass account"| P["PowerScale"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users"
+n_a: "Authentication\n(local or AD)"
+n_r: "Roles"
+n_e: "Eyeglass"
+n_p: "PowerScale"
+n_u -> n_a
+n_a -> n_r
+n_r -> n_e
+n_e -> n_p: "eyeglass account"
 ```
 
 ## Overview

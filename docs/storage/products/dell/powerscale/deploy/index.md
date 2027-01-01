@@ -22,9 +22,23 @@ Nothing was run on a real cluster. First-time cluster setup uses Dell's installa
 it for racking, cabling and the setup wizard. Earlier versions of this page showed setup steps and output we couldn't
 check, so they've been removed.
 
-```mermaid
-flowchart LR
-    A["Plan nodes<br/>and networks"] --> B["Rack, cable and<br/>run setup (Dell guide)"] --> C["Add nodes"] --> D["SmartConnect<br/>pools"] --> E["NFS, SMB<br/>and SyncIQ"] --> F["Validate"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Plan nodes\nand networks"
+n_b: "Rack, cable and\nrun setup (Dell guide)"
+n_c: "Add nodes"
+n_d: "SmartConnect\npools"
+n_e: "NFS, SMB\nand SyncIQ"
+n_f: "Validate"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Plan

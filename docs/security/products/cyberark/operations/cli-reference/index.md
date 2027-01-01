@@ -13,7 +13,7 @@ Commands to work with CyberArk from PowerShell, and the tools on the servers.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "psPAS\n(PowerShell)"
 a: "REST API"
 v: "Vault"

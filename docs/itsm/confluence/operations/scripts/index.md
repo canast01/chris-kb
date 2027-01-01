@@ -13,7 +13,7 @@ Three tested scripts for checks and clean-up.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "check-confluence.sh\nonly reads"
 b: "open-spaces.sh\nonly reads"
 c: "old-pages.sh\nlist, then trash"

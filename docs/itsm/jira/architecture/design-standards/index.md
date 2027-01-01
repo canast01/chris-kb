@@ -13,7 +13,7 @@ Simple rules that keep Jira fast and easy to manage.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Few shared\nsettings"
 b: "Simple\nworkflows"
 c: "Few custom\nfields"

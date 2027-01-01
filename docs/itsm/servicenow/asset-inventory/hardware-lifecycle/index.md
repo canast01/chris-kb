@@ -13,7 +13,7 @@ From purchase to disposal: plan replacements in time, and get rid of old devices
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Plan and buy"
 i: "Install"

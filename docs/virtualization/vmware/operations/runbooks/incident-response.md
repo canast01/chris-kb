@@ -12,7 +12,7 @@ Something is broken right now. Work from top to bottom, and write down the time 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Scope"
 b: "2. Tell people"

@@ -18,11 +18,23 @@ How ObjectScale (formerly ECS) organises data: sites are VDCs, replication group
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    N["Namespace (tenant)"] --> B["Bucket"] --> O["Objects"]
-    B --> RG["Replication group"] --> V1["VDC 1"]
-    RG --> V2["VDC 2"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_n: "Namespace (tenant)"
+n_b: "Bucket"
+n_o: "Objects"
+n_rg: "Replication group"
+n_v1: "VDC 1"
+n_v2: "VDC 2"
+n_n -> n_b
+n_b -> n_o
+n_b -> n_rg
+n_rg -> n_v1
+n_rg -> n_v2
 ```
 
 ## Building Blocks

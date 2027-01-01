@@ -20,9 +20,17 @@ Backing up vSphere Supervisor following Broadcom's guide: include Supervisor sta
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Restoring a Supervisor is for specific recovery cases only, not for fixing failed upgrades; it can orphan
 workloads.
 
-```mermaid
-flowchart LR
-    A["vCenter file-based<br/>backup (+ Supervisor)"] --> B["Velero: pods,<br/>cluster workloads"] --> C["NSX Manager<br/>backup"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "vCenter file-based\nbackup (+ Supervisor)"
+n_b: "Velero: pods,\ncluster workloads"
+n_c: "NSX Manager\nbackup"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## What Backs Up What

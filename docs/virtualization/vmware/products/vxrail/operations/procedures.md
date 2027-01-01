@@ -20,9 +20,17 @@ Common VxRail 8.0.x procedures from Dell's guide: change passwords through VxRai
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used commands that aren't in Dell's documents; they've been removed. Check
 cluster health before any change, and use SolVe Online for hardware procedures.
 
-```mermaid
-flowchart LR
-    A["Check health"] --> B["Change in<br/>VxRail Manager"] --> C["Verify health"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check health"
+n_b: "Change in\nVxRail Manager"
+n_c: "Verify health"
+n_a -> n_b
+n_b -> n_c
 ```
 
 **Change passwords**

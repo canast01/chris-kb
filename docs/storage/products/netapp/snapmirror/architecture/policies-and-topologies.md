@@ -13,7 +13,7 @@ How a policy decides what is copied and kept, and how to use more than one copy.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Source"
 b: "Copy 1\nfor disasters"
 c: "Copy 2\nfor old versions"

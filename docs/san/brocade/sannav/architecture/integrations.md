@@ -13,7 +13,7 @@ Connect SANnav to email, log tools, login servers, vCenter and scripts.
 </div>
 
 ```d2
-direction: right
+direction: down
 w: "Switches"
 s: "SANnav"
 e: "Email"

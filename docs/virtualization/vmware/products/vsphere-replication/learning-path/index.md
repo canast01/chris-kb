@@ -14,7 +14,7 @@ A suggested order for learning vSphere Replication, from how data moves to safe 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 S1: "Architecture" {shape: rectangle}
 S2: "Deploy" {shape: rectangle}

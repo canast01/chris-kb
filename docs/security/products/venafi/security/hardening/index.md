@@ -12,7 +12,7 @@ How to protect the servers that hold your certificates and keys.
 </div>
 
 ```d2
-direction: right
+direction: down
 n: "Few networks\nmay connect"
 s: "Clean server"
 p: "Few admins"

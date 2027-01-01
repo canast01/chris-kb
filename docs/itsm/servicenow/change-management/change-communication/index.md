@@ -13,7 +13,7 @@ Who has to know what, and when. With texts you can copy, for before, during and 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Announce"
 r: "Remind"

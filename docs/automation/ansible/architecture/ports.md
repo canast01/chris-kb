@@ -16,7 +16,7 @@ Which ports must be open, from where to where.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Users\nand pipelines"
 g: "Platform gateway"
 c: "Automation controller"

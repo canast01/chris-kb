@@ -12,7 +12,7 @@ Lifecycle rules move files to cheaper classes or delete them after a number of d
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "Standard"
 i: "Standard-IA"

@@ -13,7 +13,7 @@ GitHub updates itself. You update your own runners, your actions, and the runner
 </div>
 
 ```d2
-direction: right
+direction: down
 n: "New version\nof the runner"
 a: "Automatic update\nthe normal way"
 m: "By hand\nif you turned it off"

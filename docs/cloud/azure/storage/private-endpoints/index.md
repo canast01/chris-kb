@@ -13,7 +13,7 @@ A private endpoint gives the storage account an address in your own network. The
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM or office"
 dns: "Private DNS zone\nprivatelink.blob..."

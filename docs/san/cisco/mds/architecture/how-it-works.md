@@ -13,7 +13,7 @@ How a Cisco MDS switch connects servers to their storage.
 </div>
 
 ```d2
-direction: right
+direction: down
 h: "Host\ntwo ports"
 a: "Fabric A\nVSAN 10"
 b: "Fabric B\nVSAN 20"

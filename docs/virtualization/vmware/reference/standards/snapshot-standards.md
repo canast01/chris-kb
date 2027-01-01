@@ -16,7 +16,7 @@ Snapshots are a short safety net for a change. They aren't a backup.
     Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
-direction: right
+direction: down
 
 a: "Before a change"
 b: "Snapshot with\nname and end date"

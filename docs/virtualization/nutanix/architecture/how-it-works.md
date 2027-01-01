@@ -88,7 +88,7 @@ Nutanix sizes the CVM when the node is imaged. See [Design Standards](../design-
 ## What happens on a write
 
 ```d2
-direction: right
+direction: down
 
 vm: "Guest VM writes"
 sg: "Stargate\non the local CVM"

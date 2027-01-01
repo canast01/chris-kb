@@ -15,7 +15,7 @@ description: "AWS Support: the plans that change on January 1, 2027, choose the 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "AWS Health\nknown problem?"
 d: "Collect data\nIDs, times, messages"

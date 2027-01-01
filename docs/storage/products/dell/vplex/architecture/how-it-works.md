@@ -31,15 +31,26 @@ Other facts on this page come from the **VPLEX GeoSynchrony 6.2 SP2 CLI Referenc
 
 How the objects build on each other (from Dell's CLI guide):
 
-```mermaid
-flowchart LR
-    A["Back-end LUN"] -->|"claim"| B["Storage volume"]
-    B -->|"extent create"| C["Extent"]
-    C -->|"local-device create"| D["Local device"]
-    D -->|"ds dd create (Metro)"| E["Distributed device"]
-    D -->|"virtual-volume create"| F["Virtual volume"]
-    E -->|"virtual-volume create"| F
-    F -->|"storage view"| G["Host"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Back-end LUN"
+n_b: "Storage volume"
+n_c: "Extent"
+n_d: "Local device"
+n_e: "Distributed device"
+n_f: "Virtual volume"
+n_g: "Host"
+n_a -> n_b: "claim"
+n_b -> n_c: "extent create"
+n_c -> n_d: "local-device create"
+n_d -> n_e: "ds dd create (Metro)"
+n_d -> n_f: "virtual-volume create"
+n_e -> n_f: "virtual-volume create"
+n_f -> n_g: "storage view"
 ```
 
 | Object | Context in the CLI |

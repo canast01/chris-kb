@@ -63,9 +63,23 @@ Also check every host's paths with its multipathing tool, and that the applicati
 
 ## Provision Storage to a Host
 
-```mermaid
-flowchart LR
-    A["Check SRP capacity"] --> B["Storage group"] --> C["Initiator group"] --> D["Port group"] --> E["Masking view"] --> F["Host rescan"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check SRP capacity"
+n_b: "Storage group"
+n_c: "Initiator group"
+n_d: "Port group"
+n_e: "Masking view"
+n_f: "Host rescan"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 Creating and changing groups and views **changes the array**. Follow the safety steps above.

@@ -19,9 +19,17 @@ Access control in VMware Aria Operations 8.18: roles define permissions, and use
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    G["User or group"] --> R["Role<br/>(permissions)"] --> S["Scope<br/>(objects)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "User or group"
+n_r: "Role\n(permissions)"
+n_s: "Scope\n(objects)"
+n_g -> n_r
+n_r -> n_s
 ```
 
 ## Model

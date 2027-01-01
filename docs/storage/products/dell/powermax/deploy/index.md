@@ -31,13 +31,23 @@ a real array. Creating groups and views **changes** the array: do it in an appro
 - A management host with Solutions Enabler installed and access to the array
 - Host HBAs zoned to the PowerMax front-end ports you'll use
 
-```mermaid
-flowchart LR
-    A["Discover the array<br/>symcfg discover"] --> B["Storage group<br/>symsg create"]
-    B --> C["Initiator group<br/>host WWNs"]
-    C --> D["Port group<br/>front-end ports"]
-    D --> E["Masking view<br/>SG + IG + PG"]
-    E --> F["Host rescans<br/>and sees devices"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Discover the array\nsymcfg discover"
+n_b: "Storage group\nsymsg create"
+n_c: "Initiator group\nhost WWNs"
+n_d: "Port group\nfront-end ports"
+n_e: "Masking view\nSG + IG + PG"
+n_f: "Host rescans\nand sees devices"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Step 1: Discover the Array

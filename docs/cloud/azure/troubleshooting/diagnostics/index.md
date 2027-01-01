@@ -13,7 +13,7 @@ How to find the cause with commands and logs, from outside to inside.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "1. Context"
 a: "2. Change"

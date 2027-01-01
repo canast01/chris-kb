@@ -13,7 +13,7 @@ Keep passwords out of your state, and encrypt what is left.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "Secrets manager"
 t: "Terraform run"
 d: "Database"

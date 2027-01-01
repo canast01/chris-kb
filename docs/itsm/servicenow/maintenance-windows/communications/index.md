@@ -16,7 +16,7 @@ When to announce maintenance, through which channel, and what to do if somebody 
 Longer texts to copy, also for delays and going back, are under [Change Communication](../../change-management/change-communication/index.md).
 
 ```d2
-direction: right
+direction: down
 
 a: "5 to 10 days before:\nannouncement"
 r: "2 days before:\nreminder"

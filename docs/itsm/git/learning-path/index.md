@@ -13,7 +13,7 @@ Six steps, from the first commit to running a server. Each step has something to
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Basics"
 b: "2. Branches"
 c: "3. Repair"

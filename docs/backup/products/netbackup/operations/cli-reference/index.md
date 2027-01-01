@@ -13,7 +13,7 @@ The commands that you need most, with links to the official pages.
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "bin/\nbackup, restore,\nlogs"
 a: "bin/admincmd/\npolicies, jobs,\nstorage"
 v: "volmgr/bin/\ntape"

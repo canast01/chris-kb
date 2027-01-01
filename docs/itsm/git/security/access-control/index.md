@@ -13,7 +13,7 @@ Who may do what, and how to protect the main branch.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Person"
 g: "Group or team"
 r: "Role"

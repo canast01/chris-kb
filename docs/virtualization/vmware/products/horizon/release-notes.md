@@ -18,9 +18,19 @@ Omnissa Horizon 8 release naming and where to find release notes: releases are n
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["2412"] --> B["2503"] --> C["2512"] --> D["2603"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "2412"
+n_b: "2503"
+n_c: "2512"
+n_d: "2603"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Release | Notes from Omnissa's documents | Source |

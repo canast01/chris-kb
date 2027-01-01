@@ -12,7 +12,7 @@ Fibre Channel is a separate network for storage. Servers reach their disks throu
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "Server" {
   a: "HBA port 1"

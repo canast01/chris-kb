@@ -13,7 +13,7 @@ Who may do what in Azure. People and applications sign in through Microsoft Entr
 </div>
 
 ```d2
-direction: right
+direction: down
 
 who: "Person or app"
 e: "Entra ID\n(who are you?)"

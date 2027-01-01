@@ -12,7 +12,7 @@ AWS Backup Audit Manager checks your rules all the time: is everything backed up
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "AWS Config\nrecords resources"
 f: "Framework\nyour controls"

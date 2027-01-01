@@ -13,7 +13,7 @@ How to manage the accounts used for SRDF/A without stopping recovery or monitori
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Each person"
 t: "Each tool"
 v: "Vault: passwords and keys"

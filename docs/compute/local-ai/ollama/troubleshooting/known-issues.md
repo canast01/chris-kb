@@ -15,7 +15,7 @@ Known Ollama problems, why they happen, and what to do.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the log"
 b: "Find the problem here"
 c: "Fix it"

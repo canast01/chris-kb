@@ -15,7 +15,7 @@ You update all VMware software yourself. Two things differ from your own data ce
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Check\nand back up"
 s: "SDDC Manager"

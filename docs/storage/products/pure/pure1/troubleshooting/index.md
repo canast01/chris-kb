@@ -19,9 +19,17 @@ Troubleshooting Pure1: an array with stale data (phone home, proxy), API token e
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["Check"] --> F["Fix"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "Check"
+n_f: "Fix"
+n_s -> n_c
+n_c -> n_f
 ```
 
 ## Common Problems

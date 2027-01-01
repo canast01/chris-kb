@@ -12,7 +12,7 @@ Replication copies new files to another bucket, in the same or another Region or
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Source bucket\nversioning on"
 r: "IAM role"

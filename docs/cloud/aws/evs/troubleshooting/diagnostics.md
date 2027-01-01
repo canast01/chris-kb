@@ -15,7 +15,7 @@ How to follow a problem through the layers and collect proof. Everything on this
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM"
 t1: "Tier-1"

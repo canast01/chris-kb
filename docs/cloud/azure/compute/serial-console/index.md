@@ -13,7 +13,7 @@ The Serial Console is like a keyboard and screen directly at the server. It work
 </div>
 
 ```d2
-direction: right
+direction: down
 
 you: "Your browser"
 az: "Azure portal"

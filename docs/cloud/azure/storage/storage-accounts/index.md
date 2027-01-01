@@ -13,7 +13,7 @@ A storage account holds blobs, file shares, queues and tables. Its settings deci
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User or app\nwith a role"
 k: "Somebody with\nthe account key"

@@ -14,7 +14,7 @@ How to upgrade to 11.44, in the right order, and how to install updates.
 </div>
 
 ```d2
-direction: right
+direction: down
 o: "1. Clients on\n11.24 or older"
 d: "2. DR backup"
 c: "3. CommServe"

@@ -16,7 +16,7 @@ The settings that protect Jira best, in order.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1 Patch"
 b: "2 Close\nthe network"
 c: "3 Few admins"

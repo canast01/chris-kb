@@ -13,7 +13,7 @@ A snapshot is a copy of a disk at one moment. It's good before a change. It's no
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Disk"
 s: "Snapshot"

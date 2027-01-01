@@ -12,7 +12,7 @@ Dates that you should know: when public certificates get shorter, and what stops
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Now\n200 days"
 b: "2027-03-15\n100 days"
 c: "2029-03-15\n47 days"

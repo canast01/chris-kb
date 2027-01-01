@@ -13,7 +13,7 @@ Five minutes each morning: did all backups work, and is there space for tonight?
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Failed jobs"
 b: "Machines without\na backup"
 c: "Free space"

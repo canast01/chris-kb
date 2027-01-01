@@ -20,9 +20,19 @@ Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1**
 Eyeglass reads each cluster through the OneFS API with a service account. It keeps the SMB shares, NFS exports and
 quotas that SyncIQ doesn't copy in step on the target cluster, so they're ready when you fail over.
 
-```mermaid
-flowchart LR
-    I["Inventory clusters"] --> C["Sync shares,<br/>exports, quotas"] --> R["DR readiness<br/>(OK / Warning / Error)"] --> F["Failover wizard"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Inventory clusters"
+n_c: "Sync shares,\nexports, quotas"
+n_r: "DR readiness\n(OK / Warning / Error)"
+n_f: "Failover wizard"
+n_i -> n_c
+n_c -> n_r
+n_r -> n_f
 ```
 
 ## DR Readiness

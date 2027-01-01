@@ -14,7 +14,7 @@ Short answers to common questions about Venafi.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Question"
 f: "This page"
 p: "Steps in\nProcedures"

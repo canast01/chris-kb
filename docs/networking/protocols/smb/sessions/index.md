@@ -12,7 +12,7 @@ See who is connected, with which version, and which files are open. Only close a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Connection\nclient and server, version"
 s: "Session\none signed-in user"

@@ -13,7 +13,7 @@ Boot diagnostics shows the screen and the start messages of a VM. It's the first
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM doesn't\nanswer"
 s: "Screenshot"

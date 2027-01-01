@@ -18,11 +18,21 @@ FlashArray data protection: protection groups schedule snapshots and replication
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    V["Volumes"] --> PG["Protection group"] --> S["Snapshots<br/>(SafeMode)"]
-    S --> R["Replica array"]
-    S --> O["CloudSnap target"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "Volumes"
+n_pg: "Protection group"
+n_s: "Snapshots\n(SafeMode)"
+n_r: "Replica array"
+n_o: "CloudSnap target"
+n_v -> n_pg
+n_pg -> n_s
+n_s -> n_r
+n_s -> n_o
 ```
 
 - Earlier versions of this page used a snapshot command that doesn't exist; snapshots are managed with

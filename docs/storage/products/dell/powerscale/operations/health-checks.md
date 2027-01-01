@@ -16,9 +16,23 @@ A read-only PowerScale (OneFS 9.13) health-check routine using isi commands from
 
 <!-- b1-ps -->
 
-```mermaid
-flowchart LR
-    A["isi status"] --> B["Drives"] --> C["Events"] --> D["Capacity<br/>and quotas"] --> E["Jobs"] --> F["SyncIQ"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "isi status"
+n_b: "Drives"
+n_c: "Events"
+n_d: "Capacity\nand quotas"
+n_e: "Jobs"
+n_f: "SyncIQ"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 Every command here only reads information, and is in Dell's **PowerScale OneFS 9.13 CLI Command Reference**. Nothing was
 run on a real cluster. A command that returns nothing or an error isn't a pass: find out why.

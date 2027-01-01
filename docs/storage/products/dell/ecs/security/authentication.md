@@ -18,10 +18,18 @@ How clients sign in to ObjectScale (formerly ECS): management users get an X-SDS
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["Admin"] -->|"GET /login :4443"| T["X-SDS-AUTH-TOKEN"]
-    A["S3 app"] -->|"SigV4"| S["S3 :9021"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Admin"
+n_t: "X-SDS-AUTH-TOKEN"
+n_a: "S3 app"
+n_s: "S3 :9021"
+n_u -> n_t: "GET /login :4443"
+n_a -> n_s: "SigV4"
 ```
 
 - Earlier versions of this page used an `ecscli` tool and put passwords in commands.

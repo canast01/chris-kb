@@ -12,7 +12,7 @@ The file `/etc/exports` says which folder is shared, with whom, and how. Apply a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 f: "/etc/exports\nand /etc/exports.d/*.exports"
 e: "exportfs -ra"

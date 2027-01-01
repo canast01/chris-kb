@@ -18,9 +18,19 @@ VMware Cloud Foundation 9.0 releases from Broadcom's release notes: 9.0 (17 June
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page had an invented release table; it's been replaced.
 
-```mermaid
-flowchart LR
-    A["9.0<br/>Jun 2025"] --> B["9.0.1.0<br/>Sep 2025"] --> C["9.0.2.0<br/>Jan 2026"] --> D["9.1"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "9.0\nJun 2025"
+n_b: "9.0.1.0\nSep 2025"
+n_c: "9.0.2.0\nJan 2026"
+n_d: "9.1"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Release | Date | Notes |

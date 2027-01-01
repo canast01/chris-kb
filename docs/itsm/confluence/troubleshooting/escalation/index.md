@@ -14,7 +14,7 @@ When and how to ask Atlassian for help with Confluence.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Collect facts"
 b: "Remove\nsecrets"
 c: "Open a case"

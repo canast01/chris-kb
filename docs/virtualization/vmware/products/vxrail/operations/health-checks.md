@@ -19,9 +19,19 @@ Health checks for VxRail 8.0.x from Dell's guide: VxRail health, drives and node
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used `esxcli` and PowerCLI commands that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["VxRail health<br/>in vSphere Client"] --> B["Connectivity<br/>heartbeat"] --> C["CVS drift"] --> D["API status"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VxRail health\nin vSphere Client"
+n_b: "Connectivity\nheartbeat"
+n_c: "CVS drift"
+n_d: "API status"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

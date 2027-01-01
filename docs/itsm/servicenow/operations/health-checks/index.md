@@ -13,7 +13,7 @@ Ten minutes a day. The aim is to notice what fails silently: imports, emails, jo
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Can users\nsign in?"
 m: "MID Servers"

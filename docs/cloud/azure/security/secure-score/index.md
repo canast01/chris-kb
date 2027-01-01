@@ -13,7 +13,7 @@ Secure Score is a percentage: how many of Microsoft's security recommendations h
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Recommendations"
 c: "Groups with points\n(controls)"

@@ -18,9 +18,21 @@ Data at rest encryption in ObjectScale (formerly ECS): turned on per namespace, 
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    E["Key manager"] --> C["Control key"] --> N["Namespace key"] --> B["Bucket key"] --> O["Object key"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Key manager"
+n_c: "Control key"
+n_n: "Namespace key"
+n_b: "Bucket key"
+n_o: "Object key"
+n_e -> n_c
+n_c -> n_n
+n_n -> n_b
+n_b -> n_o
 ```
 
 - Earlier versions of this page used an `ecscli` tool and key manager details the guide doesn't support.

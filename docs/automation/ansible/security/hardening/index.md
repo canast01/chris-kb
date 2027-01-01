@@ -13,7 +13,7 @@ How to protect the control node and the platform, and how to change SSH safely w
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Control node\nfew people, updates"
 g: "Project\nreview, fixed versions"
 s: "Secrets\nvault, no_log"

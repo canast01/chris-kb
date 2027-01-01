@@ -91,11 +91,19 @@ uemcli <switches> /remote/host/hlu -host <host_id> show      # LUNs a host can a
 
 How a LUN reaches a host (from Dell's Unisphere CLI guide):
 
-```mermaid
-flowchart LR
-    A["Pool"] -->|"/stor/prov/luns/lun create"| B["LUN"]
-    B -->|"-lunHosts at create, or -addHosts later"| C["Host access"]
-    C -->|"rescan on the host"| D["Host sees the LUN"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Pool"
+n_b: "LUN"
+n_c: "Host access"
+n_d: "Host sees the LUN"
+n_a -> n_b: "/stor/prov/luns/lun create"
+n_b -> n_c: "-lunHosts at create, or -addHosts later"
+n_c -> n_d: "rescan on the host"
 ```
 
 Example from Dell's guide (shape only; use your own names and values):

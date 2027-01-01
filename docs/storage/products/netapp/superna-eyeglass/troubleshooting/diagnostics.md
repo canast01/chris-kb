@@ -20,9 +20,19 @@ Diagnostic tools for Superna Eyeglass Disaster Recovery Edition: igls admin heal
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Earlier versions of this page used igls commands that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["igls admin health"] --> B["igls admin version"] --> C["igls appliance report"] --> D["Support Backup"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "igls admin health"
+n_b: "igls admin version"
+n_c: "igls appliance report"
+n_d: "Support Backup"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

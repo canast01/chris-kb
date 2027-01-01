@@ -13,7 +13,7 @@ What protects your backups best, in the right order?
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Update"
 b: "2. Locked\ncopy"
 c: "3. Own accounts,\nMFA"

@@ -13,7 +13,7 @@ Our rules for a Veeam setup that survives a disk failure, a fire and an attack.
 </div>
 
 ```d2
-direction: right
+direction: down
 vm: "Machines"
 a: "Copy 1: same site,\nhardened repository"
 b: "Copy 2: other site\nor cloud, locked"

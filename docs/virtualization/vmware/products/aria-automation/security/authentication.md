@@ -19,9 +19,17 @@ How users sign in to VMware Aria Automation 8.18: through Workspace ONE Access (
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    D["Directory (AD, LDAP)"] --> I["Workspace ONE<br/>Access"] --> A["Aria Automation:<br/>Identity & Access<br/>Management"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_d: "Directory (AD, LDAP)"
+n_i: "Workspace ONE\nAccess"
+n_a: "Aria Automation:\nIdentity & Access\nManagement"
+n_d -> n_i
+n_i -> n_a
 ```
 
 ## How It Works

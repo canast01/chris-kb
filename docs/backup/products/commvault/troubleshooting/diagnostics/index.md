@@ -14,7 +14,7 @@ How to find the cause, step by step, and which log to read.
 </div>
 
 ```d2
-direction: right
+direction: down
 j: "Job: reason"
 e: "Events"
 r: "Check\nreadiness"

@@ -14,7 +14,7 @@ After a change, prove that everything works again. Do this **before** you close 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Compare with\nthe state before"
 p: "Hosts, storage,\nvSAN, network"

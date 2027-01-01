@@ -17,7 +17,7 @@ Check how full vSAN is, how fast it grows, and when you need more. The review ch
 vSAN needs free space **for itself**: to move data, to change policies, and to rebuild after a failure. Full is full long before 100%.
 
 ```d2
-direction: right
+direction: down
 
 u: "Your data\nall copies"
 f: "Free for growth"

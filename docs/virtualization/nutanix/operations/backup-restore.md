@@ -28,7 +28,7 @@ Protect VMs on a Nutanix cluster, copy them to a second site, restore them, and 
 | Backup product with its own storage | All of these, when set up well | Untested restores |
 
 ```d2
-direction: right
+direction: down
 
 vm: "VMs"
 rp: "Recovery points\non the cluster"

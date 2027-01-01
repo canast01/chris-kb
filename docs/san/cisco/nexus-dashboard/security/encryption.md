@@ -13,7 +13,7 @@ Certificates, encrypted connections and backup keys.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Add the\nCA certificate"
 b: "Generate\na CSR"
 c: "Your CA\nsigns it"

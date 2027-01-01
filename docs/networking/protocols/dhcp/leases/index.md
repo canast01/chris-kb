@@ -12,7 +12,7 @@ A lease says which device has which address, and until when. Use it to find devi
 </div>
 
 ```d2
-direction: right
+direction: down
 
 o: "Offered"
 a: "Active"

@@ -12,7 +12,7 @@ Dell AIOps has no command line. It has a REST API that **only reads**.
 </div>
 
 ```d2
-direction: right
+direction: down
 k: "API key: lasts one year"
 t: "Access token: lasts one hour"
 r: "Read systems, capacity, performance"

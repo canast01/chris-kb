@@ -15,7 +15,7 @@ Plan and install CyberArk PAM Self-Hosted, in the right order.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "1. Vault"
 w: "2. PVWA\n(website)"
 c: "3. CPM\n(changes passwords)"

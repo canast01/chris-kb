@@ -20,10 +20,19 @@ Guidance for scripting against VMware Aria Suite Lifecycle: use the REST API doc
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page had scripts built on API paths and commands we couldn't find in Broadcom's
 guide; they've been removed.
 
-```mermaid
-flowchart LR
-    A["API call<br/>(from swagger-ui)"] --> B["Request ID"] --> C["GET /lcm/request/api/v2/<br/>requests/ID until done"]
-    C -->|"failed or timeout"| D["UNKNOWN, alert"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "API call\n(from swagger-ui)"
+n_b: "Request ID"
+n_c: "GET /lcm/request/api/v2/\nrequests/ID until done"
+n_d: "UNKNOWN, alert"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d: "failed or timeout"
 ```
 
 ## Guidance

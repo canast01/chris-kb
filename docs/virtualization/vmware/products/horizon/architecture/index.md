@@ -19,12 +19,22 @@ How Omnissa Horizon 8 is built: Connection Servers broker users to machines runn
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    C["Horizon Client<br/>or browser"] --> U["Unified Access<br/>Gateway (external)"] --> CS["Connection Servers<br/>(pod)"]
-    C -->|"internal"| CS
-    CS --> A["Horizon Agent on<br/>desktops, RDS hosts"]
-    CS --> V["vCenter<br/>(resource blocks)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "Horizon Client\nor browser"
+n_u: "Unified Access\nGateway (external)"
+n_cs: "Connection Servers\n(pod)"
+n_a: "Horizon Agent on\ndesktops, RDS hosts"
+n_v: "vCenter\n(resource blocks)"
+n_c -> n_u
+n_u -> n_cs
+n_c -> n_cs: "internal"
+n_cs -> n_a
+n_cs -> n_v
 ```
 
 - [How It Works](how-it-works.md): components and brokering

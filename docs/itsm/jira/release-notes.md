@@ -12,7 +12,7 @@ Which Jira version to use, which security fixes you need, and when support ends.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "11.3.12 or 10.3.26\nstill has holes"
 b: "11.3.15 or 10.3.29\nuse this or newer"
 c: "12.0\ntest your apps first"

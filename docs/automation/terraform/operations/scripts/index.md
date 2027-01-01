@@ -13,7 +13,7 @@ Two tested scripts, and short commands to look into a state or a plan.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Plan and save"
 c: "Count the\ndeletions"
 q: "You confirm"

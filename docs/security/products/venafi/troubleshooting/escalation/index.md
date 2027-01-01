@@ -15,7 +15,7 @@ How to open a case with the vendor, and what to send.
 </div>
 
 ```d2
-direction: right
+direction: down
 e: "Problem"
 w: "Certificates that\nend soon: do them\nby hand"
 c: "Collect details"

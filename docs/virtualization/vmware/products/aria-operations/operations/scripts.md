@@ -19,9 +19,17 @@ Guidance for scripting against VMware Aria Operations: token authentication on /
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page had scripts built on API paths we couldn't find in Broadcom's guide; they've
 been removed.
 
-```mermaid
-flowchart LR
-    A["POST /suite-api/api/<br/>auth/token/acquire"] --> B["Calls with<br/>OpsToken header"] --> C["POST .../auth/<br/>token/release"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "POST /suite-api/api/\nauth/token/acquire"
+n_b: "Calls with\nOpsToken header"
+n_c: "POST .../auth/\ntoken/release"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Guidance

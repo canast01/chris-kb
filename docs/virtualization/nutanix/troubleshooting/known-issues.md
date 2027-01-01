@@ -20,7 +20,7 @@ Common alerts and check results, with the article that Nutanix keeps up to date.
 Always read the linked article before you act, because the steps can change per version. Some need a sign-in to the Nutanix portal.
 
 ```d2
-direction: right
+direction: down
 
 al: "Alert or\nNCC result"
 kb: "Find the KB\nnumber in it"

@@ -13,7 +13,7 @@ KMS stores the keys that encrypt your data. If a key is deleted, the data is los
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Data on EBS, S3, RDS"
 k: "Data key\nencrypts the data"

@@ -12,7 +12,7 @@ A good alarm means that somebody has to do something now. If nobody has to act, 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Metric"
 o: "OK"

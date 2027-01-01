@@ -13,7 +13,7 @@ Write scripts that are hard to misuse, and limit what they can do.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Check the input"
 b: "Call programs\nsafely"
 c: "Write files\nsafely"

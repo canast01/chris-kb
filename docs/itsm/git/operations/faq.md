@@ -14,7 +14,7 @@ Short answers to common questions.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Your question"
 a: "Short answer here"
 p: "Steps in Tasks"

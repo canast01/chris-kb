@@ -16,7 +16,7 @@ What gets a backup, how long you keep it, and how you know that it works.
     Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
-direction: right
+direction: down
 
 a: "VM"
 b: "Backup"

@@ -18,9 +18,19 @@ A runnable FlashBlade health routine over the REST API 2.x: open alerts, hardwar
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Alerts"] --> H["Hardware,<br/>blades, drives"] --> S["Space"] --> P["Support link"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Alerts"
+n_h: "Hardware,\nblades, drives"
+n_s: "Space"
+n_p: "Support link"
+n_a -> n_h
+n_h -> n_s
+n_s -> n_p
 ```
 
 - Use a read-only admin's API token. The token is read from a prompt, not typed into the command.

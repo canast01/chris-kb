@@ -13,7 +13,7 @@ GuardDuty watches logs and reports attacks, such as stolen keys or servers that 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "CloudTrail"
 v: "Network traffic\nand DNS"

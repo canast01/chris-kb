@@ -13,7 +13,7 @@ Learn Veeam in six steps. Each step has something to read and something to do.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Parts"
 b: "2. First\nbackup"
 c: "3. Restore"

@@ -20,10 +20,18 @@ Known limits of Superna Eyeglass Disaster Recovery Edition 2.15.1 stated in Supe
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Superna's documents and have been removed.
 
-```mermaid
-flowchart LR
-    L["Limit"] --> D["Superna docs"]
-    I["Other issues"] --> R["Release notes"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_l: "Limit"
+n_d: "Superna docs"
+n_i: "Other issues"
+n_r: "Release notes"
+n_l -> n_d
+n_i -> n_r
 ```
 
 ## Limits From Superna's Docs

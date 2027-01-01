@@ -19,9 +19,21 @@ Hardening VMware Aria Operations for Logs 8.18 following Broadcom's security con
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Protect root"] --> B["Management<br/>network + firewall"] --> C["Only required<br/>ports"] --> D["Patch"] --> E["Session timeout"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Protect root"
+n_b: "Management\nnetwork + firewall"
+n_c: "Only required\nports"
+n_d: "Patch"
+n_e: "Session timeout"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Checklist

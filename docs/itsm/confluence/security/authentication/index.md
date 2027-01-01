@@ -17,7 +17,7 @@ How people and scripts sign in to Confluence, and how to get back in if it fails
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Person"
 c: "Confluence"
 i: "Sign-in service\nEntra ID, Okta"

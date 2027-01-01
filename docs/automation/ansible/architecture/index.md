@@ -33,7 +33,7 @@ The parts of Ansible, and how they work together without an agent.
 ## How the Parts Fit Together
 
 ```d2
-direction: right
+direction: down
 g: "Git\nplaybooks and inventory"
 c: "Control node\nor the platform"
 s: "Servers and devices\nno agent"

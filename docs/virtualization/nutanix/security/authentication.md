@@ -27,7 +27,7 @@ Connect Prism to Active Directory or a SAML provider, keep the local accounts sa
 ## How sign-in works
 
 ```d2
-direction: right
+direction: down
 
 u: "User"
 p: "Prism"

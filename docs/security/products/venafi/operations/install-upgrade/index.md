@@ -13,7 +13,7 @@ Which versions are supported, and how to install and upgrade.
 </div>
 
 ```d2
-direction: right
+direction: down
 c: "Check: tool,\npath, changes"
 t: "Test it"
 b: "Back up the key\nand database"

@@ -13,7 +13,7 @@ Simple rules that keep Confluence fast and easy to use.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Clear\nspaces"
 b: "One owner\nper space"
 c: "Rights by\ngroup"

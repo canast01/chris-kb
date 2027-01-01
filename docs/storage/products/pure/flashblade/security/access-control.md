@@ -18,10 +18,20 @@ FlashBlade access control: management roles mapped to directory groups, manageme
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    G["Groups"] --> R["Roles, management<br/>access policies"] --> A["Admins, tokens"]
-    S3["S3 users"] --> K["Access keys,<br/>policies"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_g: "Groups"
+n_r: "Roles, management\naccess policies"
+n_a: "Admins, tokens"
+n_s3: "S3 users"
+n_k: "Access keys,\npolicies"
+n_g -> n_r
+n_r -> n_a
+n_s3 -> n_k
 ```
 
 - Earlier versions of this page used an admin-creation command that doesn't exist.

@@ -13,7 +13,7 @@ A round of ten minutes that shows whether something is broken, unprotected or ab
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Microsoft:\nis Azure all right?"
 b: "Yours:\nis it running?"

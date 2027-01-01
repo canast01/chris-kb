@@ -24,9 +24,21 @@ Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([
 - For URL or CD-ROM upgrades, download the `...-updaterepo.iso` from the Broadcom Support Portal. The Aria Automation
   Easy Installer ISO can't be used to upgrade Lifecycle.
 
-```mermaid
-flowchart LR
-    A["Snapshot"] --> B["Settings ><br/>System Upgrade"] --> C["Check Online,<br/>URL or CD-ROM"] --> D["Upgrade"] --> E["Verify version"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Snapshot"
+n_b: "Settings >\nSystem Upgrade"
+n_c: "Check Online,\nURL or CD-ROM"
+n_d: "Upgrade"
+n_e: "Verify version"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Install

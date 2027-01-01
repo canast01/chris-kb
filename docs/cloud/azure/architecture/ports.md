@@ -14,7 +14,7 @@ Which connections must be open so that Azure works? Mostly only HTTPS going out.
 </div>
 
 ```d2
-direction: right
+direction: down
 
 w: "Admins and servers"
 f: "Your firewall"

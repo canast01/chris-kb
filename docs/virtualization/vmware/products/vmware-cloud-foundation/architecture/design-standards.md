@@ -18,9 +18,19 @@ Design standards for VCF 9.0 from Broadcom's documentation: choose a fleet deplo
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Single site,<br/>minimal footprint"] --> B["Single site"] --> C["Multiple sites,<br/>one region"] --> D["Multiple regions"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Single site,\nminimal footprint"
+n_b: "Single site"
+n_c: "Multiple sites,\none region"
+n_d: "Multiple regions"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 Broadcom's VCF Design documentation covers these fleet models: single site with minimal footprint, single site,

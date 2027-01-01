@@ -13,7 +13,7 @@ A script that lists the certificates that end soon.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "Password vault"
 s: "Script"
 f: "Venafi API"

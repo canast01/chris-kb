@@ -13,7 +13,7 @@ How to upgrade without losing backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "Snapshot\nManager"
 p: "Primary\nserver"
 m: "Media\nservers"

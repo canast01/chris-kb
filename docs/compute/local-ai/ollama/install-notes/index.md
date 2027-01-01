@@ -14,7 +14,7 @@ Install Ollama, change its settings, and share it safely.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Install"
 b: "Check the GPU"
 c: "Change settings"

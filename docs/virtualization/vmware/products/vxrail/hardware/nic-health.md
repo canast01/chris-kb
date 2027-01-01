@@ -17,9 +17,17 @@ Checking VxRail NIC health: VxRail Manager's physical views show NIC status, the
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["VxRail Manager<br/>NIC status"] --> B["API: link_status,<br/>link_speed"] --> C["VDS uplinks"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VxRail Manager\nNIC status"
+n_b: "API: link_status,\nlink_speed"
+n_c: "VDS uplinks"
+n_a -> n_b
+n_b -> n_c
 ```
 
 - One network port on a node can fail without affecting the node (VxRail's default failover).

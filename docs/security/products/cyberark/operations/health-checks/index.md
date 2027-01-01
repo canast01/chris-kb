@@ -13,7 +13,7 @@ Check every day that CyberArk works, and that the DR Vault and backup are curren
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Parts\nconnected?"
 b: "DR Vault\nup to date?"
 c: "Backup\nworked?"

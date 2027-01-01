@@ -25,9 +25,23 @@ Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentatio
 - Reserve static IP addresses and DNS names for each node and for the integrated load balancer.
 - Open the [required ports](../architecture/ports.md).
 
-```mermaid
-flowchart LR
-    A["Deploy OVA<br/>(preset size)"] --> B["Set root<br/>password"] --> C["Start new deployment<br/>(primary)"] --> D["Join workers"] --> E["Configure ILB"] --> F["Point sources<br/>at the ILB"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Deploy OVA\n(preset size)"
+n_b: "Set root\npassword"
+n_c: "Start new deployment\n(primary)"
+n_d: "Join workers"
+n_e: "Configure ILB"
+n_f: "Point sources\nat the ILB"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Steps

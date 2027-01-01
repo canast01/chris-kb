@@ -14,7 +14,7 @@ EVS has two worlds of rights: AWS and VMware. Someone with rights in only one of
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Administrator"
 iam: "AWS rights (IAM)"

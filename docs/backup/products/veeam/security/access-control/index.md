@@ -13,7 +13,7 @@ Who may do what in Veeam, and how do you stop one person from deleting everythin
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Backup Administrator\nwants to delete"
 q: "Four-eyes:\nwaits"
 b: "Second\nadministrator"

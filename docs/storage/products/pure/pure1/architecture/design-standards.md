@@ -18,9 +18,19 @@ Pure1 design points: phone home enabled on every array, one Everpure IAM role pe
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    T["Phone home on"] --> I["IAM roles"] --> K["API keys"] --> N["Notifications"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_t: "Phone home on"
+n_i: "IAM roles"
+n_k: "API keys"
+n_n: "Notifications"
+n_t -> n_i
+n_i -> n_k
+n_k -> n_n
 ```
 
 ## Design Points

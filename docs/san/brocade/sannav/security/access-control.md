@@ -13,7 +13,7 @@ The built-in roles, how to make your own, and how to limit people to certain fab
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "User"
 r: "Role: what they can do"
 a: "AOR: which fabrics"

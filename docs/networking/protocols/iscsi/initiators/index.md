@@ -12,7 +12,7 @@ Set up the server side of iSCSI: give it a unique name, find the storage, log in
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "1. Unique IQN"
 s: "2. Allow it on\nthe storage"

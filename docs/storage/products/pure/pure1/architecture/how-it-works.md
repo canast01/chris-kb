@@ -18,10 +18,19 @@ How Pure1 works: arrays and Everpure appliances phone home telemetry to Everpure
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Arrays,<br/>appliances"] -->|"phone home"| P["Pure1 cloud"] --> M["Pure1 Manage,<br/>mobile app"]
-    P --> API["REST API 1.x"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Arrays,\nappliances"
+n_p: "Pure1 cloud"
+n_m: "Pure1 Manage,\nmobile app"
+n_api: "REST API 1.x"
+n_a -> n_p: "phone home"
+n_p -> n_m
+n_p -> n_api
 ```
 
 ## How It Fits Together

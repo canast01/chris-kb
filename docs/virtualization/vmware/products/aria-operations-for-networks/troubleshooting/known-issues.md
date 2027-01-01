@@ -20,9 +20,17 @@ Documented Aria Operations for Networks 6.14 limits from Broadcom's guide: confi
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Check Broadcom's release notes for issues in your exact version.
 
-```mermaid
-flowchart LR
-    E["Limit"] --> T["Find in table"] --> F["Workaround"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Limit"
+n_t: "Find in table"
+n_f: "Workaround"
+n_e -> n_t
+n_t -> n_f
 ```
 
 | Limit | What to do |

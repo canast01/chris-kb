@@ -12,7 +12,7 @@ Check from a client, not on the server itself, and check the name too. OpenSSL d
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "Name\nin the SAN?"
 d: "Date\nvalid?"

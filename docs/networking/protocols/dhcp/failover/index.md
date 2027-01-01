@@ -76,7 +76,7 @@ Compare-Object `
 ## States
 
 ```d2
-direction: right
+direction: down
 
 n: "Normal"
 i: "Communication\ninterrupted"

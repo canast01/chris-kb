@@ -12,7 +12,7 @@ How data gets into Dell AIOps, and how it reaches your other tools.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "Secure connect gateway"
 c: "Dell AIOps Collector"
 d: "Dell AIOps" {shape: cloud}

@@ -18,9 +18,15 @@ Evergreen and security: the subscription doesn't change array security; it keeps
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    E["Evergreen"] --> A["Array security<br/>pages"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Evergreen"
+n_a: "Array security\npages"
+n_e -> n_a
 ```
 
 ## Points

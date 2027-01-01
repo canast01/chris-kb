@@ -14,7 +14,7 @@ When to call Commvault, what to send, and what to leave alone until they answer.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Can't restore,\nor all is down"
 b: "Collect facts"
 c: "Send logs"

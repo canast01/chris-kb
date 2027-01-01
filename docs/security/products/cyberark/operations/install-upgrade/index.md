@@ -13,7 +13,7 @@ Which versions are supported, and how to upgrade in the right order.
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "Backup"
 v: "Vault"
 d: "DR Vault"

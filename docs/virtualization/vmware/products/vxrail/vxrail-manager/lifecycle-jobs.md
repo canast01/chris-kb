@@ -17,9 +17,19 @@ VxRail Manager lifecycle jobs: upgrades, node additions and removals, log bundle
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["Start job"] --> B["Request ID"] --> C["Poll /requests/id"] --> D["Completed<br/>or failed"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Start job"
+n_b: "Request ID"
+n_c: "Poll /requests/id"
+n_d: "Completed\nor failed"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 - Back up VxRail Manager before major jobs ([Backup and Restore](../operations/backup-restore.md)).

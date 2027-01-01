@@ -13,7 +13,7 @@ With a reservation, you promise to use a certain size in a certain region for on
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "What always runs?"
 s: "Buy 70 to 80%"

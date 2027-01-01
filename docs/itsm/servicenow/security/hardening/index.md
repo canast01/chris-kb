@@ -13,7 +13,7 @@ ServiceNow delivers a list of recommended security settings and compares your in
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Security Center:\nresult"
 r: "Sort by risk"

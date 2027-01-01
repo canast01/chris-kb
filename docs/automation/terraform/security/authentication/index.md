@@ -13,7 +13,7 @@ Let Terraform log in without keys that can be stolen.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "GitHub job"
 c: "Your cloud"
 t: "Terraform"

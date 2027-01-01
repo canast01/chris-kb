@@ -21,9 +21,19 @@ Diagnostic tools for VMware Aria Operations 8.18: the admin interface's support 
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page used commands that aren't in Broadcom's guide; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Admin UI: Support<br/>Bundles, Logs"] --> B["cprc-cli -v -d all"] --> C["Connection tests"] --> D["Troubleshooting<br/>Workbench"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Admin UI: Support\nBundles, Logs"
+n_b: "cprc-cli -v -d all"
+n_c: "Connection tests"
+n_d: "Troubleshooting\nWorkbench"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Steps

@@ -23,7 +23,7 @@ From cabling to a cluster that's ready for its first VMs. Plan well: addresses a
 - [ ] Firewall rules are requested. See [Ports](../architecture/ports/).
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Plan\naddresses"
 b: "2. Cable and\nset up switches"

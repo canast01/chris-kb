@@ -15,7 +15,7 @@ Install Jira Data Center step by step, from an empty server to a cluster.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Check\nrequirements"
 b: "Database"
 c: "Install Jira"

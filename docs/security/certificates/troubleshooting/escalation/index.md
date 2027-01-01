@@ -15,7 +15,7 @@ What to do in an emergency, what to collect, and where to get help.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Problem"
 s: "Security team\nif a key is stolen"
 c: "Collect facts"

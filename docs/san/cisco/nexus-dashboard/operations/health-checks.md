@@ -13,7 +13,7 @@ What to check each day, week and month.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Daily:\ncluster, fabrics,\nbackup"
 w: "Weekly:\nadvisories,\nswitches, limits"
 m: "Monthly:\ntest alert,\naccess, updates"

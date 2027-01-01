@@ -12,7 +12,7 @@ What changed in Dell AIOps, with dates, and which parts you update yourself.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "CloudIQ"
 b: "2024: APEX AIOps\nInfrastructure Observability"
 c: "2025: Dell AIOps"

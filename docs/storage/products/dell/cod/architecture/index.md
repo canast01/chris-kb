@@ -25,8 +25,15 @@ Capacity on Demand architecture: no Dell document we have describes it. See the 
 No Dell document we have describes Capacity on Demand. Earlier versions of this page described capacity states and
 license activation that we couldn't check, so they've been removed.
 
-```mermaid
-flowchart LR
-    A["Question about COD"] --> B["Your agreement and<br/>Dell account team"]
-    A --> C["Array capacity:<br/>the array's own pages"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Question about COD"
+n_b: "Your agreement and\nDell account team"
+n_c: "Array capacity:\nthe array's own pages"
+n_a -> n_b
+n_a -> n_c
 ```

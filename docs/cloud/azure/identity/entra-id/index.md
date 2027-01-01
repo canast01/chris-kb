@@ -13,7 +13,7 @@ Entra ID is the directory for Azure and Microsoft 365. It was called Azure Activ
 </div>
 
 ```d2
-direction: right
+direction: down
 
 ad: "Active Directory\n(your data center)"
 s: "Cloud Sync or\nConnect Sync"

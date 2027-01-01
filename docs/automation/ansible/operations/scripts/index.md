@@ -13,7 +13,7 @@ Four small tools. We tested each one with a good result and with a bad one.
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "Before\ncheck-servers\nfind-plain-secrets"
 d: "Change\nrolling-update"
 a: "After\npost-change"

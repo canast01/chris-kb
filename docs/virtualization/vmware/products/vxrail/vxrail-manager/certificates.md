@@ -17,10 +17,17 @@ Certificates for VxRail Manager: it enrolls and renews its own certificate autom
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["Auto-renewal"] --> V["VxRail Manager"]
-    B["New ESXi/vSphere<br/>certificates"] -->|"import"| V
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Auto-renewal"
+n_v: "VxRail Manager"
+n_b: "New ESXi/vSphere\ncertificates"
+n_a -> n_v
+n_b -> n_v: "import"
 ```
 
 - Plan certificate changes in a maintenance window.

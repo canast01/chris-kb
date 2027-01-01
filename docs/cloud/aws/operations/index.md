@@ -13,7 +13,7 @@ A calendar for the regular work, and a short list for every change. Most of it c
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Prepare\nbackup, way back, time"
 c: "Change\none thing at a time"

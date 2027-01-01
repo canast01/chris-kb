@@ -19,9 +19,19 @@ We have **no Dell document** that describes Capacity on Demand, and the Solution
 
 ## What You Can Rely On
 
-```mermaid
-flowchart LR
-    A["Capacity change needed"] --> B["Dell account team"] --> C["Terms in writing"] --> D["Check the array<br/>reports the capacity"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Capacity change needed"
+n_b: "Dell account team"
+n_c: "Terms in writing"
+n_d: "Check the array\nreports the capacity"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 There are no documented COD procedures. Changes to capacity agreements go through your Dell account team.

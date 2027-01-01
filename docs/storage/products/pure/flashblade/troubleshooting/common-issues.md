@@ -20,9 +20,21 @@ Troubleshooting FlashBlade: open alerts first, then data VIPs and network, file 
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Open alerts"] --> N["Network, VIPs"] --> F["File systems"] --> I["Identity"] --> R["Replication"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Open alerts"
+n_n: "Network, VIPs"
+n_f: "File systems"
+n_i: "Identity"
+n_r: "Replication"
+n_a -> n_n
+n_n -> n_f
+n_f -> n_i
+n_i -> n_r
 ```
 
 - Earlier versions of this page used a `purefb` CLI that doesn't exist.

@@ -13,7 +13,7 @@ Five steps, in the order in which the knowledge builds up. Do the exercise at th
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Basics\naccounts, Regions, rights"
 b: "2. First server\nand network"

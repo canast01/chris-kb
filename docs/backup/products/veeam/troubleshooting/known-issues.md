@@ -13,7 +13,7 @@ Known problems in version 13.2, and what to do about them.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Your platform\nand version"
 b: "Known problem\nin this list?"
 c: "Use the\nworkaround"

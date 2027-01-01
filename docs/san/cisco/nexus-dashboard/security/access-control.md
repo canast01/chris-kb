@@ -13,7 +13,7 @@ Who may do what, and who did what.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Person"
 g: "Group"
 r: "Role:\nwhat"

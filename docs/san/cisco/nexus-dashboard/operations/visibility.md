@@ -13,7 +13,7 @@ How to find a host or storage port, follow its path, and see who changed somethi
 </div>
 
 ```d2
-direction: right
+direction: down
 h: "Host port\n(WWN)"
 s1: "Switch\nand port"
 z: "Active\nzone"

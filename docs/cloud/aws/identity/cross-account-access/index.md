@@ -12,7 +12,7 @@ To work in another account, you take on a role there. Both sides have to agree: 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Account A" {
   u: "Role of the program"

@@ -15,7 +15,7 @@ Rules for a design that survives a failure, and an attack.
 ## The Target
 
 ```d2
-direction: right
+direction: down
 c: "Clients"
 m: "MSDP\nfirst copy"
 o: "Second site\nor cloud"

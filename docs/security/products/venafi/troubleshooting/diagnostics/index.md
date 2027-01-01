@@ -15,7 +15,7 @@ Find out where the problem is: the server, the database, the CA or the target.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Status of\nthe servers"
 b: "Database"
 c: "Events of the\ncertificate"

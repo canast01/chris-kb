@@ -24,9 +24,23 @@ for exact steps and commands.
 - Open the [required ports](../architecture/ports.md)
 - Check that your OneFS versions are supported
 
-```mermaid
-flowchart LR
-    A["Download from<br/>support.superna.net"] --> B["Deploy OVF<br/>or VHDX"] --> C["Turn off VM<br/>time sync"] --> D["Create eyeglass<br/>account on clusters"] --> E["Add clusters"] --> F["Check DR<br/>Dashboard"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Download from\nsupport.superna.net"
+n_b: "Deploy OVF\nor VHDX"
+n_c: "Turn off VM\ntime sync"
+n_d: "Create eyeglass\naccount on clusters"
+n_e: "Add clusters"
+n_f: "Check DR\nDashboard"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
+n_e -> n_f
 ```
 
 ## Steps

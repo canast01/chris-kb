@@ -12,7 +12,7 @@ A session is one connection between a server and a target. With two networks, yo
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Logged in"
 b: "Connection lost\nI/O waits"

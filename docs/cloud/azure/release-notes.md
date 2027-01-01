@@ -12,7 +12,7 @@ Azure has no versions. New things arrive every week, and old ones are switched o
 </div>
 
 ```d2
-direction: right
+direction: down
 
 m: "Microsoft announces\nthe end"
 h: "Service Health:\nadvisory"

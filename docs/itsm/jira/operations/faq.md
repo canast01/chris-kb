@@ -13,7 +13,7 @@ Short answers to common questions about Jira.
 </div>
 
 ```d2
-direction: right
+direction: down
 q: "Question"
 a: "Short answer"
 p: "Full page"

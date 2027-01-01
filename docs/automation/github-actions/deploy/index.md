@@ -15,7 +15,7 @@ From an empty repository to a tested workflow that must pass before anyone can m
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Safe settings"
 b: "First workflow"
 c: "Secrets and\nenvironments"

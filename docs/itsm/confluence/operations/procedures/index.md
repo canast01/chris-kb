@@ -13,7 +13,7 @@ Daily tasks in Confluence, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Spaces and\npages"
 b: "People and\nrights"
 c: "Clean-up"

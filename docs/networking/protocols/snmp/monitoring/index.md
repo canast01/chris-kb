@@ -12,7 +12,7 @@ Monitoring systems use SNMP for devices where you can't install an agent. Test w
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Switch, storage, UPS"
 e: "snmp_exporter\nport 9116"

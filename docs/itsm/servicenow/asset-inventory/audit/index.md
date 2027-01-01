@@ -13,7 +13,7 @@ Compare the list with reality. What matters is not the number of differences but
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Choose\na scope"
 c: "Compare\ntwo lists"

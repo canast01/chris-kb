@@ -14,7 +14,7 @@ Short answers about domain controllers, passwords, the Recycle Bin and backups.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Two or more DCs"
 b: "Daily backups"
 c: "Daily health check"

@@ -20,9 +20,17 @@ Guidance for scripting Omnissa Horizon 8: script documented command-line tools s
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Earlier versions of this page used PowerShell cmdlets that aren't in Omnissa's documents (for example
 for desktops and farm health); they've been removed.
 
-```mermaid
-flowchart LR
-    A["Documented tools<br/>(vdmadmin, vdmexport)"] --> B["Output to file"] --> C["Check result;<br/>failure = UNKNOWN"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Documented tools\n(vdmadmin, vdmexport)"
+n_b: "Output to file"
+n_c: "Check result;\nfailure = UNKNOWN"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Guidance

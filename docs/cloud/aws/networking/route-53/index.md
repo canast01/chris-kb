@@ -13,7 +13,7 @@ Route 53 is the DNS service of AWS. It answers names on the internet and inside 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "User asks\nwww.example.com"
 r: "Route 53"

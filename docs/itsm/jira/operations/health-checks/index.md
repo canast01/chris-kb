@@ -16,7 +16,7 @@ Quick checks that show whether Jira is healthy.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Status"
 b: "Nodes"
 c: "Index"

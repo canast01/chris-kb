@@ -12,7 +12,7 @@ Collect the facts and the logs before they're overwritten, for a support case or
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Facts\ntime, scope, error"
 s: "Screenshots\nalarms, tasks, events"

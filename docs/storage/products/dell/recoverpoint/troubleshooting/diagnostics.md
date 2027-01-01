@@ -17,7 +17,7 @@ Follow a write from the server to the copy, and find where it stops.
 Follow the path of a write. **Find the first step that fails**, and look there.
 
 ```d2
-direction: right
+direction: down
 s: "1. Splitter"
 r: "2. RPA"
 l: "3. Link"

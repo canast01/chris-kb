@@ -23,9 +23,19 @@ Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](
 - Clone or export customized content: the upgrade overwrites changes to out-of-the-box alerts, symptoms,
   recommendations, policies, views, dashboards, widgets and reports.
 
-```mermaid
-flowchart LR
-    A["Take cluster<br/>offline"] --> B["Snapshot each node<br/>(no memory, no quiesce)"] --> C["Admin UI: Software<br/>Update, install PAK"] --> D["Verify, then<br/>delete snapshots"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Take cluster\noffline"
+n_b: "Snapshot each node\n(no memory, no quiesce)"
+n_c: "Admin UI: Software\nUpdate, install PAK"
+n_d: "Verify, then\ndelete snapshots"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Install

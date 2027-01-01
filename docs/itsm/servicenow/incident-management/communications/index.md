@@ -13,7 +13,7 @@ People can live with a failure. What makes them angry is hearing nothing. Rhythm
 </div>
 
 ```d2
-direction: right
+direction: down
 
 t: "Team that\nsearches"
 c: "One person\ninforms"

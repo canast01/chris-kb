@@ -19,9 +19,21 @@ Running VMware Aria Operations day to day: alerts, dashboards, capacity and opti
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Product tasks are in the main UI; cluster tasks are in the admin interface at `https://<primary-node>/admin`.
 
-```mermaid
-flowchart LR
-    A["Alerts"] --> B["Dashboards"] --> C["Capacity and<br/>optimization"] --> D["Reports"] --> E["Cluster health"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Alerts"
+n_b: "Dashboards"
+n_c: "Capacity and\noptimization"
+n_d: "Reports"
+n_e: "Cluster health"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Pages

@@ -13,7 +13,7 @@ How GitHub keeps secrets safe, and how they can still leak.
 </div>
 
 ```d2
-direction: right
+direction: down
 y: "You\ntype it in"
 g: "GitHub\nstored encrypted"
 r: "Runner\nplain text"

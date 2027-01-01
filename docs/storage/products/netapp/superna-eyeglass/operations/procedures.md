@@ -20,9 +20,21 @@ Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1**
 [failover guide](https://docs.superna.io/dellcyber/disasterrecovery/configuration/failover_guide/) for your failover
 type, and have a change approval and a tested runbook.
 
-```mermaid
-flowchart LR
-    A["Readiness all OK"] --> B["Prepare<br/>(planning list)"] --> C["Failover wizard"] --> D["Check clients<br/>and data"] --> E["Owner confirms"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Readiness all OK"
+n_b: "Prepare\n(planning list)"
+n_c: "Failover wizard"
+n_d: "Check clients\nand data"
+n_e: "Owner confirms"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 **Prepare a planned failover**

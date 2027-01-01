@@ -20,9 +20,19 @@ Command-line tools Broadcom documents for VCF 9.0: the sos (Supportability and S
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used an invented sos path, service names and API calls; they've been
 removed.
 
-```mermaid
-flowchart LR
-    S["SSH to the<br/>appliance"] --> R["su to root"] --> C["cd /opt/vmware/sddc-support"] --> O["./sos options"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "SSH to the\nappliance"
+n_r: "su to root"
+n_c: "cd /opt/vmware/sddc-support"
+n_o: "./sos options"
+n_s -> n_r
+n_r -> n_c
+n_c -> n_o
 ```
 
 ## sos

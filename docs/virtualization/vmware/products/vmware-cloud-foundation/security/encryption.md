@@ -18,9 +18,17 @@ Certificates in VCF 9.0: view certificates and alerts in VCF Operations (Fleet M
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Certificate changes affect connections between components; plan a window.
 
-```mermaid
-flowchart LR
-    A["Fleet Management ><br/>Certificates"] --> B["Configure CA"] --> C["Replace or<br/>auto-renew"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Fleet Management >\nCertificates"
+n_b: "Configure CA"
+n_c: "Replace or\nauto-renew"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Certificates

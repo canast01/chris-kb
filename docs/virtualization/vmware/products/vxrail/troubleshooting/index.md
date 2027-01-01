@@ -20,9 +20,19 @@ Troubleshooting VxRail 8.0.x: check VxRail health and events in the vSphere Clie
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["VxRail health,<br/>events"] --> B["Passwords,<br/>connectivity"] --> C["Log bundle"] --> D["Dell SR"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "VxRail health,\nevents"
+n_b: "Passwords,\nconnectivity"
+n_c: "Log bundle"
+n_d: "Dell SR"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Pages

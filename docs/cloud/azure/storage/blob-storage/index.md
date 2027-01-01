@@ -13,7 +13,7 @@ Blob storage keeps files of any kind and size, and you reach them over HTTPS. It
 </div>
 
 ```d2
-direction: right
+direction: down
 
 h: "Hot"
 co: "Cool\n(30 days)"

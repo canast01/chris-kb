@@ -14,7 +14,7 @@ Manage Kubernetes clusters in Azure: access, node pools and upgrades. Microsoft 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "1. Check versions\nand quota"
 p: "2. Control plane"

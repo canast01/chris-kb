@@ -13,7 +13,7 @@ Compare what you bought with what is installed. Too little is a legal risk, too 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Bought:\ncontracts, invoices"
 i: "Installed:\nscan"

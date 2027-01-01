@@ -14,7 +14,7 @@ How to connect a cluster to Prism Central, directory services, vCenter, backup, 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 ad: "Active Directory\nor SAML provider"
 pc: "Prism Central"

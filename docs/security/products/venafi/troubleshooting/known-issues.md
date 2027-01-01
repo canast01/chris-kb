@@ -15,7 +15,7 @@ What the stage numbers and results mean, and the known issues in 26.2.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "0 to 450\nkey and request"
 b: "500 to 750\nat the CA"
 c: "800 to 1100\ninstallation"

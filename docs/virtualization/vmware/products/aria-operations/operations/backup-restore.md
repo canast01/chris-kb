@@ -19,9 +19,19 @@ Backing up and restoring VMware Aria Operations following Broadcom's best practi
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Aria Operations has no built-in backup feature; you back up its VMs with your backup tool. Earlier versions
 of this page described a backup API that isn't in Broadcom's guide; it's been removed.
 
-```mermaid
-flowchart LR
-    A["Quiet period"] --> B["Take cluster<br/>offline"] --> C["Back up all nodes<br/>at the same time"] --> D["Bring online"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Quiet period"
+n_b: "Take cluster\noffline"
+n_c: "Back up all nodes\nat the same time"
+n_d: "Bring online"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Backup

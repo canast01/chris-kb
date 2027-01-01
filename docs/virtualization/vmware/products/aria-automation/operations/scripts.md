@@ -18,9 +18,17 @@ Guidance for scripting VMware Aria Automation: use its REST APIs as documented f
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page used vracli subcommands that don't exist; they've been removed.
 
-```mermaid
-flowchart LR
-    A["API calls<br/>(documented)"] --> B["Templates and<br/>pipelines in Git"] --> C["Shell checks:<br/>vracli status, kubectl"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "API calls\n(documented)"
+n_b: "Templates and\npipelines in Git"
+n_c: "Shell checks:\nvracli status, kubectl"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Guidance

@@ -13,7 +13,7 @@ Give people and apps only the rights they need, check who has what, and remove a
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Account: user and host"
 b: "Role"
 c: "One database"

@@ -23,11 +23,19 @@ Connection Server ports from Omnissa's firewall rules: HTTPS 443 and HTTP 80, Bl
 <!-- b1-hz -->
 Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. The installer can create these Windows Firewall rules. Ports are incoming unless stated.
 
-```mermaid
-flowchart LR
-    C["Clients"] -->|"443, 8443, 4172"| CS["Connection Server"]
-    CS <-->|"4001, 4002, 4100, 4101"| R["Replica servers"]
-    CS <-->|"8472, 22389"| P["Other pods (CPA)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "Clients"
+n_cs: "Connection Server"
+n_r: "Replica servers"
+n_p: "Other pods (CPA)"
+n_c -> n_cs: "443, 8443, 4172"
+n_cs <-> n_r: "4001, 4002, 4100, 4101"
+n_cs <-> n_p: "8472, 22389"
 ```
 
 | Protocol | Port | Use |

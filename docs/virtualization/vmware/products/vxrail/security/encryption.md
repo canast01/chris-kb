@@ -19,9 +19,17 @@ Encryption in VxRail 8.0.x: TLS 1.2 and 1.3 (TLS 1.3 on VxRail Manager and its A
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Replace vSphere<br/>certificates"] --> B["Import into<br/>VxRail Manager"] --> C["Auto-renew VxRail<br/>Manager certificate"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Replace vSphere\ncertificates"
+n_b: "Import into\nVxRail Manager"
+n_c: "Auto-renew VxRail\nManager certificate"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## TLS and FIPS

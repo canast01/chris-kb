@@ -13,7 +13,7 @@ In Azure, you pay for what exists, not only for what you use. The largest saving
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. See\nwho spends what"
 b: "2. Warn\nbudget, anomaly"

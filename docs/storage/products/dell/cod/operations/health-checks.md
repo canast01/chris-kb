@@ -29,9 +29,17 @@ Check capacity with the array's own health checks.
 
 ## Run This Routine
 
-```mermaid
-flowchart LR
-    A["Read installed and used<br/>capacity on the array"] --> B["Work out % used"] --> C["Compare with<br/>your agreement"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Read installed and used\ncapacity on the array"
+n_b: "Work out % used"
+n_c: "Compare with\nyour agreement"
+n_a -> n_b
+n_b -> n_c
 ```
 
 Monthly: read installed and used capacity from the array's own reports, work out the percentage used, and

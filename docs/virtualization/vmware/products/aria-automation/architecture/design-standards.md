@@ -19,9 +19,15 @@ Design standards for VMware Aria Automation 8.18 from Broadcom's reference archi
 <!-- b1-aau -->
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Small: 1 Lifecycle,<br/>1 vIDM, 1 Automation"] --> L["Large: 1 Lifecycle,<br/>3 vIDM, 3 Automation,<br/>2 load balancer VIPs"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Small: 1 Lifecycle,\n1 vIDM, 1 Automation"
+n_l: "Large: 1 Lifecycle,\n3 vIDM, 3 Automation,\n2 load balancer VIPs"
+n_s -> n_l
 ```
 
 | Component | vCPU | Memory (GB) | Storage (GB) |

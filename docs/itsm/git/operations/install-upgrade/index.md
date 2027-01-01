@@ -13,7 +13,7 @@ Upgrade Git, GitLab and GitHub Enterprise Server in the right order.
 </div>
 
 ```d2
-direction: right
+direction: down
 b: "Backup\nand secrets"
 s: "Next required stop"
 m: "Background\nmigrations finished"

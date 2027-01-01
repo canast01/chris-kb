@@ -13,7 +13,7 @@ Three small scripts that only read. They need nothing but Python.
 </div>
 
 ```d2
-direction: right
+direction: down
 k: "API key\nin a file"
 s: "Script"
 n: "Primary server\nREST API"

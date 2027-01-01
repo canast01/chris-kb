@@ -12,7 +12,7 @@ AWS Backup makes and keeps backups of many AWS services from one place. Set up a
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Resources\nwith the tag\nbackup=daily"
 p: "Backup plan\nwhen, how long"

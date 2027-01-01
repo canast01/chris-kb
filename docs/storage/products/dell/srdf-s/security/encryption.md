@@ -13,7 +13,7 @@ How to check SRDF/S encryption and test its effect on each write.
 </div>
 
 ```d2
-direction: right
+direction: down
 h: "Host waits"
 r1: "Array with R1"
 e: "Encryption on the link"

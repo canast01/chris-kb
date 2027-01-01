@@ -13,7 +13,7 @@ A good change request answers five questions: what, why, when, what could go wro
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "New"
 as: "Assess:\ntechnical check"

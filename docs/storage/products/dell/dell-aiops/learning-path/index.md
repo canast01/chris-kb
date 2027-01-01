@@ -15,7 +15,7 @@ Learn Dell AIOps step by step: what to read, and a question to check that you un
 Learn this picture first:
 
 ```d2
-direction: right
+direction: down
 s: "Your storage systems"
 g: "Secure connect gateway"
 c: "Dell AIOps" {shape: cloud}

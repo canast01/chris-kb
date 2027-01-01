@@ -20,9 +20,21 @@ Troubleshooting FlashArray problems Everpure documents publicly: host path and p
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> A["purealert list"] --> P["Paths, ports"] --> R["Replication,<br/>mediator"] --> E["Everpure support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_a: "purealert list"
+n_p: "Paths, ports"
+n_r: "Replication,\nmediator"
+n_e: "Everpure support"
+n_s -> n_a
+n_a -> n_p
+n_p -> n_r
+n_r -> n_e
 ```
 
 - Check `purealert list` first; many alerts link to an Everpure KB article (`knowledge_base_url` in REST).

@@ -18,9 +18,21 @@ VxRail 8.0.x releases from Dell's release notes, through 8.0.390 (July 2026), wh
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had a release table we couldn't check; it's been replaced with Dell's revision
 history.
 
-```mermaid
-flowchart LR
-    A["8.0.210<br/>Mar 2024"] --> B["8.0.300<br/>Aug 2024"] --> C["8.0.320<br/>Jan 2025"] --> D["8.0.360<br/>Aug 2025"] --> E["8.0.390<br/>Jul 2026"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "8.0.210\nMar 2024"
+n_b: "8.0.300\nAug 2024"
+n_c: "8.0.320\nJan 2025"
+n_d: "8.0.360\nAug 2025"
+n_e: "8.0.390\nJul 2026"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 | Release | Release notes updated (Dell's VxRail 8.0.x Release Notes on [Dell Support](https://www.dell.com/support)) |

@@ -13,7 +13,7 @@ A private endpoint gives a service such as storage or a database an address in y
 </div>
 
 ```d2
-direction: right
+direction: down
 
 vm: "VM or office"
 dns: "Private DNS zone:\nname -> 10.1.4.5"

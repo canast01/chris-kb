@@ -21,9 +21,17 @@ Escalating VMware Aria Operations problems to Broadcom Support: support bundles 
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page gave support tiers and commands we couldn't check; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Cluster support<br/>bundle"] --> B["Proxy bundle<br/>(cprc-cli -sb)"] --> C["Open case at<br/>support.broadcom.com"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Cluster support\nbundle"
+n_b: "Proxy bundle\n(cprc-cli -sb)"
+n_c: "Open case at\nsupport.broadcom.com"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Collect

@@ -13,7 +13,7 @@ How to update Veeam 13 and how to upgrade from version 12, step by step.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Veeam ONE and\nother products"
 b: "Enterprise\nManager"
 c: "Backup\nserver"

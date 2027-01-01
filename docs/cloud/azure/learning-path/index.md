@@ -12,7 +12,7 @@ A path in five steps for people who know servers and networks but are new to Azu
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Understand"
 b: "2. Build"

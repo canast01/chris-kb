@@ -13,7 +13,7 @@ Connections are always encrypted. For especially sensitive fields, you can add y
 </div>
 
 ```d2
-direction: right
+direction: down
 
 b: "Browser"
 i: "Instance"

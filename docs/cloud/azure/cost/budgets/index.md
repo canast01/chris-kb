@@ -13,7 +13,7 @@ A budget sends a message when you spend more than planned. It doesn't stop anyth
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Costs\n(8 to 24 hours old)"
 b: "Budget\n(checked once a day)"

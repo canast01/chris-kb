@@ -12,7 +12,7 @@ How people and programs sign in to Venafi.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "People"
 s: "SAML or OIDC\nwith MFA"
 p: "Programs"

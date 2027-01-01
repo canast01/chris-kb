@@ -15,7 +15,7 @@ Known GPU problems and changes, and what to do about each one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the message"
 b: "Find it here"
 c: "Plan the change"

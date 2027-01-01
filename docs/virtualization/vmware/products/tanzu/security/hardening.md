@@ -19,9 +19,19 @@ Hardening vSphere Supervisor based on Broadcom's guide: trusted certificates wit
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Earlier versions of this page had settings we couldn't find in Broadcom's documents; they've been removed.
 
-```mermaid
-flowchart LR
-    A["Trusted certs"] --> B["Least-privilege<br/>roles"] --> C["Supported versions"] --> D["Backups, limits"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Trusted certs"
+n_b: "Least-privilege\nroles"
+n_c: "Supported versions"
+n_d: "Backups, limits"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Checklist

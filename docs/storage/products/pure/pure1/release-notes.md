@@ -17,10 +17,18 @@ Pure1 is a cloud service that Everpure updates continuously; read Everpure's Pur
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    P["Pure1 Manage"] --> R["Release notes"]
-    A["REST API"] --> V["1.0 to 1.7"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "Pure1 Manage"
+n_r: "Release notes"
+n_a: "REST API"
+n_v: "1.0 to 1.7"
+n_p -> n_r
+n_a -> n_v
 ```
 
 ## Versions

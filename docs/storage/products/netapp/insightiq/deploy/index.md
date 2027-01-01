@@ -24,9 +24,21 @@ Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (Novemb
 - If you'll use an NFS datastore, create the export first, as the guide describes.
 - Set the **insightiq** user's password on each PowerScale cluster.
 
-```mermaid
-flowchart LR
-    A["Check requirements"] --> B["Verify download"] --> C["Install Simple (OVA)<br/>or Scale (Linux)"] --> D["Log in on 8000,<br/>accept EULA"] --> E["Add clusters"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Check requirements"
+n_b: "Verify download"
+n_c: "Install Simple (OVA)\nor Scale (Linux)"
+n_d: "Log in on 8000,\naccept EULA"
+n_e: "Add clusters"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
+n_d -> n_e
 ```
 
 ## Verify the Download

@@ -15,7 +15,7 @@ The local disks are always encrypted. The traffic between the hosts isn't, unles
 </div>
 
 ```d2
-direction: right
+direction: down
 
 dc: "Data center"
 h1: "Host 1"

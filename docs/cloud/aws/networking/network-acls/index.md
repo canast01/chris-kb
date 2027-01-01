@@ -13,7 +13,7 @@ A network ACL is a firewall at the edge of a subnet. It doesn't remember connect
 </div>
 
 ```d2
-direction: right
+direction: down
 
 c: "Client\nport 51000"
 i: "Incoming rule\nTCP 443"

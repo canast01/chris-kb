@@ -18,10 +18,19 @@ How Evergreen//One works: Everpure owns and runs the storage in your site; you s
 <!-- b1-e1 -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    T["Service tier"] --> R["Reserve commitment<br/>(billed in advance)"] --> O["On-demand<br/>(billed in arrears)"]
-    T --> S["SLAs per license"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_t: "Service tier"
+n_r: "Reserve commitment\n(billed in advance)"
+n_o: "On-demand\n(billed in arrears)"
+n_s: "SLAs per license"
+n_t -> n_r
+n_r -> n_o
+n_t -> n_s
 ```
 
 - Earlier versions of this page described "reserved, burst and performance tiers" defined in a

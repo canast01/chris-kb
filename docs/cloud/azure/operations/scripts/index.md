@@ -14,7 +14,7 @@ Five short scripts for Bash. All of them only read. They change nothing in Azure
 </div>
 
 ```d2
-direction: right
+direction: down
 
 y: "You or a\nmanaged identity"
 s: "Script"

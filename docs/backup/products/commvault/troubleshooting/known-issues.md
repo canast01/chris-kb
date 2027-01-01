@@ -14,7 +14,7 @@ Traps that Commvault itself describes, and how to avoid them.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Before an\nupgrade"
 d: "In daily\nwork"
 l: "With locked\ncopies"

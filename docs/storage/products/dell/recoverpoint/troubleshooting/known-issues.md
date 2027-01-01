@@ -18,7 +18,7 @@ Documented behavior that surprises people, and how to find the known issues for 
     Its error messages, ports and check tool **weren't from any source we could check**. If you wrote a runbook from it, check that runbook.
 
 ```d2
-direction: right
+direction: down
 msg: "Copy the exact message"
 ver: "Note every version"
 rel: "Read the release notes"

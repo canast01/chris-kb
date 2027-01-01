@@ -13,7 +13,7 @@ The everyday Linux commands, and which ones change something.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Look first"
 b: "Agree on the change"
 c: "Change one thing"

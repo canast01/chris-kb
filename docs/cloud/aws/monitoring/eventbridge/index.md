@@ -12,7 +12,7 @@ EventBridge reacts when something happens in AWS: it starts a function, sends a 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Event\nserver stopped, login,\nbackup failed"
 b: "Event bus"

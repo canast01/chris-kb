@@ -13,7 +13,7 @@ Most upgrades fail because of something that could have been read or checked bef
 </div>
 
 ```d2
-direction: right
+direction: down
 
 r: "Read:\nrelease notes"
 v: "Versions fit\ntogether?"

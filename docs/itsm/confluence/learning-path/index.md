@@ -13,7 +13,7 @@ Learn to run Confluence in six steps. Each step has one exercise.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Use it"
 b: "2. Parts"
 c: "3. Install"

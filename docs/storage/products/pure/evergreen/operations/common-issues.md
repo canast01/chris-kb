@@ -18,9 +18,17 @@ Common Evergreen problems: a missed renewal (no Ever Modern upgrade), arrays mis
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> C["Check"] --> A["Account team"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_c: "Check"
+n_a: "Account team"
+n_s -> n_c
+n_c -> n_a
 ```
 
 - Earlier versions of this page showed sample output with a tier name that doesn't exist.

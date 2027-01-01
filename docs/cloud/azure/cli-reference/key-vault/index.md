@@ -14,7 +14,7 @@ Passwords, keys and certificates for applications. Look at names and dates as of
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Secret"
 d: "Deleted\n(90 days)"

@@ -24,9 +24,19 @@ don't exist; they've been corrected.
 - Backups cover the Horizon LDAP configuration only, not the event database.
 - Replicated Connection Servers aren't a backup: a loss in one can spread to all.
 
-```mermaid
-flowchart LR
-    A["Scheduled backup<br/>or vdmexport"] --> B["Encrypted LDIF"] --> C["vdmimport -d<br/>(decrypt)"] --> D["vdmimport -f<br/>(import)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Scheduled backup\nor vdmexport"
+n_b: "Encrypted LDIF"
+n_c: "vdmimport -d\n(decrypt)"
+n_d: "vdmimport -f\n(import)"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Back Up

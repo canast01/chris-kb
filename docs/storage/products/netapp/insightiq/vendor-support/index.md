@@ -15,9 +15,17 @@ Getting help from Dell for InsightIQ: what to collect (log_collection.sh output,
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    A["Collect logs<br/>and details"] --> B["Open case"] --> C["Dell Support"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Collect logs\nand details"
+n_b: "Open case"
+n_c: "Dell Support"
+n_a -> n_b
+n_b -> n_c
 ```
 Collect:
 

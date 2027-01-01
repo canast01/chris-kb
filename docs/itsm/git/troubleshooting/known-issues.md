@@ -17,7 +17,7 @@ Error messages and known problems, with the reason and the fix.
 </div>
 
 ```d2
-direction: right
+direction: down
 m: "Message"
 t: "Find it in a table"
 f: "Fix"

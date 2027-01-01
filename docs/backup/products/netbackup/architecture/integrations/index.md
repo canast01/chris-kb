@@ -13,7 +13,7 @@ What NetBackup connects to, and how to start.
 </div>
 
 ```d2
-direction: right
+direction: down
 n: "NetBackup"
 v: "vCenter"
 s: "Cloud storage"

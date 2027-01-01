@@ -14,7 +14,7 @@ A VM backup failed or didn't run. Find the step that failed, fix it, and run it 
 Most image backups work in the same steps. The error tells you which step failed.
 
 ```d2
-direction: right
+direction: down
 
 j: "Backup job\nstarts"
 v: "Logs in\nto vCenter"

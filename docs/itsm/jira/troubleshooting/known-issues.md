@@ -14,7 +14,7 @@ Known problems with versions and fixes, checked with Atlassian.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "Your version"
 t: "Is it in\nthe table?"
 f: "Update to the\nfixed version"

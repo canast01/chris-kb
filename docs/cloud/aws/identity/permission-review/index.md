@@ -12,7 +12,7 @@ Rights grow over the years, and nobody takes them away. Look at them every three
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Who is\nadministrator?"
 b: "2. Who comes\nfrom outside?"

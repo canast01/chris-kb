@@ -13,7 +13,7 @@ A change is only finished when it is written down, cleaned up, and the CMDB is r
 </div>
 
 ```d2
-direction: right
+direction: down
 
 v: "Tested"
 c: "Clean up"

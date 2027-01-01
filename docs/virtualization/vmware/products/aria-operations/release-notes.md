@@ -18,9 +18,19 @@ VMware Aria Operations 8.18 releases in Broadcom's documentation, 8.18.0 to 8.18
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["8.18.0"] --> B["8.18.1 to 8.18.7"] --> C["8.18.8"] --> D["VCF Operations 9.x"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "8.18.0"
+n_b: "8.18.1 to 8.18.7"
+n_c: "8.18.8"
+n_d: "VCF Operations 9.x"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 | Release | Notes | Source |

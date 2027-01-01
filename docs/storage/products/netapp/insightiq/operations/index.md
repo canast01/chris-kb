@@ -19,9 +19,19 @@ Running Dell InsightIQ 6.4 day to day: routine checks, the maintenance scripts D
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Sign in to the host over SSH as the guide describes for each task. Dashboards, reports and alerts are
 covered in Dell's **InsightIQ Administration Guide**, which we haven't reviewed.
 
-```mermaid
-flowchart LR
-    A["Web interface<br/>loads on 8000"] --> B["Every cluster<br/>collecting"] --> C["Datastore<br/>free space"] --> D["Alerts and<br/>email work"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Web interface\nloads on 8000"
+n_b: "Every cluster\ncollecting"
+n_c: "Datastore\nfree space"
+n_d: "Alerts and\nemail work"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Routine Checks

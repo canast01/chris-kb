@@ -21,9 +21,17 @@ Documented VCF 9.0 limits and upgrade gaps from Broadcom's guide: no upgrade pat
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Check Broadcom's release notes for issues in your exact version.
 
-```mermaid
-flowchart LR
-    E["Limit"] --> T["Find in table"] --> F["Workaround"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_e: "Limit"
+n_t: "Find in table"
+n_f: "Workaround"
+n_e -> n_t
+n_t -> n_f
 ```
 
 | Limit | What to do |

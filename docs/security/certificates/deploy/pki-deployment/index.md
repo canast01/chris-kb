@@ -15,7 +15,7 @@ How to build your own certificate authority on Windows Server: an offline root C
 </div>
 
 ```d2
-direction: right
+direction: down
 root: "Root CA\noffline, powered off"
 sub: "Issuing CA\nonline, in the domain"
 web: "Web server\nCA files and CRLs"

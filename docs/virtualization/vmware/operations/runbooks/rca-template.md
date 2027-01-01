@@ -12,7 +12,7 @@ Copy this after an incident. It answers: what happened, why, and how do we stop 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 w: "What happened?\ntimeline"
 y: "Why?\nask again and again"

@@ -12,7 +12,7 @@ Before each change, check two things: which account, and which Region. Most "not
 </div>
 
 ```d2
-direction: right
+direction: down
 
 w: "Who am I?\nwhich account, which Region"
 l: "Look first\ndescribe, list"

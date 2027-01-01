@@ -13,7 +13,7 @@ The most common tasks, step by step in the web interface. Where it helps, with t
 </div>
 
 ```d2
-direction: right
+direction: down
 
 i: "Incident:\nit's broken"
 p: "Problem:\nwhy?"

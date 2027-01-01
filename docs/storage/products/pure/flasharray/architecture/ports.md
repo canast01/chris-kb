@@ -22,11 +22,19 @@ Network ports for FlashArray that Everpure's public documents state: iSCSI on TC
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    H["Hosts"] -->|"iSCSI 3260"| FA["FlashArray"]
-    FA -->|"sync replication 8117"| FB["Peer array"]
-    A["Admins"] -->|"HTTPS"| FA
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_h: "Hosts"
+n_fa: "FlashArray"
+n_fb: "Peer array"
+n_a: "Admins"
+n_h -> n_fa: "iSCSI 3260"
+n_fa -> n_fb: "sync replication 8117"
+n_a -> n_fa: "HTTPS"
 ```
 
 ## Documented Ports

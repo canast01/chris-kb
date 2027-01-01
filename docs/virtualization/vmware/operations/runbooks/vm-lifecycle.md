@@ -12,7 +12,7 @@ From the request to the removal of a VM. Every VM needs an owner and an end date
 </div>
 
 ```d2
-direction: right
+direction: down
 
 q: "Request\nowner, purpose, size"
 b: "Build\nfrom a template"

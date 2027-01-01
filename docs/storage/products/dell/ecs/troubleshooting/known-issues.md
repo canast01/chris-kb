@@ -20,9 +20,17 @@ S3 error codes ObjectScale (formerly ECS) returns, from the Data Access Guide, w
 <!-- b1-ecs -->
 Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    R["S3 request"] --> E["Error code + HTTP status"] --> M["Meaning"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_r: "S3 request"
+n_e: "Error code + HTTP status"
+n_m: "Meaning"
+n_r -> n_e
+n_e -> n_m
 ```
 
 ## S3 Error Codes

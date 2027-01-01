@@ -19,12 +19,21 @@ Facts here come from Dell's **PowerScale OneFS 9.13 CLI Administration Guide**. 
 scale-out NAS cluster. Each node runs **OneFS**, and adding a node adds disk, cache, CPU, memory and network capacity.
 All data lives in one file system, `/ifs`, served by every node.
 
-```mermaid
-flowchart LR
-    C["NFS / SMB / S3<br/>clients"] -->|"DNS lookup"| SC["SmartConnect<br/>zone"]
-    SC -->|"node IP from<br/>the pool"| N["Any node<br/>running OneFS"]
-    N --> F["/ifs file system<br/>across all nodes"]
-    F -->|"SyncIQ policy<br/>(scheduled)"| T["Target cluster"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_c: "NFS / SMB / S3\nclients"
+n_sc: "SmartConnect\nzone"
+n_n: "Any node\nrunning OneFS"
+n_f: "/ifs file system\nacross all nodes"
+n_t: "Target cluster"
+n_c -> n_sc: "DNS lookup"
+n_sc -> n_n: "node IP from\nthe pool"
+n_n -> n_f
+n_f -> n_t: "SyncIQ policy\n(scheduled)"
 ```
 
 ## Cluster Size

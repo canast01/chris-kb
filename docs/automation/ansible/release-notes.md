@@ -13,7 +13,7 @@ Which versions still get fixes, and what to change before you upgrade.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "2.20\nno fixes since Nov 2026"
 b: "2.21\nfixes until May 2027"
 c: "2.22\nnewest"

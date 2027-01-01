@@ -13,7 +13,7 @@ Dated changes in Linux that can break something, and what to do about each one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Read the list"
 b: "Find the servers it affects"
 c: "Test the fix"

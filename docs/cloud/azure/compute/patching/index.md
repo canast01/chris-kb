@@ -13,7 +13,7 @@ Azure Update Manager installs updates on Windows and Linux on a schedule. You ch
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Schedule:\nSaturday 22:00"
 t: "Test servers\nweek 1"

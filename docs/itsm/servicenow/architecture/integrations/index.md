@@ -13,7 +13,7 @@ How data gets in and out: which way suits which purpose, and what to look out fo
 </div>
 
 ```d2
-direction: right
+direction: down
 
 s: "Your system"
 r: "REST interface"

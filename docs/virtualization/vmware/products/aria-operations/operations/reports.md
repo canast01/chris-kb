@@ -19,9 +19,19 @@ Reports in VMware Aria Operations 8.18: report templates built from views and da
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    V["Views and<br/>dashboards"] --> T["Report template"] --> R["Run now or<br/>schedule"] --> G["Generated Reports<br/>(PDF, CSV)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "Views and\ndashboards"
+n_t: "Report template"
+n_r: "Run now or\nschedule"
+n_g: "Generated Reports\n(PDF, CSV)"
+n_v -> n_t
+n_t -> n_r
+n_r -> n_g
 ```
 
 ## Steps

@@ -19,10 +19,20 @@ Security for VCF 9.0: VCF Identity Broker connects an identity provider for sing
 <!-- b1-vcf -->
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    I["Identity provider"] --> B["VCF Identity Broker"] --> F["Fleet components"]
-    O["VCF Operations"] --> P["Passwords,<br/>certificates"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Identity provider"
+n_b: "VCF Identity Broker"
+n_f: "Fleet components"
+n_o: "VCF Operations"
+n_p: "Passwords,\ncertificates"
+n_i -> n_b
+n_b -> n_f
+n_o -> n_p
 ```
 
 ## Pages

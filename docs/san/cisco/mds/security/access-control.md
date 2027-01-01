@@ -13,7 +13,7 @@ What people may do after they log in.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Person"
 r: "Role"
 u: "Rules:\nwhich commands"

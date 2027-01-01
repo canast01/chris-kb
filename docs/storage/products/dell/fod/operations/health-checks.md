@@ -19,9 +19,17 @@ Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (
 
 ## Run This Routine
 
-```mermaid
-flowchart LR
-    A["Read used capacity<br/>on the array"] --> B["Buffer in use =<br/>used minus Committed"] --> C["Compare with<br/>the DFS bill"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Read used capacity\non the array"
+n_b: "Buffer in use =\nused minus Committed"
+n_c: "Compare with\nthe DFS bill"
+n_a -> n_b
+n_b -> n_c
 ```
 
 Once a month, before the bill arrives:

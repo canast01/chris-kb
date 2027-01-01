@@ -18,9 +18,19 @@ Optimizing resources with VMware Aria Operations 8.18: Workload Optimization to 
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. The guide asks for DRS activated and fully automated on the clusters Workload Optimization manages.
 
-```mermaid
-flowchart LR
-    A["Workload Optimization<br/>(balance, intent)"] --> B["Reclaim"] --> C["Rightsizing"] --> D["Workload Placement"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Workload Optimization\n(balance, intent)"
+n_b: "Reclaim"
+n_c: "Rightsizing"
+n_d: "Workload Placement"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Tools

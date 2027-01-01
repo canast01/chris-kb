@@ -13,7 +13,7 @@ Everyday Windows Server tasks, step by step, with a way to check each one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Check the server"
 b: "Make one change"
 c: "Verify"

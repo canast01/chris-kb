@@ -13,7 +13,7 @@ What to check each day, week and month, so that no certificate ends by surprise.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Each day\nservers and CRLs"
 w: "Each week\nrequests"
 m: "Each month\nCA and templates"

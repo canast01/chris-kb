@@ -13,7 +13,7 @@ How to back up Confluence, restore it, and prove that the backup works.
 </div>
 
 ```d2
-direction: right
+direction: down
 db: "Database"
 fs: "Home folders"
 b: "Backup"

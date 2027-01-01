@@ -15,7 +15,7 @@ From nothing to a first clone, on your own computer.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. Install"
 b: "2. Name\nand email"
 c: "3. SSH key"

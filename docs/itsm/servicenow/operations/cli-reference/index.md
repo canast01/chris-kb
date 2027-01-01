@@ -13,7 +13,7 @@ Read and change records with curl, Python and the ServiceNow CLI, and the traps 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 y: "curl, Python,\nsnc"
 a: "Sign-in"

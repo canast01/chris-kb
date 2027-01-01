@@ -13,7 +13,7 @@ What to check each day, week and month.
 </div>
 
 ```d2
-direction: right
+direction: down
 d: "Daily:\nports, logins,\nlog, hardware"
 w: "Weekly:\nerrors, waiting,\nbackup"
 m: "Monthly:\nversion, zones,\naccounts"

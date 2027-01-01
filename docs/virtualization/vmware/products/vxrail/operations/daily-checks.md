@@ -18,9 +18,19 @@ A short daily VxRail check from Dell's guidance: VxRail health and events in the
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    A["Health, events"] --> B["Heartbeat"] --> C["Password alerts"] --> D["Backup"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Health, events"
+n_b: "Heartbeat"
+n_c: "Password alerts"
+n_d: "Backup"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 - See [Health Checks](../operations/health-checks.md) for the full routine with API calls.

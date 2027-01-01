@@ -20,10 +20,23 @@ Security for VMware Aria Automation 8.18: identity through Workspace ONE Access,
 Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Aria Automation holds credentials for every cloud account it manages, so protect administrator roles
 carefully.
 
-```mermaid
-flowchart LR
-    U["Users"] --> I["Workspace ONE<br/>Access"] --> R["Organization, service<br/>and project roles"] --> A["Aria Automation"]
-    L["Lifecycle"] --> C["Certificates,<br/>passwords"] --> A
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users"
+n_i: "Workspace ONE\nAccess"
+n_r: "Organization, service\nand project roles"
+n_a: "Aria Automation"
+n_l: "Lifecycle"
+n_c: "Certificates,\npasswords"
+n_u -> n_i
+n_i -> n_r
+n_r -> n_a
+n_l -> n_c
+n_c -> n_a
 ```
 
 ## Pages

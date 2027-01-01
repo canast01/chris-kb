@@ -19,9 +19,19 @@ Security for VMware Aria Operations for Logs 8.18: user accounts and role-based 
 <!-- b1-aol -->
 Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. The root account can reach every security setting on the appliance; protecting it matters most.
 
-```mermaid
-flowchart LR
-    U["Users"] --> A["Authentication<br/>(local, AD, WS1, SSO)"] --> R["Roles and<br/>data sets"] --> L["Logs and settings"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "Users"
+n_a: "Authentication\n(local, AD, WS1, SSO)"
+n_r: "Roles and\ndata sets"
+n_l: "Logs and settings"
+n_u -> n_a
+n_a -> n_r
+n_r -> n_l
 ```
 
 ## Pages

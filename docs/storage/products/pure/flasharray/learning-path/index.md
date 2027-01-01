@@ -18,9 +18,21 @@ A study path to the Everpure Certified FlashArray Storage Professional (FASP) ex
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["Admin 30%"] --> M["Monitoring 20%"] --> T["Troubleshooting 20%"] --> R["Resilience 17%"] --> F["File 13%"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Admin 30%"
+n_m: "Monitoring 20%"
+n_t: "Troubleshooting 20%"
+n_r: "Resilience 17%"
+n_f: "File 13%"
+n_a -> n_m
+n_m -> n_t
+n_t -> n_r
+n_r -> n_f
 ```
 
 ## FASP Exam

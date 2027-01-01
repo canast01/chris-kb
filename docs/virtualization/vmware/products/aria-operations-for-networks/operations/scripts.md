@@ -19,9 +19,19 @@ Scripting Aria Operations for Networks 6.14 with its REST API: get a token from 
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Earlier versions of this page used API paths that aren't in the API reference
 (system version, collectors, data source sync, problems); they've been removed.
 
-```mermaid
-flowchart LR
-    A["POST /api/ni/auth/token"] --> B["Authorization:<br/>NetworkInsight token"] --> C["Documented calls"] --> D["DELETE token"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "POST /api/ni/auth/token"
+n_b: "Authorization:\nNetworkInsight token"
+n_c: "Documented calls"
+n_d: "DELETE token"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Authentication

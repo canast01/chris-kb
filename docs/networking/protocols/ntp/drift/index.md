@@ -12,7 +12,7 @@ Every clock runs a little fast or slow. NTP measures that and corrects it all th
 </div>
 
 ```d2
-direction: right
+direction: down
 
 hw: "Hardware clock\nruns 12 ppm fast"
 ch: "chrony measures\nand corrects"

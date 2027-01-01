@@ -13,7 +13,7 @@ Learn Nexus Dashboard in five steps. Try the task after each one.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "1. How\nit works"
 b: "2. Deploy"
 c: "3. Daily\nwork"

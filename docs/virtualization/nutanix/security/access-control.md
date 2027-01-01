@@ -22,7 +22,7 @@ Who may do what in Prism Element and Prism Central: the built-in roles, how to l
 - Prism Element and Prism Central have **separate** roles. Access in one gives nothing in the other.
 
 ```d2
-direction: right
+direction: down
 
 g: "Directory group"
 pol: "Authorization policy" {

@@ -18,9 +18,19 @@ Common FlashArray tasks with commands from Everpure's public documents: create a
 <!-- b1-fa -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    V["Volume"] --> H["Host"] --> P["Protection group"] --> R["Replication"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_v: "Volume"
+n_h: "Host"
+n_p: "Protection group"
+n_r: "Replication"
+n_v -> n_h
+n_h -> n_p
+n_p -> n_r
 ```
 
 - Check the change against your change process; replication commands affect both sites.

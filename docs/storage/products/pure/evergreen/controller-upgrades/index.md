@@ -17,9 +17,19 @@ Ever Modern controller and blade upgrades: delivered when you renew Evergreen fo
 <!-- b1-eg -->
 Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    R["Renew 3 years"] --> P["Plan with Everpure"] --> U["Controller upgrade"] --> V["Verify"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_r: "Renew 3 years"
+n_p: "Plan with Everpure"
+n_u: "Controller upgrade"
+n_v: "Verify"
+n_r -> n_p
+n_p -> n_u
+n_u -> n_v
 ```
 
 - Earlier versions of this page used a `purecli` command and config file that don't exist; on

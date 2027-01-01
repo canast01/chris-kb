@@ -12,7 +12,7 @@ EFS is an NFS share for Linux that grows by itself. Mount problems are nearly al
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Server\nzone a"
 b: "Server\nzone b"

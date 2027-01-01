@@ -19,9 +19,19 @@ Certificates for vSphere Supervisor: kubectl login requires a trusted certificat
 <!-- b1-tz -->
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Certificate changes affect how users sign in; tell them first.
 
-```mermaid
-flowchart LR
-    A["Generate CSR in<br/>Workload Management"] --> B["CA signs it"] --> C["Replace certificate"] --> D["Clients trust CA"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Generate CSR in\nWorkload Management"
+n_b: "CA signs it"
+n_c: "Replace certificate"
+n_d: "Clients trust CA"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Secure Login

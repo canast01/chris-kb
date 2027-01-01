@@ -18,9 +18,17 @@ FlashBlade installation and upgrades: Everpure or a partner installs following t
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    P["Plan, release notes"] --> U["Upgrade via Pure1<br/>or Everpure"] --> V["Verify health"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "Plan, release notes"
+n_u: "Upgrade via Pure1\nor Everpure"
+n_v: "Verify health"
+n_p -> n_u
+n_u -> n_v
 ```
 
 - Read the release notes for the target Purity//FB version first.

@@ -14,7 +14,7 @@ Who may see and change what in Confluence, and how to check it.
 </div>
 
 ```d2
-direction: right
+direction: down
 g: "1. May use\nConfluence"
 s: "2. May see\nthe space"
 p: "3. Not locked out\nof the page"

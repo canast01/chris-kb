@@ -22,11 +22,19 @@ Flex On Demand architecture: Committed and Buffer Capacity, all installed on day
 
 From Dell Financial Services' Flex On Demand flyer:
 
-```mermaid
-flowchart LR
-    A["Committed Capacity<br/>fixed payment"] --> C["All equipment<br/>installed on day one"]
-    B["Buffer Capacity<br/>pay for what you use"] --> C
-    C --> D["Usage measured by tools<br/>installed with the equipment"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Committed Capacity\nfixed payment"
+n_c: "All equipment\ninstalled on day one"
+n_b: "Buffer Capacity\npay for what you use"
+n_d: "Usage measured by tools\ninstalled with the equipment"
+n_a -> n_c
+n_b -> n_c
+n_c -> n_d
 ```
 
 See [How It Works](how-it-works.md) for details.

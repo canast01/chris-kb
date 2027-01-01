@@ -13,7 +13,7 @@ Decide who can connect with PowerShell, and what they can do there.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "Helpdesk user"
 e: "JEA endpoint"
 c: "Two allowed\ncommands"

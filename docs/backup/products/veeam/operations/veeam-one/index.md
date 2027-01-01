@@ -14,7 +14,7 @@ Veeam ONE watches your backups and virtual machines, warns you, and makes report
 </div>
 
 ```d2
-direction: right
+direction: down
 s: "vCenter, Hyper-V,\nVeeam servers"
 o: "Veeam ONE\nServer"
 c: "Veeam ONE Client:\nlive view, alarms"

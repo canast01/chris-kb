@@ -19,9 +19,17 @@ Guidance for scripting VCF 9.0: use the documented sos options and the SDDC Mana
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used basic authentication and API paths that don't exist; they've been
 removed.
 
-```mermaid
-flowchart LR
-    A["Token from<br/>POST /v1/tokens"] --> B["Documented API<br/>calls"] --> C["Check result;<br/>failure = UNKNOWN"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Token from\nPOST /v1/tokens"
+n_b: "Documented API\ncalls"
+n_c: "Check result;\nfailure = UNKNOWN"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Guidance

@@ -16,9 +16,19 @@ Lifecycle in Pure1: subscriptions, licenses and assets, appliance and subscripti
 <!-- b1-p1 -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Subscriptions"] --> R["Recommendations"] --> P["Planning,<br/>simulations"] --> U["Self-service<br/>upgrades"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Subscriptions"
+n_r: "Recommendations"
+n_p: "Planning,\nsimulations"
+n_u: "Self-service\nupgrades"
+n_s -> n_r
+n_r -> n_p
+n_p -> n_u
 ```
 
 - Earlier versions of this page described a v2 API and a key-rotation menu we couldn't verify; they've

@@ -19,9 +19,17 @@ Certificates in VMware Aria Suite Lifecycle 8.18: the Locker stores and generate
 <!-- b1-asl -->
 Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Replacing a product's certificate restarts its services; plan a window.
 
-```mermaid
-flowchart LR
-    A["Generate or import<br/>certificate in Locker"] --> B["Replace on product<br/>(day-2 action)"] --> C["Check product<br/>and trust"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Generate or import\ncertificate in Locker"
+n_b: "Replace on product\n(day-2 action)"
+n_c: "Check product\nand trust"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Certificates

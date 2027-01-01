@@ -19,9 +19,21 @@ How alerts work in VMware Aria Operations 8.18: alert definitions combine sympto
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    S["Symptom definitions"] --> A["Alert definition"] --> P["Policy activates it"] --> R["Alert raised"] --> N["Notification via<br/>outbound settings"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom definitions"
+n_a: "Alert definition"
+n_p: "Policy activates it"
+n_r: "Alert raised"
+n_n: "Notification via\noutbound settings"
+n_s -> n_a
+n_a -> n_p
+n_p -> n_r
+n_r -> n_n
 ```
 
 ## Parts of an Alert

@@ -36,7 +36,7 @@ So system and data may come from different dates. Write both down for each syste
 ## Order
 
 ```d2
-direction: right
+direction: down
 
 a: "1. Network,\nDNS, time"
 b: "2. Active Directory,\nnew administrators"

@@ -13,7 +13,7 @@ A standard change is approved once as a template. After that, everybody can use 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Propose\na template"
 a: "Change managers\napprove it once"

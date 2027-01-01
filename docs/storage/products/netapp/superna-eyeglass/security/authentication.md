@@ -18,9 +18,19 @@ How users sign in to Superna Eyeglass: local appliance accounts, or Active Direc
 <!-- b1-sup -->
 Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    U["user@domain"] --> E["Eyeglass"] -->|"SMB 2, port 445"| P["PowerScale<br/>System zone"] --> A["Active Directory"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_u: "user@domain"
+n_e: "Eyeglass"
+n_p: "PowerScale\nSystem zone"
+n_a: "Active Directory"
+n_u -> n_e
+n_e -> n_p: "SMB 2, port 445"
+n_p -> n_a
 ```
 
 ## Sign-in Types

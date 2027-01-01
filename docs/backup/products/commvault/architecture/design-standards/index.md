@@ -13,7 +13,7 @@ Sizes from Commvault's guide, and our rules for copies, plans and names.
 </div>
 
 ```d2
-direction: right
+direction: down
 w: "Servers\nand machines"
 a: "Copy 1\nfast disk, same site"
 b: "Copy 2\nother site or cloud,\nlocked"

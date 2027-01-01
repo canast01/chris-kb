@@ -13,7 +13,7 @@ Which Confluence version to run, what changed, and when support ends.
 </div>
 
 ```d2
-direction: right
+direction: down
 a: "Which version\ndo I have?"
 b: "Is it still\nsupported?"
 c: "Is it fixed?"

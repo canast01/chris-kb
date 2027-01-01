@@ -13,7 +13,7 @@ Azure Advisor looks for waste by itself. It sees only numbers, not your reasons,
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Advisor"
 c: "Check: is it\nreally idle?"

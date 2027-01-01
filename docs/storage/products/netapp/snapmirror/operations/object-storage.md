@@ -13,7 +13,7 @@ Back up volumes to object storage, and copy ONTAP S3 buckets to another place.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "ONTAP volume"
 o: "Object storage"
 b: "ONTAP S3 bucket"

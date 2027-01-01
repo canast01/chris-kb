@@ -21,11 +21,19 @@ Network ports for Dell InsightIQ 6.4, from the required-ports table in Dell's in
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    B["Browsers"] -->|"8000 in"| I["InsightIQ"]
-    I -->|"8080 out"| P["PowerScale"]
-    I -->|"53, 389/636, 3268/3269,<br/>88, 25/587, 9443 out"| O["Other services"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_b: "Browsers"
+n_i: "InsightIQ"
+n_p: "PowerScale"
+n_o: "Other services"
+n_b -> n_i: "8000 in"
+n_i -> n_p: "8080 out"
+n_i -> n_o: "53, 389/636, 3268/3269,\n88, 25/587, 9443 out"
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Earlier versions of this page gave 443 for the web interface; Dell's guide gives 8000.
 

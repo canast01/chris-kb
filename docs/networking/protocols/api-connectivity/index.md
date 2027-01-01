@@ -12,7 +12,7 @@ When an API call fails, first find the layer: name, connection, TLS, sign-in, or
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "DNS"
 t: "TCP 443"

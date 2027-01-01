@@ -13,7 +13,7 @@ Write down what your environment looks like on a good day. In an outage, you the
 </div>
 
 ```d2
-direction: right
+direction: down
 
 a: "Collect\nthe numbers"
 b: "Store it outside\nVMware"

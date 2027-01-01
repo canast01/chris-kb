@@ -21,12 +21,21 @@ Troubleshooting VMware Aria Operations 8.18: administrative alerts and cluster s
 <!-- b1-aop -->
 Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Decide first whether the problem is Aria Operations itself (cluster, proxies) or an object it monitors.
 
-```mermaid
-flowchart LR
-    S["Symptom"] --> P{"Product or<br/>monitored object?"}
-    P -->|"product"| A["Admin UI, admin<br/>alerts, cprc-cli"]
-    P -->|"object"| W["Troubleshooting<br/>Workbench"]
-    A --> E["Support bundle,<br/>Broadcom case"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Symptom"
+n_p: "Product or\nmonitored object?" {shape: diamond}
+n_a: "Admin UI, admin\nalerts, cprc-cli"
+n_w: "Troubleshooting\nWorkbench"
+n_e: "Support bundle,\nBroadcom case"
+n_s -> n_p
+n_p -> n_a: "product"
+n_p -> n_w: "object"
+n_a -> n_e
 ```
 
 - [Common Issues](common-issues.md)

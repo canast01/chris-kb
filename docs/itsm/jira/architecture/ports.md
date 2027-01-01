@@ -14,7 +14,7 @@ Which ports Jira Data Center needs, and which ones must stay closed.
 </div>
 
 ```d2
-direction: right
+direction: down
 u: "People"
 lb: "Load balancer"
 j: "Jira nodes"

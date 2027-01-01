@@ -15,7 +15,7 @@ Move VMs to another datastore while they run, then retire the old datastore safe
 The VMs keep running, but the storage has more work to do. Move a small VM first, then the rest in groups.
 
 ```d2
-direction: right
+direction: down
 
 a: "Check space,\nsnapshots, disks"
 b: "Move one\ntest VM"

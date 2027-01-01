@@ -19,9 +19,17 @@ Encryption in Aria Operations for Networks 6.14: TLS 1.2 and 1.3, a custom UI ce
 <!-- b1-aon -->
 Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    A["custom-cert copy"] --> B["custom-cert apply"] --> C["custom-cert display"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "custom-cert copy"
+n_b: "custom-cert apply"
+n_c: "custom-cert display"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Certificates

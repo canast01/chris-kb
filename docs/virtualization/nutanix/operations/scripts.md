@@ -24,7 +24,7 @@ Three small scripts that only read. None of them changes the cluster.
 - Try each script on a test cluster first.
 
 ```d2
-direction: right
+direction: down
 
 m: "Management server"
 c: "CVM"

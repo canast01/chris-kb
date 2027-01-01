@@ -23,7 +23,7 @@ End-to-end deployment guide for VMware NSX network virtualisation. Phases 1–2 
 ---
 
 ```d2
-direction: right
+direction: down
 
 plan: "Plan" {shape: oval}
 phase_1_prerequisites: "Phase 1 — Prerequisites" {shape: rectangle}

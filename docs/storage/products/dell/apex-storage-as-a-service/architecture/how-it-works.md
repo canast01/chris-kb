@@ -19,7 +19,7 @@ An introduction to APEX storage: deployment types, shared responsibilities, heal
     [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ```d2
-direction: right
+direction: down
 
 apps: "Your applications" {shape: rectangle}
 array: "Storage system" {shape: rectangle}

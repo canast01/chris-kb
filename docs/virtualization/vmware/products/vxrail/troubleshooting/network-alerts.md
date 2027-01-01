@@ -20,9 +20,17 @@ First checks for VxRail network alerts: NIC status in VxRail Manager and the API
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-```mermaid
-flowchart LR
-    S["Alert"] --> C["First check"] --> F["Fix or<br/>Dell SR"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_s: "Alert"
+n_c: "First check"
+n_f: "Fix or\nDell SR"
+n_s -> n_c
+n_c -> n_f
 ```
 
 - Collect a log bundle before changing anything, if the issue may need Dell support.

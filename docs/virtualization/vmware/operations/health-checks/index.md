@@ -12,7 +12,7 @@ Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, dat
 </div>
 
 ```d2
-direction: right
+direction: down
 
 begin_checks: "Begin Checks" {shape: oval}
 run_this_routine: "Run This Routine" {shape: rectangle}

@@ -20,9 +20,17 @@ Guidance for scripting vSphere Supervisor: script documented kubectl commands, k
 Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Earlier versions of this page used flags and objects that aren't in Broadcom's documents; they've been
 removed.
 
-```mermaid
-flowchart LR
-    A["Documented kubectl<br/>commands"] --> B["-o json"] --> C["Check result;<br/>failure = UNKNOWN"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "Documented kubectl\ncommands"
+n_b: "-o json"
+n_c: "Check result;\nfailure = UNKNOWN"
+n_a -> n_b
+n_b -> n_c
 ```
 
 ## Guidance

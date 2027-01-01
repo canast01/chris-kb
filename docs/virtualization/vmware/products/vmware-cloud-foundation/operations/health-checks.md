@@ -20,9 +20,19 @@ Health checks for VCF 9.0 from Broadcom's guide: run the sos tool's health check
 Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used an SDDC Manager API path that doesn't exist; it's been replaced with the
 documented sos checks. SSH to SDDC Manager (its local OS account is `vcf`), then `su` to root.
 
-```mermaid
-flowchart LR
-    A["sos --health-check"] --> B["Fleet Management ><br/>Tasks"] --> C["Password and<br/>certificate alerts"] --> D["Last backup"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_a: "sos --health-check"
+n_b: "Fleet Management >\nTasks"
+n_c: "Password and\ncertificate alerts"
+n_d: "Last backup"
+n_a -> n_b
+n_b -> n_c
+n_c -> n_d
 ```
 
 ## Run This Routine

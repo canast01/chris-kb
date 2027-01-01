@@ -13,7 +13,7 @@ Everybody gets only the rights they need, only where they need them, and strong 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 p: "Person"
 g: "Group"

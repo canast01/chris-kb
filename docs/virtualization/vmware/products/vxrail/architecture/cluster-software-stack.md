@@ -17,9 +17,19 @@ The VxRail software stack from Dell's release notes: VxRail Manager and the VxRa
 <!-- b1-vx -->
 Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page showed vSAN cache drives on every node; vSAN ESA doesn't use cache drives.
 
-```mermaid
-flowchart LR
-    F["Node firmware:<br/>BIOS, iDRAC"] --> E["ESXi + vSAN"] --> C["vCenter"] --> M["VxRail Manager"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_f: "Node firmware:\nBIOS, iDRAC"
+n_e: "ESXi + vSAN"
+n_c: "vCenter"
+n_m: "VxRail Manager"
+n_f -> n_e
+n_e -> n_c
+n_c -> n_m
 ```
 
 | Layer | 8.0.390 |

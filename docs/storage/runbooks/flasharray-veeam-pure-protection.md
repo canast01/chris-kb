@@ -26,7 +26,7 @@ Protect VMs on FlashArray with locked snapshots and Veeam backups, then prove th
 ## What Protects You From What
 
 ```d2
-direction: right
+direction: down
 vm: "VMs on\nFlashArray"
 s: "Array snapshots\nlocked by SafeMode"
 b: "Veeam backup\non other storage"

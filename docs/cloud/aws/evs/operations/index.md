@@ -14,7 +14,7 @@ Daily and yearly tasks in an EVS environment. AWS looks after the hardware. Ever
 </div>
 
 ```d2
-direction: right
+direction: down
 
 d: "Daily\nstatus, events,\nbackups"
 w: "Weekly\nspace, routes"

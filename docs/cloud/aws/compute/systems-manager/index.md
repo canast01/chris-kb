@@ -12,7 +12,7 @@ With Systems Manager you log in to servers without SSH, open ports or bastion ho
 </div>
 
 ```d2
-direction: right
+direction: down
 
 u: "Administrator\nIAM and MFA"
 s: "Systems Manager"

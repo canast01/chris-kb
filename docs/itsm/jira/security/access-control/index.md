@@ -14,7 +14,7 @@ Decide who can see and change what in Jira, and check it.
 </div>
 
 ```d2
-direction: right
+direction: down
 p: "Person"
 g: "Group"
 r: "Project role"

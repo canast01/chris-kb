@@ -13,7 +13,7 @@ A lifecycle rule moves old blobs to a cheaper tier or deletes them. Azure runs i
 </div>
 
 ```d2
-direction: right
+direction: down
 
 n: "New blob\n(hot)"
 c: "Cool\nafter 30 days"

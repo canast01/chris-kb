@@ -148,7 +148,7 @@ Replication factor 3 needs more memory. Check the [current table](https://portal
 ## Network
 
 ```d2
-direction: right
+direction: down
 
 tor1: "Switch A"
 tor2: "Switch B"

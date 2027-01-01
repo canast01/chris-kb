@@ -13,7 +13,7 @@ After an upgrade: prove that the right version is running, that everything came 
 </div>
 
 ```d2
-direction: right
+direction: down
 
 v: "Version"
 s: "Services"

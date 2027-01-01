@@ -46,7 +46,7 @@ Standard runners, public repositories (private repositories: Linux and Windows x
 ## How the Parts Fit Together
 
 ```d2
-direction: right
+direction: down
 e: "Event\npush, schedule, click"
 w: "Workflow\na YAML file"
 j: "Jobs\neach on its own runner"

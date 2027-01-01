@@ -19,9 +19,19 @@ FlashBlade deployment as far as public documents go: Everpure or a partner insta
 <!-- b1-fb -->
 Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-```mermaid
-flowchart LR
-    I["Install by Everpure<br/>or partner"] --> V["Data VIP"] --> F["File systems,<br/>buckets"] --> D["Identity, Pure1"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_i: "Install by Everpure\nor partner"
+n_v: "Data VIP"
+n_f: "File systems,\nbuckets"
+n_d: "Identity, Pure1"
+n_i -> n_v
+n_v -> n_f
+n_f -> n_d
 ```
 
 - Hardware installation follows Everpure's [FlashBlade//S install and upgrade guides](https://support.everpuredata.com/r/flashblades/flashblades-install-and-upgrade-guides)

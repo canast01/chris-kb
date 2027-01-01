@@ -33,7 +33,7 @@ Options tell a device more than its address: gateway, DNS servers, domain, and w
 ## Which value wins?
 
 ```d2
-direction: right
+direction: down
 
 s: "Server\nall scopes"
 c: "Scope\none subnet"

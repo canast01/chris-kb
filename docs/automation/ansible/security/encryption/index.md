@@ -13,7 +13,7 @@ How to keep passwords out of Git, out of logs and out of the process list.
 </div>
 
 ```d2
-direction: right
+direction: down
 v: "vault.yml\nencrypted, in Git"
 p: "Vault password\nin a secret manager"
 a: "ansible-playbook"

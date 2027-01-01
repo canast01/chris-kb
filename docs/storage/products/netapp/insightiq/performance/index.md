@@ -15,9 +15,17 @@ Dell InsightIQ collects PowerScale performance data through the OneFS API. Using
 
 <!-- b1-iiq -->
 
-```mermaid
-flowchart LR
-    P["PowerScale"] -->|"OneFS API"| I["InsightIQ"] --> V["Performance views<br/>(Admin Guide)"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+n_p: "PowerScale"
+n_i: "InsightIQ"
+n_v: "Performance views\n(Admin Guide)"
+n_p -> n_i: "OneFS API"
+n_i -> n_v
 ```
 Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
