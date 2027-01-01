@@ -1,170 +1,105 @@
 ---
 tags:
   - architecture
-  - vcenter
   - vmware
-  - vsphere-8
-description: "Rules for vCenter: names, HA and DRS settings, network cards, disk types, snapshots and resources."
+  - vcenter
+description: "Rules for vCenter inventories: names, HA and DRS settings, virtual hardware, disks and snapshots."
 ---
-# vCenter — Design Standards
+# vCenter — Standards
 
 <div class="kb-summary">
-Rules for vCenter: names, HA and DRS settings, network cards, disk types, snapshots and resources.
+Rules for clusters and virtual machines, so that all of them look and behave the same.
 
-*Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vCenter 9.x (VCF/VVF 9) and vCenter 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-## Naming Conventions
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-Consistent naming across the vSphere inventory is critical for readability, automation, and audit filtering.
-
-| Object | Format | Example |
-|---|---|---|
-| Datacenter | `DC-<site>` | `DC-LON`, `DC-AMS` |
-| Cluster | `CL-<site>-<function>` | `CL-LON-PROD`, `CL-AMS-DEV` |
-| ESXi Host | `esxi-<nn>.<domain>` | `esxi-01.corp.example.com` |
-| VMFS Datastore | `DS-VMFS-<array>-<nn>` | `DS-VMFS-PURE01-01` |
-| NFS Datastore | `DS-NFS-<array>-<nn>` | `DS-NFS-NETAPP01-01` |
-| vSAN Datastore | `DS-VSAN-<cluster>` | `DS-VSAN-CL-LON-PROD` |
-| vDS | `VDS-<site>-<nn>` | `VDS-LON-01` |
-| Port Group | `PG-<vlan>-<purpose>` | `PG-100-MGMT`, `PG-200-VMOTION` |
-| Resource Pool | `RP-<tier>-<team>` | `RP-PROD-APP`, `RP-DEV-TEST` |
-| vSphere Tag | `<category>:<value>` | `env:prod`, `tier:gold` |
-
-## Cluster Configuration Baseline
-
-### HA Settings
-
-| Setting | Value | Notes |
-|---|---|---|
-| HA Enabled | Yes | Mandatory for production clusters |
-| Admission Control | Cluster Resource Percentage | Reserve 25% CPU and memory |
-| Host Failures to Tolerate | 1 | Increase to 2 for critical clusters |
-| VM Monitoring | VM and Application | Requires VMware Tools |
-| Datastore Heartbeating | 2 datastores | Select datastores on different arrays |
-| VM Restart Priority | Medium (default) | Adjust per VM criticality |
-
-### DRS Settings
-
-| Setting | Value | Notes |
-|---|---|---|
-| DRS Enabled | Yes | Mandatory for production clusters |
-| Automation Level | Fully Automated | Manual only acceptable in DR/test clusters |
-| Migration Threshold | 3 (Conservative) | Adjust if vMotion noise is high |
-| Predictive DRS | Enabled | Requires Aria Operations integration |
-| VM Overrides | Per business requirement | Document in CMDB |
-
-### vSphere HA Advanced Options (production)
-
-Tools must report `running` status in vCenter. A stale or not-running Tools status blocks live migration.
-
-## vNIC Type and Network Configuration
-
-| Setting | Required Value |
-|---|---|
-| Network adapter type | VMXNET3 |
-| E1000/E1000e | Not permitted on new builds |
-| NIC count | One per network segment (no bonding in guest) |
-| MAC address type | VMware-generated (do not set static MACs) |
-
-Each VM connects to a named port group. Port group names follow the VLAN naming convention. Do not connect VMs directly to a vSwitch uplink.
-
-PCI passthrough and SR-IOV are permitted only for workloads with documented performance requirements and approved by the platform team.
-
-## Disk Provisioning Standards
-
-| Scenario | Provisioning Type | Justification |
-|---|---|---|
-| Production VMs | Thick eager zeroed | Best performance, no lazy-zero latency |
-| Staging/test VMs | Thin provisioned | Space efficiency acceptable |
-| Templates | Thin provisioned | Templates are not run directly |
-| Linked clones | Not permitted | Not used in standard builds |
-
-All VM disks must reside on a vSphere datastore with sufficient free space. Alert threshold is 80% capacity; hard limit for new provisioning is 85%.
-
-```bash
-# Recommended disk layout
-Disk 1: OS        50 GB   thick eager zeroed
-Disk 2: Data      varies  thick eager zeroed
-Disk 3: Swap/page 8 GB    thick eager zeroed (Windows only)
+n: "Clear names"
+h: "HA: restart after a failure"
+d: "DRS: balance the load"
+v: "Same virtual hardware"
+s: "Snapshots: short"
+n -> h -> d -> v -> s
 ```
 
-Do not store data on the OS VMDK. Separate OS and data disks from day one.
+!!! note "These are suggestions"
+    Your company's rules come first. Write down each exception, with an owner and an end date.
 
-## Snapshot Policy
+## Names
 
-Snapshots are a temporary operational tool, not a backup mechanism.
-
-| Rule | Requirement |
-|---|---|
-| Maximum active snapshots per VM | 1 |
-| Maximum snapshot age (production) | 48 hours |
-| Maximum snapshot age (non-production) | 7 days |
-| Snapshot before patching | Permitted; must be deleted within 48 hours of successful patch |
-| Snapshots on SQL/Oracle VMs | Only with application-consistent pre-freeze scripts |
-
-Stale snapshots (older than the limit) are reported daily. After 7 days overdue, snapshots are deleted automatically with prior notification to the VM owner.
-
-Never use snapshots as a substitute for a tested backup and restore process.
-
-## Resource and DRS Configuration
-
-All production VMs must be placed in a DRS-enabled cluster. DRS automation level: fully automated.
-
-vCPU and memory allocations must be sized to the approved tier:
-
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {"text": "VM Sizing Tiers — vCPU and RAM", "fontSize": 13, "fontWeight": "normal"},
-  "width": 360,
-  "height": 200,
-  "data": {
-    "values": [
-      {"tier": "Small",  "metric": "vCPU",     "val": 2},
-      {"tier": "Small",  "metric": "RAM (GB)",  "val": 4},
-      {"tier": "Medium", "metric": "vCPU",     "val": 4},
-      {"tier": "Medium", "metric": "RAM (GB)",  "val": 8},
-      {"tier": "Large",  "metric": "vCPU",     "val": 8},
-      {"tier": "Large",  "metric": "RAM (GB)",  "val": 16},
-      {"tier": "XL",     "metric": "vCPU",     "val": 16},
-      {"tier": "XL",     "metric": "RAM (GB)",  "val": 32}
-    ]
-  },
-  "mark": {"type": "bar", "cornerRadiusEnd": 3},
-  "encoding": {
-    "x": {
-      "field": "tier", "type": "nominal",
-      "sort": ["Small", "Medium", "Large", "XL"],
-      "axis": {"title": "Tier"}
-    },
-    "y": {"field": "val", "type": "quantitative", "axis": {"title": "Count / GB"}},
-    "color": {
-      "field": "metric", "type": "nominal",
-      "scale": {"domain": ["vCPU", "RAM (GB)"], "range": ["#1d4ed8", "#15803d"]},
-      "legend": {"title": "Resource"}
-    },
-    "xOffset": {"field": "metric", "type": "nominal"},
-    "tooltip": [
-      {"field": "tier",   "type": "nominal",     "title": "Tier"},
-      {"field": "metric", "type": "nominal",     "title": "Resource"},
-      {"field": "val",    "type": "quantitative","title": "Value"}
-    ]
-  }
-}
-```
-
-| Tier | vCPU | RAM |
+| Object | Pattern | Example |
 |---|---|---|
-| Small | 2 | 4 GB |
-| Medium | 4 | 8 GB |
-| Large | 8 | 16 GB |
-| XL | 16 | 32 GB |
-| Custom | Requires platform team sign-off | — |
+| Datacenter | `DC-<site>` | `DC-LON` |
+| Cluster | `CL-<site>-<use>` | `CL-LON-PROD` |
+| Host | Full DNS name | `esx01.example.com` |
+| Datastore | `DS-<type>-<array>-<nn>` | `DS-VMFS-PURE01-01` |
+| Distributed switch | `VDS-<site>-<nn>` | `VDS-LON-01` |
+| Port group | `PG-<vlan>-<use>` | `PG-200-VMOTION` |
 
-CPU and memory hot-add must be enabled on all VMs to allow online scaling without a maintenance window. Confirm in VM settings: `Edit Settings > VM Options > Memory/CPU Hot Plug`.
+Use [tags](../operations/procedures.md#managing-vsphere-tags) for things that change, such as the owner. Don't put them in the name.
+
+## Cluster: HA
+
+| Setting | Value | Why |
+|---|---|---|
+| vSphere HA | On | Restarts the machines when a host fails |
+| Admission control | On, for 1 host failure | vCenter then works out the percentage from the number of hosts. **Don't type a fixed 25%:** that's only right for 4 hosts |
+| Bigger clusters | 2 host failures | So that one can fail during maintenance |
+| Heartbeat datastores | 2 | With only vSAN, HA has none. That's normal |
+| VM monitoring | VMware Tools, if you want it | It restarts a frozen machine. Test it first |
+| Restart priority | High for DNS, domain controllers and databases | Others need them |
+
+## Cluster: DRS
+
+| Setting | Value | Why |
+|---|---|---|
+| Automation | Fully automated | It also empties hosts for updates |
+| Migration threshold | 3, the default | Good for most. 4 and 5 are for load that changes fast |
+| Rules | Few | Keep two domain controllers apart. Too many rules stop DRS from working |
+
+## Virtual Hardware
+
+| Setting | Value |
+|---|---|
+| Network card | VMXNET3 |
+| Disk controller | PVSCSI, or NVMe if the system supports it |
+| Hardware version | The newest one that **all** your hosts support, including the ones for disaster recovery |
+| Firmware | UEFI with Secure Boot |
+| VMware Tools | Installed and current |
+| Size | Start small. Too many CPUs make a machine slower, not faster |
+
+**CPU hot add:** only turn it on if you'll use it. Up to vSphere 7, and with older hardware versions, it hides the real layout of processor and memory from big machines (NUMA), which costs speed. Hardware version 20 on vSphere 8 fixed that. See [KB 438023](https://knowledge.broadcom.com/external/article/438023).
+
+## Disks
+
+| Storage | Type |
+|---|---|
+| vSAN | Thin. The storage policy decides |
+| NFS | The array decides, mostly thin |
+| VMFS | Thin for most machines. *Eager zeroed thick* for shared disks of clusters, and for databases that write a lot |
+
+After the first write to a block, thin disks are as fast as thick ones. But they can fill the datastore, so set an alert at 80%.
+
+Keep the system and the data on separate disks. Then you can grow or restore them on their own.
+
+## Snapshots
+
+- A snapshot **isn't a backup**. It needs the original disk
+- Delete it within 72 hours. Broadcom gives this limit in [KB 318825](https://knowledge.broadcom.com/external/article/318825)
+- Use only 2 or 3 in a row
+- For databases, and domain controllers, use the backup tool
+- Give it a clear name and an end date
+
+See [Take and remove a snapshot](../../../operations/runbooks/vm-snapshot.md).
 
 ## See also
 
-- [vCenter — How It Works](../how-it-works/)
-- [vCenter — Deploy](../../deploy/)
+- [vCenter — How It Works](how-it-works.md)
+- [vCenter — Deploy](../deploy/index.md)
+- [ESXi — Standards](../../esxi/architecture/design-standards.md)

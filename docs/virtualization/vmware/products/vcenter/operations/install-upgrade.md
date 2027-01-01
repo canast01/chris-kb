@@ -1,103 +1,124 @@
 ---
 tags:
   - operations
-  - vcenter
   - vmware
-  - vsphere-8
-description: "Upgrade vCenter and keep hosts up to date: steps, matching versions, patches, support dates and the way back."
+  - vcenter
+description: "Update or upgrade vCenter: what to check, the right order, the steps and how to go back."
 ---
 # vCenter — Install & Upgrade
 
 <div class="kb-summary">
-Upgrade vCenter and keep hosts up to date: steps, matching versions, patches, support dates and the way back.
+Update or upgrade vCenter safely: what to check first, the steps, and the way back.
 
-*Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vCenter 9.x (VCF/VVF 9) and vCenter 8.0 U3 (support ends 2027-10-11)*
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+
+c: "Check versions"
+b: "Backup and test it"
+v: "vCenter first"
+h: "Then the hosts"
+t: "Then Tools and\nhardware version"
+c -> b -> v -> h -> t
+```
 
 ## Before you begin
 
-- **Access:** *Read-only* is enough to look. For changes, use a role with only the rights you need
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Administrator* in vCenter, root on the appliance
+- **Time:** 1 to 3 hours for an upgrade. Virtual machines keep running, but you can't manage them, and backups can't run
+- **Backup:** a file-based backup of today, on another system. Do you know the password for it?
+- **Certificates:** none ends in the next weeks. See [Certificates](../security/encryption.md)
+- **DNS and time:** forward and reverse lookup of the vCenter name work, and the clock is right
+- **Plugins:** are backup, storage and NSX ready for the new version?
 
----
+## Update or Upgrade?
 
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
+| | Update | Upgrade |
+|---|---|---|
+| Example | 8.0 U3 to a newer 8.0 U3 patch | 8.0 to 9.x |
+| What happens | The same appliance gets new packages | You get a **new** appliance. Settings are copied |
+| Way back | Snapshot or backup | The old appliance |
 
-## vCenter Upgrade Procedure (VCSA)
+In VCF, use SDDC Manager or VCF Operations for both. Don't do it by hand.
 
-1. Take a **file-based backup** of vCenter (VAMI → Backup)
-2. Snapshot the VCSA VM (if on a separate vCenter; do not rely on this for recovery)
-3. Download the new VCSA ISO from Broadcom portal
-4. Mount ISO and run the **Stage 1** installer (deploys new appliance alongside existing)
-5. Run **Stage 2** (migrates data, cuts over, shuts down old appliance)
-6. Validate: vSphere Client accessible, all hosts connected, SSO working
-7. Remove old appliance after 24-hour validation window
+## Check the Versions
 
-## vSphere Lifecycle Manager (vLCM)
+1. [Interoperability matrix](https://interopmatrix.broadcom.com): do vCenter, the hosts, NSX and the other products fit together? Is the upgrade path allowed?
+2. [Release notes](../release-notes.md): known issues, and removed features.
+3. **Is the target newer?** A higher number isn't always newer. Compare the release dates: a late patch of 8.0 can be newer than an early 9.0. Going "back in time" isn't supported.
 
-vLCM replaces the legacy vSphere Update Manager (VUM) for ESXi host lifecycle management. vLCM uses **cluster images** — a single desired-state image (ESXi base + vendor add-ons + VIBs) applied cluster-wide via remediation.
+Before **9.0**, change these, because they're gone:
 
-Key concepts:
-- **Image**: ESXi base version + vendor add-ons (drivers) + components (VIBs)
-- **Depot**: VMware Online depot or a local UMDS-synced depot
-- **Compliance**: Per-host comparison of running state against cluster image
-- **Remediation**: Puts host in maintenance mode, applies image, reboots, exits maintenance mode
-
-## Interoperability Matrix
-
-Before any upgrade, check the [VMware Product Interoperability Matrix](https://interopmatrix.broadcom.com):
-
-| Component | Constraint |
+| Removed in 9.0 | Use |
 |---|---|
-| vSAN version | Must match vSphere version (same release train) |
-| NSX-T / NSX 4.x | Supported vCenter versions listed per NSX release |
-| Aria Operations | Specific adapter versions per vCenter/vSphere release |
-| Veeam Backup | Veeam release supports specific vCenter/ESXi versions |
-| Hardware (HCL) | ESXi version must support the physical server model |
+| Baselines in Lifecycle Manager | Images, for every cluster |
+| Integrated Windows Authentication | Active Directory over LDAPS, or a login service such as Entra ID |
+| vSphere Trust Authority | Another key provider |
 
-## Patch Cadence
+## Update
 
-- VMware releases patches quarterly and out-of-band for critical CVEs
-- **Critical Security Advisories (VMSA)**: apply within 30 days; P1 CVEs within 72 hours per most security policies
-- Subscribe to [Broadcom Security Advisories](https://support.broadcom.com/web/ecx/security-advisory) RSS/email feed
+1. Take the file-based backup, then a snapshot of the vCenter machine.
+2. Open `https://<vcenter>:5480`, then *Update*.
+3. Choose the version, and run the check before the update.
+4. Install it. The appliance may restart.
+5. Do the [checks](#verify). Delete the snapshot within 3 days.
 
-## EOL Planning
+## Upgrade
 
-When a vSphere version approaches EOL:
+1. Take the file-based backup.
+2. Start the installer from the ISO, and choose *Upgrade*.
+3. **Stage 1** makes the new appliance. It needs a temporary IP address.
+4. **Stage 2** copies the data. Then the old appliance switches off, and the new one takes over its name and address.
+5. Do the [checks](#verify).
+6. Keep the old appliance, **switched off, with its network card disconnected**, for 3 to 7 days. Then delete it.
 
-1. Identify all vCenter instances and ESXi hosts on the EOL version
-2. Check interop matrix for target version vs. NSX, vSAN, plugins
-3. Plan upgrade windows (typically 2–3 cluster-per-weekend cadence)
-4. Update runbooks, monitoring thresholds, and backup schedules post-upgrade
-5. Validate vLCM cluster images for all clusters post-upgrade
+From 8.0, *Reduced Downtime Upgrade* does the same with only some minutes of interruption. You find it under *vCenter → Updates*.
 
-## Rollback Considerations
+!!! danger "Never let both run at the same time"
+    They have the same name and address. After a reduced downtime upgrade, the old appliance can even delete the new one when it starts ([KB 313288](https://knowledge.broadcom.com/external/article/313288)).
 
-vCenter upgrade rollback is possible only via **file-based backup restore** — there is no in-place rollback. The old appliance is kept powered off for the validation window. Key points:
+## Go Back
 
-- Rollback means full restore from pre-upgrade backup
-- Any changes made post-upgrade (new VMs, config changes) are lost on rollback
-- ESXi downgrades are **not supported** — test on one host first and maintain rollback window before cluster-wide remediation
+| After | Do this |
+|---|---|
+| An update | Go back to the snapshot, or restore the backup |
+| An upgrade | 1. Switch off the new appliance. 2. Switch on the old one. 3. Wait for the services, and check the hosts. See [Broadcom's steps](https://knowledge.broadcom.com/external/article/320223) |
+| A reduced downtime upgrade | Follow [KB 311902](https://knowledge.broadcom.com/external/article/311902). Just switching on the old one isn't enough |
 
-## Lifecycle
+Everything that you changed in vCenter since then is lost. New virtual machines still run on the hosts, but you have to register them again.
 
-### vSphere Update Manager (VUM) — Legacy
+**Hosts already upgraded?** Then don't go back. An older vCenter can't manage newer hosts.
 
-Baseline-based patching. Still available in vSphere 7 but deprecated in 8. Use for standalone hosts not in vLCM-managed clusters.
+## Then the Hosts
 
----
+Update them with an image in Lifecycle Manager, one cluster at a time. See [ESXi — Install & Upgrade](../../esxi/operations/install-upgrade.md).
 
-## See also
+Last come VMware Tools and the virtual hardware version. You can't lower the hardware version again, so wait until you're sure.
 
-- [vCenter — Health Checks](../health-checks/)
-- [vCenter Troubleshooting — Common Issues](../../troubleshooting/common-issues/)
-- [vCenter — Procedures](../procedures/)
+## How Often?
+
+- Follow [Broadcom's security advisories](https://support.broadcom.com/web/ecx/security-advisory)
+- A fault that attackers already use: within days
+- Everything else: once every three months is a good rhythm
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] The version is right: `https://<vcenter>:5480`, page *Summary*
+- [ ] All services run: `service-control --status --all`
+- [ ] Logins work, for a domain user and for `administrator@vsphere.local`
+- [ ] All hosts are connected, and there are no new alarms
+- [ ] A test vMotion works
+- [ ] Backup, NSX and monitoring can log in
+- [ ] A new file-based backup runs through
+
+## See also
+
+- [vCenter — Backup & Restore](backup-restore.md)
+- [vCenter — Common Issues](../troubleshooting/common-issues.md)
+- [vCenter — Health Checks](health-checks.md)

@@ -1,207 +1,139 @@
 ---
 tags:
   - security
-  - vcenter
   - vmware
-  - vsphere-8
-description: "vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them."
+  - vcenter
+description: "Check and replace vCenter certificates, save the Native Key Provider and encrypt virtual machines."
 ---
-# vCenter Security — Encryption
+# vCenter — Certificates and Encryption
 
 <div class="kb-summary">
-vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them.
+Check and renew the vCenter certificates, save the keys for encryption, and encrypt virtual machines.
 
-*Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vCenter 9.x (VCF/VVF 9) and vCenter 8.0 U3 (support ends 2027-10-11)*
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+
+c: "Check the end dates"
+b: "Back up vCenter"
+r: "Renew one certificate"
+t: "Test logins, hosts, backup"
+c -> b -> r -> t
+```
 
 ## Before you begin
 
-- **Access:** the *Administrator* role, at the level that you change
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Access:** *Administrator* in vCenter, and root on the appliance for the command line
+- **Way back:** a new file-based backup, and a snapshot of the vCenter machine. Several vCenters in one login domain? Then take them of all, at the same time, switched off
+- **Encryption:** the saved file of the key provider, and its password
 
----
+## Which Certificates?
 
-## vSphere Trust Authority (vTA)
+| Certificate | If it ends |
+|---|---|
+| **Machine SSL** | Browsers and other products refuse the connection |
+| **STS signing** | **Nobody can log in,** and services stop |
+| Solution users | The services of vCenter can't talk to each other |
+| VMCA root | Everything that it signed becomes invalid, also on the hosts |
 
-vSphere Trust Authority (vTA), available from vSphere 7.0+, provides hardware-attested trust for ESXi hosts. A dedicated Trust Authority cluster attests that ESXi hosts are running trusted firmware and software before they are allowed to receive encryption keys.
+You find them in the vSphere Client: *Administration → Certificates → Certificate Management*. Check each month, and plan the change 60 days before the end. For the STS certificate, Broadcom says 6 months.
 
-Use cases:
-- Prevent rogue or compromised ESXi hosts from decrypting encrypted VMs
-- Enable attestation-based key release (hosts must pass TPM 2.0 attestation)
-- Meets requirements for regulated environments requiring hardware root of trust
-
-Configuration is more complex than NKP — requires a dedicated Trust Authority cluster and proper TPM 2.0 hardware on all compute hosts.
-
----
-
-## Certificate Management
-
-### Certificates to Track
-
-| Certificate | Location | Risk if Expired |
-|---|---|---|
-| vCenter Machine SSL | VAMI → Certificate Management | Browser warnings, API failures |
-| VMCA Root Certificate | VAMI → Certificate Management | Breaks all VMCA-issued certs |
-| STS Certificate | vSphere Client → SSO → Certificates | Login failures platform-wide |
-| Solution User Certificates | VAMI → Certificate Management | Service-to-service auth failures |
-| NSX Manager Certificate | NSX Manager → System | NSX UI and API failures |
-| Aria Endpoint Certificates | Aria Suite Lifecycle | Integration and access failures |
-
-### Expiration Tracking Schedule
-
-- Review all certificate expiration dates monthly
-- Flag certificates expiring within 60 days — plan replacement
-- Escalate certificates expiring within 30 days — urgent action required
-- Document next renewal date after each replacement
-
-### Certificate Replacement Process
-
-1. Identify the certificate and replacement method (VMCA, custom CA, or self-signed)
-2. Confirm backup of vCenter is current
-3. Schedule a maintenance window
-4. Replace the certificate using the appropriate method
-5. Restart affected services
-6. Validate all integrations and logins
-
-### Validation After Replacement
-
-- Browser access to vCenter confirmed with no certificate warning
-- All ESXi hosts Connected
-- SSO login working for both local and AD accounts
-- Aria, NSX, and backup integrations confirmed working
-
-### Emergency Escalation
-
-If certificate expiry causes a login or service failure:
-- Check if the local administrator account (`administrator@vsphere.local`) still works
-- Engage VMware support if SSO or STS cannot be recovered in place
-
----
-
-## Certificate Replacement Procedures
-
-### Machine SSL Certificate (VMCA-Signed Renewal)
-
-The simplest replacement — use when VMCA is the CA and no custom CA is required:
+From another computer:
 
 ```bash
-# SSH to VCSA
+echo | openssl s_client -connect <vcenter>:443 -servername <vcenter> 2>/dev/null | openssl x509 -noout -subject -enddate
+```
+
+## Renew the Machine SSL Certificate
+
+**In the vSphere Client:** *Certificate Management → Machine SSL → Actions → Renew*. The services restart, and you're logged out for some minutes.
+
+**With your company's own certificate authority:**
+
+1. Choose *Generate Certificate Signing Request*. The names must include the full name of the vCenter.
+2. Let your certificate authority sign it.
+3. Choose *Import and Replace Certificate*. You need the certificate and the whole chain up to the root.
+
+**On the command line,** if the client doesn't work any more:
+
+```bash
 /usr/lib/vmware-vmca/bin/certificate-manager
-
-# Select option 6: Replace Machine SSL certificate with VMCA Certificate
-# Enter administrator@vsphere.local credentials
-# Accept default certificate parameters or customise CN/SAN
-# The tool will replace the cert and restart required services
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Service restart timeout: vmware-vpxd did not respond within 120 seconds` | Wait 2-3 minutes for services to stabilize, then stop and start all services with `service-control --stop --all && service-control --start --all` (KB 344633) if the issue persists. |
+| Option | What it does |
+|---|---|
+| 1 | Machine SSL with a certificate from your own authority. It also makes the request |
+| 2 | Makes your own certificate the VMCA root, and replaces all others |
+| 3 | Machine SSL with a new one from VMCA |
+| 4 | New VMCA root, and replaces **all** certificates |
+| 5 | Solution users with your own certificates |
+| 6 | Solution users with new ones from VMCA |
+| 7 | Goes back to the last state |
+| 8 | Resets **all** certificates |
 
-After renewal:
-```bash
-# Verify new certificate dates
-echo | openssl s_client -connect vcenter.example.local:443 2>/dev/null \
-    | openssl x509 -noout -dates
+[Broadcom describes each option](https://knowledge.broadcom.com/external/article/318946). Take the smallest one that solves the problem.
 
-# Confirm services recovered
-service-control --status --all
-```
+## Renew the STS Certificate
 
-### Machine SSL Certificate (Custom CA)
+**While you can still log in:** *Certificate Management → STS Signing Certificate → Actions → Refresh with vCenter certificate*.
 
-When your organisation uses an enterprise CA (Microsoft CA, DigiCert, etc.):
+**If it's already over,** use Broadcom's tool **vCert**. The older scripts `checksts` and `fixsts` are replaced by it.
 
-```bash
-# Step 1 — Generate a CSR
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Select option 1: Generate Certificate Signing Request(s) and Key(s) for Machine SSL certificate
+1. Take a backup and a snapshot.
+2. Download it from [KB 385107](https://knowledge.broadcom.com/external/article/385107), and copy it to the vCenter.
+3. Start `./vCert.py`, and choose *3. Manage Certificates*, then *8. STS signing certificates*.
+4. Restart the services when it asks.
 
-# The tool outputs a CSR file at /tmp/vmca_issued_csr.csr
-# Submit this CSR to your enterprise CA
+Scheduled tasks that you made in vCenter may stop working. You then have to make them again.
 
-# Step 2 — After receiving the signed certificate
-# Place the cert chain and key in a temp location on VCSA
+## Test Afterwards
 
-# Step 3 — Replace the certificate
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Select option 5: Replace Machine SSL certificate with Custom Certificate
-# Provide path to: certificate file, key file, and root CA chain
-```
+- [ ] The browser shows the new end date
+- [ ] Logins work, for a domain user and for `administrator@vsphere.local`
+- [ ] All hosts are connected
+- [ ] Backup, NSX and monitoring still work. Many of them ask you to accept the new certificate
 
-### STS Signing Certificate
+## Save the Native Key Provider
 
-The STS (Security Token Service) signing certificate is the most impactful — its expiry causes complete login failure for all vSphere accounts. It has a 10-year validity by default but may have been set shorter on older installations.
+The Native Key Provider makes the keys for encrypted virtual machines, vTPM and vSAN encryption. **Without its key, the data is lost for good.**
 
-```bash
-# Check STS certificate expiry
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store STS_INTERNAL_SSL_CERT --text \
-    | grep -E "Alias|Not After"
+- vCenter only lets you use it after the first backup: *vCenter → Configure → Security → Key Providers → Back up*
+- It's one `.p12` file. Set a password, and keep file and password in two different places. Neither should be on the encrypted storage
+- The file-based backup of vCenter contains it too. So protect that backup as well
 
-# If expired — this requires special recovery steps
-# See VMware KB 2112283 for the STS certificate renewal procedure
-# Summary:
-# 1. Stop all services
-# 2. Run the certificate-manager STS renewal
-# 3. Restart all services
+To bring it back: *Key Providers → Restore*, choose the file, and enter the password. You don't need this after you restore vCenter from its file-based backup: the provider comes with it.
 
-service-control --stop --all
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Select option 8: Reset all certificates
-service-control --start --all
-```
+## Encrypt a Virtual Machine
 
-**Warning**: If the STS certificate is already expired, the `certificate-manager` may not be able to authenticate. In this case, use the `fix_sts_cert.py` script from VMware KB 79248 or engage VMware Support directly.
+1. Switch it off, and delete its snapshots.
+2. *Edit Settings → VM Options → Encryption*, and choose the policy *VM Encryption Policy*.
+3. For a big disk, this takes a while and needs free space.
 
----
-
-## NKP Backup and Recovery
-
-The Native Key Provider key material is embedded in vCenter. If vCenter is restored from backup or rebuilt, the NKP must also be restored for encrypted VMs to be accessible.
-
-```bash
-# Backup procedure (do this immediately after creating NKP, and after any key rotation)
-# vSphere Client → vCenter → Configure → Key Providers → <NKP name> → Back Up
-# Download the backup file and store securely (offline or in a separate secrets manager)
-# The backup is password-protected — store the password separately from the file
-```
-
-Recovery procedure:
-1. Deploy new VCSA (or restore from vCenter backup)
-2. **vCenter → Configure → Key Providers → Restore Key Provider**
-3. Provide the backup file and the backup password
-4. Encrypted VMs will become accessible once the NKP is restored
-
-If the NKP backup is lost and vCenter cannot be restored: encrypted VM disks are permanently inaccessible. This is by design — encryption without key recovery is irreversible.
-
----
-
-## VM Encryption Storage Policy
-
-VM encryption is applied through a Storage Policy:
-
-1. Create a storage policy: **vCenter → Policies and Profiles → VM Storage Policies → Create**
-2. In the policy rules, enable **Encryption** and select the key provider
-3. Apply the policy to a VM: **VM → Edit Settings → VM Options → Encryption → Encrypt VM**
+See what's encrypted:
 
 ```powershell
-# Check VM encryption status across the environment
-Get-VM | ForEach-Object {
-    $encrypted = $_.ExtensionData.Config.KeyId -ne $null
-    [PSCustomObject]@{
-        Name = $_.Name
-        Encrypted = $encrypted
-        KeyId = $_.ExtensionData.Config.KeyId.KeyId
-        ProviderId = $_.ExtensionData.Config.KeyId.ProviderId.Id
-    }
-} | Where-Object { $_.Encrypted } | Format-Table -AutoSize
+Get-VM | Where-Object { $_.ExtensionData.Config.KeyId } |
+    Select-Object Name, @{N='Provider'; E={$_.ExtensionData.Config.KeyId.ProviderId.Id}}
 ```
 
-vSAN encryption is preferred over per-VM encryption in all-vSAN environments — it is more performant and simpler to manage at scale.
+| | Encrypt the machine | Encrypt vSAN |
+|---|---|---|
+| Protects | Single machines, on any storage | All data on the vSAN disks |
+| Deduplication and compression | Hardly work on the array | Still work |
+| Good for | A few sensitive machines | A whole vSAN cluster |
+
+## vSphere Trust Authority Is Gone
+
+It was deprecated in vSphere 8.0 U3, and **vCenter 9.0 removed it**. If you use it, move your encrypted machines to another key provider before the upgrade. See the [vSphere 9.0 notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vsphere.html).
 
 ## See also
 
-- [vCenter Security — Hardening](../hardening/)
-- [vCenter — Health Checks](../../operations/health-checks/)
+- [vCenter — Hardening](hardening.md)
+- [vCenter — Backup & Restore](../operations/backup-restore.md)
+- [vSAN — Encryption](../../vsan/security/encryption.md)

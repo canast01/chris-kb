@@ -1,59 +1,87 @@
 ---
 tags:
-  - vsan
-  - faq
   - operations
-description: "Common questions about VMware vSAN operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - vmware
+  - vsan
+description: "Short answers about vSAN: versions, policies, updates, disks, slow storage and backups."
 ---
-# VMware vSAN — Frequently Asked Questions
-
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+# vSAN — Questions
 
 <div class="kb-summary">
-Common questions about VMware vSAN operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common vSAN questions, with links to the steps.
+
+*Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-## General
+## Versions
 
-**Q: What vSAN version is recommended?**
-A: vSAN ships with vSphere/ESX — use the version that matches your vCenter/ESX build: vSAN 9.x in VCF/VVF 9 (current train VCF 9.1, latest patch 9.1.2.0 released 2026-11-24), or vSAN 8.0 Update 3 for 8.x clusters (End of General Support 2027-10-11). See [Release Notes](../../release-notes/). Check: vCenter → Cluster → Configure → vSAN → General → vSAN Version.
+**Q: Which vSAN version do I have?**
 
-**Q: How do I check the current VMware vSAN version?**
-A: `vCenter → Cluster → Configure → vSAN → General → vSAN Version`
+vSAN is part of ESXi, so it's the version of your hosts: `esxcli system version get`. All hosts in a cluster should have the same one. See the [release notes](../release-notes.md).
 
-## Configuration
+**Q: What's the difference between OSA and ESA?**
 
-**Q: What is the default storage policy and when should it change?**
-A: Default is FTT=1 (RAID-1), meaning data is mirrored across 2 hosts. Increase to FTT=2 for mission-critical VMs (tolerates 2 host failures, requires 5+ hosts for RAID-6). Use RAID-5/6 erasure coding for space efficiency over 4+ hosts.
+OSA is the older design, with disk groups and a cache disk. ESA is the newer one for fast NVMe disks, without disk groups. You can't change a cluster from one to the other. You need a new cluster, and move the virtual machines.
 
-**Q: How do I enable vSAN deduplication and compression?**
-A: Cluster → Configure → vSAN → Services → Deduplication and Compression → Enable. All-flash only. Services apply cluster-wide (per disk group). Expect 1.5-2x space savings for typical VDI workloads; variable for databases.
+## Storage Policies
 
-## Operations
+**Q: How many hosts do I need?**
 
-**Q: How do I patch vSAN hosts without downtime?**
-A: Use vLCM with cluster remediation. vLCM puts one host into maintenance mode at a time (evacuating vSAN components), patches it, reboots, and waits for vSAN resync before moving to the next host. Never patch more than 1 host at a time in a 4-node cluster.
+| Protection | OSA | ESA | Space for 100 GB |
+|---|---|---|---|
+| One failure, RAID-1 | 3 hosts | 3 | 200 GB |
+| One failure, RAID-5 | 4 hosts | 3 | OSA 133 GB, ESA 125 or 150 GB |
+| Two failures, RAID-1 | 5 hosts | 5 | 300 GB |
+| Two failures, RAID-6 | 6 hosts | 6 | 150 GB |
 
-**Q: What is the correct procedure to add a new disk group to a vSAN host?**
-A: Ensure the drives are unclaimed. vCenter → Host → Configure → vSAN → Disk Management → Claim Disks. Select the cache and capacity drives. vSAN builds the disk group and rebalances automatically.
+Plan **one host more** than the minimum. Then vSAN can repair itself while a host is broken.
 
-## Troubleshooting
+**Q: Does it take effect at once if I change a policy?**
 
-**Q: vSAN health shows yellow 'Performance service'. What does it mean?**
-A: The vSAN performance service (stats collection) is degraded or disabled. Enable it: Cluster → Monitor → vSAN → Performance → Enable vSAN Performance Service. Yellow is non-critical — storage continues to function normally.
+vSAN starts to rebuild the objects, which can take hours and needs free space. Change one virtual machine first, then the others in groups.
 
-**Q: vSAN storage latency is elevated — where do I start?**
-A: Check vSAN performance service: Cluster → Monitor → vSAN → Performance → Backend. Review disk group cache hit ratio. Check for rebalancing activity (`resync` operations). Verify physical disk health with `esxcli vsan storage list`.
+## Daily Work
 
-## Backup and Recovery
+**Q: How do I update the hosts without downtime?**
 
-**Q: How often should I back up vSAN configuration?**
-A: vSAN configuration is part of the vCenter/cluster config — back up vCenter daily. For vSAN stretched cluster witness VM, back it up separately. Storage policies are in vCenter — they are included in the vCenter backup.
+Use Lifecycle Manager, one host at a time. Wait until the resync is finished before the next one. See [Install & Upgrade](install-upgrade.md).
 
-**Q: Can I recover from a disk failure in a vSAN cluster?**
-A: vSAN automatically re-replicates data after a disk or host failure, as long as the cluster remains above the FTT threshold. Replace the failed disk. vSAN rebuilds the component on the new disk. Monitor with `esxcli vsan debug object list`.
+**Q: How do I add a disk?**
 
-## See Also
+*Cluster → Configure → vSAN → Disk Management*. With OSA you make a disk group, or add to one. With ESA you just claim the disk. See [Procedures](procedures.md).
 
-- [VMware vSAN Operations](index.md)
-- [VMware vSAN Troubleshooting](../troubleshooting/index.md)
+**Q: A disk failed. What now?**
+
+vSAN rebuilds the missing data on other disks, if there's enough space. Check that the resync is running, then replace the disk:
+
+```bash
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
+```
+
+**Q: Storage is slow. Where do I look first?**
+
+1. Is a resync running? See the command above.
+2. Is the health page green, above all the network?
+3. *Cluster → Monitor → vSAN → Performance*: is it one virtual machine, one host or all of them?
+
+Then see [Diagnostics](../troubleshooting/diagnostics.md).
+
+**Q: The performance service has a warning. Is my data in danger?**
+
+No. It only collects numbers. Turn it on again under *cluster → Configure → vSAN → Services*.
+
+## Backup
+
+**Q: Is vSAN a backup?**
+
+No. It protects against broken disks and hosts. It doesn't help if someone deletes or encrypts the data. Use a backup tool that stores its copies **outside** this cluster.
+
+**Q: What else should I save?**
+
+The vCenter backup holds your storage policies. If you use encryption, also save the [key provider](../../vcenter/security/encryption.md#save-the-native-key-provider). You don't need a backup of the witness: deploy a new one.
+
+## See also
+
+- [vSAN — Operations](index.md)
+- [vSAN — Troubleshooting](../troubleshooting/index.md)

@@ -3,136 +3,125 @@ tags:
   - architecture
   - esxi
   - vmware
-  - vsphere-8
-description: "Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size."
+description: "Rules for ESXi hosts: start disk, time, packages, storage paths, access, settings and cluster size."
 ---
-# ESXi — Design Standards
+# ESXi — Standards
 
 <div class="kb-summary">
-Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size.
+What every ESXi host in a cluster should have in common, and why.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-ESXi Host Design Checklist — Standard Layout
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
----
+h: "Same hardware"
+i: "Same image"
+c: "Same settings"
+k: "Regular check:\nis it still the same?"
+h -> i -> c -> k
+```
 
-## NTP Configuration
+!!! note "These are suggestions"
+    Your company's rules come first. Write down each exception, with an owner and an end date.
 
-All ESXi hosts must synchronise to the same NTP sources as vCenter. Clock skew > 5 minutes causes authentication failures.
+## The Standard
+
+| Area | Standard |
+|---|---|
+| Hardware | In the [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/), for **this** ESXi version. All hosts in a cluster are the same |
+| Start disk | Two mirrored SSD or M.2 disks, 128 GB or more. No USB sticks or SD cards |
+| Security chip | TPM 2.0, with Secure Boot on |
+| Name | Forward and reverse DNS work |
+| Time | At least two time servers, the same as for vCenter |
+| Network | Two cards or more, on two switches |
+| Logs | Sent to a central server |
+| Access | Lockdown mode on, SSH off. See [Access Control](../security/access-control.md) |
+
+## Time
+
+If the clock is wrong, logins, certificates and logs go wrong too.
 
 ```bash
-# Check NTP status
-esxcli system time get
+esxcli system ntp set --server=<ntp1> --server=<ntp2> --enabled=true
 esxcli system ntp get
-
-# Set NTP servers
-esxcli system ntp set --server=ntp1.example.com --server=ntp2.example.com --enabled=true
+esxcli system time get
 ```
 
+## Packages
 
-```text title="Expected output"
-Output varies by host (current time; NTP enabled state and servers). The set command
-returns no output on success. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-```
+ESXi packages are called VIBs. The acceptance level says who checked them:
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option` | The documented options are `--server` / `-s` (one or more NTP servers) and `--enabled` / `-e`; check spelling against `esxcli system ntp set --help`. |
-
----
-
-## VIB Acceptance Levels
-
-ESXi enforces VIB acceptance levels. Production hosts should accept only:
-
-| Level | Description | Production Use |
+| Level | Checked by | In production |
 |---|---|---|
-| VMwareCertified | VMware-signed and certified | Yes |
-| VMwareAccepted | Partner-signed, VMware accepted | Yes |
-| PartnerSupported | Vendor-signed only | Review case-by-case |
-| CommunitySupported | No signing | Not in production |
+| VMwareCertified | Broadcom, with full tests | Yes |
+| VMwareAccepted | A partner, and Broadcom looked at the tests | Yes |
+| PartnerSupported | A partner | Yes. Most drivers of the server makers have this |
+| CommunitySupported | Nobody | **No** |
 
 ```bash
-# Check acceptance level
 esxcli software acceptance get
-
-# Set minimum to VMwareAccepted
-esxcli software acceptance set --level=VMwareAccepted
+esxcli software acceptance set --level=PartnerSupported
 ```
 
----
+A stricter level can block the drivers of your server maker.
 
-## Storage Path Configuration
+## Storage Paths
 
-| Array Type | Recommended PSP | Notes |
-|---|---|---|
-| Pure Storage FlashArray | Round Robin | Set I/O ops limit to 1 (not 1000) for Pure |
-| Dell PowerStore | Round Robin | |
-| NetApp AFF | Round Robin | Use NetApp DSM for advanced features |
-| EMC VMAX / PowerMax | Round Robin | |
-| Active/Passive legacy | MRU | Do not use RR on A/P arrays |
+Newer ESXi versions already know the right settings for most arrays. **Look first, and only change something if the maker of the array says so:**
 
 ```bash
-# Configure Round Robin with I/O ops limit of 1
-esxcli storage nmp psp roundrobin deviceconfig set -d <device-naa> --type=iops --iops=1
+esxcli storage nmp device list
 ```
 
----
+| Array | Should show |
+|---|---|
+| Pure FlashArray | Round robin with `policy=latency`. It's the default from 7.0 |
+| Dell PowerStore | Round robin with `iops=1`. The rule is built in from 7.0 |
+| NetApp ONTAP | Round robin. NetApp now prefers `latency`, which is the default in 9.x |
+| Others | What the maker's guide says |
 
-## Host Profile Baseline
+To change it for all disks of one array, use a claim rule. A setting on a single disk is forgotten for the next new one. See [Cluster and Storage Commands](../operations/cli-reference.md).
 
-Every cluster host must conform to the Host Profile applied from vCenter. A Host Profile captures:
+## One Configuration for the Cluster
 
-- VMkernel adapter configuration (IP, services, MTU)
-- NTP servers
-- DNS settings
-- Firewall ruleset
-- VIB acceptance level
-- SATP/PSP rules for storage
-- SSH/ESXi Shell state (disabled in profile)
-- Syslog server address
+Manage the settings for the whole cluster, not host by host.
 
-After any host change, run **Check Compliance** in vCenter before marking the change as complete.
+- **vSphere Configuration Profiles** are the way to go: *cluster → Configure → Desired State → Configuration*. The cluster must use an image in Lifecycle Manager. On 8.0 U3, it also works with baselines
+- **Host Profiles** still work in 9.x, but they're deprecated. Don't start with them now
 
----
+Check once a month which hosts are different.
 
-## ESXi Shell and SSH Policy
+## SSH and Shell
 
-| Service | Production State | Maintenance State |
-|---|---|---|
-| ESXi Shell | Stopped / Disabled | Allowed temporarily |
-| SSH | Stopped / Disabled | Allowed temporarily |
-| DCUI | Running | Running |
-
-Set shell timeout to limit exposure if left enabled:
+Both stay off. Turn them on for a task, and off again. This turns them off by itself after 10 minutes, and logs out idle users after 5:
 
 ```bash
 esxcli system settings advanced set -o /UserVars/ESXiShellTimeOut -i 600
 esxcli system settings advanced set -o /UserVars/ESXiShellInteractiveTimeOut -i 300
 ```
 
----
+## Cluster Size
 
-## Cluster Sizing Reference
+| Cluster | At least | Better |
+|---|---|---|
+| With shared storage | 2 hosts | 3, so that one can fail during maintenance |
+| vSAN, RAID-1 | 3 hosts | 4 |
+| vSAN, RAID-6 | 6 hosts | 7 |
 
-| Cluster Type | Min Hosts | Storage | HA Capacity |
-|---|---|---|---|
-| Standalone | 1 | Any | None |
-| Standard (N+1) | 3 | Shared SAN/NAS | Survive 1 host failure |
-| Standard (N+2) | 5 | Shared SAN/NAS | Survive 2 host failures |
-| vSAN (FTT=1 RAID-1) | 3 | Pooled (vSAN) | Survive 1 host failure |
-| vSAN (FTT=1 RAID-5) | 4 | Pooled (vSAN) | Survive 1 host failure |
-| vSAN (FTT=2 RAID-6) | 6 | Pooled (vSAN) | Survive 2 host failures |
+For more about vSAN, see [Questions](../../vsan/operations/faq.md).
 
-**CPU overcommit guidance:** 4:1 vCPU:pCPU ratio for general workloads; 2:1 for latency-sensitive (databases, real-time). Monitor CPU Ready — sustained > 5% indicates overcommitment.
+**Processor:** 4 virtual CPUs for each core is a fair start for normal servers. The real test is *CPU Ready*. If it stays above 5% per virtual CPU, there's too much on the host.
 
-**Memory overcommit guidance:** Size physical RAM to cover peak active memory across all VMs. Balloon and swap are performance impacts, not design targets. Include 10–15% overhead for VMkernel and VM metadata.
+**Memory:** plan so that the active memory still fits when one host is missing. If the hosts swap, everything gets slow.
 
 ## See also
 
-- [ESXi — How It Works](../how-it-works/)
-- [ESXi Host Deployment](../../deploy/)
+- [ESXi — How It Works](how-it-works.md)
+- [ESXi — Deploy](../deploy/index.md)
+- [ESXi — Hardening](../security/hardening.md)

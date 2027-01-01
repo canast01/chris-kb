@@ -22,7 +22,7 @@ Apply the following configuration baseline to every vSAN cluster before placing 
 
 | Item | Requirement |
 |---|---|
-| Minimum nodes | 3 (FTT=1 RAID-1); 4 for RAID-5; 6 for RAID-6 |
+| Minimum nodes | 3 for RAID-1; 4 for RAID-5 (3 with ESA); 6 for RAID-6. Plan one more, so that vSAN can repair itself |
 | vSAN vmkernel adapter | Dedicated vmk on each host (vmk2 by convention) |
 | Network speed | 10 GbE minimum; 25 GbE recommended for ESA or high-density |
 | MTU | 9000 (jumbo frames) end-to-end on vSAN network |
@@ -41,7 +41,7 @@ vmkping -I vmk2 -d -s 8972 <remote-vsan-vmk-ip>
 
 | Item | Requirement |
 |---|---|
-| Minimum hosts | 2 per site (4 total) + 1 witness |
+| Hosts | 2 or more per site + 1 witness |
 | Witness | vSAN Witness Appliance (OVA) — not a full ESXi host |
 | Inter-site latency | ≤ 5 ms RTT for standard workloads; ≤ 1 ms for latency-sensitive |
 | Inter-site bandwidth | 10 GbE minimum; size for full resync of one site's data |
@@ -66,7 +66,7 @@ Define storage policies in vCenter before provisioning VMs. Assign policies by w
 | Workload Tier | Policy Name | FTT | RAID | Checksum | Notes |
 |---|---|---|---|---|---|
 | Tier-1 Databases | `VSAN-T1-FTT2-RAID6` | 2 | RAID-6 | Enabled | 6+ node cluster required |
-| Tier-2 General | `VSAN-T2-FTT1-RAID5` | 1 | RAID-5 | Enabled | 4+ node cluster required |
+| Tier-2 General | `VSAN-T2-FTT1-RAID5` | 1 | RAID-5 | Enabled | 4 hosts with OSA, 3 with ESA |
 | Dev/Test | `VSAN-DEV-FTT1-RAID1` | 1 | RAID-1 | Enabled | 3+ node cluster |
 | Stretched Cluster | `VSAN-STRETCH-FTT1-SITE` | 1 | RAID-1 per site | Enabled | Affinity rule per site |
 
@@ -81,7 +81,9 @@ Define storage policies in vCenter before provisioning VMs. Assign policies by w
 | FTT | RAID Method | Minimum Hosts | Space Overhead |
 |---|---|---|---|
 | 1 | RAID-1 (Mirroring) | 3 | 2× |
-| 1 | RAID-5 (Erasure Coding) | 4 | 1.33× |
+| 1 | RAID-5, OSA (3 data + 1 parity) | 4 | 1.33× |
+| 1 | RAID-5, ESA with 6 or more hosts (4 + 1) | 6 | 1.25× |
+| 1 | RAID-5, ESA with 3 to 5 hosts (2 + 1) | 3 | 1.5× |
 | 2 | RAID-6 (Erasure Coding) | 6 | 1.5× |
 | 2 | RAID-1 (Mirroring) | 5 | 3× |
 | 3 | RAID-1 (Mirroring) | 7 | 4× |
@@ -119,11 +121,9 @@ vSAN capacity management requires proactive monitoring. Resync operations during
 
 **Capacity reserve (slack):**
 
-Always maintain a minimum 30% free capacity:
+vSAN needs free space to repair itself after a failure, and to move data. Turn on *Operations reserve* and *Host rebuild reserve* under *cluster → Configure → vSAN → Services*. vCenter then works out the right amount. They need at least four hosts, and don't work with stretched clusters, two-node clusters or fault domains.
 
-- 10% for vSAN operations reserve (internal metadata and resync)
-- 10% for resync buffer during host maintenance (one host's worth of data must be resynced)
-- 10% operational headroom
+For a first plan, keep about 30% free.
 
 **Monitoring commands:**
 
@@ -190,7 +190,7 @@ vSAN capacity is calculated after accounting for FTT overhead and the required 3
 Raw storage per VM = usable storage × FTT overhead multiplier
 FTT overhead:
   RAID-1 (FTT=1): 2× (each object stored twice)
-  RAID-5 (FTT=1): 1.33× (4 data + 1 parity stripe; 33% overhead)
+  RAID-5 (FTT=1): OSA 1.33× (3 data + 1 parity); ESA 1.25× (4 + 1) or 1.5× (2 + 1)
   RAID-6 (FTT=2): 1.5×  (4 data + 2 parity; 50% overhead)
 
 Total raw storage = VM count × storage per VM × FTT multiplier
@@ -216,7 +216,7 @@ Capacity per host = total_with_slack / host count
 ```text
 Total IOPS needed = VM count × peak IOPS per VM × write amplification
 Write amplification (RAID-1 FTT=1) = 2× (write goes to 2 hosts)
-Write amplification (RAID-5 FTT=1) = ~1.33× (parity compute overhead)
+Write amplification (RAID-5 FTT=1, OSA) = 4× for small writes (read data and parity, write both)
 
 IOPS per host = total IOPS / host count
 Disk groups per host = IOPS per host / per-disk IOPS
@@ -248,9 +248,8 @@ For most all-flash vSAN deployments, IOPS is not the bottleneck — latency and 
 | Hosts per cluster | 64 |
 | Disk groups per host (OSA) | 5 |
 | Capacity disks per disk group (OSA) | 7 |
-| VMs per cluster | 6,400 |
-| Objects per cluster | 45,000 |
-| Clusters per vCenter | 128 |
+
+For all other limits, choose your version in [Broadcom's configuration maximums](https://configmax.broadcom.com/).
 
 Do not size clusters close to these maximums — leave at least 20% headroom for growth and operational overhead.
 

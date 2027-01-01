@@ -108,8 +108,8 @@ echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2
 # From VCSA SSH: launch certificate manager
 /usr/lib/vmware-vmca/bin/certificate-manager
 
-# Select option 4: Regenerate a New VMCA Root Certificate and replace all certificates
-# OR option 6: Replace Machine SSL certificate with VMCA Certificate
+# Select option 3: Replace Machine SSL certificate with VMCA Certificate
+# Option 4 makes a new VMCA root and replaces ALL certificates. Only use it if you must
 ```
 
 After renewal, restart services and verify:

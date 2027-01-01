@@ -1,98 +1,96 @@
 ---
 tags:
-  - esxi
   - operations
+  - esxi
   - vmware
-  - vsphere-8
-description: "Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back."
+description: "Update or upgrade ESXi hosts with an image: checks, steps, vSAN, and how to go back."
 ---
-# ESXi Install & Upgrade
+# ESXi — Install & Upgrade
 
 <div class="kb-summary">
-Update ESXi hosts: what to check before, in which order, firmware and drivers, checks after it, and the way back.
+Update or upgrade ESXi hosts one by one, without downtime for the virtual machines.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)*
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+
+c: "Check versions\nand hardware"
+v: "vCenter is done"
+o: "One test host"
+h: "The other hosts,\none at a time"
+k: "Check"
+c -> v -> o -> h -> k
+```
 
 ## Before you begin
 
-- **Access:** *Read-only* in vCenter is enough to look. `esxcli` needs SSH to the host
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Administrator* on the cluster
+- **vCenter first:** it must have the same version or a newer one
+- **Space:** can the cluster run without one host?
+- **DRS:** fully automated. Otherwise you have to move the virtual machines by hand
+- **vSAN:** everything is green, and no resync is running
+- **Way back:** [save the settings of each host](backup-restore.md)
 
----
+## Check the Hardware
 
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
+1. Look up the server, network cards and storage cards in the [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/), for the **new** version.
+2. Update the firmware as the server maker says. Driver and firmware must fit together.
+3. **Going to 9.x?** Some older cards no longer work at all. The host then loses its network or storage. Check your cards against [KB 391170](https://knowledge.broadcom.com/external/article/391170) first.
+4. Is the target really newer? A late patch of 8.0 can be newer than an early 9.0. For example, 8.0 U3i to 9.0.2.0 isn't supported: [KB 457561](https://knowledge.broadcom.com/external/article/457561).
 
-## Upgrade and Patching Readiness Checklist
+## Update a Cluster
 
-### Current State
-- Confirm current ESXi version and build on all hosts
-- Note any hosts on a different version than the cluster standard
+ESXi 9.x only works with **images**. Baselines are gone ([KB 379388](https://knowledge.broadcom.com/external/article/379388)). On 8.0, change the cluster to an image now: *cluster → Updates → Image*.
 
-### Target Image or Baseline
-- Identify the target ESXi image or patch baseline
-- ESX 9.x hosts must be lifecycle-managed with vLCM images: baselines (VUM) cannot patch 9.x hosts and ISO-based upgrades are blocked from vSphere 9.0 ([Broadcom KB 379388](https://knowledge.broadcom.com/external/article/379388))
-- Confirm the image is compatible with the hardware (HCL)
-- Confirm driver and firmware compatibility for NIC, HBA, and storage adapters
+1. Open *cluster → Updates → Image*, and choose *Edit*.
+2. Choose the ESXi version, the add-on of your server maker, and drivers if you need them.
+3. Choose *Validate*, then *Save*.
+4. *Check compliance* shows what will change on each host.
+5. *Run pre-check*, and fix what it finds.
+6. **Remediate a single host first.** Watch it for a day.
+7. Then choose *Remediate all*. It takes one host at a time.
 
-### Cluster Capacity
-- Confirm the cluster has sufficient headroom to evacuate one host at a time
-- Confirm DRS is enabled and set to at least Partially Automated
+For each host, Lifecycle Manager moves the virtual machines away, installs the image, restarts, and brings the host back.
 
-### Backup and Config Export
-- Confirm vCenter file-based backup is current
-- Export ESXi host configuration if required for the change record
+!!! warning "What stops it"
+    A host can't be emptied if a virtual machine can't move: a connected ISO, a device passed through, a local disk, or a rule that leaves it no other host.
 
-### Remediation Order
+## With vSAN
 
-For clusters with multiple hosts:
-1. Patch one host at a time
-2. Wait for each host to return from maintenance mode and vSAN to stabilize before patching the next
-3. Do not patch all hosts simultaneously
+- Lifecycle Manager waits for the health check between the hosts. Don't push it
+- *Ensure accessibility* is the normal choice. For a longer absence, use *Full data migration*
+- After all hosts are done, you can upgrade the disk format. **There's no way back from that,** so wait a few weeks
 
-### Post-Patch Validation
-- Confirm host is Connected in vCenter
-- Confirm ESXi version matches the target
-- Confirm no new hardware or service alerts
-- Confirm vSAN health is green if vSAN is used
-- Confirm VMs are running normally
+## Go Back
 
-## Driver and Firmware Lifecycle
+ESXi keeps the version from before the last change on its start disk. So you can go back, also from 9.0 to 8.0:
 
-ESXi drivers (NIC, HBA, RAID) must match the versions in the VMware HCL for the ESXi version in use. Driver updates are delivered as:
+1. Put the host into maintenance mode, and restart it.
+2. When the bar appears at the start, press **Shift+R**, several times if needed.
+3. Check the build number, and press **Y**, then **Enter**.
 
-- **VIBs** within the ESXi patch bundle
-- **Vendor Add-on** packages in vLCM (e.g., Dell OpenManage, HPE SPP)
-- **Async driver release** — standalone VIB from vendor (e.g., Broadcom bnxt_en, Intel igbn)
+This is [KB 316592](https://knowledge.broadcom.com/external/article/316592). It only works **once**, and only if nothing else was installed after the update. With an image, set the cluster back to the old image too. Otherwise the host shows as not compliant.
 
-Firmware updates (BIOS, NIC firmware, HBA firmware) are handled out-of-band via:
-- Dell iDRAC / Repository Manager
-- HPE iLO / SPP (Service Pack for ProLiant)
-- Server management tools (Lenovo XClarity, Cisco UCS Manager)
-
-## Rollback Considerations
-
-ESXi does not support in-place downgrade. Options if a patch causes issues:
-
-1. **Stateless ESXi (Auto Deploy)**: Re-deploy with previous image profile — fast rollback
-2. **Stateful ESXi**: Restore from ESXi backup (not standard) or reinstall — time-consuming
-3. **vLCM**: Remove the new component/VIB from the cluster image and remediate — reverts the specific change
-
-For vSAN clusters: if ESXi 8.x is rolled back, vSAN on-disk format may need downgrade — contact VMware Support before attempting.
-
----
-
-## See also
-
-- [ESXi — Health Checks](../health-checks/)
-- [ESXi — Common Issues](../../troubleshooting/common-issues/)
-- [ESXi — Procedures](../procedures/)
+If that doesn't work: install the old version, and [bring back the settings](backup-restore.md).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] `esxcli system version get` shows the new build
+- [ ] The host is connected, without new alarms
+- [ ] All paths to the storage are there: `esxcli storage core path list`
+- [ ] All network cards are up: `esxcli network nic list`
+- [ ] vSAN is green, and no resync is running
+- [ ] A test machine can move to the host and back
+- [ ] The cluster is compliant
+
+## See also
+
+- [ESXi — Backup & Restore](backup-restore.md)
+- [ESXi — Known Issues](../troubleshooting/known-issues.md)
+- [vCenter — Install & Upgrade](../../vcenter/operations/install-upgrade.md)

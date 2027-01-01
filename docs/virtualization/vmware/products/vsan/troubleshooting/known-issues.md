@@ -1,67 +1,69 @@
 ---
 tags:
   - troubleshooting
-  - vsan
   - vmware
-  - known-issues
-  - vsphere-8
-description: "Catalog of known vSAN bugs, error codes, and workarounds including degraded component handling, resync issues, and health check false positives."
+  - vsan
+description: "Real vSAN faults from Broadcom articles and release notes, with affected versions and fixes."
 ---
-# VMware vSAN — Known Issues and Error Codes
+# vSAN — Known Issues
 
 <div class="kb-summary">
-Catalog of known vSAN bugs, error codes, and workarounds including degraded component handling, resync issues, and health check false positives.
+Faults that Broadcom has confirmed, with the versions and the fix. Each one links to its source.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)*
 </div>
-
-
 
 ## Before you begin
 
-- Check `esxcli vsan health cluster list` for active health alarms before assuming a known bug.
-- vSAN ESA (Express Storage Architecture) and OSA (Original Storage Architecture) have separate bug tracks — note which applies.
-- Run `cmmds-tool find -t DOM_OBJECT` to inspect object health directly.
+- **Find your version:** `esxcli system version get`
+- **Look at the health first:** `esxcli vsan health cluster list`
+- **OSA or ESA?** Some faults only affect one of them. See [How It Works](../architecture/how-it-works.md)
+- This list is short on purpose. For everything else, search the [Broadcom knowledge base](https://knowledge.broadcom.com/)
 
-## Degraded Objects and Resync
+!!! danger "Is data at risk?"
+    If objects are *inaccessible* or have *reduced availability*, don't restart hosts and don't remove disks. Open a case first. See [Escalation](escalation.md).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Resync stuck at 0 bytes remaining but objects still degraded | vSAN 7.x | DOM owner reassignment race during resync | Run `esxcli vsan debug resync summary get`; restart DOM owner VM or reboot ESXi host | 7.0 U3 |
-| Objects show `Absent` after host maintenance exit | vSAN 7.x / 8.x | Component rebuild delayed by 60-minute timer | Wait 60 minutes after maintenance exit; to queue repair earlier use PowerCLI `Add-VsanObjectToRepairQueue` | N/A |
-| `Immediate resync` not triggering after disk replacement | vSAN 7.0 U1 | Disk claimed but DOM not triggering rebuild | Restart `vsanmgmtd` on owning host | 7.0 U2 |
+## File Service
 
-## Health Check False Positives
+| What happens | Affected | Fix |
+|---|---|---|
+| **After an upgrade, some files or folders can't be opened.** Only shares that existed before | 8.0 U3e, U3f and U3g, 8.0 U2e, 9.0.0 and 9.0.1 | 8.0 U3h or later. For 9.x, see [KB 417208](https://knowledge.broadcom.com/external/article/417208) |
+| Shares are down, and the file servers move from host to host | 8.0 before U3h | 8.0 U3h. Support helps to repair it: [KB 411416](https://knowledge.broadcom.com/external/article/411416) |
+| The disk of a file server fills up with logs | 8.0 | 8.0 U3h or 9.0.1: [KB 385741](https://knowledge.broadcom.com/external/article/385741) |
+| The health page still warns about the first fault after the update | 8.0 U3h | False alarm. Run the online health check again: [KB 427038](https://knowledge.broadcom.com/external/article/427038) |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `vSAN Build Recommendation` health alarm after upgrade | vSAN 7.x / 8.x | CEIP / Cloud Health comparison uses stale build database | Disable or acknowledge; update CEIP opt-in to refresh | N/A |
-| `Controller firmware` health check fails on qualified HBA | vSAN 7.x | HBA firmware on HCL but health check uses stale HCL cache | Update the HCL database: PowerCLI `Update-VsanHclDatabase` (or vSphere Client) | N/A |
-| `Unicast agent` alarm on healthy stretched cluster witness | vSAN 7.x | Witness appliance reports unicast agent warning falsely | Confirm witness connectivity via `esxcli vsan cluster unicastagent list` | 7.0 U3 |
+## Cluster and Network
 
-## Capacity and Encryption
+| What happens | Cause | Fix |
+|---|---|---|
+| The witness or a host is alone, but `vmkping` works | A vSAN port is blocked, or only open one way | Open [all vSAN ports](../architecture/ports.md) in both directions: [KB 393755](https://knowledge.broadcom.com/external/article/393755), [KB 430705](https://knowledge.broadcom.com/external/article/430705) |
+| The witness host crashes when you make a stretched cluster out of an existing one | The host was put into maintenance with *Ensure accessibility* | Use *Full data migration*: [release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/release-notes/vmware-vsan-803-release-notes.html) |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Deduplication savings drop to 0% unexpectedly | vSAN OSA 7.x | Dedup engine paused during high-load resync | Dedup resumes automatically when resync completes | N/A |
-| vSAN encryption key re-key fails: `KMS unreachable` | vSAN 7.x / 8.x | KMS not reachable from all ESXi hosts (not just vCenter) | Ensure KMS reachable on port 5696 from all ESXi VMkernel management IPs | N/A |
-| Capacity alarm at 70% even with correct object policy | vSAN 7.x | Slack space reserved for rebuild operations counts toward used capacity | Normal behavior; expand cluster or reduce FTT policy | N/A |
+## Resync and Space
 
-## File Services
+| What happens | Affected | Fix |
+|---|---|---|
+| Parts of RAID-6 objects stay in resync, without progress | ESA, 8.x | Open a case: [KB 397379](https://knowledge.broadcom.com/external/article/397379) |
+| Data doesn't move to other disks, although some are more than 80% full | OSA with deduplication | No fix. Add space earlier: [release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/release-notes/vmware-vsan-803-release-notes.html) |
+| You deleted files in a share, but the space isn't free | 8.0 U3 | It takes time, and small pieces may stay: [release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/release-notes/vmware-vsan-803-release-notes.html) |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| vSAN File Services NFS share returns `Access Denied` after ESXi upgrade | vSAN 7.0 U2 | File service agent VM NFS export config reset during upgrade | Re-configure NFS share permissions via vSAN File Service UI | 7.0 U3 |
+## Snapshots and Data Protection
 
-## Stretched Cluster
+| What happens | Affected | Fix |
+|---|---|---|
+| vSAN data protection doesn't start for a virtual machine | ESA, 8.0 U3 | It has a normal snapshot. Delete it: [release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/release-notes/vmware-vsan-803-release-notes.html) |
+| A planned snapshot is missing from the list | ESA, 8.0 U3 | Expected now and then. The next ones aren't affected |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Witness appliance loses vSAN connectivity after IP change | vSAN 7.x / 8.x | vSAN unicast agent cache uses old IP | Update preferred fault domain and witness IP; re-add witness via vSAN → Configure → Fault Domains | N/A |
-| Split-brain after network partition: preferred site not winning | vSAN 7.x | Partition bias config not set or overridden by `vSANForceProvisioning` | Confirm `vSAN.DOMOwnerForceProvisioning = 0`; verify preferred fault domain | N/A |
+## Not a Fault
+
+| What you see | Why |
+|---|---|
+| Many warnings while you upgrade the cluster | Hosts have different versions for a while. Look again at the end: [KB 428873](https://knowledge.broadcom.com/external/article/428873) |
+| Objects are *absent* during maintenance | vSAN waits 60 minutes before it copies the data somewhere else. See [Component States](../architecture/component-states.md) |
+| An alert at about 70% used space | vSAN needs free space for repairs |
 
 ## See also
 
-- [VMware vSAN — Common Issues](../common-issues/)
-- [VMware ESXi — Known Issues](../../esxi/troubleshooting/known-issues.md)
-- [VMware vCenter — Known Issues](../../vcenter/troubleshooting/known-issues.md)
+- [vSAN — Common Issues](common-issues.md)
+- [vSAN — Diagnostics](diagnostics.md)
+- [ESXi — Known Issues](../../esxi/troubleshooting/known-issues.md)

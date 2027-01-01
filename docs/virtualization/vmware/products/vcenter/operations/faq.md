@@ -34,8 +34,8 @@ A: Select the vCenter Server, then **Configure → Settings → vCenter HA → S
 **Q: What is the correct upgrade order when upgrading vCenter and ESXi?**
 A: Always upgrade vCenter before ESXi hosts. vCenter N supports ESXi N-2, but not the reverse. After upgrading vCenter, upgrade hosts via vLCM. Test a single host first. Upgrade clusters one at a time.
 
-**Q: What is the correct procedure to add a new PSC (legacy) or renew SSO after a cert change?**
-A: For embedded VCSA (8.x): re-run `certificate-manager` (option 4 or 6). For vCenter HA, certificate renewal must be coordinated across all VCHA nodes. Refer to KB 2112283 for the certificate renewal order.
+**Q: How do I renew the vCenter certificates?**
+A: In the vSphere Client: *Administration → Certificates → Certificate Management*. If you can't log in any more, use the command line or Broadcom's tool vCert. See [Certificates and Encryption](../security/encryption.md).
 
 ## Troubleshooting
 

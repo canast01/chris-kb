@@ -225,12 +225,11 @@ esxcli storage core device list | grep naa
 **Multipathing (PSP)**
 
 ```bash
-# Set Round Robin for active-active arrays
-esxcli storage nmp device set --device naa.<id> --psp VMW_PSP_RR
+# Look first: ESXi already knows the right setting for most arrays
+esxcli storage nmp device list --device naa.<id>
 
-# Set IOPS threshold for Round Robin (default 1000; lower for better spread)
-esxcli storage nmp psp roundrobin deviceconfig set --device naa.<id> \
-  --type iops --iops 1
+# Only if the maker of the array says so
+esxcli storage nmp device set --device naa.<id> --psp VMW_PSP_RR
 
 # Verify paths
 esxcli storage nmp path list --device naa.<id>

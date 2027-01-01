@@ -3,114 +3,93 @@ tags:
   - architecture
   - vmware
   - vsan
-  - vsphere-8
-description: "vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations."
+description: "How vSAN works with vCenter, NSX, the witness host, File Service and VCF Operations."
 ---
 # vSAN — Integrations
 
 <div class="kb-summary">
-vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations.
+How vSAN works together with vCenter, NSX, the witness, file shares and monitoring.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-Key vCenter-managed vSAN functions:
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-- Cluster creation and disk group claim
-- Storage policy creation and assignment
-- vSAN health service (Skyline Health)
-- Stretched cluster configuration
-- File Services configuration
-- vSAN upgrade via vLCM
+v: "vCenter:\nsettings and health"
+h: "vSAN hosts:\nthe data"
+w: "Witness:\nhas a vote, no data"
+f: "File Service:\nNFS and SMB"
+m: "VCF Operations:\ntrends and alerts"
+v -> h
+h -> w
+h -> f
+v -> m
+```
 
-If vCenter is unavailable, existing VMs continue running (vSAN data plane is independent of vCenter), but no configuration changes can be made and health monitoring is unavailable.
+## vCenter
 
-## NSX Integration
+You set up vSAN in vCenter, but the hosts store the data by themselves. **If vCenter is down, the virtual machines keep running.** You just can't change settings or see the health page. On a host, `esxcli vsan health cluster list` still works.
 
-vSAN and NSX coexist on the same ESXi hosts and share the vSphere Distributed Switch (vDS). Careful NIC planning is required to avoid contention.
+## NSX and Other Traffic
 
-**NIC allocation considerations:**
+vSAN and NSX often share the same two network cards.
 
-| Traffic Type | Recommended NIC Allocation |
+- Give each its own VLAN
+- Use 25 Gbit/s or more if they share
+- Give vSAN high **shares** in Network I/O Control. Shares only count when the cable is full. Reservations hold back bandwidth all the time
+- Never put a limit on vSAN traffic
+
+## The Witness
+
+A stretched cluster or a two-node cluster needs a third vote. The witness gives it. It holds small pieces of information, but no data of your virtual machines.
+
+| Question | Answer |
 |---|---|
-| vSAN vmkernel | Dedicated NIC pair (25 GbE or higher) |
-| NSX TEP vmkernel | Separate NIC pair or shared with vMotion on lower-bandwidth environments |
-| Management vmkernel | Shared with a management NIC pair |
+| Where does it run? | At a **third** place, on a licensed host. Not in one of the two data sites |
+| Which vCenter? | **The same** one that manages the cluster |
+| Extra licence? | No. The appliance brings its own. A physical witness host is another matter: ask Broadcom |
+| Other virtual machines on it? | No |
 
-If NICs are shared between vSAN and NSX TEP traffic, use NIOC (Network I/O Control) on the vDS to set bandwidth reservations:
+Don't replace the licence that came with the appliance. You can't choose it again later ([KB 443841](https://knowledge.broadcom.com/external/article/443841)).
 
-- vSAN: minimum 50% reservation.
-- NSX TEP: minimum 25% reservation.
-- vMotion: minimum 25% reservation.
+Set it up under *cluster → Configure → vSAN → Fault Domains*.
 
-Verify that NSX TEP and vSAN vmkernel adapters are on separate VLANs and separate port groups, even if they share the same physical NICs.
+## File Service
 
-## Stretched Cluster Witness
+vSAN can offer file shares, without a separate file server.
 
-The vSAN Stretched Cluster requires a witness host at a third site to provide split-brain arbitration.
-
-**Witness options:**
-
-| Option | Description |
+| Topic | Rule |
 |---|---|
-| vSAN Witness Appliance | Lightweight OVA deployed on an existing vSphere host at the witness site |
-| Physical ESXi host | Full ESXi host with minimal resources; holds only metadata |
+| Protocols | NFS 3, NFS 4.1, SMB 2.1 and SMB 3. A share uses NFS **or** SMB, not both |
+| Hosts | At least 3, or a two-node cluster with a witness |
+| Addresses | Fixed ones in one subnet. The best is one for each host |
+| DNS | Forward and reverse entry for each address |
+| Port group | Its own one. vSAN changes its security settings |
 
-The witness host does not run production VMs and requires only minimal resources (the Witness Appliance is a small VM).
+Don't use these NFS shares as datastores for ESXi. That isn't supported.
 
-**Licensing:** The witness host requires a separate vCenter instance or a free vSphere Hypervisor licence. It cannot be managed by the same vCenter as the production cluster without an additional licence.
+Turn it on under *cluster → Configure → vSAN → Services*. Before an upgrade, look at the [known issues](../troubleshooting/known-issues.md): there was a serious one in 2025.
 
-**Configuration:** The stretched cluster and witness are configured from vCenter via Cluster > Configure > vSAN > Fault Domains. vCenter creates the fault domains (Site A, Site B, Witness) and manages witness communication automatically.
+## VCF Operations
 
-## File Services
+VCF Operations used to be called Aria Operations. It gets the vSAN numbers through vCenter.
 
-vSAN File Services extends the vSAN datastore to provide NFS and SMB file shares, enabling file-level access for containerised workloads, legacy applications, and multi-writer scenarios.
+Useful alerts:
 
-**Supported protocols:** NFS v3, NFS v4.1, SMB 2.x/3.x
-
-**Requirements:**
-
-- Minimum 3-node vSAN cluster.
-- File Service Agent VMs are automatically deployed by vCenter (one per host hosting a file share).
-- A dedicated IP pool for File Service Agent VMs.
-- DNS entry for the file service VDI endpoint.
-
-**Enabling File Services:**
-
-vSphere Client > Cluster > Configure > vSAN > File Service > Enable
-
-Specify the IP pool, subnet, gateway, and DNS. vCenter deploys the File Service Agent VMs automatically.
-
-File Services is suited for:
-
-- Kubernetes persistent volumes (ReadWriteMany) using NFS.
-- Legacy applications requiring SMB file shares without a separate NAS.
-- Multi-VM shared storage scenarios.
-
-## VCF Operations (formerly Aria Operations)
-
-In VCF/VVF 9.x the operations product is VCF Operations (formerly Aria Operations, and vROps before that; [Broadcom KB 438533](https://knowledge.broadcom.com/external/article/438533)). Its vSAN management pack provides detailed visibility into vSAN performance, capacity, and health.
-
-**Metrics available:**
-
-| Category | Metrics |
+| Alert | Why |
 |---|---|
-| Cluster | Read/write IOPS, throughput, latency, resync throughput |
-| Host | Per-host IOPS, latency, disk group utilisation |
-| Disk Group | Cache hit ratio, write buffer utilisation, capacity per disk group |
-| Capacity | Used/free/reserved capacity with forecast |
-| Health | Health score from Skyline Health, degraded object count |
-
-**Alerting:** Configure alerts in VCF Operations for:
-
-- Resync throughput above threshold (indicates recovery in progress).
-- Health score below 80%.
-- Object non-compliance count > 0 for more than 1 hour.
-- Capacity utilisation above 70%.
-
-The vSAN management pack connects through the vCenter adapter; no separate vSAN credentials are required.
+| An object has reduced availability | One more failure could cost data |
+| Used space above 70% | Plan more space. Repairs need free space |
+| Resync runs longer than usual | A disk or host may have failed |
+| A health check is red | Look at it the same day |
 
 ## See also
 
-- [vSAN — How It Works](../how-it-works/)
-- [vSAN — Deploy](../../deploy/)
+- [vSAN — How It Works](how-it-works.md)
+- [vSAN — Ports](ports.md)
+- [vSAN — Deploy](../deploy/index.md)

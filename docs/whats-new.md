@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Fourteen more VMware pages rewritten
+
+- **vSAN ports:** the old lists had a port that vSAN doesn't use, and left out the one that keeps the cluster together. If you built firewall rules from them, [compare them now](virtualization/vmware/products/vsan/architecture/ports.md). The ports for Fault Tolerance were wrong too.
+- **Certificates in vCenter:** the old page named the wrong menu options. One of them replaces far more than you want. The [new page](virtualization/vmware/products/vcenter/security/encryption.md) explains all eight.
+- **Going back after an ESXi update** is possible, although the old page said no. See [the steps](virtualization/vmware/products/esxi/operations/install-upgrade.md#go-back).
+- **Known issues** for [ESXi](virtualization/vmware/products/esxi/troubleshooting/known-issues.md) and [vSAN](virtualization/vmware/products/vsan/troubleshooting/known-issues.md) now only list faults that Broadcom has confirmed, each with a link.
+- **Backup of ESXi settings:** the old page had no steps. The [new one](virtualization/vmware/products/esxi/operations/backup-restore.md) shows how to save and restore them.
+
 ### 2026-12-31 — Standards for servers and scripts rewritten
 
 - **[Linux](compute/linux/architecture/design-standards/index.md):** the old page said both "always ask for a password" and "never ask" for `sudo`. It also called unencrypted log traffic TLS. If you copied that line, your logs aren't encrypted.

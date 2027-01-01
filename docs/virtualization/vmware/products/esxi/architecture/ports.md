@@ -66,7 +66,7 @@ vMotion traffic moves live VMs between hosts. Must traverse the vMotion VMkernel
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 2233 | TCP | ESXi hosts (FT VMkernel) | FT logging — continuous synchronisation between primary and secondary VMs |
+| 8100, 8200, 8300 | TCP/UDP | ESXi hosts (FT VMkernel) | FT logging — continuous synchronisation between primary and secondary VMs |
 
 ---
 
@@ -76,8 +76,8 @@ vSAN requires a dedicated VMkernel adapter. If vSAN traffic crosses L3 (stretche
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 12345 | UDP | vSAN VMkernel adapters | CMMDS — cluster membership and metadata |
-| 12346 | UDP | vSAN VMkernel adapters | CMMDS — unicast heartbeat |
+| 12321 | UDP | vSAN VMkernel adapters | Cluster membership and heartbeat |
+| 12345, 23451 | UDP | vSAN VMkernel adapters | Cluster service. Broadcom's pages disagree if they are still needed, so open them |
 | 2233 | TCP | vSAN VMkernel adapters | RDT — Reliable Datagram Transport (vSAN I/O) |
 
 See [vSAN — Ports](../../../vsan/architecture/ports/) for witness appliance and stretched cluster port requirements.
@@ -129,8 +129,8 @@ before you change your firewall.
 | Admin clients | ESXi | 903, 22 | VMRC and SSH — jump host only |
 | Backup proxies | ESXi | 902 | VADP for backup |
 | ESXi hosts | ESXi hosts (vMotion) | 8000 | Dedicated VLAN, typically no firewall |
-| ESXi hosts | ESXi hosts (FT) | 2233 | Dedicated VLAN |
-| ESXi hosts | ESXi hosts (vSAN) | 12345 UDP, 12346 UDP, 2233 TCP | Dedicated VLAN; add to CR if L3 |
+| ESXi hosts | ESXi hosts (FT) | 8100, 8200, 8300 TCP/UDP | Dedicated VLAN |
+| ESXi hosts | ESXi hosts (vSAN) | 12321, 12345, 23451 UDP; 2233 TCP | Dedicated VLAN; add to CR if L3 |
 | ESXi TEP | ESXi/Edge TEP | 6081 UDP | NSX overlay; all transport nodes |
 | ESXi iSCSI vmk | iSCSI SAN | 3260 | Per iSCSI VLAN |
 | ESXi NFS vmk | NAS | 2049, 111 | Per NFS VLAN |

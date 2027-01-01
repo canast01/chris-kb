@@ -3,94 +3,107 @@ tags:
   - architecture
   - esxi
   - vmware
-  - vsphere-8
-description: "ESXi with the products around it: network, backup and monitoring."
+description: "How ESXi works with storage arrays, network switches, backup tools, log servers and monitoring."
 ---
 # ESXi — Integrations
 
 <div class="kb-summary">
-ESXi with the products around it: network, backup and monitoring.
+How ESXi works together with storage, switches, backup, log servers and monitoring.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-Ensure the NFS vmkernel adapter is on the correct VLAN and the NFS server export allows the ESXi management/NFS IP.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-**NVMe/FC:** NVMe over Fabrics adapters appear as `vmhba` devices; configure via `esxcli nvme` subcommands. Requires NVMe-capable HBA and array.
-
-**VAAI (vStorage APIs for Array Integration):** Offloads clone, zero, and lock primitives to compatible arrays (Pure Storage, Dell PowerStore, NetApp ONTAP). Verify VAAI is active:
-
-```bash
-esxcli storage core plugin list | grep NMP
-vmkfstools -P /vmfs/volumes/<datastore>
+e: "ESXi host"
+s: "Storage array"
+n: "Network switches"
+b: "Backup tool"
+l: "Log server"
+e -> s: "FC, iSCSI,\nNFS, NVMe"
+e -> n
+b -> e: "reads disks"
+e -> l: "logs"
 ```
 
-VAAI primitives (XCOPY, WRITE_SAME, ATS) significantly reduce ESXi CPU overhead during cloning and provisioning.
+## Storage
 
-## Network Integration
+| Type | Good to know |
+|---|---|
+| Fibre Channel | Zones on the switch, then rescan the host |
+| iSCSI | Two VMkernel adapters, bound to the iSCSI adapter |
+| NFS | The export must allow the address of the VMkernel adapter |
+| NVMe over FC or TCP | Host and array must support it. Commands start with `esxcli nvme` |
 
-ESXi networking uses either Standard vSwitch (vSS) or Distributed vSwitch (vDS). vDS is managed from vCenter and provides advanced features including LACP, LLDP, NetFlow, and port mirroring.
+With **VAAI**, the array does work such as copying and zeroing by itself. See if it's active:
 
-**vmkernel adapters** are created for each traffic type:
+```bash
+esxcli storage core device vaai status get -d <device>
+```
 
-| vmkernel | Traffic Type | Typical IP |
+`ATS`, `Clone`, `Zero` and `Delete` should say `supported`.
+
+## Network
+
+| VMkernel adapter for | Own VLAN? |
+|---|---|
+| Management | Yes |
+| vMotion | Yes |
+| vSAN | Yes |
+| iSCSI or NFS | Yes |
+
+- Use a distributed switch if you have more than a few hosts. You set it up once in vCenter
+- **LACP** needs settings on the distributed switch **and** on the physical switch. In most cases you don't need it: *Route based on physical NIC load* is simpler
+- To see which switch port a card is plugged into, turn on **LLDP** on the distributed switch. Look at *host → Configure → Physical adapters*
+
+## Backup
+
+Backup tools such as Veeam take a snapshot, read the disks, and delete the snapshot. After the first time, **Changed Block Tracking** tells them which blocks are new.
+
+How the backup server reads the disks:
+
+| Way | How | Good for |
 |---|---|---|
-| vmk0 | Management | Management subnet |
-| vmk1 | vMotion | vMotion subnet |
-| vmk2 | vSAN | vSAN subnet |
-| vmk3 | NFS/iSCSI | Storage subnet |
+| HotAdd | A proxy machine attaches the disks | Most sites. The proxy must run on a host that **sees the datastore**. It doesn't have to be the same host |
+| Network (NBD) | Through the host's management network, port 902 | Simple, always works, slower |
+| Direct from storage | The proxy reads from the array | Large amounts of data |
 
-**LACP/LAG:** On vDS, configure a Link Aggregation Group for uplink bonding. Requires LACP support on the upstream physical switch. Configure via vCenter > vDS > Configure > LACP.
+Is Changed Block Tracking on?
 
-**CDP/LLDP:** ESXi supports Cisco Discovery Protocol (CDP) and Link Layer Discovery Protocol (LLDP) for upstream switch discovery. View neighbour information:
-
-```bash
-esxcli network nic get --nic-name=vmnic0
-# CDP/LLDP info visible in vSphere Client > host > Configure > Physical Adapters
+```powershell
+Get-VM -Name '<vm>' | Select-Object Name, @{N='CBT'; E={$_.ExtensionData.Config.ChangeTrackingEnabled}}
 ```
 
-## Backup Integration
+## Logs
 
-**Veeam Backup & Replication** uses the VMware VADP (vStorage APIs for Data Protection) framework. A Backup Proxy VM (Windows-based) connects to ESXi hosts and the vCenter API to read VM data.
-
-Changed Block Tracking (CBT) must be enabled on VMs for incremental backups:
+Send them to a central server. Otherwise they may be gone after a crash:
 
 ```bash
-# Check CBT status via PowerCLI
-Get-VM <VMname> | Get-View | Select -ExpandProperty Config | Select ChangeTrackingEnabled
-```
-
-CBT is enabled per VM in the VM's advanced settings (`ctkEnabled = TRUE`). Veeam enables this automatically when the first backup job runs.
-
-**Transport modes:**
-
-- **Hot-add:** Backup proxy VM is on the same ESXi host; VMDKs are attached directly — most efficient.
-- **Network (NBD):** VMDKs are read over the network via ESXi NFC port (TCP 902); used when hot-add is unavailable.
-- **Direct SAN:** Backup proxy reads VMDKs directly from FC/iSCSI LUNs; requires shared storage access.
-
-## Monitoring Integration
-
-**Aria Operations for Logs (Log Insight):** Forward ESXi syslog to a central log server:
-
-```bash
-esxcli system syslog config set --loghost=tcp://loginsight.example.com:514
+esxcli system syslog config set --loghost='ssl://<log_server>:1514'
 esxcli system syslog reload
-esxcli system syslog config get
+esxcli network firewall ruleset set --ruleset-id=syslog --enabled=true
+esxcli system syslog mark --message="log test"
 ```
 
-The Aria Operations for Logs VMware vSphere content pack parses ESXi syslog fields automatically.
+Then look for the test message on the log server. `ssl://` encrypts, and needs a certificate that the host trusts. `tcp://<log_server>:514` sends plain text.
 
-**SNMP:** Configure SNMP traps for alerting to a monitoring platform:
+## Monitoring
+
+- **VCF Operations** (once Aria Operations) reads all hosts through vCenter. You don't add them one by one
+- **Hardware:** watch it through the management board of the server, such as iDRAC or iLO. The old CIM service was removed in 9.0
+- **SNMP:** use version 3. In versions 1 and 2, the password travels as plain text. Never leave it at `public`
 
 ```bash
-esxcli system snmp set --communities=public --targets=monitor.example.com@162/public
-esxcli system snmp set --enable=true
 esxcli system snmp get
 ```
 
-**Aria Operations (vROps):** The ESXi adapter connects through vCenter. Add vCenter as an account in Aria Operations and the ESXi adapter automatically discovers all managed hosts. Metrics include CPU ready, memory balloon, storage latency, and network utilisation per host.
-
 ## See also
 
-- [ESXi — How It Works](../how-it-works/)
-- [ESXi Host Deployment](../../deploy/)
+- [ESXi — How It Works](how-it-works.md)
+- [ESXi — Ports](ports.md)
+- [Send logs to a central server](../operations/procedures.md)

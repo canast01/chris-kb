@@ -47,102 +47,11 @@ Client --> Browser: vSphere inventory
 @enduml
 ```
 
-## TLS Configuration
+## TLS and Certificates
 
-vCenter enforces TLS 1.2 minimum by default (vSphere 7.0+). TLS 1.0 and 1.1 are disabled.
+vCenter 8.0 and later only accept TLS 1.2 and newer.
 
-### Certificate Modes
-
-| Mode | Description | When to Use |
-|---|---|---|
-| VMCA (default) | vCenter acts as CA; signs all vCenter/host certs | Lab, small deployments |
-| Custom CA | Enterprise CA signs all certs; VMCA subordinate to enterprise CA | Enterprise/compliance |
-| Hybrid | VMCA for machine SSL; custom CA for solution user certs | Transitional |
-| External CA — all custom | All certs replaced with enterprise CA-signed certs | Strict compliance |
-
-### Certificate Replacement — Machine SSL (VCSA)
-
-```bash
-# On VCSA shell
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Option 1: Generate CSR signed by external CA
-# Option 5: Replace machine SSL certificate
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to VMware Certificate Authority. Please check VMCA service status.` | Verify the VMware Certificate Service is running with `service-control --status vmcad` (KB 344633) and start it if needed. |
-
-Replacement requires vCenter services restart. Plan a maintenance window.
-
-### Certificate Monitoring
-
-```powershell
-# PowerCLI — check vCenter endpoint certificate expiry
-$req = [Net.HttpWebRequest]::Create("https://<vcenter>")
-$req.GetResponse() | Out-Null
-$cert = $req.ServicePoint.Certificate
-[DateTime]::Parse($cert.GetExpirationDateString())
-```
-
-```bash
-# Check certificate expiry from outside VCSA
-echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# List certificates in VECS store on VCSA (SSH)
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT --text \
-  | grep -E "Alias|Not After"
-```
-
-## Certificates to Track
-
-| Certificate | Location | Risk if Expired |
-|---|---|---|
-| vCenter Machine SSL | VAMI → Certificate Management | Browser warnings, API failures |
-| VMCA Root Certificate | VAMI → Certificate Management | Breaks all VMCA-issued certs |
-| STS Certificate | vSphere Client → SSO → Certificates | Login failures platform-wide |
-| Solution User Certificates | VAMI → Certificate Management | Service-to-service auth failures |
-
-## Certificate Replacement Process
-
-```d2
-direction: right
-
-id1: "Identify expiring cert\n(VAMI / openssl check" {shape: rectangle}
-id2: "Confirm vCenter\nbackup is current" {shape: rectangle}
-id3: "Schedule maintenance\nwindow" {shape: rectangle}
-id4: "Replace via\ncertificate-manager" {shape: rectangle}
-id5: "Restart affected\nservices" {shape: rectangle}
-id6: "Validate browser,\nSSO, integrations" {shape: rectangle}
-
-id1 -> id2
-id2 -> id3
-id3 -> id4
-id4 -> id5
-id5 -> id6
-```
-
-1. Identify the certificate and replacement method (VMCA, custom CA, or self-signed)
-2. Confirm backup of vCenter is current
-3. Schedule a maintenance window
-4. Replace the certificate using the appropriate method
-5. Restart affected services
-6. Validate all integrations and logins
-
-## Validation After Replacement
-
-- Browser access to vCenter confirmed with no certificate warning
-- All ESXi hosts Connected
-- SSO login working for both local and AD accounts
-- Aria, NSX, and backup integrations confirmed working
-
-## Emergency Escalation
-
-If certificate expiry causes a login or service failure:
-- Check if the local administrator account (`administrator@vsphere.local`) still works
-- Engage VMware support if SSO or STS cannot be recovered in place
+To check, renew or replace certificates, see [Certificates and Encryption](encryption.md). If the STS certificate ends, **nobody can log in**, so check its date every month.
 
 ---
 

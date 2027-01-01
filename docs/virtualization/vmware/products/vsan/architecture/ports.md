@@ -1,161 +1,103 @@
 ---
 tags:
+  - architecture
+  - vmware
   - vsan
-  - networking
-  - firewall
-  - ports
-  - vsphere
-  - vsphere-7
-  - vsphere-8
-description: "Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic."
+description: "Which firewall ports vSAN needs between hosts, to the witness, to vCenter and for file shares."
 ---
-# vSAN — Ports and Network Requirements
+# vSAN — Ports
 
 <div class="kb-summary">
-Firewall port reference for VMware vSAN. Covers intra-cluster data plane, health service, iSCSI target, stretched cluster witness, and HCI Mesh cross-cluster traffic. Required for any L3 boundary in the vSAN path.
+The ports vSAN uses, and how to test them. You only need this if a firewall stands between the hosts.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-## Before you begin
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-- For standard vSAN clusters, place all vSAN VMkernel adapters on a dedicated L2 network (same VLAN, no firewall) — L3 filtering between nodes introduces latency variance that can impact performance
-- For stretched clusters and witness traffic, ports below must be open on the L3 boundary (inter-site firewall and witness firewall)
-- vSAN traffic must use dedicated VMkernel adapters — never share with management or vMotion VMkernels
-- HCI Mesh cross-cluster traffic (vSAN 7.0+) also requires these ports across the cluster boundary
-
----
-
-## Intra-Cluster Traffic (ESXi host to ESXi host)
-
-Open on L3 boundaries only (standard clusters on L2 require no firewall rules):
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 12345 | UDP | vSAN VMkernel adapters | CMMDS — Cluster Monitoring, Membership and Directory Service (metadata and heartbeat) |
-| 12346 | UDP | vSAN VMkernel adapters | CMMDS — unicast heartbeat (node-to-node) |
-| 2233 | TCP | vSAN VMkernel adapters | RDT — Reliable Datagram Transport (vSAN data I/O) |
-
----
-
-## Stretched Cluster — Witness Appliance Traffic
-
-The witness appliance uses its **management IP** for vSAN witness traffic (not a separate VMkernel).
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 12345 | UDP | Site A/B ESXi vSAN vmk | Witness appliance management IP | CMMDS witness heartbeat |
-| 12346 | UDP | Site A/B ESXi vSAN vmk | Witness appliance management IP | CMMDS unicast |
-| 2233 | TCP | Site A/B ESXi vSAN vmk | Witness appliance management IP | RDT witness traffic |
-| 8080 | TCP | vCenter Server | Witness appliance management IP | vSAN witness REST API (provisioning and health queries) |
-
----
-
-## Stretched Cluster — Inter-Site Traffic
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 12345 | UDP | Site A vSAN vmk ↔ Site B vSAN vmk | CMMDS cross-site metadata |
-| 12346 | UDP | Site A vSAN vmk ↔ Site B vSAN vmk | CMMDS cross-site heartbeat |
-| 2233 | TCP | Site A vSAN vmk ↔ Site B vSAN vmk | RDT cross-site data synchronisation |
-
-Latency requirement: ≤5 ms RTT between sites for standard stretched cluster; ≤200 ms RTT to witness.
-
----
-
-## vSAN Health Service
-
-The vSAN health service communicates through the management network, not the vSAN VMkernel:
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | vCenter Server | ESXi management IP | vSAN health queries and proactive tests |
-| 443 | TCP | ESXi management IP | vCenter Server | Health service callback |
-| 443 | TCP | vCenter Server | Broadcom / VMware cloud health service | Cloud Health (CEIP, proactive support) — outbound |
-
----
-
-## vSAN iSCSI Target (Optional)
-
-When vSAN iSCSI target service is enabled (remote compute use case):
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 3260 | TCP | iSCSI initiator hosts | ESXi vSAN VMkernel IP | vSAN iSCSI target |
-
-The iSCSI target service listens on the vSAN VMkernel adapter, not the management IP. Verify with:
-```bash
-esxcli vsan iscsi target list
+a: "Site A hosts"
+b: "Site B hosts"
+w: "Witness host"
+v: "vCenter"
+a <-> b: "12321 UDP\n2233 TCP"
+a <-> w: "12321 UDP\n2233 TCP"
+b <-> w
+v -> a: "443, 8080 TCP"
 ```
 
----
+## The Ports
 
-## HCI Mesh — Cross-Cluster Storage (vSAN 7.0+)
+| Port | Between | What it's for |
+|---|---|---|
+| **12321 UDP** | All hosts, and the witness | Cluster membership. If it's blocked, the host is alone |
+| **2233 TCP** | All hosts, and the witness | The data itself |
+| 443 TCP | vCenter and the hosts | Management and health checks |
+| 8080 TCP | vCenter to the hosts | Storage provider: tells vCenter about policies |
 
-HCI Mesh allows one vSAN cluster to mount another cluster's vSAN datastore as a remote datastore. Requires the same vSAN data plane ports across the cluster boundary:
+Open the first two **in both directions**. ESXi sets its own firewall when you turn on vSAN. You only need to care about firewalls in between.
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 12345 | UDP | Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk | CMMDS |
-| 12346 | UDP | Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk | CMMDS |
-| 2233 | TCP | Compute cluster vSAN vmk ↔ Storage cluster vSAN vmk | RDT data |
+!!! warning "Open 12345 and 23451 UDP too"
+    Broadcom's own pages disagree here. The [vSAN manual](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/troubleshooting-the-vsan-network.html) says these two ports belong to multicast, which vSAN no longer uses. But in [KB 430705](https://knowledge.broadcom.com/external/article/430705), a witness only came back after they were opened. [KB 2039095](https://knowledge.broadcom.com/external/article?legacyId=2039095) lists them as well.
 
----
+    So open them between all hosts and the witness. It costs nothing, and saves you a long search.
 
-## vSAN File Service (vSAN 7.0+)
+Extra services:
 
-When vSAN File Service is enabled (NFS/SMB shares on vSAN):
+| Port | From | Service |
+|---|---|---|
+| 3260 TCP | iSCSI clients | vSAN iSCSI target |
+| 2049 and 111 | NFS clients | File Service, NFS shares |
+| 445 TCP | SMB clients | File Service, SMB shares |
+| Your key server's port, often 5696 TCP | vCenter **and every host** | Encryption with an external key server |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 2049 | TCP/UDP | NFS clients | NFS v3/v4 file access |
-| 445 | TCP | SMB clients | SMB file access |
-| 111 | TCP/UDP | NFS clients | rpcbind |
+For the full and current list, see [Broadcom Ports and Protocols](https://ports.broadcom.com/home/vSAN).
 
----
+## Limits for the Network
 
-## Firewall Zone Summary
+| Connection | Delay there and back | Speed |
+|---|---|---|
+| Site to site | Less than 5 ms | 10 Gbit/s or more |
+| Site to witness, up to 10 hosts per site | Less than 200 ms | 2 Mbit/s for every 1,000 components |
+| Site to witness, 11 to 15 hosts per site | Less than 100 ms | The same |
+| Two-node cluster to witness | Less than 500 ms | The same |
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| ESXi vSAN vmk | ESXi vSAN vmk | 12345/12346 UDP, 2233 TCP | Same L2 = no firewall needed |
-| ESXi vSAN vmk (both sites) | Witness appliance mgmt IP | 12345/12346 UDP, 2233 TCP | Must cross inter-site/witness firewall |
-| Site A vSAN vmk | Site B vSAN vmk | 12345/12346 UDP, 2233 TCP | Inter-site firewall; ≤5 ms RTT |
-| vCenter | Witness appliance | 8080 TCP | vSAN witness REST API |
-| iSCSI initiators | ESXi vSAN vmk | 3260 TCP | vSAN iSCSI target (if enabled) |
-| NFS clients | vSAN File Service IP | 2049, 111 | vSAN File Service (if enabled) |
+## Which Network Card Does the Witness Use?
 
----
+- On the **witness host**, tag one VMkernel adapter for *vSAN* traffic. Never tag it as *witness*
+- On the **data hosts**, you can send witness traffic over another adapter, often the management one. It's tagged as *witness*
 
 ## Verify
 
+On a host. Look for `Traffic Type` to see which adapter does what:
+
 ```bash
-# From ESXi SSH — verify vSAN VMkernel adapter
 esxcli vsan network list
-
-# From ESXi SSH — test connectivity to another host's vSAN vmk
-vmkping -I vmk2 <peer-vsan-vmk-ip>
-
-# From ESXi SSH — test connectivity to witness appliance
-vmkping -I vmk2 <witness-mgmt-ip>
-
-# From ESXi SSH — check vSAN cluster health
-esxcli vsan health cluster list
-
-# From ESXi SSH — check CMMDS status
-esxcli vsan debug vmdk list
-
-# From vCenter PowerCLI — vSAN network config
-Get-VsanView -Id "VsanVcNetworkConfigSystem-vsan-vc-network-config-system" |
-  Invoke-Method -Name "VsanQueryVcNetworkConfig"
+esxcli vsan cluster get
 ```
 
----
+`Sub-Cluster Member Count` must be the number of all hosts, plus the witness.
+
+Test the way to another host, with large packets. Use `-s 1472` if you don't use jumbo frames:
+
+```bash
+vmkping -I <vmk> -d -s 8972 <address_of_other_host>
+nc -z <address_of_other_host> 2233
+nc -u -z <address_of_other_host> 12321
+```
+
+`vmkping` can work while the ports are blocked. So also look at the health check:
+
+```bash
+esxcli vsan health cluster list
+```
 
 ## See also
 
 - [ESXi — Ports](../../esxi/architecture/ports.md)
 - [vCenter — Ports](../../vcenter/architecture/ports.md)
-- [vSAN — Architecture](../how-it-works/)
-- [vSAN — Deploy](../../deploy/)
-- [vSAN — Operations](../../operations/)
+- [vSAN — How It Works](how-it-works.md)

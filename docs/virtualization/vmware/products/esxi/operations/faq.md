@@ -1,59 +1,89 @@
 ---
 tags:
-  - esxi
-  - faq
   - operations
-description: "Common questions about VMware ESXi operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - esxi
+  - vmware
+description: "Short answers about ESXi: versions, SSH, settings, updates, lost connections and backups."
 ---
-# VMware ESXi — Frequently Asked Questions
-
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+# ESXi — Questions
 
 <div class="kb-summary">
-Common questions about VMware ESXi operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common ESXi questions, with links to the steps.
+
+*Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-## General
+## Versions
 
-**Q: What ESXi version is recommended for new deployments?**
-A: The current release line is ESX 9.x, delivered with VCF 9 / VVF 9 (latest: ESX 9.1.2.0, build 25946735, 24 Nov 2026 — [ESX 9.1.2.0 release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-2-0-release-notes/esx-9-1-2-0-release-notes.html)). On vSphere 8 the latest patch level is ESXi 8.0 Update 3m (build 25926933, in VCF 5.2.5, 19 Nov 2026 — [KB 314608](https://knowledge.broadcom.com/external/article/314608)); vSphere 8 End of General Support is 11 Oct 2027 ([KB 459135](https://knowledge.broadcom.com/external/article/459135)). Check: `vmware -v` from ESXi shell or vCenter → Host → Summary → ESXi Version. Always align with the vCenter compatibility matrix.
+**Q: Which version should I use?**
 
-**Q: How do I check the current VMware ESXi version?**
-A: `vmware -v`
+For new hosts: 9.x, if your hardware is in the [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/) for it. On vSphere 8, use the newest patch of 8.0 U3. Its support ends on 2027-10-11. See the [release notes](../release-notes.md) for the current builds.
 
-## Configuration
+**Q: ESX or ESXi?**
 
-**Q: What is the default SSH service configuration and when should it change?**
-A: SSH is disabled by default on ESXi. Enable only for troubleshooting: Host → Configuration → Security Profile → SSH → Start. Disable immediately after use. Use host profiles to enforce this policy fleet-wide.
+The same product. From 9.0 it's called ESX again.
 
-**Q: How do I enable ESXi host profiles for configuration compliance?**
-A: In vCenter, create a host profile from a reference host: Host Profiles → Extract Profile. Attach the profile to target hosts. Run compliance check. Remediate non-compliant hosts (requires maintenance mode for some settings).
+**Q: How do I see my version?**
 
-## Operations
+`esxcli system version get`, or in vCenter on the *Summary* page of the host.
 
-**Q: How do I patch ESXi hosts in a cluster without downtime?**
-A: Use vSphere Lifecycle Manager (vLCM): Cluster → Updates → Remediate All. vLCM puts each host into maintenance mode (migrating VMs via vMotion), applies patches, and reboots. Process repeats per host. Requires DRS enabled.
+## Settings
 
-**Q: What is the correct procedure to add a new host to a vSphere cluster?**
-A: vCenter → Datacenter → Add Host. Enter the host FQDN/IP and root credentials. Add to the target cluster. vCenter validates the host, applies the cluster's host profile, and makes it available for VM placement.
+**Q: Should SSH be on?**
 
-## Troubleshooting
+No. Turn it on for a task: *host → Configure → Services → SSH → Start*. Turn it off afterwards.
 
-**Q: ESXi shows 'Host in disconnected state' in vCenter. What does it mean?**
-A: vCenter cannot communicate with the host's management agent (hostd). SSH to the host directly and run `service.sh restart`. If SSH is unavailable, reboot via iDRAC/IPMI. Check management network connectivity and firewall rules.
+**Q: How do I keep all hosts the same?**
 
-**Q: VM CPU ready time is high on a specific ESXi host — where do I start?**
-A: Check host CPU utilisation in vCenter → Host → Monitor → Performance. High CPU ready indicates overcommitment. Use DRS to migrate VMs to less-loaded hosts. Review NUMA topology — cross-NUMA memory access adds latency.
+With a **vSphere Configuration Profile** for the cluster. Host Profiles still work, but are deprecated in 9.0. See [Standards](../architecture/design-standards.md#one-configuration-for-the-cluster).
 
-## Backup and Recovery
+**Q: How do I add a host to a cluster?**
 
-**Q: How often should I back up ESXi host configuration?**
-A: Weekly via PowerCLI: `Get-VMHostFirmware -VMHost <host> -BackupConfiguration -DestinationPath ./`. Or via host profile compliance. Back up before any patch or upgrade. Store configs in version control.
+*Right-click the cluster → Add Hosts*. The host needs a working DNS name, the right time, and a free licence. It starts in maintenance mode. See [Deploy](../deploy/index.md).
 
-**Q: Can I restore a single ESXi host configuration without rebuilding?**
-A: Yes — restore from firmware backup: `Set-VMHostFirmware -VMHost <host> -Restore -SourcePath ./configBundle.tgz`. This restores network, storage, and firewall config. Test on a spare host first.
+## Updates
 
-## See Also
+**Q: How do I update without downtime?**
 
-- [VMware ESXi Operations](index.md)
-- [VMware ESXi Troubleshooting](../troubleshooting/index.md)
+With an image in Lifecycle Manager. It empties one host at a time. See [Install & Upgrade](install-upgrade.md).
+
+**Q: Can I go back to the old version?**
+
+Yes, once: press **Shift+R** when the host starts. See [Go back](install-upgrade.md#go-back).
+
+## Problems
+
+**Q: The host is *Not responding* or *Disconnected*. Are the virtual machines down?**
+
+Often not. Check them first, for example with `ping`.
+
+1. Can you reach the host over the network? Can you open `https://<host>/ui`?
+2. If yes, restart the two management services over SSH. The virtual machines keep running:
+
+    ```bash
+    /etc/init.d/hostd restart
+    /etc/init.d/vpxa restart
+    ```
+
+3. If no, look at the management board of the server, the network cable and the switch.
+
+**Don't restart the host while virtual machines still run on it.** And don't use `services.sh restart` on hosts with vSAN, NSX or LACP: it can cut the network of the virtual machines. Broadcom explains it in [KB 320280](https://knowledge.broadcom.com/external/article/320280).
+
+**Q: *CPU Ready* is high. What does it mean?**
+
+The virtual machines wait for a processor. Give big machines fewer virtual CPUs, or move some to another host. See [High CPU ready time](../troubleshooting/common-issues.md#high-cpu-ready-time).
+
+## Backup
+
+**Q: Should I back up the hosts?**
+
+Save the settings before each update, and after changes. You can only restore them to the same build. See [Backup & Restore](backup-restore.md).
+
+**Q: Where do I keep the files?**
+
+In a protected place. They hold password hashes, so **not in Git**.
+
+## See also
+
+- [ESXi — Operations](index.md)
+- [ESXi — Troubleshooting](../troubleshooting/index.md)

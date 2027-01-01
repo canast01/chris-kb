@@ -1,51 +1,111 @@
 ---
 tags:
-  - esxi
   - operations
+  - esxi
   - vmware
-  - vsphere-8
-description: "ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with vim-cmd hostsvc/firmware/backup_config, and restore procedure."
+description: "Save and restore the settings of an ESXi host with PowerCLI, and what to do with a TPM."
 ---
-# ESXi Backup & Restore
+# ESXi — Backup & Restore
 
 <div class="kb-summary">
-ESXi backup and restore: VM-level backup via vStorage APIs for Data Protection, ESXi host config backup with `vim-cmd hostsvc/firmware/backup_config`, and restore procedure.
+Save the settings of a host, and bring them back after a new installation.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF/VVF 9) and ESXi 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-ESXi Backup & Restore Flow
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-The configuration bundle includes network settings, storage policies, service state, and advanced settings. It does not include VMFS datastores or VM data.
+s: "Save the settings"
+f: "The host breaks"
+i: "Install the same build"
+r: "Restore the settings"
+c: "Check"
+s -> f -> i -> r -> c
+```
+
+This saves the **host**, such as its network, storage settings and passwords. It doesn't save the virtual machines. For those you need a backup tool, see [Backup](../architecture/integrations.md).
 
 ## Before you begin
 
-- **Access:** *Read-only* in vCenter is enough to look. `esxcli` needs SSH to the host
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Administrator* on the host
+- **Same build:** you can only restore to exactly the same ESXi build. Write it down with each backup
+- **Same server:** the ID of the server must match too
+- **Private:** the file holds secrets, such as password hashes. Keep it like a password, and never in Git
+- **When:** before each update, and after each change of the settings
 
----
+Do you manage the cluster with a [configuration profile](../architecture/design-standards.md#one-configuration-for-the-cluster)? Then it's often faster to install the host again, and apply the profile.
 
-## VM-Level Backup
+## Save the Settings
 
-VM backup is handled by the backup solution (e.g., Veeam Backup & Replication) using VMware VADP. See the [integration page](../architecture/integrations.md) for transport mode details.
+One host, or all of them:
 
-Key requirements:
-- Changed Block Tracking (CBT) enabled on VMs
-- Snapshot quiescing configured for consistent backups of databases
-- Backup proxy with sufficient throughput for the backup window
+```powershell
+$folder = 'C:\ESXi-Backup'
+New-Item -ItemType Directory -Path $folder -Force | Out-Null
 
----
+Get-VMHost | Where-Object ConnectionState -ne 'NotResponding' | ForEach-Object {
+    Get-VMHostFirmware -VMHost $_ -BackupConfiguration -DestinationPath $folder
+}
+Get-VMHost | Select-Object Name, Version, Build | Export-Csv -Path "$folder\builds.csv" -NoTypeInformation
+```
 
-## See also
+It needs ports 80 and 443 to the hosts. Without PowerCLI, on the host itself:
 
-- [ESXi — Procedures](../procedures/)
-- [ESXi — Common Issues](../../troubleshooting/common-issues/)
-- [ESXi — Health Checks](../health-checks/)
+```bash
+vim-cmd hostsvc/firmware/sync_config
+vim-cmd hostsvc/firmware/backup_config
+```
+
+The second command shows a web address. Replace the `*` in it with the address of the host, and download the file soon.
+
+## Save the Recovery Key
+
+A host with a TPM encrypts its settings. If the TPM or the mainboard is replaced, the host only starts with this key:
+
+```bash
+esxcli system settings encryption recovery list
+```
+
+Keep the key in your password safe, together with the host name.
+
+## Restore
+
+!!! danger "The host restarts at once"
+    The restore replaces **all** settings, also the root password. The host must be in maintenance mode.
+
+1. Install exactly the same build, and give the host its old address.
+2. Connect PowerCLI **directly to the host**, not to vCenter.
+3. Restore:
+
+    ```powershell
+    Connect-VIServer -Server <host> -Credential (Get-Credential)
+    Set-VMHost -State Maintenance
+    Set-VMHostFirmware -VMHost <host> -Restore -SourcePath C:\ESXi-Backup\<file>.tgz
+    ```
+
+4. It asks for the root login, then restarts the host.
+5. Connect the host in vCenter again.
+
+New mainboard? Then the ID is different. Add `-Force`, and check afterwards that no other host uses the same ID. Broadcom describes it all in [KB 313510](https://knowledge.broadcom.com/external/article/313510).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] The host is connected in vCenter, in the right cluster
+- [ ] All VMkernel adapters answer
+- [ ] All datastores are there
+- [ ] Time and logs work
+- [ ] A test machine can move to the host
+- [ ] The host has left maintenance mode
+
+Test the restore once a year on a spare host. Only then do you know that it works.
+
+## See also
+
+- [ESXi — Install & Upgrade](install-upgrade.md)
+- [ESXi — Procedures](procedures.md)
+- [vCenter — Backup & Restore](../../vcenter/operations/backup-restore.md)

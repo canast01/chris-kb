@@ -3,220 +3,119 @@ tags:
   - security
   - vmware
   - vsan
-  - vsphere-8
-description: "vSAN access control is implemented through vCenter's Role-Based Access Control (RBAC) system."
+description: "Who may see and change vSAN: vCenter roles, storage policy rights, the witness host and regular reviews."
 ---
 # vSAN — Access Control
 
 <div class="kb-summary">
-vSAN access control is implemented through vCenter's Role-Based Access Control (RBAC) system. There is no separate vSAN permission model — all vSAN management actions require vCenter permissions on the cluster or datacenter objects.
+vSAN has no users of its own. You control access with roles in vCenter.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) and vSAN 8.0 U3 (support ends 2027-10-11)*
 </div>
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+
+g: "Group in Active Directory"
+r: "Role: a list of rights"
+o: "Object: the cluster"
+g -> r -> o
+```
+
+A permission joins the three: **this group** has **this role** on **this object**.
 
 ## Before you begin
 
-- **Access:** the *Administrator* role on the cluster and its hosts
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Access:** *Administrator* in vCenter
+- **Way back:** write down the old permission, and keep a second administrator signed in
+- **Test:** try the new role with a test user first
 
----
+## Which Role for Whom
 
-## Custom Roles
-
-### vSAN Read-Only Role (Monitoring)
-
-For monitoring systems (VCF Operations / Aria Operations, Nagios, custom scripts) that only need to read vSAN status.
-
-```powershell
-$monitorPrivileges = @(
-    "System.Anonymous", "System.Read", "System.View",
-    "VsanHealth.ClusterHealth.Get",
-    "StorageProfile.View",
-    "Datastore.Browse",
-    "Performance.ModifyIntervals",
-    "Global.VCServer"
-)
-
-New-VIRole -Name "vSAN-Monitor-RO" `
-    -Privilege (Get-VIPrivilege -Id $monitorPrivileges)
-```
-
-### vSAN Policy Administrator
-
-For users who design and manage storage policies but do not manage physical hardware.
-
-```powershell
-$policyAdminPrivileges = @(
-    "System.Anonymous", "System.Read", "System.View",
-    "StorageProfile.View",
-    "StorageProfile.Update",
-    "VsanHealth.ClusterHealth.Get",
-    "Datastore.Browse",
-    "VirtualMachine.Config.ChangeTracking"  # needed to apply policy changes to VMs
-)
-
-New-VIRole -Name "vSAN-PolicyAdmin" `
-    -Privilege (Get-VIPrivilege -Id $policyAdminPrivileges)
-```
-
----
-
-## Assigning Permissions
-
-### Assign Role to AD Group
-
-Always assign permissions to AD groups, not individual users. This simplifies onboarding and offboarding.
-
-```powershell
-# Assign vSAN-StorageOperator role to an AD group on the cluster
-New-VIPermission `
-    -Entity (Get-Cluster "VSAN-LON-01") `
-    -Principal "EXAMPLE\vSAN-Operators" `
-    -Role "vSAN-StorageOperator" `
-    -Propagate $true
-
-# Assign monitoring role to a service account
-New-VIPermission `
-    -Entity (Get-Cluster "VSAN-LON-01") `
-    -Principal "EXAMPLE\svc-aria-vcenter" `
-    -Role "vSAN-Monitor-RO" `
-    -Propagate $true
-```
-
-**From vCenter UI:**
-Cluster → Permissions → Add → select identity source → search for group or user → select role → check Propagate
-
-### Verify Effective Permissions
-
-```powershell
-# List all permissions on a cluster
-Get-VIPermission -Entity (Get-Cluster "VSAN-LON-01") |
-    Select Principal, Role, Propagate |
-    Format-Table -AutoSize
-
-# Check what a specific user can do
-$cluster = Get-Cluster "VSAN-LON-01"
-Get-VIPermission -Entity $cluster | Where-Object { $_.Principal -like "*StorageOps*" }
-```
-
----
-
-## Storage Policy Access Control
-
-Storage policies (SPBM) have their own permission layer within vCenter. Control who can create, edit, and assign policies.
-
-| Privilege | Who Needs It |
+| Who | Role |
 |---|---|
-| `StorageProfile.View` | All users who provision VMs on vSAN (to select policies) |
-| `StorageProfile.Update` | Storage administrators who design and manage policies |
-| `StorageProfile.Delete` | Storage administrators only |
+| Monitoring, auditors | *Read-only*, which already exists |
+| People who run virtual machines | Your normal operator role, plus `StorageProfile.View` to choose a policy |
+| People who design storage policies | Your own role with `StorageProfile.Update` |
+| People who change disks, hosts or the cluster | *Administrator* on this cluster, or your own role with the host and cluster rights you tested |
+| People who manage the key provider | A separate role with the *Cryptographic operations* rights |
 
-```powershell
-# Check storage policy permissions
-Get-VIPermission -Entity (Get-vCenter) |
-    Where-Object { $_.Role -match "PolicyAdmin\|Administrator" }
-```
+Give roles to **groups**, not to single people.
 
-**Protect production policies:** Do not allow VM owners or application teams to modify or create storage policies. Only the storage team should manage the canonical policy set.
+These are the rights behind it:
 
----
-
-## vSAN Datastore Access
-
-The vSAN datastore is presented as a single namespace. VM placement on the vSAN datastore is controlled by:
-
-1. **vCenter RBAC:** The user or service account provisioning the VM must have `Datastore.FileManagement` on the vSAN datastore.
-2. **Storage Policy compliance:** The vSAN datastore only accepts objects that comply with the assigned storage policy.
-
-**Restrict access to the vSAN datastore by cluster:**
-
-```powershell
-# Remove Read-Only access inherited from parent for a non-privileged group
-# (Add No Access permission at the datastore level to block inheritance)
-$vsanDS = Get-Datastore "vsanDatastore"
-New-VIPermission `
-    -Entity $vsanDS `
-    -Principal "EXAMPLE\AppTeam-NonPrivileged" `
-    -Role "NoAccess" `
-    -Propagate $false
-```
-
----
-
-## Privileged Access Governance
-
-### Break-Glass Accounts
-
-Maintain documented break-glass procedures for scenarios where AD authentication is unavailable:
-
-- `administrator@vsphere.local` credentials stored in a physical safe or a PAM tool.
-- ESXi root credentials stored per host in the PAM tool.
-- KMS admin credentials (separate from vCenter access) stored with the same controls.
-
-Review and rotate break-glass credentials at least quarterly.
-
-### Audit Access Reviews
-
-Perform a quarterly review of vCenter permissions:
-
-```powershell
-# Export all permissions across the vCenter inventory
-$allPerms = @()
-$allObjects = Get-View -ViewType All | Where-Object { $_.MoRef.Type -in @("ClusterComputeResource","HostSystem","Datastore","Datacenter") }
-foreach ($obj in $allObjects) {
-    $perms = Get-VIPermission -Entity (Get-VIObject -MoRef $obj.MoRef) -ErrorAction SilentlyContinue
-    $allPerms += $perms
-}
-$allPerms | Select Entity, Principal, Role, Propagate |
-    Export-Csv "vcenter_permissions_$(Get-Date -Format yyyyMMdd).csv" -NoTypeInformation
-```
-
-Review the export for:
-- Accounts that should no longer have access (leavers, role changes).
-- Accounts with more privileges than their role requires.
-- Service accounts assigned Administrator instead of a minimal role.
-- Permissions assigned to individual users instead of groups.
-
-### Separation of Duties
-
-| Function | Responsible Role |
+| Name in the vSphere Client | Name in PowerCLI |
 |---|---|
-| vSAN hardware configuration (disk groups) | Storage Administrator |
-| Storage policy design and approval | Storage Architect |
-| VM provisioning (selecting policies) | VM Operator (with View on policies only) |
-| Encryption key management | Security / KMS Administrator |
-| Backup job configuration | Backup Administrator |
-| vCenter and SSO user management | Identity Administrator |
+| View VM storage policies | `StorageProfile.View` |
+| Update VM storage policies: make, change and delete | `StorageProfile.Update` |
+| Place files on a datastore | `Datastore.AllocateSpace` |
+| New encryption keys for a vSAN cluster | `Vsan.Cluster.ShallowRekey` |
+| Manage key providers | `Cryptographer.ManageKeyServers` |
 
-No single person should hold both "Storage Administrator" and "KMS Administrator" roles for production systems.
+All of them are in [Broadcom's list of rights](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges.html).
 
----
+## Make a Role
 
-## Access Control for Stretched Clusters
-
-The witness host (vSAN Witness Appliance or physical ESXi) requires:
-
-- Management access from the vCenter managing the production cluster.
-- Connectivity on the vSAN witness vmkernel network.
-- No production VM workloads running on the witness.
-
-**Restrict witness host access:**
-
-- Assign only `Read Only` vCenter role to operations staff on the witness host.
-- Only the vSAN service account and vCenter itself need write access to the witness.
-- Do not join the witness host to the same AD OU as production hosts — it is a lower-privilege asset.
+This role can design storage policies, but can't touch hosts or disks:
 
 ```powershell
-# Assign read-only access to the witness host for monitoring only
-New-VIPermission `
-    -Entity (Get-VMHost "vsanwitness-lon.example.com") `
-    -Principal "EXAMPLE\vSAN-Operators" `
-    -Role "ReadOnly" `
-    -Propagate $false
+$ids = 'System.Anonymous', 'System.Read', 'System.View', 'StorageProfile.View', 'StorageProfile.Update'
+New-VIRole -Name 'vSAN-Policy-Admin' -Privilege (Get-VIPrivilege -Id $ids)
 ```
+
+Is a name wrong? Then `Get-VIPrivilege` shows an error. Look for the right one with `Get-VIPrivilege | Where-Object Id -like '*Storage*'`.
+
+## Give the Role to a Group
+
+Storage policies belong to the whole vCenter. So this role goes to the top level:
+
+```powershell
+New-VIPermission -Entity (Get-Folder -NoRecursion) -Principal '<DOMAIN>\<group>' -Role 'vSAN-Policy-Admin' -Propagate:$true
+```
+
+For a role that is about one cluster, use `-Entity (Get-Cluster '<cluster>')`.
+
+!!! warning "The closer permission wins"
+    A permission on the cluster replaces the one from above **for the same group**. If a person is in two groups on the same object, they get the rights of both. A permission for one person beats the ones for their groups on that object.
+
+## Keep Policies Safe
+
+Someone who can change a policy can lower the protection of every virtual machine that uses it. The change can also move a lot of data at once.
+
+- Only the storage team gets `StorageProfile.Update`
+- Before a change, look at which virtual machines use the policy
+
+## The Witness Host
+
+- It's managed by the same vCenter as the cluster, but stands outside of it
+- Give only the vSAN team rights to change it. *Read-only* is enough for everyone else
+- Run no virtual machines on it
+
+## Keep These Apart
+
+| One person shouldn't have both | Why |
+|---|---|
+| vSAN administration and key management | Together they can read or lock all encrypted data |
+| Backup administration and vCenter administration | Together they can delete the data and its copies |
+
+For emergencies, keep the passwords for `administrator@vsphere.local` and the root accounts in a password safe. Change them after each use.
+
+## Check Every Three Months
+
+```powershell
+Get-VIPermission |
+    Select-Object @{N='Object'; E={$_.Entity.Name}}, Principal, Role, Propagate |
+    Export-Csv -Path .\permissions.csv -NoTypeInformation
+```
+
+Look for people who left, single people instead of groups, and service accounts with the role `Admin`. That's how PowerCLI names the Administrator role.
 
 ## See also
 
-- [vSAN — Authentication](../authentication/)
-- [vSAN — Hardening](../hardening/)
+- [vSAN — Authentication](authentication.md)
+- [vSAN — Hardening](hardening.md)
+- [vCenter — Access Control](../../vcenter/security/access-control.md)
