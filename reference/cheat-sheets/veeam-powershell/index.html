@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting.">
+        <meta name="description" content="Veeam Backup & Replication PowerShell commands to connect, look at jobs and results, start jobs, find restore points and handle Instant Recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam PowerShell Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/veeam-powershell/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam PowerShell Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/veeam-powershell/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam Backup & Replication PowerShell commands to connect, look at jobs and results, start jobs, find restore points and handle Instant Recovery.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam PowerShell Cheat Sheet - Chris KB" />
-<meta property="og:description" content="Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting." />
+<meta property="og:description" content="Veeam Backup & Replication PowerShell commands to connect, look at jobs and results, start jobs, find restore points and handle Instant Recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/veeam-powershell.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/cheat-sheets/veeam-powershell/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam PowerShell Cheat Sheet - Chris KB" />
-<meta property="twitter:description" content="Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting." />
+<meta property="twitter:description" content="Veeam Backup & Replication PowerShell commands to connect, look at jobs and results, start jobs, find restore points and handle Instant Recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/veeam-powershell.png" />
 </head>
   
@@ -6484,10 +6484,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#connect-setup" class="md-nav__link">
+  <a href="#connect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connect &amp; Setup
+        Connect
       
     </span>
   </a>
@@ -6495,10 +6495,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#jobs" class="md-nav__link">
+  <a href="#look" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Jobs
+        Look
       
     </span>
   </a>
@@ -6506,10 +6506,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-repositories" class="md-nav__link">
+  <a href="#find-what-failed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Repositories
+        Find What Failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start-and-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start and Stop
       
     </span>
   </a>
@@ -6528,43 +6539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-copy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Copy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tape" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tape
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reporting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reporting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7341,93 +7319,120 @@
 
 
 <h1 id="veeam-powershell-cheat-sheet">Veeam PowerShell Cheat Sheet<a class="headerlink" href="#veeam-powershell-cheat-sheet" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting.</p>
+<p>The Veeam PowerShell commands for daily work: connect, look at jobs, find failures, start a job and check restore points. Each one is in the Veeam 13.2 command list.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.x</em></p>
 </div>
-<h2 id="connect-setup">Connect &amp; Setup<a class="headerlink" href="#connect-setup" title="Permanent link">&para;</a></h2>
+<h2 id="connect">Connect<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>Description</th>
-<th>Example</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connect-VBRServer</code></td>
-<td>Connect to a Veeam Backup &amp; Replication server</td>
-<td><code>Connect-VBRServer -Server vbr01 -Credential (Get-Credential)</code></td>
-</tr>
-<tr>
-<td><code>Disconnect-VBRServer</code></td>
-<td>Disconnect the current VBR session</td>
-<td><code>Disconnect-VBRServer</code></td>
+<td><code>Connect-VBRServer -Server vbr01.example.com -Credential (Get-Credential)</code></td>
+<td>Signs in to a backup server</td>
 </tr>
 <tr>
 <td><code>Get-VBRServerSession</code></td>
-<td>Show the current server session details</td>
-<td><code>Get-VBRServerSession</code></td>
+<td>Shows which server you're connected to</td>
+</tr>
+<tr>
+<td><code>Disconnect-VBRServer</code></td>
+<td>Signs out</td>
 </tr>
 </tbody>
 </table>
-<h2 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h2>
+<p>Don't use <code>-ForceAcceptTlsCertificate</code>. It accepts a certificate without a check.</p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>Description</th>
-<th>Example</th>
+<th>What it shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Get-VBRJob</code></td>
-<td>List all backup jobs</td>
-<td><code>Get-VBRJob</code></td>
+<td>Backup, replication and copy jobs</td>
 </tr>
 <tr>
-<td><code>Start-VBRJob</code></td>
-<td>Start a backup job immediately</td>
+<td><code>Get-VBRJob -Name "Daily Backup"</code></td>
+<td>One job</td>
+</tr>
+<tr>
+<td><code>Get-VBRComputerBackupJob</code></td>
+<td>Veeam Agent jobs for physical servers</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupCopyJob</code></td>
+<td>Backup copy jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRTapeJob</code></td>
+<td>Tape jobs</td>
+</tr>
+<tr>
+<td><code>Get-VBRTapeMedium</code></td>
+<td>Tapes</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackupRepository</code></td>
+<td>Where backups are stored</td>
+</tr>
+<tr>
+<td><code>Get-VBRBackup</code></td>
+<td>Backups on the repositories</td>
+</tr>
+<tr>
+<td><code>Get-VBRRestorePoint -Name "vm01"</code></td>
+<td>Restore points of one VM</td>
+</tr>
+</tbody>
+</table>
+<h2 id="find-what-failed">Find What Failed<a class="headerlink" href="#find-what-failed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Sessions of the last 24 hours that didn't end well</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$since</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$bad</span> <span class="p">=</span> <span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-ge</span> <span class="nv">$since</span> <span class="o">-and</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Result</span><span class="p">)</span><span class="s2">"</span> <span class="o">-ne</span> <span class="s1">'Success'</span> <span class="p">}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$bad</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Result</span><span class="p">,</span> <span class="n">CreationTime</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Which VMs in those sessions?</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">$bad</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Get-VBRTaskSession</span> <span class="n">-Session</span> <span class="nv">$_</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
+</code></pre></div>
+<p>A job that is still running has no result yet, so it's in the list too. An empty list can also mean that <strong>no job ran</strong>. Compare it with the jobs that you expect.</p>
+<p>Agent jobs have their own command: <code>Get-VBRComputerBackupJobSession</code>.</p>
+<h2 id="start-and-stop">Start and Stop<a class="headerlink" href="#start-and-stop" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td><code>Start-VBRJob -Job (Get-VBRJob -Name "Daily Backup")</code></td>
+<td>Starts a job now. Add <code>-RunAsync</code> to get the prompt back at once</td>
 </tr>
 <tr>
-<td><code>Stop-VBRJob</code></td>
-<td>Stop a running backup job</td>
+<td><code>Start-VBRJob -Job (Get-VBRJob -Name "Daily Backup") -RetryBackup</code></td>
+<td>Tries the failed VMs again</td>
+</tr>
+<tr>
+<td><code>Start-VBRComputerBackupJob -Job (Get-VBRComputerBackupJob -Name "Servers")</code></td>
+<td>Starts an agent job</td>
+</tr>
+<tr>
+<td><code>Sync-VBRBackupCopyJob -Job (Get-VBRBackupCopyJob -Name "Offsite") -ImmediateCopyLastRestorePoint</code></td>
+<td>Starts a backup copy job</td>
+</tr>
+<tr>
 <td><code>Stop-VBRJob -Job (Get-VBRJob -Name "Daily Backup")</code></td>
-</tr>
-<tr>
-<td><code>Get-VBRJobSession</code></td>
-<td>List sessions for a job</td>
-<td><code>Get-VBRJobSession -Job (Get-VBRJob -Name "Daily Backup")</code></td>
-</tr>
-<tr>
-<td><code>Get-VBRTaskSession</code></td>
-<td>Get task-level detail for a job session</td>
-<td><code>Get-VBRJobSession -Last | Get-VBRTaskSession</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="backup-repositories">Backup Repositories<a class="headerlink" href="#backup-repositories" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VBRBackupRepository</code></td>
-<td>List all configured backup repositories</td>
-<td><code>Get-VBRBackupRepository</code></td>
-</tr>
-<tr>
-<td><code>Add-VBRBackupRepository</code></td>
-<td>Add a new backup repository</td>
-<td><code>Add-VBRBackupRepository -Name "Repo1" -Server $srv -Folder "D:\Backups" -Type WinLocal</code></td>
+<td>Stops a running job</td>
 </tr>
 </tbody>
 </table>
@@ -7436,104 +7441,30 @@
 <thead>
 <tr>
 <th>Command</th>
-<th>Description</th>
-<th>Example</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Get-VBRRestorePoint</code></td>
-<td>List available restore points</td>
-<td><code>Get-VBRRestorePoint -Name "vm01"</code></td>
+<td><code>Get-VBRInstantRecovery</code></td>
+<td>Shows the Instant Recoveries that are running</td>
 </tr>
 <tr>
-<td><code>Start-VBRRestoreVM</code></td>
-<td>Start a full VM restore. <strong>It can overwrite the live VM.</strong></td>
-<td>No example: protect current data, get approval and use Veeam's guide</td>
+<td><code>Stop-VBRInstantRecovery -InstantRecovery $ir</code></td>
+<td>Ends one. <strong>Changes in the recovered VM are lost</strong> if you didn't migrate it</td>
 </tr>
 <tr>
-<td><code>Stop-VBRRestoreVM</code></td>
-<td>Stop an in-progress VM restore</td>
-<td><code>Stop-VBRRestoreVM -Session $session</code></td>
-</tr>
-<tr>
-<td><code>Get-VBRViInstantRecovery</code></td>
-<td>List active Instant Recovery sessions</td>
-<td><code>Get-VBRViInstantRecovery</code></td>
+<td><code>Get-VBRRestoreSession</code></td>
+<td>Shows past restores</td>
 </tr>
 </tbody>
 </table>
-<h2 id="backup-copy">Backup Copy<a class="headerlink" href="#backup-copy" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VBRBackupCopyJob</code></td>
-<td>List all backup copy jobs</td>
-<td><code>Get-VBRBackupCopyJob</code></td>
-</tr>
-<tr>
-<td><code>Start-VBRBackupCopyJob</code></td>
-<td>Start a backup copy job immediately</td>
-<td><code>Start-VBRBackupCopyJob -Job (Get-VBRBackupCopyJob -Name "Offsite Copy")</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="tape">Tape<a class="headerlink" href="#tape" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VBRTapeJob</code></td>
-<td>List all tape backup jobs</td>
-<td><code>Get-VBRTapeJob</code></td>
-</tr>
-<tr>
-<td><code>Get-VBRTapeMedium</code></td>
-<td>List tape media and status</td>
-<td><code>Get-VBRTapeMedium</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VBRBackup</code></td>
-<td>List all backups on repositories</td>
-<td><code>Get-VBRBackup</code></td>
-</tr>
-<tr>
-<td><code>Get-VBRComputerBackup</code></td>
-<td>List agent-based (physical) backups</td>
-<td><code>Get-VBRComputerBackup</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>There's no copy-and-paste line for a full restore here, because it can overwrite the live VM. Follow <a href="../../../backup/products/veeam/operations/procedures/">Veeam: standard procedures</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../backup/products/veeam/operations/procedures/">Veeam Operations</a></li>
-<li><a href="../../../backup/products/veeam/operations/health-checks/">Veeam Health Checks</a></li>
-<li><a href="../../../backup/products/veeam/troubleshooting/common-issues/">Veeam Troubleshooting</a></li>
+<li><a href="../../../backup/products/veeam/operations/health-checks/">Veeam: health checks</a></li>
+<li><a href="../../../backup/products/veeam/troubleshooting/common-issues/">Veeam: common issues</a></li>
+<li><a href="https://helpcenter.veeam.com/docs/vbr/powershell/cmdlets.html">All commands (Veeam)</a></li>
 </ul>
 
 
@@ -7557,7 +7488,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 02:37:59 UTC"><span class="timeago" datetime="2027-01-01T02:37:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 02:37:59 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault.">
+        <meta name="description" content="How to back up VMware VMs with Veeam from the SnapVault copy on a second NetApp ONTAP system, so that the production storage has less work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam Backup with ONTAP SnapVault Integration", "url": "https://chrisanastasiadis.com/storage/runbooks/veeam-ontap-snapvault-integration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam Backup with ONTAP SnapVault Integration", "url": "https://chrisanastasiadis.com/storage/runbooks/veeam-ontap-snapvault-integration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to back up VMware VMs with Veeam from the SnapVault copy on a second NetApp ONTAP system, so that the production storage has less work.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam Backup with ONTAP SnapVault Integration - Chris KB" />
-<meta property="og:description" content="Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault." />
+<meta property="og:description" content="How to back up VMware VMs with Veeam from the SnapVault copy on a second NetApp ONTAP system, so that the production storage has less work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/veeam-ontap-snapvault-integration.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/veeam-ontap-snapvault-integration/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam Backup with ONTAP SnapVault Integration - Chris KB" />
-<meta property="twitter:description" content="Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault." />
+<meta property="twitter:description" content="How to back up VMware VMs with Veeam from the SnapVault copy on a second NetApp ONTAP system, so that the production storage has less work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/veeam-ontap-snapvault-integration.png" />
 </head>
   
@@ -1552,10 +1552,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How It Works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before You Begin
+        Before you begin
       
     </span>
   </a>
@@ -1563,160 +1574,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-1-ontap-snapvault-configuration" class="md-nav__link">
+  <a href="#step-1-make-the-snapvault-relationship" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1: ONTAP SnapVault Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 1: ONTAP SnapVault Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#11-prepare-destination-svm-and-volume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.1 Prepare Destination SVM and Volume
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#12-create-snapvault-policy-and-schedule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.2 Create SnapVault Policy and Schedule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#13-initialise-snapvault-relationship" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.3 Initialise SnapVault Relationship
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-2-veeam-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 2: Veeam Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 2: Veeam Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#21-add-ontap-storage-system-to-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.1 Add ONTAP Storage System to Veeam
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#22-rescan-storage-to-discover-nfs-datastore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.2 Rescan Storage to Discover NFS Datastore
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#23-create-backup-job-with-nfs-datastore-source" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.3 Create Backup Job with NFS Datastore Source
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#24-enable-snapvault-offload-in-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.4 Enable SnapVault Offload in Veeam
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-3-restore-testing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 3: Restore Testing
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 3: Restore Testing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#31-instant-vm-recovery-from-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.1 Instant VM Recovery from Veeam
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#32-granular-file-restore-from-snapvault-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.2 Granular File Restore from SnapVault Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rpo-rto-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RPO / RTO Reference
+        Step 1: Make the SnapVault Relationship
       
     </span>
   </a>
@@ -1724,10 +1585,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
+  <a href="#step-2-add-both-systems-to-veeam" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rollback
+        Step 2: Add Both Systems to Veeam
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-set-up-the-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Set Up the Job
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-run-and-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Run and Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-5-test-a-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Test a Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If Something Goes Wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go Back
       
     </span>
   </a>
@@ -1738,7 +1654,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7164,288 +7080,159 @@
 
 
 <h1 id="veeam-backup-with-ontap-snapvault-integration">Veeam Backup with ONTAP SnapVault Integration<a class="headerlink" href="#veeam-backup-with-ontap-snapvault-integration" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Storage (multi-vendor)</em></p>
 <div class="kb-summary">
-<p>Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault. Covers ONTAP SnapVault source/destination configuration, Veeam storage system registration, backup job creation with NFS datastore, SnapVault offload, restore testing, and RPO/RTO targets.</p>
+<p>How to let Veeam read VM backups from the SnapVault copy on a second ONTAP system, so that the production storage has less work. With limits, setup, a restore test and a safe way back.</p>
+<p><em>Applies to: Veeam Backup &amp; Replication 13.x · VMware vSphere · NetApp ONTAP 9</em></p>
 </div>
-<p><img alt="Veeam Backup with ONTAP SnapVault Integration — Diagram" src="../../../assets/storage-runbooks-veeam-ontap-snapvault-integration-diagram.svg" /></p>
-<p><img alt="Veeam Backup with ONTAP SnapVault Integration diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-6b24241e-8d34-3c04-8f47-6f5d62dfaee7.svg" /></p>
-<h2 id="before-you-begin">Before You Begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<p><strong>Prerequisites:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Veeam B&amp;R</td>
-<td>Version 12+ with Enterprise or above licence (SnapVault integration requires Enterprise)</td>
-</tr>
-<tr>
-<td>ONTAP Primary</td>
-<td>ONTAP 9.10+; SnapMirror/SnapVault licence active; SVM with NFS datastore volume</td>
-</tr>
-<tr>
-<td>ONTAP Destination</td>
-<td>Separate ONTAP cluster (or different SVM on same cluster) with SnapVault dest volume</td>
-</tr>
-<tr>
-<td>Cluster Peering</td>
-<td>ONTAP cluster peer and SVM peer relationships established between primary and destination</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Veeam server has IP connectivity to ONTAP management LIFs; intercluster LIFs peered</td>
-</tr>
-<tr>
-<td>Credentials</td>
-<td>ONTAP vsadmin (per-SVM) or cluster-admin for Veeam storage registration</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Verify cluster peering before starting:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On primary ONTAP cluster</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vserver<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># On destination cluster</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>vserver<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Confirm intercluster LIFs are up</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-intercluster
-</code></pre></div>
-<hr />
-<h2 id="phase-1-ontap-snapvault-configuration">Phase 1: ONTAP SnapVault Configuration<a class="headerlink" href="#phase-1-ontap-snapvault-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="11-prepare-destination-svm-and-volume">1.1 Prepare Destination SVM and Volume<a class="headerlink" href="#11-prepare-destination-svm-and-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On DESTINATION ONTAP cluster</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Create destination SVM (if not already existing)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span>-rootvolume<span class="w"> </span>svm_vault_root<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Create SnapVault destination volume (DP type)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span>-volume<span class="w"> </span>vol_vault_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-aggregate<span class="w"> </span>aggr1_vault_node01<span class="w"> </span>-size<span class="w"> </span>20T<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>-type<span class="w"> </span>DP
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span>-volume<span class="w"> </span>vol_vault_vmware<span class="w"> </span>-fields<span class="w"> </span>type,state
-</code></pre></div>
-<h3 id="12-create-snapvault-policy-and-schedule">1.2 Create SnapVault Policy and Schedule<a class="headerlink" href="#12-create-snapvault-policy-and-schedule" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On PRIMARY ONTAP cluster — create a SnapVault policy</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-policy<span class="w"> </span>vault_policy_daily<span class="w"> </span>-type<span class="w"> </span>vault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-comment<span class="w"> </span><span class="s2">"Daily SnapVault to DR cluster"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Add retention rules</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>add-rule<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-policy<span class="w"> </span>vault_policy_daily<span class="w"> </span>-snapmirror-label<span class="w"> </span>daily<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-keep<span class="w"> </span><span class="m">30</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>add-rule<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>-policy<span class="w"> </span>vault_policy_daily<span class="w"> </span>-snapmirror-label<span class="w"> </span>weekly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>-keep<span class="w"> </span><span class="m">12</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Create snapshot schedule on primary (to generate labelled snapshots)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>job<span class="w"> </span>schedule<span class="w"> </span>cron<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>daily_vault_snap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-dayofweek<span class="w"> </span>*<span class="w"> </span>-hour<span class="w"> </span><span class="m">22</span><span class="w"> </span>-minute<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>snapshot<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>-policy<span class="w"> </span>vault_snap_policy<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>-schedule1<span class="w"> </span>daily_vault_snap<span class="w"> </span>-count1<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>-snapmirror-label1<span class="w"> </span>daily
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>vault_snap_policy
-</code></pre></div>
-<h3 id="13-initialise-snapvault-relationship">1.3 Initialise SnapVault Relationship<a class="headerlink" href="#13-initialise-snapvault-relationship" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On PRIMARY cluster — create and initialise SnapVault relationship</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm_vmware:vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_vault:vol_vault_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-policy<span class="w"> </span>vault_policy_daily<span class="w"> </span>-type<span class="w"> </span>XDP
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Trigger initial baseline transfer (can take hours for large volumes)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_vault:vol_vault_vmware
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Monitor transfer progress</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_vault:vol_vault_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>-fields<span class="w"> </span>state,transfer-bytes,progress
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Confirm relationship is healthy once complete</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_vault:vol_vault_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>-fields<span class="w"> </span>state,lag-time,newest-snapshot
-</code></pre></div>
-<hr />
-<h2 id="phase-2-veeam-configuration">Phase 2: Veeam Configuration<a class="headerlink" href="#phase-2-veeam-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="21-add-ontap-storage-system-to-veeam">2.1 Add ONTAP Storage System to Veeam<a class="headerlink" href="#21-add-ontap-storage-system-to-veeam" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Veeam PowerShell — add NetApp ONTAP as managed storage</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Add-VBRStorageSystem</span> <span class="n">-Name</span> <span class="s2">"ontap-primary"</span> <span class="p">`</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="n">-Type</span> <span class="n">NetAppOntap</span> <span class="p">`</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="n">-Ip</span> <span class="s2">"&lt;ontap-mgmt-ip&gt;"</span> <span class="p">`</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="n">-Credentials</span> <span class="p">(</span><span class="nb">Get-VBRCredentials</span> <span class="n">-Name</span> <span class="s2">"ontap-vsadmin"</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Verify the storage system is visible and volumes are discovered</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-VBRStorageSystem</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"ontap-primary"</span> <span class="p">}</span>
-</code></pre></div>
-<blockquote>
-<p><strong>Note:</strong> In the Veeam console you can also navigate to <strong>Storage Infrastructure &gt; Add Storage &gt; NetApp ONTAP</strong> and use the wizard.</p>
-</blockquote>
-<h3 id="22-rescan-storage-to-discover-nfs-datastore">2.2 Rescan Storage to Discover NFS Datastore<a class="headerlink" href="#22-rescan-storage-to-discover-nfs-datastore" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Rescan storage system to pick up vol_nfs_ds01</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$storage</span> <span class="p">=</span> <span class="nb">Get-VBRStorageSystem</span> <span class="n">-Name</span> <span class="s2">"ontap-primary"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">Sync-VBRStorageSystem</span> <span class="n">-StorageSystem</span> <span class="nv">$storage</span>
-</code></pre></div>
-<h3 id="23-create-backup-job-with-nfs-datastore-source">2.3 Create Backup Job with NFS Datastore Source<a class="headerlink" href="#23-create-backup-job-with-nfs-datastore-source" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Create a new VMware backup job</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$repo</span>       <span class="p">=</span> <span class="nb">Get-VBRBackupRepository</span> <span class="n">-Name</span> <span class="s2">"Veeam-Repo-01"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$vmList</span>     <span class="p">=</span> <span class="nb">Find-VBRViEntity</span> <span class="n">-Name</span> <span class="s2">"Production-Cluster"</span> <span class="n">-VMsAndTemplates</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$storSys</span>    <span class="p">=</span> <span class="nb">Get-VBRStorageSystem</span> <span class="n">-Name</span> <span class="s2">"ontap-primary"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Add-VBRViBackupJob</span> <span class="p">`</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-VMBackup"</span> <span class="p">`</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  <span class="n">-Entity</span> <span class="nv">$vmList</span> <span class="p">`</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  <span class="n">-BackupRepository</span> <span class="nv">$repo</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c"># Enable application-aware processing</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">$jobOptions</span> <span class="p">=</span> <span class="nb">Get-VBRJobOptions</span> <span class="n">-Job</span> <span class="nv">$job</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nv">$jobOptions</span><span class="p">.</span><span class="n">ViSourceOptions</span><span class="p">.</span><span class="n">SetStorageSnapshotOptions</span><span class="p">(</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="p">[</span><span class="n">Veeam</span><span class="p">.</span><span class="n">Backup</span><span class="p">.</span><span class="n">Core</span><span class="p">.</span><span class="n">BackupOptions</span><span class="p">+</span><span class="n">StorageSnapshotOptions</span><span class="p">]::</span><span class="n">SnapProvider_NetApp</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">Set-VBRJobOptions</span> <span class="n">-Job</span> <span class="nv">$job</span> <span class="n">-Options</span> <span class="nv">$jobOptions</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c"># Set schedule — daily at 23:00</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="nv">$schedule</span> <span class="p">=</span> <span class="nb">New-VBRJobScheduleOptions</span> <span class="n">-Type</span> <span class="n">Daily</span> <span class="n">-DailyTime</span> <span class="s2">"23:00"</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="nb">Set-VBRJobSchedule</span> <span class="n">-Job</span> <span class="nv">$job</span> <span class="n">-ScheduleOptions</span> <span class="nv">$schedule</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="nb">Write-Host</span> <span class="s2">"Job created: </span><span class="p">$(</span><span class="nv">$job</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-</code></pre></div>
-<h3 id="24-enable-snapvault-offload-in-veeam">2.4 Enable SnapVault Offload in Veeam<a class="headerlink" href="#24-enable-snapvault-offload-in-veeam" title="Permanent link">&para;</a></h3>
-<p>SnapVault offload configuration is done through <strong>Backup Job Properties &gt; Storage &gt; Secondary Target</strong> in the Veeam console:</p>
+<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p><img alt="How It Works diagram: VMs on the first ONTAP system, Veeam proxy, Veeam repository second copy, for restores, SnapVault copies the snapshot" src="kroki-generated-a4b601b7-a56d-3821-a3d9-97bb95205ee0.svg" /></p>
 <ol>
-<li>Open the backup job properties.</li>
-<li>Go to <strong>Storage</strong> tab &gt; click <strong>Advanced</strong>.</li>
-<li>Select <strong>Integration</strong> tab.</li>
-<li>Enable <strong>Failover to storage snapshots</strong> and <strong>Keep SnapVault secondary copy</strong>.</li>
-<li>Select the SnapVault destination SVM (<code>svm_vault</code>) and volume (<code>vol_vault_vmware</code>).</li>
-<li>Set retention to match the SnapVault policy rules (30 daily, 12 weekly).</li>
+<li>Veeam takes a short VMware snapshot of the VMs.</li>
+<li>ONTAP takes a storage snapshot of the volume, and the VMware snapshot is removed.</li>
+<li>ONTAP copies the storage snapshot to the second system.</li>
+<li>Veeam reads the data from the <strong>second</strong> system and writes it to its repository.</li>
+<li>The snapshot stays on the second system for the number of days that you set.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Alternatively — verify SnapVault integration is active after config:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-VMBackup"</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$job</span><span class="p">.</span><span class="n">GetStorageOptions</span><span class="p">()</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">SnapVaultEnabled</span>
-</code></pre></div>
+<p>You get two copies: the snapshot on the second ONTAP system and the backup in the Veeam repository.</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Check these limits first. Each one can make the job fail:</p>
+<ul>
+<li><strong>One relationship per volume:</strong> Veeam doesn't support a source volume with several SnapMirror or SnapVault relationships</li>
+<li><strong>Different names:</strong> the SVMs and volumes must have different names on the two systems</li>
+<li><strong>Mount path:</strong> the NFS volume on the second system needs a junction path. Without it, Veeam says <code>Cannot find snapshot replication relationships</code></li>
+<li><strong>Snapshot folder:</strong> <code>.snapshot</code> must be visible in the NFS volumes</li>
+<li><strong>Not supported as the second copy:</strong> MetroCluster, SVM-DR, synchronous SnapMirror and SnapMirror active sync</li>
+<li><strong>No SnapLock</strong> on these volumes</li>
+<li><strong>ONTAPI (ZAPI):</strong> the built-in integration needs it. Before an ONTAP upgrade, check that your version still has it</li>
+<li><strong>Licences:</strong> check the Veeam edition and the ONTAP licences with both vendors</li>
+<li><strong>Peering:</strong> the two clusters and SVMs are already peered. See <a href="../../products/netapp/snapmirror/operations/procedures/">SnapMirror: procedures</a></li>
+</ul>
+<p>Use an ONTAP account of its own for Veeam, with only the <a href="https://helpcenter.veeam.com/docs/vbr/userguide/netapp_ontap_permissions.html">rights that Veeam lists</a>. Don't use <code>admin</code>.</p>
 <hr />
-<h2 id="phase-3-restore-testing">Phase 3: Restore Testing<a class="headerlink" href="#phase-3-restore-testing" title="Permanent link">&para;</a></h2>
-<h3 id="31-instant-vm-recovery-from-veeam">3.1 Instant VM Recovery from Veeam<a class="headerlink" href="#31-instant-vm-recovery-from-veeam" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Locate the latest restore point</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"app-server-01"</span> <span class="p">|</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c"># Start instant VM recovery (VM runs directly from backup)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">Start-VBRInstantRecovery</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span> <span class="p">`</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  <span class="n">-VMName</span> <span class="s2">"app-server-01-TEST"</span> <span class="p">`</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  <span class="n">-Server</span> <span class="p">(</span><span class="nb">Get-VBRServer</span> <span class="n">-Name</span> <span class="s2">"vcenter.corp.local"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  <span class="n">-ResourcePool</span> <span class="p">(</span><span class="nb">Get-VBRViResourcePool</span> <span class="n">-Name</span> <span class="s2">"Resources"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-VBRViDatastore</span> <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-DS01"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>  <span class="n">-PowerUp</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c"># Monitor recovery</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="nb">Get-VBRInstantRecoverySession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VMName</span><span class="p">,</span><span class="n">State</span><span class="p">,</span><span class="n">Duration</span>
+<h2 id="step-1-make-the-snapvault-relationship">Step 1: Make the SnapVault Relationship<a class="headerlink" href="#step-1-make-the-snapvault-relationship" title="Permanent link">&para;</a></h2>
+<p>Run these on the <strong>destination</strong> cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>volume create -vserver svm_vault -volume ds01_vault -aggregate aggr1 -size 20TB -type DP
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>snapmirror create -source-path svm_vmware:nfs_ds01 -destination-path svm_vault:ds01_vault -type XDP -policy XDPDefault
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>snapmirror initialize -destination-path svm_vault:ds01_vault
 </code></pre></div>
-<h3 id="32-granular-file-restore-from-snapvault-snapshot">3.2 Granular File Restore from SnapVault Snapshot<a class="headerlink" href="#32-granular-file-restore-from-snapvault-snapshot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># On DESTINATION cluster — list available SnapVault snapshots</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span>-volume<span class="w"> </span>vol_vault_vmware
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Mount a specific snapshot as read-only clone for file browse</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>-flexclone<span class="w"> </span>vol_vault_browse<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>-parent-volume<span class="w"> </span>vol_vault_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span>-parent-snapshot<span class="w"> </span>&lt;snapshot-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span>-junction-path<span class="w"> </span>/vol_vault_browse
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Mount the clone on a Linux recovery host (NFS)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># mount -t nfs &lt;vault-lif-ip&gt;:/vol_vault_browse /mnt/restore</span>
+<p>The first copy can take hours. Wait until the state is <code>Snapmirrored</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>snapmirror show -destination-path svm_vault:ds01_vault -fields state,status,healthy,lag-time
 </code></pre></div>
-<p>Mount it <strong>read-only</strong> on the recovery host, and copy out only the files that you need. Remove the clone later, in a separate step. Check the exact name with a second person first, because a clone is deleted like any other volume. <a href="../../products/netapp/ontap/operations/procedures/#delete-a-volume">Delete a volume</a></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Or use Veeam Explorer for granular file-level restore</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Start-VBRRestoreVMFiles</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span> <span class="p">`</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="n">-Server</span> <span class="p">(</span><span class="nb">Get-VBRServer</span> <span class="n">-Name</span> <span class="s2">"vcenter.corp.local"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  <span class="n">-Reason</span> <span class="s2">"Granular restore test </span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyy-MM-dd</span><span class="p">)</span><span class="s2">"</span>
+<p>Then give the volume its mount path:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume mount -vserver svm_vault -volume ds01_vault -junction-path /ds01_vault
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume show -vserver svm_vault -volume ds01_vault -fields type,junction-path
 </code></pre></div>
-<hr />
-<h2 id="rpo-rto-reference">RPO / RTO Reference<a class="headerlink" href="#rpo-rto-reference" title="Permanent link">&para;</a></h2>
+<p>There's no schedule here, because Veeam starts the copy when the job runs.</p>
+<h2 id="step-2-add-both-systems-to-veeam">Step 2: Add Both Systems to Veeam<a class="headerlink" href="#step-2-add-both-systems-to-veeam" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Storage Infrastructure</strong> and select <strong>Add Storage</strong>.</li>
+<li>Select <strong>NetApp</strong>, then <strong>Data ONTAP</strong>.</li>
+<li>Enter the name of the <strong>first</strong> system. Select <strong>Block or file storage for VMware vSphere</strong>.</li>
+<li>Select the account for Veeam.</li>
+<li>Select the protocol and the backup proxies that can reach the storage.</li>
+<li>Do the same for the <strong>second</strong> system.</li>
+</ol>
+<p>Veeam reads the volumes and relationships from both. To do that again after a change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-NetAppHost</span>                                              <span class="c"># both systems must be in the list</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Sync-NetAppHost</span> <span class="n">-Host</span> <span class="p">(</span><span class="nb">Get-NetAppHost</span> <span class="n">-Name</span> <span class="s2">"ontap-b"</span><span class="p">)</span>      <span class="c"># gives no message if it fails</span>
+</code></pre></div>
+<p><code>Sync-NetAppHost</code> doesn't tell you about a failure. Look at the volumes in the console afterwards.</p>
+<h2 id="step-3-set-up-the-job">Step 3: Set Up the Job<a class="headerlink" href="#step-3-set-up-the-job" title="Permanent link">&para;</a></h2>
+<p>In a new or existing VMware backup job:</p>
+<ol>
+<li><strong>Storage:</strong> choose a proxy that you selected in step 2, a repository and the retention.</li>
+<li><strong>Storage → Advanced → Integration:</strong> keep <strong>Enable backup from storage snapshots</strong> on.</li>
+<li>
+<p>Decide what happens when a snapshot fails:</p>
 <table>
 <thead>
 <tr>
-<th>Restore Type</th>
-<th>RPO</th>
-<th>RTO</th>
-<th>Notes</th>
+<th>Setting</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Veeam instant VM recovery</td>
-<td>Up to 24h (daily job)</td>
-<td>5–15 min</td>
-<td>VM runs from backup repo; migrate to production when ready</td>
+<td>Failover to primary storage snapshot</td>
+<td>Reads from the production storage. The backup works, with more load there</td>
 </tr>
 <tr>
-<td>Veeam full VM restore</td>
-<td>Up to 24h</td>
-<td>30–90 min</td>
-<td>Depends on VM disk size and network throughput</td>
-</tr>
-<tr>
-<td>Veeam file-level restore</td>
-<td>Up to 24h</td>
-<td>10–30 min</td>
-<td>Granular; uses Veeam Explorer</td>
-</tr>
-<tr>
-<td>SnapVault clone mount</td>
-<td>Up to 22h (snapshot schedule)</td>
-<td>5–10 min</td>
-<td>Read-only; fastest for bulk file recovery</td>
-</tr>
-<tr>
-<td>SnapVault full restore</td>
-<td>Up to 22h</td>
-<td>1–4h</td>
-<td>Restores entire volume from SnapVault copy</td>
+<td>Failover to standard backup</td>
+<td>Makes a normal backup without a storage snapshot</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>RPO notes:</strong> SnapVault snapshots are taken at 22:00 daily, giving a worst-case RPO of ~22 hours. Veeam jobs run at 23:00. To tighten RPO, add a mid-day snapshot label (e.g. <code>hourly</code>, keep 4) and a corresponding Veeam job or increase Veeam job frequency.</p>
-</blockquote>
-<hr />
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<p><strong>If SnapVault initialisation fails:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Delete and retry steps removed: they could remove a backup relationship</p>
-<p>Find the cause first. Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code>, <code>release</code> or <code>abort</code> just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at <strong>both</strong> sites. Work out which copy is correct, then contact the storage team and NetApp support. Use <a href="../../products/netapp/snapmirror/operations/procedures/#resync-procedure">the SnapMirror steps</a> for your exact situation. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<p><strong>If Veeam job fails due to storage snapshot errors:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Disable NetApp integration and fall back to standard CBT-based backup</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-VMBackup"</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">$opts</span> <span class="p">=</span> <span class="nb">Get-VBRJobOptions</span> <span class="n">-Job</span> <span class="nv">$job</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">$opts</span><span class="p">.</span><span class="n">ViSourceOptions</span><span class="p">.</span><span class="n">UseChangeTracking</span> <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c"># Disable SnapVault secondary target in job properties (UI or SDK)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nb">Set-VBRJobOptions</span> <span class="n">-Job</span> <span class="nv">$job</span> <span class="n">-Options</span> <span class="nv">$opts</span>
+<p>With both off, the VMs are <strong>not backed up</strong> when the snapshot fails.</p>
+</li>
+<li>
+<p><strong>Storage:</strong> select <strong>Configure secondary destinations for this job</strong>.</p>
+</li>
+<li><strong>Secondary Target:</strong> add NetApp SnapVault. Set the number of days, and select <strong>Use as the data source</strong>.</li>
+</ol>
+<p>Veeam removes its own old snapshots on the second system. ONTAP allows only a <a href="../../products/netapp/ontap/">limited number of snapshots</a> in a volume, so don't keep more than you need.</p>
+<h2 id="step-4-run-and-check">Step 4: Run and Check<a class="headerlink" href="#step-4-run-and-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"VMware from SnapVault"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Start-VBRJob</span> <span class="n">-Job</span> <span class="nv">$job</span>
 </code></pre></div>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>Then check both copies:</p>
 <ul>
-<li><a href="/storage/products/netapp/ontap/operations/">ONTAP Operations</a></li>
-<li><a href="/storage/products/netapp/snapmirror/operations/">SnapMirror Operations</a></li>
-<li><a href="/storage/products/netapp/snapmirror/architecture/">SnapMirror Architecture</a></li>
-<li><a href="/backup/products/veeam/operations/">Veeam Operations</a></li>
-<li><a href="/backup/products/veeam/architecture/">Veeam Architecture</a></li>
-<li><a href="/backup/products/veeam/deploy/">Veeam Deploy</a></li>
-<li><a href="/storage/runbooks/">Storage Runbooks Index</a></li>
+<li><strong>Veeam:</strong> open the job session. It must say that the data was read from the storage snapshot on the second system</li>
+<li><strong>ONTAP, second system:</strong> the new snapshot is there</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>volume snapshot show -vserver svm_vault -volume ds01_vault
+</code></pre></div>
+<h2 id="step-5-test-a-restore">Step 5: Test a Restore<a class="headerlink" href="#step-5-test-a-restore" title="Permanent link">&para;</a></h2>
+<p>A backup that you haven't restored isn't proven. This starts a copy of the VM with its <strong>network off</strong>, so it can't disturb the real one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">$point</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"app01"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$esx</span>   <span class="p">=</span> <span class="nb">Get-VBRServer</span> <span class="n">-Name</span> <span class="s2">"esx-test01.example.com"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$ir</span> <span class="p">=</span> <span class="nb">Start-VBRInstantRecovery</span> <span class="n">-RestorePoint</span> <span class="nv">$point</span> <span class="n">-VMName</span> <span class="s2">"app01-RESTORE-TEST"</span> <span class="n">-Server</span> <span class="nv">$esx</span> <span class="n">-PowerUp</span> <span class="n">-Reason</span> <span class="s2">"Restore test"</span>
+</code></pre></div>
+<p>Don't add <code>-NICsEnabled</code>: it connects the network. Open the VM's console and check that the system and the app start. Then remove the test copy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Stop-VBRInstantRecovery</span> <span class="n">-InstantRecovery</span> <span class="nv">$ir</span>
+</code></pre></div>
+<p>Write down how long it took. That's your real recovery time. Test a restore from the snapshot on the second system too, in the Veeam console.</p>
+<hr />
+<h2 id="if-something-goes-wrong">If Something Goes Wrong<a class="headerlink" href="#if-something-goes-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cannot find snapshot replication relationships</code></td>
+<td>Is the volume on the second system mounted? Rescan the storage and run the job again</td>
+</tr>
+<tr>
+<td>The job reads from the production storage</td>
+<td>Is the failover setting on? Look for the first warning in the session</td>
+</tr>
+<tr>
+<td>Normal backup without a storage snapshot</td>
+<td>Is the proxy in the storage system's own list of proxies?</td>
+</tr>
+<tr>
+<td><code>aggregate … is not in aggr-list of Vserver</code></td>
+<td>You added an SVM and not the cluster. Add the aggregate to the SVM's list</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't run SnapMirror commands just to clear an error</p>
+<p><code>break</code>, <code>resync</code>, <code>delete</code> and <code>release</code> can leave you without a good second copy. Find the cause first. See the <a href="../../products/netapp/snapmirror/operations/procedures/">SnapMirror procedures</a>.</p>
+</div>
+<h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
+<p>Clear <strong>Configure secondary destinations for this job</strong> in the job. Veeam then reads from the production storage again. Run the job once and check the result. Keep the SnapVault relationship and its snapshots until you've decided about them.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../backup/products/veeam/architecture/">Veeam: architecture</a></li>
+<li><a href="../../../reference/cheat-sheets/veeam-powershell/">Veeam PowerShell cheat sheet</a></li>
+<li><a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_secondary_backup_perform.html">Backup from secondary storage (Veeam)</a></li>
+<li><a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_limitations_netapp.html">Limits for NetApp ONTAP (Veeam)</a></li>
 </ul>
 
 
@@ -7469,7 +7256,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 02:37:59 UTC"><span class="timeago" datetime="2027-01-01T02:37:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 02:37:59 UTC">2027-01-01</span>
   </span>
 
     
