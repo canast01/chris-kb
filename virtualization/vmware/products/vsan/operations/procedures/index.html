@@ -10297,25 +10297,17 @@ vSphere Client → Menu → Policies and Profiles → VM Storage Policies → Cr
 <p><strong>Step 2 — Configure rules</strong></p>
 <p>Enter a policy name and description. Under Rules, add a vSAN rule set:
 - <code>hostFailuresToTolerate</code>: FTT value (1 or 2)
-- <code>replicaPreference</code>: RAID-1, RAID-5, or RAID-6
+- <code>replicaPreference</code>: <code>RAID-1 (Mirroring) - Performance</code> or <code>RAID-5/6 (Erasure Coding) - Capacity</code>. With the second one, FTT 1 gives RAID-5 and FTT 2 gives RAID-6
 - <code>checksumDisabled</code>: false (keep enabled)</p>
 <p><strong>Step 3 — Create via PowerCLI (alternative)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T1-FTT2-RAID6"</span> <span class="p">`</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">-Description</span> <span class="s2">"Tier-1 databases: FTT=2 RAID-6 (6+ node cluster)"</span> <span class="p">`</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">@(</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>            <span class="nb">New-SpbmRule</span> <span class="n">-AnyOfCapabilities</span> <span class="p">@(</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>                <span class="nb">New-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span> <span class="n">-Value</span> <span class="n">2</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>            <span class="p">),</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>            <span class="nb">New-SpbmRule</span> <span class="n">-AnyOfCapabilities</span> <span class="p">@(</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>                <span class="nb">New-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span> <span class="n">-Value</span> <span class="s2">"RAID-6"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>            <span class="p">),</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>            <span class="nb">New-SpbmRule</span> <span class="n">-AnyOfCapabilities</span> <span class="p">@(</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>                <span class="nb">New-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.checksumDisabled"</span> <span class="n">-Value</span> <span class="nv">$false</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>            <span class="p">)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>        <span class="p">)</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">2</span><span class="p">),</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-5/6 (Erasure Coding) - Capacity"</span><span class="p">),</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.checksumDisabled"</span><span class="p">)</span> <span class="n">-Value</span> <span class="nv">$false</span><span class="p">)</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">))</span>
 </code></pre></div>
 <p><strong>Step 4 — Verify the policy was created</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T1-FTT2-RAID6"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Description</span>
@@ -10370,7 +10362,7 @@ Right-click VM → VM Policies → Edit VM Storage Policies → select policy �
 <p><strong>Step 2 — Apply to VM home directory (PowerCLI)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"my-vm"</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$policy</span> <span class="p">=</span> <span class="nb">Get-SpbmStoragePolicy</span> <span class="s2">"VSAN-T1-FTT2-RAID6"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">Set-SpbmEntityConfiguration</span> <span class="n">-StoragePolicy</span> <span class="nv">$policy</span> <span class="n">-Entity</span> <span class="nv">$vm</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">Set-SpbmEntityConfiguration</span> <span class="n">-Configuration</span> <span class="nv">$vm</span> <span class="n">-StoragePolicy</span> <span class="nv">$policy</span>
 </code></pre></div>
 <p><strong>Step 3 — Apply to each virtual disk (PowerCLI)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Get-HardDisk</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="p">|</span> <span class="nb">Set-SpbmEntityConfiguration</span> <span class="n">-StoragePolicy</span> <span class="nv">$policy</span>
@@ -10404,8 +10396,8 @@ Right-click VM → VM Policies → Edit VM Storage Policies → select policy �
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="nb">Select </span><span class="n">Entity</span><span class="p">,</span> <span class="n">StoragePolicy</span><span class="p">,</span> <span class="n">ComplianceStatus</span>
 </code></pre></div>
 <p><strong>Step 2 — Check a specific VM</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"my-vm"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="nb">Select </span><span class="n">Entity</span><span class="p">,</span> <span class="n">StoragePolicy</span><span class="p">,</span> <span class="n">ComplianceStatus</span><span class="p">,</span> <span class="n">ComplianceTaskStatus</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"my-vm"</span><span class="p">)</span> <span class="n">-CheckComplianceNow</span> <span class="p">|</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="nb">Select </span><span class="n">Entity</span><span class="p">,</span> <span class="n">StoragePolicy</span><span class="p">,</span> <span class="n">ComplianceStatus</span><span class="p">,</span> <span class="n">TimeOfCheck</span>
 </code></pre></div>
 <p><strong>Step 3 — Check via vCenter UI</strong></p>
 <p><strong>From vCenter UI:</strong>
@@ -10535,8 +10527,8 @@ Cluster → Configure → vSAN → Advanced Options → <code>clomRepairDelay</c
 </code></pre></div>
 <p><strong>Step 3 — Capacity with usage percentage (PowerCLI)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>    <span class="nb">Select </span><span class="n">TotalCapacityGB</span><span class="p">,</span> <span class="n">FreeCapacityGB</span><span class="p">,</span> <span class="n">UsedCapacityGB</span><span class="p">,</span>
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>           <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'UsedPct'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">UsedCapacityGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">TotalCapacityGB</span><span class="p">*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>    <span class="nb">Select </span><span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>           <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'UsedPct'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="n">1</span><span class="p">-</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">),</span><span class="n">1</span><span class="p">)}}</span>
 </code></pre></div>
 <p><strong>Step 4 — UI view</strong></p>
 <p><strong>From vCenter UI:</strong>
@@ -10557,7 +10549,7 @@ Right-click VM → Snapshots → Delete All Snapshots</p>
 </code></pre></div>
 <p><strong>Step 4 — Verify capacity freed</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>    <span class="nb">Select </span><span class="n">TotalCapacityGB</span><span class="p">,</span> <span class="n">FreeCapacityGB</span><span class="p">,</span> <span class="n">UsedCapacityGB</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>    <span class="nb">Select </span><span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
 </code></pre></div>
 <h3 id="add-capacity-to-an-existing-cluster">Add Capacity to an Existing Cluster<a class="headerlink" href="#add-capacity-to-an-existing-cluster" title="Permanent link">&para;</a></h3>
 <p><img alt="Add Capacity to an Existing Cluster" src="../../../../../../assets/vsan-proc-add-capacity-to-an-existing-cluster.svg" /></p>
@@ -11003,7 +10995,7 @@ Cluster → Monitor → vSAN → Virtual Objects — all should show "Compliant"
 <p><strong>Step 1 — Verify prerequisites</strong></p>
 <p>Confirm all-flash OSA, encryption disabled, and &gt; 30% free capacity:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-73-2" name="__codelineno-73-2" href="#__codelineno-73-2"></a>    <span class="nb">Select </span><span class="n">TotalCapacityGB</span><span class="p">,</span> <span class="n">FreeCapacityGB</span>
+<a id="__codelineno-73-2" name="__codelineno-73-2" href="#__codelineno-73-2"></a>    <span class="nb">Select </span><span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
 </code></pre></div>
 <p><strong>Step 2 — Enable via vCenter UI</strong></p>
 <p><strong>From vCenter UI:</strong>
@@ -11051,7 +11043,7 @@ Cluster → Configure → vSAN → Services → Deduplication and Compression �
 Cluster → Monitor → vSAN → Capacity — shows deduplicated and compressed savings ratio</p>
 <p><strong>Step 2 — Check via PowerCLI</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-77-2" name="__codelineno-77-2" href="#__codelineno-77-2"></a>    <span class="nb">Select </span><span class="n">TotalCapacityGB</span><span class="p">,</span> <span class="n">UsedCapacityGB</span><span class="p">,</span> <span class="n">DeduplicationSavingsGB</span><span class="p">,</span> <span class="n">CompressionSavingsGB</span>
+<a id="__codelineno-77-2" name="__codelineno-77-2" href="#__codelineno-77-2"></a>    <span class="nb">Select </span><span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">SpaceEfficiencyRatio</span>
 </code></pre></div>
 <hr />
 <h2 id="encryption-at-rest">Encryption at Rest<a class="headerlink" href="#encryption-at-rest" title="Permanent link">&para;</a></h2>
@@ -11253,9 +11245,9 @@ Cluster → Configure → vSAN → Fault Domains → Add Fault Domain</p>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-89-1" name="__codelineno-89-1" href="#__codelineno-89-1"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span>
-<a id="__codelineno-89-2" name="__codelineno-89-2" href="#__codelineno-89-2"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-A"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">01</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">02</span><span class="p">)</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span>
-<a id="__codelineno-89-3" name="__codelineno-89-3" href="#__codelineno-89-3"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-B"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">03</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">04</span><span class="p">)</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span>
-<a id="__codelineno-89-4" name="__codelineno-89-4" href="#__codelineno-89-4"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-C"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">05</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">06</span><span class="p">)</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span>
+<a id="__codelineno-89-2" name="__codelineno-89-2" href="#__codelineno-89-2"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-A"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">01</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">02</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span>
+<a id="__codelineno-89-3" name="__codelineno-89-3" href="#__codelineno-89-3"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-B"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">03</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">04</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span>
+<a id="__codelineno-89-4" name="__codelineno-89-4" href="#__codelineno-89-4"></a><span class="nb">New-VsanFaultDomain</span> <span class="n">-Name</span> <span class="s2">"Rack-C"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">esxi</span><span class="p">-</span><span class="n">05</span><span class="p">,</span> <span class="n">esxi</span><span class="p">-</span><span class="n">06</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11310,7 +11302,7 @@ Cluster → Monitor → vSAN → Skyline Health — resolve all errors and warni
 </code></pre></div>
 <h3 id="step-3-capacity-headroom">Step 3 — Capacity Headroom<a class="headerlink" href="#step-3-capacity-headroom" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-97-1" name="__codelineno-97-1" href="#__codelineno-97-1"></a><span class="nv">$usage</span> <span class="p">=</span> <span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span>
-<a id="__codelineno-97-2" name="__codelineno-97-2" href="#__codelineno-97-2"></a><span class="nv">$pct</span> <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$usage</span><span class="p">.</span><span class="n">UsedCapacityGB</span> <span class="p">/</span> <span class="nv">$usage</span><span class="p">.</span><span class="n">TotalCapacityGB</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
+<a id="__codelineno-97-2" name="__codelineno-97-2" href="#__codelineno-97-2"></a><span class="nv">$pct</span> <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span> <span class="p">*</span> <span class="p">(</span><span class="n">1</span> <span class="p">-</span> <span class="nv">$usage</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$usage</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">),</span> <span class="n">1</span><span class="p">)</span>
 <a id="__codelineno-97-3" name="__codelineno-97-3" href="#__codelineno-97-3"></a><span class="nb">Write-Host</span> <span class="s2">"Used: $pct%"</span>
 <a id="__codelineno-97-4" name="__codelineno-97-4" href="#__codelineno-97-4"></a><span class="c"># Must be below 60% — upgrade rebalance needs 30%+ headroom</span>
 </code></pre></div>
@@ -11531,13 +11523,10 @@ Cluster → Configure → vSAN → Disk Management → select each data host →
 <p><strong>Step 1 — Create the 2-node storage policy</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-110-1" name="__codelineno-110-1" href="#__codelineno-110-1"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-ROBO-FTT1"</span> <span class="p">`</span>
 <a id="__codelineno-110-2" name="__codelineno-110-2" href="#__codelineno-110-2"></a>    <span class="n">-Description</span> <span class="s2">"2-node ROBO: RAID-1 across both data nodes"</span> <span class="p">`</span>
-<a id="__codelineno-110-3" name="__codelineno-110-3" href="#__codelineno-110-3"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">@(</span>
-<a id="__codelineno-110-4" name="__codelineno-110-4" href="#__codelineno-110-4"></a>        <span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-110-5" name="__codelineno-110-5" href="#__codelineno-110-5"></a>            <span class="nb">New-SpbmRule</span> <span class="n">-AnyOfCapabilities</span> <span class="p">@(</span>
-<a id="__codelineno-110-6" name="__codelineno-110-6" href="#__codelineno-110-6"></a>                <span class="nb">New-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-110-7" name="__codelineno-110-7" href="#__codelineno-110-7"></a>            <span class="p">)</span>
-<a id="__codelineno-110-8" name="__codelineno-110-8" href="#__codelineno-110-8"></a>        <span class="p">)</span>
-<a id="__codelineno-110-9" name="__codelineno-110-9" href="#__codelineno-110-9"></a>    <span class="p">)</span>
+<a id="__codelineno-110-3" name="__codelineno-110-3" href="#__codelineno-110-3"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
+<a id="__codelineno-110-4" name="__codelineno-110-4" href="#__codelineno-110-4"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">),</span>
+<a id="__codelineno-110-5" name="__codelineno-110-5" href="#__codelineno-110-5"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-1 (Mirroring) - Performance"</span><span class="p">)</span>
+<a id="__codelineno-110-6" name="__codelineno-110-6" href="#__codelineno-110-6"></a><span class="p">))</span>
 </code></pre></div>
 <p><strong>Step 2 — Apply the policy to all VMs</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-111-1" name="__codelineno-111-1" href="#__codelineno-111-1"></a><span class="nv">$policy</span> <span class="p">=</span> <span class="nb">Get-SpbmStoragePolicy</span> <span class="s2">"VSAN-ROBO-FTT1"</span>
@@ -11615,7 +11604,7 @@ Monitor → vSAN → Virtual Machines — all VMs should remain running</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:51:19 UTC"><span class="timeago" datetime="2027-01-01T01:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:51:19 UTC">2027-01-01</span>
   </span>
 
     
