@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host...">
+        <meta name="description" content="Check time and name resolution on ESXi hosts and vCenter: commands that only read, what a good result looks like, and how to repair it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS and NTP Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/time-dns-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS and NTP Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/time-dns-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check time and name resolution on ESXi hosts and vCenter: commands that only read, what a good result looks like, and how to repair it.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DNS and NTP Validation - Chris KB" />
-<meta property="og:description" content="DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host..." />
+<meta property="og:description" content="Check time and name resolution on ESXi hosts and vCenter: commands that only read, what a good result looks like, and how to repair it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/time-dns-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/time-dns-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DNS and NTP Validation - Chris KB" />
-<meta property="twitter:description" content="DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host..." />
+<meta property="twitter:description" content="Check time and name resolution on ESXi hosts and vCenter: commands that only read, what a good result looks like, and how to repair it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/time-dns-validation/index.png" />
 </head>
   
@@ -8151,168 +8151,104 @@
 
 <h1 id="dns-and-ntp-validation">DNS and NTP Validation<a class="headerlink" href="#dns-and-ntp-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host, DNS Validation — PowerCLI and 3 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Wrong time or missing names cause strange errors. Check both first.</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
 <p><img alt="DNS and NTP Validation diagram: Time server, DNS server, vCenter, Every host, Sign-in, certificates and logs work" src="kroki-generated-9fdcc980-33a0-394e-a01b-4027cdef249a.svg" /></p>
-<h2 id="why-this-matters">Why This Matters<a class="headerlink" href="#why-this-matters" title="Permanent link">&para;</a></h2>
-<p>Time and DNS are foundational dependencies for the entire VMware stack. Failures cause cascading issues:</p>
+<h2 id="what-goes-wrong">What goes wrong<a class="headerlink" href="#what-goes-wrong" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Problem</th>
-<th>Effect</th>
+<th>You see</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Time drift &gt; 5 minutes</td>
-<td>Kerberos authentication fails → hosts disconnect from vCenter</td>
+<td>Clocks differ by more than 5 minutes</td>
+<td>Sign-in with Active Directory fails</td>
 </tr>
 <tr>
-<td>Time drift between hosts</td>
-<td>vSAN resync corruption risk; certificate validation failures</td>
+<td>Clocks differ</td>
+<td>Certificates are "not valid yet", logs don't fit together</td>
 </tr>
 <tr>
-<td>Forward DNS failure</td>
-<td>vCenter cannot resolve hostnames; hosts can't join domain</td>
+<td>A name can't be found</td>
+<td>Hosts can't be added, updates and backups fail</td>
 </tr>
 <tr>
-<td>Reverse DNS failure</td>
-<td>SSO authentication may fail; log correlation breaks</td>
-</tr>
-<tr>
-<td>Certificate time mismatch</td>
-<td>vCenter API TLS errors; NSX Manager unreachable</td>
+<td>The address gives another name</td>
+<td>Installers and upgrade checks stop</td>
 </tr>
 </tbody>
 </table>
-<h2 id="ntp-validation-esxi-host">NTP Validation — ESXi Host<a class="headerlink" href="#ntp-validation-esxi-host" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># NTP service status and configuration</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># NTP running state</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/etc/init.d/ntpd<span class="w"> </span>status
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Start/restart NTP daemon</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>/etc/init.d/ntpd<span class="w"> </span>restart
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Current host time</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>date
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Offset from NTP server (requires ntpq on shell)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Configure NTP server</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="o">=</span>ntp.example.local
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<h2 id="time-compare-all-hosts">Time: compare all hosts<a class="headerlink" href="#time-compare-all-hosts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$now</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">ToUniversalTime</span><span class="p">()</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionState</span> <span class="o">-eq</span> <span class="s1">'Connected'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nv">$t</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">ConfigManager</span><span class="p">.</span><span class="n">DateTimeSystem</span><span class="p">).</span><span class="n">QueryDateTime</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">Host</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">Ntp</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-VMHostNtpServer</span> <span class="n">-VMHost</span> <span class="nv">$_</span><span class="p">)</span> <span class="n">-join</span> <span class="s1">', '</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">Running</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-VMHostService</span> <span class="n">-VMHost</span> <span class="nv">$_</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Key</span> <span class="o">-eq</span> <span class="s1">'ntpd'</span><span class="p">).</span><span class="n">Running</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">SecondsOff</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$t</span> <span class="p">-</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">ToUniversalTime</span><span class="p">()).</span><span class="n">TotalSeconds</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="ntp-validation-vcenter-appliance">NTP Validation — vCenter Appliance<a class="headerlink" href="#ntp-validation-vcenter-appliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># SSH to vCenter Appliance (VCSA)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># vCenter 7 and 8 use ntpd. One line must start with *</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ntpq<span class="w"> </span>-pn
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Check time synchronisation status</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Key output: "System clock synchronized: yes" and offset &lt; 100ms</span>
+<p><code>SecondsOff</code> compares with <strong>your own computer</strong>. One or two seconds are normal. Look for the host that is different from the others.</p>
+<p>On a host or on vCenter:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ntpq<span class="w"> </span>-pn<span class="w">      </span><span class="c1"># one line must start with *</span>
 </code></pre></div>
-<h2 id="dns-validation-esxi-host">DNS Validation — ESXi Host<a class="headerlink" href="#dns-validation-esxi-host" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># DNS server configuration</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Forward lookup</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>nslookup<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>nslookup<span class="w"> </span>vcenter.example.local
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Reverse lookup (PTR record)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>nslookup<span class="w"> </span>&lt;ip_address&gt;
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.0.10
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Verify hostname resolves to correct IP</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>getent<span class="w"> </span>hosts<span class="w"> </span>&lt;hostname&gt;
-</code></pre></div>
-<h2 id="dns-validation-powercli">DNS Validation — PowerCLI<a class="headerlink" href="#dns-validation-powercli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># DNS settings on each host</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nv">$net</span> <span class="p">=</span> <span class="nb">Get-VMHostNetwork</span> <span class="n">-VMHost</span> <span class="nv">$_</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">Host</span>     <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">DNS1</span>     <span class="p">=</span> <span class="nv">$net</span><span class="p">.</span><span class="n">DnsAddress</span><span class="p">[</span><span class="n">0</span><span class="p">]</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">DNS2</span>     <span class="p">=</span> <span class="nv">$net</span><span class="p">.</span><span class="n">DnsAddress</span><span class="p">[</span><span class="n">1</span><span class="p">]</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">Domain</span>   <span class="p">=</span> <span class="nv">$net</span><span class="p">.</span><span class="n">DomainName</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">Hostname</span> <span class="p">=</span> <span class="nv">$net</span><span class="p">.</span><span class="n">HostName</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="p">}</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c"># Validate hostname resolves correctly</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Resolve-DnsName</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">Resolve-DnsName</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">10</span>   <span class="c"># reverse lookup</span>
-</code></pre></div>
-<h2 id="time-consistency-check-across-cluster">Time Consistency Check Across Cluster<a class="headerlink" href="#time-consistency-check-across-cluster" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Compare host times (requires SSH or WMI access)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nv">$esxi</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nv">$hostTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$esxi</span><span class="p">).</span><span class="n">ConfigManager</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="c"># Use vCenter's view of host time (not always accurate — use SSH for precise check)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span> <span class="n">Host</span> <span class="p">=</span> <span class="nv">$esxi</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">UpTime</span> <span class="p">=</span> <span class="nv">$esxi</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">BootTime</span> <span class="p">}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="pre-change-validation-checklist">Pre-Change Validation Checklist<a class="headerlink" href="#pre-change-validation-checklist" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Run on each ESXi host before maintenance</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># 1. NTP status</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># 2. Time offset (acceptable range: &lt; 1 second from reference)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ntpq<span class="w"> </span>-p<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^#\|^="</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># 3. Forward DNS</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>nslookup<span class="w"> </span><span class="k">$(</span>hostname<span class="k">)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># 4. Reverse DNS</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>nslookup<span class="w"> </span><span class="k">$(</span>esxcfg-nics<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vmnic0<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $5}'</span><span class="k">)</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># 5. vCenter hostname resolves</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>nslookup<span class="w"> </span>vcenter.example.local
-</code></pre></div>
-<h2 id="common-issues-and-fixes">Common Issues and Fixes<a class="headerlink" href="#common-issues-and-fixes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Issue</th>
-<th>Symptom</th>
-<th>Fix</th>
+<th>First character</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NTP not running</td>
-<td><code>ntpd status</code> shows stopped</td>
-<td><code>esxcli system ntp set --enabled=true</code> + restart</td>
+<td><code>*</code></td>
+<td>This server is used now. Good</td>
 </tr>
 <tr>
-<td>Wrong NTP server</td>
-<td><code>ntpq -p</code> shows no sync</td>
-<td><code>esxcli system ntp set --server=&lt;correct_ntp&gt;</code></td>
+<td><code>+</code></td>
+<td>Good reserve</td>
 </tr>
 <tr>
-<td>Time drift &gt; 5 min</td>
-<td>Hosts disconnect from vCenter</td>
-<td>Force time sync: <code>date -s</code> (temporary), fix NTP</td>
+<td>empty or <code>x</code></td>
+<td>Not used</td>
 </tr>
 <tr>
-<td>No PTR record</td>
-<td>Reverse lookup fails</td>
-<td>Add PTR record in DNS for each host/VMk IP</td>
-</tr>
-<tr>
-<td>DNS server unreachable</td>
-<td><code>nslookup</code> times out</td>
-<td>Check network connectivity to DNS servers</td>
+<td><code>reach</code> is 0</td>
+<td>No answer: check the firewall, UDP port 123</td>
 </tr>
 </tbody>
 </table>
+<h2 id="names-both-directions">Names: both directions<a class="headerlink" href="#names-both-directions" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nv">$ip</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-VMHostNetworkAdapter</span> <span class="n">-VMHost</span> <span class="nv">$_</span> <span class="n">-VMKernel</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ManagementTrafficEnabled</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span><span class="p">).</span><span class="n">IP</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">Host</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">ManagementIP</span> <span class="p">=</span> <span class="nv">$ip</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">NameGives</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Resolve-DnsName</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-Type</span> <span class="n">A</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">IPAddress</span> <span class="n">-join</span> <span class="s1">', '</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">AddressGives</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Resolve-DnsName</span> <span class="nv">$ip</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">NameHost</span> <span class="n">-join</span> <span class="s1">', '</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="p">}</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>ManagementIP</code> and <code>NameGives</code> must be equal, and <code>AddressGives</code> must be the name of the host. <code>Resolve-DnsName</code> needs Windows. Elsewhere use <code>nslookup</code>.</p>
+<h2 id="repair">Repair<a class="headerlink" href="#repair" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Use the same time servers everywhere</strong>: hosts, vCenter, NSX and domain controllers. Take at least three.</li>
+<li><strong>Host:</strong> <em>Configure &gt; System &gt; Time Configuration</em>. Set the service to <em>start with the host</em>.</li>
+<li><strong>vCenter:</strong> port 5480, <em>Time</em>.</li>
+<li><strong>Large difference?</strong> Don't set the clock by hand while VMs run. Tell the application owners, then put the host in maintenance mode first.</li>
+<li><strong>Missing name?</strong> Add the <strong>A record and the PTR record</strong>.</li>
+</ol>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cluster-state-validation/">Check a cluster</a></li>
+<li><a href="../network-packet-loss/">Packet loss</a></li>
+</ul>
 
 
 
@@ -8335,7 +8271,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

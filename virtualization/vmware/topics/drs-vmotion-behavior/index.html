@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DRS and vMotion Behavior reference covering DRS Modes, vMotion Requirements, EVC (Enhanced vMotion Compatibility), vMotion Validation, Common vMotion...">
+        <meta name="description" content="How vMotion moves a running VM, what it needs, which VMs can not move, how DRS decides, and what to check when a move fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DRS and vMotion Behavior", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/drs-vmotion-behavior/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DRS and vMotion Behavior reference covering DRS Modes, vMotion Requirements, EVC (Enhanced vMotion Compatibility), vMotion Validation, Common vMotion...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DRS and vMotion Behavior", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/drs-vmotion-behavior/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vMotion moves a running VM, what it needs, which VMs can not move, how DRS decides, and what to check when a move fails.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DRS and vMotion Behavior - Chris KB" />
-<meta property="og:description" content="DRS and vMotion Behavior reference covering DRS Modes, vMotion Requirements, EVC (Enhanced vMotion Compatibility), vMotion Validation, Common vMotion..." />
+<meta property="og:description" content="How vMotion moves a running VM, what it needs, which VMs can not move, how DRS decides, and what to check when a move fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/drs-vmotion-behavior/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/drs-vmotion-behavior/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DRS and vMotion Behavior - Chris KB" />
-<meta property="twitter:description" content="DRS and vMotion Behavior reference covering DRS Modes, vMotion Requirements, EVC (Enhanced vMotion Compatibility), vMotion Validation, Common vMotion..." />
+<meta property="twitter:description" content="How vMotion moves a running VM, what it needs, which VMs can not move, how DRS decides, and what to check when a move fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/drs-vmotion-behavior/index.png" />
 </head>
   
@@ -8151,142 +8151,98 @@
 
 <h1 id="drs-and-vmotion-behavior">DRS and vMotion Behavior<a class="headerlink" href="#drs-and-vmotion-behavior" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>DRS and vMotion Behavior reference covering DRS Modes, vMotion Requirements, EVC (Enhanced vMotion Compatibility), vMotion Validation, Common vMotion Failure Causes and 2 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>How a running VM moves to another host, and why it sometimes does not.</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
 <p><img alt="DRS and vMotion Behavior diagram: VM runs on host A, Memory is copied to host B, Changed memory is copied again, Very short stop, last changes" src="kroki-generated-f77a86ef-747e-39bd-a2c3-6753330326ad.svg" /></p>
-<h2 id="drs-modes">DRS Modes<a class="headerlink" href="#drs-modes" title="Permanent link">&para;</a></h2>
+<h2 id="what-vmotion-needs">What vMotion needs<a class="headerlink" href="#what-vmotion-needs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Manual</strong></td>
-<td>DRS makes recommendations only — admin must approve each migration</td>
-</tr>
-<tr>
-<td><strong>Partially Automated</strong></td>
-<td>Initial placement is automated; migrations require approval</td>
-</tr>
-<tr>
-<td><strong>Fully Automated</strong></td>
-<td>DRS places and migrates VMs without intervention</td>
-</tr>
-</tbody>
-</table>
-<p>DRS checks the cluster every minute in vSphere 7.0 and later (every 5 minutes in older versions). It uses a scale of 1–5 (1 = conservative, 5 = aggressive) for migration threshold.</p>
-<h2 id="vmotion-requirements">vMotion Requirements<a class="headerlink" href="#vmotion-requirements" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
+<th>Need</th>
 <th>Detail</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Shared storage</td>
-<td>VMs must live on datastores visible to both source and target host</td>
+<td>Network</td>
+<td>A vMotion adapter on both hosts, with at least 250 Mbps for each move. 10 GbE is better</td>
 </tr>
 <tr>
-<td>Network reachability</td>
-<td>vMotion VMkernel must be routable between hosts</td>
+<td>Delay</td>
+<td>150 ms there and back at most</td>
 </tr>
 <tr>
-<td>CPU compatibility</td>
-<td>CPUs must be in the same family, or EVC mode must be configured</td>
+<td>Processor</td>
+<td>Same maker and similar functions. <strong>EVC</strong> makes different generations equal</td>
 </tr>
 <tr>
-<td>No locked resources</td>
-<td>VMs with USB passthrough, RDMs in physical mode, or NPIV cannot vMotion</td>
-</tr>
-<tr>
-<td>VMware Tools</td>
-<td>Must be installed and running for quiesced memory transfer</td>
+<td>Networks and storage</td>
+<td>The target host has the same port groups and can reach the disks</td>
 </tr>
 </tbody>
 </table>
-<h2 id="evc-enhanced-vmotion-compatibility">EVC (Enhanced vMotion Compatibility)<a class="headerlink" href="#evc-enhanced-vmotion-compatibility" title="Permanent link">&para;</a></h2>
-<p>EVC masks CPU features to the lowest common denominator in the cluster, enabling vMotion across CPU generations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check current EVC mode on a cluster</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">EVCMode</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Set EVC mode (prevents incompatible VMs from powering on)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-Cluster</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span> <span class="n">-EVCMode</span> <span class="s2">"intel-skylake"</span>
-</code></pre></div>
-<h2 id="vmotion-validation">vMotion Validation<a class="headerlink" href="#vmotion-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Recent vMotion events</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"VmMigratedEvent"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Vm</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"From"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">SourceHost</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"To"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span><span class="p">}}</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># DRS-initiated migrations</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"DrsVmMigratedEvent"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Vm</span><span class="p">.</span><span class="n">Name</span><span class="p">}}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Check for failed migrations</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"MigrationError"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
-</code></pre></div>
-<h2 id="common-vmotion-failure-causes">Common vMotion Failure Causes<a class="headerlink" href="#common-vmotion-failure-causes" title="Permanent link">&para;</a></h2>
+<p>Shared storage is <strong>not</strong> needed: vMotion can copy the disks too. That takes longer. VMware Tools are not needed either.</p>
+<h2 id="vms-that-cant-move">VMs that can't move<a class="headerlink" href="#vms-that-cant-move" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A <strong>CD drive of the host</strong> is connected. Disconnect it.</li>
+<li>A USB device of the host is connected and <strong>not enabled for vMotion</strong>.</li>
+<li>A PCI card is passed through directly.</li>
+<li>A disk is on local storage and the target has no room for it.</li>
+</ul>
+<p>A VM with a raw disk (RDM) <strong>can</strong> move, if the target host sees the same LUN.</p>
+<h2 id="how-drs-decides">How DRS decides<a class="headerlink" href="#how-drs-decides" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Cause</th>
-<th>Symptoms</th>
-<th>Fix</th>
+<th>Mode</th>
+<th>Start of a VM</th>
+<th>Later moves</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Network latency &gt; 2s</td>
-<td>Migration stalls, times out</td>
-<td>Check vMotion VMkernel bandwidth and MTU</td>
+<td>Manual</td>
+<td>Asks you</td>
+<td>Asks you</td>
 </tr>
 <tr>
-<td>CPU incompatibility</td>
-<td>Error: "incompatible CPU features"</td>
-<td>Enable or lower EVC mode</td>
+<td>Partially automated</td>
+<td>By itself</td>
+<td>Asks you</td>
 </tr>
 <tr>
-<td>Storage inaccessible</td>
-<td>Error: "cannot access datastore"</td>
-<td>Rescan adapters, check path state</td>
-</tr>
-<tr>
-<td>Memory overcommit</td>
-<td>Migration fails to reserve memory</td>
-<td>Reduce memory balloon or add RAM to target host</td>
-</tr>
-<tr>
-<td>Locked file (snapshot)</td>
-<td>Error: "file is locked"</td>
-<td>Consolidate snapshots before migrating</td>
+<td><strong>Fully automated</strong></td>
+<td>By itself</td>
+<td>By itself</td>
 </tr>
 </tbody>
 </table>
-<h2 id="drs-anti-affinity-affinity-rules">DRS Anti-Affinity / Affinity Rules<a class="headerlink" href="#drs-anti-affinity-affinity-rules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># List DRS rules for a cluster</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-DrsRule</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Create a must-not-run-together rule (e.g., two critical VMs)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">New-DrsRule</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span> <span class="n">-Name</span> <span class="s2">"anti-affinity-db"</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">-KeepTogether</span><span class="p">:</span><span class="nv">$false</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"db01"</span><span class="p">,</span> <span class="s2">"db02"</span><span class="p">)</span> <span class="n">-Enabled</span><span class="p">:</span><span class="nv">$true</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Create a must-run-together rule (app + local cache VM)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">New-DrsRule</span> <span class="n">-Cluster</span> <span class="s2">"&lt;cluster_name&gt;"</span> <span class="n">-Name</span> <span class="s2">"affinity-appdb"</span> <span class="p">`</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">-KeepTogether</span><span class="p">:</span><span class="nv">$true</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"app01"</span><span class="p">,</span> <span class="s2">"cache01"</span><span class="p">)</span> <span class="n">-Enabled</span><span class="p">:</span><span class="nv">$true</span>
+<p>DRS checks every minute. The <strong>migration threshold</strong> has 5 steps: 1 only moves when it must, 5 moves often. <strong>3 is the normal choice.</strong> Hosts that aren't equally full are normal. DRS looks at whether the <strong>VMs</strong> get what they need.</p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span><span class="p">,</span> <span class="n">EVCMode</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># moves of the last day</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">5000</span> <span class="p">|</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s1">'VmMigratedEvent'</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VM'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Vm</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'From'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">SourceHost</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'To'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span><span class="p">}}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># VMs with a connected CD drive</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-CDDrive</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ConnectionState</span><span class="p">.</span><span class="n">Connected</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Parent</span><span class="p">,</span> <span class="n">IsoPath</span><span class="p">,</span> <span class="n">HostDevice</span>
 </code></pre></div>
-<h2 id="storage-vmotion">Storage vMotion<a class="headerlink" href="#storage-vmotion" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Migrate a VM's disks to a different datastore (no downtime)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"&lt;vm_name&gt;"</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"&lt;target_ds&gt;"</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Relocate VM files and disks together</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"&lt;vm_name&gt;"</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"&lt;target_host&gt;"</span><span class="p">)</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"&lt;target_ds&gt;"</span><span class="p">)</span>
-</code></pre></div>
+<h2 id="a-move-fails">A move fails<a class="headerlink" href="#a-move-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Read the message.</strong> The compatibility check names the reason.</li>
+<li><strong>Stops at the start?</strong> Test the vMotion network: <code>vmkping -I &lt;vmk&gt; &lt;address of the other host&gt;</code>. If vMotion has its own network stack, add <code>-S vmotion</code>.</li>
+<li><strong>"CPU is incompatible"?</strong> Use EVC. Running VMs may have to be switched off and on once.</li>
+<li><strong>DRS doesn't move anything?</strong> Look for rules and for a VM setting of its own. Rules: <a href="../cluster-failure-domains/#keep-vms-apart">Cluster failure domains</a>.</li>
+</ol>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/virtual-machine-conditions-and-limitation-for-vmotion.html">limits for VMs</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/host-configuration-for-vmotion/vmotion-networking-requirements.html">network</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/migration-with-vmotion-in-environments-without-shared-storage/requirements-and-limitations-for-vmotion-without-shared-storage.html">without shared storage</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../network-packet-loss/">Packet loss</a></li>
+<li><a href="../ha-admission-control/">HA admission control</a></li>
+</ul>
 
 
 
@@ -8309,7 +8265,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

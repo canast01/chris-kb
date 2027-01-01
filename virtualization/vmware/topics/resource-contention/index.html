@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1...">
+        <meta name="description" content="Is a VM slow because others take its CPU, memory, storage or network? The values to look at in esxtop, with Broadcom guides and what to do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Resource Contention Modeling", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/resource-contention/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1...", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Resource Contention Modeling", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/resource-contention/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Is a VM slow because others take its CPU, memory, storage or network? The values to look at in esxtop, with Broadcom guides and what to do.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Resource Contention Modeling - Chris KB" />
-<meta property="og:description" content="Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1..." />
+<meta property="og:description" content="Is a VM slow because others take its CPU, memory, storage or network? The values to look at in esxtop, with Broadcom guides and what to do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/resource-contention/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/resource-contention/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Resource Contention Modeling - Chris KB" />
-<meta property="twitter:description" content="Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1..." />
+<meta property="twitter:description" content="Is a VM slow because others take its CPU, memory, storage or network? The values to look at in esxtop, with Broadcom guides and what to do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/resource-contention/index.png" />
 </head>
   
@@ -8151,200 +8151,120 @@
 
 <h1 id="resource-contention-modeling">Resource Contention Modeling<a class="headerlink" href="#resource-contention-modeling" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A VM is slow. Does it have to wait for something?</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
-<p><img alt="Resource Contention Modeling diagram: Threshold boundary" src="kroki-generated-ce5890f9-19f5-32c5-8cce-7dc944c09bcd.svg" /></p>
-<h2 id="cpu-contention">CPU Contention<a class="headerlink" href="#cpu-contention" title="Permanent link">&para;</a></h2>
-<p><strong>CPU Ready</strong> is the primary indicator: time a vCPU waited in the run queue because the physical CPU was busy.</p>
+<p><img alt="Resource Contention Modeling diagram: VM is slow, Waits for CPU? %RDY, Memory taken away? SWR/s, MCTLSZ, Waits for storage? GAVG, Loses packets? %DRPRX" src="kroki-generated-752df4a1-c8b7-3c6e-b9e8-44cb07b7eb84.svg" /></p>
+<h2 id="the-values">The values<a class="headerlink" href="#the-values" title="Permanent link">&para;</a></h2>
+<p>Start <code>esxtop</code> on the host, then press the key.</p>
 <table>
 <thead>
 <tr>
-<th>CPU Ready %</th>
-<th>State</th>
+<th>Key</th>
+<th>Column</th>
+<th>Look closer from</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>&lt; 5%</td>
-<td>Normal</td>
+<td><code>c</code></td>
+<td><strong>%RDY</strong></td>
+<td>5% <strong>for each processor</strong>; 10% is noticeable</td>
+<td>VM is ready, but no processor is free</td>
 </tr>
 <tr>
-<td>5–10%</td>
-<td>Monitor</td>
+<td><code>c</code></td>
+<td>%CSTP</td>
+<td>3%</td>
+<td>VM has too many processors</td>
 </tr>
 <tr>
-<td>&gt; 10%</td>
-<td>Contention — investigate</td>
+<td><code>c</code></td>
+<td>%MLMTD</td>
+<td>above 0</td>
+<td>Someone has set a CPU <strong>limit</strong></td>
 </tr>
 <tr>
-<td>&gt; 20%</td>
-<td>Severe — VM performance severely impacted</td>
+<td><code>m</code></td>
+<td><strong>SWR/s</strong></td>
+<td>above 0</td>
+<td>Host reads memory from disk. Very slow</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>MCTLSZ</td>
+<td>above 0</td>
+<td>Host takes memory back from the VM</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>DAVG, KAVG</td>
+<td><a href="../storage-latency-troubleshooting/">Storage latency</a></td>
+<td>Storage or queue</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>%DRPTX, %DRPRX</td>
+<td>above 0</td>
+<td>Lost packets</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># CPU usage across all hosts</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CPUUsageMHz"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span><span class="p">}},</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CPUTotalMHz"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span><span class="p">}},</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)}}</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Per-VM CPU ready (use esxtop or performance charts — not directly queryable via PowerCLI)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># In esxtop: press 'c' for CPU view — %RDY column</span>
+<p><strong>%RDY is a sum.</strong> A VM with 4 processors and 20% has 5% each. Press <code>e</code> and type the group number to see each processor.</p>
+<p>High ready time alone isn't a problem. It counts only <strong>if the VM is really slow</strong>.</p>
+<h2 id="from-vcenter">From vCenter<a class="headerlink" href="#from-vcenter" title="Permanent link">&para;</a></h2>
+<p>The chart shows milliseconds, not percent. In the real-time chart, one point is 20 seconds:</p>
+<p><strong>percent = milliseconds ÷ 20,000 × 100 ÷ number of processors</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># waiting time for each running VM, average of the last 5 minutes</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">PowerState</span> <span class="o">-eq</span> <span class="s1">'PoweredOn'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nv">$ms</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-Realtime</span> <span class="n">-MaxSamples</span> <span class="n">15</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">Where-Object</span> <span class="n">Instance</span> <span class="o">-eq</span> <span class="s1">''</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">VM</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Cpus</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NumCpu</span><span class="p">;</span> <span class="n">ReadyPct</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$ms</span> <span class="p">/</span> <span class="n">20000</span> <span class="p">*</span> <span class="n">100</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NumCpu</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">ReadyPct</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># limits that somebody has set. Often forgotten</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuLimitMhz</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemLimitGB</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuLimitMhz</span><span class="p">,</span> <span class="n">MemLimitGB</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># esxtop CPU view — look for %RDY &gt; 10</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxtop<span class="w">   </span><span class="c1"># press 'c', then look at %RDY per world</span>
-</code></pre></div>
-<h2 id="memory-contention">Memory Contention<a class="headerlink" href="#memory-contention" title="Permanent link">&para;</a></h2>
+<h2 id="what-to-do">What to do<a class="headerlink" href="#what-to-do" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Threshold</th>
-<th>Meaning</th>
+<th>Cause</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Balloon (MB)</td>
-<td>&gt; 0</td>
-<td>Host reclaiming memory from VMs</td>
+<td>Limit is set</td>
+<td>Remove it, if nobody needs it</td>
 </tr>
 <tr>
-<td>Swap rate (MB/s)</td>
-<td>&gt; 0</td>
-<td>Severe — swapping to disk, significant performance hit</td>
+<td>VM has many processors and uses few</td>
+<td>Take some away. That often makes it <strong>faster</strong></td>
 </tr>
 <tr>
-<td>Memory usage %</td>
-<td>&gt; 90%</td>
-<td>High — ballooning imminent</td>
+<td>One host is full, others aren't</td>
+<td>Check DRS: is it fully automated?</td>
 </tr>
 <tr>
-<td>Overhead</td>
-<td>N/A</td>
-<td>Hypervisor overhead, not controllable</td>
+<td>All hosts are full</td>
+<td>Add a host, or move VMs</td>
+</tr>
+<tr>
+<td>Memory is short</td>
+<td>Give VMs only what they use, or add memory</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Memory state per host</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"MemUsedGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"MemTotalGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)}}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># esxtop memory view — look for MCTLSZ (balloon) and SWR/s, SWW/s (swapping now)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxtop<span class="w">   </span><span class="c1"># press 'm'</span>
-</code></pre></div>
-<h2 id="storage-latency">Storage Latency<a class="headerlink" href="#storage-latency" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Latency</th>
-<th>State</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 10 ms</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td>10–20 ms</td>
-<td>Warning — monitor under load</td>
-</tr>
-<tr>
-<td>&gt; 20 ms</td>
-<td>Problem — investigate</td>
-</tr>
-<tr>
-<td>&gt; 50 ms</td>
-<td>Severe — application timeouts likely</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Datastore latency (requires performance metrics collection enabled)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$stats</span> <span class="p">=</span> <span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"&lt;ds_name&gt;"</span><span class="p">)</span> <span class="n">-Stat</span> <span class="s2">"datastore.totalReadLatency.average"</span><span class="p">,</span> <span class="s2">"datastore.totalWriteLatency.average"</span> <span class="n">-Realtime</span> <span class="n">-MaxSamples</span> <span class="n">20</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$stats</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">MetricId</span><span class="p">,</span> <span class="n">Value</span><span class="p">,</span> <span class="n">Timestamp</span>
-</code></pre></div>
-<h2 id="network-contention">Network Contention<a class="headerlink" href="#network-contention" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Threshold</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dropped packets</td>
-<td>&gt; 0</td>
-<td>NIC ring buffer full or physical issue</td>
-</tr>
-<tr>
-<td>RX/TX utilisation</td>
-<td>&gt; 80%</td>
-<td>NIC saturation — add uplinks</td>
-</tr>
-<tr>
-<td>Packet loss (vmkping)</td>
-<td>&gt; 0%</td>
-<td>Physical or MTU issue</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># NIC utilisation</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Bytes|Dropped"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Real-time: esxtop network view</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxtop<span class="w">   </span><span class="c1"># press 'n'</span>
-</code></pre></div>
-<h2 id="contention-response-actions">Contention Response Actions<a class="headerlink" href="#contention-response-actions" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Resource</th>
-<th>Contention</th>
-<th>Response</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CPU</td>
-<td>%RDY &gt; 10%</td>
-<td>vMotion VMs to less loaded host; review DRS settings</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>Balloon &gt; 0</td>
-<td>vMotion VMs; add RAM; reduce VM memory reservations</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>Swap &gt; 0</td>
-<td>Emergency — vMotion immediately; swap = disk I/O</td>
-</tr>
-<tr>
-<td>Storage</td>
-<td>Latency &gt; 20ms</td>
-<td>Check array load; rebalance VMs across datastores</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Drops &gt; 0</td>
-<td>Check MTU, cable, uplink saturation</td>
-</tr>
-</tbody>
-</table>
-<h2 id="drs-imbalance-score">DRS Imbalance Score<a class="headerlink" href="#drs-imbalance-score" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># DRS migration recommendations pending</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"DRSScore"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">UsagesSummary</span><span class="p">.</span><span class="n">OverallUsage</span><span class="p">}}</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c"># Review DRS recommendations</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span><span class="p">).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">RecommendedAction</span>
-</code></pre></div>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/308290">esxtop values</a>, <a href="https://knowledge.broadcom.com/external/article/438023">size of VMs</a>, <a href="https://knowledge.broadcom.com/external/article/387750">ready time in charts</a>, <a href="https://knowledge.broadcom.com/external/article/326270">limits</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../storage-latency-troubleshooting/">Storage latency</a></li>
+<li><a href="../drs-vmotion-behavior/">DRS and vMotion</a></li>
+</ul>
 
 
 
@@ -8367,7 +8287,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

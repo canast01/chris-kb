@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked...">
+        <meta name="description" content="Let a model answer from your own documents with Amazon Bedrock Knowledge Bases: the two kinds, how to sync, ask and test, and how to fix bad answers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Knowledge Bases", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/knowledge-bases/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Knowledge Bases", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/knowledge-bases/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Let a model answer from your own documents with Amazon Bedrock Knowledge Bases: the two kinds, how to sync, ask and test, and how to fix bad answers.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Bedrock Knowledge Bases - Chris KB" />
-<meta property="og:description" content="Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked..." />
+<meta property="og:description" content="Let a model answer from your own documents with Amazon Bedrock Knowledge Bases: the two kinds, how to sync, ask and test, and how to fix bad answers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/knowledge-bases/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/aws-bedrock/knowledge-bases/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Bedrock Knowledge Bases - Chris KB" />
-<meta property="twitter:description" content="Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked..." />
+<meta property="twitter:description" content="Let a model answer from your own documents with Amazon Bedrock Knowledge Bases: the two kinds, how to sync, ask and test, and how to fix bad answers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/knowledge-bases/index.png" />
 </head>
   
@@ -7240,172 +7240,97 @@
 
 <h1 id="bedrock-knowledge-bases">Bedrock Knowledge Bases<a class="headerlink" href="#bedrock-knowledge-bases" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked, embedded, and stored in a vector store for semantic search at inference time.</p>
-<p><em>Applies to: AWS Bedrock</em></p>
+<p>Let a model answer from your own documents.</p>
+<p><em>Applies to: Amazon Bedrock Knowledge Bases</em></p>
 </div>
 <p><img alt="Bedrock Knowledge Bases diagram: Your files in S3, Cut into pieces, stored as numbers, Question, Find the pieces that fit best, Model writes the answer, sync" src="kroki-generated-8e49c8ef-6f27-3deb-b693-eb10a7a7417f.svg" /></p>
-<h2 id="s3-data-sources">S3 Data Sources<a class="headerlink" href="#s3-data-sources" title="Permanent link">&para;</a></h2>
-<p>Data sources point to S3 prefixes. Supported formats include PDF, DOCX, TXT, HTML, CSV, and Markdown.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a knowledge base (requires an existing vector store, e.g. OpenSearch Serverless)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>create-knowledge-base<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"product-docs-kb"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--role-arn<span class="w"> </span><span class="s2">"arn:aws:iam::123456789012:role/AmazonBedrockExecutionRoleForKnowledgeBase"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--knowledge-base-configuration<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "type": "VECTOR",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    "vectorKnowledgeBaseConfiguration": {</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">      "embeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">    }</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--storage-configuration<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">    "type": "OPENSEARCH_SERVERLESS",</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s1">    "opensearchServerlessConfiguration": {</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s1">      "collectionArn": "arn:aws:aoss:us-east-1:123456789012:collection/abc123",</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s1">      "vectorIndexName": "product-docs-index",</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s1">      "fieldMapping": {"vectorField":"embedding","textField":"text","metadataField":"metadata"}</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s1">    }</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Add an S3 data source</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>create-data-source<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--knowledge-base-id<span class="w"> </span><span class="s2">"KB123456"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"product-docs-s3"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--data-source-configuration<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">    "type": "S3",</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s1">    "s3Configuration": {"bucketArn":"arn:aws:s3:::my-product-docs"}</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="embeddings-and-chunking">Embeddings and Chunking<a class="headerlink" href="#embeddings-and-chunking" title="Permanent link">&para;</a></h2>
-<p>Bedrock supports several embedding models. Chunking strategy affects retrieval quality significantly.</p>
+<h2 id="two-kinds">Two kinds<a class="headerlink" href="#two-kinds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Embedding Model</th>
-<th>Dimensions</th>
-<th>Max Input Tokens</th>
-<th>Best For</th>
+<th></th>
+<th>Managed</th>
+<th>Customer-managed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>amazon.titan-embed-text-v1</td>
-<td>1536</td>
-<td>8192</td>
-<td>General English text</td>
+<td>Storage for the search</td>
+<td>AWS runs it</td>
+<td>You choose and pay it, for example OpenSearch Serverless or S3 Vectors</td>
 </tr>
 <tr>
-<td>amazon.titan-embed-text-v2:0</td>
-<td>1024</td>
-<td>8192</td>
-<td>Multilingual, updated knowledge</td>
+<td>Models for it</td>
+<td>AWS chooses, you can change it</td>
+<td>You choose</td>
 </tr>
 <tr>
-<td>cohere.embed-english-v3</td>
-<td>1024</td>
-<td>512</td>
-<td>High-accuracy English retrieval</td>
-</tr>
-<tr>
-<td>cohere.embed-multilingual-v3</td>
-<td>1024</td>
-<td>512</td>
-<td>Non-English documents</td>
+<td>Good for</td>
+<td><strong>Start here</strong>: AWS recommends it</td>
+<td>You need control over the storage</td>
 </tr>
 </tbody>
 </table>
-<p>Chunking options: <code>FIXED_SIZE</code> (default 300 tokens, 20% overlap), <code>HIERARCHICAL</code>, <code>SEMANTIC</code>, or <code>NONE</code> (one chunk per file).</p>
-<h2 id="retrieval-configuration">Retrieval Configuration<a class="headerlink" href="#retrieval-configuration" title="Permanent link">&para;</a></h2>
-<p>Control how many chunks are retrieved and whether a reranking model is applied.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">bedrock_runtime</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="s2">"bedrock-agent-runtime"</span><span class="p">,</span> <span class="n">region_name</span><span class="o">=</span><span class="s2">"us-east-1"</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">response</span> <span class="o">=</span> <span class="n">bedrock_runtime</span><span class="o">.</span><span class="n">retrieve</span><span class="p">(</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">knowledgeBaseId</span><span class="o">=</span><span class="s2">"KB123456"</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">retrievalQuery</span><span class="o">=</span><span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"What is the return policy for electronics?"</span><span class="p">},</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">retrievalConfiguration</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="s2">"vectorSearchConfiguration"</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="s2">"numberOfResults"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>            <span class="s2">"overrideSearchType"</span><span class="p">:</span> <span class="s2">"HYBRID"</span>   <span class="c1"># SEMANTIC | HYBRID</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="p">}</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">}</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">response</span><span class="p">[</span><span class="s2">"retrievalResults"</span><span class="p">]:</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"score"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"content"</span><span class="p">][</span><span class="s2">"text"</span><span class="p">][:</span><span class="mi">200</span><span class="p">])</span>
+<p><strong>Watch the cost:</strong> some storage costs money each hour, also without questions. S3 Vectors is cheap if questions are rare.</p>
+<h2 id="documents">Documents<a class="headerlink" href="#documents" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Text, Markdown, HTML, Word, Excel, CSV and PDF, up to <strong>50 MB</strong> for each file.</li>
+<li>They are cut into pieces of about 300 tokens. For long manuals try <em>hierarchical</em>.</li>
+<li><strong>Clean up first.</strong> Old and double documents give wrong answers.</li>
+<li><strong>Who may read what?</strong> Without filters, everyone who can ask gets answers from <strong>all</strong> documents.</li>
+</ul>
+<h2 id="sync-after-each-change">Sync after each change<a class="headerlink" href="#sync-after-each-change" title="Permanent link">&para;</a></h2>
+<p>New files aren't found until you sync. Only changes are processed.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>list-data-sources<span class="w"> </span>--knowledge-base-id<span class="w"> </span>&lt;kb-id&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>start-ingestion-job<span class="w"> </span>--knowledge-base-id<span class="w"> </span>&lt;kb-id&gt;<span class="w"> </span>--data-source-id<span class="w"> </span>&lt;ds-id&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>list-ingestion-jobs<span class="w"> </span>--knowledge-base-id<span class="w"> </span>&lt;kb-id&gt;<span class="w"> </span>--data-source-id<span class="w"> </span>&lt;ds-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'ingestionJobSummaries[0].[status,statistics]'</span>
 </code></pre></div>
-<h2 id="syncing-data-sources">Syncing Data Sources<a class="headerlink" href="#syncing-data-sources" title="Permanent link">&para;</a></h2>
-<p>After uploading new documents to S3, trigger an ingestion job to re-embed and index content.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Start a sync job</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>start-ingestion-job<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--knowledge-base-id<span class="w"> </span><span class="s2">"KB123456"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--data-source-id<span class="w"> </span><span class="s2">"DS789"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Poll until complete</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>get-ingestion-job<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--knowledge-base-id<span class="w"> </span><span class="s2">"KB123456"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--data-source-id<span class="w"> </span><span class="s2">"DS789"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--ingestion-job-id<span class="w"> </span><span class="s2">"JOB_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'ingestionJob.status'</span>
+<p>Look at <code>numberOfDocumentsFailed</code>. "Complete" doesn't mean that every file worked.</p>
+<h2 id="ask">Ask<a class="headerlink" href="#ask" title="Permanent link">&para;</a></h2>
+<p>First look <strong>only at the pieces it finds</strong>. This is the best test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>bedrock-agent-runtime<span class="w"> </span>retrieve<span class="w"> </span>--knowledge-base-id<span class="w"> </span>&lt;kb-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--retrieval-query<span class="w"> </span><span class="nv">text</span><span class="o">=</span><span class="s2">"How do I replace a disk?"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'retrievalResults[].[score,content.text]'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<p>Ingestion jobs process documents in parallel. Large buckets (10k+ files) can take 30+ minutes. Check <code>statistics.numberOfDocumentsFailed</code> in the job response for partial failures.</p>
-<h2 id="associating-with-an-agent">Associating with an Agent<a class="headerlink" href="#associating-with-an-agent" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>bedrock-agent<span class="w"> </span>associate-agent-knowledge-base<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--agent-id<span class="w"> </span><span class="s2">"AGENTID123"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--agent-version<span class="w"> </span><span class="s2">"DRAFT"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--knowledge-base-id<span class="w"> </span><span class="s2">"KB123456"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Product documentation for support queries"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--knowledge-base-state<span class="w"> </span><span class="s2">"ENABLED"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="bad-answers">Bad answers<a class="headerlink" href="#bad-answers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (ConflictException) when calling the AssociateAgentKnowledgeBase operation: Knowledge base is already associated with this agent</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
+<td>The right piece isn't found</td>
+<td>Synced? Try other words. Change how documents are cut</td>
+</tr>
+<tr>
+<td>Right piece, wrong answer</td>
+<td>Better model, or a clearer instruction</td>
+</tr>
+<tr>
+<td>Old information</td>
+<td>Delete the old file <strong>and sync</strong></td>
+</tr>
+<tr>
+<td>Nothing at all</td>
+<td>Look at failed documents. Scanned PDFs need a <em>parser</em></td>
+</tr>
+<tr>
+<td>Invented things</td>
+<td>Tell the model to say "I don't know". Use a grounding check in <a href="../security/">guardrails</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Cause</th>
-<th>Resolution</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Zero results returned</td>
-<td>Documents not synced</td>
-<td>Check ingestion job status and failures</td>
-</tr>
-<tr>
-<td>Poor relevance</td>
-<td>Wrong chunking strategy</td>
-<td>Switch to SEMANTIC chunking for prose</td>
-</tr>
-<tr>
-<td>Embedding throttling</td>
-<td>Too many concurrent sync jobs</td>
-<td>Reduce parallelism or request quota increase</td>
-</tr>
-<tr>
-<td><code>ValidationException</code> on retrieve</td>
-<td>Incorrect index field mapping</td>
-<td>Verify vectorField/textField names in storage config</td>
-</tr>
-</tbody>
-</table>
+<p>Write down 20 real questions with the right answers. Test them after each change.</p>
+<p>Sources: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html">two kinds</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html">files</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html">sync</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html">storage</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../model-access/">Model access</a></li>
+<li><a href="../security/">Security</a></li>
+</ul>
 
 
 
@@ -7428,7 +7353,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

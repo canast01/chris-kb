@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the...">
+        <meta name="description" content="Checks before a host goes into maintenance mode in vSphere and vSAN: what stops you, which vSAN option to choose, and how to do it safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Risk Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/maintenance-risk-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Risk Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/maintenance-risk-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks before a host goes into maintenance mode in vSphere and vSAN: what stops you, which vSAN option to choose, and how to do it safely.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Maintenance Risk Validation - Chris KB" />
-<meta property="og:description" content="Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the..." />
+<meta property="og:description" content="Checks before a host goes into maintenance mode in vSphere and vSAN: what stops you, which vSAN option to choose, and how to do it safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/maintenance-risk-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/maintenance-risk-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Maintenance Risk Validation - Chris KB" />
-<meta property="twitter:description" content="Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the..." />
+<meta property="twitter:description" content="Checks before a host goes into maintenance mode in vSphere and vSAN: what stops you, which vSAN option to choose, and how to do it safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/maintenance-risk-validation/index.png" />
 </head>
   
@@ -8151,222 +8151,102 @@
 
 <h1 id="maintenance-risk-validation">Maintenance Risk Validation<a class="headerlink" href="#maintenance-risk-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the tables below as a structured pre-flight checklist.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>May this host go into maintenance mode now?</p>
+<p><em>Applies to: vSphere and vSAN 7, 8 and 9</em></p>
 </div>
-<hr />
-<p><img alt="Maintenance Risk Validation diagram: Threshold boundary" src="kroki-generated-6a30be9f-2901-300a-9238-64b30d95424a.svg" /></p>
-<h2 id="pre-maintenance-validation">Pre-Maintenance Validation<a class="headerlink" href="#pre-maintenance-validation" title="Permanent link">&para;</a></h2>
-<p>Run these commands before every maintenance operation. Resolve any failures before proceeding.</p>
+<p><img alt="Maintenance Risk Validation diagram: All hosts and vSAN healthy?, Room for one host less?, vSAN pre-check is green?, Start, Stop. Repair first, yes" src="kroki-generated-18460aeb-662c-3173-b1a0-13a37ba370db.svg" /></p>
+<h2 id="stop-if-one-of-these-is-true">Stop if one of these is true<a class="headerlink" href="#stop-if-one-of-these-is-true" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
-<th>Pass Criteria</th>
+<th>Stop if</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN cluster health</td>
-<td><code>esxcli vsan health cluster get</code></td>
-<td>All tests green; no failures or warnings</td>
+<td>Hosts</td>
+<td>Another host is away or in maintenance mode</td>
 </tr>
 <tr>
-<td>vSAN health (PowerCLI)</td>
-<td><code>Test-VsanClusterHealth -Cluster &lt;name&gt;</code></td>
-<td>No failed tests</td>
+<td>vSAN health</td>
+<td>Something is red</td>
 </tr>
 <tr>
-<td>vSAN resync status</td>
-<td><code>esxcli vsan debug resync list</code></td>
-<td>Empty output (no objects resyncing)</td>
+<td>vSAN copying</td>
+<td>Not finished</td>
 </tr>
 <tr>
-<td>vSAN capacity</td>
-<td><code>Get-VsanSpaceUsage -Cluster &lt;name&gt;</code></td>
-<td>Free capacity &gt; 30%</td>
+<td>Room</td>
+<td>The other hosts can't carry the VMs</td>
 </tr>
 <tr>
-<td>Host power state</td>
-<td><code>Get-VMHost \| Where-Object { $_.PowerState -ne "PoweredOn" }</code></td>
-<td>Empty — all hosts powered on</td>
+<td>Hardware</td>
+<td>Another host shows a disk, power or memory error</td>
 </tr>
 <tr>
-<td>Host connection state</td>
-<td><code>Get-VMHost \| Where-Object { $_.ConnectionState -ne "Connected" }</code></td>
-<td>Empty — all hosts connected</td>
+<td>Backup</td>
+<td>The last one failed, or one is running now</td>
 </tr>
 <tr>
-<td>Active alarms</td>
-<td><code>Get-AlarmAction \| Where-Object { $_.Alarm.Info.Enabled }</code></td>
-<td>No critical active alarms on cluster or hosts</td>
-</tr>
-<tr>
-<td>HA admission control</td>
-<td><code>(Get-Cluster &lt;name&gt;).HAAdmissionControlEnabled</code></td>
-<td><code>True</code></td>
-</tr>
-<tr>
-<td>DRS enabled</td>
-<td><code>(Get-Cluster &lt;name&gt;).DrsEnabled</code></td>
-<td><code>True</code></td>
-</tr>
-<tr>
-<td>vSAN cluster config</td>
-<td><code>Get-VsanClusterConfiguration -Cluster &lt;name&gt;</code></td>
-<td><code>SpaceEfficiencyEnabled</code>, <code>FaultDomainsEnabled</code> match expected config</td>
-</tr>
-<tr>
-<td>Storage latency</td>
-<td><code>esxcli storage core adapter stats get</code></td>
-<td>Read/write latency &lt; 20 ms</td>
-</tr>
-<tr>
-<td>Network uplinks</td>
-<td><code>esxcli network nic list</code></td>
-<td>All uplinks <code>Link: Up</code>; no unexpected <code>Down</code></td>
-</tr>
-<tr>
-<td>Backup jobs</td>
-<td>Check backup tool (Veeam, VADP) last run status</td>
-<td>All VMs backed up within RPO window</td>
+<td>Alarms</td>
+<td>One is open that nobody can explain</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="red-flag-conditions">Red-Flag Conditions<a class="headerlink" href="#red-flag-conditions" title="Permanent link">&para;</a></h2>
-<p>Do NOT proceed with maintenance if any of the following thresholds are breached.</p>
+<p>Most of it is in one script: <a href="../cluster-state-validation/">Check a cluster</a>.</p>
+<h2 id="with-vsan-pre-check">With vSAN: pre-check<a class="headerlink" href="#with-vsan-pre-check" title="Permanent link">&para;</a></h2>
+<p><strong>Cluster &gt; Monitor &gt; vSAN &gt; Data Migration Pre-check</strong>. Choose the host and the option, then <strong>Pre-check</strong>. It moves nothing, and shows which data would be at risk.</p>
 <table>
 <thead>
 <tr>
-<th>Condition</th>
-<th>Threshold / Signal</th>
-<th>Check Command</th>
+<th>Option</th>
+<th>Meaning</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN resync bytes outstanding</td>
-<td>&gt; 0 bytes (any resync in progress)</td>
-<td><code>esxcli vsan debug resync list</code></td>
+<td><strong>Ensure accessibility</strong> (default)</td>
+<td>All data stays reachable, but some of it has one copy less</td>
+<td>Short work, such as an update</td>
 </tr>
 <tr>
-<td>vSAN capacity free</td>
-<td>&lt; 25% free</td>
-<td><code>Get-VsanSpaceUsage -Cluster &lt;name&gt;</code></td>
+<td>Full data migration</td>
+<td>Everything is copied away first. Takes long</td>
+<td>Long work, or the host doesn't come back</td>
 </tr>
 <tr>
-<td>vSAN component repair delay active</td>
-<td>Delay timer &gt; 0 (objects awaiting repair)</td>
-<td><code>esxcli vsan debug object list \| grep -i degraded</code></td>
-</tr>
-<tr>
-<td>Host hardware alerts</td>
-<td>Any IPMI / iDRAC / ILO critical alerts</td>
-<td>Check hardware OOB console; <code>Get-VMHostHardware -VMHost &lt;name&gt;</code></td>
-</tr>
-<tr>
-<td>vSAN disk group degraded</td>
-<td>Any disk group not fully operational</td>
-<td><code>esxcli vsan storage list</code> → check <code>In CMMDS: true</code> for all disks</td>
-</tr>
-<tr>
-<td>Network uplink down</td>
-<td>Any vmnic with <code>Link: Down</code> on a vSAN or management VMNIC</td>
-<td><code>esxcli network nic list</code></td>
-</tr>
-<tr>
-<td>Active HA failover</td>
-<td>HA failover event in the last 24 h</td>
-<td>vCenter Events → filter <code>com.vmware.vc.ha.VmFailoverSucceededEvent</code></td>
-</tr>
-<tr>
-<td>Unsaved/unpresented snapshots</td>
-<td>Snapshots older than 72 h</td>
-<td><code>Get-VM \| Get-Snapshot \| Where-Object { $_.Created -lt (Get-Date).AddHours(-72) }</code></td>
-</tr>
-<tr>
-<td>DRS fully disabled</td>
-<td>DRS mode is <code>Manual</code> or disabled on maintenance target cluster</td>
-<td><code>(Get-Cluster &lt;name&gt;).DrsAutomationLevel</code></td>
+<td>No data migration</td>
+<td>Copies nothing. <strong>Data can become unreachable</strong></td>
+<td>Don't use it for normal work</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="safe-to-proceed-validation-checklist">Safe-to-Proceed Validation Checklist<a class="headerlink" href="#safe-to-proceed-validation-checklist" title="Permanent link">&para;</a></h2>
-<p>All rows must show <strong>Pass</strong> before placing a host into maintenance mode.</p>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Expected State</th>
-<th>Verified</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN health summary</td>
-<td>Green (no failures)</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>Resync queue</td>
-<td>Empty</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>Capacity free</td>
-<td>&gt; 30%</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>All hosts connected and powered on</td>
-<td>True</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>No critical active alarms</td>
-<td>True</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>HA admission control</td>
-<td>Enabled</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>DRS mode</td>
-<td>FullyAutomated</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>All disk groups healthy</td>
-<td>True</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>Network uplinks all up</td>
-<td>True</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>VMs backed up within RPO</td>
-<td>True</td>
-<td>[ ]</td>
-</tr>
-<tr>
-<td>Change freeze / CAB approval</td>
-<td>Approved</td>
-<td>[ ]</td>
-</tr>
-</tbody>
-</table>
-<p>Once all items are verified, proceed with: <code>Set-VMHost -VMHost &lt;hostname&gt; -State Maintenance</code></p>
-<p>After the host enters maintenance mode, confirm with:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">hostname</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># Expected: ConnectionState: Maintenance</span>
+<p>With <em>Ensure accessibility</em>, a second failure in this time can cost data. So have a backup. If the work takes more than <strong>60 minutes</strong>, vSAN starts to build the missing copies.</p>
+<h2 id="do-it">Do it<a class="headerlink" href="#do-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$h</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s1">'&lt;host&gt;'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># without vSAN</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Set-VMHost</span> <span class="nv">$h</span> <span class="n">-State</span> <span class="n">Maintenance</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># with vSAN</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Set-VMHost</span> <span class="nv">$h</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">EnsureAccessibility</span>
 </code></pre></div>
+<p>If it doesn't get ahead, look which VMs are still there: <code>Get-VM -Location $h | Where-Object PowerState -eq 'PoweredOn'</code>. Common reasons: a connected CD, a rule that binds the VM to the host, or DRS isn't fully automated.</p>
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>Set-VMHost $h -State Connected</code></li>
+<li>Wait until vSAN has finished copying: <code>esxcli vsan debug resync summary get</code></li>
+<li>Run the <a href="../cluster-state-validation/">check</a> again and compare</li>
+<li>Only then the <strong>next</strong> host</li>
+</ol>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode/check-the-data-migration-capabilities-of-a-host-in-the-vsan-cluster.html">pre-check</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode.html">maintenance mode with vSAN</a>, <a href="https://knowledge.broadcom.com/external/article/377708">take a host out for a time</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ha-admission-control/">HA admission control</a></li>
+<li><a href="../drs-vmotion-behavior/">DRS and vMotion</a></li>
+</ul>
 
 
 
@@ -8389,7 +8269,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:03:25 UTC"><span class="timeago" datetime="2026-12-22T09:03:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:03:25 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

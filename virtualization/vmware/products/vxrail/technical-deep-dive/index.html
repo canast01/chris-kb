@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail Technical Deep Dive reference covering Overview, Platform Role, Core Components, Main Dependencies, Ports and Protocols and 7 more sections.">
+        <meta name="description" content="How the parts of a VxRail cluster belong together, which part to check first for each problem, and where to find the details.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Technical Deep Dive", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/technical-deep-dive/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail Technical Deep Dive reference covering Overview, Platform Role, Core Components, Main Dependencies, Ports and Protocols and 7 more sections.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Technical Deep Dive", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/technical-deep-dive/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How the parts of a VxRail cluster belong together, which part to check first for each problem, and where to find the details.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail Technical Deep Dive - Chris KB" />
-<meta property="og:description" content="VxRail Technical Deep Dive reference covering Overview, Platform Role, Core Components, Main Dependencies, Ports and Protocols and 7 more sections." />
+<meta property="og:description" content="How the parts of a VxRail cluster belong together, which part to check first for each problem, and where to find the details." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/technical-deep-dive/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/technical-deep-dive/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail Technical Deep Dive - Chris KB" />
-<meta property="twitter:description" content="VxRail Technical Deep Dive reference covering Overview, Platform Role, Core Components, Main Dependencies, Ports and Protocols and 7 more sections." />
+<meta property="twitter:description" content="How the parts of a VxRail cluster belong together, which part to check first for each problem, and where to find the details." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/technical-deep-dive/index.png" />
 </head>
   
@@ -9698,194 +9698,111 @@
 
 <h1 id="vxrail-technical-deep-dive">VxRail Technical Deep Dive<a class="headerlink" href="#vxrail-technical-deep-dive" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VxRail Technical Deep Dive reference covering Overview, Platform Role, Core Components, Main Dependencies, Ports and Protocols and 7 more sections.</p>
-<p><em>Applies to: VxRail 7.x · 8.x</em></p>
+<p>Which part does what, and where to look first.</p>
+<p><em>Applies to: VxRail 8.0.x</em></p>
 </div>
 <p><img alt="VxRail Technical Deep Dive diagram: VxRail Manager, vCenter, Hosts with ESXi, vSAN: disks of all hosts together, iDRAC: hardware" src="kroki-generated-454b0ade-06b4-34c9-91c5-9ff955650842.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>VxRail is part of the virtualization platform. This page is for technical operations, troubleshooting, upgrade planning, and support handoff.</p>
-<h2 id="platform-role">Platform Role<a class="headerlink" href="#platform-role" title="Permanent link">&para;</a></h2>
-<p>VxRail is a Dell integrated HCI platform built on VMware vSphere and vSAN with Dell lifecycle, hardware, and support integration.</p>
-<h2 id="core-components">Core Components<a class="headerlink" href="#core-components" title="Permanent link">&para;</a></h2>
-<ul>
-<li>VxRail Manager</li>
-<li>vCenter</li>
-<li>ESXi hosts</li>
-<li>vSAN cluster</li>
-<li>Dell hardware</li>
-<li>iDRAC</li>
-<li>Lifecycle services</li>
-<li>Support bundle tooling</li>
-<li>Secure Remote Services / support connectivity</li>
-</ul>
-<h2 id="main-dependencies">Main Dependencies<a class="headerlink" href="#main-dependencies" title="Permanent link">&para;</a></h2>
-<ul>
-<li>DNS resolution</li>
-<li>NTP/time sync</li>
-<li>Authentication source</li>
-<li>Management network</li>
-<li>Storage access</li>
-<li>Certificate trust</li>
-<li>Monitoring</li>
-<li>Backup/recovery process</li>
-<li>Vendor support access</li>
-</ul>
-<h2 id="ports-and-protocols">Ports and Protocols<a class="headerlink" href="#ports-and-protocols" title="Permanent link">&para;</a></h2>
+<h2 id="the-parts">The parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Use</th>
-<th>Protocol</th>
-<th>Port</th>
+<th>Part</th>
+<th>Does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VxRail Manager UI/API</td>
-<td>HTTPS</td>
-<td>443</td>
+<td><strong>VxRail Manager</strong></td>
+<td>A VM. Builds and extends the cluster, updates <strong>everything together</strong></td>
 </tr>
 <tr>
 <td>vCenter</td>
-<td>HTTPS</td>
-<td>443</td>
+<td>Manages hosts and VMs. VxRail Manager appears here as a plug-in</td>
 </tr>
 <tr>
-<td>ESXi host management</td>
-<td>HTTPS</td>
-<td>443</td>
+<td>ESXi</td>
+<td>Runs the VMs</td>
+</tr>
+<tr>
+<td>vSAN</td>
+<td>Makes one datastore from the disks of all hosts</td>
 </tr>
 <tr>
 <td>iDRAC</td>
-<td>HTTPS</td>
-<td>443</td>
-</tr>
-<tr>
-<td>DNS</td>
-<td>TCP/UDP</td>
-<td>53</td>
-</tr>
-<tr>
-<td>NTP</td>
-<td>UDP</td>
-<td>123</td>
+<td>Watches the hardware, also when the host is off</td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-logs">Key Logs<a class="headerlink" href="#key-logs" title="Permanent link">&para;</a></h2>
-<ul>
-<li>VxRail Manager logs</li>
-<li>Lifecycle operation logs</li>
-<li>Support bundles</li>
-<li>ESXi logs</li>
-<li>vCenter logs</li>
-<li>iDRAC hardware logs</li>
-</ul>
-<h2 id="health-checks">Health Checks<a class="headerlink" href="#health-checks" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm management access.</li>
-<li>Review current alarms.</li>
-<li>Review recent failed tasks.</li>
-<li>Validate DNS and NTP.</li>
-<li>Confirm certificate status.</li>
-<li>Check service health.</li>
-<li>Check capacity and performance.</li>
-<li>Confirm monitoring data is current.</li>
-<li>Review recent changes.</li>
-</ul>
-<h2 id="useful-commands">Useful Commands<a class="headerlink" href="#useful-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/localhost-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-marvin
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>journalctl<span class="w"> </span>-xe
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>https://&lt;vxrail-manager&gt;/rest/vxm/v1/system<span class="w">   </span><span class="c1"># documented in Dell's VxRail API cookbook; curl asks for the password</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>The most important rule:</strong> update ESXi, vCenter (if VxRail manages it), drivers and firmware <strong>only through VxRail</strong>. The versions are tested together. Single updates break this.</p>
+<h2 id="if-a-part-fails">If a part fails<a class="headerlink" href="#if-a-part-fails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Fails</th>
+<th>Meanwhile</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>VxRail Manager</td>
+<td>VMs keep running. No updates and no new nodes</td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td>VMs keep running, HA works. No DRS, no VxRail functions</td>
+</tr>
+<tr>
+<td>One host</td>
+<td>HA starts its VMs on other hosts</td>
+</tr>
+<tr>
+<td>iDRAC</td>
+<td>VMs keep running. Hardware can't be watched</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="common-failure-points">Common Failure Points<a class="headerlink" href="#common-failure-points" title="Permanent link">&para;</a></h2>
-<ul>
-<li>LCM pre-check failure</li>
-<li>Bundle compatibility issue</li>
-<li>Hardware warning</li>
-<li>vSAN health issue</li>
-<li>VxRail Manager service issue</li>
-<li>Support bundle failure</li>
-<li>iDRAC connectivity issue</li>
-<li>DNS/NTP issue</li>
-</ul>
-<h2 id="troubleshooting-workflow">Troubleshooting Workflow<a class="headerlink" href="#troubleshooting-workflow" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Confirm the impact and scope.</li>
-<li>Check recent changes.</li>
-<li>Review alerts, tasks, and events.</li>
-<li>Validate DNS, NTP, authentication, and certificates.</li>
-<li>Check service status.</li>
-<li>Check storage and network dependencies.</li>
-<li>Review logs.</li>
-<li>Capture screenshots, timestamps, errors, and task IDs.</li>
-<li>Escalate with clean evidence if needed.</li>
-</ol>
-<h2 id="upgrade-and-compatibility-notes">Upgrade and Compatibility Notes<a class="headerlink" href="#upgrade-and-compatibility-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check product interoperability before upgrades.</li>
-<li>Confirm supported version path.</li>
-<li>Confirm backup or rollback method.</li>
-<li>Confirm maintenance window.</li>
-<li>Run pre-checks before change work.</li>
-<li>Validate health after the change.</li>
-<li>Document version before and after.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="where-to-look-first">Where to look first<a class="headerlink" href="#where-to-look-first" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Problem</th>
+<th>Page</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep versions aligned.</td>
-<td>Keep versions aligned.</td>
+<td>Update stops</td>
+<td><a href="../troubleshooting/lcm-failures/">Update failures</a></td>
 </tr>
 <tr>
-<td>Keep certificates tracked.</td>
-<td>Keep certificates tracked.</td>
+<td>VxRail Manager doesn't answer</td>
+<td><a href="../troubleshooting/manager-unavailable/">Manager not available</a></td>
 </tr>
 <tr>
-<td>Keep DNS and NTP clean.</td>
-<td>Keep DNS and NTP clean.</td>
+<td>Disks or data</td>
+<td><a href="../troubleshooting/vsan-alerts/">vSAN alerts</a></td>
 </tr>
 <tr>
-<td>Keep alerting actionable.</td>
-<td>Keep alerting actionable.</td>
+<td>Network</td>
+<td><a href="../troubleshooting/network-alerts/">Network alerts</a></td>
 </tr>
 <tr>
-<td>Document support ownership.</td>
-<td>Document support ownership.</td>
+<td>Hardware</td>
+<td><a href="../hardware/">Hardware</a></td>
 </tr>
 <tr>
-<td>Avoid undocumented changes.</td>
-<td>Avoid undocumented changes.</td>
+<td>Help from Dell</td>
+<td><a href="../troubleshooting/escalation/">Escalation</a></td>
 </tr>
 </tbody>
 </table>
+<p><strong>Always check first:</strong> time and names (<a href="../../../topics/time-dns-validation/">DNS and NTP</a>), free space and expired certificates.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../architecture/how-it-works/">How VxRail works</a></li>
+<li><a href="../architecture/ports/">Network ports</a></li>
+<li><a href="../lifecycle/upgrade-planning/">Plan an update</a></li>
+</ul>
 
 
 
@@ -9908,7 +9825,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

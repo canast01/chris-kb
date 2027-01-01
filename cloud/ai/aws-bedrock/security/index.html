@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all...">
+        <meta name="description" content="Secure Amazon Bedrock: allow only chosen models, private network access, guardrails with their limits, encryption and the audit trail.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Security", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Security", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Secure Amazon Bedrock: allow only chosen models, private network access, guardrails with their limits, encryption and the audit trail.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Bedrock Security - Chris KB" />
-<meta property="og:description" content="Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all..." />
+<meta property="og:description" content="Secure Amazon Bedrock: allow only chosen models, private network access, guardrails with their limits, encryption and the audit trail." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/aws-bedrock/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Bedrock Security - Chris KB" />
-<meta property="twitter:description" content="Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all..." />
+<meta property="twitter:description" content="Secure Amazon Bedrock: allow only chosen models, private network access, guardrails with their limits, encryption and the audit trail." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/security/index.png" />
 </head>
   
@@ -7221,6 +7221,20 @@
       
       
       
+        <span class="md-tag">ai</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">aws</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7233,167 +7247,106 @@
 
 <h1 id="bedrock-security">Bedrock Security<a class="headerlink" href="#bedrock-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all layers for production deployments handling sensitive data.</p>
-<p><em>Applies to: AWS Bedrock</em></p>
+<p>Who may use which model, with which data?</p>
+<p><em>Applies to: Amazon Bedrock</em></p>
 </div>
-<p><img alt="Bedrock Security diagram: IAM Policies, VPC Endpoints, Encryption, Guardrails, Audit and Compliance, AWS Bedrock Core" src="kroki-generated-07cb2a69-f8c3-3999-aa48-2337e91c2290.svg" /></p>
+<p><img alt="Bedrock Security diagram: Person or application, IAM: may use this model?, Private endpoint, Guardrail checks the question, Model, Guardrail checks the answer" src="kroki-generated-bebdecf1-c2e9-35be-b982-ce86d9d033ac.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Rights to change IAM, network and Bedrock</li>
+<li>A list: which application needs which model, and which data goes in</li>
+<li>Test each change outside production first</li>
 </ul>
-<hr />
-<h2 id="iam-policies">IAM Policies<a class="headerlink" href="#iam-policies" title="Permanent link">&para;</a></h2>
-<p>Follow least-privilege: grant only the model IDs and actions required for each workload.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AllowSpecificModelInvoke"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"bedrock:InvokeModel"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bedrock:InvokeModelWithResponseStream"</span><span class="p">],</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="s2">"arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="p">]</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DenyAllOtherModels"</span><span class="p">,</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bedrock:InvokeModel"</span><span class="p">,</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">"NotResource"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">        </span><span class="s2">"arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">      </span><span class="p">]</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">}</span>
+<h2 id="1-allow-only-chosen-models">1. Allow only chosen models<a class="headerlink" href="#1-allow-only-chosen-models" title="Permanent link">&para;</a></h2>
+<p>Models switch themselves on with the first call. Without a limit, everybody with Bedrock rights can use <strong>all</strong>, also the expensive ones. The policy is on <a href="../model-access/#allow-only-some-models">Model access</a>.</p>
+<ul>
+<li>Applications: <strong>IAM roles</strong>. No keys in code.</li>
+<li>Long API keys: only for trying out. Forbid them in production with a service control policy.</li>
+</ul>
+<h2 id="2-private-network">2. Private network<a class="headerlink" href="#2-private-network" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span>--vpc-endpoint-type<span class="w"> </span>Interface<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;<span class="w"> </span>--subnet-ids<span class="w"> </span>&lt;subnet-1&gt;<span class="w"> </span>&lt;subnet-2&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--security-group-ids<span class="w"> </span>&lt;sg-id&gt;<span class="w"> </span>--private-dns-enabled<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.&lt;region&gt;.bedrock-runtime
 </code></pre></div>
-<p>Agent execution roles additionally need <code>bedrock:InvokeAgent</code> and permissions for any downstream services (Lambda, S3, DynamoDB).</p>
-<h2 id="vpc-endpoints">VPC Endpoints<a class="headerlink" href="#vpc-endpoints" title="Permanent link">&para;</a></h2>
-<p>Use interface VPC endpoints to keep traffic off the public internet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a Bedrock VPC endpoint</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--vpc-id<span class="w"> </span>vpc-0abc1234<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.us-east-1.bedrock-runtime<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--vpc-endpoint-type<span class="w"> </span>Interface<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--subnet-ids<span class="w"> </span>subnet-0abc1234<span class="w"> </span>subnet-0def5678<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--security-group-ids<span class="w"> </span>sg-0abc1234<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--private-dns-enabled<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Also create endpoint for the bedrock (control plane) service</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--vpc-id<span class="w"> </span>vpc-0abc1234<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.us-east-1.bedrock<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--vpc-endpoint-type<span class="w"> </span>Interface<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--subnet-ids<span class="w"> </span>subnet-0abc1234<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--private-dns-enabled
-</code></pre></div>
-<p>Attach an endpoint policy to restrict which principals and models can be accessed via the endpoint.</p>
-<h2 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
-<th>Default</th>
-<th>Customer-Managed Key</th>
+<th>Ending of the name</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Data in transit</td>
-<td>TLS 1.2+ always on</td>
-<td>Not configurable</td>
+<td><code>bedrock-runtime</code></td>
+<td>Calls to models</td>
 </tr>
 <tr>
-<td>Invocation log data at rest (S3)</td>
-<td>SSE-S3</td>
-<td>SSE-KMS with CMK</td>
+<td><code>bedrock</code></td>
+<td>Settings</td>
 </tr>
 <tr>
-<td>Provisioned Throughput model copies</td>
-<td>AWS-managed key</td>
-<td>CMK via <code>--customModelKmsKeyId</code></td>
+<td><code>bedrock-agent-runtime</code></td>
+<td>Questions to knowledge bases and agents</td>
 </tr>
 <tr>
-<td>Knowledge Base vector store</td>
-<td>Depends on store</td>
-<td>Configure CMK in OpenSearch/Aurora</td>
+<td><code>bedrock-agent</code></td>
+<td>Settings of knowledge bases and agents</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable CMK on invocation logs S3 bucket</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-encryption<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--bucket<span class="w"> </span>my-bedrock-logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--server-side-encryption-configuration<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">    "Rules": [{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">      "ApplyServerSideEncryptionByDefault": {</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">        "SSEAlgorithm": "aws:kms",</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">        "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/KEY_ID"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">      }</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">    }]</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="guardrails">Guardrails<a class="headerlink" href="#guardrails" title="Permanent link">&para;</a></h2>
-<p>Guardrails enforce content policies on both input prompts and model responses.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>create-guardrail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"production-guardrail"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--content-policy-config<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s1">    "filtersConfig": [</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">      {"type": "SEXUAL", "inputStrength": "HIGH", "outputStrength": "HIGH"},</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">      {"type": "VIOLENCE", "inputStrength": "MEDIUM", "outputStrength": "HIGH"},</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">      {"type": "PROMPT_ATTACK", "inputStrength": "HIGH", "outputStrength": "NONE"}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    ]</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--sensitive-information-policy-config<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">    "piiEntitiesConfig": [</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">      {"type": "EMAIL", "action": "ANONYMIZE"},</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">      {"type": "CREDIT_DEBIT_CARD_NUMBER", "action": "BLOCK"}</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s1">    ]</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--blocked-input-messaging<span class="w"> </span><span class="s2">"I cannot process this request."</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span>--blocked-outputs-messaging<span class="w"> </span><span class="s2">"The response was blocked by policy."</span>
-</code></pre></div>
-<p>Apply the guardrail ARN when invoking a model:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>bedrock-runtime<span class="w"> </span>invoke-model<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--model-id<span class="w"> </span><span class="s2">"anthropic.claude-3-sonnet-20240229-v1:0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--guardrail-identifier<span class="w"> </span><span class="s2">"arn:aws:bedrock:us-east-1:123456789012:guardrail/GUARD_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--guardrail-version<span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"anthropic_version":"bedrock-2023-05-31","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>output.json
-</code></pre></div>
-<h2 id="audit-and-compliance">Audit and Compliance<a class="headerlink" href="#audit-and-compliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Enable CloudTrail for Bedrock API calls</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>create-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--name<span class="w"> </span>bedrock-audit-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--s3-bucket-name<span class="w"> </span>my-cloudtrail-bucket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--is-multi-region-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--enable-log-file-validation
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Search for Bedrock invocation events</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>EventSource,AttributeValue<span class="o">=</span>bedrock.amazonaws.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'24 hours ago'</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[*].{Time:EventTime,User:Username,Event:EventName}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>The security group must allow port 443 from your application. Each endpoint costs money each hour.</p>
+<h2 id="3-guardrails">3. Guardrails<a class="headerlink" href="#3-guardrails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Part</th>
+<th>Stops</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
+<td>Content filters</td>
+<td>Hate, violence, sexual content, attacks on the prompt</td>
+</tr>
+<tr>
+<td>Denied topics</td>
+<td>Themes you name</td>
+</tr>
+<tr>
+<td>Sensitive information</td>
+<td>Blocks or hides names, card numbers and more</td>
+</tr>
+<tr>
+<td>Grounding check</td>
+<td>Answers that aren't in your documents</td>
 </tr>
 </tbody>
 </table>
-</div>
+<ul>
+<li>A guardrail works <strong>only if the call names it</strong>. With the IAM condition <code>bedrock:GuardrailIdentifier</code> you can force it.</li>
+<li>Use a fixed version, not <code>DRAFT</code>.</li>
+<li>It isn't perfect. Don't give a model data that this user may not see.</li>
+</ul>
+<h2 id="4-keys-and-logs">4. Keys and logs<a class="headerlink" href="#4-keys-and-logs" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Data is encrypted. With your <strong>own KMS key</strong> you control who can read guardrails, knowledge bases and logs.</li>
+<li><strong>CloudTrail</strong> shows who called which model. Calls to agents and knowledge bases are <em>data events</em>: you must switch them on.</li>
+<li>What people typed is only in the <a href="../monitoring/">invocation log</a>.</li>
+</ul>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A role without rights gets <code>AccessDeniedException</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A model that isn't allowed can't be called</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> From the private network, the name of the service gives a <strong>private</strong> address</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test question with a card number is blocked or hidden</li>
+</ul>
+<p>Sources: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html">private endpoints</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html">guardrails</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html">CloudTrail</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html">data protection</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../monitoring/">Monitoring</a></li>
+<li><a href="../model-access/">Model access</a></li>
+</ul>
 
 
 
@@ -7416,7 +7369,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes...">
+        <meta name="description" content="Find lost packets on ESXi: small and large ping, network card counters, MTU, VLAN and cable checks, with commands that only read.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Packet Loss Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/network-packet-loss/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Packet Loss Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/network-packet-loss/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find lost packets on ESXi: small and large ping, network card counters, MTU, VLAN and cable checks, with commands that only read.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Network Packet Loss Validation - Chris KB" />
-<meta property="og:description" content="Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes..." />
+<meta property="og:description" content="Find lost packets on ESXi: small and large ping, network card counters, MTU, VLAN and cable checks, with commands that only read." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/network-packet-loss/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/network-packet-loss/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Network Packet Loss Validation - Chris KB" />
-<meta property="twitter:description" content="Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes..." />
+<meta property="twitter:description" content="Find lost packets on ESXi: small and large ping, network card counters, MTU, VLAN and cable checks, with commands that only read." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/network-packet-loss/index.png" />
 </head>
   
@@ -8151,133 +8151,91 @@
 
 <h1 id="network-packet-loss-validation">Network Packet Loss Validation<a class="headerlink" href="#network-packet-loss-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes and Fixes and 1 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>vMotion is slow, vSAN shows a network error, or VMs lose their connection.</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
 <p><img alt="Network Packet Loss Validation diagram: Small ping OK?, Check VLAN, cable and port, Large ping OK?, MTU isn&#x27;t the same on the whole path" src="kroki-generated-52a400d4-33ab-39e5-a5b4-7a2f238e2342.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
+<h2 id="1-small-ping-then-large-ping">1. Small ping, then large ping<a class="headerlink" href="#1-small-ping-then-large-ping" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w">              </span><span class="c1"># find the right vmk</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>&lt;address<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>other<span class="w"> </span>host&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;address<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>other<span class="w"> </span>host&gt;<span class="w">   </span><span class="c1"># MTU 9000</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;address<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>other<span class="w"> </span>host&gt;<span class="w">   </span><span class="c1"># MTU 1500</span>
+</code></pre></div>
+<p><code>-d</code> forbids splitting the packet. The size is the <strong>MTU minus 28</strong>.</p>
+<p>For NSX, test the tunnel network: <code>vmkping -S vxlan -I vmk10 -d -s 1572 &lt;tunnel address of the other host&gt;</code> for an MTU of 1600.</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Dropped packets on vmnic</td>
-<td>Physical NIC, cable, or switch port issue</td>
+<td>Small one fails</td>
+<td>VLAN, cable, address or firewall</td>
 </tr>
 <tr>
-<td>Slow or failed vMotion</td>
-<td>vMotion VMkernel packet loss or high latency</td>
+<td>Only the large one fails</td>
+<td>The MTU is too small <strong>somewhere</strong>: adapter, virtual switch, or a physical switch</td>
 </tr>
 <tr>
-<td>VM intermittent connectivity</td>
-<td>Port group misconfiguration or uplink saturation</td>
-</tr>
-<tr>
-<td>vSAN health: network errors</td>
-<td>vSAN VMkernel path issues</td>
-</tr>
-<tr>
-<td>NSX tunnel flapping</td>
-<td>Geneve underlay MTU mismatch</td>
+<td>Some packets are lost</td>
+<td>Cable, module or an overloaded port</td>
 </tr>
 </tbody>
 </table>
-<h2 id="nic-statistics">NIC Statistics<a class="headerlink" href="#nic-statistics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Per-NIC stats including drops, errors, and CRC errors</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic1
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Key counters to check</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># RX/TX dropped   — driver ring buffer overflow</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># RX/TX errors    — physical layer (cable, SFP, switch)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># RX/TX CRC       — physical layer corruption</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List all NICs and link state</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<h2 id="2-counters-of-the-network-cards">2. Counters of the network cards<a class="headerlink" href="#2-counters-of-the-network-cards" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0
 </code></pre></div>
-<h2 id="vmkping-reachability-and-mtu-testing">vmkping — Reachability and MTU Testing<a class="headerlink" href="#vmkping-reachability-and-mtu-testing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Basic ping from a VMkernel adapter</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>&lt;destination_ip&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Large packet test (MTU validation — 8972 bytes = 9000 MTU minus headers)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;destination_ip&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># vSAN VMkernel MTU test</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;peer_vsan_vmk_ip&gt;
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># vMotion VMkernel latency test</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>-c<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;target_host_vmk1_ip&gt;
-</code></pre></div>
-<p>Packet loss should always be <strong>zero</strong>. Any loss requires investigation before proceeding with maintenance.</p>
-<h2 id="powercli-network-checks">PowerCLI Network Checks<a class="headerlink" href="#powercli-network-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Physical NIC link state for all hosts in a cluster</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nv">$h</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nb">Get-VMHostNetworkAdapter</span> <span class="n">-VMHost</span> <span class="nv">$h</span> <span class="n">-Physical</span> <span class="p">|</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Host"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$h</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">BitRatePerSec</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"LinkUp"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">LinkSpeed</span> <span class="o">-ne</span> <span class="nv">$null</span><span class="p">}}</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># VMkernel adapters and their tagging</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Get-VMHostNetworkAdapter</span> <span class="n">-VMHost</span> <span class="s2">"&lt;host&gt;"</span> <span class="n">-VMKernel</span> <span class="p">|</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">IP</span><span class="p">,</span> <span class="n">VMotionEnabled</span><span class="p">,</span> <span class="n">ManagementTrafficEnabled</span><span class="p">,</span> <span class="n">VsanTrafficEnabled</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># Portgroup VLAN assignments</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">Get-VirtualPortGroup</span> <span class="n">-VMHost</span> <span class="s2">"&lt;host&gt;"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VLanId</span>
-</code></pre></div>
-<h2 id="common-causes-and-fixes">Common Causes and Fixes<a class="headerlink" href="#common-causes-and-fixes" title="Permanent link">&para;</a></h2>
+<p>Run it twice, a minute apart. <strong>Only numbers that grow matter.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Cause</th>
-<th>Detection</th>
-<th>Fix</th>
+<th>Counter</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>MTU mismatch</td>
-<td><code>vmkping -d -s 8972</code> fails</td>
-<td>Align MTU on vSwitch, physical switch, and NIC</td>
+<td>CRC errors</td>
+<td>Cable, optical module, switch port</td>
 </tr>
 <tr>
-<td>NIC queue full</td>
-<td><code>esxcli network nic stats</code> shows drops</td>
-<td>Reduce load or enable receive-side scaling (RSS)</td>
+<td>Receive errors, missed</td>
+<td>Driver, firmware, too much traffic</td>
 </tr>
 <tr>
-<td>Bad cable/SFP</td>
-<td>CRC errors in NIC stats</td>
-<td>Replace cable or SFP</td>
-</tr>
-<tr>
-<td>Uplink saturation</td>
-<td>High TX/RX utilisation</td>
-<td>Add uplink or redistribute workloads</td>
-</tr>
-<tr>
-<td>Wrong VLAN on portgroup</td>
-<td>VMs in same subnet can't communicate</td>
-<td>Fix VLAN ID in portgroup config</td>
-</tr>
-<tr>
-<td>Spanning tree topology change</td>
-<td>Transient loss after switch change</td>
-<td>Enable PortFast on host-facing switch ports</td>
+<td>Dropped</td>
+<td>Too much traffic, or a VM that can't keep up</td>
 </tr>
 </tbody>
 </table>
-<h2 id="ongoing-monitoring">Ongoing Monitoring<a class="headerlink" href="#ongoing-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Watch NIC stats (refresh every 2s)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="s2">"esxcli network nic stats get -n vmnic0 | grep -E 'Dropped|Error|CRC'"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Or use esxtop for real-time network metrics</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxtop<span class="w">   </span><span class="c1"># press 'n' to switch to network view</span>
+<h2 id="3-which-vm-or-uplink">3. Which VM or uplink?<a class="headerlink" href="#3-which-vm-or-uplink" title="Permanent link">&para;</a></h2>
+<p><code>esxtop</code>, then <code>n</code>: the columns <code>%DRPTX</code> and <code>%DRPRX</code> should be 0. If only one VM has losses, look inside this VM: number of processors, VMXNET3 driver, receive buffers.</p>
+<h2 id="4-all-hosts-at-once">4. All hosts at once<a class="headerlink" href="#4-all-hosts-at-once" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostNetworkAdapter</span> <span class="n">-Physical</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">BitRatePerSec</span><span class="p">,</span> <span class="n">FullDuplex</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Name</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostNetworkAdapter</span> <span class="n">-VMKernel</span> <span class="p">|</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">IP</span><span class="p">,</span> <span class="n">Mtu</span><span class="p">,</span> <span class="n">VMotionEnabled</span><span class="p">,</span> <span class="n">VsanTrafficEnabled</span>
 </code></pre></div>
+<p>Speed 0 means: no link. Look for a host that is different from the others.</p>
+<h2 id="repair">Repair<a class="headerlink" href="#repair" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Same MTU on adapter, virtual switch and <strong>each</strong> physical switch</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VLAN allowed on <strong>all</strong> uplinks, not only on the first one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Switch ports to hosts are set as <em>edge</em> ports (PortFast)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Replace cable or module if CRC errors grow</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Driver and firmware fit the <a href="https://compatibilityguide.broadcom.com/">Compatibility Guide</a></li>
+</ul>
+<p><strong>One uplink bad?</strong> Take only this one out of use, and test again. Be sure that the other one works first.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../drs-vmotion-behavior/">DRS and vMotion</a></li>
+<li><a href="../storage-latency-troubleshooting/">Storage latency</a></li>
+</ul>
 
 
 
@@ -8300,7 +8258,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

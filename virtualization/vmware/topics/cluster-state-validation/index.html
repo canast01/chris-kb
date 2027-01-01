@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Quick checks to confirm a vSphere cluster is healthy before and after changes.">
+        <meta name="description" content="One read-only PowerCLI script and a few vSAN commands to compare a vSphere cluster before and after a change.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cluster State Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/cluster-state-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Quick checks to confirm a vSphere cluster is healthy before and after changes.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cluster State Validation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/cluster-state-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "One read-only PowerCLI script and a few vSAN commands to compare a vSphere cluster before and after a change.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cluster State Validation - Chris KB" />
-<meta property="og:description" content="Quick checks to confirm a vSphere cluster is healthy before and after changes." />
+<meta property="og:description" content="One read-only PowerCLI script and a few vSAN commands to compare a vSphere cluster before and after a change." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/cluster-state-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/cluster-state-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cluster State Validation - Chris KB" />
-<meta property="twitter:description" content="Quick checks to confirm a vSphere cluster is healthy before and after changes." />
+<meta property="twitter:description" content="One read-only PowerCLI script and a few vSAN commands to compare a vSphere cluster before and after a change." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/cluster-state-validation/index.png" />
 </head>
   
@@ -8151,118 +8151,92 @@
 
 <h1 id="cluster-state-validation">Cluster State Validation<a class="headerlink" href="#cluster-state-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Quick checks to confirm a vSphere cluster is healthy before and after changes.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>The same quick checks before and after each change.</p>
+<p><em>Applies to: vSphere and vSAN 7, 8 and 9</em></p>
 </div>
 <p><img alt="Cluster State Validation diagram: Check the cluster, All healthy?, Repair first, Make the change, Same checks again, compare, yes" src="kroki-generated-ca62e3eb-6e9f-3883-8a41-d6db51e55a1f.svg" /></p>
-<h2 id="host-connectivity">Host Connectivity<a class="headerlink" href="#host-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># All hosts should show ConnectionState: Connected, PowerState: PoweredOn</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">OverallStatus</span> <span class="p">|</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">Sort-Object</span> <span class="n">Name</span>
+<h2 id="check-a-cluster">Check a cluster<a class="headerlink" href="#check-a-cluster" title="Permanent link">&para;</a></h2>
+<p>This only reads. It saves the result, so that you can compare it later.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$name</span> <span class="p">=</span> <span class="s1">'&lt;cluster&gt;'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$c</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="nv">$name</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$h</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$c</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$on</span> <span class="p">=</span> <span class="nv">$h</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionState</span> <span class="o">-eq</span> <span class="s1">'Connected'</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Flag any non-Connected hosts</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-ne</span> <span class="s2">"Connected"</span> <span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">Time</span>          <span class="p">=</span> <span class="nb">Get-Date</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">HA</span>            <span class="p">=</span> <span class="nv">$c</span><span class="p">.</span><span class="n">HAEnabled</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="n">AdmissionCtrl</span> <span class="p">=</span> <span class="nv">$c</span><span class="p">.</span><span class="n">HAAdmissionControlEnabled</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">DRS</span>           <span class="p">=</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$c</span><span class="p">.</span><span class="n">DrsEnabled</span><span class="p">)</span><span class="s2"> </span><span class="p">$(</span><span class="nv">$c</span><span class="p">.</span><span class="n">DrsAutomationLevel</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  <span class="n">Hosts</span>         <span class="p">=</span> <span class="nv">$h</span><span class="p">.</span><span class="n">Count</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  <span class="n">Connected</span>     <span class="p">=</span> <span class="nv">$on</span><span class="p">.</span><span class="n">Count</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  <span class="n">VMsOn</span>         <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$c</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">PowerState</span> <span class="o">-eq</span> <span class="s1">'PoweredOn'</span><span class="p">).</span><span class="n">Count</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="n">CpuPct</span>        <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="nv">$on</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">CpuUsageMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">/(</span><span class="nv">$on</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">CpuTotalMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  <span class="n">MemPct</span>        <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*(</span><span class="nv">$on</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">MemoryUsageGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">/(</span><span class="nv">$on</span><span class="p">|</span><span class="nb">Measure-Object</span> <span class="n">MemoryTotalGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  <span class="n">Builds</span>        <span class="p">=</span> <span class="p">(</span><span class="nv">$h</span><span class="p">.</span><span class="n">Build</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">-Unique</span><span class="p">)</span> <span class="n">-join</span> <span class="s1">', '</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Tee-Object</span> <span class="n">-Variable</span> <span class="nb">r </span><span class="p">|</span> <span class="nb">Format-List</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nv">$r</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">".\$name-state.csv"</span> <span class="n">-Append</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c"># open alarms</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nv">$c</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">Object</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span> <span class="n">-Property</span> <span class="n">Name</span><span class="p">).</span><span class="n">Name</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">Alarm</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Alarm</span><span class="p">).</span><span class="n">Info</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Status</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span><span class="p">;</span> <span class="n">Since</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Time</span> <span class="p">}</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="ha-and-drs-status">HA and DRS Status<a class="headerlink" href="#ha-and-drs-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check HA and DRS are enabled and configured</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Check HA admission control</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Configuration</span> <span class="p">|</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">DasConfig</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="nb">Select-Object</span> <span class="n">AdmissionControlEnabled</span><span class="p">,</span> <span class="n">FailoverLevel</span>
+<p><strong>With vSAN</strong>, on one host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w">                         </span><span class="c1"># member count is right?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w">                 </span><span class="c1"># all green?</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get<span class="w">     </span><span class="c1"># only "healthy" has objects</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get<span class="w">            </span><span class="c1"># nothing left to copy</span>
 </code></pre></div>
-<h2 id="active-alarms">Active Alarms<a class="headerlink" href="#active-alarms" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># List all triggered alarms across the cluster</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$alarms</span> <span class="p">=</span> <span class="nv">$cluster</span> <span class="p">|</span> <span class="nb">Get-View</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">$alarms</span><span class="p">.</span><span class="n">TriggeredAlarmState</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">Entity</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">).</span><span class="n">Name</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">Alarm</span>  <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Alarm</span><span class="p">).</span><span class="n">Info</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">Status</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">Time</span>   <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Time</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="p">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="vsan-cluster-health">vSAN Cluster Health<a class="headerlink" href="#vsan-cluster-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On any ESXi host in the cluster</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check object health</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Degraded\|Absent"</span>
-</code></pre></div>
-<h2 id="resource-utilisation">Resource Utilisation<a class="headerlink" href="#resource-utilisation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># CPU and memory headroom per cluster</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nv">$c</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nv">$hosts</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$c</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="nv">$cpuUsedGHz</span>  <span class="p">=</span> <span class="p">(</span><span class="nv">$hosts</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">CpuUsageMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span> <span class="p">/</span> <span class="n">1000</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="nv">$cpuTotalGHz</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$hosts</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">CpuTotalMhz</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span> <span class="p">/</span> <span class="n">1000</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nv">$memUsedGB</span>   <span class="p">=</span> <span class="p">(</span><span class="nv">$hosts</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">MemoryUsageGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nv">$memTotalGB</span>  <span class="p">=</span> <span class="p">(</span><span class="nv">$hosts</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">MemoryTotalGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="n">Cluster</span>      <span class="p">=</span> <span class="nv">$c</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>        <span class="s2">"CPU Used %"</span>  <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$cpuUsedGHz</span> <span class="p">/</span> <span class="nv">$cpuTotalGHz</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="s2">"Mem Used %"</span>  <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$memUsedGB</span> <span class="p">/</span> <span class="nv">$memTotalGB</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="p">}</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="drs-migration-recommendations">DRS Migration Recommendations<a class="headerlink" href="#drs-migration-recommendations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># List pending DRS recommendations</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span> <span class="p">|</span> <span class="nb">Get-View</span><span class="p">).</span><span class="n">GetRecommendation</span><span class="p">()</span> <span class="p">|</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ReasonText</span> <span class="o">-match</span> <span class="s2">"DRS"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nb">Select-Object</span> <span class="n">ReasonText</span><span class="p">,</span> <span class="n">Rating</span>
-</code></pre></div>
-<h2 id="healthy-state-checklist">Healthy State Checklist<a class="headerlink" href="#healthy-state-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="good-result">Good result<a class="headerlink" href="#good-result" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Expected</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All hosts ConnectionState</td>
-<td>Connected</td>
+<td>Hosts and connected hosts</td>
+<td>The same number</td>
 </tr>
 <tr>
-<td>All hosts PowerState</td>
-<td>PoweredOn</td>
+<td>HA, admission control</td>
+<td>On</td>
 </tr>
 <tr>
-<td>HA enabled</td>
-<td>True</td>
+<td>DRS</td>
+<td>On, fully automated</td>
 </tr>
 <tr>
-<td>DRS automation</td>
-<td>FullyAutomated</td>
+<td>Builds</td>
+<td><strong>One</strong> build. More only during an upgrade</td>
 </tr>
 <tr>
-<td>No triggered alarms</td>
-<td>0 critical/warning alarms</td>
+<td>VMs switched on</td>
+<td>The same before and after</td>
 </tr>
 <tr>
-<td>vSAN health</td>
-<td>All green</td>
+<td>CPU and memory</td>
+<td>Room for one host less: with 4 equal hosts below 75%</td>
 </tr>
 <tr>
-<td>CPU utilisation</td>
-<td>&lt; 70% average</td>
+<td>Alarms</td>
+<td>None that nobody can explain</td>
 </tr>
 <tr>
-<td>Memory utilisation</td>
-<td>&lt; 80% average</td>
-</tr>
-<tr>
-<td>No active DRS recommendations</td>
-<td>0 pending</td>
+<td>vSAN</td>
+<td>Healthy, no copying</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Not good? Repair it first</strong>, and only then start the change. Otherwise you won't know afterwards what caused a problem.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../time-dns-validation/">Time and DNS</a></li>
+<li><a href="../ha-admission-control/">HA admission control</a></li>
+</ul>
 
 
 
@@ -8285,7 +8259,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

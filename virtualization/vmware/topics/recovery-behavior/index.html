@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Understanding what normal recovery looks like prevents unnecessary intervention during incidents.">
+        <meta name="description" content="What is normal after a host, storage or network failure in vSphere and vSAN, how long each step takes, and when to get help.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Behavior Expectations", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/recovery-behavior/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Understanding what normal recovery looks like prevents unnecessary intervention during incidents.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Behavior Expectations", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/recovery-behavior/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What is normal after a host, storage or network failure in vSphere and vSAN, how long each step takes, and when to get help.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Recovery Behavior Expectations - Chris KB" />
-<meta property="og:description" content="Understanding what normal recovery looks like prevents unnecessary intervention during incidents." />
+<meta property="og:description" content="What is normal after a host, storage or network failure in vSphere and vSAN, how long each step takes, and when to get help." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/recovery-behavior/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/recovery-behavior/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Recovery Behavior Expectations - Chris KB" />
-<meta property="twitter:description" content="Understanding what normal recovery looks like prevents unnecessary intervention during incidents." />
+<meta property="twitter:description" content="What is normal after a host, storage or network failure in vSphere and vSAN, how long each step takes, and when to get help." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/recovery-behavior/index.png" />
 </head>
   
@@ -8151,175 +8151,89 @@
 
 <h1 id="recovery-behavior-expectations">Recovery Behavior Expectations<a class="headerlink" href="#recovery-behavior-expectations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Understanding what normal recovery looks like prevents unnecessary intervention during incidents.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>What is normal after a failure, and when to worry.</p>
+<p><em>Applies to: vSphere and vSAN 7, 8 and 9</em></p>
 </div>
 <p><img alt="Recovery Behavior Expectations diagram: Host fails, HA notices, VMs start on other hosts, vSAN waits, normally 60 minutes, Host is back?" src="kroki-generated-23eed214-b895-3407-9897-badbb6e8299f.svg" /></p>
-<h2 id="after-host-failure">After Host Failure<a class="headerlink" href="#after-host-failure" title="Permanent link">&para;</a></h2>
+<h2 id="a-host-fails">A host fails<a class="headerlink" href="#a-host-fails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>Expected Behavior</th>
-<th>Timeframe</th>
+<th>When</th>
+<th>What</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HA detection</td>
-<td>vCenter marks host as unreachable</td>
-<td>0–30 seconds</td>
+<td>After about 15 to 18 seconds</td>
+<td>HA decides that the host is dead</td>
 </tr>
 <tr>
-<td>HA restart</td>
-<td>FDM restarts VMs on remaining hosts</td>
-<td>1–5 minutes</td>
+<td>Then</td>
+<td>HA starts the VMs on other hosts, the most important ones first</td>
 </tr>
 <tr>
-<td>VM boot</td>
-<td>Guest OS boots normally</td>
-<td>1–3 minutes</td>
+<td>Some minutes later</td>
+<td>Systems and applications in the VMs are ready</td>
 </tr>
 <tr>
-<td>vSAN resync</td>
-<td>If vSAN — rebuild begins for affected components</td>
-<td>Minutes to hours (data-dependent)</td>
-</tr>
-<tr>
-<td>DRS rebalance</td>
-<td>DRS may initiate vMotions to rebalance</td>
-<td>Within 5–15 minutes</td>
+<td>After 60 minutes</td>
+<td>If the host is still away, vSAN builds the missing copies</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Monitor HA restart events</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"VmRestartedByHA"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Vm</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">FullFormattedMessage</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Check current host state</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
-</code></pre></div>
-<h2 id="after-storage-failure">After Storage Failure<a class="headerlink" href="#after-storage-failure" title="Permanent link">&para;</a></h2>
+<p><strong>Don't change vSAN in the first hour.</strong> The host may come back, and then only the changes are copied.</p>
+<h2 id="a-host-has-lost-its-network">A host has lost its network<a class="headerlink" href="#a-host-has-lost-its-network" title="Permanent link">&para;</a></h2>
+<p>After about <strong>30 seconds</strong> without contact, and if it can't ping its isolation address, the host calls itself <strong>isolated</strong>. What happens to its VMs is your choice: <a href="../host-isolation-response/">Host isolation</a>.</p>
+<h2 id="storage-is-gone">Storage is gone<a class="headerlink" href="#storage-is-gone" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>Expected Behavior</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Path marked dead</td>
-<td><code>esxcli storage core path list</code> shows <code>State: dead</code></td>
+<td><strong>APD</strong>: all paths down</td>
+<td>The host doesn't know if the storage comes back</td>
+<td>It tries for <strong>140 seconds</strong>. After that VMs keep waiting, other work stops</td>
 </tr>
 <tr>
-<td>APD declared</td>
-<td>After 140 seconds of all paths down (APD)</td>
-</tr>
-<tr>
-<td>PDL declared</td>
-<td>If array signals permanent loss via SCSI sense code</td>
-</tr>
-<tr>
-<td>VMs paused</td>
-<td>APD/PDL triggers HA response (if configured)</td>
-</tr>
-<tr>
-<td>Object rebuild (vSAN)</td>
-<td>New replica created on remaining disk capacity</td>
+<td><strong>PDL</strong>: device lost</td>
+<td>The array says it's gone for good</td>
+<td>The host stops trying</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check path states on ESXi host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State:|Device:"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># APD/PDL events in vmkernel log</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"APD\|PDL\|lost path"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<p>HA can restart these VMs on another host, if <strong>VM Component Protection</strong> is on. It's in the cluster under <em>Failures and responses</em>.</p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># VMs that HA has restarted</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">6</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">5000</span> <span class="p">|</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s1">'VmRestartedOnAlternateHostEvent'</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">EventTypeId</span> <span class="o">-match</span> <span class="s1">'ha.*restart'</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
 </code></pre></div>
-<p><strong>Do not rescan storage unnecessarily during a recovery</strong> — it can delay path re-establishment.</p>
-<h2 id="after-network-failure">After Network Failure<a class="headerlink" href="#after-network-failure" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>Expected Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Link down detected</td>
-<td>vmkernel.log logs "Link down" immediately</td>
-</tr>
-<tr>
-<td>HA heartbeat breaks</td>
-<td>After 10 seconds without heartbeat, HA considers host isolated</td>
-</tr>
-<tr>
-<td>Isolation response</td>
-<td>Host executes configured isolation response (leave/power off/shutdown)</td>
-</tr>
-<tr>
-<td>Alarms</td>
-<td>Alarm storm for disconnected VMs and host</td>
-</tr>
-<tr>
-<td>Recovery</td>
-<td>Once link restored, host reconnects to vCenter within 60–120 seconds</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Check for recent network isolation events</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">1000</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"DasHostIsolated"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get<span class="w">    </span><span class="c1"># vSAN: which objects aren't healthy</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get<span class="w">           </span><span class="c1"># vSAN: how much is left to copy</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: dead"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL"</span><span class="w"> </span>/var/log/vobd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
 </code></pre></div>
-<h2 id="after-vsan-component-failure">After vSAN Component Failure<a class="headerlink" href="#after-vsan-component-failure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Resync activity (normal after component failure)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Object health — degraded objects mean rebuild in progress</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Do NOT remove a second disk until resync completes</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Total Bytes"</span>
-</code></pre></div>
-<h2 id="recovery-performance-impact">Recovery Performance Impact<a class="headerlink" href="#recovery-performance-impact" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Performance Impact</th>
-<th>Duration</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HA restart</td>
-<td>Affected VMs fully stopped during restart</td>
-<td>Minutes</td>
-</tr>
-<tr>
-<td>vSAN resync</td>
-<td>Up to 30% IOPS reduction during rebuild</td>
-<td>Hours</td>
-</tr>
-<tr>
-<td>NIC failover (teaming)</td>
-<td>Brief (&lt;1s) packet loss during failover</td>
-<td>Sub-second</td>
-</tr>
-<tr>
-<td>vMotion</td>
-<td>10–15% overhead on source host during transfer</td>
-<td>Minutes per VM</td>
-</tr>
-</tbody>
-</table>
-<h2 id="when-to-escalate">When to Escalate<a class="headerlink" href="#when-to-escalate" title="Permanent link">&para;</a></h2>
+<h2 id="get-help-when">Get help when<a class="headerlink" href="#get-help-when" title="Permanent link">&para;</a></h2>
 <ul>
-<li>HA restarts still in progress after 15 minutes</li>
-<li>vSAN resync has not started 10 minutes after host failure</li>
-<li>APD not resolved after storage path recovery</li>
-<li>VM fails to power on with "insufficient resources" after HA restart</li>
+<li>VMs are still off after 15 minutes</li>
+<li>An object is <strong>inaccessible</strong>. That can mean data is lost, so change nothing</li>
+<li>The host has been away for more than an hour and vSAN <strong>doesn't</strong> start copying</li>
+<li>A <strong>second</strong> host or disk fails while vSAN is copying</li>
+</ul>
+<p><strong>While vSAN is copying:</strong> no other host into maintenance mode, and pull no disk.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/web-services-sdk-programming-guide/resource-management/managing-ha-clusters/failure-detection-and-host-network-isolation.html">host failure and isolation</a>, <a href="https://knowledge.broadcom.com/external/article/322784">isolation times</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-storage/managing-esxi-storage-devices/identifying-esxi-storage-connectivity-problems/handling-apd-conditions.html">APD</a>, <a href="https://knowledge.broadcom.com/external/article/327031">vSAN repair time</a>, <a href="https://www.yellow-bricks.com/2025/03/13/vsphere-ha-restart-times-how-long-does-it-actually-take">HA times in detail</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../host-isolation-response/">Host isolation</a></li>
+<li><a href="../scenarios/vm-inaccessible-ha-failover/">A VM is gone after a host failure</a></li>
 </ul>
 
 
@@ -8343,7 +8257,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

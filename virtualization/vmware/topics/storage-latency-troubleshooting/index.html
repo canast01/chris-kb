@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths...">
+        <meta name="description" content="Find out why storage is slow in vSphere: read esxtop, check paths, vSAN resync and snapshots, and know which team to call.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Latency Troubleshooting (VMware)", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/storage-latency-troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Latency Troubleshooting (VMware)", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/storage-latency-troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out why storage is slow in vSphere: read esxtop, check paths, vSAN resync and snapshots, and know which team to call.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage Latency Troubleshooting (VMware) - Chris KB" />
-<meta property="og:description" content="Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths..." />
+<meta property="og:description" content="Find out why storage is slow in vSphere: read esxtop, check paths, vSAN resync and snapshots, and know which team to call." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/storage-latency-troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/storage-latency-troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage Latency Troubleshooting (VMware) - Chris KB" />
-<meta property="twitter:description" content="Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths..." />
+<meta property="twitter:description" content="Find out why storage is slow in vSphere: read esxtop, check paths, vSAN resync and snapshots, and know which team to call." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/storage-latency-troubleshooting/index.png" />
 </head>
   
@@ -8151,155 +8151,122 @@
 
 <h1 id="storage-latency-troubleshooting-vmware">Storage Latency Troubleshooting (VMware)<a class="headerlink" href="#storage-latency-troubleshooting-vmware" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths, Step 3: Check for vSAN Resync or Rebuild, Step 4: Queue Depth and Congestion and 3 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>VMs are slow. Is it the array, the host or the VM?</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
 <p><img alt="Storage Latency Troubleshooting (VMware) diagram: esxtop: which value is high?, DAVG: array, path or disk, KAVG: queue in the host, None: look inside the VM" src="kroki-generated-96a090f6-bdb3-362c-ac64-11b57c385f02.svg" /></p>
-<h2 id="latency-thresholds">Latency Thresholds<a class="headerlink" href="#latency-thresholds" title="Permanent link">&para;</a></h2>
+<h2 id="1-read-esxtop">1. Read esxtop<a class="headerlink" href="#1-read-esxtop" title="Permanent link">&para;</a></h2>
+<p>On the host: <code>esxtop</code>, then <code>u</code> for devices. <code>v</code> shows the VMs.</p>
 <table>
 <thead>
 <tr>
-<th>Latency</th>
-<th>State</th>
-<th>Action</th>
+<th>Column</th>
+<th>Time spent in</th>
+<th>Look closer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>&lt; 5 ms</td>
-<td>Excellent</td>
-<td>No action</td>
+<td><strong>DAVG</strong></td>
+<td>Array, switches, paths</td>
+<td>Longer than 10 ms for some time</td>
 </tr>
 <tr>
-<td>5–10 ms</td>
-<td>Normal</td>
-<td>No action</td>
+<td><strong>KAVG</strong></td>
+<td>ESXi itself, mostly waiting in the queue</td>
+<td>More than 2 ms. Normal is nearly 0</td>
 </tr>
 <tr>
-<td>10–20 ms</td>
-<td>Warning</td>
-<td>Monitor; identify source</td>
-</tr>
-<tr>
-<td>20–50 ms</td>
-<td>Problem</td>
-<td>Investigate immediately</td>
-</tr>
-<tr>
-<td>&gt; 50 ms</td>
-<td>Severe</td>
-<td>Application timeouts expected — escalate</td>
+<td><strong>GAVG</strong></td>
+<td>Both together: what the VM feels</td>
+<td>Longer than 10 ms for some time</td>
 </tr>
 </tbody>
 </table>
-<h2 id="step-1-identify-affected-vms-and-datastores">Step 1: Identify Affected VMs and Datastores<a class="headerlink" href="#step-1-identify-affected-vms-and-datastores" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Datastores with low free space (often correlates with high latency)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="n">1</span><span class="p">-</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span> <span class="p">|</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="nb">Sort-Object</span> <span class="n">UsedPct</span> <span class="n">-Descending</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># VMs with snapshots (delta VMDKs increase read latency)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">VM</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">,</span><span class="n">2</span><span class="p">)}}</span>
+<p>These are guides, not limits. Fast flash storage should be <strong>far</strong> below them, and large backup reads take longer. <strong>Compare with a normal day.</strong></p>
+<h2 id="2-who-is-affected">2. Who is affected?<a class="headerlink" href="#2-who-is-affected" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Slow</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One VM</td>
+<td>Snapshots, its disks, its own load</td>
+</tr>
+<tr>
+<td>All VMs on one datastore</td>
+<td>This LUN or volume, one very busy VM</td>
+</tr>
+<tr>
+<td>All VMs on one host</td>
+<td>Paths, card, cable of this host</td>
+</tr>
+<tr>
+<td>Everything</td>
+<td>Array, switches, vSAN</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-check">3. Check<a class="headerlink" href="#3-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: dead"</span><span class="w">     </span><span class="c1"># must be 0</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^naa|Path Selection Policy:"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"latency|APD|PDL"</span><span class="w"> </span>/var/log/vobd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get<span class="w">                      </span><span class="c1"># only vSAN</span>
 </code></pre></div>
-<h2 id="step-2-check-storage-paths">Step 2: Check Storage Paths<a class="headerlink" href="#step-2-check-storage-paths" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Path states on the ESXi host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State:|Device:|Adapter:"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># old and large snapshots</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'GB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">)}}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Created</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Dead paths (need recovery or failover)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"State: dead"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Confirm active path count per device</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Active|Device"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Current PSP (Path Selection Policy)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Device:|PSP:"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># full datastores</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreePct'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)}}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">FreePct</span>
 </code></pre></div>
-<h2 id="step-3-check-for-vsan-resync-or-rebuild">Step 3: Check for vSAN Resync or Rebuild<a class="headerlink" href="#step-3-check-for-vsan-resync-or-rebuild" title="Permanent link">&para;</a></h2>
-<p>vSAN resync heavily consumes storage backend IOPS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Active resync (if running — latency will be elevated)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Resync byte count (estimate duration)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Total Bytes|Remaining"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check if objects are degraded</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<h2 id="step-4-queue-depth-and-congestion">Step 4: Queue Depth and Congestion<a class="headerlink" href="#step-4-queue-depth-and-congestion" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Device queue depth</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Queue Full Threshold"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check if devices are hitting queue full</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"queue full\|queue depth\|SCSI cmd abort"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Adjust queue depth for a specific device (requires reboot to persist)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--device<span class="w"> </span>&lt;naa.xxx&gt;<span class="w"> </span>-O<span class="w"> </span><span class="nv">MaxQueueDepth</span><span class="o">=</span><span class="m">32</span>
-</code></pre></div>
-<h2 id="step-5-datastores-on-the-same-lunvolume">Step 5: Datastores on the Same LUN/Volume<a class="headerlink" href="#step-5-datastores-on-the-same-lunvolume" title="Permanent link">&para;</a></h2>
-<p>Multiple datastores sharing an underlying volume compete for IOPS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># LUN to device mapping</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"naa\.|Device Display"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check VAAI support (helps with copy offload and ATS locking)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>vaai<span class="w"> </span>status<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>&lt;naa.xxx&gt;
-</code></pre></div>
-<h2 id="step-6-esxtop-storage-analysis">Step 6: esxtop Storage Analysis<a class="headerlink" href="#step-6-esxtop-storage-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Launch esxtop, switch to storage view</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxtop
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Press 'u' for device view</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Key columns: DAVG/cmd (device latency), KAVG/cmd (kernel latency), QAVG/cmd (queue latency)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># DAVG &gt; 10ms = storage backend issue</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># KAVG &gt; 2ms  = host-side queuing issue</span>
-</code></pre></div>
-<h2 id="common-causes-reference">Common Causes Reference<a class="headerlink" href="#common-causes-reference" title="Permanent link">&para;</a></h2>
+<h2 id="4-repair">4. Repair<a class="headerlink" href="#4-repair" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Cause</th>
-<th>Indicator</th>
-<th>Fix</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN resync</td>
-<td><code>resync list</code> shows bytes remaining</td>
-<td>Wait for completion; avoid additional disk removal</td>
+<td>Dead path</td>
+<td>Check cable, module, zoning and the port on the array</td>
 </tr>
 <tr>
-<td>Snapshot chain</td>
-<td>Delta VMDK in <code>ls -lah</code> is large</td>
-<td>Remove/consolidate snapshots</td>
+<td>Old snapshot</td>
+<td>Delete it at a quiet time. That causes load too. <strong>Never cancel it</strong></td>
 </tr>
 <tr>
-<td>Dead paths</td>
-<td><code>path list</code> shows dead state</td>
-<td>Rescan adapters; check physical SAN connectivity</td>
+<td>One very busy VM</td>
+<td>Move it, or set an IOPS limit</td>
 </tr>
 <tr>
-<td>Queue depth saturation</td>
-<td>vmkernel.log "queue full"</td>
-<td>Reduce queue depth per device or balance VMs</td>
+<td>vSAN is copying</td>
+<td>Wait. Don't start other maintenance</td>
 </tr>
 <tr>
-<td>Storage array overload</td>
-<td>DAVG high on all VMs</td>
-<td>Redistribute VMs; check array CPU/cache hit rate</td>
+<td>KAVG is high</td>
+<td>Too much work for one device: spread VMs over more datastores</td>
 </tr>
 <tr>
-<td>All-Paths-Down (APD)</td>
-<td>APD in vmkernel.log</td>
-<td>Recover connectivity; check SAN zoning and HBAs</td>
-</tr>
-<tr>
-<td>Thin provisioning overcommit</td>
-<td>Datastore &gt; 90% used</td>
-<td>Add capacity immediately — thin disks can pause on overcommit</td>
+<td>Backup at the same time</td>
+<td>Start fewer jobs together</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Don't change queue depths on a guess.</strong> Follow the guide of your array vendor.</p>
+<h2 id="give-the-storage-team">Give the storage team<a class="headerlink" href="#give-the-storage-team" title="Permanent link">&para;</a></h2>
+<p>Time, host, name of the device (<code>naa…</code>), DAVG and KAVG, and what changed. With it they can compare your numbers with the array.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/344099">esxtop for storage</a>, <a href="https://knowledge.broadcom.com/external/article/382249">reading esxtop</a>, <a href="https://blogs.vmware.com/cloud-foundation/2012/05/30/troubleshooting-storage-performance-in-vsphere-part-1-the-basics">KAVG guide</a>, <a href="https://knowledge.broadcom.com/external/article/318825">snapshots</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../network-packet-loss/">Packet loss</a></li>
+<li><a href="../snapshot-impact/">Snapshots</a></li>
+</ul>
 
 
 
@@ -8322,7 +8289,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

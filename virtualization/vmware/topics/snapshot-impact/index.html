@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Snapshots are a write-redirect mechanism — they do not freeze data, they redirect writes to a delta disk. This has measurable performance and operational...">
+        <meta name="description" content="What a VMware snapshot does to speed and space, Broadcom limits, how to find old ones and delete them safely, and what to do when it hangs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Snapshot Performance Impact", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/snapshot-impact/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Snapshots are a write-redirect mechanism — they do not freeze data, they redirect writes to a delta disk. This has measurable performance and operational...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Snapshot Performance Impact", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/snapshot-impact/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What a VMware snapshot does to speed and space, Broadcom limits, how to find old ones and delete them safely, and what to do when it hangs.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Snapshot Performance Impact - Chris KB" />
-<meta property="og:description" content="Snapshots are a write-redirect mechanism — they do not freeze data, they redirect writes to a delta disk. This has measurable performance and operational..." />
+<meta property="og:description" content="What a VMware snapshot does to speed and space, Broadcom limits, how to find old ones and delete them safely, and what to do when it hangs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/snapshot-impact/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/snapshot-impact/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Snapshot Performance Impact - Chris KB" />
-<meta property="twitter:description" content="Snapshots are a write-redirect mechanism — they do not freeze data, they redirect writes to a delta disk. This has measurable performance and operational..." />
+<meta property="twitter:description" content="What a VMware snapshot does to speed and space, Broadcom limits, how to find old ones and delete them safely, and what to do when it hangs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/snapshot-impact/index.png" />
 </head>
   
@@ -8151,129 +8151,97 @@
 
 <h1 id="snapshot-performance-impact">Snapshot Performance Impact<a class="headerlink" href="#snapshot-performance-impact" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Snapshots are a write-redirect mechanism — they do not freeze data, they redirect writes to a delta disk. This has measurable performance and operational consequences.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Useful for a few hours, a problem after a few days.</p>
+<p><em>Applies to: vSphere 7, 8 and 9</em></p>
 </div>
-<p><img alt="Snapshot Performance Impact diagram: Threshold boundary" src="kroki-generated-617e5b5d-5938-359a-92a2-6d7366320d68.svg" /></p>
-<h2 id="how-snapshots-work">How Snapshots Work<a class="headerlink" href="#how-snapshots-work" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Base VMDK (read-only once snapshot exists)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  └── Delta disk (-000001.vmdk) — all new writes go here
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        └── Delta disk (-000002.vmdk) — if a second snapshot is taken
-</code></pre></div>
-<p>Every read must check whether the block exists in the delta chain before falling back to the base disk. Chain depth increases read latency.</p>
-<h2 id="performance-impact-by-chain-depth">Performance Impact by Chain Depth<a class="headerlink" href="#performance-impact-by-chain-depth" title="Permanent link">&para;</a></h2>
+<p><img alt="Snapshot Performance Impact diagram: Original disk is no longer changed, New data goes to an extra file, The file grows, reads take longer" src="kroki-generated-eaba0bc4-b351-3108-930c-b487e0b5ef6b.svg" /></p>
+<h2 id="rules-from-broadcom">Rules from Broadcom<a class="headerlink" href="#rules-from-broadcom" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Snapshot Depth</th>
-<th>Typical IOPS Impact</th>
-<th>Typical Latency Impact</th>
+<th></th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 snapshot</td>
-<td>5–10% overhead</td>
-<td>Minimal</td>
+<td>Age</td>
+<td><strong>72 hours</strong> at most</td>
 </tr>
 <tr>
-<td>2–3 snapshots</td>
-<td>10–25% overhead</td>
-<td>Noticeable on I/O-intensive VMs</td>
+<td>Number</td>
+<td>2 or 3 in a chain. 32 is the limit</td>
 </tr>
 <tr>
-<td>4+ snapshots</td>
-<td>25–50%+ overhead</td>
-<td>Significant; backup tools may create multi-snapshot chains</td>
+<td>Backup?</td>
+<td><strong>No.</strong> Without the original disk a snapshot is worth nothing</td>
 </tr>
 <tr>
-<td>32 snapshots</td>
-<td>VMware-imposed maximum</td>
-<td>Near-unusable for write-heavy workloads</td>
+<td>Make the disk larger</td>
+<td><strong>Never</strong> while there is a snapshot</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Never cancel it: that can damage data</td>
 </tr>
 </tbody>
 </table>
-<h2 id="detecting-snapshot-issues">Detecting Snapshot Issues<a class="headerlink" href="#detecting-snapshot-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># List all VMs with snapshots, sorted by snapshot count</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Snapshot</span> <span class="o">-ne</span> <span class="nv">$null</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SnapCount"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="p">(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Measure-Object</span><span class="p">).</span><span class="n">Count</span> <span class="p">}},</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"OldestSnap"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="p">(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Created</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span><span class="p">).</span><span class="n">Created</span> <span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nb">Sort-Object</span> <span class="n">SnapCount</span> <span class="n">-Descending</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Flag snapshots older than 3 days</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">3</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span>
+<p>How much slower a VM gets depends on its load and storage. There is no fixed percentage. vSAN ESA and vVols use another method, which costs much less.</p>
+<h2 id="find">Find<a class="headerlink" href="#find" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># all, oldest first</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Created</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'GB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># extra files without a visible snapshot</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span>
 </code></pre></div>
-<h2 id="consolidation-warnings">Consolidation Warnings<a class="headerlink" href="#consolidation-warnings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Find VMs needing consolidation (orphaned delta files present)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span> <span class="o">-eq</span> <span class="nv">$true</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Trigger consolidation</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-VM</span> <span class="s2">"vm-name"</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="nb">Invoke-Method</span> <span class="n">-Name</span> <span class="n">ConsolidateVMDisks_Task</span>
+<p>Backup programs make snapshots too, and sometimes leave one behind.</p>
+<h2 id="delete-safely">Delete safely<a class="headerlink" href="#delete-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Ask the owner.</strong> Somebody may still need it.</li>
+<li><strong>Is there room?</strong> Nearly full datastore: make room first.</li>
+<li><strong>Choose a quiet time.</strong> Writing back causes load.</li>
+<li>No backup of this VM may be running.</li>
+<li>Delete one:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$s</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-Snapshot</span> <span class="n">-VM</span> <span class="s1">'&lt;vm&gt;'</span> <span class="n">-Name</span> <span class="s1">'&lt;snapshot&gt;'</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$s</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span>      <span class="c"># is it the right one?</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$s</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">1</span><span class="p">)</span> <span class="p">{</span> <span class="nb">Remove-Snapshot</span> <span class="n">-Snapshot</span> <span class="nv">$s</span><span class="p">[</span><span class="n">0</span><span class="p">]</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$true</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"Found </span><span class="p">$(</span><span class="nv">$s</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2">, deleted nothing"</span> <span class="p">}</span>
 </code></pre></div>
-<h2 id="esxtop-identifying-snapshot-latency">esxtop — Identifying Snapshot Latency<a class="headerlink" href="#esxtop-identifying-snapshot-latency" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Connect to host, run esxtop in disk mode</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxtop
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Press 'u' for disk view</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Look for GAVG (guest average latency) &gt; 25ms and DAVG (device latency) &gt; 15ms</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Compare VMs with/without snapshots for correlation</span>
-</code></pre></div>
-<h2 id="backup-induced-snapshots">Backup-Induced Snapshots<a class="headerlink" href="#backup-induced-snapshots" title="Permanent link">&para;</a></h2>
-<p>Backup tools (Veeam, NBU, Commvault) create and delete a snapshot per job run. If the delta disk grows large during backup and consolidation is slow:</p>
+<p><strong>The VM may stop for a moment at the end.</strong> With large snapshots or slow storage this can be long enough to notice. Databases and clusters are sensitive, so tell their owners.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stays at 99%</td>
+<td><strong>Wait.</strong> With large files it takes hours. Look if the disk is still working</td>
+</tr>
+<tr>
+<td>"Consolidation is needed"</td>
+<td><em>Snapshots &gt; Consolidate</em> on the VM, at a quiet time</td>
+</tr>
+<tr>
+<td>"File is locked"</td>
+<td>Often a backup server still holds the disk. Release it there</td>
+</tr>
+<tr>
+<td>Datastore is full</td>
+<td>Don't delete files by hand. Make room, then delete the snapshot</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/318825">best practices</a>, <a href="https://knowledge.broadcom.com/external/article/323397">VM stops while deleting</a>, <a href="https://knowledge.broadcom.com/external/article/341355">stays at 99%</a>, <a href="https://knowledge.broadcom.com/external/article/316575">consolidate</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>I/O is redirected to the delta for the entire backup window.</li>
-<li>Consolidation after backup can cause a "stun" (VM pause of 1–30 seconds) while delta is merged.</li>
+<li><a href="../storage-latency-troubleshooting/">Storage latency</a></li>
+<li><a href="../../reference/gotchas/">Gotchas</a></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Monitor consolidation task progress</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Task</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"ConsolidateVM"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Select-Object</span> <span class="n">ObjectId</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">PercentComplete</span><span class="p">,</span> <span class="n">StartTime</span>
-</code></pre></div>
-<h2 id="storage-impact">Storage Impact<a class="headerlink" href="#storage-impact" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Check total snapshot disk consumption per datastore</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="nv">$ds</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nv">$snaps</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">Datastore</span>     <span class="p">=</span> <span class="nv">$ds</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">FreeSpaceGB</span>   <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$ds</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">SnapshotCount</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$snaps</span> <span class="p">|</span> <span class="nb">Measure-Object</span><span class="p">).</span><span class="n">Count</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="n">SnapshotSizeGB</span><span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$snaps</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">SizeGB</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="p">}</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="policy-and-remediation">Policy and Remediation<a class="headerlink" href="#policy-and-remediation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Threshold</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Snapshot &gt; 3 days old</td>
-<td>Alert; review with VM owner</td>
-</tr>
-<tr>
-<td>Snapshot &gt; 7 days old</td>
-<td>Escalate; delete unless exception approved</td>
-</tr>
-<tr>
-<td>Snapshot chain &gt; 3 deep</td>
-<td>Immediate remediation</td>
-</tr>
-<tr>
-<td>Consolidation needed flag</td>
-<td>Schedule consolidation in next maintenance window</td>
-</tr>
-<tr>
-<td>Delta disk &gt; 50% of base disk</td>
-<td>Emergency — consolidate immediately</td>
-</tr>
-</tbody>
-</table>
 
 
 
@@ -8296,7 +8264,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     

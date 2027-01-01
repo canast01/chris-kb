@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling...">
+        <meta name="description" content="Amazon Bedrock no longer has access requests for most models: what the first call needs, how to limit models, and how to fix AccessDeniedException.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Model Access", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/model-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bedrock Model Access", "url": "https://chrisanastasiadis.com/cloud/ai/aws-bedrock/model-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon Bedrock no longer has access requests for most models: what the first call needs, how to limit models, and how to fix AccessDeniedException.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Bedrock Model Access - Chris KB" />
-<meta property="og:description" content="AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling..." />
+<meta property="og:description" content="Amazon Bedrock no longer has access requests for most models: what the first call needs, how to limit models, and how to fix AccessDeniedException." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/model-access/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/aws-bedrock/model-access/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Bedrock Model Access - Chris KB" />
-<meta property="twitter:description" content="AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling..." />
+<meta property="twitter:description" content="Amazon Bedrock no longer has access requests for most models: what the first call needs, how to limit models, and how to fix AccessDeniedException." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/aws-bedrock/model-access/index.png" />
 </head>
   
@@ -7231,6 +7231,13 @@
         <span class="md-tag">aws</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cloud</span>
+      
+    
   </nav>
 
 
@@ -7240,116 +7247,102 @@
 
 <h1 id="bedrock-model-access">Bedrock Model Access<a class="headerlink" href="#bedrock-model-access" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling models, throughput modes, and quota management.</p>
-<p><em>Applies to: AWS Bedrock</em></p>
+<p>Which models may your account use, and why does a call fail?</p>
+<p><em>Applies to: Amazon Bedrock, commercial AWS Regions</em></p>
 </div>
-<p><img alt="Bedrock Model Access diagram: Same high load all day?, On-demand: pay for what you use, Compare with reserved capacity, yes" src="kroki-generated-6ae06aea-2fa1-3abf-992d-58674cf5f436.svg" /></p>
-<h2 id="enabling-model-access">Enabling Model Access<a class="headerlink" href="#enabling-model-access" title="Permanent link">&para;</a></h2>
-<p>Model access is granted through the Bedrock console under <strong>Model access</strong> or via the API. Access requests for third-party models (Anthropic, Meta, Mistral) may take minutes to hours depending on the provider.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List models and their access status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>list-foundation-models<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'modelSummaries[*].{id:modelId,provider:providerName,status:modelLifecycle.status}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--output<span class="w"> </span>table<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check access status for a specific model</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>get-foundation-model<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--model-identifier<span class="w"> </span><span class="s2">"anthropic.claude-3-5-sonnet-20241022-v2:0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
+<div class="admonition note">
+<p class="admonition-title">The old way is gone</p>
+<p>Since October 2025 you no longer request access on a <em>Model access</em> page. Most models switch themselves on <strong>with the first call</strong>. Only AWS GovCloud (US) still has the page.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>You need the AWS CLI and a role that may use Bedrock.</p>
+<h2 id="what-the-first-call-needs">What the first call needs<a class="headerlink" href="#what-the-first-call-needs" title="Permanent link">&para;</a></h2>
+<p><img alt="What the first call needs diagram: First call of a model, Sold through AWS Marketplace?, Role also needs Marketplace rights, once" src="kroki-generated-a978ce75-106c-37ca-8375-88bd52a7ecf9.svg" /></p>
+<ol>
+<li><strong>An administrator calls the model once</strong>, for example in the Bedrock playground. The background setup can take up to 15 minutes.</li>
+<li><strong>Anthropic models older than Claude Opus 4.7</strong> also need a short form about your use, once for each account. If the management account of your organization sends it, it counts for all accounts.</li>
+<li>After that, applications only need the right to call the model.</li>
+</ol>
+<p><strong>A trap:</strong> in the first 15 minutes a call may work and then fail. Test again later.</p>
+<h2 id="look-and-test">Look and test<a class="headerlink" href="#look-and-test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># models in this Region (only reads)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>list-foundation-models<span class="w"> </span>--region<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'modelSummaries[].[modelId,providerName,modelLifecycle.status]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># one small test. This costs a little</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>bedrock-runtime<span class="w"> </span>converse<span class="w"> </span>--region<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--model-id<span class="w"> </span>&lt;model-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--messages<span class="w"> </span><span class="s1">'[{"role":"user","content":[{"text":"Say OK"}]}]'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--inference-config<span class="w"> </span><span class="nv">maxTokens</span><span class="o">=</span><span class="m">10</span>
 </code></pre></div>
-<p>Access is per-region. A model enabled in <code>us-east-1</code> is not automatically available in <code>eu-west-1</code>.</p>
-<h2 id="on-demand-vs-provisioned-throughput">On-Demand vs Provisioned Throughput<a class="headerlink" href="#on-demand-vs-provisioned-throughput" title="Permanent link">&para;</a></h2>
+<p><code>LEGACY</code> in the list means: AWS will remove this model. Plan the change.</p>
+<h2 id="allow-only-some-models">Allow only some models<a class="headerlink" href="#allow-only-some-models" title="Permanent link">&para;</a></h2>
+<p>Because models switch themselves on, <strong>limit them with rights</strong>. This policy allows one model:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"bedrock:InvokeModel"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bedrock:InvokeModelWithResponseStream"</span><span class="p">],</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:bedrock:&lt;region&gt;::foundation-model/&lt;model-id&gt;"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">}]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>For the whole organization use a service control policy. If you call a model through an <em>inference profile</em>, the policy must allow the profile <strong>and</strong> the model in each Region behind it.</p>
+<h2 id="a-call-fails">A call fails<a class="headerlink" href="#a-call-fails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Description</th>
-<th>Billing</th>
-<th>Use Case</th>
+<th>Message</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>On-Demand</td>
-<td>Pay per input/output token, no commitment</td>
-<td>Per token</td>
-<td>Development, variable workloads</td>
+<td><code>AccessDeniedException</code></td>
+<td>Rights to call, first call with Marketplace rights, form for Anthropic, service control policy</td>
 </tr>
 <tr>
-<td>Provisioned Throughput</td>
-<td>Reserved model units (MU), guaranteed capacity</td>
-<td>Per hour (committed)</td>
-<td>Production, latency-sensitive</td>
+<td>"on-demand throughput isn't supported"</td>
+<td>This model needs an <strong>inference profile</strong> instead of the model ID</td>
 </tr>
 <tr>
-<td>Cross-Region Inference</td>
-<td>Routes to nearest available region</td>
-<td>Per token + small surcharge</td>
-<td>High availability</td>
+<td><code>ThrottlingException</code></td>
+<td>Too many calls: wait longer between tries, or ask for a higher quota</td>
+</tr>
+<tr>
+<td>Model not found</td>
+<td>Is the model offered in this Region?</td>
 </tr>
 </tbody>
 </table>
-<p>For production workloads with predictable traffic, Provisioned Throughput avoids throttling and provides consistent latency.</p>
-<h2 id="provisioned-throughput-setup">Provisioned Throughput Setup<a class="headerlink" href="#provisioned-throughput-setup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a provisioned throughput commitment</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>create-provisioned-model-throughput<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--provisioned-model-name<span class="w"> </span><span class="s2">"prod-claude-sonnet"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--model-id<span class="w"> </span><span class="s2">"anthropic.claude-3-sonnet-20240229-v1:0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--model-units<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--commitment-duration<span class="w"> </span><span class="s2">"SixMonths"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Get the provisioned model ARN for use in InvokeModel calls</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>get-provisioned-model-throughput<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--provisioned-model-id<span class="w"> </span><span class="s2">"prod-claude-sonnet"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'provisionedModelArn'</span>
-</code></pre></div>
-<p>Each Model Unit provides a defined tokens-per-minute (TPM) rate that varies by model. Check the Bedrock pricing page for current MU rates.</p>
-<h2 id="invoking-models">Invoking Models<a class="headerlink" href="#invoking-models" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">bedrock</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="s2">"bedrock-runtime"</span><span class="p">,</span> <span class="n">region_name</span><span class="o">=</span><span class="s2">"us-east-1"</span><span class="p">)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># On-demand invocation</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">bedrock</span><span class="o">.</span><span class="n">invoke_model</span><span class="p">(</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">modelId</span><span class="o">=</span><span class="s2">"anthropic.claude-3-5-sonnet-20241022-v2:0"</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">body</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="s2">"anthropic_version"</span><span class="p">:</span> <span class="s2">"bedrock-2023-05-31"</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="mi">1024</span><span class="p">,</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Summarise this document."</span><span class="p">}]</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="p">}),</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">contentType</span><span class="o">=</span><span class="s2">"application/json"</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">accept</span><span class="o">=</span><span class="s2">"application/json"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="p">[</span><span class="s2">"body"</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"content"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"text"</span><span class="p">])</span>
-</code></pre></div>
-<h2 id="service-quotas">Service Quotas<a class="headerlink" href="#service-quotas" title="Permanent link">&para;</a></h2>
-<p>Default quotas are conservative. Request increases through the Service Quotas console.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List current Bedrock quotas</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>service-quotas<span class="w"> </span>list-service-quotas<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--service-code<span class="w"> </span>bedrock<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Quotas[*].{Name:QuotaName,Value:Value}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Request a quota increase</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>aws<span class="w"> </span>service-quotas<span class="w"> </span>request-service-quota-increase<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--service-code<span class="w"> </span>bedrock<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--quota-code<span class="w"> </span>L-XXXXXXXX<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--desired-value<span class="w"> </span><span class="m">100000</span>
-</code></pre></div>
-<p>Key quotas to monitor: <code>InvokeModel</code> requests per minute (RPM) and tokens per minute (TPM) per model.</p>
-<h2 id="cross-region-inference-profiles">Cross-Region Inference Profiles<a class="headerlink" href="#cross-region-inference-profiles" title="Permanent link">&para;</a></h2>
-<p>Use inference profiles to route to the nearest region automatically:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>bedrock<span class="w"> </span>invoke-model<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--model-id<span class="w"> </span><span class="s2">"us.anthropic.claude-3-5-sonnet-20241022-v2:0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"anthropic_version":"bedrock-2023-05-31","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>output.json
-</code></pre></div>
-<p>The <code>us.</code> prefix denotes the US cross-region inference profile. Use <code>eu.</code> for Europe and <code>ap.</code> for Asia-Pacific.</p>
+<h2 id="how-to-pay">How to pay<a class="headerlink" href="#how-to-pay" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On-demand</strong></td>
+<td>Normal start: pay for what you use</td>
+</tr>
+<tr>
+<td>Batch</td>
+<td>Many requests that can wait</td>
+</tr>
+<tr>
+<td>Provisioned Throughput</td>
+<td>Steady high load. Paid by the hour, <strong>also without use</strong>. Not for every model</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html">AWS: access to models</a>, <a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-automatic-enablement-serverless-foundation-models">AWS: automatic access, October 2025</a>, <a href="https://aws.amazon.com/blogs/security/simplified-amazon-bedrock-model-access">AWS security blog</a></p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../agents/">Agents</a></li>
+<li><a href="../knowledge-bases/">Knowledge bases</a></li>
+</ul>
 
 
 
@@ -7372,7 +7365,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:02:00 UTC"><span class="timeago" datetime="2027-01-01T00:02:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:02:00 UTC">2027-01-01</span>
   </span>
 
     
