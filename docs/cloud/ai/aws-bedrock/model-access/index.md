@@ -1,131 +1,102 @@
 ---
 tags:
-  - aws
   - ai
-description: "AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling..."
+  - aws
+  - cloud
+description: "Amazon Bedrock no longer has access requests for most models: what the first call needs, how to limit models, and how to fix AccessDeniedException."
 ---
 # Bedrock Model Access
 
 <div class="kb-summary">
-AWS Bedrock requires explicit model access to be enabled per AWS account and region. Models are not available by default. This page covers enabling models, throughput modes, and quota management.
+Which models may your account use, and why does a call fail?
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock, commercial AWS Regions*
 </div>
+
+!!! note "The old way is gone"
+    Since October 2025 you no longer request access on a *Model access* page. Most models switch themselves on **with the first call**. Only AWS GovCloud (US) still has the page.
+
+## Before you begin
+
+You need the AWS CLI and a role that may use Bedrock.
+
+## What the first call needs
 
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-q: "Same high load\nall day?"
-o: "On-demand: pay\nfor what you use"
-p: "Compare with\nreserved capacity"
-q -> o: "no"
-q -> p: "yes"
+a: "First call\nof a model"
+b: "Sold through\nAWS Marketplace?"
+c: "Role also needs\nMarketplace rights, once"
+d: "Role needs\nbedrock:InvokeModel"
+e: "Works for everyone\nwith the right to call"
+a -> b
+b -> c: "yes"
+b -> d: "no"
+c -> d
+d -> e
 ```
 
-## Enabling Model Access
+1. **An administrator calls the model once**, for example in the Bedrock playground. The background setup can take up to 15 minutes.
+2. **Anthropic models older than Claude Opus 4.7** also need a short form about your use, once for each account. If the management account of your organization sends it, it counts for all accounts.
+3. After that, applications only need the right to call the model.
 
-Model access is granted through the Bedrock console under **Model access** or via the API. Access requests for third-party models (Anthropic, Meta, Mistral) may take minutes to hours depending on the provider.
+**A trap:** in the first 15 minutes a call may work and then fail. Test again later.
+
+## Look and test
 
 ```bash
-# List models and their access status
-aws bedrock list-foundation-models \
-  --query 'modelSummaries[*].{id:modelId,provider:providerName,status:modelLifecycle.status}' \
-  --output table \
-  --region us-east-1
+# models in this Region (only reads)
+aws bedrock list-foundation-models --region <region> \
+  --query 'modelSummaries[].[modelId,providerName,modelLifecycle.status]' --output table
 
-# Check access status for a specific model
-aws bedrock get-foundation-model \
-  --model-identifier "anthropic.claude-3-5-sonnet-20241022-v2:0" \
-  --region us-east-1
+# one small test. This costs a little
+aws bedrock-runtime converse --region <region> --model-id <model-id> \
+  --messages '[{"role":"user","content":[{"text":"Say OK"}]}]' \
+  --inference-config maxTokens=10
 ```
 
-Access is per-region. A model enabled in `us-east-1` is not automatically available in `eu-west-1`.
+`LEGACY` in the list means: AWS will remove this model. Plan the change.
 
-## On-Demand vs Provisioned Throughput
+## Allow only some models
 
-| Mode | Description | Billing | Use Case |
-|---|---|---|---|
-| On-Demand | Pay per input/output token, no commitment | Per token | Development, variable workloads |
-| Provisioned Throughput | Reserved model units (MU), guaranteed capacity | Per hour (committed) | Production, latency-sensitive |
-| Cross-Region Inference | Routes to nearest available region | Per token + small surcharge | High availability |
+Because models switch themselves on, **limit them with rights**. This policy allows one model:
 
-For production workloads with predictable traffic, Provisioned Throughput avoids throttling and provides consistent latency.
-
-## Provisioned Throughput Setup
-
-```bash
-# Create a provisioned throughput commitment
-aws bedrock create-provisioned-model-throughput \
-  --provisioned-model-name "prod-claude-sonnet" \
-  --model-id "anthropic.claude-3-sonnet-20240229-v1:0" \
-  --model-units 2 \
-  --commitment-duration "SixMonths" \
-  --region us-east-1
-
-# Get the provisioned model ARN for use in InvokeModel calls
-aws bedrock get-provisioned-model-throughput \
-  --provisioned-model-id "prod-claude-sonnet" \
-  --region us-east-1 \
-  --query 'provisionedModelArn'
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+    "Resource": "arn:aws:bedrock:<region>::foundation-model/<model-id>"
+  }]
+}
 ```
 
-Each Model Unit provides a defined tokens-per-minute (TPM) rate that varies by model. Check the Bedrock pricing page for current MU rates.
+For the whole organization use a service control policy. If you call a model through an *inference profile*, the policy must allow the profile **and** the model in each Region behind it.
 
-## Invoking Models
+## A call fails
 
-```python
-import boto3, json
+| Message | Check |
+|---|---|
+| `AccessDeniedException` | Rights to call, first call with Marketplace rights, form for Anthropic, service control policy |
+| "on-demand throughput isn't supported" | This model needs an **inference profile** instead of the model ID |
+| `ThrottlingException` | Too many calls: wait longer between tries, or ask for a higher quota |
+| Model not found | Is the model offered in this Region? |
 
-bedrock = boto3.client("bedrock-runtime", region_name="us-east-1")
+## How to pay
 
-# On-demand invocation
-response = bedrock.invoke_model(
-    modelId="anthropic.claude-3-5-sonnet-20241022-v2:0",
-    body=json.dumps({
-        "anthropic_version": "bedrock-2023-05-31",
-        "max_tokens": 1024,
-        "messages": [{"role": "user", "content": "Summarise this document."}]
-    }),
-    contentType="application/json",
-    accept="application/json"
-)
+| | Good for |
+|---|---|
+| **On-demand** | Normal start: pay for what you use |
+| Batch | Many requests that can wait |
+| Provisioned Throughput | Steady high load. Paid by the hour, **also without use**. Not for every model |
 
-result = json.loads(response["body"].read())
-print(result["content"][0]["text"])
-```
+Sources: [AWS: access to models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html), [AWS: automatic access, October 2025](https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-automatic-enablement-serverless-foundation-models), [AWS security blog](https://aws.amazon.com/blogs/security/simplified-amazon-bedrock-model-access)
 
-## Service Quotas
+## See also
 
-Default quotas are conservative. Request increases through the Service Quotas console.
-
-```bash
-# List current Bedrock quotas
-aws service-quotas list-service-quotas \
-  --service-code bedrock \
-  --query 'Quotas[*].{Name:QuotaName,Value:Value}' \
-  --output table
-
-# Request a quota increase
-aws service-quotas request-service-quota-increase \
-  --service-code bedrock \
-  --quota-code L-XXXXXXXX \
-  --desired-value 100000
-```
-
-Key quotas to monitor: `InvokeModel` requests per minute (RPM) and tokens per minute (TPM) per model.
-
-## Cross-Region Inference Profiles
-
-Use inference profiles to route to the nearest region automatically:
-
-```bash
-aws bedrock invoke-model \
-  --model-id "us.anthropic.claude-3-5-sonnet-20241022-v2:0" \
-  --body '{"anthropic_version":"bedrock-2023-05-31","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}' \
-  --region us-east-1 \
-  output.json
-```
-
-The `us.` prefix denotes the US cross-region inference profile. Use `eu.` for Europe and `ap.` for Asia-Pacific.
+- [Agents](../agents/index.md)
+- [Knowledge bases](../knowledge-bases/index.md)

@@ -1,15 +1,15 @@
 ---
 tags:
-  - aws
   - ai
-description: "Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked..."
+  - aws
+description: "Let a model answer from your own documents with Amazon Bedrock Knowledge Bases: the two kinds, how to sync, ask and test, and how to fix bad answers."
 ---
 # Bedrock Knowledge Bases
 
 <div class="kb-summary">
-Bedrock Knowledge Bases provide retrieval-augmented generation (RAG) by connecting foundation models to your data stored in S3. Documents are chunked, embedded, and stored in a vector store for semantic search at inference time.
+Let a model answer from your own documents.
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock Knowledge Bases*
 </div>
 
 ```d2
@@ -28,119 +28,61 @@ c -> f
 f -> m
 ```
 
-## S3 Data Sources
+## Two kinds
 
-Data sources point to S3 prefixes. Supported formats include PDF, DOCX, TXT, HTML, CSV, and Markdown.
-
-```bash
-# Create a knowledge base (requires an existing vector store, e.g. OpenSearch Serverless)
-aws bedrock-agent create-knowledge-base \
-  --name "product-docs-kb" \
-  --role-arn "arn:aws:iam::123456789012:role/AmazonBedrockExecutionRoleForKnowledgeBase" \
-  --knowledge-base-configuration '{
-    "type": "VECTOR",
-    "vectorKnowledgeBaseConfiguration": {
-      "embeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1"
-    }
-  }' \
-  --storage-configuration '{
-    "type": "OPENSEARCH_SERVERLESS",
-    "opensearchServerlessConfiguration": {
-      "collectionArn": "arn:aws:aoss:us-east-1:123456789012:collection/abc123",
-      "vectorIndexName": "product-docs-index",
-      "fieldMapping": {"vectorField":"embedding","textField":"text","metadataField":"metadata"}
-    }
-  }'
-
-# Add an S3 data source
-aws bedrock-agent create-data-source \
-  --knowledge-base-id "KB123456" \
-  --name "product-docs-s3" \
-  --data-source-configuration '{
-    "type": "S3",
-    "s3Configuration": {"bucketArn":"arn:aws:s3:::my-product-docs"}
-  }'
-```
-
-## Embeddings and Chunking
-
-Bedrock supports several embedding models. Chunking strategy affects retrieval quality significantly.
-
-| Embedding Model | Dimensions | Max Input Tokens | Best For |
-|---|---|---|---|
-| amazon.titan-embed-text-v1 | 1536 | 8192 | General English text |
-| amazon.titan-embed-text-v2:0 | 1024 | 8192 | Multilingual, updated knowledge |
-| cohere.embed-english-v3 | 1024 | 512 | High-accuracy English retrieval |
-| cohere.embed-multilingual-v3 | 1024 | 512 | Non-English documents |
-
-Chunking options: `FIXED_SIZE` (default 300 tokens, 20% overlap), `HIERARCHICAL`, `SEMANTIC`, or `NONE` (one chunk per file).
-
-## Retrieval Configuration
-
-Control how many chunks are retrieved and whether a reranking model is applied.
-
-```python
-import boto3
-
-bedrock_runtime = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
-
-response = bedrock_runtime.retrieve(
-    knowledgeBaseId="KB123456",
-    retrievalQuery={"text": "What is the return policy for electronics?"},
-    retrievalConfiguration={
-        "vectorSearchConfiguration": {
-            "numberOfResults": 5,
-            "overrideSearchType": "HYBRID"   # SEMANTIC | HYBRID
-        }
-    }
-)
-
-for result in response["retrievalResults"]:
-    print(result["score"], result["content"]["text"][:200])
-```
-
-## Syncing Data Sources
-
-After uploading new documents to S3, trigger an ingestion job to re-embed and index content.
-
-```bash
-# Start a sync job
-aws bedrock-agent start-ingestion-job \
-  --knowledge-base-id "KB123456" \
-  --data-source-id "DS789" \
-  --region us-east-1
-
-# Poll until complete
-aws bedrock-agent get-ingestion-job \
-  --knowledge-base-id "KB123456" \
-  --data-source-id "DS789" \
-  --ingestion-job-id "JOB_ID" \
-  --query 'ingestionJob.status'
-```
-
-Ingestion jobs process documents in parallel. Large buckets (10k+ files) can take 30+ minutes. Check `statistics.numberOfDocumentsFailed` in the job response for partial failures.
-
-## Associating with an Agent
-
-```bash
-aws bedrock-agent associate-agent-knowledge-base \
-  --agent-id "AGENTID123" \
-  --agent-version "DRAFT" \
-  --knowledge-base-id "KB123456" \
-  --description "Product documentation for support queries" \
-  --knowledge-base-state "ENABLED"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ConflictException) when calling the AssociateAgentKnowledgeBase operation: Knowledge base is already associated with this agent` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-## Troubleshooting
-
-| Issue | Cause | Resolution |
+| | Managed | Customer-managed |
 |---|---|---|
-| Zero results returned | Documents not synced | Check ingestion job status and failures |
-| Poor relevance | Wrong chunking strategy | Switch to SEMANTIC chunking for prose |
-| Embedding throttling | Too many concurrent sync jobs | Reduce parallelism or request quota increase |
-| `ValidationException` on retrieve | Incorrect index field mapping | Verify vectorField/textField names in storage config |
+| Storage for the search | AWS runs it | You choose and pay it, for example OpenSearch Serverless or S3 Vectors |
+| Models for it | AWS chooses, you can change it | You choose |
+| Good for | **Start here**: AWS recommends it | You need control over the storage |
+
+**Watch the cost:** some storage costs money each hour, also without questions. S3 Vectors is cheap if questions are rare.
+
+## Documents
+
+- Text, Markdown, HTML, Word, Excel, CSV and PDF, up to **50 MB** for each file.
+- They are cut into pieces of about 300 tokens. For long manuals try *hierarchical*.
+- **Clean up first.** Old and double documents give wrong answers.
+- **Who may read what?** Without filters, everyone who can ask gets answers from **all** documents.
+
+## Sync after each change
+
+New files aren't found until you sync. Only changes are processed.
+
+```bash
+aws bedrock-agent list-data-sources --knowledge-base-id <kb-id>
+aws bedrock-agent start-ingestion-job --knowledge-base-id <kb-id> --data-source-id <ds-id>
+aws bedrock-agent list-ingestion-jobs --knowledge-base-id <kb-id> --data-source-id <ds-id> \
+  --query 'ingestionJobSummaries[0].[status,statistics]'
+```
+
+Look at `numberOfDocumentsFailed`. "Complete" doesn't mean that every file worked.
+
+## Ask
+
+First look **only at the pieces it finds**. This is the best test:
+
+```bash
+aws bedrock-agent-runtime retrieve --knowledge-base-id <kb-id> \
+  --retrieval-query text="How do I replace a disk?" \
+  --query 'retrievalResults[].[score,content.text]' --output text
+```
+
+## Bad answers
+
+| You see | Do |
+|---|---|
+| The right piece isn't found | Synced? Try other words. Change how documents are cut |
+| Right piece, wrong answer | Better model, or a clearer instruction |
+| Old information | Delete the old file **and sync** |
+| Nothing at all | Look at failed documents. Scanned PDFs need a *parser* |
+| Invented things | Tell the model to say "I don't know". Use a grounding check in [guardrails](../security/index.md) |
+
+Write down 20 real questions with the right answers. Test them after each change.
+
+Sources: [two kinds](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html), [files](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html), [sync](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html), [storage](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html)
+
+## See also
+
+- [Model access](../model-access/index.md)
+- [Security](../security/index.md)

@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order Matters, VCF (VMware Cloud Foundation) Sequence, Compatibility Matrix..."
+description: "The right order for VMware upgrades: vSphere with vSAN, VCF 5.2 and VCF 9, why the order matters, and what stays available meanwhile."
 ---
 # Upgrade Sequence Reference
 
 <div class="kb-summary">
-Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order Matters, VCF (VMware Cloud Foundation) Sequence, Compatibility Matrix References, Key Version Constraints and 1 more sections.
+What comes first, and why.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9, VCF 5.2 and 9*
 </div>
 
 ```d2
@@ -23,78 +23,50 @@ d: "4. vSAN disk format"
 a -> b -> c -> d
 ```
 
-## Correct Upgrade Order
+## The orders
 
-Upgrading VMware components in the wrong order causes compatibility failures, plugin breakage, and in worst cases requires rollback. Always follow this sequence:
+| Step | vSphere with vSAN | VCF 5.2 | VCF 9 |
+|---|---|---|---|
+| 1 | Products that manage vCenter | SDDC Manager | VCF Operations with its fleet management |
+| 2 | vCenter | Aria Suite Lifecycle | SDDC Manager |
+| 3 | Hosts, one by one | NSX | NSX |
+| 4 | vSAN disk format | vCenter | vCenter |
+| 5 | | ESXi | ESX |
+| 6 | | vSAN disk format | vSAN disk format |
 
-<!-- b1-top -->
-Upgrade order and vSAN rules here come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)).
+**vSphere with NSX, but without VCF:** the order depends on your versions. Look at the [NSX upgrade guide](https://techdocs.broadcom.com/us/en/vmware-cis/nsx.html) and Broadcom's [upgrade order for vSphere 8](https://knowledge.broadcom.com/external/article/308161).
 
-For a standalone vSphere and vSAN cluster, Broadcom's vSAN upgrade steps run in this order:
+## Why it matters
 
-```text
-1. Management components that manage vCenter (for example VCF Operations or Aria products), per their own guides
-2. vCenter
-3. ESX hosts, one at a time through maintenance mode
-4. vSAN disk format and object format, after every host is upgraded
-```
-
-Check each other product (NSX, SRM, backup software) against the
-[Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) before you start.
-
-## Why Order Matters
-
-| Wrong Order | Consequence |
+| Wrong | What happens |
 |---|---|
-| ESXi upgraded before vCenter | vCenter plugin API mismatch; host management may fail |
-| NSX upgraded after ESXi | Kernel module incompatibility if NSX requires specific ESXi build |
-| Aria Operations before vCenter | vCenter adapter may fail to connect post-vCenter upgrade |
-| LCM not upgraded first | Product upgrade wizard blocked — LCM refuses to upgrade products without being current |
-| vSAN format before all hosts upgraded | Mixed-version nodes during format upgrade may cause object inaccessibility |
+| Host before vCenter | vCenter can't manage a host that is newer than itself |
+| vSAN format too early | Older hosts can't read the new format. **There is no way back** |
+| Backup software last | There may be no backups after the upgrade |
+| Parts of VCF by hand | VCF no longer knows its versions, and the next upgrade is blocked |
 
-## VCF (VMware Cloud Foundation) Sequence
+## Before you start
 
-In a VCF environment, SDDC Manager controls the upgrade sequence — do not manually upgrade components:
+- [ ] All versions work together: [Compatibility](../../reference/interoperability/index.md)
+- [ ] The new version is also newer **by date**: [Example](../../reference/lifecycle/index.md#upgrade-paths)
+- [ ] File backup of vCenter, backups of NSX and SDDC Manager
+- [ ] One host can be empty: [HA admission control](../ha-admission-control/index.md)
+- [ ] vSAN is healthy and doesn't copy
 
-```text
-Before the core components: VCF Operations, the VCF Operations fleet management appliance and
-the VCF Operations collector must be on version 9 (upgraded or deployed).
+## What users notice
 
-Core components of the management domain, in order:
-1. SDDC Manager and VMware Cloud Foundation services
-2. NSX Manager and NSX Global Manager instances (if applicable)
-3. vCenter instance
-4. ESX hosts
-```
-
-The management domain must be at VCF 5.0 or later to upgrade to 9.0. Workload domains can be upgraded before or after
-the management domain if all their components are compatible. Afterwards, remove the snapshots you took and back up
-the new components.
-
-
-## Compatibility Matrix References
-
-| Scenario | Matrix to Check |
+| Part | Meanwhile |
 |---|---|
-| vCenter + ESXi version pairing | [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) |
-| NSX + vCenter compatibility | NSX release notes on [Broadcom TechDocs](https://techdocs.broadcom.com/) |
-| ESXi + hardware (HBA, NIC) | [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/) |
-| Aria product compatibility | [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) |
-| VxRail version support | [VxRail Support Docs](https://www.dell.com/support/home/en-us/product-support/product/vxrail-d-series/docs) |
+| vCenter | VMs keep running. You can't manage them, and DRS stops. HA still works |
+| NSX Manager | Networks keep working. You can't change them |
+| Host | VMs move to other hosts first |
+| vSAN disk format | Runs in the background, needs some performance |
 
-## Key Version Constraints
+**Wait between two steps.** Check that everything is green, then go on.
 
-- vCenter and ESX version pairs: check the Product Interoperability Matrix
-- NSX-T: each NSX release certifies specific vCenter and ESXi versions — check release notes
-- SRM and vSphere Replication: check their release notes and the interoperability matrix for supported vCenter versions
-- VxRail LCM bundles are tested against specific VCF/vSphere versions — only upgrade via VxRail LCM
+Sources: [VCF 5.2](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vmware-cloud-foundation-lifecycle-management/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2-lifecycle.html), [VCF order](https://knowledge.broadcom.com/external/article/405275), [VCF 9 documentation](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)
 
-## Maintenance Window Planning
+## See also
 
-| Component | Estimated Downtime | Notes |
-|---|---|---|
-| vCenter | None (management plane only) | vCenter HA: < 5 minutes |
-| NSX Manager | None (data plane survives) | Management plane unavailable during upgrade |
-| ESXi host (each) | None (VMs migrated by DRS) | Allow 20–40 min per host for vMotion evacuation + upgrade |
-| vSAN on-disk format | None | Background operation; monitor the task in the vSphere Client |
-| Aria Operations | None (monitoring gap) | ~30 min collection gap per node |
+- [Versions and end dates](../../reference/lifecycle/index.md)
+- [Plan an upgrade](../../reference/upgrade-readiness/index.md)

@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes..."
+description: "Find lost packets on ESXi: small and large ping, network card counters, MTU, VLAN and cable checks, with commands that only read."
 ---
 # Network Packet Loss Validation
 
 <div class="kb-summary">
-Network Packet Loss Validation reference covering Symptoms, NIC Statistics, vmkping — Reachability and MTU Testing, PowerCLI Network Checks, Common Causes and Fixes and 1 more sections.
+vMotion is slow, vSAN shows a network error, or VMs lose their connection.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
 ```d2
@@ -27,86 +27,67 @@ b -> m: "no"
 b -> c: "yes"
 ```
 
-## Symptoms
+## 1. Small ping, then large ping
 
-| Symptom | Likely Cause |
+```bash
+esxcli network ip interface ipv4 get              # find the right vmk
+vmkping -I vmk2 <address of the other host>
+vmkping -I vmk2 -d -s 8972 <address of the other host>   # MTU 9000
+vmkping -I vmk2 -d -s 1472 <address of the other host>   # MTU 1500
+```
+
+`-d` forbids splitting the packet. The size is the **MTU minus 28**.
+
+For NSX, test the tunnel network: `vmkping -S vxlan -I vmk10 -d -s 1572 <tunnel address of the other host>` for an MTU of 1600.
+
+| Result | Meaning |
 |---|---|
-| Dropped packets on vmnic | Physical NIC, cable, or switch port issue |
-| Slow or failed vMotion | vMotion VMkernel packet loss or high latency |
-| VM intermittent connectivity | Port group misconfiguration or uplink saturation |
-| vSAN health: network errors | vSAN VMkernel path issues |
-| NSX tunnel flapping | Geneve underlay MTU mismatch |
+| Small one fails | VLAN, cable, address or firewall |
+| Only the large one fails | The MTU is too small **somewhere**: adapter, virtual switch, or a physical switch |
+| Some packets are lost | Cable, module or an overloaded port |
 
-## NIC Statistics
+## 2. Counters of the network cards
 
 ```bash
-# Per-NIC stats including drops, errors, and CRC errors
-esxcli network nic stats get -n vmnic0
-esxcli network nic stats get -n vmnic1
-
-# Key counters to check
-# RX/TX dropped   — driver ring buffer overflow
-# RX/TX errors    — physical layer (cable, SFP, switch)
-# RX/TX CRC       — physical layer corruption
-
-# List all NICs and link state
 esxcli network nic list
+esxcli network nic stats get -n vmnic0
 ```
 
-## vmkping — Reachability and MTU Testing
+Run it twice, a minute apart. **Only numbers that grow matter.**
 
-```bash
-# Basic ping from a VMkernel adapter
-vmkping -I vmk0 <destination_ip>
+| Counter | Look at |
+|---|---|
+| CRC errors | Cable, optical module, switch port |
+| Receive errors, missed | Driver, firmware, too much traffic |
+| Dropped | Too much traffic, or a VM that can't keep up |
 
-# Large packet test (MTU validation — 8972 bytes = 9000 MTU minus headers)
-vmkping -I vmk0 -d -s 8972 <destination_ip>
+## 3. Which VM or uplink?
 
-# vSAN VMkernel MTU test
-vmkping -I vmk2 -d -s 8972 <peer_vsan_vmk_ip>
+`esxtop`, then `n`: the columns `%DRPTX` and `%DRPRX` should be 0. If only one VM has losses, look inside this VM: number of processors, VMXNET3 driver, receive buffers.
 
-# vMotion VMkernel latency test
-vmkping -I vmk1 -c 100 <target_host_vmk1_ip>
-```
-
-Packet loss should always be **zero**. Any loss requires investigation before proceeding with maintenance.
-
-## PowerCLI Network Checks
+## 4. All hosts at once
 
 ```powershell
-# Physical NIC link state for all hosts in a cluster
-Get-Cluster "<cluster>" | Get-VMHost | ForEach-Object {
-    $h = $_
-    Get-VMHostNetworkAdapter -VMHost $h -Physical |
-        Select-Object @{N="Host";E={$h.Name}}, Name, BitRatePerSec,
-        @{N="LinkUp";E={$_.ExtensionData.LinkSpeed -ne $null}}
-}
+Get-VMHost | Get-VMHostNetworkAdapter -Physical |
+  Select-Object VMHost, Name, BitRatePerSec, FullDuplex | Sort-Object VMHost, Name
 
-# VMkernel adapters and their tagging
-Get-VMHostNetworkAdapter -VMHost "<host>" -VMKernel |
-    Select-Object Name, IP, VMotionEnabled, ManagementTrafficEnabled, VsanTrafficEnabled
-
-# Portgroup VLAN assignments
-Get-VirtualPortGroup -VMHost "<host>" | Select-Object Name, VLanId
+Get-VMHost | Get-VMHostNetworkAdapter -VMKernel |
+  Select-Object VMHost, Name, IP, Mtu, VMotionEnabled, VsanTrafficEnabled
 ```
 
-## Common Causes and Fixes
+Speed 0 means: no link. Look for a host that is different from the others.
 
-| Cause | Detection | Fix |
-|---|---|---|
-| MTU mismatch | `vmkping -d -s 8972` fails | Align MTU on vSwitch, physical switch, and NIC |
-| NIC queue full | `esxcli network nic stats` shows drops | Reduce load or enable receive-side scaling (RSS) |
-| Bad cable/SFP | CRC errors in NIC stats | Replace cable or SFP |
-| Uplink saturation | High TX/RX utilisation | Add uplink or redistribute workloads |
-| Wrong VLAN on portgroup | VMs in same subnet can't communicate | Fix VLAN ID in portgroup config |
-| Spanning tree topology change | Transient loss after switch change | Enable PortFast on host-facing switch ports |
+## Repair
 
-## Ongoing Monitoring
+- [ ] Same MTU on adapter, virtual switch and **each** physical switch
+- [ ] VLAN allowed on **all** uplinks, not only on the first one
+- [ ] Switch ports to hosts are set as *edge* ports (PortFast)
+- [ ] Replace cable or module if CRC errors grow
+- [ ] Driver and firmware fit the [Compatibility Guide](https://compatibilityguide.broadcom.com/)
 
-```bash
-# Watch NIC stats (refresh every 2s)
-watch -n 2 "esxcli network nic stats get -n vmnic0 | grep -E 'Dropped|Error|CRC'"
+**One uplink bad?** Take only this one out of use, and test again. Be sure that the other one works first.
 
-# Or use esxtop for real-time network metrics
-esxtop   # press 'n' to switch to network view
-```
+## See also
+
+- [DRS and vMotion](../drs-vmotion-behavior/index.md)
+- [Storage latency](../storage-latency-troubleshooting/index.md)

@@ -114,7 +114,7 @@ Add the tags in NSX, under **Inventory → Virtual Machines**. Tags made in vCen
 
 | Fact | What it means for you |
 |---|---|
-| A user group works only as the [**source**](https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/vdefend/vdefend-firewall/4-2/security-administration-guide/security/identity-firewall/identity-firewall-workflow/use-case-configuration-examples.html) of a rule | You can't use it as the destination |
+| A user group works only as the [**source**](https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/vdefend/vdefend-firewall/4-2/vdefend-distributed-firewall/identity-firewall/identity-firewall-workflow.html) of a rule | You can't use it as the destination |
 | Two ways to see sign-ins: the agent in VMware Tools, or the domain controllers' event logs | Broadcom [recommends the agent for VMs](https://knowledge.broadcom.com/external/article/436006/steps-to-troubleshooting-els-event-log-s.html), and the logs for physical computers |
 | A local administrator can [fake who they are](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/common-security.html) | Users mustn't be able to stop or remove the agent. **Don't use this as your only protection** |
 | With the agent, set **Applied To** to the [**destination** group](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/administration-guide/security/identity-firewall/identity-firewall-workflow.html) | It's easy to get wrong |

@@ -1,228 +1,85 @@
 ---
 tags:
   - vmware
-description: "Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1..."
+description: "Is a VM slow because others take its CPU, memory, storage or network? The values to look at in esxtop, with Broadcom guides and what to do."
 ---
 # Resource Contention Modeling
 
 <div class="kb-summary">
-Resource Contention Modeling reference covering CPU Contention, Memory Contention, Storage Latency, Network Contention, Contention Response Actions and 1 more sections.
+A VM is slow. Does it have to wait for something?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Resource Contention Modeling \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "Memory usage %",
-        "zone": "Safe",
-        "val": 90
-      },
-      {
-        "metric": "Memory usage %",
-        "zone": "Alert",
-        "val": 10
-      },
-      {
-        "metric": "RX/TX utilisation",
-        "zone": "Safe",
-        "val": 80
-      },
-      {
-        "metric": "RX/TX utilisation",
-        "zone": "Alert",
-        "val": 20
-      },
-      {
-        "metric": "Packet loss (vmkping)",
-        "zone": "Safe",
-        "val": 0
-      },
-      {
-        "metric": "Packet loss (vmkping)",
-        "zone": "Alert",
-        "val": 100
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "VM is slow"
+b: "Waits for CPU?\n%RDY"
+c: "Memory taken away?\nSWR/s, MCTLSZ"
+d: "Waits for storage?\nGAVG"
+e: "Loses packets?\n%DRPRX"
+f: "Look inside the VM"
+a -> b
+b -> c: "no"
+c -> d: "no"
+d -> e: "no"
+e -> f: "no"
 ```
 
-## CPU Contention
+## The values
 
-**CPU Ready** is the primary indicator: time a vCPU waited in the run queue because the physical CPU was busy.
+Start `esxtop` on the host, then press the key.
 
-| CPU Ready % | State |
+| Key | Column | Look closer from | Means |
+|---|---|---|---|
+| `c` | **%RDY** | 5% **for each processor**; 10% is noticeable | VM is ready, but no processor is free |
+| `c` | %CSTP | 3% | VM has too many processors |
+| `c` | %MLMTD | above 0 | Someone has set a CPU **limit** |
+| `m` | **SWR/s** | above 0 | Host reads memory from disk. Very slow |
+| `m` | MCTLSZ | above 0 | Host takes memory back from the VM |
+| `u` | DAVG, KAVG | [Storage latency](../storage-latency-troubleshooting/index.md) | Storage or queue |
+| `n` | %DRPTX, %DRPRX | above 0 | Lost packets |
+
+**%RDY is a sum.** A VM with 4 processors and 20% has 5% each. Press `e` and type the group number to see each processor.
+
+High ready time alone isn't a problem. It counts only **if the VM is really slow**.
+
+## From vCenter
+
+The chart shows milliseconds, not percent. In the real-time chart, one point is 20 seconds:
+
+**percent = milliseconds ÷ 20,000 × 100 ÷ number of processors**
+
+```powershell
+# waiting time for each running VM, average of the last 5 minutes
+Get-VM | Where-Object PowerState -eq 'PoweredOn' | ForEach-Object {
+  $ms = (Get-Stat -Entity $_ -Stat cpu.ready.summation -Realtime -MaxSamples 15 -ErrorAction SilentlyContinue |
+    Where-Object Instance -eq '' | Measure-Object Value -Average).Average
+  [pscustomobject]@{ VM = $_.Name; Cpus = $_.NumCpu; ReadyPct = [math]::Round($ms / 20000 * 100 / $_.NumCpu, 1) }
+} | Sort-Object ReadyPct -Descending | Select-Object -First 20
+
+# limits that somebody has set. Often forgotten
+Get-VM | Get-VMResourceConfiguration |
+  Where-Object { $_.CpuLimitMhz -ne -1 -or $_.MemLimitGB -ne -1 } |
+  Select-Object VM, CpuLimitMhz, MemLimitGB
+```
+
+## What to do
+
+| Cause | Do |
 |---|---|
-| < 5% | Normal |
-| 5–10% | Monitor |
-| > 10% | Contention — investigate |
-| > 20% | Severe — VM performance severely impacted |
+| Limit is set | Remove it, if nobody needs it |
+| VM has many processors and uses few | Take some away. That often makes it **faster** |
+| One host is full, others aren't | Check DRS: is it fully automated? |
+| All hosts are full | Add a host, or move VMs |
+| Memory is short | Give VMs only what they use, or add memory |
 
-```powershell
-# CPU usage across all hosts
-Get-VMHost | Select-Object Name,
-    @{N="CPUUsageMHz";E={$_.CpuUsageMhz}},
-    @{N="CPUTotalMHz";E={$_.CpuTotalMhz}},
-    @{N="UsedPct";E={[math]::Round($_.CpuUsageMhz / $_.CpuTotalMhz * 100, 1)}}
+Sources: [esxtop values](https://knowledge.broadcom.com/external/article/308290), [size of VMs](https://knowledge.broadcom.com/external/article/438023), [ready time in charts](https://knowledge.broadcom.com/external/article/387750), [limits](https://knowledge.broadcom.com/external/article/326270)
 
-# Per-VM CPU ready (use esxtop or performance charts — not directly queryable via PowerCLI)
-# In esxtop: press 'c' for CPU view — %RDY column
-```
+## See also
 
-```bash
-# esxtop CPU view — look for %RDY > 10
-esxtop   # press 'c', then look at %RDY per world
-```
-
-## Memory Contention
-
-| Indicator | Threshold | Meaning |
-|---|---|---|
-| Balloon (MB) | > 0 | Host reclaiming memory from VMs |
-| Swap rate (MB/s) | > 0 | Severe — swapping to disk, significant performance hit |
-| Memory usage % | > 90% | High — ballooning imminent |
-| Overhead | N/A | Hypervisor overhead, not controllable |
-
-```powershell
-# Memory state per host
-Get-VMHost | Select-Object Name,
-    @{N="MemUsedGB";E={[math]::Round($_.MemoryUsageGB,1)}},
-    @{N="MemTotalGB";E={[math]::Round($_.MemoryTotalGB,1)}},
-    @{N="UsedPct";E={[math]::Round($_.MemoryUsageGB / $_.MemoryTotalGB * 100, 1)}}
-```
-
-```bash
-# esxtop memory view — look for MCTLSZ (balloon) and SWR/s, SWW/s (swapping now)
-esxtop   # press 'm'
-```
-
-## Storage Latency
-
-| Latency | State |
-|---|---|
-| < 10 ms | Normal |
-| 10–20 ms | Warning — monitor under load |
-| > 20 ms | Problem — investigate |
-| > 50 ms | Severe — application timeouts likely |
-
-```powershell
-# Datastore latency (requires performance metrics collection enabled)
-$stats = Get-Stat -Entity (Get-Datastore "<ds_name>") -Stat "datastore.totalReadLatency.average", "datastore.totalWriteLatency.average" -Realtime -MaxSamples 20
-$stats | Select-Object Entity, MetricId, Value, Timestamp
-```
-
-## Network Contention
-
-| Indicator | Threshold | Meaning |
-|---|---|---|
-| Dropped packets | > 0 | NIC ring buffer full or physical issue |
-| RX/TX utilisation | > 80% | NIC saturation — add uplinks |
-| Packet loss (vmkping) | > 0% | Physical or MTU issue |
-
-```bash
-# NIC utilisation
-esxcli network nic stats get -n vmnic0 | grep -E "Bytes|Dropped"
-
-# Real-time: esxtop network view
-esxtop   # press 'n'
-```
-
-## Contention Response Actions
-
-| Resource | Contention | Response |
-|---|---|---|
-| CPU | %RDY > 10% | vMotion VMs to less loaded host; review DRS settings |
-| Memory | Balloon > 0 | vMotion VMs; add RAM; reduce VM memory reservations |
-| Memory | Swap > 0 | Emergency — vMotion immediately; swap = disk I/O |
-| Storage | Latency > 20ms | Check array load; rebalance VMs across datastores |
-| Network | Drops > 0 | Check MTU, cable, uplink saturation |
-
-## DRS Imbalance Score
-
-```powershell
-# DRS migration recommendations pending
-Get-Cluster "<cluster>" | Select-Object Name,
-    @{N="DRSScore";E={$_.ExtensionData.Summary.UsagesSummary.OverallUsage}}
-
-# Review DRS recommendations
-(Get-Cluster "<cluster>").ExtensionData.RecommendedAction
-```
+- [Storage latency](../storage-latency-troubleshooting/index.md)
+- [DRS and vMotion](../drs-vmotion-behavior/index.md)

@@ -1,176 +1,92 @@
 ---
 tags:
+  - ai
+  - aws
   - security
-description: "Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all..."
+description: "Secure Amazon Bedrock: allow only chosen models, private network access, guardrails with their limits, encryption and the audit trail."
 ---
 # Bedrock Security
 
 <div class="kb-summary">
-Security for Bedrock spans IAM access control, network isolation with VPC endpoints, encryption at rest and in transit, and content guardrails. Apply all layers for production deployments handling sensitive data.
+Who may use which model, with which data?
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-external: External / Untrusted {shape: rectangle}
-iam_policies: "IAM Policies" {shape: rectangle}
-vpc_endpoints: "VPC Endpoints" {shape: rectangle}
-encryption: "Encryption" {shape: rectangle}
-guardrails: "Guardrails" {shape: rectangle}
-audit_and_compliance: "Audit and Compliance" {shape: rectangle}
-core: "AWS Bedrock Core" {shape: hexagon}
-
-external -> iam_policies: traffic in
-iam_policies -> vpc_endpoints
-vpc_endpoints -> encryption
-encryption -> guardrails
-guardrails -> audit_and_compliance
-audit_and_compliance -> core: secured path
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Person or application"
+b: "IAM: may use\nthis model?"
+c: "Private endpoint"
+d: "Guardrail checks\nthe question"
+e: "Model"
+f: "Guardrail checks\nthe answer"
+a -> b -> c -> d -> e -> f
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Rights to change IAM, network and Bedrock
+- A list: which application needs which model, and which data goes in
+- Test each change outside production first
 
----
+## 1. Allow only chosen models
 
-## IAM Policies
+Models switch themselves on with the first call. Without a limit, everybody with Bedrock rights can use **all**, also the expensive ones. The policy is on [Model access](../model-access/index.md#allow-only-some-models).
 
-Follow least-privilege: grant only the model IDs and actions required for each workload.
+- Applications: **IAM roles**. No keys in code.
+- Long API keys: only for trying out. Forbid them in production with a service control policy.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AllowSpecificModelInvoke",
-      "Effect": "Allow",
-      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-      "Resource": [
-        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
-      ]
-    },
-    {
-      "Sid": "DenyAllOtherModels",
-      "Effect": "Deny",
-      "Action": "bedrock:InvokeModel",
-      "NotResource": [
-        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
-      ]
-    }
-  ]
-}
-```
-
-Agent execution roles additionally need `bedrock:InvokeAgent` and permissions for any downstream services (Lambda, S3, DynamoDB).
-
-## VPC Endpoints
-
-Use interface VPC endpoints to keep traffic off the public internet.
+## 2. Private network
 
 ```bash
-# Create a Bedrock VPC endpoint
-aws ec2 create-vpc-endpoint \
-  --vpc-id vpc-0abc1234 \
-  --service-name com.amazonaws.us-east-1.bedrock-runtime \
-  --vpc-endpoint-type Interface \
-  --subnet-ids subnet-0abc1234 subnet-0def5678 \
-  --security-group-ids sg-0abc1234 \
-  --private-dns-enabled \
-  --region us-east-1
-
-# Also create endpoint for the bedrock (control plane) service
-aws ec2 create-vpc-endpoint \
-  --vpc-id vpc-0abc1234 \
-  --service-name com.amazonaws.us-east-1.bedrock \
-  --vpc-endpoint-type Interface \
-  --subnet-ids subnet-0abc1234 \
-  --private-dns-enabled
+aws ec2 create-vpc-endpoint --vpc-endpoint-type Interface \
+  --vpc-id <vpc-id> --subnet-ids <subnet-1> <subnet-2> \
+  --security-group-ids <sg-id> --private-dns-enabled \
+  --service-name com.amazonaws.<region>.bedrock-runtime
 ```
 
-Attach an endpoint policy to restrict which principals and models can be accessed via the endpoint.
+| Ending of the name | For |
+|---|---|
+| `bedrock-runtime` | Calls to models |
+| `bedrock` | Settings |
+| `bedrock-agent-runtime` | Questions to knowledge bases and agents |
+| `bedrock-agent` | Settings of knowledge bases and agents |
 
-## Encryption
+The security group must allow port 443 from your application. Each endpoint costs money each hour.
 
-| Layer | Default | Customer-Managed Key |
-|---|---|---|
-| Data in transit | TLS 1.2+ always on | Not configurable |
-| Invocation log data at rest (S3) | SSE-S3 | SSE-KMS with CMK |
-| Provisioned Throughput model copies | AWS-managed key | CMK via `--customModelKmsKeyId` |
-| Knowledge Base vector store | Depends on store | Configure CMK in OpenSearch/Aurora |
+## 3. Guardrails
 
-```bash
-# Enable CMK on invocation logs S3 bucket
-aws s3api put-bucket-encryption \
-  --bucket my-bedrock-logs \
-  --server-side-encryption-configuration '{
-    "Rules": [{
-      "ApplyServerSideEncryptionByDefault": {
-        "SSEAlgorithm": "aws:kms",
-        "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/KEY_ID"
-      }
-    }]
-  }'
-```
+| Part | Stops |
+|---|---|
+| Content filters | Hate, violence, sexual content, attacks on the prompt |
+| Denied topics | Themes you name |
+| Sensitive information | Blocks or hides names, card numbers and more |
+| Grounding check | Answers that aren't in your documents |
 
-## Guardrails
+- A guardrail works **only if the call names it**. With the IAM condition `bedrock:GuardrailIdentifier` you can force it.
+- Use a fixed version, not `DRAFT`.
+- It isn't perfect. Don't give a model data that this user may not see.
 
-Guardrails enforce content policies on both input prompts and model responses.
+## 4. Keys and logs
 
-```bash
-aws bedrock create-guardrail \
-  --name "production-guardrail" \
-  --content-policy-config '{
-    "filtersConfig": [
-      {"type": "SEXUAL", "inputStrength": "HIGH", "outputStrength": "HIGH"},
-      {"type": "VIOLENCE", "inputStrength": "MEDIUM", "outputStrength": "HIGH"},
-      {"type": "PROMPT_ATTACK", "inputStrength": "HIGH", "outputStrength": "NONE"}
-    ]
-  }' \
-  --sensitive-information-policy-config '{
-    "piiEntitiesConfig": [
-      {"type": "EMAIL", "action": "ANONYMIZE"},
-      {"type": "CREDIT_DEBIT_CARD_NUMBER", "action": "BLOCK"}
-    ]
-  }' \
-  --blocked-input-messaging "I cannot process this request." \
-  --blocked-outputs-messaging "The response was blocked by policy."
-```
+- Data is encrypted. With your **own KMS key** you control who can read guardrails, knowledge bases and logs.
+- **CloudTrail** shows who called which model. Calls to agents and knowledge bases are *data events*: you must switch them on.
+- What people typed is only in the [invocation log](../monitoring/index.md).
 
-Apply the guardrail ARN when invoking a model:
+## Check
 
-```bash
-aws bedrock-runtime invoke-model \
-  --model-id "anthropic.claude-3-sonnet-20240229-v1:0" \
-  --guardrail-identifier "arn:aws:bedrock:us-east-1:123456789012:guardrail/GUARD_ID" \
-  --guardrail-version "1" \
-  --body '{"anthropic_version":"bedrock-2023-05-31","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}' \
-  output.json
-```
+- [ ] A role without rights gets `AccessDeniedException`
+- [ ] A model that isn't allowed can't be called
+- [ ] From the private network, the name of the service gives a **private** address
+- [ ] A test question with a card number is blocked or hidden
 
-## Audit and Compliance
+Sources: [private endpoints](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html), [guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html), [CloudTrail](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html), [data protection](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
 
-```bash
-# Enable CloudTrail for Bedrock API calls
-aws cloudtrail create-trail \
-  --name bedrock-audit-trail \
-  --s3-bucket-name my-cloudtrail-bucket \
-  --is-multi-region-trail \
-  --enable-log-file-validation
+## See also
 
-# Search for Bedrock invocation events
-aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=EventSource,AttributeValue=bedrock.amazonaws.com \
-  --start-time $(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ) \
-  --query 'Events[*].{Time:EventTime,User:Username,Event:EventName}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+- [Monitoring](../monitoring/index.md)
+- [Model access](../model-access/index.md)

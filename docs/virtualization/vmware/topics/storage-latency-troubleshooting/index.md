@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths..."
+description: "Find out why storage is slow in vSphere: read esxtop, check paths, vSAN resync and snapshots, and know which team to call."
 ---
 # Storage Latency Troubleshooting (VMware)
 
 <div class="kb-summary">
-Storage Latency Troubleshooting (VMware) reference covering Latency Thresholds, Step 1: Identify Affected VMs and Datastores, Step 2: Check Storage Paths, Step 3: Check for vSAN Resync or Rebuild, Step 4: Queue Depth and Congestion and 3 more sections.
+VMs are slow. Is it the array, the host or the VM?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
 ```d2
@@ -25,105 +25,64 @@ a -> k
 a -> o
 ```
 
-## Latency Thresholds
+## 1. Read esxtop
 
-| Latency | State | Action |
+On the host: `esxtop`, then `u` for devices. `v` shows the VMs.
+
+| Column | Time spent in | Look closer |
 |---|---|---|
-| < 5 ms | Excellent | No action |
-| 5–10 ms | Normal | No action |
-| 10–20 ms | Warning | Monitor; identify source |
-| 20–50 ms | Problem | Investigate immediately |
-| > 50 ms | Severe | Application timeouts expected — escalate |
+| **DAVG** | Array, switches, paths | Longer than 10 ms for some time |
+| **KAVG** | ESXi itself, mostly waiting in the queue | More than 2 ms. Normal is nearly 0 |
+| **GAVG** | Both together: what the VM feels | Longer than 10 ms for some time |
 
-## Step 1: Identify Affected VMs and Datastores
+These are guides, not limits. Fast flash storage should be **far** below them, and large backup reads take longer. **Compare with a normal day.**
+
+## 2. Who is affected?
+
+| Slow | Look at |
+|---|---|
+| One VM | Snapshots, its disks, its own load |
+| All VMs on one datastore | This LUN or volume, one very busy VM |
+| All VMs on one host | Paths, card, cable of this host |
+| Everything | Array, switches, vSAN |
+
+## 3. Check
+
+```bash
+esxcli storage core path list | grep -c "State: dead"     # must be 0
+esxcli storage nmp device list | grep -E "^naa|Path Selection Policy:"
+grep -iE "latency|APD|PDL" /var/log/vobd.log | tail
+esxcli vsan debug resync summary get                      # only vSAN
+```
 
 ```powershell
-# Datastores with low free space (often correlates with high latency)
-Get-Datastore | Select-Object Name,
-    @{N="FreeGB";E={[math]::Round($_.FreeSpaceGB,1)}},
-    @{N="UsedPct";E={[math]::Round((1-$_.FreeSpaceGB/$_.CapacityGB)*100,1)}} |
-    Sort-Object UsedPct -Descending
+# old and large snapshots
+Get-VM | Get-Snapshot | Select-Object VM, Name, Created, @{N='GB';E={[math]::Round($_.SizeGB)}} | Sort-Object Created
 
-# VMs with snapshots (delta VMDKs increase read latency)
-Get-VM | Get-Snapshot | Select-Object @{N="VM";E={$_.VM.Name}}, Name, Created,
-    @{N="SizeGB";E={[math]::Round($_.SizeGB,2)}}
+# full datastores
+Get-Datastore | Select-Object Name, @{N='FreePct';E={[math]::Round(100*$_.FreeSpaceGB/$_.CapacityGB)}} | Sort-Object FreePct
 ```
 
-## Step 2: Check Storage Paths
+## 4. Repair
 
-```bash
-# Path states on the ESXi host
-esxcli storage core path list | grep -E "State:|Device:|Adapter:"
+| Cause | Do |
+|---|---|
+| Dead path | Check cable, module, zoning and the port on the array |
+| Old snapshot | Delete it at a quiet time. That causes load too. **Never cancel it** |
+| One very busy VM | Move it, or set an IOPS limit |
+| vSAN is copying | Wait. Don't start other maintenance |
+| KAVG is high | Too much work for one device: spread VMs over more datastores |
+| Backup at the same time | Start fewer jobs together |
 
-# Dead paths (need recovery or failover)
-esxcli storage core path list | grep "State: dead"
+**Don't change queue depths on a guess.** Follow the guide of your array vendor.
 
-# Confirm active path count per device
-esxcli storage nmp path list | grep -E "Active|Device"
+## Give the storage team
 
-# Current PSP (Path Selection Policy)
-esxcli storage nmp device list | grep -E "Device:|PSP:"
-```
+Time, host, name of the device (`naa…`), DAVG and KAVG, and what changed. With it they can compare your numbers with the array.
 
-## Step 3: Check for vSAN Resync or Rebuild
+Sources: [esxtop for storage](https://knowledge.broadcom.com/external/article/344099), [reading esxtop](https://knowledge.broadcom.com/external/article/382249), [KAVG guide](https://blogs.vmware.com/cloud-foundation/2012/05/30/troubleshooting-storage-performance-in-vsphere-part-1-the-basics), [snapshots](https://knowledge.broadcom.com/external/article/318825)
 
-vSAN resync heavily consumes storage backend IOPS:
+## See also
 
-```bash
-# Active resync (if running — latency will be elevated)
-esxcli vsan debug resync list
-
-# Resync byte count (estimate duration)
-esxcli vsan debug resync list | grep -E "Total Bytes|Remaining"
-
-# Check if objects are degraded
-esxcli vsan debug object health summary get
-```
-
-## Step 4: Queue Depth and Congestion
-
-```bash
-# Device queue depth
-esxcli storage core device list | grep "Queue Full Threshold"
-
-# Check if devices are hitting queue full
-grep -i "queue full\|queue depth\|SCSI cmd abort" /var/log/vmkernel.log | tail -20
-
-# Adjust queue depth for a specific device (requires reboot to persist)
-esxcli storage core device set --device <naa.xxx> -O MaxQueueDepth=32
-```
-
-## Step 5: Datastores on the Same LUN/Volume
-
-Multiple datastores sharing an underlying volume compete for IOPS:
-
-```bash
-# LUN to device mapping
-esxcli storage core device list | grep -E "naa\.|Device Display"
-
-# Check VAAI support (helps with copy offload and ATS locking)
-esxcli storage core device vaai status get -d <naa.xxx>
-```
-
-## Step 6: esxtop Storage Analysis
-
-```bash
-# Launch esxtop, switch to storage view
-esxtop
-# Press 'u' for device view
-# Key columns: DAVG/cmd (device latency), KAVG/cmd (kernel latency), QAVG/cmd (queue latency)
-# DAVG > 10ms = storage backend issue
-# KAVG > 2ms  = host-side queuing issue
-```
-
-## Common Causes Reference
-
-| Cause | Indicator | Fix |
-|---|---|---|
-| vSAN resync | `resync list` shows bytes remaining | Wait for completion; avoid additional disk removal |
-| Snapshot chain | Delta VMDK in `ls -lah` is large | Remove/consolidate snapshots |
-| Dead paths | `path list` shows dead state | Rescan adapters; check physical SAN connectivity |
-| Queue depth saturation | vmkernel.log "queue full" | Reduce queue depth per device or balance VMs |
-| Storage array overload | DAVG high on all VMs | Redistribute VMs; check array CPU/cache hit rate |
-| All-Paths-Down (APD) | APD in vmkernel.log | Recover connectivity; check SAN zoning and HBAs |
-| Thin provisioning overcommit | Datastore > 90% used | Add capacity immediately — thin disks can pause on overcommit |
+- [Packet loss](../network-packet-loss/index.md)
+- [Snapshots](../snapshot-impact/index.md)

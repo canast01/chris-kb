@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — VMware topics and Amazon Bedrock: corrected from the makers
+
+- **[VMware gotchas](virtualization/vmware/reference/gotchas/index.md):** short, and each point has a source. A vSAN command that doesn't exist and a wrong VCF upgrade order are gone.
+- **Ten [VMware topics](virtualization/vmware/topics/index.md)** in plain words: vMotion, recovery, time and names, packet loss, slow storage, upgrade order, checks, maintenance, slow VMs and snapshots.
+- **[Amazon Bedrock](cloud/ai/aws-bedrock/index.md):** models now switch themselves on. **[Agents](cloud/ai/aws-bedrock/agents/index.md) are closed to new customers** since July 30, 2026.
+
 ### 2026-12-31 — Pictures that said nothing are gone
 
 - 383 pages showed a picture with the same boxes for every product, only their own headings with arrows, or a box that said "0 steps". They are gone, so you see the useful part sooner.

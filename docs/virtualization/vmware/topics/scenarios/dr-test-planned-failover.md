@@ -23,7 +23,7 @@ Test your recovery plan, or move VMs to the other site on purpose. A test leaves
 | If there's an error at the main site | Doesn't apply | **The plan stops** | It continues |
 | Afterwards | Clean up | Reprotect | Reprotect, when the site is back |
 
-Sources: [Site Recovery test guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html) and [Site Recovery run guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/create-test-and-run-a-recovery-plan/run-a-recovery-plan.html).
+Sources: [Site Recovery test guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html) and [Site Recovery run guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-4/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan.html).
 
 ```d2
 direction: down

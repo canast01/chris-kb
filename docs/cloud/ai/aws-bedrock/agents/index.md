@@ -1,16 +1,19 @@
 ---
 tags:
-  - aws
   - ai
-description: "AWS Bedrock Agents enable multi-step reasoning and action execution using foundation models. Agents can call APIs, query knowledge bases, and orchestrate..."
+  - aws
+description: "Amazon Bedrock Agents Classic is closed to new customers since July 2026: what that means, what to use instead, and how to run existing agents."
 ---
 # Bedrock Agents
 
 <div class="kb-summary">
-AWS Bedrock Agents enable multi-step reasoning and action execution using foundation models. Agents can call APIs, query knowledge bases, and orchestrate complex workflows autonomously without custom orchestration code.
+Closed to new customers. What to use now, and how to run old ones.
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock Agents Classic*
 </div>
+
+!!! warning "Closed to new customers"
+    Since **July 30, 2026** you can't sign up any more. AWS now calls it *Agents Classic*. If you already use it, it keeps working. AWS plans **no end date**, but also nothing new.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -31,112 +34,60 @@ l -> a
 k -> a
 ```
 
-## Creating an Agent
+## What to use now
 
-Each agent requires a foundation model, an instruction prompt, an IAM execution role, and optionally action groups and knowledge bases.
-
-```bash
-aws bedrock-agent create-agent \
-  --agent-name "support-agent" \
-  --agent-resource-role-arn "arn:aws:iam::123456789012:role/AmazonBedrockExecutionRoleForAgents" \
-  --foundation-model "anthropic.claude-3-sonnet-20240229-v1:0" \
-  --instruction "You are a support agent. Use tools to look up orders, accounts, and tickets." \
-  --region us-east-1
-
-# Prepare a working draft after every config change
-aws bedrock-agent prepare-agent --agent-id "AGENTID123" --region us-east-1
-```
-
-The execution role must trust `bedrock.amazonaws.com` and have `bedrock:InvokeModel` on the chosen model ARN.
-
-## Action Groups
-
-Action groups map the API operations an agent can call to an OpenAPI schema and a Lambda function. Keep schemas focused — overly broad schemas cause the model to hallucinate tool calls.
-
-```bash
-aws bedrock-agent create-agent-action-group \
-  --agent-id "AGENTID123" \
-  --agent-version "DRAFT" \
-  --action-group-name "OrderActions" \
-  --action-group-executor '{"lambda":"arn:aws:lambda:us-east-1:123456789012:function:order-actions"}' \
-  --api-schema '{"s3":{"s3BucketName":"my-schemas","s3ObjectKey":"order-actions.json"}}' \
-  --region us-east-1
-```
-
-## Lambda Integration
-
-The Lambda receives a structured event and must return a response in the Bedrock-expected format.
-
-```python
-def lambda_handler(event, context):
-    action_group = event["actionGroup"]
-    api_path      = event["apiPath"]
-    http_method   = event["httpMethod"]
-    params        = {p["name"]: p["value"] for p in event.get("parameters", [])}
-
-    if api_path == "/get-order":
-        order = fetch_order(params["orderId"])
-        body  = {"orderId": order["id"], "status": order["status"]}
-    else:
-        body = {"error": "unknown path"}
-
-    return {
-        "messageVersion": "1.0",
-        "response": {
-            "actionGroup": action_group,
-            "apiPath": api_path,
-            "httpMethod": http_method,
-            "httpStatusCode": 200,
-            "responseBody": {"application/json": {"body": str(body)}}
-        }
-    }
-```
-
-Set Lambda timeout to at least 60 seconds — agent orchestration adds latency before Lambda is invoked.
-
-## Testing Agents
-
-Use a unique `sessionId` per conversation. The built-in `TSTALIASID` alias always points to the DRAFT version.
-
-```bash
-aws bedrock-agent-runtime invoke-agent \
-  --agent-id "AGENTID123" \
-  --agent-alias-id "TSTALIASID" \
-  --session-id "test-$(date +%s)" \
-  --input-text "What is the status of order 98765?" \
-  --enable-trace \
-  --region us-east-1
-```
-
-`--enable-trace` returns orchestration steps showing how the model reasoned, which tools it considered, and what it returned.
-
-## Agent Aliases and Versioning
-
-| Concept | Description |
+| You want | Use |
 |---|---|
-| DRAFT | Mutable working version, always reflects latest config |
-| Version | Immutable numbered snapshot (1, 2, 3…) |
-| Alias | Named pointer to a version, used in application code |
-| TSTALIASID | Built-in alias pointing to DRAFT |
+| A new agent with little code | **Bedrock AgentCore**, with its managed *harness* |
+| Your own agent code | AgentCore with a framework, for example Strands Agents |
+| Only answers from documents | A [knowledge base](../knowledge-bases/index.md). You need no agent |
+| Move an old agent | The AgentCore command line can **import** it as a start |
+
+Knowledge bases, guardrails and models aren't affected.
+
+## Run an existing agent
+
+| Word | Meaning |
+|---|---|
+| Draft | The version you work on |
+| Version | A fixed copy: 1, 2, 3 … |
+| **Alias** | A name that points to a version. Your application uses this name |
+
+**After each change:** prepare, test, then publish.
 
 ```bash
-# Create an immutable version from the current DRAFT
-aws bedrock-agent create-agent-version --agent-id "AGENTID123"
+aws bedrock-agent prepare-agent --agent-id <agent-id>
 
-# Create a production alias pointing to version 2
-aws bedrock-agent create-agent-alias \
-  --agent-id "AGENTID123" \
-  --agent-alias-name "production" \
-  --routing-configuration '[{"agentVersion":"2"}]'
+# test the draft in the console, then make version + alias in one step
+aws bedrock-agent create-agent-alias --agent-id <agent-id> --agent-alias-name production
+
+# later: move the alias to a new version. First note the old one, for the way back
+aws bedrock-agent get-agent-alias --agent-id <agent-id> --agent-alias-id <alias-id>
+aws bedrock-agent update-agent-alias --agent-id <agent-id> --agent-alias-id <alias-id> --agent-alias-name production
 ```
 
-## Troubleshooting
+There is no command to create only a version. AWS makes one when you create or update an alias **without** naming a version.
 
-| Symptom | Likely Cause | Fix |
-|---|---|---|
-| `AccessDeniedException` on invoke | Missing `bedrock:InvokeModel` on execution role | Update IAM policy |
-| Lambda not called | OpenAPI schema mismatch | Validate schema against Lambda paths |
-| Agent loops without completing | Unclear instruction or missing tool | Refine system prompt, add explicit stop condition |
-| Trace shows no tool calls | Model does not recognise need for tool | Add few-shot examples to instruction |
+**Go back:** update the alias with `--routing-configuration agentVersion=<old number>`.
 
-Check CloudWatch Logs under `/aws/lambda/<function-name>` and the Bedrock agent invocation logs for detailed error messages.
+## Safe actions
+
+- An agent can call your functions **by itself**. Give each function only the rights it needs.
+- Check all values in the function. They come from a model, and can be wrong.
+- Let a person agree before something is deleted, paid or sent.
+
+## Problems
+
+| You see | Check |
+|---|---|
+| Change has no effect | Prepared? Does the alias point to the new version? |
+| Function isn't called | Its description is unclear, or the function doesn't allow Bedrock to call it |
+| `AccessDeniedException` | Rights of the agent role, [model access](../model-access/index.md) |
+| Model is gone | Its end date has passed. Choose a new model, prepare, publish |
+
+Sources: [AWS: maintenance mode](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html), [AWS: versions and aliases](https://docs.aws.amazon.com/bedrock/latest/userguide/deploy-agent.html)
+
+## See also
+
+- [Knowledge bases](../knowledge-bases/index.md)
+- [Security](../security/index.md)

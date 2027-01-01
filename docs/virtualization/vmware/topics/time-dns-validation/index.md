@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host..."
+description: "Check time and name resolution on ESXi hosts and vCenter: commands that only read, what a good result looks like, and how to repair it."
 ---
 # DNS and NTP Validation
 
 <div class="kb-summary">
-DNS and NTP Validation reference covering Why This Matters, NTP Validation — ESXi Host, NTP Validation — vCenter Appliance, DNS Validation — ESXi Host, DNS Validation — PowerCLI and 3 more sections.
+Wrong time or missing names cause strange errors. Check both first.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7, 8 and 9*
 </div>
 
 ```d2
@@ -29,131 +29,70 @@ v -> s
 h -> s
 ```
 
-## Why This Matters
+## What goes wrong
 
-Time and DNS are foundational dependencies for the entire VMware stack. Failures cause cascading issues:
-
-| Problem | Effect |
+| Problem | You see |
 |---|---|
-| Time drift > 5 minutes | Kerberos authentication fails → hosts disconnect from vCenter |
-| Time drift between hosts | vSAN resync corruption risk; certificate validation failures |
-| Forward DNS failure | vCenter cannot resolve hostnames; hosts can't join domain |
-| Reverse DNS failure | SSO authentication may fail; log correlation breaks |
-| Certificate time mismatch | vCenter API TLS errors; NSX Manager unreachable |
+| Clocks differ by more than 5 minutes | Sign-in with Active Directory fails |
+| Clocks differ | Certificates are "not valid yet", logs don't fit together |
+| A name can't be found | Hosts can't be added, updates and backups fail |
+| The address gives another name | Installers and upgrade checks stop |
 
-## NTP Validation — ESXi Host
-
-```bash
-# NTP service status and configuration
-esxcli system ntp get
-
-# NTP running state
-/etc/init.d/ntpd status
-
-# Start/restart NTP daemon
-/etc/init.d/ntpd restart
-
-# Current host time
-date
-
-# Offset from NTP server (requires ntpq on shell)
-ntpq -p
-
-# Configure NTP server
-esxcli system ntp set --server=ntp.example.local
-esxcli system ntp set --enabled=true
-```
-
-## NTP Validation — vCenter Appliance
-
-```bash
-# SSH to vCenter Appliance (VCSA)
-# vCenter 7 and 8 use ntpd. One line must start with *
-ntpq -pn
-
-# Check time synchronisation status
-timedatectl status
-
-# Key output: "System clock synchronized: yes" and offset < 100ms
-```
-
-## DNS Validation — ESXi Host
-
-```bash
-# DNS server configuration
-esxcli network ip dns server list
-
-# Forward lookup
-nslookup <hostname>
-nslookup vcenter.example.local
-
-# Reverse lookup (PTR record)
-nslookup <ip_address>
-nslookup 10.0.0.10
-
-# Verify hostname resolves to correct IP
-getent hosts <hostname>
-```
-
-## DNS Validation — PowerCLI
+## Time: compare all hosts
 
 ```powershell
-# DNS settings on each host
+$now = (Get-Date).ToUniversalTime()
+Get-VMHost | Where-Object ConnectionState -eq 'Connected' | ForEach-Object {
+  $t = (Get-View $_.ExtensionData.ConfigManager.DateTimeSystem).QueryDateTime()
+  [pscustomobject]@{
+    Host = $_.Name
+    Ntp = (Get-VMHostNtpServer -VMHost $_) -join ', '
+    Running = (Get-VMHostService -VMHost $_ | Where-Object Key -eq 'ntpd').Running
+    SecondsOff = [math]::Round(($t - (Get-Date).ToUniversalTime()).TotalSeconds)
+  }
+}
+```
+
+`SecondsOff` compares with **your own computer**. One or two seconds are normal. Look for the host that is different from the others.
+
+On a host or on vCenter:
+
+```bash
+ntpq -pn      # one line must start with *
+```
+
+| First character | Meaning |
+|---|---|
+| `*` | This server is used now. Good |
+| `+` | Good reserve |
+| empty or `x` | Not used |
+| `reach` is 0 | No answer: check the firewall, UDP port 123 |
+
+## Names: both directions
+
+```powershell
 Get-VMHost | ForEach-Object {
-    $net = Get-VMHostNetwork -VMHost $_
-    [PSCustomObject]@{
-        Host     = $_.Name
-        DNS1     = $net.DnsAddress[0]
-        DNS2     = $net.DnsAddress[1]
-        Domain   = $net.DomainName
-        Hostname = $net.HostName
-    }
-}
-
-# Validate hostname resolves correctly
-Resolve-DnsName vcenter.example.local
-Resolve-DnsName 10.0.0.10   # reverse lookup
-```
-
-## Time Consistency Check Across Cluster
-
-```powershell
-# Compare host times (requires SSH or WMI access)
-Get-VMHost | Sort-Object Name | ForEach-Object {
-    $esxi = $_
-    $hostTime = (Get-View $esxi).ConfigManager
-    # Use vCenter's view of host time (not always accurate — use SSH for precise check)
-    [PSCustomObject]@{ Host = $esxi.Name; UpTime = $esxi.ExtensionData.Summary.Runtime.BootTime }
+  $ip = (Get-VMHostNetworkAdapter -VMHost $_ -VMKernel | Where-Object ManagementTrafficEnabled | Select-Object -First 1).IP
+  [pscustomobject]@{
+    Host = $_.Name
+    ManagementIP = $ip
+    NameGives = (Resolve-DnsName $_.Name -Type A -ErrorAction SilentlyContinue).IPAddress -join ', '
+    AddressGives = (Resolve-DnsName $ip -ErrorAction SilentlyContinue).NameHost -join ', '
+  }
 }
 ```
 
-## Pre-Change Validation Checklist
+`ManagementIP` and `NameGives` must be equal, and `AddressGives` must be the name of the host. `Resolve-DnsName` needs Windows. Elsewhere use `nslookup`.
 
-```bash
-# Run on each ESXi host before maintenance
+## Repair
 
-# 1. NTP status
-esxcli system ntp get
+1. **Use the same time servers everywhere**: hosts, vCenter, NSX and domain controllers. Take at least three.
+2. **Host:** *Configure > System > Time Configuration*. Set the service to *start with the host*.
+3. **vCenter:** port 5480, *Time*.
+4. **Large difference?** Don't set the clock by hand while VMs run. Tell the application owners, then put the host in maintenance mode first.
+5. **Missing name?** Add the **A record and the PTR record**.
 
-# 2. Time offset (acceptable range: < 1 second from reference)
-ntpq -p | grep -v "^#\|^="
+## See also
 
-# 3. Forward DNS
-nslookup $(hostname)
-
-# 4. Reverse DNS
-nslookup $(esxcfg-nics -l | grep vmnic0 | awk '{print $5}')
-
-# 5. vCenter hostname resolves
-nslookup vcenter.example.local
-```
-
-## Common Issues and Fixes
-
-| Issue | Symptom | Fix |
-|---|---|---|
-| NTP not running | `ntpd status` shows stopped | `esxcli system ntp set --enabled=true` + restart |
-| Wrong NTP server | `ntpq -p` shows no sync | `esxcli system ntp set --server=<correct_ntp>` |
-| Time drift > 5 min | Hosts disconnect from vCenter | Force time sync: `date -s` (temporary), fix NTP |
-| No PTR record | Reverse lookup fails | Add PTR record in DNS for each host/VMk IP |
-| DNS server unreachable | `nslookup` times out | Check network connectivity to DNS servers |
+- [Check a cluster](../cluster-state-validation/index.md)
+- [Packet loss](../network-packet-loss/index.md)

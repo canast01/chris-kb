@@ -1,136 +1,95 @@
+---
+tags:
+  - ai
+  - aws
+  - cloud
+description: "Amazon Bedrock in short: call models from many makers through one AWS service, how to choose a model, sign in, pay and keep data private."
+---
 # AWS Bedrock
 
 <div class="kb-summary">
-AWS Bedrock is a fully managed serverless service for invoking foundation models (Anthropic, Meta, Mistral, Amazon) without managing inference infrastructure. Coverage includes model access enablement, IAM policy design, Provisioned Throughput vs on-demand pricing, Knowledge Bases (RAG), Agents, and monitoring.
+Use AI models from many makers through one AWS service.
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock*
 </div>
 
-<div class="kb-grid kb-grid-5">
+<div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="model-access/">
   <strong>Model Access</strong>
-  <span>Requesting model access in the Bedrock console, supported model providers, regional availability, and model IDs for API calls.</span>
+  <span>First call, rights, and errors when a call fails.</span>
 </a>
 
 <a class="kb-card" href="knowledge-bases/">
   <strong>Knowledge Bases</strong>
-  <span>RAG pipeline setup — S3 data source, chunking strategy, embedding models, OpenSearch Serverless vector store, and retrieval configuration.</span>
+  <span>Answers from your own documents.</span>
 </a>
 
 <a class="kb-card" href="agents/">
   <strong>Agents</strong>
-  <span>Multi-step reasoning with tool use — action groups, Lambda function integration, knowledge base attachment, and session management.</span>
+  <span>Closed to new customers. What to use instead.</span>
 </a>
 
 <a class="kb-card" href="monitoring/">
   <strong>Monitoring</strong>
-  <span>CloudWatch metrics for invocation counts, latency, and errors; CloudTrail for API audit; model invocation logging to S3 or CloudWatch Logs.</span>
+  <span>Numbers, logs, alarms and cost.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>IAM resource-based policies, VPC endpoints for private access, CloudTrail logging, guardrails for content filtering, and data encryption.</span>
+  <span>Rights, private network, keys and guardrails.</span>
 </a>
 
 </div>
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Your application"
+b: "Amazon Bedrock"
+c: "Model"
+d: "Your documents\n(knowledge base)"
+a -> b: "question"
+b -> c
+d -> b: "if needed"
+```
 
-## Quick Reference
+## A first call
 
-### Supported Model Providers and Model IDs
-
-| Provider | Model | Model ID |
-|---|---|---|
-| Anthropic | Claude 3.5 Sonnet | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
-| Anthropic | Claude 3 Haiku | `anthropic.claude-3-haiku-20240307-v1:0` |
-| Anthropic | Claude 3 Opus | `anthropic.claude-3-opus-20240229-v1:0` |
-| Meta | Llama 3.1 70B Instruct | `meta.llama3-1-70b-instruct-v1:0` |
-| Mistral | Mistral Large | `mistral.mistral-large-2402-v1:0` |
-| Amazon | Titan Text G1 Express | `amazon.titan-text-express-v1` |
-| Amazon | Titan Embeddings V2 | `amazon.titan-embed-text-v2:0` |
-| Stability AI | Stable Diffusion XL | `stability.stable-diffusion-xl-v1` |
-
-### Pricing Models
-
-| Mode | Billing | Use Case |
-|---|---|---|
-| On-demand | Per input/output token | Variable workloads, development |
-| Provisioned Throughput | Model units, hourly commitment | Consistent high-volume inference |
-| Batch inference | Per token, async | Large offline processing jobs |
-
-## Common Operations
+**Converse** works the same way with nearly all chat models. So you can change the model without new code.
 
 ```python
 import boto3
-import json
 
-# Client uses IAM credentials from environment / instance role
-bedrock = boto3.client("bedrock-runtime", region_name="us-east-1")
-
-# Invoke Claude 3.5 Sonnet (Messages API format)
-response = bedrock.invoke_model(
-    modelId="anthropic.claude-3-5-sonnet-20241022-v2:0",
-    contentType="application/json",
-    accept="application/json",
-    body=json.dumps({
-        "anthropic_version": "bedrock-2023-05-31",
-        "max_tokens": 1024,
-        "messages": [
-            {"role": "user", "content": "Explain AWS Bedrock Provisioned Throughput."}
-        ]
-    })
+bedrock = boto3.client("bedrock-runtime", region_name="<region>")
+answer = bedrock.converse(
+    modelId="<model-id or inference-profile-id>",
+    messages=[{"role": "user", "content": [{"text": "What is a VLAN? One sentence."}]}],
+    inferenceConfig={"maxTokens": 200},
 )
-result = json.loads(response["body"].read())
-print(result["content"][0]["text"])
-
-# Streaming response
-response = bedrock.invoke_model_with_response_stream(
-    modelId="anthropic.claude-3-5-sonnet-20241022-v2:0",
-    body=json.dumps({
-        "anthropic_version": "bedrock-2023-05-31",
-        "max_tokens": 1024,
-        "messages": [{"role": "user", "content": "Hello"}]
-    })
-)
-for event in response["body"]:
-    chunk = json.loads(event["chunk"]["bytes"])
-    if chunk.get("type") == "content_block_delta":
-        print(chunk["delta"]["text"], end="", flush=True)
+print(answer["output"]["message"]["content"][0]["text"])
+print(answer["usage"])
 ```
 
-```bash
-# Check which models you have access to
-aws bedrock list-foundation-models \
-  --region us-east-1 \
-  --query 'modelSummaries[?modelLifecycle.status==`ACTIVE`].[modelId,modelName]' \
-  --output table
+## Choose a model
 
-# Request model access (opens browser — do this in console, not CLI)
-# AWS Console → Bedrock → Model access → Request access
+Models change often, so there is no list here. Look at the [current models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html), and check:
 
-# Invoke a model via AWS CLI
-aws bedrock-runtime invoke-model \
-  --model-id anthropic.claude-3-haiku-20240307-v1:0 \
-  --body '{"anthropic_version":"bedrock-2023-05-31","max_tokens":256,"messages":[{"role":"user","content":"Hello"}]}' \
-  --cli-binary-format raw-in-base64-out \
-  response.json && cat response.json
+- **Region:** is it offered where your data may be?
+- **End date:** each model has one. After it, **calls fail**. In the *Legacy* time before, new customers can't start with it.
+- **Quality and price:** test two or three with **your own** questions. Start with a small one.
 
-# List Knowledge Bases
-aws bedrock-agent list-knowledge-bases --region us-east-1 --output table
+Put the model ID in a **setting**, not in the code.
 
-# List Bedrock Agents
-aws bedrock-agent list-agents --region us-east-1 --output table
+## Good to know
 
-# Enable model invocation logging (sends logs to CloudWatch)
-aws bedrock put-model-invocation-logging-configuration \
-  --logging-config '{"cloudWatchConfig":{"logGroupName":"/aws/bedrock/invocations","roleArn":"arn:aws:iam::123456789012:role/BedrockLoggingRole"}}'
-```
+| | |
+|---|---|
+| Sign-in | IAM roles are best. There are also **API keys**: short ones for up to 12 hours, long ones only for trying out |
+| Your data | The makers of the models can't see your questions and answers |
+| Which Region | An *inference profile* may send a call to another Region: inside one geography, or worldwide with *global* |
+| Access | Models switch themselves on with the first call. So **limit them with rights** |
+| Cost | You pay for text in **and** out. Long documents in each question get expensive |
 
-## Key Considerations
-
-- **Model access is not automatic:** Each model must be individually enabled in the Bedrock console per AWS account per region. Access requests are usually approved instantly for most models, but some (e.g., Llama) may require a brief wait. Automation pipelines will fail with `AccessDeniedException` if model access is not enabled.
-- **IAM is the only auth mechanism:** There are no API keys. All calls are SigV4-signed using an IAM identity. Scope permissions using `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` with resource ARN conditions to restrict which models a role can call.
-- **Regional availability varies:** Not all models are available in all regions. Claude models are typically available in `us-east-1`, `us-west-2`, and `eu-west-1`. Verify availability before designing a multi-region architecture.
-- **On-demand vs Provisioned Throughput:** On-demand is subject to service quotas and burst limits — use Provisioned Throughput (model units) for production workloads with predictable traffic patterns. PTU is billed per hour even at zero usage, so right-size before committing.
-- **Knowledge Base chunking strategy matters:** Default fixed-size chunking (300 tokens, 20% overlap) works for general text. For structured documents or code, consider hierarchical chunking or semantic chunking to improve retrieval quality.
-- **CloudTrail for compliance:** Enable CloudTrail in all regions where Bedrock is used. Model invocation logging (separate from CloudTrail) captures the actual prompts and responses — route these to S3 with appropriate bucket policies and retention rules if required for audit.
+Sources: [life of a model](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html), [API keys](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html), [data protection](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html), [Regions](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html)

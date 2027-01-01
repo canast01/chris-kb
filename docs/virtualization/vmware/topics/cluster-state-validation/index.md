@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "Quick checks to confirm a vSphere cluster is healthy before and after changes."
+description: "One read-only PowerCLI script and a few vSAN commands to compare a vSphere cluster before and after a change."
 ---
 # Cluster State Validation
 
 <div class="kb-summary">
-Quick checks to confirm a vSphere cluster is healthy before and after changes.
+The same quick checks before and after each change.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere and vSAN 7, 8 and 9*
 </div>
 
 ```d2
@@ -28,95 +28,62 @@ q -> c: "yes"
 c -> b
 ```
 
-## Host Connectivity
+## Check a cluster
+
+This only reads. It saves the result, so that you can compare it later.
 
 ```powershell
-# All hosts should show ConnectionState: Connected, PowerState: PoweredOn
-Get-VMHost -Location (Get-Cluster "ClusterName") |
-    Select-Object Name, ConnectionState, PowerState, OverallStatus |
-    Sort-Object Name
+$name = '<cluster>'
+$c = Get-Cluster $name
+$h = Get-VMHost -Location $c
+$on = $h | Where-Object ConnectionState -eq 'Connected'
 
-# Flag any non-Connected hosts
-Get-VMHost | Where-Object { $_.ConnectionState -ne "Connected" }
-```
+[pscustomobject]@{
+  Time          = Get-Date
+  HA            = $c.HAEnabled
+  AdmissionCtrl = $c.HAAdmissionControlEnabled
+  DRS           = "$($c.DrsEnabled) $($c.DrsAutomationLevel)"
+  Hosts         = $h.Count
+  Connected     = $on.Count
+  VMsOn         = @(Get-VM -Location $c | Where-Object PowerState -eq 'PoweredOn').Count
+  CpuPct        = [math]::Round(100*($on|Measure-Object CpuUsageMhz -Sum).Sum/($on|Measure-Object CpuTotalMhz -Sum).Sum)
+  MemPct        = [math]::Round(100*($on|Measure-Object MemoryUsageGB -Sum).Sum/($on|Measure-Object MemoryTotalGB -Sum).Sum)
+  Builds        = ($h.Build | Sort-Object -Unique) -join ', '
+} | Tee-Object -Variable r | Format-List
+$r | Export-Csv ".\$name-state.csv" -Append -NoTypeInformation
 
-## HA and DRS Status
-
-```powershell
-# Check HA and DRS are enabled and configured
-Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled, DrsAutomationLevel
-
-# Check HA admission control
-Get-Cluster | Get-View | Select-Object -ExpandProperty Configuration |
-    Select-Object -ExpandProperty DasConfig |
-    Select-Object AdmissionControlEnabled, FailoverLevel
-```
-
-## Active Alarms
-
-```powershell
-# List all triggered alarms across the cluster
-$cluster = Get-Cluster "ClusterName"
-$alarms = $cluster | Get-View
-$alarms.TriggeredAlarmState | ForEach-Object {
-    [PSCustomObject]@{
-        Entity = (Get-View $_.Entity).Name
-        Alarm  = (Get-View $_.Alarm).Info.Name
-        Status = $_.OverallStatus
-        Time   = $_.Time
-    }
+# open alarms
+$c.ExtensionData.TriggeredAlarmState | ForEach-Object {
+  [pscustomobject]@{ Object = (Get-View $_.Entity -Property Name).Name
+    Alarm = (Get-View $_.Alarm).Info.Name; Status = $_.OverallStatus; Since = $_.Time }
 }
 ```
 
-## vSAN Cluster Health
+**With vSAN**, on one host:
 
 ```bash
-# On any ESXi host in the cluster
-esxcli vsan cluster get
-esxcli vsan health cluster list
-
-# Check object health
-esxcli vsan debug object list | grep -i "Degraded\|Absent"
+esxcli vsan cluster get                         # member count is right?
+esxcli vsan health cluster list                 # all green?
+esxcli vsan debug object health summary get     # only "healthy" has objects
+esxcli vsan debug resync summary get            # nothing left to copy
 ```
 
-## Resource Utilisation
+## Good result
 
-```powershell
-# CPU and memory headroom per cluster
-Get-Cluster | ForEach-Object {
-    $c = $_
-    $hosts = Get-VMHost -Location $c
-    $cpuUsedGHz  = ($hosts | Measure-Object CpuUsageMhz -Sum).Sum / 1000
-    $cpuTotalGHz = ($hosts | Measure-Object CpuTotalMhz -Sum).Sum / 1000
-    $memUsedGB   = ($hosts | Measure-Object MemoryUsageGB -Sum).Sum
-    $memTotalGB  = ($hosts | Measure-Object MemoryTotalGB -Sum).Sum
-    [PSCustomObject]@{
-        Cluster      = $c.Name
-        "CPU Used %"  = [math]::Round($cpuUsedGHz / $cpuTotalGHz * 100, 1)
-        "Mem Used %"  = [math]::Round($memUsedGB / $memTotalGB * 100, 1)
-    }
-}
-```
-
-## DRS Migration Recommendations
-
-```powershell
-# List pending DRS recommendations
-(Get-Cluster "ClusterName" | Get-View).GetRecommendation() |
-    Where-Object { $_.ReasonText -match "DRS" } |
-    Select-Object ReasonText, Rating
-```
-
-## Healthy State Checklist
-
-| Check | Expected |
+| Check | Good |
 |---|---|
-| All hosts ConnectionState | Connected |
-| All hosts PowerState | PoweredOn |
-| HA enabled | True |
-| DRS automation | FullyAutomated |
-| No triggered alarms | 0 critical/warning alarms |
-| vSAN health | All green |
-| CPU utilisation | < 70% average |
-| Memory utilisation | < 80% average |
-| No active DRS recommendations | 0 pending |
+| Hosts and connected hosts | The same number |
+| HA, admission control | On |
+| DRS | On, fully automated |
+| Builds | **One** build. More only during an upgrade |
+| VMs switched on | The same before and after |
+| CPU and memory | Room for one host less: with 4 equal hosts below 75% |
+| Alarms | None that nobody can explain |
+| vSAN | Healthy, no copying |
+
+**Not good? Repair it first**, and only then start the change. Otherwise you won't know afterwards what caused a problem.
+
+## See also
+
+- [Time and DNS](../time-dns-validation/index.md)
+- [HA admission control](../ha-admission-control/index.md)

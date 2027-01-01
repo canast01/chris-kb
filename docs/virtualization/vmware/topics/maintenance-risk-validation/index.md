@@ -1,176 +1,84 @@
 ---
 tags:
   - vmware
-description: "Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the..."
+description: "Checks before a host goes into maintenance mode in vSphere and vSAN: what stops you, which vSAN option to choose, and how to do it safely."
 ---
 # Maintenance Risk Validation
 
 <div class="kb-summary">
-Validate cluster health before any maintenance window. All checks must pass before placing a host into maintenance mode or performing upgrades. Use the tables below as a structured pre-flight checklist.
+May this host go into maintenance mode now?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere and vSAN 7, 8 and 9*
 </div>
 
----
-
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Maintenance Risk Validation \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "Get-VsanSpaceUsage -Cluster <name>",
-        "zone": "Safe",
-        "val": 75
-      },
-      {
-        "metric": "Get-VsanSpaceUsage -Cluster <name>",
-        "zone": "Alert",
-        "val": 25
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "All hosts and vSAN\nhealthy?"
+b: "Room for one\nhost less?"
+c: "vSAN pre-check\nis green?"
+d: "Start"
+x: "Stop.\nRepair first"
+a -> b: "yes"
+b -> c: "yes"
+c -> d: "yes"
+a -> x: "no"
+b -> x: "no"
+c -> x: "no"
 ```
 
-## Pre-Maintenance Validation
+## Stop if one of these is true
 
-Run these commands before every maintenance operation. Resolve any failures before proceeding.
+| Check | Stop if |
+|---|---|
+| Hosts | Another host is away or in maintenance mode |
+| vSAN health | Something is red |
+| vSAN copying | Not finished |
+| Room | The other hosts can't carry the VMs |
+| Hardware | Another host shows a disk, power or memory error |
+| Backup | The last one failed, or one is running now |
+| Alarms | One is open that nobody can explain |
 
-| Check | Command | Pass Criteria |
+Most of it is in one script: [Check a cluster](../cluster-state-validation/index.md).
+
+## With vSAN: pre-check
+
+**Cluster > Monitor > vSAN > Data Migration Pre-check**. Choose the host and the option, then **Pre-check**. It moves nothing, and shows which data would be at risk.
+
+| Option | Meaning | Good for |
 |---|---|---|
-| vSAN cluster health | `esxcli vsan health cluster get` | All tests green; no failures or warnings |
-| vSAN health (PowerCLI) | `Test-VsanClusterHealth -Cluster <name>` | No failed tests |
-| vSAN resync status | `esxcli vsan debug resync list` | Empty output (no objects resyncing) |
-| vSAN capacity | `Get-VsanSpaceUsage -Cluster <name>` | Free capacity > 30% |
-| Host power state | `Get-VMHost \| Where-Object { $_.PowerState -ne "PoweredOn" }` | Empty — all hosts powered on |
-| Host connection state | `Get-VMHost \| Where-Object { $_.ConnectionState -ne "Connected" }` | Empty — all hosts connected |
-| Active alarms | `Get-AlarmAction \| Where-Object { $_.Alarm.Info.Enabled }` | No critical active alarms on cluster or hosts |
-| HA admission control | `(Get-Cluster <name>).HAAdmissionControlEnabled` | `True` |
-| DRS enabled | `(Get-Cluster <name>).DrsEnabled` | `True` |
-| vSAN cluster config | `Get-VsanClusterConfiguration -Cluster <name>` | `SpaceEfficiencyEnabled`, `FaultDomainsEnabled` match expected config |
-| Storage latency | `esxcli storage core adapter stats get` | Read/write latency < 20 ms |
-| Network uplinks | `esxcli network nic list` | All uplinks `Link: Up`; no unexpected `Down` |
-| Backup jobs | Check backup tool (Veeam, VADP) last run status | All VMs backed up within RPO window |
+| **Ensure accessibility** (default) | All data stays reachable, but some of it has one copy less | Short work, such as an update |
+| Full data migration | Everything is copied away first. Takes long | Long work, or the host doesn't come back |
+| No data migration | Copies nothing. **Data can become unreachable** | Don't use it for normal work |
 
----
+With *Ensure accessibility*, a second failure in this time can cost data. So have a backup. If the work takes more than **60 minutes**, vSAN starts to build the missing copies.
 
-## Red-Flag Conditions
-
-Do NOT proceed with maintenance if any of the following thresholds are breached.
-
-| Condition | Threshold / Signal | Check Command |
-|---|---|---|
-| vSAN resync bytes outstanding | > 0 bytes (any resync in progress) | `esxcli vsan debug resync list` |
-| vSAN capacity free | < 25% free | `Get-VsanSpaceUsage -Cluster <name>` |
-| vSAN component repair delay active | Delay timer > 0 (objects awaiting repair) | `esxcli vsan debug object list \| grep -i degraded` |
-| Host hardware alerts | Any IPMI / iDRAC / ILO critical alerts | Check hardware OOB console; `Get-VMHostHardware -VMHost <name>` |
-| vSAN disk group degraded | Any disk group not fully operational | `esxcli vsan storage list` → check `In CMMDS: true` for all disks |
-| Network uplink down | Any vmnic with `Link: Down` on a vSAN or management VMNIC | `esxcli network nic list` |
-| Active HA failover | HA failover event in the last 24 h | vCenter Events → filter `com.vmware.vc.ha.VmFailoverSucceededEvent` |
-| Unsaved/unpresented snapshots | Snapshots older than 72 h | `Get-VM \| Get-Snapshot \| Where-Object { $_.Created -lt (Get-Date).AddHours(-72) }` |
-| DRS fully disabled | DRS mode is `Manual` or disabled on maintenance target cluster | `(Get-Cluster <name>).DrsAutomationLevel` |
-
----
-
-## Safe-to-Proceed Validation Checklist
-
-All rows must show **Pass** before placing a host into maintenance mode.
-
-| Item | Expected State | Verified |
-|---|---|---|
-| vSAN health summary | Green (no failures) | [ ] |
-| Resync queue | Empty | [ ] |
-| Capacity free | > 30% | [ ] |
-| All hosts connected and powered on | True | [ ] |
-| No critical active alarms | True | [ ] |
-| HA admission control | Enabled | [ ] |
-| DRS mode | FullyAutomated | [ ] |
-| All disk groups healthy | True | [ ] |
-| Network uplinks all up | True | [ ] |
-| VMs backed up within RPO | True | [ ] |
-| Change freeze / CAB approval | Approved | [ ] |
-
-Once all items are verified, proceed with: `Set-VMHost -VMHost <hostname> -State Maintenance`
-
-After the host enters maintenance mode, confirm with:
+## Do it
 
 ```powershell
-Get-VMHost -Name <hostname> | Select-Object Name, ConnectionState, PowerState
-# Expected: ConnectionState: Maintenance
+$h = Get-VMHost '<host>'
+
+# without vSAN
+Set-VMHost $h -State Maintenance
+
+# with vSAN
+Set-VMHost $h -State Maintenance -VsanDataMigrationMode EnsureAccessibility
 ```
+
+If it doesn't get ahead, look which VMs are still there: `Get-VM -Location $h | Where-Object PowerState -eq 'PoweredOn'`. Common reasons: a connected CD, a rule that binds the VM to the host, or DRS isn't fully automated.
+
+## Afterwards
+
+1. `Set-VMHost $h -State Connected`
+2. Wait until vSAN has finished copying: `esxcli vsan debug resync summary get`
+3. Run the [check](../cluster-state-validation/index.md) again and compare
+4. Only then the **next** host
+
+Sources: [pre-check](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode/check-the-data-migration-capabilities-of-a-host-in-the-vsan-cluster.html), [maintenance mode with vSAN](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode.html), [take a host out for a time](https://knowledge.broadcom.com/external/article/377708)
+
+## See also
+
+- [HA admission control](../ha-admission-control/index.md)
+- [DRS and vMotion](../drs-vmotion-behavior/index.md)

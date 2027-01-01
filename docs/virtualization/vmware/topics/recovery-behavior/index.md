@@ -1,14 +1,14 @@
 ---
 tags:
   - vmware
-description: "Understanding what normal recovery looks like prevents unnecessary intervention during incidents."
+description: "What is normal after a host, storage or network failure in vSphere and vSAN, how long each step takes, and when to get help."
 ---
 # Recovery Behavior Expectations
 
 <div class="kb-summary">
-Understanding what normal recovery looks like prevents unnecessary intervention during incidents.
+What is normal after a failure, and when to worry.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere and vSAN 7, 8 and 9*
 </div>
 
 ```d2
@@ -29,86 +29,60 @@ q -> y: "yes"
 q -> n: "no"
 ```
 
-## After Host Failure
+## A host fails
 
-| Phase | Expected Behavior | Timeframe |
+| When | What |
+|---|---|
+| After about 15 to 18 seconds | HA decides that the host is dead |
+| Then | HA starts the VMs on other hosts, the most important ones first |
+| Some minutes later | Systems and applications in the VMs are ready |
+| After 60 minutes | If the host is still away, vSAN builds the missing copies |
+
+**Don't change vSAN in the first hour.** The host may come back, and then only the changes are copied.
+
+## A host has lost its network
+
+After about **30 seconds** without contact, and if it can't ping its isolation address, the host calls itself **isolated**. What happens to its VMs is your choice: [Host isolation](../host-isolation-response/index.md).
+
+## Storage is gone
+
+| Message | Meaning | What happens |
 |---|---|---|
-| HA detection | vCenter marks host as unreachable | 0–30 seconds |
-| HA restart | FDM restarts VMs on remaining hosts | 1–5 minutes |
-| VM boot | Guest OS boots normally | 1–3 minutes |
-| vSAN resync | If vSAN — rebuild begins for affected components | Minutes to hours (data-dependent) |
-| DRS rebalance | DRS may initiate vMotions to rebalance | Within 5–15 minutes |
+| **APD**: all paths down | The host doesn't know if the storage comes back | It tries for **140 seconds**. After that VMs keep waiting, other work stops |
+| **PDL**: device lost | The array says it's gone for good | The host stops trying |
+
+HA can restart these VMs on another host, if **VM Component Protection** is on. It's in the cluster under *Failures and responses*.
+
+## Look
 
 ```powershell
-# Monitor HA restart events
-Get-VIEvent -MaxSamples 500 | Where-Object { $_.GetType().Name -match "VmRestartedByHA" } |
-    Select-Object CreatedTime, @{N="VM";E={$_.Vm.Name}}, FullFormattedMessage
-
-# Check current host state
 Get-VMHost | Select-Object Name, ConnectionState, PowerState
+
+# VMs that HA has restarted
+Get-VIEvent -Start (Get-Date).AddHours(-6) -MaxSamples 5000 |
+  Where-Object { $_.GetType().Name -eq 'VmRestartedOnAlternateHostEvent' -or $_.EventTypeId -match 'ha.*restart' } |
+  Select-Object CreatedTime, FullFormattedMessage
 ```
-
-## After Storage Failure
-
-| Phase | Expected Behavior |
-|---|---|
-| Path marked dead | `esxcli storage core path list` shows `State: dead` |
-| APD declared | After 140 seconds of all paths down (APD) |
-| PDL declared | If array signals permanent loss via SCSI sense code |
-| VMs paused | APD/PDL triggers HA response (if configured) |
-| Object rebuild (vSAN) | New replica created on remaining disk capacity |
 
 ```bash
-# Check path states on ESXi host
-esxcli storage core path list | grep -E "State:|Device:"
-
-# APD/PDL events in vmkernel log
-grep -i "APD\|PDL\|lost path" /var/log/vmkernel.log | tail -20
+esxcli vsan debug object health summary get    # vSAN: which objects aren't healthy
+esxcli vsan debug resync summary get           # vSAN: how much is left to copy
+esxcli storage core path list | grep -c "State: dead"
+grep -iE "APD|PDL" /var/log/vobd.log | tail
 ```
 
-**Do not rescan storage unnecessarily during a recovery** — it can delay path re-establishment.
+## Get help when
 
-## After Network Failure
+- VMs are still off after 15 minutes
+- An object is **inaccessible**. That can mean data is lost, so change nothing
+- The host has been away for more than an hour and vSAN **doesn't** start copying
+- A **second** host or disk fails while vSAN is copying
 
-| Phase | Expected Behavior |
-|---|---|
-| Link down detected | vmkernel.log logs "Link down" immediately |
-| HA heartbeat breaks | After 10 seconds without heartbeat, HA considers host isolated |
-| Isolation response | Host executes configured isolation response (leave/power off/shutdown) |
-| Alarms | Alarm storm for disconnected VMs and host |
-| Recovery | Once link restored, host reconnects to vCenter within 60–120 seconds |
+**While vSAN is copying:** no other host into maintenance mode, and pull no disk.
 
-```powershell
-# Check for recent network isolation events
-Get-VIEvent -MaxSamples 1000 | Where-Object { $_.GetType().Name -match "DasHostIsolated" } |
-    Select-Object CreatedTime, FullFormattedMessage
-```
+Sources: [host failure and isolation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/web-services-sdk-programming-guide/resource-management/managing-ha-clusters/failure-detection-and-host-network-isolation.html), [isolation times](https://knowledge.broadcom.com/external/article/322784), [APD](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-storage/managing-esxi-storage-devices/identifying-esxi-storage-connectivity-problems/handling-apd-conditions.html), [vSAN repair time](https://knowledge.broadcom.com/external/article/327031), [HA times in detail](https://www.yellow-bricks.com/2025/03/13/vsphere-ha-restart-times-how-long-does-it-actually-take)
 
-## After vSAN Component Failure
+## See also
 
-```bash
-# Resync activity (normal after component failure)
-esxcli vsan debug resync list
-
-# Object health — degraded objects mean rebuild in progress
-esxcli vsan debug object health summary get
-
-# Do NOT remove a second disk until resync completes
-esxcli vsan debug resync list | grep "Total Bytes"
-```
-
-## Recovery Performance Impact
-
-| Event | Performance Impact | Duration |
-|---|---|---|
-| HA restart | Affected VMs fully stopped during restart | Minutes |
-| vSAN resync | Up to 30% IOPS reduction during rebuild | Hours |
-| NIC failover (teaming) | Brief (<1s) packet loss during failover | Sub-second |
-| vMotion | 10–15% overhead on source host during transfer | Minutes per VM |
-
-## When to Escalate
-
-- HA restarts still in progress after 15 minutes
-- vSAN resync has not started 10 minutes after host failure
-- APD not resolved after storage path recovery
-- VM fails to power on with "insufficient resources" after HA restart
+- [Host isolation](../host-isolation-response/index.md)
+- [A VM is gone after a host failure](../scenarios/vm-inaccessible-ha-failover.md)

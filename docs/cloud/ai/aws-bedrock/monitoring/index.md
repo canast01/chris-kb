@@ -1,158 +1,90 @@
 ---
 tags:
-  - aws
   - ai
-description: "AWS Bedrock emits CloudWatch metrics and optional invocation logs that cover latency, token usage, error rates, and throttling. Setting up monitoring..."
+  - aws
+description: "Watch Amazon Bedrock with CloudWatch: the right metric names, an alarm for throttling, invocation logs and their risks, and what to check for cost."
 ---
 # Bedrock Monitoring
 
 <div class="kb-summary">
-AWS Bedrock emits CloudWatch metrics and optional invocation logs that cover latency, token usage, error rates, and throttling. Setting up monitoring early prevents blind spots in production.
+Is it working, is it slow, and what does it cost?
 
-*Applies to: AWS Bedrock*
+*Applies to: Amazon Bedrock*
 </div>
 
 ```d2
-direction: right
-
-cloudwatch_metrics: "CloudWatch Metrics" {shape: rectangle}
-key_metrics_reference: "Key Metrics Reference" {shape: rectangle}
-invocation_logging: "Invocation Logging" {shape: rectangle}
-cloudwatch_alarms: "CloudWatch Alarms" {shape: rectangle}
-querying_logs_with_cloudwatch_insigh: "Querying Logs with CloudWatch Insights" {shape: rectangle}
-latency_tracking_with_dashboards: "Latency Tracking with Dashboards" {shape: rectangle}
-
-cloudwatch_metrics -> key_metrics_reference
-key_metrics_reference -> invocation_logging
-invocation_logging -> cloudwatch_alarms
-cloudwatch_alarms -> querying_logs_with_cloudwatch_insigh
-querying_logs_with_cloudwatch_insigh -> latency_tracking_with_dashboards
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Calls to Bedrock"
+b: "CloudWatch:\nnumbers, always on"
+c: "CloudTrail:\nwho did what"
+d: "Invocation log:\nquestions and answers,\noff by default"
+a -> b
+a -> c
+a -> d
 ```
 
-## CloudWatch Metrics
+## The numbers
 
-Bedrock publishes metrics to the `AWS/Bedrock` namespace automatically — no agent or configuration needed.
+Namespace `AWS/Bedrock`, for each `ModelId`:
+
+| Metric | Shows |
+|---|---|
+| `Invocations` | Calls that Bedrock accepted |
+| `InvocationThrottles` | Refused because there were **too many** |
+| `InvocationClientErrors` | Your mistake: rights, wrong input, quota |
+| `InvocationServerErrors` | Problem at AWS |
+| `InvocationLatency` | Time until the last word |
+| `TimeToFirstToken` | Time until the first word, for streaming |
+| `InputTokenCount`, `OutputTokenCount` | **What you pay for** |
+
+Long answers take longer. So look at latency **together with** the number of output tokens.
+
+## Alarm for too many calls
 
 ```bash
-# Get invocation count for a model over the last hour
-aws cloudwatch get-metric-statistics \
-  --namespace AWS/Bedrock \
-  --metric-name Invocations \
-  --dimensions Name=ModelId,Value=anthropic.claude-3-sonnet-20240229-v1:0 \
-  --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ) \
-  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  --period 300 \
-  --statistics Sum
-
-# Get p99 latency
-aws cloudwatch get-metric-statistics \
-  --namespace AWS/Bedrock \
-  --metric-name InvocationLatency \
-  --dimensions Name=ModelId,Value=anthropic.claude-3-sonnet-20240229-v1:0 \
-  --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ) \
-  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  --period 300 \
-  --statistics p99
+aws cloudwatch put-metric-alarm --alarm-name bedrock-throttles \
+  --namespace AWS/Bedrock --metric-name InvocationThrottles \
+  --dimensions Name=ModelId,Value=<model-id> \
+  --statistic Sum --period 300 --evaluation-periods 1 \
+  --threshold 10 --comparison-operator GreaterThanThreshold \
+  --treat-missing-data notBreaching \
+  --alarm-actions <sns-topic-arn>
 ```
 
-## Key Metrics Reference
+**Too many throttles?** Wait longer between tries, spread the calls, or ask for a higher quota.
 
-| Metric | Namespace | Description |
-|---|---|---|
-| `Invocations` | AWS/Bedrock | Total model invocation count |
-| `InvocationLatency` | AWS/Bedrock | End-to-end latency in ms |
-| `InputTokenCount` | AWS/Bedrock | Input tokens consumed |
-| `OutputTokenCount` | AWS/Bedrock | Output tokens generated |
-| `ThrottledRequests` | AWS/Bedrock | Requests rejected due to rate limits |
-| `InvocationClientErrors` | AWS/Bedrock | 4xx errors (bad input, auth) |
-| `InvocationServerErrors` | AWS/Bedrock | 5xx errors (service side) |
+## Log questions and answers
 
-## Invocation Logging
+This is **off** by default. Think first:
 
-Enable invocation logs to capture full request/response payloads in S3 and/or CloudWatch Logs.
+!!! warning "These logs hold everything people type"
+    That can be personal data and passwords. Clear it with data protection, limit who can read them, and set an end date for storage.
 
 ```bash
-aws bedrock put-model-invocation-logging-configuration \
-  --logging-config '{
-    "cloudWatchConfig": {
-      "logGroupName": "/aws/bedrock/model-invocations",
-      "roleArn": "arn:aws:iam::123456789012:role/BedrockCloudWatchRole",
-      "largeDataDeliveryS3Config": {
-        "bucketName": "my-bedrock-logs",
-        "keyPrefix": "large-payloads/"
-      }
-    },
-    "s3Config": {
-      "bucketName": "my-bedrock-logs",
-      "keyPrefix": "invocations/"
-    },
-    "textDataDeliveryEnabled": true,
-    "imageDataDeliveryEnabled": false,
-    "embeddingDataDeliveryEnabled": false
-  }' \
-  --region us-east-1
+aws bedrock get-model-invocation-logging-configuration      # what is set now?
+
+aws bedrock put-model-invocation-logging-configuration --logging-config '{
+  "s3Config": {"bucketName": "<bucket>", "keyPrefix": "bedrock"},
+  "textDataDeliveryEnabled": true,
+  "imageDataDeliveryEnabled": false,
+  "embeddingDataDeliveryEnabled": false
+}'
 ```
 
-Payloads larger than 100 KB are written to S3 even if CloudWatch is the primary destination.
+It counts for the whole account in this Region, and **replaces** the old setting. The bucket must be in the same account and Region. Texts above 100 KB are only kept in S3.
 
-## CloudWatch Alarms
+## Cost
 
-```bash
-# Alarm when throttling exceeds 10 requests in 5 minutes
-aws cloudwatch put-metric-alarm \
-  --alarm-name "bedrock-throttling-high" \
-  --namespace AWS/Bedrock \
-  --metric-name ThrottledRequests \
-  --dimensions Name=ModelId,Value=anthropic.claude-3-sonnet-20240229-v1:0 \
-  --statistic Sum \
-  --period 300 \
-  --threshold 10 \
-  --comparison-operator GreaterThanThreshold \
-  --evaluation-periods 1 \
-  --alarm-actions "arn:aws:sns:us-east-1:123456789012:bedrock-alerts"
-```
+- **AWS Budgets:** set an alert before you start.
+- Cost Explorer: filter by Bedrock. *Application inference profiles* with tags show the cost of each application.
+- Set `maxTokens` in each call.
 
-## Querying Logs with CloudWatch Insights
+Sources: [metrics](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html), [invocation log](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)
 
-```bash
-# Find slowest invocations in the last 24 hours
-fields @timestamp, modelId, inputTokenCount, outputTokenCount, invocationLatency
-| filter invocationLatency > 5000
-| sort invocationLatency desc
-| limit 20
-```
+## See also
 
-Run in the CloudWatch Logs Insights console targeting the `/aws/bedrock/model-invocations` log group.
-
-## Latency Tracking with Dashboards
-
-Create a dashboard that combines latency percentiles with token throughput:
-
-```python
-import boto3, json
-
-cw = boto3.client("cloudwatch", region_name="us-east-1")
-
-dashboard_body = {
-    "widgets": [
-        {
-            "type": "metric",
-            "properties": {
-                "metrics": [
-                    ["AWS/Bedrock", "InvocationLatency", "ModelId",
-                     "anthropic.claude-3-sonnet-20240229-v1:0",
-                     {"stat": "p50", "label": "p50"}],
-                    ["...", {"stat": "p99", "label": "p99"}]
-                ],
-                "period": 300,
-                "title": "Bedrock Invocation Latency"
-            }
-        }
-    ]
-}
-
-cw.put_dashboard(
-    DashboardName="BedrockMonitoring",
-    DashboardBody=json.dumps(dashboard_body)
-)
-```
+- [Model access](../model-access/index.md)
+- [Security](../security/index.md)

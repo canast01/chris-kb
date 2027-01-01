@@ -1873,6 +1873,10 @@ for _r76, _d76, _n76 in os.walk(DOCS):
             for _b76 in re.findall(r'(?s)```d2\n(.*?)```', open(os.path.join(_r76, _f76), encoding='utf-8').read()):
                 if re.search(r'(?m): uses$|Identify Symptom', _b76):
                     warn(issues, f'{os.path.relpath(os.path.join(_r76, _f76), DOCS)}: diagram is only the headings of the page with arrows')
+for _r76, _d76, _n76 in os.walk(DOCS):
+    for _f76 in _n76:
+        if _f76.endswith('.md') and re.search(r'(?s)```vegalite\n(?:(?!```).)*?u2014 Thresholds', open(os.path.join(_r76, _f76), encoding='utf-8').read()):
+            warn(issues, f'{os.path.relpath(os.path.join(_r76, _f76), DOCS)}: chart only draws a limit as a bar, write the limit in a table')
 for _f in sorted(_filler76):
     warn(issues, f'assets/{_f}: filler diagram; draw what the page explains, or leave it out')
 
