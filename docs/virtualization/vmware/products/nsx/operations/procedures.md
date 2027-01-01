@@ -4,7 +4,7 @@ tags:
   - nsx-4
   - operations
   - vmware
-description: "Step-by-step NSX procedures — segments, T0/T1 gateways, DFW security policies, NAT, load balancers, IPsec VPN, certificate rotation, backup/restore, and..."
+description: "Step-by-step NSX procedures — segments, T0/T1 gateways, DFW security policies, NAT, load balancers, IPsec VPN, certificate rotation, backup/restore, and upgrade validation. Includes API commands."
 ---
 # NSX — Standard Procedures
 
@@ -18,10 +18,10 @@ Step-by-step NSX procedures — segments, T0/T1 gateways, DFW security policies,
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the *Auditor* role is enough to look. Changes need *Enterprise Admin*, or a smaller role that fits
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

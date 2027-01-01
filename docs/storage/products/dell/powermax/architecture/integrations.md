@@ -2,13 +2,13 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory / LDAP, Integration Topology and 1 more..."
+description: "PowerMax with other products: VMware, backup, monitoring, Active Directory and the REST API."
 ---
 # PowerMax — Integrations
 
 
 <div class="kb-summary">
-Integrations reference covering VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory / LDAP, Integration Topology and 1 more sections.
+PowerMax with other products: VMware, backup, monitoring, Active Directory and the REST API.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>

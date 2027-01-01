@@ -4,7 +4,7 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN pools local NVMe and SSD disks across ESXi hosts into a shared distributed datastore. Storage policies (RAID-1/5/6, FTT) define per-VM resilience..."
+description: "vSAN pools local NVMe and SSD disks across ESXi hosts into a shared distributed datastore."
 ---
 # vSAN — Architecture
 

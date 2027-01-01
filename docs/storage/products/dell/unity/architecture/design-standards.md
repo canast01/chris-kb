@@ -2,12 +2,12 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Pool Design Decision Tree, Sizing Guidelines, Naming Conventions, Build Baseline, Configuration Checklist."
+description: "Rules for a new Unity: which pool type, how to plan the size, names, basic settings and a checklist."
 ---
 # Unity — Standards
 
 <div class="kb-summary">
-Standards reference covering Pool Design Decision Tree, Sizing Guidelines, Naming Conventions, Build Baseline, Configuration Checklist.
+Rules for a new Unity: which pool type, how to plan the size, names, basic settings and a checklist.
 
 *Applies to: Unity XT*
 </div>

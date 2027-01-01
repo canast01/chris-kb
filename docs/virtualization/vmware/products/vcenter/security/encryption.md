@@ -4,22 +4,21 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Encryption reference covering vSAN Encryption, Certificate Encryption, VM Encryption Key Flow, vSphere Trust Authority (vTA), Certificate Management and 3..."
+description: "vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them."
 ---
 # vCenter Security — Encryption
 
 <div class="kb-summary">
-Encryption reference covering vSAN Encryption, Certificate Encryption, VM Encryption Key Flow, vSphere Trust Authority (vTA), Certificate Management and 3 more sections.
+vSphere Trust Authority and vCenter certificates: what they protect, when they end, and how to replace them.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role, at the level that you change
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

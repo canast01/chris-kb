@@ -4,12 +4,12 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "ESXi Access Control reference covering Exception Users, Local Account Management, vCenter Role-Based Access Control, ESXi Shell and SSH Access Controls..."
+description: "Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter."
 ---
 # ESXi Access Control
 
 <div class="kb-summary">
-ESXi Access Control reference covering Exception Users, Local Account Management, vCenter Role-Based Access Control, ESXi Shell and SSH Access Controls, Firewall Ruleset Management and 1 more sections.
+Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
@@ -18,10 +18,9 @@ ESXi Access Control Model
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role on the host
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

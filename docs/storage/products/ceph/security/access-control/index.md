@@ -2,7 +2,7 @@
 tags:
   - ceph
   - security
-description: "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application..."
+description: "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts."
 ---
 # Ceph — Access Control
 
@@ -34,10 +34,9 @@ d -> z: "yes"
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a node with the admin keyring, or `cephadm shell`
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

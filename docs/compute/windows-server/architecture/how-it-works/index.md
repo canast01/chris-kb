@@ -2,12 +2,12 @@
 tags:
   - architecture
   - windows
-description: "How It Works reference covering Overview, Editions and Installation Types, Role Topology."
+description: "Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server."
 ---
 # Windows Server — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Editions and Installation Types, Role Topology.
+Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server.
 
 *Applies to: Windows Server 2019 / 2022*
 </div>

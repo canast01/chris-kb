@@ -22,20 +22,6 @@ Checked against Microsoft on 2026-11-29. Sources: [Functional levels](https://le
 | Windows Server 2019 | 2018-11-13 | Schema 88. Uses the 2016 functional level | No new functional level. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
 | Windows Server 2016 | 2016-08-02 | Schema 87. 2016 functional level | Extended support ends 2027-01-12. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade.md).

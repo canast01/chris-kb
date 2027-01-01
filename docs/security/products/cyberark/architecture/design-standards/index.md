@@ -41,10 +41,9 @@ application_security -> audit_monitoring: hardens
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** an administrator account for the system that you change
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

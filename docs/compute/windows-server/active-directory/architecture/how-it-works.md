@@ -2,12 +2,12 @@
 tags:
   - architecture
   - windows
-description: "How It Works reference covering Forest and Domain Hierarchy, Core Components, FSMO Role Placement, Key Services and Ports, Replication Topology and 4 more..."
+description: "How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in."
 ---
 # Active Directory — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Forest and Domain Hierarchy, Core Components, FSMO Role Placement, Key Services and Ports, Replication Topology and 4 more sections.
+How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in.
 
 *Applies to: Active Directory (Windows Server 2019 / 2022)*
 </div>

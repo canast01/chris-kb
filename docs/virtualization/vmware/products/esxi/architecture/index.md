@@ -4,7 +4,7 @@ tags:
   - esxi
   - vmware
   - vsphere-8
-description: "ESXi is VMware's Type-1 hypervisor. It is deployed in standalone, standard cluster, vSAN cluster, or stretched cluster configurations depending on..."
+description: "ESXi is VMware's Type-1 hypervisor. It is deployed in standalone, standard cluster, vSAN cluster, or stretched cluster configurations depending on resilience, storage, and scale requirements."
 ---
 # ESXi — Architecture
 

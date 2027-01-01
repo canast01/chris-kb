@@ -4,12 +4,12 @@ tags:
   - nsx
   - nsx-4
   - vmware
-description: "How It Works reference covering API Surfaces, Transport Nodes, Geneve Encapsulation, Transport Zones, Gateway Architecture — T0 and T1 and 7 more sections."
+description: "How NSX works: managers and hosts, Geneve tunnels, Tier-0 and Tier-1 gateways, and the way of a packet from a VM to the outside."
 ---
 # NSX — How It Works
 
 <div class="kb-summary">
-How It Works reference covering API Surfaces, Transport Nodes, Geneve Encapsulation, Transport Zones, Gateway Architecture — T0 and T1 and 7 more sections.
+How NSX works: managers and hosts, Geneve tunnels, Tier-0 and Tier-1 gateways, and the way of a packet from a VM to the outside.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>

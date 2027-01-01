@@ -4,12 +4,12 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "CLI Reference (PowerCLI & DCLI) reference covering Hosts, Clusters, Virtual Machines, Snapshots, Datastores and 3 more sections."
+description: "vCenter commands for PowerCLI and the appliance: clusters, VMs, snapshots, datastores, alarms and rights."
 ---
 # vCenter — CLI Reference (PowerCLI & DCLI)
 
 <div class="kb-summary">
-CLI Reference (PowerCLI & DCLI) reference covering Hosts, Clusters, Virtual Machines, Snapshots, Datastores and 3 more sections.
+vCenter commands for PowerCLI and the appliance: clusters, VMs, snapshots, datastores, alarms and rights.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
@@ -18,10 +18,10 @@ CLI Reference (PowerCLI & DCLI) reference covering Hosts, Clusters, Virtual Mach
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** *Read-only* is enough to look. For changes, use a role with only the rights you need
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

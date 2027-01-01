@@ -6,12 +6,12 @@ tags:
   - vsphere-8
 search:
   boost: 2
-description: "Common Issues reference covering Resolution Steps, All Paths Down (APD) — Storage, High CPU Ready Time, High Memory Ballooning or Swapping, PSOD (Purple..."
+description: "Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes."
 ---
 # ESXi — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Resolution Steps, All Paths Down (APD) — Storage, High CPU Ready Time, High Memory Ballooning or Swapping, PSOD (Purple Screen of Death) and 3 more sections.
+Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>

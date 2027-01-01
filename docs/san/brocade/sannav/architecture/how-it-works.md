@@ -2,12 +2,12 @@
 tags:
   - architecture
   - san
-description: "How It Works reference covering Overview, Deployment Topology, Supported Hardware, Network Requirements, VM Sizing and 2 more sections."
+description: "How SANnav is built: its services, what it needs from the network and the VM, and which switches it can manage."
 ---
 # SANnav — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Deployment Topology, Supported Hardware, Network Requirements, VM Sizing and 2 more sections.
+How SANnav is built: its services, what it needs from the network and the VM, and which switches it can manage.
 
 *Applies to: Brocade FOS 9.x*
 </div>

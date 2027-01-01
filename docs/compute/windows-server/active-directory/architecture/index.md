@@ -2,7 +2,7 @@
 tags:
   - architecture
   - windows
-description: "Windows Server Active Directory forest with multi-site domain controllers, Kerberos authentication, LDAP directory services, and FSMO role delegation..."
+description: "Windows Server Active Directory forest with multi-site domain controllers, Kerberos authentication, LDAP directory services, and FSMO role delegation across primary and replica DCs."
 ---
 # Active Directory — Architecture
 

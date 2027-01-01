@@ -371,10 +371,10 @@ foreach ($p in $ports | Sort-Object { [int]$_.Port }) {
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -382,9 +382,9 @@ foreach ($p in $ports | Sort-Object { [int]$_.Port }) {
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
+- The numbers in `porterrshow` no longer go up
+- `mapsdb --show` shows no new problem
 
 ---
 

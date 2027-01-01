@@ -26,20 +26,6 @@ Source: [hashicorp/terraform GitHub releases](https://github.com/hashicorp/terra
 | 1.11 | 2025-02-27 | Write-only attributes; S3 native state locking (`use_lockfile`) GA, DynamoDB locking arguments deprecated; `terraform test -junit-xml` GA | Latest patch 1.11.4 (2025-04-09); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.11.0) |
 | 1.10 | 2024-11-27 | Ephemeral resources and ephemeral input variables/outputs | Latest patch 1.10.5 (2025-01-22); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.10.0) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade/index.md).

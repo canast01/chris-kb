@@ -4,12 +4,12 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Integrations reference covering NSX Integration, Stretched Cluster Witness, File Services, VCF Operations (formerly Aria Operations)."
+description: "vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations."
 ---
 # vSAN — Integrations
 
 <div class="kb-summary">
-Integrations reference covering NSX Integration, Stretched Cluster Witness, File Services, VCF Operations (formerly Aria Operations).
+vSAN with other parts: NSX, the witness of a stretched cluster, File Services and VCF Operations.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>

@@ -4,12 +4,12 @@ tags:
   - esxi
   - vmware
   - vsphere-8
-description: "Integrations reference covering Network Integration, Backup Integration, Monitoring Integration."
+description: "ESXi with the products around it: network, backup and monitoring."
 ---
 # ESXi — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Network Integration, Backup Integration, Monitoring Integration.
+ESXi with the products around it: network, backup and monitoring.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>

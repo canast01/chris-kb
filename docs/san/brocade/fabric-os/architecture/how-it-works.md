@@ -2,12 +2,12 @@
 tags:
   - architecture
   - san
-description: "How It Works reference covering Overview, SAN Fabric Topology, Principal Switch and Domain ID, Name Server and Fabric Services, Zoning and 4 more sections."
+description: "How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP."
 ---
 # Brocade Fabric OS — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, SAN Fabric Topology, Principal Switch and Domain ID, Name Server and Fabric Services, Zoning and 4 more sections.
+How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP.
 
 *Applies to: Brocade FOS 9.x*
 </div>

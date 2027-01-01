@@ -4,7 +4,7 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server, which in turn delegates..."
+description: "vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server."
 ---
 # vSAN — Authentication
 
@@ -18,10 +18,9 @@ vSAN does not have its own authentication system. All access to vSAN management 
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role on the cluster and its hosts
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

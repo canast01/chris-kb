@@ -2,12 +2,12 @@
 tags:
   - dell
   - operations
-description: "Backup & Restore reference covering Overview, SnapVX Architecture, Creating and Managing Snapshots, Linking Snapshots for Backup or Restore, Restore..."
+description: "PowerMax snapshots with SnapVX: create, list, link and delete them, use them for backups, and restore from them."
 ---
 # PowerMax — Backup & Restore
 
 <div class="kb-summary">
-Backup & Restore reference covering Overview, SnapVX Architecture, Creating and Managing Snapshots, Linking Snapshots for Backup or Restore, Restore Procedure and 6 more sections.
+PowerMax snapshots with SnapVX: create, list, link and delete them, use them for backups, and restore from them.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
@@ -24,10 +24,10 @@ Backup & Restore reference covering Overview, SnapVX Architecture, Creating and 
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the *Monitor* role is enough to look. Changes need *Storage Admin*
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -264,9 +264,9 @@ The split window is typically 2–5 seconds for a consistent delta set handoff. 
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Unisphere shows no new alerts
+- The hosts see their devices, on all paths
+- For snapshots: `symsnapvx list` shows the state that you expect
 
 ---
 

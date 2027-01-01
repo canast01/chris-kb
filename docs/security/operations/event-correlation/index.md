@@ -2,12 +2,12 @@
 tags:
   - operations
   - security
-description: "Event Correlation reference covering Correlation Workflow, Building a Correlation Timeline, Common Correlation Patterns, SIEM Correlation Rules..."
+description: "Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs."
 ---
 # Event Correlation
 
 <div class="kb-summary">
-Event Correlation reference covering Correlation Workflow, Building a Correlation Timeline, Common Correlation Patterns, SIEM Correlation Rules (Examples), Dependency Map (template) and 1 more sections.
+Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs.
 </div>
 
 ```d2
@@ -28,10 +28,10 @@ e -> d: "no"
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -65,9 +65,8 @@ Service: ERP Application
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- All events are on **one** timeline, in the same time zone
+- The cause you found explains **all** of them, and it came first
 
 ## See also
 

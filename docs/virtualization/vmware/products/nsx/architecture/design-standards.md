@@ -4,12 +4,12 @@ tags:
   - nsx
   - nsx-4
   - vmware
-description: "Design Standards reference covering Segments (Logical Switches), Design Rules, Configuration Baselines, Version Compatibility Matrix, Change Control..."
+description: "Rules for NSX: topology, transport zones, Tier-0 and Tier-1 gateways, Edge clusters, overlay and firewall rules."
 ---
 # NSX — Design Standards
 
 <div class="kb-summary">
-Design Standards reference covering Segments (Logical Switches), Design Rules, Configuration Baselines, Version Compatibility Matrix, Change Control Standards.
+Rules for NSX: topology, transport zones, Tier-0 and Tier-1 gateways, Edge clusters, overlay and firewall rules.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>

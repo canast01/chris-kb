@@ -4,12 +4,12 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "ESXi Encryption reference covering Encrypt a VM, vSAN Encryption, ESXi Host Encryption — Secure Boot and TPM, ESXi SSL/TLS Certificate Management..."
+description: "Encryption on ESXi: VMs, vSAN data on disk and in the network, Secure Boot and TPM 2.0."
 ---
 # ESXi Encryption
 
 <div class="kb-summary">
-ESXi Encryption reference covering Encrypt a VM, vSAN Encryption, ESXi Host Encryption — Secure Boot and TPM, ESXi SSL/TLS Certificate Management, Encrypted vMotion and 1 more sections.
+Encryption on ESXi: VMs, vSAN data on disk and in the network, Secure Boot and TPM 2.0.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
@@ -43,10 +43,9 @@ vim-cmd vmsvc/get.config <vmid> | grep -i encrypt
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role on the host
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

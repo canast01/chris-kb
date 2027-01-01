@@ -2,7 +2,7 @@
 tags:
   - architecture
   - terraform
-description: "Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow; remote state backend with locking..."
+description: "Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow."
 ---
 # Terraform — Architecture
 

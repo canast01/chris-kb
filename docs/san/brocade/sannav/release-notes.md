@@ -27,20 +27,6 @@ Checked against Broadcom on 2026-11-29. Versions without a verified date were re
 |---------|----------|---------|-------|
 | 3.0.1 | 2026-03-26 | `sannavcc` no longer needs options. The OVA uses Rocky Linux 9.7, with SELinux enforced on new installs | [Release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade.md).

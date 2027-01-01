@@ -2,22 +2,22 @@
 tags:
   - netapp
   - operations
-description: "Health Checks reference covering Health Check Decision Flow, Daily Checks, Health Check, Cluster Health, Pre-Change Checklist and 1 more sections."
+description: "Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed."
 ---
 # ONTAP — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Health Check Decision Flow, Daily Checks, Health Check, Cluster Health, Pre-Change Checklist and 1 more sections.
+Check an ONTAP cluster: nodes, takeover pairs, disks, aggregates, volumes and network, from quick to detailed.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the `readonly` role is enough to look. Changes need `admin`, or `vsadmin` inside one SVM
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -222,9 +222,9 @@ Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `system health alert show` lists nothing new
+- `storage failover show` says that takeover is possible
+- `volume show -state !online` lists nothing unexpected
 
 ---
 

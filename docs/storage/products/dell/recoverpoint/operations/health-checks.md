@@ -44,10 +44,10 @@ sys -> lnk -> grp -> lag -> old -> act
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** an account for RecoverPoint, and one for the storage behind it if a step changes it
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -118,9 +118,9 @@ ssh <dr-rpa-cluster-ip> -l admin   # then run get_system_status and get_groups
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The consistency groups are active, and copying
+- The delay to the other side is back to normal
+- There are no new alerts
 
 ---
 

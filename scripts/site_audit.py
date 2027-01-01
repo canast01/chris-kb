@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 78 checks.
+KB site audit — 79 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1924,6 +1924,23 @@ for _r78, _d78, _n78 in os.walk(DOCS):
             _lone78 = sorted(_nodes78 - _used78)
             if _used78 and len(_lone78) >= 2:
                 warn(issues, f'{_p78}: {len(_lone78)} of {len(_nodes78)} boxes have no arrow ({", ".join(_lone78[:4])})')
+
+
+# ── Check 79: copy-paste filler text ─────────────────────────────────────────
+# Found 2026-12-31: a generator wrote the same sentences on about 290 pages ("reference covering X, Y
+# and 1 more sections", "confirm the operation completed without errors"), and cut descriptions with "...".
+issues = check(79, 'Copy-paste filler text and cut-off descriptions')
+_fill79 = re.compile(
+    r'reference covering .* and \d+ more sections|Logging:\*\* capture command output — paste into'
+    r'|Confirm the operation completed without errors in the log or management UI'
+    r'|Rollback plan:\*\* document current state before any security control change'
+    r'|A release containing significant new features or architectural changes; may require'
+    r"|^Review the vendor's official upgrade documentation and compatibility matrix"
+    r'|^description: ".*\.\.\."$')
+for _p in all_md():
+    for _n, _line in enumerate(open(_p, encoding='utf-8').read().split('\n'), 1):
+        if _fill79.search(_line):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: filler text, write what this page really needs')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

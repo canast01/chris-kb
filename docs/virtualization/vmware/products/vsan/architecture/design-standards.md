@@ -4,12 +4,12 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Design Standards reference covering Cluster Configuration, Stretched Cluster Architecture, Storage Policy Baseline, Naming Conventions, Capacity..."
+description: "Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size."
 ---
 # vSAN — Design Standards
 
 <div class="kb-summary">
-Design Standards reference covering Cluster Configuration, Stretched Cluster Architecture, Storage Policy Baseline, Naming Conventions, Capacity Management.
+Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>

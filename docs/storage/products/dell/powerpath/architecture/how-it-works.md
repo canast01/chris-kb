@@ -2,12 +2,12 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Host-Side MPIO Stack, Path States, Load-Balancing Policies, Failover and Recovery and 2 more sections."
+description: "How PowerPath works: many paths to one disk, how it shares the load, and what happens when a path fails."
 ---
 # PowerPath — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Host-Side MPIO Stack, Path States, Load-Balancing Policies, Failover and Recovery and 2 more sections.
+How PowerPath works: many paths to one disk, how it shares the load, and what happens when a path fails.
 
 *Applies to: PowerPath*
 </div>

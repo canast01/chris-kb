@@ -4,12 +4,12 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Integrations reference covering Veeam Backup & Replication, Identity and Authentication Integration, Monitoring Integration, NSX Integration."
+description: "vCenter with other products: identity providers, monitoring, REST API, central logs and NSX."
 ---
 # vCenter — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Veeam Backup & Replication, Identity and Authentication Integration, Monitoring Integration, NSX Integration.
+vCenter with other products: identity providers, monitoring, REST API, central logs and NSX.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>

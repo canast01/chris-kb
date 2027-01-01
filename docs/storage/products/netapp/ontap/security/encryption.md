@@ -2,7 +2,7 @@
 tags:
   - netapp
   - security
-description: "ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE), and encryption in transit via TLS for..."
+description: "ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE)."
 ---
 # ONTAP — Encryption
 
@@ -16,10 +16,9 @@ ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp 
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the `admin` role on the cluster
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

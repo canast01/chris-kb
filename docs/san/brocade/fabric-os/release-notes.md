@@ -30,20 +30,6 @@ Checked against Broadcom on 2026-11-29. Versions without a verified date were re
 |---------|----------|---------|-------|
 | 10.0.1 | 2026-06-25 | Supports all Gen 7 and Gen 8 hardware. Nondisruptive from 10.0.0/a/a1 and 9.2.2x | [Release notes](https://docs.broadcom.com/doc/FOS-1001-RN) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade.md).

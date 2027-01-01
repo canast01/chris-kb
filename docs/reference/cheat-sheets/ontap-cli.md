@@ -4,7 +4,7 @@ tags:
   - ontap
   - cli-reference
   - storage
-description: "Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapMirror, protocol, and health operations — one-line references for..."
+description: "Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapMirror, protocol, and health operations — one-line references for day-to-day storage administration."
 ---
 # ONTAP CLI Cheat Sheet
 

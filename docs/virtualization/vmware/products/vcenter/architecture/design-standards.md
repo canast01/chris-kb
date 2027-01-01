@@ -4,12 +4,12 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Design Standards reference covering Naming Conventions, Cluster Configuration Baseline, vSAN Cluster Baseline (where applicable), vCenter Configuration..."
+description: "Rules for vCenter: names, HA and DRS settings, network cards, disk types, snapshots and resources."
 ---
 # vCenter — Design Standards
 
 <div class="kb-summary">
-Design Standards reference covering Naming Conventions, Cluster Configuration Baseline, vSAN Cluster Baseline (where applicable), vCenter Configuration Checklist, VM Template Standards and 6 more sections.
+Rules for vCenter: names, HA and DRS settings, network cards, disk types, snapshots and resources.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>

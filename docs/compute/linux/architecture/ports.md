@@ -5,7 +5,7 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Linux servers in a managed enterprise environment. Covers management access, monitoring, and the outbound ports required to..."
+description: "Firewall port reference for Linux servers in a managed enterprise environment. Covers management access, monitoring, and the outbound ports required to keep Linux hosts updated and managed."
 ---
 # Linux — Ports and Network Requirements
 

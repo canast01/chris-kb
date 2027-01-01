@@ -4,12 +4,12 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "DNS Resolution Failures reference covering Overview, Failure Classification, Diagnostic Flowchart, DNS Server Health Checks, Zone Transfer Verification..."
+description: "Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux."
 ---
 # DNS Resolution Failures
 
 <div class="kb-summary">
-DNS Resolution Failures reference covering Overview, Failure Classification, Diagnostic Flowchart, DNS Server Health Checks, Zone Transfer Verification and 6 more sections.
+Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux.
 </div>
 
 ## Before you begin

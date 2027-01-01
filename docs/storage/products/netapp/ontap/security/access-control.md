@@ -2,22 +2,21 @@
 tags:
   - netapp
   - security
-description: "Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Login Management, Audit Logging."
+description: "Who may do what in ONTAP: roles for the cluster and for one SVM, own roles, users and the audit log."
 ---
 # ONTAP — Access Control
 
 <div class="kb-summary">
-Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Login Management, Audit Logging.
+Who may do what in ONTAP: roles for the cluster and for one SVM, own roles, users and the audit log.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the `admin` role on the cluster
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

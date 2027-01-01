@@ -4,12 +4,12 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "Authentication reference covering Create a Break-Glass Local Account, Password Policy, Active Directory Integration, Authentication Hardening, Login..."
+description: "How people sign in to ESXi: local accounts, password rules and Active Directory, and how to make it safer."
 ---
 # ESXi — Authentication
 
 <div class="kb-summary">
-Authentication reference covering Create a Break-Glass Local Account, Password Policy, Active Directory Integration, Authentication Hardening, Login Banner and 2 more sections.
+How people sign in to ESXi: local accounts, password rules and Active Directory, and how to make it safer.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
@@ -63,10 +63,9 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role on the host
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

@@ -2,7 +2,7 @@
 tags:
   - architecture
   - python
-description: "Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments. This page covers..."
+description: "Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments."
 ---
 # Python Automation — How It Works
 

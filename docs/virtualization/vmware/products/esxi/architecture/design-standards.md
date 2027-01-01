@@ -4,12 +4,12 @@ tags:
   - esxi
   - vmware
   - vsphere-8
-description: "Design Standards reference covering BIOS / UEFI Baseline, VMkernel Adapter Layout, NTP Configuration, VIB Acceptance Levels, Storage Path Configuration..."
+description: "Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size."
 ---
 # ESXi — Design Standards
 
 <div class="kb-summary">
-Design Standards reference covering BIOS / UEFI Baseline, VMkernel Adapter Layout, NTP Configuration, VIB Acceptance Levels, Storage Path Configuration and 3 more sections.
+Rules for ESXi hosts: time, allowed packages, storage paths, host settings, SSH and cluster size.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>

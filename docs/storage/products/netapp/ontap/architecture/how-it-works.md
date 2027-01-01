@@ -2,7 +2,7 @@
 tags:
   - architecture
   - netapp
-description: "Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster..."
+description: "Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration."
 ---
 # NetApp ONTAP — How It Works
 

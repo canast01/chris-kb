@@ -2,7 +2,7 @@
 tags:
   - internals
   - vmware
-description: "vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed, and permissions bind a..."
+description: "vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed."
 ---
 # vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege
 

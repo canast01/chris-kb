@@ -4,12 +4,12 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Network Connectivity Troubleshooting reference covering Overview, Failure Classification by OSI Layer, Diagnostic Flowchart, VLAN and Trunk Verification..."
+description: "No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux."
 ---
 # Network Connectivity Troubleshooting
 
 <div class="kb-summary">
-Network Connectivity Troubleshooting reference covering Overview, Failure Classification by OSI Layer, Diagnostic Flowchart, VLAN and Trunk Verification, Routing Table Verification and 6 more sections.
+No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux.
 </div>
 
 ## Before you begin

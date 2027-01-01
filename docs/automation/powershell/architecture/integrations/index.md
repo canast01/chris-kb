@@ -2,12 +2,12 @@
 tags:
   - architecture
   - powershell
-description: "Integrations reference covering PowerCLI VM Management Flow, Windows."
+description: "PowerShell with VMware (PowerCLI), Windows services and disks, event logs, WMI and CIM: which commands to use for what."
 ---
 # PowerShell — Integrations
 
 <div class="kb-summary">
-Integrations reference covering PowerCLI VM Management Flow, Windows.
+PowerShell with VMware (PowerCLI), Windows services and disks, event logs, WMI and CIM: which commands to use for what.
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>

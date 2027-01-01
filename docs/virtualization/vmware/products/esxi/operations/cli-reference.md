@@ -4,12 +4,12 @@ tags:
   - operations
   - vmware
   - vsphere-8
-description: "ESXi CLI Reference reference covering Network, Storage — Devices & Paths, Datastores & VMDK, SAN Connectivity (iSCSI / FC), VM Management (vim-cmd) and 6..."
+description: "ESXi commands by topic: network, storage, VMs, vSAN, performance, logs and hardware."
 ---
 # ESXi CLI Reference
 
 <div class="kb-summary">
-ESXi CLI Reference reference covering Network, Storage — Devices & Paths, Datastores & VMDK, SAN Connectivity (iSCSI / FC), VM Management (vim-cmd) and 6 more sections.
+ESXi commands by topic: network, storage, VMs, vSAN, performance, logs and hardware.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
@@ -35,10 +35,10 @@ https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/es
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** *Read-only* in vCenter is enough to look. `esxcli` needs SSH to the host
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

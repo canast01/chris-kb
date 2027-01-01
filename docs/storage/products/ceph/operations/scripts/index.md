@@ -2,7 +2,7 @@
 tags:
   - ceph
   - operations
-description: "Operational scripts for Ceph: daily health check, OSD replacement workflow, capacity report, cluster health snapshot, OSD utilization report, and RBD..."
+description: "Operational scripts for Ceph: daily health check, OSD replacement workflow, capacity report, cluster health snapshot, OSD utilization report, and RBD snapshot rotation."
 ---
 # Ceph — Scripts
 
@@ -33,10 +33,10 @@ q -> g: "replace an OSD"
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a node with the admin keyring, or `cephadm shell`
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -192,6 +192,6 @@ Before you delete a snapshot, check that nothing needs it, including clones, mir
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `ceph -s` shows `HEALTH_OK`, or only warnings that you know
+- All placement groups are `active+clean`
+- `ceph osd tree` shows no OSD that is unexpectedly down

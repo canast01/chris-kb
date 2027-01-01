@@ -4,7 +4,7 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN access control is implemented through vCenter's Role-Based Access Control (RBAC) system. There is no separate vSAN permission model — all vSAN..."
+description: "vSAN access control is implemented through vCenter's Role-Based Access Control (RBAC) system."
 ---
 # vSAN — Access Control
 
@@ -16,10 +16,9 @@ vSAN access control is implemented through vCenter's Role-Based Access Control (
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role on the cluster and its hosts
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

@@ -4,12 +4,12 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Scripts reference covering Disk Group Capacity Report (PowerShell / PowerCLI), vSAN Object Health Check (Python / pyVmomi), Performance Baseline Check..."
+description: "Scripts for vSAN: space, object health and speed, for PowerShell, Python and Ansible, each with steps to run it."
 ---
 # vSAN — Scripts
 
 <div class="kb-summary">
-Scripts reference covering Disk Group Capacity Report (PowerShell / PowerCLI), vSAN Object Health Check (Python / pyVmomi), Performance Baseline Check (PowerShell / PowerCLI), Ansible vSAN Health Playbook, Windows: vSAN Health Check via PowerCLI (PowerShell) and 1 more sections.
+Scripts for vSAN: space, object health and speed, for PowerShell, Python and Ansible, each with steps to run it.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
@@ -39,10 +39,10 @@ Any test in yellow appears in yellow text, red tests in red. The script exits wi
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** *Read-only* in vCenter is enough to look. Changes need cluster and host rights, and `esxcli` needs SSH to the host
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

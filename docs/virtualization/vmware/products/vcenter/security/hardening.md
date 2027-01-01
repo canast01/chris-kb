@@ -4,12 +4,12 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Hardening reference covering TLS Configuration, SSO Password and Lockout Policy, ESXi Host Lockdown Mode, Firewall Hardening, Audit Logging Configuration..."
+description: "Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms."
 ---
 # vCenter Security — Hardening
 
 <div class="kb-summary">
-Hardening reference covering TLS Configuration, SSO Password and Lockout Policy, ESXi Host Lockdown Mode, Firewall Hardening, Audit Logging Configuration and 3 more sections.
+Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
@@ -18,10 +18,9 @@ Hardening reference covering TLS Configuration, SSO Password and Lockout Policy,
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role, at the level that you change
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

@@ -2,22 +2,21 @@
 tags:
   - dell
   - security
-description: "Authentication reference covering Overview, Linux Authentication, Windows Authentication, AIX Authentication, Automation and Service Accounts and 4 more..."
+description: "Who may change PowerPath on a host: root and sudo on Linux, administrators on Windows, and SSH keys."
 ---
 # PowerPath — Authentication
 
 <div class="kb-summary">
-Authentication reference covering Overview, Linux Authentication, Windows Authentication, AIX Authentication, Automation and Service Accounts and 4 more sections.
+Who may change PowerPath on a host: root and sudo on Linux, administrators on Windows, and SSH keys.
 
 *Applies to: PowerPath*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `root` or `sudo` on Linux, a local administrator on Windows
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

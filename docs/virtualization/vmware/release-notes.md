@@ -1,45 +1,25 @@
 ---
 tags:
   - vmware
-description: "Version history and release notes for VMware."
+description: "Release notes for each VMware product, and where to check that versions fit together."
 ---
 # VMware — Release Notes
 
-*Applies to: VMware vSphere 7.x / 8.x*
-
 <div class="kb-summary">
-Version history and release notes for VMware.
+Release notes for each VMware product, and where to check that versions fit together.
+
+*Applies to: VMware products on this site*
 </div>
 
-## Version History
+| Core | Network and recovery | Management |
+|---|---|---|
+| [vCenter](products/vcenter/release-notes.md) | [NSX](products/nsx/release-notes.md) | [Aria Operations](products/aria-operations/release-notes.md) |
+| [ESX](products/esxi/release-notes.md) | [Site recovery](products/srm/release-notes.md) | [Aria Operations for Logs](products/aria-operations-for-logs/release-notes.md) |
+| [vSAN](products/vsan/release-notes.md) | [vSphere Replication](products/vsphere-replication/release-notes.md) | [Aria Automation](products/aria-automation/release-notes.md) |
+| [Cloud Foundation](products/vmware-cloud-foundation/release-notes.md) | [Horizon](products/horizon/release-notes.md) | [Aria Suite Lifecycle](products/aria-suite-lifecycle/release-notes.md) |
+| [VxRail](products/vxrail/release-notes.md) | [Tanzu](products/tanzu/release-notes.md) | [PowerCLI](products/powercli/release-notes.md) |
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+## Before an upgrade
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| vSphere 8.0 U3 | 2024-Q3 | vSphere 8.0 U3 — multi-product patch release | Not yet verified |
-| vSphere 8.0 U2 | 2024-Q1 | vSphere 8.0 U2 — vCenter HA improvements | Not yet verified |
-| vSphere 8.0 U1 | 2023-Q2 | vSphere 8.0 U1 — stability and security | Not yet verified |
-| vSphere 8.0 GA | 2022-Q4 | vSphere 8.0 GA — DPU offload, vSAN ESA | Not yet verified |
-| vSphere 7.0 U3 | 2022-Q1 | vSphere 7.0 U3 — lifecycle management LTS | Not yet verified |
-
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+1. Check that the versions fit together: [Interoperability Matrix](https://interopmatrix.broadcom.com/).
+2. Follow the right order: [Upgrade Readiness](reference/upgrade-readiness/index.md).

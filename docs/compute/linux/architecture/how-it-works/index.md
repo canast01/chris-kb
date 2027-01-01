@@ -2,12 +2,12 @@
 tags:
   - architecture
   - linux
-description: "How It Works reference covering Overview, Kernel Subsystem Architecture, LVM Stack, Storage Stack, Network Stack and 1 more sections."
+description: "How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each."
 ---
 # Linux — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Kernel Subsystem Architecture, LVM Stack, Storage Stack, Network Stack and 1 more sections.
+How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each.
 
 *Applies to: RHEL 8.x / 9.x · Ubuntu 22.04 / 24.04*
 </div>

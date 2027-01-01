@@ -2,7 +2,7 @@
 tags:
   - ceph
   - operations
-description: "Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance..."
+description: "Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags."
 ---
 # Ceph — Procedures
 
@@ -31,10 +31,10 @@ q -> f: "retire a host"
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a node with the admin keyring, or `cephadm shell`
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -246,6 +246,6 @@ If `enter` refuses, find out why. Don't add `--yes-i-really-mean-it`: it can sto
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `ceph -s` shows `HEALTH_OK`, or only warnings that you know
+- All placement groups are `active+clean`
+- `ceph osd tree` shows no OSD that is unexpectedly down

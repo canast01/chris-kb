@@ -2,12 +2,12 @@
 tags:
   - architecture
   - san
-description: "How It Works reference covering Overview, Deployment Models, Management Flow, Network Requirements, VM Sizing (Standalone, 11.x) and 1 more sections."
+description: "How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC."
 ---
 # Cisco DCNM — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Deployment Models, Management Flow, Network Requirements, VM Sizing (Standalone, 11.x) and 1 more sections.
+How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC.
 
 *Applies to: Cisco MDS · Nexus*
 </div>

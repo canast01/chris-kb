@@ -4,22 +4,22 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Install & Upgrade reference covering ESA Migration, Driver and Firmware."
+description: "Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right."
 ---
 # vSAN — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering ESA Migration, Driver and Firmware.
+Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** *Read-only* in vCenter is enough to look. Changes need cluster and host rights, and `esxcli` needs SSH to the host
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

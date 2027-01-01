@@ -6,7 +6,7 @@ tags:
   - aria-networks
   - aria-suite-lifecycle
   - operations
-description: "Choose the right Aria product for your need: performance monitoring, log management, infrastructure automation, network visibility, or lifecycle..."
+description: "Choose the right Aria product for your need: performance monitoring, log management, infrastructure automation, network visibility, or lifecycle management of the Aria Suite itself."
 ---
 # Aria Product Selection Decision Tree
 

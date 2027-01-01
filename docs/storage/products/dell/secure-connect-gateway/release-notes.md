@@ -1,45 +1,28 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell Secure Connect Gateway."
+description: "Secure Connect Gateway versions with their dates, how long they are supported, and what changed."
 ---
-# Dell Secure Connect Gateway — Release Notes
-
-*Applies to: Dell EMC Storage*
+# Secure Connect Gateway — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Dell Secure Connect Gateway.
+Secure Connect Gateway versions with their dates, how long they are supported, and what changed.
+
+*Applies to: Dell Secure Connect Gateway 5.x, Virtual Edition*
 </div>
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | Released | Good to know | Source |
+|---|---|---|---|
+| **5.38.00.14** | 2026-12-09 | The newest. Closes several [security holes](https://www.dell.com/support/kbdoc/en-us/000540846/dsa-2026-530-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities) | [Dell](https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_5.x_ve_dg/release-history?guid=guid-fc1f710d-96cb-4981-8a3b-2e6761e886c0&lang=en-us) |
+| 5.36.00.16 | 2026-08-27 | **Servers can only be watched through iDRAC now.** Others are removed by the upgrade | [Dell](https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_5.x_ve_ug/v5360016?guid=guid-cc1ce43f-8885-40a9-99b6-e015c925dced&lang=en-us) |
+| 5.34.00.16 | 2026-03-10 | | as 5.38 |
+| 5.32.00.20 | 2025-12-09 | | as 5.38 |
+| 5.30.00.14 | 2025-06-24 | Older ones have a certificate that [ended on 25 April 2026](https://www.dell.com/support/kbdoc/en-us/000449256) (5.24 to 5.28) | as 5.38 |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 5.16 | 2024-Q3 | SCG 5.16 — PowerMax 10.1 telemetry support | Not yet verified |
-| 5.14 | 2024-Q1 | SCG 5.14 — virtual edition scale improvements | Not yet verified |
-| 5.12 | 2023-Q3 | SCG 5.12 — REST API v2 | Not yet verified |
-| 5.10 | 2023-Q1 | SCG 5.10 — automated alert routing | Not yet verified |
-| 5.8 | 2022-Q3 | SCG 5.8 — proactive monitoring expansion | Not yet verified |
-
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+Dell supports a version for **12 months, or until three newer ones exist**, whichever is longer. By that rule, **5.34 and newer** are supported on 31 December 2026. The next one, 5.40, is [planned for April 2027](https://www.dell.com/support/kbdoc/en-us/000203768).
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+The gateway shows a banner when there's a new version. Take a snapshot of the VM first, then choose **Update now** there or on the *About* page.

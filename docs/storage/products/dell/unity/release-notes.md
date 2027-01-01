@@ -1,45 +1,31 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell Unity."
+description: "Dell Unity software versions with their dates, and the one that Dell recommends."
 ---
-# Dell Unity — Release Notes
-
-*Applies to: Dell EMC Storage*
+# Unity — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Dell Unity.
+Dell Unity software versions with their dates, and the one that Dell recommends.
+
+*Applies to: Dell Unity and Unity XT, OE 5.x*
 </div>
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | Released | What | Source |
+|---|---|---|---|
+| **5.5.5** | 2026-10-01 | 5.5 SP5, the newest and **recommended by Dell** (list of 2026-12-15) | [Dell](https://www.dell.com/support/kbdoc/en-us/000205512) |
+| 5.5.4 | 2026-05-28 | 5.5 SP4, recommended before 5.5.5 | [Dell](https://www.dell.com/support/kbdoc/en-us/000020641) |
+| 5.5.3 | 2026-02-12 | 5.5 SP3 | [Dell](https://www.dell.com/support/kbdoc/en-us/000020641) |
+| 5.5.2 | 2025-10-29 | 5.5 SP2 | [Dell](https://www.dell.com/support/kbdoc/en-us/000020641) |
+| 5.5.0 | 2025-03-26 | Minor release | [Dell](https://www.dell.com/support/kbdoc/en-us/000020641) |
+| 5.4.1 | 2024-12-12 | 5.4 SP1 | [Dell](https://www.dell.com/support/kbdoc/en-us/000020641) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 5.4 | 2024-Q2 | Unity XT 5.4 — eNAS protocol updates | Not yet verified |
-| 5.3 | 2023-Q3 | Unity XT 5.3 — CloudIQ integration improvements | Not yet verified |
-| 5.2 | 2022-Q4 | Unity XT 5.2 — NFS v4.1 support | Not yet verified |
-| 5.1 | 2022-Q1 | Unity XT 5.1 — Unisphere 5.1 GA | Not yet verified |
-| 5.0 | 2021-Q2 | Unity XT 5.0 — NFSv4 ACL support | Not yet verified |
+[Dell's list](https://www.dell.com/support/kbdoc/en-us/000205512) of 15 December 2026 changed the recommended version from 5.5.4 to 5.5.5. An [older Dell page](https://www.dell.com/support/kbdoc/en-us/000020641) from October still says 5.5.4. The recommended version isn't always the newest.
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+**Support ends** for each version and model at a different time. Look up yours in [Dell's list](https://www.dell.com/support/kbdoc/en-us/000185734).
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+See [Install & Upgrade](operations/install-upgrade.md).

@@ -2,7 +2,7 @@
 tags:
   - learning-path
   - security
-description: "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in..."
+description: "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production."
 ---
 # Venafi — Learning Path
 
@@ -29,10 +29,9 @@ S4 -> S5
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** an administrator account for the system that you change
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

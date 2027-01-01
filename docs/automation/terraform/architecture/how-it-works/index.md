@@ -2,7 +2,7 @@
 tags:
   - architecture
   - terraform
-description: "Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow. All execution is..."
+description: "Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow."
 ---
 # Terraform — How It Works
 

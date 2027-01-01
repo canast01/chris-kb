@@ -9,7 +9,7 @@ tags:
   - networking
   - storage
   - security
-description: "155+ terms covering VMware products, virtualization, networking, storage, security, Kubernetes, and observability. Use browser search (Ctrl+F) or site..."
+description: "155+ terms covering VMware products, virtualization, networking, storage, security, Kubernetes, and observability. Use browser search (Ctrl+F) or site search to find any term quickly."
 ---
 # VMware Infrastructure Glossary
 

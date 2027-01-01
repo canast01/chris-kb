@@ -29,20 +29,6 @@ Before a change, also check the [fixed issues](https://docs.netapp.com/us-en/key
 only updated its **STaaS** guides. Its older
 [Keystone subscription services](https://docs.netapp.com/us-en/keystone-staas/subscription-services-v1.html) guide is a PDF.
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
 This depends on what you're changing:

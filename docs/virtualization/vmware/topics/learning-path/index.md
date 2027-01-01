@@ -2,7 +2,7 @@
 tags:
   - learning-path
   - vmware
-description: "Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and..."
+description: "Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling."
 ---
 # VMware Learning Path
 

@@ -2,7 +2,7 @@
 tags:
   - architecture
   - powershell
-description: "Cross-platform automation shell on .NET; execution engine processes input through parser → AST → runspace → pipeline; remoting via WinRM (5985/5986) or..."
+description: "Cross-platform automation shell on .NET; execution engine processes input through parser → AST → runspace → pipeline; remoting via WinRM (5985/5986) or SSH."
 ---
 # PowerShell — Architecture
 

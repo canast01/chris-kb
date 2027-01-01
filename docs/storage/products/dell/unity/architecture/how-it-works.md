@@ -2,12 +2,12 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Architecture, HA and Write Cache Mirroring, Hardware Models, Storage Pool Architecture and 3 more sections."
+description: "How Dell Unity works: two storage processors, mirrored write cache, pools, data services and networking."
 ---
 # Unity — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Architecture, HA and Write Cache Mirroring, Hardware Models, Storage Pool Architecture and 3 more sections.
+How Dell Unity works: two storage processors, mirrored write cache, pools, data services and networking.
 
 *Applies to: Unity XT*
 </div>

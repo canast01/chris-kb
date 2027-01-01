@@ -22,20 +22,6 @@ Checked against Microsoft on 2026-11-29. "Released" is the date of the update sh
 | SQL Server 2019 CU32 + GDR | 2026-11 | Build 15.0.4510.2 | [Latest updates](https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates) |
 | SQL Server 2016 | 2016-06-01 (first release) | **Extended support ended July 2026.** Extended Security Updates are available | [Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2016) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade.md).

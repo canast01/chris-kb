@@ -28,20 +28,8 @@ CyberArk is now part of Palo Alto Networks, and the products are called [Idira](
 | 14.2 | June 2024 | Long-term version | Support until June 2027. [Source](https://docs.cyberark.com/end-of-life-policy/latest/en/content/eol-self-hosted-products.htm) |
 | 14.0 | January 2024 | Long-term version | Support until January 2027. [Source](https://docs.cyberark.com/end-of-life-policy/latest/en/content/eol-self-hosted-products.htm) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Make a full backup right before the upgrade, and test it. Don't use a snapshot of the Vault instead. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Steps, order and checks: [Install and Upgrade](operations/install-upgrade/index.md).
+
+Make a full backup right before, and test it. **Don't use a snapshot of the Vault instead.**

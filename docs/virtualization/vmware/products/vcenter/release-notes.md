@@ -32,20 +32,6 @@ Versions, release dates and builds below are taken from Broadcom [KB 326316](htt
 | 7.0 U3w (7.0.3.02500) | 2025-09-29 | 24927011 | Latest 7.0 patch listed | [KB 326316](https://knowledge.broadcom.com/external/article/326316/vmware-vcenter-server-versions-and-build.html) |
 | 7.0 U3 (7.0.3.00000) | 2021-10-05 | 18700403 | vCenter 7.0 Update 3 | [KB 326316](https://knowledge.broadcom.com/external/article/326316/vmware-vcenter-server-versions-and-build.html) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
 ## Upgrade Path
 
-Upgrade vCenter Server using the VMware vCenter Server Installer or VAMI. Always upgrade vCenter before ESXi hosts. Ensure the target version is compatible with all managed hosts using the [VMware Product Interoperability Matrix](https://interopmatrix.vmware.com/). Snapshot the vCenter appliance VM before beginning. Post-upgrade, verify vCenter HA and Plugin compatibility.
+Upgrade vCenter Server using the VMware vCenter Server Installer or VAMI. Always upgrade vCenter before ESXi hosts. Ensure the target version is compatible with all managed hosts using the [VMware Product Interoperability Matrix](https://interopmatrix.broadcom.com/). Take a snapshot while vCenter is **switched off**. Linked vCenters: all of them, at the same time ([Broadcom](https://knowledge.broadcom.com/external/article/313886)). Post-upgrade, verify vCenter HA and Plugin compatibility.

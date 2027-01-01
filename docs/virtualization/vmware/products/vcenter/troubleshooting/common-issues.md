@@ -6,12 +6,12 @@ tags:
   - vsphere-8
 search:
   boost: 2
-description: "Common Issues reference covering Issue Summary, vCenter Services Not Starting, Certificate Errors, ESXi Host Disconnected or Not Responding, SSO /..."
+description: "Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes."
 ---
 # vCenter Troubleshooting — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Issue Summary, vCenter Services Not Starting, Certificate Errors, ESXi Host Disconnected or Not Responding, SSO / Authentication Failures and 5 more sections.
+Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>

@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Less filler, real descriptions
+
+- **292 pages cleaned.** The same sentences were on many products. They are gone, or say something useful now: who may do a step, what to check after it, and how to go back.
+- **63 pages** have a real summary now, and not only a list of their headings. 173 descriptions no longer stop in the middle of a sentence.
+- **Six release-notes pages had version tables that nobody had checked.** [Unity](storage/products/dell/unity/release-notes.md) and [Secure Connect Gateway](storage/products/dell/secure-connect-gateway/release-notes.md) now have Dell's real versions. [NetApp](storage/products/netapp/release-notes.md), [Everpure](storage/products/pure/release-notes.md), [VMware](virtualization/vmware/release-notes.md) and [Security](security/release-notes.md) lead to the right page for each product.
+
 ### 2026-12-31 — Upgrades, VxRail nodes, firewall checks and Azure OpenAI
 
 - **[Going back after a VMware upgrade](virtualization/vmware/reference/upgrade-readiness/rollback-planning.md):** what can be undone, and which steps are final. Two commands that don't work are gone. New [checks after the upgrade](virtualization/vmware/reference/upgrade-readiness/post-upgrade-validation.md) compare with before.

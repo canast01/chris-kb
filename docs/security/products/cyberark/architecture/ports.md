@@ -6,7 +6,7 @@ tags:
   - firewall
   - ports
   - security
-description: "Firewall port reference for CyberArk Privileged Access Manager (PAM). Covers the Digital Vault, PVWA, Central Policy Manager (CPM), Privileged Session..."
+description: "Firewall port reference for CyberArk Privileged Access Manager (PAM). Covers the Digital Vault, PVWA, Central Policy Manager (CPM), Privileged Session Manager (PSM), and PSM/SSH Proxy."
 ---
 # CyberArk — Ports and Network Requirements
 

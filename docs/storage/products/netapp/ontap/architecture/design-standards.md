@@ -2,12 +2,12 @@
 tags:
   - architecture
   - netapp
-description: "Standards reference covering Naming Conventions, Build Baseline, Sizing Guidelines, Configuration Checklist."
+description: "Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist."
 ---
 # ONTAP — Standards
 
 <div class="kb-summary">
-Standards reference covering Naming Conventions, Build Baseline, Sizing Guidelines, Configuration Checklist.
+Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>

@@ -4,13 +4,13 @@ tags:
   - esxi
   - vmware
   - vsphere-8
-description: "How It Works reference covering Networking Architecture, VMkernel Adapters (vmk), Storage Architecture, CPU and Memory Scheduling, HA and DRS and 3 more..."
+description: "How ESXi works inside: how it shares processor and memory between VMs, how HA and DRS help, and how it starts."
 ---
 # ESXi — How It Works
 
 
 <div class="kb-summary">
-How It Works reference covering Networking Architecture, VMkernel Adapters (vmk), Storage Architecture, CPU and Memory Scheduling, HA and DRS and 3 more sections.
+How ESXi works inside: how it shares processor and memory between VMs, how HA and DRS help, and how it starts.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>

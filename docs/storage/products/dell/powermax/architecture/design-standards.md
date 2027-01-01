@@ -2,13 +2,13 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Naming Conventions, Build Baseline, Configuration Checklist, Sizing Guidelines."
+description: "Rules for a new PowerMax: names, basic settings, a checklist and how to plan the size."
 ---
 # PowerMax — Standards
 
 
 <div class="kb-summary">
-Standards reference covering Naming Conventions, Build Baseline, Configuration Checklist, Sizing Guidelines.
+Rules for a new PowerMax: names, basic settings, a checklist and how to plan the size.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>

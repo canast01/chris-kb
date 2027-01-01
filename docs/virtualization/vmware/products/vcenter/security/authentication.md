@@ -4,22 +4,21 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Authentication reference covering SSO Security, TLS Configuration, Certificates to Track, Certificate Replacement Process, Validation After Replacement..."
+description: "Sign-in to vCenter and its certificates: how it works, which certificates to watch, and how to replace them."
 ---
 # vCenter Security — Authentication
 
 <div class="kb-summary">
-Authentication reference covering SSO Security, TLS Configuration, Certificates to Track, Certificate Replacement Process, Validation After Replacement and 5 more sections.
+Sign-in to vCenter and its certificates: how it works, which certificates to watch, and how to replace them.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the *Administrator* role, at the level that you change
+- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Test:** try it on one test system first, and get approval for the real one
 
 ---
 

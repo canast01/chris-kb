@@ -4,7 +4,7 @@ tags:
   - nsx-4
   - security
   - vmware
-description: "Security reference for VMware NSX. Covers NSX Manager authentication, role-based access control, data-in-transit encryption, certificate management, and..."
+description: "Security reference for VMware NSX. Covers NSX Manager authentication, role-based access control, data-in-transit encryption, certificate management, and DFW hardening baselines."
 ---
 # NSX — Security
 

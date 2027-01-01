@@ -2,7 +2,7 @@
 tags:
   - architecture
   - powershell
-description: "PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and..."
+description: "PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture."
 ---
 # PowerShell — How It Works
 

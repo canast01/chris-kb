@@ -4,12 +4,12 @@ tags:
   - nsx
   - nsx-4
   - vmware
-description: "Integrations reference covering Host Transport Node Profiles, VMware Cloud Foundation (VCF) Integration, Physical Underlay Requirements, BGP Integration..."
+description: "NSX with the products around it: physical network, BGP, Active Directory and more, with API examples."
 ---
 # NSX — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Host Transport Node Profiles, VMware Cloud Foundation (VCF) Integration, Physical Underlay Requirements, BGP Integration with Physical Network, Active Directory / LDAP Integration and 2 more sections.
+NSX with the products around it: physical network, BGP, Active Directory and more, with API examples.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>

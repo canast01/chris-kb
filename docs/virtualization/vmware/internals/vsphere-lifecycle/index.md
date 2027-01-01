@@ -3,7 +3,7 @@ title: vSphere Lifecycle Management
 tags:
   - internals
   - vmware
-description: "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images..."
+description: "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot."
 ---
 
 # vSphere Lifecycle Management — vLCM, Host Profiles, and Upgrades

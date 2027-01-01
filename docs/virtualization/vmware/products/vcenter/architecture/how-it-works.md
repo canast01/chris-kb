@@ -4,12 +4,12 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "How It Works reference covering Deployment Model, Core Services, Main Dependencies, vCenter HA (VCHA), Service Startup Order and 7 more sections."
+description: "How vCenter is built: its services and their start order, vCenter HA, sizes, ports and important logs."
 ---
 # vCenter — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Deployment Model, Core Services, Main Dependencies, vCenter HA (VCHA), Service Startup Order and 7 more sections.
+How vCenter is built: its services and their start order, vCenter HA, sizes, ports and important logs.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>

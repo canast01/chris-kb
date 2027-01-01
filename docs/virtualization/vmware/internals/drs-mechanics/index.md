@@ -2,7 +2,7 @@
 tags:
   - internals
   - vmware
-description: "Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. Migrations are proposed or executed based on..."
+description: "Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. The automation level decides whether DRS moves VMs itself or only suggests moves."
 ---
 # DRS Mechanics
 

@@ -2,7 +2,7 @@
 tags:
   - netapp
   - operations
-description: "ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations..."
+description: "ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and LUN provisioning, SVM management, snapshot and SnapMirror operations, capacity management, and incident triage."
 ---
 # ONTAP — Procedures
 
@@ -14,10 +14,10 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the `readonly` role is enough to look. Changes need `admin`, or `vsadmin` inside one SVM
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -510,9 +510,9 @@ Vendor reference for this output: [vserver-cifs-create](https://docs.netapp.com/
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `system health alert show` lists nothing new
+- `storage failover show` says that takeover is possible
+- `volume show -state !online` lists nothing unexpected
 
 ---
 

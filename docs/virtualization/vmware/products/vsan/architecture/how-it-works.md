@@ -4,12 +4,12 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "How It Works reference covering Storage Architecture Modes, Objects and Components, Write Path, Read Path, Core Components and 1 more sections."
+description: "How vSAN works: the two storage designs, where copies are placed, and the way of a write and a read."
 ---
 # vSAN — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Storage Architecture Modes, Objects and Components, Write Path, Read Path, Core Components and 1 more sections.
+How vSAN works: the two storage designs, where copies are placed, and the way of a write and a read.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>

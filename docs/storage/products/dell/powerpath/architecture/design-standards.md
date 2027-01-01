@@ -2,12 +2,12 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Naming Conventions, Sizing and Path Count Model, Build and Deployment Baseline, Configuration Checklist."
+description: "Rules for PowerPath: names, how many paths a disk should have, basic settings and a checklist."
 ---
 # PowerPath — Standards
 
 <div class="kb-summary">
-Standards reference covering Naming Conventions, Sizing and Path Count Model, Build and Deployment Baseline, Configuration Checklist.
+Rules for PowerPath: names, how many paths a disk should have, basic settings and a checklist.
 
 *Applies to: PowerPath*
 </div>

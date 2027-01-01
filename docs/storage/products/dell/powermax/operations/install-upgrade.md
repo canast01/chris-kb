@@ -2,22 +2,22 @@
 tags:
   - dell
   - operations
-description: "Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking."
+description: "PowerMax software versions, the way from one to the next, and when to plan new hardware."
 ---
 # PowerMax — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking.
+PowerMax software versions, the way from one to the next, and when to plan new hardware.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the *Monitor* role is enough to look. Changes need *Storage Admin*
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 
@@ -103,9 +103,9 @@ The end-of-life dates that were here weren't from a Dell source. Check end-of-li
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Unisphere shows no new alerts
+- The hosts see their devices, on all paths
+- For snapshots: `symsnapvx list` shows the state that you expect
 
 ---
 

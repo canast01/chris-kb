@@ -2,7 +2,7 @@
 tags:
   - architecture
   - windows
-description: "Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices..."
+description: "Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms."
 ---
 # Active Directory Integration
 

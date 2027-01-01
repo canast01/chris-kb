@@ -2,7 +2,7 @@
 tags:
   - architecture
   - ceph
-description: "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear..."
+description: "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks."
 ---
 # Ceph — How It Works
 

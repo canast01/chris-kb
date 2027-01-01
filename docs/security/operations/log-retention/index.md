@@ -2,12 +2,12 @@
 tags:
   - operations
   - security
-description: "Log Retention Policy reference covering journald Retention, Centralised Log Retention (SIEM / Graylog / Splunk), Archive to Object Storage, Validation..."
+description: "How long to keep logs, where to store old ones, and how to check that nothing is missing."
 ---
 # Log Retention Policy
 
 <div class="kb-summary">
-Log Retention Policy reference covering journald Retention, Centralised Log Retention (SIEM / Graylog / Splunk), Archive to Object Storage, Validation Checklist.
+How long to keep logs, where to store old ones, and how to check that nothing is missing.
 </div>
 
 ```d2
@@ -24,10 +24,10 @@ a -> b -> c -> d
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
+- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Notes:** save what you see before and after
 
 ---
 

@@ -2,7 +2,7 @@
 tags:
   - dell
   - operations
-description: "Commonly used uemcli commands for managing Dell Unity storage systems. Unity is a dual-controller mid-range array supporting both block (SAN) and file..."
+description: "Commonly used uemcli commands for managing Dell Unity storage systems. Unity is a dual-controller mid-range array supporting both block (SAN) and file (NAS) workloads."
 ---
 # Unity — CLI Reference
 
