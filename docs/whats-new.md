@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Emergency playbooks rewritten
+
+- **Five playbooks** for the first minutes: [ransomware](reference/incident-response/ransomware-detection.md), [vCenter down](reference/incident-response/vcenter-unreachable.md), [host disconnected](reference/incident-response/host-disconnected.md), [storage full](reference/incident-response/storage-array-full.md) and [replication behind](reference/incident-response/replication-lag-alert.md). Each says what to do first, and what not to do.
+- **Corrected:** a vCenter restore starts from the installer, not from its management page. vSphere HA doesn't wait 5 minutes.
+- **Safer:** never start a VM on a second host before you know that the first one is off.
+
 ### 2026-12-31 — AWS and Horizon: commands checked
 
 - **Horizon:** the [cheat sheet](reference/cheat-sheets/horizon.md) is new. The old one showed `vdmadmin -S` as a summary, but that option removes a Connection Server.

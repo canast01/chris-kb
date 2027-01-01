@@ -3,158 +3,77 @@ tags:
   - vmware
   - esxi
   - incident-response
-search:
-  boost: 1
-description: "Response procedure for an ESXi host showing 'Not Responding' or 'Disconnected' in vCenter. Severity depends on whether VMs are running and inaccessible on that host."
+description: "First actions when vCenter shows an ESXi host as Not Responding or Disconnected: check the VMs, never run a VM twice, then reconnect the host."
 ---
 # INC-005: ESXi Host Disconnected from vCenter
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Response procedure for an ESXi host showing "Not Responding" or "Disconnected" in vCenter. Severity depends on whether VMs are running and inaccessible on that host.
+vCenter shows a host as *Not Responding* or *Disconnected*. First find out whether its VMs still run. That decides everything else.
+
+*Applies to: vSphere 8 and 9*
 </div>
 
-![INC-005: ESXi Host Disconnected from vCenter](../../assets/reference-incident-response-host-disconnected.svg)
-
-> **Severity: P1** if VMs are running on the host and unreachable. **P2** if host is empty or HA has already restarted VMs elsewhere.
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Incident Response System" as B
-participant "Dependent System" as C
-
-A -> B: Symptoms
-B --> A: OK
-A -> B: Immediate Triage
-B --> A: OK
-A -> B: Diagnose
-B --> A: OK
-A -> B: Fix  Option A Reconnect from vCenter UI
-B --> A: OK
-A -> B: Fix  Option B Restart Management Agents via SSH
-B --> A: OK
-A -> B: Fix  Option C Reconnect via PowerCLI
-B --> A: OK
-
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Do its VMs\nanswer?" {shape: diamond}
+b: "Only the link to\nvCenter is lost"
+c: "Is the host\nreally off?" {shape: diamond}
+d: "Check that HA restarted\nthe VMs elsewhere"
+e: "Check network\nand storage"
+a -> b: "yes"
+a -> c: "no"
+c -> d: "yes"
+c -> e: "no"
 ```
 
-## Symptoms
-
-- Host shows "Not Responding" or "Disconnected" in vCenter inventory
-- VMs on that host may show stale status or be completely inaccessible
-- vCenter alarm: "Host connection and power state" firing
-- vSphere HA may have already restarted VMs on other hosts
-
-## Immediate Triage
-
-**First: are the VMs still reachable?**
-
-```bash
-ping <vm-ip>
-```
-
-If VMs respond to ping, the host is up but vCenter lost the management agent — lower urgency.
-
-**Check HA events** — did HA already handle it?
-vCenter → Host → Monitor → Events → filter "HA restarted VM"
-
-## Diagnose
-
-### Step 1 — Ping the host management IP
-
-```bash
-ping <esxi-management-ip>
-```
-
-| Result | Meaning |
+| Situation | Priority |
 |---|---|
-| Responds | ESXi is alive; issue is `hostd` or `vpxa` agent crash |
-| No response | Network problem or host hardware failure |
+| VMs don't answer | **P1** |
+| VMs run, only vCenter lost the host | **P2** |
 
-### Step 2 — SSH directly to the host
+## First Ten Minutes
 
-```bash
-ssh root@<esxi-management-ip>
+1. **Test the VMs,** not the host. Ping two or three of them, or ask an app owner.
+2. **One host, or several?** Several at once point to the network, the storage or vCenter itself.
+3. **Look at the remote console** (iDRAC, iLO). Take a screenshot before you touch anything.
+4. **Check what HA did:** cluster → *Monitor* → *Events*. HA restarts VMs by itself after a host failure.
+5. **Ask what changed:** network, firewall, certificates, patches.
 
-# Check management agent status
-/etc/init.d/hostd status
-/etc/init.d/vpxa status
+## Don't
 
-# Check uptime
-uptime
+!!! danger "Never let a VM run twice"
+    Before you start a VM on another host by hand, make sure that the old host is off, or that the VM isn't running there. Two copies of one VM can damage its data.
 
-# Scan for hardware errors
-grep -i "error\|fault\|fail" /var/log/vmkernel.log | tail -20
-```
+- **Don't restart the host while its VMs answer.** You would stop them
+- **Don't run `services.sh restart`.** Broadcom warns against it with vSAN, NSX, LACP or shared graphics ([KB 320280](https://knowledge.broadcom.com/external/article/320280))
+- **Don't remove the host from vCenter** to add it again. You lose its settings and history
 
-### Step 3 — Try vSphere Host Client directly
+## The VMs Run
 
-Browse to `https://<esxi-ip>/ui` — if this loads, the host is healthy but the vCenter agent has crashed.
+1. Open `https://<host>/ui`. If it opens, the host is fine, and only the connection to vCenter is broken.
+2. Right-click the host, then **Connection → Connect**.
+3. It drops again after about a minute? The firewall probably blocks UDP 902 from the host to vCenter ([KB 318647](https://knowledge.broadcom.com/external/article/318647)).
 
-## Fix — Option A: Reconnect from vCenter UI
+Next steps, with commands: [Host disconnected](../../virtualization/vmware/operations/troubleshooting/host-disconnected.md).
 
-If the host is network-reachable:
+## The VMs Don't Run
 
-1. vCenter → Hosts and Clusters
-2. Right-click disconnected host → **Connect**
-3. If a credential error appears: re-enter the ESXi root credentials
+Follow the [Host Failure Runbook](../../virtualization/vmware/operations/runbooks/host-failure.md). A purple screen has [its own page](../../virtualization/vmware/topics/scenarios/psod-esxi-kernel-panic.md).
 
-## Fix — Option B: Restart Management Agents via SSH
-
-```bash
-# Restart hostd and vpxa individually
-/etc/init.d/hostd restart
-/etc/init.d/vpxa restart
-
-# Or restart all management agents at once
-services.sh restart
-```
-
-Wait 60–90 seconds — the host should reconnect to vCenter automatically.
-
-## Fix — Option C: Reconnect via PowerCLI
-
-```powershell
-Get-VMHost "esxi-host.domain" | Set-VMHost -State Connected
-```
-
-## Fix — Option D: Evacuate VMs via Host Client
-
-Use when the host has a hardware fault but VMs are still running:
-
-1. Browse to `https://<esxi-ip>/ui`
-2. Manually initiate vMotion for each VM to another host
-3. Or put host in maintenance mode to trigger DRS evacuation:
-
-```bash
-# From ESXi SSH shell
-esxcli system maintenanceMode set --enable true
-```
-
-## If VMs Are Inaccessible and Host Is Down
-
-1. **Wait for HA timeout** (default 5 minutes) — HA will restart VMs on surviving hosts
-2. If HA does not trigger, manually re-register the VMX from the shared datastore:
-   - vCenter → Storage → right-click the datastore → Register VM → browse to the `.vmx` file
-3. Power on the re-registered VM
+You can't empty a host that vCenter can't reach. vMotion needs vCenter.
 
 ## Verify
 
-- Host shows "Connected" in vCenter inventory
-- All VMs show correct power state
-- No pending HA failover events: Monitor → vSphere HA → Virtual Machine
-- Host hardware alarms cleared
-- No new critical entries in `/var/log/vmkernel.log`
+- [ ] The host stays **Connected** for ten minutes
+- [ ] Every VM that was on it runs, **once**, and the owners have checked them
+- [ ] HA, vSAN and NSX show no errors for this host
+- [ ] The cause is written down
 
-## See Also
+## See also
 
-- [VMware ESXi Operations](../../../virtualization/vmware/products/esxi/operations//)
-- [vCenter Operations](../../../virtualization/vmware/products/vcenter/operations//)
-- [INC-001: vCenter Server Unreachable](vcenter-unreachable.md)
-- [VMware Morning Health Check](../../../virtualization/vmware/operations/morning-health-check//)
+- [Incident playbooks](index.md)
+- [ESXi host disconnected, step by step](../../virtualization/vmware/topics/scenarios/esxi-host-disconnected.md)
+- [Not responding or disconnected? (Broadcom)](https://knowledge.broadcom.com/external/article/344682)

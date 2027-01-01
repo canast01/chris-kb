@@ -3,236 +3,92 @@ tags:
   - vmware
   - vcenter
   - incident-response
-description: "P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status."
+description: "First actions when vCenter does not answer: what still works, how to find the failed layer, and what not to do before the cause is known."
 ---
 # INC-001: vCenter Server Unreachable
 
-*Applies to: All products*
-
 <div class="kb-summary">
-P1 incident — vCenter Server is not responding to client connections. Follow the Triage → Isolate → Diagnose → Fix → Verify sequence. Do not reboot before checking service status.
+vCenter doesn't answer. The VMs keep running, so you have time to look before you restart anything.
+
+*Applies to: vSphere 8 and 9*
 </div>
 
-![INC-001: vCenter Server Unreachable](../../assets/reference-incident-response-vcenter-unreachable.svg)
-
-**Severity:** P1  
-**Typical resolution time:** 15–60 min (service restart) / 2–4 hr (VM restore) / 4–8 hr (backup restore)
-
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Incident Response System" as B
-participant "Dependent System" as C
-
-A -> B: Symptoms
-B --> A: OK
-A -> B: Immediate Triage (first 5 min)
-B --> A: OK
-A -> B: Isolate
-B --> A: OK
-A -> B: Diagnose
-B --> A: OK
-A -> B: Fix
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Does https://vcenter:5480\nopen?" {shape: diamond}
+b: "Is the vCenter VM on?\nLook on its ESXi host" {shape: diamond}
+c: "Power it on"
+d: "Network or DNS"
+e: "Disk full?\nService stopped?\nCertificate expired?"
+a -> e: "yes"
+a -> b: "no"
+b -> c: "off"
+b -> d: "on"
 ```
 
-## Symptoms
+| Works | Doesn't work |
+|---|---|
+| Running VMs, storage, vSAN | vMotion, DRS, new VMs from templates |
+| HA still restarts VMs after a host failure | Backup jobs usually fail. Tell the backup team |
+| Each host at `https://<host>/ui` | Automation and monitoring that log in to vCenter |
 
-- vSphere Client returns "503 Service Unavailable" or connection timeout
-- PowerCLI `Connect-VIServer` fails with authentication or unreachable errors
-- vCenter IP not responding to HTTPS on port 443
-- Monitoring alerts for `vc.vmware.com` service down
-- HA/DRS events stopped appearing in event log
-- Scheduled tasks and alarms silent
+## First Ten Minutes
 
----
+1. **Try another computer** and the full name of vCenter, not a bookmark.
+2. **Check DNS in both directions.** Both answers must match:
 
-## Immediate Triage (first 5 min)
+    ```bash
+    nslookup <vcenter-fqdn>
+    nslookup <vcenter-ip>
+    ```
 
-**1. Ping vCenter from your workstation:**
+3. **Open `https://<vcenter-fqdn>:5480`** and sign in as `root`. Look at the disks and services there.
+4. **It doesn't open?** Go to the ESXi host that runs the vCenter VM: `https://<host>/ui`. Is the VM on? What does its console show?
+5. **Ask what changed:** patches, certificates, DNS, firewall, storage.
+
+## Look Before You Restart
+
+Connect with SSH as `root`. These commands only read:
 
 ```bash
-ping vcenter.corp.local
+service-control --status --all
+df -h
+date
+grep -iE 'error|fatal' /var/log/vmware/vpxd/vpxd.log | tail -50
 ```
 
-**2. Attempt HTTPS connectivity:**
+Save the output. After a restart, the cause can be gone.
 
-```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-curl -o /dev/null -s -w "%{http_code}" https://vcenter.corp.local
-```
+| You see | Next |
+|---|---|
+| A disk is full | The article for **that** disk: [KB 318953](https://knowledge.broadcom.com/external/article/318953). `/storage/archive` above 80% is normal |
+| A service is stopped | [Start only this service](../../virtualization/vmware/operations/runbooks/vcenter-outage.md#step-3-are-the-services-running) |
+| Expired certificate, or login fails | [Check the dates](../../virtualization/vmware/operations/runbooks/certificate-rotation.md#step-1-check-the-dates) |
+| The time is wrong | [Repair the time](../../virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate.md) first |
 
-Expected: `200` or `302`. Anything else means the web service is down.
+## Don't
 
-**3. Check from a different host (rule out network segmentation):**
+- **Don't delete log or database files** to make space
+- **Don't go back to an old snapshot** of vCenter. The hosts have moved on
+- **Never run two copies.** Switch the old vCenter off before you start a restored one
 
-```bash
-# From an ESXi host via SSH
-nc -zv 192.168.1.10 443
-nc -zv 192.168.1.10 5480
-```
+## Restore Is the Last Choice
 
-**4. SSH to vCenter appliance and check service status:**
-
-```bash
-ssh root@vcenter.corp.local
-service-control --status
-```
-
-Look for services in `stopped` state, especially `vpxd`, `vmware-vpostgres`, `vmware-rhttpproxy`.
-
----
-
-## Isolate
-
-Determine which of three scenarios applies before proceeding:
-
-![INC-001: vCenter Server Unreachable — Diagram](../../assets/reference-incident-response-vcenter-unreachable-diagram.svg)
-
----
-
-## Diagnose
-
-### Check vCenter VM in vSphere Host Client
-
-If the vCenter VM is inaccessible via vCenter (circular dependency), connect directly to the ESXi host running the vCenter VM:
-
-```text
-https://<esxi-host-ip>/ui
-```
-
-Find the vCenter VM → confirm power state, console, and resource health.
-
-### Check vCenter logs
-
-SSH to the vCenter appliance and inspect the primary service log:
-
-```bash
-tail -200 /var/log/vmware/vpxd/vpxd.log
-grep -i "error\|fatal\|exception" /var/log/vmware/vpxd/vpxd.log | tail -50
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `tail: cannot open '/var/log/vmware/vpxd/vpxd.log' for reading: No such file or directory` | Verify vCenter is installed and running with `systemctl status vmware-vpxd`, or check the service with `service-control --status vmware-vpxd` from the appliance shell. |
-
-Check the reverse proxy log if HTTPS is not responding:
-
-```bash
-tail -100 /var/log/vmware/rhttpproxy/rhttpproxy.log
-```
-
-Check database connectivity:
-
-```bash
-/opt/vmware/vpostgres/current/bin/psql -U vc -d VCDB -c "SELECT 1;"
-```
-
-If the DB query returns `ERROR: could not connect to server`, the database service is the root cause.
-
----
-
-## Fix
-
-### Procedure A: Restart vCenter services (scenario B)
-
-This is the least disruptive fix. Restarts all vCenter services without rebooting the VM:
-
-```bash
-service-control --stop --all
-service-control --start --all
-```
-
-Monitor startup progress:
-
-```bash
-service-control --status
-watch -n 5 'service-control --status | grep -E "stopped|running"'
-```
-
-Services take 3–8 minutes to fully start. `vpxd` is the last to become healthy.
-
-### Procedure B: Restart vCenter VM (scenario A)
-
-If the VM is powered off or unresponsive:
-
-1. Connect to the ESXi host running vCenter via Host Client
-2. Right-click the vCenter VM → **Power On** (or **Reset** if hung)
-3. Wait for the VM to boot — console will show login prompt when ready
-4. Verify services automatically start on boot:
-
-```bash
-ssh root@vcenter.corp.local
-service-control --status
-```
-
-### Procedure C: Restore from backup (catastrophic failure)
-
-If services cannot be recovered:
-
-1. Power off the vCenter VM
-2. Deploy a new vCenter from VCSA ISO or OVF backup using the **File-Based Backup** restore wizard:
-   - VAMI: `https://vcenter.corp.local:5480` → **Backup** → **Restore**
-3. Restore from the most recent backup. Verify the backup timestamp before restoring.
-4. After restore, validate inventory, licenses, and HA cluster state.
-
----
+Open a Broadcom case first. A restore starts from the **vCenter installer** (*Restore*), not from the page on port 5480, and needs the installer of the same version, the backup and its password: [steps](../../virtualization/vmware/products/vcenter/operations/backup-restore.md). You lose changes made since the backup.
 
 ## Verify
 
-Once services are running, verify the full stack:
+- [ ] You can sign in with a normal account
+- [ ] All hosts are **Connected**
+- [ ] HA and DRS are on
+- [ ] The next vCenter backup works
+- [ ] Backup, monitoring and automation can sign in again
 
-```bash
-# Connect via PowerCLI
-Connect-VIServer -Server vcenter.corp.local -User administrator@vsphere.local -Password 'yourpass'
+## See also
 
-# Check cluster status
-Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled
-
-# Check recent alarms
-Get-AlarmDefinition | Where-Object {$_.Enabled} | Measure-Object
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
-
-- Confirm vSphere Client loads and inventory is visible
-- Confirm no active critical alarms on the cluster
-- Confirm HA and DRS are active on all clusters
-- Confirm scheduled tasks resumed
-
----
-
-## Post-Incident
-
-**Document in the incident ticket:**
-
-- Root cause (service crash / VM power off / disk full / DB corruption)
-- Time of outage and time of recovery
-- Which VMs were affected (HA-restarted VMs, if any)
-- Services restarted or VMs rebooted
-
-**Prevent recurrence:**
-
-- Review vCenter VM resource allocation — disk, memory, CPU (min 4 vCPU / 16 GB RAM for VCSA 7/8)
-- Verify VCSA file-based backup is scheduled and recent backup exists
-- Set up monitoring alert for `vpxd` service health via `/api/vcenter/health/messages`
-- Check `/storage/log` and `/storage/db` disk usage — fill causes service crashes:
-
-```bash
-df -h /storage/log /storage/db /storage/seat
-```
-
-Alert threshold: >80% on any vCenter storage partition.
+- [vCenter Outage Runbook](../../virtualization/vmware/operations/runbooks/vcenter-outage.md)
+- [vCenter down, step by step](../../virtualization/vmware/topics/scenarios/vcenter-down.md)
+- [Incident playbooks](index.md)

@@ -4,131 +4,90 @@ tags:
   - netapp
   - vmware
   - incident-response
-search:
-  boost: 1
-description: "Response procedure for SnapMirror lag exceeding RPO targets, SRM replication alerts, or RecoverPoint RPO breach. Severity escalates to P1 the moment lag exceeds your documented RPO target."
+description: "First actions when the copy at the other site is too old: measure the gap, rule out damaged data, find the cause and let replication catch up."
 ---
 # INC-004: Replication Lag / DR Gap Alert
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Response procedure for SnapMirror lag exceeding RPO targets, SRM replication alerts, or RecoverPoint RPO breach. Severity escalates to P1 the moment lag exceeds your documented RPO target.
+The copy at the other site is older than allowed. Find out how old it is, and make sure that you don't copy damaged data.
+
+*Applies to: NetApp SnapMirror · vSphere Replication*
 </div>
 
-![INC-004: Replication Lag / DR Gap Alert](../../assets/reference-incident-response-replication-lag-alert.svg)
+The *RPO* is how much data, in time, you accept to lose. With an RPO of 1 hour, a copy that is 3 hours old is a **P1**: if the main site fails now, you lose 3 hours.
 
-> **Severity: P2** (lag increasing) → **P1** (RPO breached). Escalate immediately on RPO breach.
-
-## Symptoms
-
-- ONTAP SnapMirror alert: lag time exceeds configured threshold
-- SRM alarm in vCenter: "Replication not meeting RPO"
-- RecoverPoint RPO breach alert in vSphere Client
-- Monitoring dashboard: replication lag trending upward
-- Destination cluster shows stale `last-transfer-end-timestamp`
-
-## Triage — Identify Scope and Severity
-
-```bash
-# ONTAP: list all SnapMirror relationships with lag and health
-snapmirror show -fields source-path,destination-path,lag-time,healthy,state,unhealthy-reason
-
-# Inspect a specific relationship
-snapmirror show -source-path <svm>:<vol> \
-  -fields lag-time,last-transfer-size,last-transfer-end-timestamp
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "How old is the copy?\nTell the app owner"
+b: "Could the source data\nbe damaged?" {shape: diamond}
+c: "Stop. Call security.\nProtect both copies"
+d: "Find the cause"
+e: "Let it catch up"
+a -> b
+b -> c: "yes, or not sure"
+b -> d: "no"
+d -> e
 ```
 
-Compare current lag to your RPO target:
+## First Ten Minutes
 
-| RPO Target | Lag | Severity |
-|---|---|---|
-| 1 hour | < 30 min | OK |
-| 1 hour | 30–60 min | Warning — investigate now |
-| 1 hour | > 60 min | **P1 — RPO Breach** |
-| 4 hours | > 4 hours | **P1 — RPO Breach** |
+1. **Measure the gap.** On ONTAP, run this on the **destination** cluster:
 
-## Diagnose Root Cause
+    ```text
+    snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,last-transfer-error
+    ```
 
-Common causes: WAN bandwidth saturation, high source change rate, destination full, missed schedule window.
+    In vSphere: **Site Recovery → Replications**, column *last sync*.
 
-```bash
-# Check intercluster LIF speed and utilisation
-network interface show -service-policy default-intercluster -fields curr-node,curr-port,status-oper
-network port show -fields link,speed-oper
+2. **Tell the app owner** how old the copy is. They may want to delay risky work.
+3. **One relationship, or all?** All at once point to the link, a firewall or a full destination.
+4. **Look at the amount of changes.** Much more than normal can be a batch job. It can also be [ransomware](ransomware-detection.md).
 
-# Check source volume change rate (delta between recent snapshots)
-volume snapshot show -vserver <srcsvm> -volume <vol> -fields size,create-time
+!!! danger "Damaged data travels too"
+    Not sure that the source is good? Then **don't start an update.** The copy at the other site may be your last good one.
 
-# Check destination aggregate space
-volume show -vserver <dstsvm> -fields available,percent-used
+## Usual Causes
 
-# Check if a transfer is currently in progress
-snapmirror show -fields status,total-progress,progress-last-updated
-```
+| Cause | How you see it |
+|---|---|
+| The link is slow or full | All relationships are late. Ask the network team |
+| Too many changes for the link | Late at the same time every day, or since a new app |
+| A speed limit (throttle) | `snapmirror show -fields throttle` |
+| The destination is full | `volume show -vserver <svm> -volume <volume> -fields available,percent-used` |
+| The schedule is missing or too rare | `snapmirror show -fields schedule,policy` |
+| Network between the clusters | `cluster peer health show` |
 
-## Before You Change Replication
+## Let It Catch Up
 
-!!! danger "Forced update removed: it could copy damaged data to DR"
-    Before you start an update or speed up replication, check the source for ransomware, corruption and accidental deletes. If you find any, or you aren't sure, **don't update the DR copy**. Protect both copies and involve the security team and data owner. Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../storage/products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
+1. **Repair the cause** first.
+2. **Speed limit?** You can lift it on the destination. A change works from the **next** update on, not for the one that runs now. Write down the old value, and set it again afterwards:
 
-## Fix — Option A: Remove Throttle for Catch-Up
+    ```text
+    snapmirror modify -destination-path <svm>:<volume> -throttle unlimited
+    ```
 
-Use when throttle is limiting catch-up speed:
+3. **Full destination?** [Grow the volume](../../storage/products/netapp/ontap/operations/procedures.md#grow-a-volume).
+4. Wait for the next update, or start one when the source is good. A large backlog takes time.
 
-```bash
-# Remove bandwidth throttle temporarily
-snapmirror modify -destination-path <dstsvm:dstvol> -throttle 0
+## Don't
 
-# After catching up, restore throttle
-snapmirror modify -destination-path <dstsvm:dstvol> -throttle 100000
-```
-
-## Fix — Option B: Expand Destination Volume
-
-Use when destination is full and blocking replication:
-
-```bash
-# Grow destination volume
-volume modify -vserver <dstsvm> -volume <dstvol> -size +200g
-
-# Confirm new space
-volume show -vserver <dstsvm> -fields available -volume <dstvol>
-```
-
-## If RPO Is Breached
-
-1. **Notify DR owner and IT management** — document breach start time and cause
-2. **Assess exposure** — how much data is unprotected if a failover occurred right now?
-3. **Don't force an update yet.** Check that the source data is good, and find out why replication is late
-4. **Open change request** for root-cause fix (bandwidth, schedule, destination capacity)
-5. **Document** breach in incident log: start time, end time, lag peak, cause, resolution
+- **Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort`** just to clear an error. Some of them can delete data or leave you without a copy
+- **Don't delete snapshots** that start with `snapmirror`
+- **Don't choose a shorter RPO** to fix lag. It makes it worse
 
 ## Verify
 
-```bash
-# Confirm lag returned within RPO
-snapmirror show -fields lag-time,healthy
+- [ ] The lag is under the RPO for several updates, also in the busiest hour
+- [ ] `healthy` is `true`, and there's no transfer error
+- [ ] The old speed limit is back
+- [ ] The app owner knows that the gap is closed
 
-# Confirm last successful transfer
-snapmirror show -fields last-transfer-end-timestamp
-```
+## See also
 
-Also confirm:
-- SRM alarm cleared in vCenter
-- RecoverPoint shows RPO met
-- Monitoring dashboard returns to green
-
-## Prevent Recurrence
-
-- Set alert threshold at **50% of RPO** — catch problems while there's still recovery time
-- Review transfer schedule vs. change rate on a monthly basis
-- Maintain 20%+ free space headroom on destination volumes
-- Size intercluster LIFs for peak change rate, not average
-
-## See Also
-
-- [ONTAP SnapMirror Operations](../../storage/products/netapp/snapmirror/operations/index.md)
-- [DR Failover Runbook](../../storage/runbooks/dr-failover-vmware-srm-snapmirror.md)
-- [VMware SRM Operations](../../virtualization/vmware/products/srm/operations/index.md)
-- [Monitoring Thresholds Reference](../monitoring-thresholds/index.md)
+- [SnapMirror: common issues](../../storage/products/netapp/snapmirror/troubleshooting/common-issues.md)
+- [vSphere Replication: RPO violation](../../virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation.md)
+- [Monitoring thresholds](../monitoring-thresholds/index.md)
+- [Incident playbooks](index.md)

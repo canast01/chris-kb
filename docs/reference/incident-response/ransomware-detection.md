@@ -3,176 +3,101 @@ tags:
   - security
   - incident-response
   - data-protection
-search:
-  boost: 2
-description: "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup."
+description: "First actions when files are being encrypted: disconnect, call security, save evidence, protect the backups and restore only clean data."
 ---
 # INC-003: Ransomware / Crypto Attack Detected
 
-*Applies to: All products*
-
 <div class="kb-summary">
-P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable backup. Do NOT reboot affected systems before evidence capture.
+Files are being encrypted, or a ransom note appears. Disconnect the systems, call security, protect the backups. Restore comes much later.
+
+*Applies to: VMware, storage and backup environments*
 </div>
 
-![INC-003: Ransomware / Crypto Attack Detected](../../assets/reference-incident-response-ransomware-detection.svg)
-
-> **Severity: P0** — Engage security team and management immediately. Contact cyber insurance before taking any recovery actions.
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Incident Response System" as B
-participant "Dependent System" as C
-
-A -> B: Symptoms
-B --> A: OK
-A -> B: Immediate Response (First 15 Minutes)
-B --> A: OK
-A -> B: Isolate  Determine Scope
-B --> A: OK
-A -> B: Preserve Evidence
-B --> A: OK
-A -> B: Assess Clean Backups
-B --> A: OK
-A -> B: Recovery Options
-B --> A: OK
-
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Disconnect from\nthe network"
+b: "Call security.\nUse the phone"
+c: "Protect backups\nand snapshots"
+d: "Save evidence"
+e: "Find everything that\nis affected"
+f: "Remove the attacker"
+g: "Restore clean data\nto a separate network"
+a -> b -> c -> d -> e -> f -> g
 ```
 
-## Symptoms
+**This is a P1 from the first minute,** also at night, and also if you aren't sure.
 
-- Mass file rename or encryption across shared datastores
-- Changed file extensions (`.locked`, `.encrypted`, random strings)
-- Ransom note file found on shared storage or VM desktops
-- Sudden spike in CPU and storage write I/O across multiple VMs
-- Antivirus / EDR alerts for known ransomware signatures
-- NSX DFW alert: high-volume lateral movement between VMs
+## First Fifteen Minutes
 
-## Immediate Response (First 15 Minutes)
+1. **Disconnect the affected systems from the network.** Leave them switched on: the memory can hold evidence, and sometimes a key.
+    - A VM: *Edit Settings*, then clear *Connected* at its network adapter
+    - Many systems: ask the network team to cut them off at the switch
+    - **Only if you can't disconnect a system,** switch it off ([CISA](https://www.cisa.gov/stopransomware/ive-been-hit-ransomware))
+2. **Call the security team and your manager.** Use the phone. The attacker may read your mail and chat.
+3. **Let security lead.** They tell you who else must know: management, lawyers, the insurer, the police, the data protection authority. Some of these have deadlines.
+4. **Protect the backups.** Disconnect the backup server and the repositories if they aren't affected yet. Stop jobs that delete old restore points.
+5. **Stop replication** if security agrees. It can copy the damage to the other site.
+6. **Write down** every step with the time.
 
-> **Do NOT reboot affected VMs** — memory forensics may be possible and rebooting destroys evidence.
+## Signs
 
-### Step 1 — Isolate affected hosts from network
+- Many files get new names or endings, or can't be opened
+- Notes that ask for money
+- Snapshots or backups disappear, or somebody changed the backup jobs
+- Very high write load on many VMs at once
+- Alerts from the virus scanner, the storage or the backup software
 
-Via NSX DFW (preferred) — add an emergency block rule for the affected VM IP range:
-NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from affected IP range.
+## Don't
 
-Via physical network if NSX unavailable: notify network team to isolate the port-group or VLAN at the switch level.
+!!! danger "These mistakes can't be undone"
+    - **Don't delete snapshots,** and don't go back to one. You would destroy evidence and newer data
+    - **Don't clean up, scan or patch** affected systems before security has their copy
+    - **Don't sign in to affected systems with an admin account.** The attacker can steal it
+    - **Don't connect a backup** to a network where the attacker may still be
+    - **Don't answer the attacker,** and don't pay, on your own. That's a decision for management, lawyers and the police
 
-### Step 2 — Notify immediately
+## Evidence
 
-1. Security team lead
-2. IT management / CISO
-3. Cyber insurance provider — **call before any recovery action** as this may affect your claim
+Security decides what they need. The steps for memory, disks and logs, with commands: [Save evidence](../../security/incident-handling/operations/procedures/index.md#save-evidence).
 
-### Step 3 — Do NOT pay ransom
+A VM snapshot **with memory** can help them, but it needs space on the datastore. Check that first, and ask.
 
-- No guarantee of decryption key delivery
-- Marks the organisation as a paying target
-- May violate sanctions regulations depending on threat actor
+## Which Copies Are Still Good?
 
-## Isolate — Determine Scope
+| Copy | Check |
+|---|---|
+| Backups that can't be changed | Is the lock still active? When does it end? |
+| Copies that are offline, such as tape | Keep them offline |
+| Storage snapshots that are locked (Pure SafeMode, ONTAP SnapLock) | How long are they kept? Ask the vendor to help you keep them longer |
+| Normal snapshots | The attacker may have deleted or changed them |
 
-```powershell
-# List all VMs and datastore usage
-Get-VM | Select Name,PowerState,@{n='Datastore';e={(Get-Datastore -VM $_).Name}} | Sort Datastore
+**Older than the first sign doesn't mean clean.** Attackers are often in the network for days or weeks before. Veeam can look for the [last clean restore point](../../backup/products/veeam/security/malware-detection/index.md#find-the-last-clean-restore-point).
 
-# Check if backup repos are reachable
-Get-VBRBackupRepository | Select Name,FriendlyPath | ForEach-Object {
-    [PSCustomObject]@{ Name=$_.Name; Reachable=(Test-Path $_.FriendlyPath) }
-}
-```
+## Restore
 
-Questions to answer:
-- Which VMs are actively encrypting? (check write IOPS per VM in vCenter)
-- Which datastores are impacted?
-- Has the encryption reached backup repositories?
+Only when security says that the attacker is out:
 
-## Preserve Evidence
+1. **Build a separate network** for the restore.
+2. **Start with** Active Directory, DNS and vCenter. Everything else needs them.
+3. **Restore as new VMs or volumes,** never over the old ones.
+4. **Scan them** during the restore: [Secure Restore](../../backup/products/veeam/security/malware-detection/index.md#secure-restore).
+5. **Change the passwords** of all admin and service accounts before you connect anything.
+6. The app owner checks the data. Then you connect it.
 
-Before any recovery action:
+## Verify
 
-```powershell
-# Snapshot affected VMs with memory capture
-Get-VM -Name "AffectedVM" | New-Snapshot -Name "Forensic-$(Get-Date -Format yyyyMMdd-HHmm)" -Memory:$true -Quiesce:$false
-```
+- [ ] Security has closed the way in
+- [ ] All restored systems are scanned, and are patched
+- [ ] Old passwords and keys no longer work
+- [ ] New backups run, to a place that can't be changed
+- [ ] The report is written: what happened, and what would have shown it earlier
 
-- Export NSX flow logs: NSX Manager → Operations → Flow Monitoring → Export last 24h
-- Capture Windows Event logs from unaffected domain controllers before they are targeted
-- Record the exact time of first observed symptoms
+## See also
 
-## Assess Clean Backups
-
-```powershell
-# Find restore points before suspected infection time
-$infectionTime = Get-Date "2026-06-21 08:00"
-Get-VBRRestorePoint | Where-Object { $_.CreationTime -lt $infectionTime } |
-    Select-Object Name,CreationTime,@{n='SizeGB';e={[math]::Round($_.ApproxSize/1GB,1)}} |
-    Sort-Object CreationTime -Descending | Select-Object -First 10
-```
-
-Check Pure SafeMode snapshots (immutable — cannot be deleted by ransomware):
-```bash
-puresnapshot list --pgrouplist <pgroup> --sort created --reverse
-# Verify eradication period (default 24h) has not expired
-```
-
-Check Veeam Hardened Repository: confirm immutability lock is active and unexpired.
-
-## Recovery Options
-
-| Option | RPO | Complexity | When to Use |
-|---|---|---|---|
-| Pure SafeMode snapshot restore | Depends on the snapshot | High | Only with approval from the security team, to a **new, isolated** volume |
-| Veeam Hardened Repo restore | Hours | Medium | VM-level encryption |
-| VM snapshot revert | Depends on the snapshot | High | **Not for an affected VM until evidence is safe.** It discards newer data. Get approval from security and the data owner |
-| Rebuild from template | Zero | High | Patient zero VMs with no clean snapshot |
-
-### Option A — Pure SafeMode Restore
-
-!!! danger "Overwrite command removed: it could destroy evidence and current data"
-    **Don't use saved copies, or overwrite any volume.** A snapshot from before the first symptom **isn't proof that it's clean**. Protect the evidence and every copy. With approval from the security team and data owner, contact Pure support and restore to a **new** volume on an isolated system. Have security scan it and the data owner check it before it's used.
-
-    Replication may have copied the damage. Don't force an update, fail over or resync until security has checked both copies. This is a general safety rule, not a vendor procedure.
-
-### Option B — Veeam Restore from Hardened Repository
-
-1. Veeam Console → Home → Backups → Disk
-2. Right-click job → Restore → Entire VM
-3. Select restore point from **before** the infection timestamp
-4. Restore to isolated network first, validate, then reconnect
-
-## Communication Template
-
-```text
-Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
-
-Status: Contained / Investigating / Recovering
-Affected systems: [list]
-Impact: [describe user/service impact]
-Actions taken: [isolation steps, backup assessment, recovery plan]
-Next update: [time]
-Incident commander: [name/channel]
-```
-
-## Post-Incident
-
-After recovery is confirmed and validated:
-
-1. **Forensics handoff** — preserve snapshots and logs for investigation team
-2. **Root cause** — identify patient zero: phishing email, exposed RDP, unpatched service
-3. **Remediation** — patch the vulnerability, reset all credentials, review NSX DFW rules
-4. **Backup validation** — run SureBackup against all restored VMs
-5. **Lessons learned** — document full timeline, response quality, gaps identified
-
-## See Also
-
-- [NSX Security Operations](../../virtualization/vmware/products/nsx/security/index.md)
-- [Veeam Backup Operations](../../../backup/products/veeam/operations//)
-- [Pure FlashArray Operations](../../../storage/products/pure/flasharray/operations//)
-- [DR Failover Runbook](../../../storage/runbooks/dr-failover-vmware-srm-snapmirror/)
+- [Incident handling, step by step](../../security/incident-handling/operations/procedures/index.md)
+- [Be ready before it happens](../../security/incident-handling/operations/index.md)
+- [#StopRansomware Guide (CISA)](https://www.cisa.gov/stopransomware/ransomware-guide)
+- [Incident playbooks](index.md)
