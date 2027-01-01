@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface.">
+        <meta name="description" content="CyberArk architecture: the Vault, PVWA, CPM and PSM, how they connect, design standards, integrations and ports.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Architecture", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Architecture", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk architecture: the Vault, PVWA, CPM and PSM, how they connect, design standards, integrations and ports.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Architecture - Chris KB" />
-<meta property="og:description" content="PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface." />
+<meta property="og:description" content="CyberArk architecture: the Vault, PVWA, CPM and PSM, how they connect, design standards, integrations and ports." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Architecture - Chris KB" />
-<meta property="twitter:description" content="PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface." />
+<meta property="twitter:description" content="CyberArk architecture: the Vault, PVWA, CPM and PSM, how they connect, design standards, integrations and ports." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/index.png" />
 </head>
   
@@ -7503,6 +7503,13 @@
       
       
       
+        <span class="md-tag">cyberark</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7515,74 +7522,77 @@
 
 <h1 id="cyberark-architecture">CyberArk — Architecture<a class="headerlink" href="#cyberark-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PAM platform with Digital Vault as the encrypted credential store, CPM for automated rotation, PSM for session proxying and recording, and PVWA as the web interface; primary and DR Vault pair with asynchronous replication.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>The parts of CyberArk, how they connect, and how to plan them.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><img alt="CyberArk — Architecture — Diagram" src="../../../../assets/security-cyberark-architecture-diagram.svg" /></p>
-<p><img alt="CyberArk Architecture" src="../../../../assets/cyberark-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>Component roles, network topology, credential checkout, HA, and DR activation.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>What each part does, and what happens if it fails.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Safes, names, rules and the number of servers.</span>
+</a>
+
+<a class="kb-card" href="integrations/">
+  <strong>Integrations</strong>
+  <span>Active Directory, MFA, SIEM, Ansible and others.</span>
+</a>
+
+<a class="kb-card" href="ports/">
+  <strong>Ports</strong>
+  <span>Firewall ports for every part.</span>
 </a>
 
 </div>
 
-<h2 id="component-overview">Component Overview<a class="headerlink" href="#component-overview" title="Permanent link">&para;</a></h2>
+<h2 id="how-the-parts-connect">How the parts connect<a class="headerlink" href="#how-the-parts-connect" title="Permanent link">&para;</a></h2>
+<p><img alt="How the parts connect diagram: Person, PVWA (website and API), PSM (opens and records sessions), CPM (changes passwords), Vault, Your systems" src="kroki-generated-424366a0-16c7-3202-93ba-fd3b6acb60df.svg" /></p>
+<ul>
+<li>PVWA, PSM and CPM all talk to the Vault on <strong>TCP 1858</strong>. Nothing else may reach it.</li>
+<li>People never connect to the Vault, and with the PSM they never see the password.</li>
+</ul>
+<h2 id="how-many-servers">How many servers<a class="headerlink" href="#how-many-servers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
-<th>Typical Count</th>
+<th>Part</th>
+<th>Start with</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Digital Vault</td>
-<td>Encrypted credential store, core engine</td>
-<td>2 (primary + DR)</td>
+<td>Vault</td>
+<td>1, plus <strong>1 DR Vault at another site</strong></td>
+<td>Without the Vault, nobody gets a password</td>
 </tr>
 <tr>
-<td>CPM (Central Policy Manager)</td>
-<td>Automated password rotation</td>
-<td>1–2 per site</td>
+<td>PVWA</td>
+<td>2 behind a load balancer</td>
+<td>One can fail or be updated</td>
 </tr>
 <tr>
-<td>PSM (Privileged Session Manager)</td>
-<td>Session proxy, recording, isolation</td>
-<td>2+ (load-balanced)</td>
+<td>PSM</td>
+<td>2 or more behind a load balancer</td>
+<td>One can fail. The number depends on sessions at the same time</td>
 </tr>
 <tr>
-<td>PVWA (Password Vault Web Access)</td>
-<td>Web UI and REST API</td>
-<td>2+ (load-balanced)</td>
+<td>CPM</td>
+<td>1 for each network area</td>
+<td>If it stops, people can still work</td>
 </tr>
 <tr>
-<td>PSMP</td>
-<td>SSH proxy for Linux privileged access</td>
-<td>1–2 per site</td>
-</tr>
-<tr>
-<td>DR Vault</td>
-<td>Asynchronous replication replica of Vault</td>
-<td>1 per DR site</td>
+<td>PSM for SSH</td>
+<td>2, if you use it</td>
+<td>One can fail</td>
 </tr>
 </tbody>
 </table>
-<h2 id="pam-component-topology">PAM Component Topology<a class="headerlink" href="#pam-component-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="PAM Component Topology diagram: Administrator, PVWA: web page, PSM: opens and records the session, Vault: all passwords, CPM: changes passwords, Servers" src="kroki-generated-e4bbaa6f-eac9-3e2f-8c63-4945f4b8ac9d.svg" /></p>
+<p>Ask the vendor for the size of each server. It depends on your accounts and sessions.</p>
 
 
 
@@ -7605,7 +7615,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:56:20 UTC"><span class="timeago" datetime="2027-01-01T05:56:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:56:20 UTC">2027-01-01</span>
   </span>
 
     

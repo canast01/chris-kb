@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Safe names follow the pattern ENV-TEAM-PURPOSE (e.g., PROD-INFRA-SERVERS, DEV-APP-SQLSVC) to make ownership and scope immediately clear in PVWA.">
+        <meta name="description" content="Design CyberArk Safes, names, access rules, password changes and servers, with the vendor defaults next to a suggestion.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>CyberArk Standards - Chris KB</title>
+        <title>CyberArk — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk Standards", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Safe names follow the pattern ENV-TEAM-PURPOSE (e.g., PROD-INFRA-SERVERS, DEV-APP-SQLSVC) to make ownership and scope immediately clear in PVWA.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Design Standards", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design CyberArk Safes, names, access rules, password changes and servers, with the vendor defaults next to a suggestion.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CyberArk Standards - Chris KB" />
-<meta property="og:description" content="Safe names follow the pattern ENV-TEAM-PURPOSE (e.g., PROD-INFRA-SERVERS, DEV-APP-SQLSVC) to make ownership and scope immediately clear in PVWA." />
+<meta property="og:title" content="CyberArk — Design Standards - Chris KB" />
+<meta property="og:description" content="Design CyberArk Safes, names, access rules, password changes and servers, with the vendor defaults next to a suggestion." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="CyberArk Standards - Chris KB" />
-<meta property="twitter:description" content="Safe names follow the pattern ENV-TEAM-PURPOSE (e.g., PROD-INFRA-SERVERS, DEV-APP-SQLSVC) to make ownership and scope immediately clear in PVWA." />
+<meta property="twitter:title" content="CyberArk — Design Standards - Chris KB" />
+<meta property="twitter:description" content="Design CyberArk Safes, names, access rules, password changes and servers, with the vendor defaults next to a suggestion." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cyberark-standards" class="md-skip">
+        <a href="#cyberark-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              CyberArk Standards
+              CyberArk — Design Standards
             
           </span>
         </div>
@@ -7535,6 +7535,13 @@
       
       
       
+        <span class="md-tag">cyberark</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7545,66 +7552,135 @@
   
 
 
-<h1 id="cyberark-standards">CyberArk Standards<a class="headerlink" href="#cyberark-standards" title="Permanent link">&para;</a></h1>
+<h1 id="cyberark-design-standards">CyberArk — Design Standards<a class="headerlink" href="#cyberark-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Safe names follow the pattern <code>ENV-TEAM-PURPOSE</code> (e.g., <code>PROD-INFRA-SERVERS</code>, <code>DEV-APP-SQLSVC</code>) to make ownership and scope immediately clear in PVWA.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>How to plan Safes, names, rules and servers before you add the first account.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p>Account names use either <code>accountname@domain</code> for domain accounts or <code>local-admin@hostname</code> for local administrator accounts, ensuring uniqueness within each safe. Dual-control access policy is mandatory for all production safes, requiring a second approver before a password can be retrieved, and rotation frequencies are tiered by account sensitivity.</p>
+<p><img alt="CyberArk — Design Standards diagram: Who needs the account?, Same people, same rules, Other people or other rules, Same Safe, New Safe" src="kroki-generated-6d334c6c-7c45-3026-826e-6e744de767e5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">Vendor facts and suggestions</p>
+<p>The <strong>defaults</strong> below come from the vendor. The names and the values under "A good start" are suggestions, not vendor rules. Your own security policy decides.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Ask the owner of each system</strong> who needs access, and who may approve it</li>
+<li>Know your company's rules for passwords, recordings and how long to keep them</li>
+<li>Change these rules in a test system first. A change in the Master Policy is for <strong>every</strong> account at once</li>
+</ul>
+<h2 id="safes">Safes<a class="headerlink" href="#safes" title="Permanent link">&para;</a></h2>
+<p>You give rights for a <strong>whole Safe</strong>, so the Safe decides who can see what.</p>
+<ul>
+<li><strong>Put accounts together only if the same people need them, with the same rules</strong></li>
+<li>Don't make one big Safe for a whole department. Then everybody can use everything</li>
+<li>Give rights to <strong>groups</strong> from your directory, and never to single people</li>
+<li>Every Safe needs an owner, and someone who can take over</li>
+<li>Keep the accounts for CyberArk itself in their own Safe</li>
+</ul>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>Use one pattern, for example <code>&lt;environment&gt;-&lt;system&gt;-&lt;team&gt;</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Standard</th>
-<th>Value</th>
+<th>Example</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Safe naming</td>
-<td><code>ENV-TEAM-PURPOSE</code></td>
+<td><code>PRD-WIN-SRVADM</code></td>
+<td>Production, Windows servers, server team</td>
 </tr>
 <tr>
-<td>Domain account naming</td>
-<td><code>username@domain.fqdn</code></td>
-</tr>
-<tr>
-<td>Local account naming</td>
-<td><code>local-admin@hostname</code></td>
-</tr>
-<tr>
-<td>Dual-control enforcement</td>
-<td>Required for all PROD safes</td>
-</tr>
-<tr>
-<td>Service account rotation</td>
-<td>90 days</td>
-</tr>
-<tr>
-<td>Admin account rotation</td>
-<td>60 days</td>
-</tr>
-<tr>
-<td>Root / local admin rotation</td>
-<td>30 days</td>
-</tr>
-<tr>
-<td>Max safe member count</td>
-<td>20 (review if exceeded)</td>
-</tr>
-<tr>
-<td>Master Policy base</td>
-<td>Require dual control, enforce check-in/out</td>
+<td><code>TST-ORA-DBA</code></td>
+<td>Test, Oracle, database team</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="CyberArk Standards diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-24212181-723e-33f1-874a-b27f82ed3aae.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> an administrator account for the system that you change</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Safe names are short: 28 characters at most.</strong> Test your longest name first</li>
+<li>Changing the pattern later is a lot of work, because scripts and reports use the names</li>
 </ul>
+<h2 id="rules-for-access">Rules for access<a class="headerlink" href="#rules-for-access" title="Permanent link">&para;</a></h2>
+<p>These are in the Master Policy. For some platforms you can make an exception.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Vendor's default</th>
+<th>A good start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Someone must approve</td>
+<td>Off</td>
+<td>On for the most important systems only</td>
+</tr>
+<tr>
+<td>One person at a time</td>
+<td>Off</td>
+<td>On for shared accounts</td>
+</tr>
+<tr>
+<td>New password after each use</td>
+<td>Off</td>
+<td>On where people can see the password</td>
+</tr>
+<tr>
+<td>Change passwords</td>
+<td>Every 90 days</td>
+<td>What your policy says</td>
+</tr>
+<tr>
+<td>Verify passwords</td>
+<td>Every 7 days</td>
+<td>Keep it</td>
+</tr>
+<tr>
+<td>Sessions must go through the PSM</td>
+<td>Off</td>
+<td><strong>On</strong></td>
+</tr>
+<tr>
+<td>Record sessions</td>
+<td>On</td>
+<td>Keep it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Don't require approval for everything.</strong> People then approve without looking, or find a way around it. An emergency at night also needs an approver</li>
+<li>Service accounts are different. Before the CPM changes one, <strong>find every service and task that uses it</strong>, or they stop working</li>
+</ul>
+<h2 id="servers">Servers<a class="headerlink" href="#servers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The Vault gets <strong>its own server, outside the domain, with nothing else on it</strong>. In your own data center, the vendor requires a physical one</li>
+<li>Put the DR Vault at another site, and practise the switch</li>
+<li>Keep the Master key away from every server, in a physical safe</li>
+</ul>
+<p>More: <a href="../../deploy/#before-you-install">Deploy</a> and <a href="../../security/encryption/">Encryption</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>With two test users, before you add real accounts:</p>
+<ul>
+<li>A person outside the group <strong>doesn't see</strong> the account</li>
+<li>A person with only <em>Use</em> can connect, but can't show the password</li>
+<li>Nobody can approve their own request</li>
+<li>A password change by the CPM works, and you can still sign in after it</li>
+<li>The recording of a session can be played</li>
+</ul>
+<p>Nothing here was run on a real Vault.</p>
+<p>Sources: <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/the-master-policy.htm">the Master Policy</a>,
+<a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/safes-concept.htm">Safes</a>,
+<a href="https://live.paloaltonetworks.com/t5/pam-self-hosted-articles/safe-naming-convention-best-practices/ta-p/1429706">Safe names</a>,
+<a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/security/cyberark-dv-server-security-standards-requirements.htm">Vault server security</a></p>
 <hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/access-control/">Access Control</a></li>
+<li><a href="../ports/">Ports</a></li>
+</ul>
 
 
 
@@ -7627,7 +7703,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:56:20 UTC"><span class="timeago" datetime="2027-01-01T05:56:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:56:20 UTC">2027-01-01</span>
   </span>
 
     
