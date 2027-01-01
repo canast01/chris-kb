@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn NSX step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn NSX step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn NSX step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/nsx/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn NSX step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/learning-path/index.png" />
 </head>
   
@@ -8871,68 +8871,34 @@
 
 <h1 id="nsx-learning-path">NSX — Learning Path<a class="headerlink" href="#nsx-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn NSX step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em></p>
 </div>
-<p><img alt="NSX — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the management/control/data plane split, how Geneve tunnels carry overlay traffic between hosts, and where T0/T1 routers fit.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — NSX Manager cluster (management plane), Central Control Plane (CCP), Local Control Plane (LCP) on each host, the distributed switch, TEP addressing, and Geneve encapsulation</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — T0 per-rack vs shared T0, T1 service router vs distributed router placement, Edge cluster sizing, and BGP peer design with physical fabric</li>
-<li><a href="../architecture/integrations/">Integrations</a> — NSX integration with vCenter for transport node preparation, integration with vSAN for storage policy tagging, and Aria Operations for Networks flow visibility</li>
-</ul>
-<p><strong>Why first</strong>: NSX's three-plane architecture means that a management plane outage (NSX Manager down) does not affect existing data plane traffic — but does prevent any policy changes. Understanding this separation prevents panic responses that make outages worse, and explains why Edge node sizing and BGP design matter so much at deployment time.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Know the transport node preparation sequence, Edge cluster sizing, and BGP neighbour configuration before any traffic flows over the overlay.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — NSX Manager OVA deployment (3-node cluster), transport zone creation, host transport node preparation via vCenter, Edge node deployment, and T0/T1 router creation sequence</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — NSX upgrade coordinator workflow, MPA/CCP upgrade order, Edge node rolling upgrade, and compatibility with vSphere and VCF versions</li>
-</ul>
-<p><strong>Why second</strong>: Transport node preparation modifies the ESXi host networking by installing the NSX kernel modules and configuring TEP vmk ports. Doing this in the wrong order, or without validating MTU end-to-end, causes Geneve tunnel failures that take the overlay down for all VMs on the affected host.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor tunnel health, DFW rule hit counts, and Edge BGP state as part of daily operations, and know how to modify policies safely.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — start here every shift; run the routine covering NSX Manager cluster health, transport node tunnel state, Edge BGP neighbour status, and DFW rule publish errors</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — NSX Manager CLI (<code>get logical-routers</code>, <code>get bgp neighbor</code>), Edge node debug commands, and <code>net-vdl2</code> on ESXi hosts for tunnel inspection</li>
-<li><a href="../operations/procedures/">Procedures</a> — adding a new transport node, expanding an Edge cluster, modifying T0 BGP peers, and emergency DFW rule bypass for a locked-out application</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — NSX Manager file-based backup configuration, SFTP schedule, restore procedure for a failed Manager cluster, and what is not included in the backup</li>
-<li><a href="../operations/scripts/">Scripts</a> — API scripts for bulk DFW rule export, transport node health polling, and BGP prefix count monitoring</li>
-</ul>
-<p><strong>Why third</strong>: NSX DFW rules are applied in priority order and a misconfigured rule can black-hole application traffic silently. Understanding rule processing and the default-deny posture before modifying any security policy prevents production outages caused by policy changes.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Design and enforce microsegmentation with DFW, manage role-based access to NSX Manager, and harden the management cluster.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — NSX RBAC roles (Enterprise Admin, Network Engineer, Security Engineer), vIDM integration for SSO, and the audit role for read-only compliance access</li>
-<li><a href="../security/authentication/">Authentication</a> — vIDM/Workspace ONE integration for NSX Manager authentication, local admin account management, and certificate replacement for NSX Manager nodes</li>
-<li><a href="../security/encryption/">Encryption</a> — TLS enforcement between NSX components, IPsec for T0 VPN services, and encrypting management traffic between NSX Manager and Edge nodes</li>
-<li><a href="../security/hardening/">Hardening</a> — disabling default admin via vIDM, API rate limiting, audit log export to syslog, and minimising NSX Manager external attack surface</li>
-</ul>
-<p><strong>Why fourth</strong>: DFW microsegmentation policy is the most consequential security control in the environment. Designing it correctly requires knowing the application traffic flows first (from operations) before attempting to restrict them. Applying DFW rules without this knowledge is the most common cause of application-level outages in NSX environments.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose broken overlay connectivity, DFW rules blocking legitimate traffic, Edge node BGP flaps, and transport node preparation failures.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Geneve tunnel down between hosts, DFW rule unintentionally blocking application traffic, T0 BGP peer flapping, and transport node preparation stuck or failed</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Traceflow for overlay path testing, <code>get logical-routers</code> on Edge CLI, <code>net-vdl2 -l</code> on ESXi hosts, and NSX Manager central CLI for cross-node queries</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — NSX support bundle collection (Manager + Edge + host), required BGP and DFW rule exports before opening a GSS case, and physical network team coordination checklist</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../deploy/">NSX — Deploy</a></li>
-<li><a href="../operations/procedures/">NSX — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">NSX — Common Issues</a></li>
-</ul>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="NSX — Learning Path diagram: Virtual machine, Firewall at its network card, Tier-1 gateway, Tier-0 gateway on Edge nodes, Physical network" src="kroki-generated-fdc80a56-0787-33c6-a2ac-5f993ebb681f.svg" /></p>
+<p>You need a <strong>test system</strong>. A small lab can run inside virtual machines. Never practice on real systems. Learn <a href="../../esxi/learning-path/">ESXi</a> and the basics of routing first.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> draw the way of a packet between two machines on different hosts</p>
+<p><strong>You're ready when</strong> you can explain why traffic keeps flowing when all managers are down.</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> test the packet size between two hosts before you build a network on top</p>
+<p><strong>You're ready when</strong> you know why the physical switches need an MTU of at least 1600, better 9000.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> make a network, connect two machines, and follow a packet with <em>Traceflow</em></p>
+<p><strong>You're ready when</strong> you can see in one minute if a firewall rule drops something.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> put vCenter and the <strong>first</strong> NSX Manager on the exclusion list</p>
+<p><strong>You're ready when</strong> you can write a last rule that says "drop", and still get in.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> stop one Edge node in the lab, and watch the other take over</p>
+<p><strong>You're ready when</strong> you can tell apart: tunnel down, routing down, firewall rule.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
+<p><a href="../../aria-operations-for-networks/">VCF Operations for networks</a> shows all connections, which helps before you write firewall rules.</p>
 
 
 
@@ -8955,7 +8921,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:05:03 UTC"><span class="timeago" datetime="2027-01-01T04:05:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:05:03 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

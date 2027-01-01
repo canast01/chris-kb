@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn PowerShell step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Learning Path", "url": "https://chrisanastasiadis.com/automation/powershell/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Learning Path", "url": "https://chrisanastasiadis.com/automation/powershell/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn PowerShell step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn PowerShell step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn PowerShell step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/learning-path/index.png" />
 </head>
   
@@ -7119,87 +7119,34 @@
 
 <h1 id="powershell-learning-path">PowerShell — Learning Path<a class="headerlink" href="#powershell-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn PowerShell step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
 </div>
-<p><img alt="PowerShell — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Object pipeline, module system, remoting | 3–4 h |
-| 2 — Deployment | Module distribution, Gallery, scheduled tasks | 2 h |
-| 3 — Operations | Transcripts, remoting, scheduled execution | ongoing |
-| 4 — Security | JEA, SecureString, PSScriptAnalyzer, signing | 2–3 h |
-| 5 — Troubleshooting | $Error, -Verbose, WinRM events, transcripts | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand PowerShell's object pipeline model, module system, and remoting transport before writing scripts that run against production systems.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — pipeline object model (passing .NET objects, not text), cmdlet verb-noun convention, module loading order (<code>$env:PSModulePath</code>), and the difference between Windows PowerShell 5.1 and PowerShell 7+ (cross-platform)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — script and module structure (<code>ScriptModule.psm1</code> + <code>ModuleManifest.psd1</code>), parameter validation attributes (<code>[ValidateSet]</code>, <code>[ValidateNotNullOrEmpty]</code>, <code>[ValidateRange]</code>), comment-based help (<code>Get-Help</code>-compatible), and <code>$PSCmdlet.ShouldProcess()</code> for <code>-WhatIf</code> support</li>
-<li><a href="../architecture/integrations/">Integrations</a> — WS-Man (HTTP/HTTPS) and SSH remoting backends, integration with Active Directory (<code>ActiveDirectory</code> module), Azure (<code>Az</code> module), VMware PowerCLI, and REST APIs via <code>Invoke-RestMethod</code></li>
-</ul>
-<p><strong>Key concepts before moving on</strong>:</p>
-<ul>
-<li>The pipeline passes objects — <code>Get-Service | Where-Object Status -eq Running</code> passes <code>ServiceController</code> objects, not text lines</li>
-<li><code>$ErrorActionPreference = 'Stop'</code> turns all non-terminating errors into terminating errors; critical for reliable error handling in automation scripts</li>
-<li>PowerShell 5.1 (Windows PowerShell) and PowerShell 7+ are different products; modules written for 5.1 may not work on 7+ due to API differences</li>
-<li>Remoting (<code>Invoke-Command</code>) copies the script block to the remote session and deserialises return objects — complex .NET types become <code>PSObject</code> on return</li>
-</ul>
-<p><strong>Why first</strong>: PowerShell's object pipeline and remoting model have important security and correctness implications. Misunderstanding either leads to incorrect output handling and unintended remote execution scope.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Distribute scripts and modules reliably to operator workstations and automation servers.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — PowerShell Gallery module publication, internal NuGet feed (ProGet, Azure Artifacts) setup, and module deployment via DSC or Ansible <code>win_psmodule</code></li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — PowerShell version management, <code>#Requires -Modules</code> and <code>#Requires -Version</code> in scripts, and cross-platform compatibility testing with <code>$PSVersionTable</code></li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Publish modules to an internal NuGet feed rather than copying <code>.psm1</code> files manually — this enables versioning and <code>Install-Module -Repository</code> installation</li>
-<li>Use <code>#Requires -Modules ModuleName</code> at the top of every script that depends on an external module</li>
-<li>Test scripts on both 5.1 and 7+ if they must run on both — PowerShell 7's Windows PowerShell Compatibility feature (<code>Import-Module -UseWindowsPowerShell</code>) helps but is not perfect (<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_windows_powershell_compatibility">about_Windows_PowerShell_Compatibility</a>)</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run PowerShell automation reliably with proper logging, credential handling, and scheduled execution on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; scheduled task exit codes and last run result, transcript log review for errors, remoting connectivity checks, and module version currency</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>Get-Command</code>, <code>Get-Help</code>, <code>Get-Member</code>, <code>Invoke-Command</code>, <code>Enter-PSSession</code>, <code>Start-Job</code>, <code>Get-Job</code> patterns for daily operations (<code>Register-ScheduledJob</code> is Windows PowerShell 5.1 only — the PSScheduledJob module isn't in PowerShell 7; use Task Scheduler cmdlets such as <code>Register-ScheduledTask</code>)</li>
-<li><a href="../operations/procedures/">Procedures</a> — adding a new module to a production server, rotating script credentials in the Windows Credential Manager, updating scheduled tasks, and managing execution policy via GPO</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — script repository backup (Git remote), module version snapshot to internal feed, and credential store recovery procedure</li>
-<li><a href="../operations/scripts/">Scripts</a> — reusable function library: bulk <code>Invoke-Command</code> runner, AD object reporter, REST API wrapper with <code>Invoke-RestMethod</code>, and Pester unit test stubs for module validation</li>
-</ul>
-<p><strong>Daily rhythm</strong>: Scheduled task history → transcript log review → remote connectivity tests → module update check.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce safe execution policies, protect credentials, and audit all remote command execution end to end.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — JEA (Just Enough Administration) role capability files and session configurations, constrained language mode, script signing requirements, and PSRemoting endpoint restrictions</li>
-<li><a href="../security/authentication/">Authentication</a> — <code>PSCredential</code> and <code>SecureString</code> creation and safe handling, Windows Credential Manager via <code>CredentialManager</code> module, certificate-based PSRemoting authentication, and Kerberos vs NTLM for WS-Man</li>
-<li><a href="../security/encryption/">Encryption</a> — HTTPS-only PSRemoting (<code>UseSSL = $true</code>), <code>ConvertTo-SecureString</code> for in-memory protection, Secret Management module (<code>Microsoft.PowerShell.SecretManagement</code>) with a vault backend, and script block logging encryption</li>
-<li><a href="../security/hardening/">Hardening</a> — <code>AllSigned</code> or <code>RemoteSigned</code> execution policy enforced via GPO, PSScriptAnalyzer rules in CI (<code>Invoke-ScriptAnalyzer</code>), script block logging via Group Policy (<code>EnableScriptBlockLogging</code>), and AMSI integration for malware scanning of script blocks</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose script errors, remoting failures, and module conflicts without destructive re-runs against production systems.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — WinRM <code>Access is denied</code> or connection refused, execution policy blocking a script, module not found on remote host, <code>PSCredential</code> null or expired, and object deserialisation loss of methods</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>$Error[0] | Format-List * -Force</code> for full error detail, <code>-Verbose</code> and <code>-Debug</code> switches, <code>Start-Transcript</code> for full session logging, WinRM event log (<code>Microsoft-Windows-WinRM/Operational</code>) analysis, and <code>Test-WSMan</code> for connectivity</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Microsoft Support for PowerShell and WinRM bugs, PowerShell GitHub repository for open-source issues, and community PowerShell forums (Reddit, PowerShell.org) for configuration questions</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the execution policy model, the remoting transport, and the module loading sequence under normal conditions.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../deploy/">PowerShell — Deploy</a></li>
-<li><a href="../operations/procedures/">PowerShell — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">PowerShell — Common Issues</a></li>
-</ul>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="PowerShell — Learning Path diagram: Get: read something, Where: keep only what you need, Select: choose the columns, Export or change" src="kroki-generated-670f9e9f-aaf6-3398-9598-2470a1b52df9.svg" /></p>
+<p>You need a Windows computer or a test server, with PowerShell 7.6 or newer. <code>Get-</code> commands only read, so they are safe to try.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> <code>Get-Command</code>, <code>Get-Help Get-Service -Examples</code> and <code>Get-Service | Get-Member</code></p>
+<p><strong>You're ready when</strong> you can find a command you've never used, without the internet.</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> install version 7 next to 5.1, and look at <code>$PSVersionTable</code> in both</p>
+<p><strong>You're ready when</strong> you know which of the two runs your script.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> write a script with <code>-WhatIf</code>, and run it as a scheduled task</p>
+<p><strong>You're ready when</strong> a failed script gives an exit code, and somebody notices it.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> store a password for a script without writing it down in the script</p>
+<p><strong>You're ready when</strong> you can explain why the execution policy isn't a security border.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> connect to a server with a wrong name, a wrong password and a closed port, and compare the errors</p>
+<p><strong>You're ready when</strong> you can tell the three apart by the message.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
+<p><a href="https://learn.microsoft.com/en-us/training/browse/?terms=powershell">Learn PowerShell</a>, free from Microsoft. For VMware, see <a href="../../../virtualization/vmware/products/powercli/">PowerCLI</a>.</p>
 
 
 
@@ -7222,7 +7169,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

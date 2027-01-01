@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow.">
+        <meta name="description" content="How Terraform is built, and where to keep its state: AWS, Azure, Google Cloud or HCP Terraform.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Architecture", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Architecture", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Terraform is built, and where to keep its state: AWS, Azure, Google Cloud or HCP Terraform.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Architecture - Chris KB" />
-<meta property="og:description" content="Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow." />
+<meta property="og:description" content="How Terraform is built, and where to keep its state: AWS, Azure, Google Cloud or HCP Terraform." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Architecture - Chris KB" />
-<meta property="twitter:description" content="Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow." />
+<meta property="twitter:description" content="How Terraform is built, and where to keep its state: AWS, Azure, Google Cloud or HCP Terraform." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/index.png" />
 </head>
   
@@ -7332,68 +7332,46 @@
 
 <h1 id="terraform-architecture">Terraform — Architecture<a class="headerlink" href="#terraform-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow; remote state backend with locking prevents concurrent mutations; modules package reusable infrastructure components.</p>
+<p>How Terraform is built, and where to keep its state.</p>
 <p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
 </div>
-<p><img alt="Terraform — Architecture — Diagram" src="../../../assets/automation-terraform-architecture-diagram.svg" />
-<img alt="Terraform Architecture" src="../../../assets/terraform-architecture-overview.svg" /></p>
+<p><img alt="Terraform — Architecture diagram: Terraform, State: what it manages, Provider: knows one platform, AWS, Azure, vSphere ..., reads, writes" src="kroki-generated-c082281e-cada-370f-9879-43eae1fc9b70.svg" /></p>
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="how-it-works/">
-  <strong>How It Works</strong>
-  <span>CLI workflow, state backend, provider plugins, workspace model, and module registry.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
-</a>
-
-<a class="kb-card" href="design-standards/">
-  <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
-</a>
-
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Code, state, real objects, and what each command does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>AWS, vSphere, Vault, GitHub and more.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Folders, names, versions and a review list.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>What Terraform must reach.</span></a>
 </div>
 
-<h2 id="state-backends">State Backends<a class="headerlink" href="#state-backends" title="Permanent link">&para;</a></h2>
+<h2 id="where-to-keep-the-state">Where to Keep the State<a class="headerlink" href="#where-to-keep-the-state" title="Permanent link">&para;</a></h2>
+<p>The state is Terraform's memory. In a team, keep it in one shared place that can be <strong>locked</strong>, so that two people can't change it at the same time.</p>
 <table>
 <thead>
 <tr>
-<th>Backend</th>
-<th>State storage</th>
-<th>Locking mechanism</th>
-<th>Best for</th>
+<th>Place</th>
+<th>How it locks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>S3</td>
-<td>AWS S3</td>
-<td>S3 lock file (<code>use_lockfile = true</code>, Terraform 1.11+); DynamoDB locking is deprecated (<a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend</a>)</td>
-<td>AWS-primary organisations</td>
+<td>Amazon S3</td>
+<td>Set <code>use_lockfile = true</code>. The old way with DynamoDB is on its way out (<a href="https://developer.hashicorp.com/terraform/language/backend/s3">HashiCorp</a>)</td>
 </tr>
 <tr>
-<td>GCS</td>
+<td>Azure Storage</td>
+<td>By itself</td>
+</tr>
+<tr>
 <td>Google Cloud Storage</td>
-<td>GCS object lock</td>
-<td>GCP-primary organisations</td>
+<td>By itself</td>
 </tr>
 <tr>
-<td>Azure Blob</td>
-<td>Azure Storage Account</td>
-<td>Blob lease</td>
-<td>Azure-primary organisations</td>
-</tr>
-<tr>
-<td>HCP Terraform (formerly Terraform Cloud) / Terraform Enterprise</td>
-<td>Hosted</td>
-<td>Native</td>
-<td>Multi-cloud, managed service</td>
+<td>HCP Terraform (by HashiCorp)</td>
+<td>By itself</td>
 </tr>
 </tbody>
 </table>
-<h2 id="high-level-architecture">High-Level Architecture<a class="headerlink" href="#high-level-architecture" title="Permanent link">&para;</a></h2>
+<p>Turn on versions in the storage, so that you can go back. The state can hold passwords, so few people should be able to read it.</p>
 
 
 
@@ -7416,7 +7394,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

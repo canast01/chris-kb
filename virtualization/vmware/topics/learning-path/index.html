@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling.">
+        <meta name="description" content="In which order to learn the VMware products, what to understand in each, and where to start.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VMware Learning Path - Chris KB</title>
+        <title>VMware — Learning Path - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling.", "dateModified": "2027-01-01", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "In which order to learn the VMware products, what to understand in each, and where to start.", "dateModified": "2027-01-01", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VMware Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling." />
+<meta property="og:title" content="VMware — Learning Path - Chris KB" />
+<meta property="og:description" content="In which order to learn the VMware products, what to understand in each, and where to start." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VMware Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling." />
+<meta property="twitter:title" content="VMware — Learning Path - Chris KB" />
+<meta property="twitter:description" content="In which order to learn the VMware products, what to understand in each, and where to start." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/learning-path/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VMware Learning Path
+              VMware — Learning Path
             
           </span>
         </div>
@@ -8156,124 +8156,64 @@
   
 
 
-<h1 id="vmware-learning-path">VMware Learning Path<a class="headerlink" href="#vmware-learning-path" title="Permanent link">&para;</a></h1>
+<h1 id="vmware-learning-path">VMware — Learning Path<a class="headerlink" href="#vmware-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>In which order to learn the VMware products, and what you should understand in each.</p>
+<p><em>Applies to: vSphere 9.x and 8.0 U3</em></p>
 </div>
-<p><img alt="VMware Learning Path diagram: Stage 1: vCenter Server, Stage 2: ESXi, Stage 3: vSAN, Stage 4: NSX, Stage 5: Aria Suite, Stage 6: VxRail" src="kroki-generated-2d4ac488-e0c1-3873-bc60-7551531fc3e4.svg" /></p>
-<h2 id="stage-1-vcenter-server">Stage 1: vCenter Server<a class="headerlink" href="#stage-1-vcenter-server" title="Permanent link">&para;</a></h2>
-<p>vCenter is the management plane that everything else plugs into. Learn it first because every other product assumes you already understand it.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>Inventory model: Datacenter &gt; Cluster &gt; Host &gt; VM — this hierarchy controls permissions, policies, and features</li>
-<li>DRS: how it scores cluster balance and triggers vMotion automatically</li>
-<li>HA: how it detects host failures and restarts VMs on surviving hosts</li>
-<li>Lifecycle Manager (LCM): firmware and patch baselines for ESXi</li>
-<li>vSphere Client: where 90% of day-to-day operations happen</li>
-<li>Roles and permissions: how vCenter grants access to objects in the hierarchy</li>
-</ul>
-<p><strong>Why first:</strong> NSX segments attach to vCenter objects. vSAN policies are assigned at vCenter. Aria Ops discovers inventory through vCenter. Without the management plane mental model, nothing else makes sense.</p>
-<hr />
-<h2 id="stage-2-esxi">Stage 2: ESXi<a class="headerlink" href="#stage-2-esxi" title="Permanent link">&para;</a></h2>
-<p>ESXi is the hypervisor that vCenter manages. You cannot troubleshoot a VM problem without understanding what the host is doing underneath it.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>VMkernel OS: a purpose-built kernel, not Linux — understanding this explains why standard Linux tools do not apply</li>
-<li>VMkernel ports (vmk0-vmkN): each port handles a specific traffic type (management, vMotion, vSAN, vSphere Replication)</li>
-<li>vSwitches and vDS: how virtual networking is wired at the host level before NSX overlays it</li>
-<li>Storage adapters: software iSCSI, FC HBA, NVMe — how ESXi sees physical storage</li>
-<li>esxcli: the command-line tool for everything from NIC stats to vSAN configuration</li>
-<li>esxtop: real-time host performance counters — CPU ready, memory balloon, disk latency</li>
-<li>Lockdown mode: restricts direct host access; important for security posture</li>
-<li>Host profiles: templated configuration enforcement across multiple hosts</li>
-</ul>
-<p><strong>Why before vSAN and NSX:</strong> vSAN runs as a module inside ESXi. NSX kernel modules run inside ESXi. Understanding the host gives you the foundation to diagnose both.</p>
-<hr />
-<h2 id="stage-3-vsan">Stage 3: vSAN<a class="headerlink" href="#stage-3-vsan" title="Permanent link">&para;</a></h2>
-<p>vSAN is distributed storage built into ESXi — no external storage array required. Storage issues are the most common production incidents in VMware environments.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>OSA vs ESA: Original Storage Architecture (disk groups with cache + capacity tiers) vs Express Storage Architecture (single-tier NVMe, vSAN 8+)</li>
-<li>Disk groups: how OSA organises cache and capacity devices per host</li>
-<li>SPBM (Storage Policy-Based Management): policies define FTT, RAID level, and I/O reservation per VM</li>
-<li>FTT (Failures to Tolerate): FTT=1 with RAID-1 requires 3 hosts; FTT=1 with RAID-5 needs 4 fault domains on OSA, while ESA can use RAID-5 with 3 fault domains (Broadcom VCF 9.0 vSAN documentation)</li>
-<li>RAID-5 vs RAID-6: erasure coding; less overhead than mirroring at the cost of rebuild time</li>
-<li>vSAN health checks: the built-in service that validates disk, network, and data integrity</li>
-<li>Rebuild operations: what happens when a disk or host fails and how long rebuilds take</li>
-<li>Stretched clusters: witness appliance placement, preferred site, split-brain recovery</li>
-</ul>
-<p><strong>Why before NSX:</strong> vSAN uses VMkernel ports for its storage traffic — understanding ESXi VMkernel ports first makes vSAN networking configuration legible.</p>
-<hr />
-<h2 id="stage-4-nsx">Stage 4: NSX<a class="headerlink" href="#stage-4-nsx" title="Permanent link">&para;</a></h2>
-<p>NSX is software-defined networking overlaid on top of ESXi hosts. The Distributed Firewall runs in the hypervisor kernel, making it invisible to traditional network teams — and capable of silently blocking traffic in ways that look like application problems.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>T0 router: the border router — connects NSX overlay to the physical underlay; handles BGP with upstream switches</li>
-<li>T1 router: the tenant router — connects workload segments to T0; handles NAT and load balancer services</li>
-<li>Segments: the overlay networks VMs attach to (replaces VLANs for east-west traffic)</li>
-<li>DFW (Distributed Firewall): stateful firewall rules enforced at the vNIC level on every host — rules follow the VM regardless of host</li>
-<li>NAT: T1 SNAT/DNAT for north-south traffic</li>
-<li>Load balancer: active/standby or active/active; runs on T1 or dedicated Service Router</li>
-<li>Edge nodes: dedicated VMs (or bare metal) that host T0/T1 Service Router components for north-south traffic</li>
-<li>BGP configuration: how T0 peers with physical ToR switches for routing</li>
-</ul>
-<p><strong>Why NSX must come after ESXi and vSAN:</strong> NSX data plane modules are loaded into the ESXi kernel. DFW rules can drop vSAN replication traffic. You must understand the layers underneath to diagnose cross-layer problems.</p>
-<hr />
-<h2 id="stage-5-aria-suite">Stage 5: Aria Suite<a class="headerlink" href="#stage-5-aria-suite" title="Permanent link">&para;</a></h2>
-<p>Aria Suite is the observability and automation layer. Once you understand the infrastructure, Aria shows you what it is doing in real time. Learn it after you understand what it is measuring.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>In VCF 9 these are named VCF Operations, VCF Operations for logs and VCF Operations for networks</li>
-<li>Aria Operations (formerly vROps): collects metrics from vCenter, ESXi, vSAN, and NSX; generates capacity and alert analysis</li>
-<li>Alerts and symptoms: how Aria Ops builds alert chains from raw metrics through symptom definitions</li>
-<li>Capacity analytics: headroom reports, time-to-exhaustion projections, what-if modelling</li>
-<li>Aria Operations for Logs (formerly vRLI): log ingestion from ESXi syslog, vCenter events, NSX appliances; structured search and dashboards</li>
-<li>Aria Operations for Networks (formerly vRNI): network topology discovery, flow analysis (IPFIX), DFW path trace, BGP adjacency visibility</li>
-</ul>
-<p><strong>Why after everything else:</strong> Aria Ops alerts reference vCenter objects, ESXi metrics, vSAN health states, and NSX flows. You need to understand those objects before the alerts mean anything.</p>
-<hr />
-<h2 id="stage-6-vxrail">Stage 6: VxRail<a class="headerlink" href="#stage-6-vxrail" title="Permanent link">&para;</a></h2>
-<p>VxRail is a Dell HCI appliance that bundles ESXi, vSAN, and vCenter with a unified lifecycle manager. Most Dell enterprise VMware deployments use VxRail, and it changes how you perform upgrades and hardware management compared to a standard VMware deployment.</p>
-<p><strong>What to learn:</strong></p>
-<ul>
-<li>First Run Wizard: the initial cluster configuration wizard that configures ESXi, vSAN, and vCenter in sequence</li>
-<li>VxRail Manager: the vCenter plugin that provides VxRail-specific cluster health and lifecycle operations</li>
-<li>LCM bundles: composite update packages that upgrade ESXi firmware, drivers, vSAN, and VxRail software together — individual component upgrades are not supported</li>
-<li>iDRAC: Dell's out-of-band management interface; used for hardware health, remote console, and crash dump collection</li>
-<li>OMIVV (OpenManage Integration for VMware vCenter): the Dell plugin for hardware inventory and firmware visibility inside vCenter</li>
-</ul>
-<p><strong>Why last:</strong> VxRail is a packaging of everything in Stages 1-3. Troubleshooting VxRail issues requires you to know whether a problem is at the ESXi layer, the vSAN layer, the vCenter layer, or the Dell hardware layer. You need all three stages first to make that determination.</p>
-<hr />
-<h2 id="how-the-products-connect-in-practice">How the Products Connect in Practice<a class="headerlink" href="#how-the-products-connect-in-practice" title="Permanent link">&para;</a></h2>
+<p><img alt="VMware — Learning Path diagram: 1. vCenter, 2. ESXi, 3. vSAN, 4. NSX, 5. VCF Operations" src="kroki-generated-2bd448c3-22ef-3d39-bd0e-cd323c9bf363.svg" /></p>
+<p>vSAN and NSX both run inside ESXi. So learn ESXi first. Skip vSAN or NSX if you don't use them.</p>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Product chain</th>
+<th>Step</th>
+<th>Understand this</th>
+<th>Start here</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>VM is slow</strong></td>
-<td>Aria Ops detects latency alert → ESXi esxtop confirms CPU ready or disk latency → vSAN health checks identify rebuild or capacity issue → NSX DFW path trace rules out firewall drops</td>
+<td>1. vCenter</td>
+<td>Clusters, HA, DRS and rights. And what still works without it</td>
+<td><a href="../../products/vcenter/learning-path/">vCenter</a></td>
 </tr>
 <tr>
-<td><strong>Host fails</strong></td>
-<td>ESXi goes offline → vCenter HA agent detects missed heartbeat → HA restarts VMs on surviving hosts → vSAN begins component rebuild → Aria Ops raises host down and vSAN degraded alerts</td>
+<td>2. ESXi</td>
+<td>How machines share processor, memory, network and storage</td>
+<td><a href="../../products/esxi/learning-path/">ESXi</a></td>
 </tr>
 <tr>
-<td><strong>Patching a cluster</strong></td>
-<td>LCM baseline in vCenter identifies patch → ESXi host enters maintenance mode (DRS evacuates VMs) → patch applies → host exits maintenance mode → VxRail LCM used instead on HCI nodes</td>
+<td>3. vSAN</td>
+<td>Policies, copies, and why you wait before you restart a host</td>
+<td><a href="../../products/vsan/learning-path/">vSAN</a></td>
 </tr>
 <tr>
-<td><strong>Provisioning a workload</strong></td>
-<td>vCenter creates VM, places on cluster → vSAN SPBM policy assigned (FTT, RAID level) → NSX segment attached to VM NIC → Aria Ops discovers VM and applies monitoring policy</td>
+<td>4. NSX</td>
+<td>Networks, gateways, and the firewall at each machine</td>
+<td><a href="../../products/nsx/learning-path/">NSX</a></td>
+</tr>
+<tr>
+<td>5. VCF Operations</td>
+<td>What is normal, what will be full, and which alarms count. Its old name is Aria Operations</td>
+<td><a href="../../products/aria-operations/learning-path/">Operations</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<p>Next: work through the Scenarios section to see these products interact under real conditions.</p>
+<p>Then, if you need them: <a href="../../products/vmware-cloud-foundation/learning-path/">VMware Cloud Foundation</a>, <a href="../../products/srm/learning-path/">Site Recovery Manager</a>, <a href="../../products/vxrail/learning-path/">VxRail</a>, <a href="../../products/horizon/learning-path/">Horizon</a> and <a href="../../products/powercli/learning-path/">PowerCLI</a>.</p>
+<h2 id="check-yourself">Check Yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
+<p>You know the basics when you can answer these:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter is down. What do you tell the users?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A host is grey in vCenter. Are its machines still running?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A host failed. When can you safely restart the next one?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two machines can't reach each other. Is it the network or a firewall rule?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Which password or key do you need to restore everything from nothing?</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../operations/faq/">VMware — Questions</a></li>
+<li><a href="../../operations/runbooks/">VMware — Runbooks</a></li>
+</ul>
 
 
 
@@ -8296,7 +8236,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

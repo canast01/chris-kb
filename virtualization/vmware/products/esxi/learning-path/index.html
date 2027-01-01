@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for ESXi. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn ESXi step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for ESXi. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-26", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn ESXi step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for ESXi. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn ESXi step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for ESXi. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn ESXi step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/learning-path/index.png" />
 </head>
   
@@ -8871,68 +8871,34 @@
 
 <h1 id="esxi-learning-path">ESXi — Learning Path<a class="headerlink" href="#esxi-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for ESXi. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn ESXi step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
 </div>
-<p><img alt="ESXi — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how ESXi's VMkernel scheduler, storage stack, and networking stack interact to provide compute isolation for VMs.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — VMkernel architecture, worlds and resource pools, the VMFS/NFS/vSAN storage stack, and vmk port assignment</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — NIC teaming policies, vDS vs vSwitch tradeoffs, vmk port layout standards, and NUMA-aware sizing</li>
-<li><a href="../architecture/integrations/">Integrations</a> — how ESXi registers with vCenter, joins a vSAN cluster, connects to NSX transport nodes, and surfaces hardware via IPMI/iDRAC</li>
-</ul>
-<p><strong>Why first</strong>: ESXi is the bare-metal Type-1 hypervisor everything else runs on. Understanding how the VMkernel arbitrates CPU, memory, and I/O — and how vmk ports map to physical NICs — is foundational before any network or storage change can be made safely.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Know the host build standard, image creation with vLCM, and the network prerequisites that must be correct before joining a cluster.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — ISO vs scripted install, custom image with ESXi Image Builder, kickstart automation, and host profile application</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — vLCM baseline vs image lifecycle, staging patches, remediation order in a cluster, and PSOD recovery after a failed update</li>
-</ul>
-<p><strong>Why second</strong>: An incorrectly built host — wrong vmk layout, missing driver, or NTP misconfiguration — causes cluster-level problems that are hard to diagnose after the fact. Deploying correctly from a known-good image baseline prevents most host stability issues.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Operate hosts confidently using esxcli, esxtop, and host profiles, and know the health routine to run before any change window.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — start here every shift; run the routine covering hardware sensors, storage paths, vmk connectivity, and vSAN component health</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>esxcli</code> namespaces (network, storage, system, vsan), <code>esxtop</code> counters to watch, and <code>vim-cmd</code> for VM-level control</li>
-<li><a href="../operations/procedures/">Procedures</a> — entering/exiting maintenance mode safely, adding a vmk port, replacing a NIC in a vDS, and managing host profiles for compliance drift</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — host configuration export with <code>vim-cmd hostsvc/firmware/backup_config</code>, profile-based restore, and scratch partition management</li>
-<li><a href="../operations/scripts/">Scripts</a> — PowerCLI scripts for bulk host health reporting, NTP validation, and adapter queue depth tuning</li>
-</ul>
-<p><strong>Why third</strong>: Operational procedures assume you know what a healthy host looks like. Understanding esxtop baselines and normal storage path counts before an incident means you can act quickly instead of learning the tool under pressure.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Apply lockdown mode, manage ESXi shell and SSH access, and enforce the host hardening baseline without losing management connectivity.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — local users vs AD integration, DCUI access control, and the role of the ESXi host client vs vCenter for permission management</li>
-<li><a href="../security/authentication/">Authentication</a> — SSH key-based auth, smart card integration via vCenter, and managing the root password rotation process</li>
-<li><a href="../security/encryption/">Encryption</a> — VM Encryption at the host level, encrypted vMotion negotiation, and the impact of vTPM on VM portability</li>
-<li><a href="../security/hardening/">Hardening</a> — lockdown mode (normal vs strict), disabling MOB, SSH, and ESXi shell timeouts, and audit log forwarding to syslog</li>
-</ul>
-<p><strong>Why fourth</strong>: Lockdown mode and SSH restrictions must be applied after you have confirmed that vCenter connectivity and host profiles are working correctly — otherwise you can lock yourself out of the host entirely.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose and resolve host disconnections, PSOD events, storage path failures, and network vmk misconfiguration.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — host disconnected from vCenter, purple screen of death (PSOD), APD/PDL storage events, and vmk routing conflicts</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>esxcli</code> for live path and adapter state, <code>esxtop</code> for latency spikes, vm-support bundle collection, and interpreting vmkernel.log</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — PSOD core dump analysis prerequisites, required logs for a GSS case, and hardware vendor coordination for iDRAC/IPMI data</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../deploy/">ESXi — Deploy</a></li>
-<li><a href="../operations/procedures/">ESXi — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">ESXi — Common Issues</a></li>
-</ul>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="ESXi — Learning Path diagram: Virtual machines, ESXi shares out, Processor, memory, Network, Storage" src="kroki-generated-cb588c0f-aff9-33cd-9461-e75d83568d1b.svg" /></p>
+<p>You need a <strong>test system</strong>. A small lab can run inside virtual machines. Never practice on real systems.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> open <code>esxtop</code> on a test host, and press <code>c</code>, <code>m</code>, <code>n</code> and <code>d</code></p>
+<p><strong>You're ready when</strong> you can explain why a machine can wait for the processor although the host looks half empty.</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> install a host, set its address, time and name, and add it to vCenter</p>
+<p><strong>You're ready when</strong> you could build the second host in exactly the same way.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> put a host into maintenance mode, update it, and bring it back</p>
+<p><strong>You're ready when</strong> you know what to check <strong>before</strong> the restart: vSAN, HA, and where the machines go.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> turn on lockdown mode, and get in with an exception user</p>
+<p><strong>You're ready when</strong> you can still reach a host when vCenter is down.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> unplug a network cable in the lab, and find it in the logs</p>
+<p><strong>You're ready when</strong> you can tell apart: host down, management network down, storage gone.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
+<p><a href="../../vsan/learning-path/">vSAN</a> and <a href="../../nsx/learning-path/">NSX</a> both run inside ESXi.</p>
 
 
 
@@ -8955,7 +8921,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

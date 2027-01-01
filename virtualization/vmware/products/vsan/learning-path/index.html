@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn vSAN step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-26", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn vSAN step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn vSAN step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn vSAN step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/learning-path/index.png" />
 </head>
   
@@ -8875,68 +8875,35 @@
 
 <h1 id="vsan-learning-path">vSAN — Learning Path<a class="headerlink" href="#vsan-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn vSAN step by step: what to read, what to try, and how to check that you understand it.</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<p><img alt="vSAN — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how vSAN distributes storage across hosts using disk groups, SPBM policies, and the CLOM/CLOMD resync engine.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — OSA vs ESA architecture, disk groups, CRUSH-based placement, the CLOM daemon, and how SPBM policies translate to component layouts</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — FTT/RAID-5/RAID-6 policy selection, witness node sizing for stretched clusters, and minimum host counts per failure domain</li>
-<li><a href="../architecture/integrations/">Integrations</a> — vSAN as the default datastore in vSphere, integration with vCenter HA, NSX storage policies, and HCI Mesh cross-cluster mounts</li>
-</ul>
-<p><strong>Why first</strong>: vSAN's behaviour during a host failure or disk failure is entirely determined by the SPBM policy applied at VM creation. Understanding FTT, component states, and the resync queue before modifying any policy or adding capacity prevents data unavailability events caused by policy mismatches.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Know the network, disk, and host pre-requisites that must be validated before enabling vSAN, and the correct cluster bring-up sequence.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — vSAN network design (dedicated vmk, MTU 9000), disk group creation, witnessed vs non-witnessed topologies, and two-node ROBO configuration</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — vSAN on-disk format upgrades, ESA migration from OSA, rolling upgrade sequence with CLOM monitoring, and compatibility matrix validation</li>
-</ul>
-<p><strong>Why second</strong>: vSAN network requirements (dedicated VMkernel, jumbo frames, low-latency links) must be validated before the cluster is enabled. Correcting the network after vSAN is active risks component object degradation and triggers resync storms.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor cluster health, understand resync behaviour, and manage capacity without creating unintended policy compliance failures.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — start here every shift; run the routine covering cluster health service checks, component states, resync queue depth, and capacity utilisation</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>esxcli vsan</code>, <code>cmmds-tool</code>, <code>vdq</code>, and RVC commands for component-level inspection and live object tracing</li>
-<li><a href="../operations/procedures/">Procedures</a> — disk replacement workflow, removing a host from a vSAN cluster safely, evacuating capacity before maintenance, and rebalancing after expansion</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — vSAN is not a backup target; covers snapshot limitations, Veeam/Avamar integration patterns, and object-level restore limitations</li>
-<li><a href="../operations/scripts/">Scripts</a> — PowerCLI scripts for policy compliance reporting, resync monitoring, and cluster capacity forecasting</li>
-</ul>
-<p><strong>Why third</strong>: vSAN operations require you to understand component state transitions (active/absent/degraded) and the resync priority model before making any capacity change. Acting without this knowledge can cause an FTT=1 cluster to drop below the rebuild threshold.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enable vSAN encryption at rest or in transit and understand the key provider dependency chain.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — vSAN cluster and datastore permissions, SPBM policy administration roles, and service account requirements for VCF Operations (formerly Aria Operations) integration</li>
-<li><a href="../security/authentication/">Authentication</a> — vCenter SSO dependency for vSAN management operations and the impact of SSO downtime on vSAN cluster configuration changes</li>
-<li><a href="../security/encryption/">Encryption</a> — Data-at-rest encryption (D@RE) with KMIP key provider, in-transit encryption between hosts, key rotation procedure, and impact on deduplication/compression</li>
-<li><a href="../security/hardening/">Hardening</a> — vSAN iSCSI target hardening, CHAP authentication, audit log review for policy changes, and disabling management access from guest VMs</li>
-</ul>
-<p><strong>Why fourth</strong>: vSAN encryption introduces a hard dependency on the external KMS or vCenter native key provider. Enabling encryption before understanding the key rotation and KMS HA requirements risks an unrecoverable encrypted cluster if the key provider fails.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose component degradation, resync stalls, stretched cluster split-brain, and capacity alarm root causes.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — component objects stuck in absent/degraded, resync not progressing, capacity alarm with sufficient free space, and witness appliance unreachable</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>cmmds-tool find</code>, vSAN health service logs, <code>vsan.check_state</code> RVC command (legacy; RVC is deprecated starting with VCF 9.0), and interpreting proactive tests output</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — support bundle collection for vSAN (vc-support and per-host vm-support), CLOMD log extraction, and when to engage VMware GSS vs Dell/HPE storage teams</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../deploy/">vSAN — Deploy</a></li>
-<li><a href="../operations/procedures/">vSAN — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">vSAN — Common Issues</a></li>
-</ul>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="vSAN — Learning Path diagram: Policy: how many failures to survive, The disk of a machine, Copy on host 1, Copy on host 2, Vote on host 3" src="kroki-generated-b34307cb-10da-3551-8439-1a2d65abea99.svg" /></p>
+<p>This is a mirror, the simplest policy. The third host has no data. Its vote decides who is right if the other two lose contact.</p>
+<p>You need a <strong>test system</strong>. A small lab can run inside virtual machines. Never practice on real systems. Learn <a href="../../esxi/learning-path/">ESXi</a> first.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a>, <a href="../architecture/ports/">Ports</a>, <a href="../architecture/component-states/">Component States</a> and <a href="../architecture/resync-mechanics/">Resync</a></p>
+<p><strong>Try:</strong> look at a machine under <em>Monitor → vSAN → Virtual Objects</em>, and find the hosts with its copies</p>
+<p><strong>You're ready when</strong> you can say what happens if one host fails, and what happens if a second one follows.</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> build a cluster with 3 hosts, and run all health checks</p>
+<p><strong>You're ready when</strong> you know why 4 hosts are better than 3.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> put a host into maintenance mode with <em>Ensure accessibility</em>, and watch <em>Resyncing Objects</em> afterwards</p>
+<p><strong>You're ready when</strong> you never restart a second host while vSAN is still copying.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> list everybody who can change a storage policy</p>
+<p><strong>You're ready when</strong> you know why your encryption keys must not be on the vSAN they protect.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> pull a disk in the lab, and follow the repair</p>
+<p><strong>You're ready when</strong> you can tell apart <code>absent</code> and <code>degraded</code>, and know what vSAN does in each case.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Permanent link">&para;</a></h2>
+<p><a href="../../nsx/learning-path/">NSX</a></p>
 
 
 
@@ -8959,7 +8926,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

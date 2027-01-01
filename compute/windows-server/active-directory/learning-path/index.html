@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Active Directory. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Active Directory step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Active Directory. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Learning Path", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Active Directory step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Active Directory. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Active Directory step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Active Directory. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Active Directory step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/learning-path/index.png" />
 </head>
   
@@ -7732,87 +7732,32 @@
 
 <h1 id="active-directory-learning-path">Active Directory — Learning Path<a class="headerlink" href="#active-directory-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Active Directory. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Active Directory (Windows Server 2019 / 2022)</em></p>
+<p>Learn Active Directory step by step: what to read, what to try, and how to check that you understand it.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Forest/domain model, FSMO, Kerberos, sites | 5–6 h |
-| 2 — Deployment | DC promotion, DNS, site/site-link, functional level | 3–4 h |
-| 3 — Operations | repadmin, dcdiag, GPO, FSMO, Recycle Bin | ongoing |
-| 4 — Security | Tiered access, Kerberos hardening, Protected Users | 3–4 h |
-| 5 — Troubleshooting | Replication failures, Kerberos errors, lockouts | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the AD logical model (forest, domain, OU, trust) and physical model (sites, site links, DC placement) and how Kerberos authentication flows through the domain.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — forest and domain model (forest as security boundary, domain as admin boundary), FSMO roles (Schema Master, Domain Naming Master, PDC Emulator, RID Master, Infrastructure Master) and their failure impacts, the AD multi-master replication model (KCC-generated topology, USN and up-to-dateness vector), Kerberos authentication flow (AS_REQ → TGT → TGS_REQ → service ticket → service auth), and DNS as the AD locator mechanism</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — OU hierarchy design for GPO targeting and administrative delegation (not for organising by department — use groups instead), site and site-link design for replication cost and schedule control, DC placement (at least two DCs per site), and domain and forest functional level selection criteria</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Entra Connect (Azure AD Connect) for hybrid identity synchronisation to Entra ID, LDAP integration for Linux/Unix and third-party application authentication, RADIUS via NPS for network device authentication, and trust relationships (external, forest, shortcut)</li>
-</ul>
-<p><strong>Key concepts before moving on</strong>:</p>
-<ul>
-<li>The PDC Emulator FSMO is the most critical role for day-to-day operations — it handles password changes, account lockout arbitration, Group Policy updates, and time synchronisation for the domain</li>
-<li>Site topology controls replication scheduling and costs; a missing site or site link for a remote office means replication traffic crosses WAN links uncontrolled</li>
-<li>SYSVOL replication (DFS-R in modern environments) distributes Group Policy templates and logon scripts — a SYSVOL replication failure causes GPOs to not apply even if AD replication is healthy</li>
-<li>Every Kerberos authentication relies on time synchronisation (5-minute skew tolerance) — if a DC or client clock drifts, authentication failures follow immediately</li>
-</ul>
-<p><strong>Why first</strong>: AD design decisions — OU hierarchy, site topology, trust scope, functional level — are extremely difficult to change after users and computers are in production. Get the logical and physical model right before promoting the first DC.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Promote domain controllers with correct DNS and replication configuration, and establish a healthy initial forest.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — forest creation (<code>Install-ADDSForest -DomainName corp.example.com</code>), DC promotion into existing domain, DNS delegation for child domains, initial site and site-link configuration, and Global Catalog placement decisions</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — in-place DC OS upgrade procedure (add new DC at higher OS version → transfer FSMO roles → demote old DC), raising domain and forest functional level, and adding a read-only DC (RODC) to a branch site</li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Always have at least two DCs in the root domain — a single DC with all FSMO roles is a single point of failure that takes hours to recover if the hardware fails</li>
-<li>Deploy DNS on all DCs and configure AD-integrated zones — do not use a standalone DNS server as the AD locator</li>
-<li>Enable the AD Recycle Bin at forest functional level 2008 R2 or higher immediately after forest creation — it cannot be disabled once enabled and requires no maintenance</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep AD healthy — monitoring replication, FSMO role availability, and GPO application on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; <code>repadmin /replsummary</code> for replication failures, <code>dcdiag /test:replications /test:netlogons /test:services</code> for DC health, SYSVOL replication status via <code>dfsrdiag ReplicationState</code>, FSMO role holder confirmation with <code>netdom query fsmo</code>, and event log (Directory Service, DFS Replication) critical errors</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>dcdiag</code>, <code>repadmin /showrepl</code>, <code>nltest /sc_query:domain</code>, <code>netdom query fsmo</code>, <code>Get-ADUser</code>, <code>Get-ADComputer</code>, <code>Get-ADGroupMember</code>, <code>Get-GPO -All</code>, <code>gpresult /h report.html</code>, and <code>Get-ADReplicationFailure</code></li>
-<li><a href="../operations/procedures/">Procedures</a> — seizing FSMO roles after DC failure (use <code>ntdsutil</code> or <code>Move-ADDirectoryServerOperationMasterRole -Force</code>), GPO link creation and block inheritance, OU delegation setup with <code>dsacls</code>, user/group lifecycle management including deprovisioning, and inter-forest trust validation with <code>nltest</code></li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — System State backup on at least two DCs in each domain, authoritative restore procedure for accidentally deleted objects (prefer AD Recycle Bin first), DSRM password rotation, and tombstone lifetime awareness (default 180 days)</li>
-<li><a href="../operations/scripts/">Scripts</a> — replication health daily report, stale computer account cleanup (&gt;90 days since last logon), GPO settings export and comparison, FSMO role holder monitoring alert, and account lockout source identification script</li>
-</ul>
-<p><strong>Daily rhythm</strong>: <code>repadmin /replsummary</code> → <code>dcdiag</code> critical test subset → SYSVOL sync check → recent AD admin changes review.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Protect privileged accounts, enforce Kerberos security, and detect lateral movement and credential theft across the domain.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — tiered access model (Tier 0: DCs and AD, Tier 1: server admins, Tier 2: workstation admins), Protected Users security group (blocks NTLM, delegation, RC4 encryption, and credential caching), AdminSDHolder propagation for built-in admin group members, and fine-grained password policies via PSO for privileged accounts</li>
-<li><a href="../security/authentication/">Authentication</a> — Kerberos ticket policy (TGT lifetime 10h, renewal 7 days, max service ticket 10h), NTLM auditing and restriction (<code>Network Security: Restrict NTLM</code>), smart card / FIDO2 enforcement for Tier 0 accounts, and conditional access integration via Entra Connect</li>
-<li><a href="../security/encryption/">Encryption</a> — Kerberos AES256 enforcement (remove RC4/DES support), LDAP signing and channel binding (Event ID 2886 warning in DC logs), SMB signing enforcement on all DCs, and KRBTGT account password rotation procedure (two consecutive rotations required to invalidate all existing TGTs)</li>
-<li><a href="../security/hardening/">Hardening</a> — disabling LM and NTLMv1 via <code>Network security: LAN Manager authentication level</code> GPO, enabling Credential Guard on Tier 0 and Tier 1 workstations, auditing sensitive privilege use (Event IDs 4769 Kerberos ticket granted, 4776 NTLM auth, 4672 special privilege assigned), and tiered admin workstation (PAW) deployment for Tier 0 operations</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose AD replication failures, Kerberos authentication errors, GPO application problems, and account lockouts accurately and quickly.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — replication failure (USN rollback — requires DC metadata cleanup and re-promotion; lingering objects — use <code>repadmin /removelingeringobjects</code>), Kerberos time skew (Event ID 14 in System log, clock drift &gt; 5 minutes), GPO not applying (security group filter, WMI filter, loopback processing, OU block inheritance), and account lockout source (Event ID 4740 on PDC Emulator)</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>repadmin /showrepl * /errorsonly</code> for targeted replication failures, <code>dcdiag /v /c &gt; dcdiag.txt</code> for full health output, <code>klist tickets</code> and <code>klist purge</code> for Kerberos ticket debugging, <code>NETLOGON.LOG</code> enable with <code>nltest /dbflag:0x2080ffff</code> for auth failures, <code>gpresult /h</code> for GPO application result, and Microsoft Account Lockout and Management Tools (ALTools)</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Microsoft CSS case with <code>dcdiag</code> and <code>repadmin /showrepl</code> output, Active Directory Recovery Mode (DSRM) boot for directory database repair, full forest recovery procedure for catastrophic multi-DC failure, and <code>ntdsutil</code> for authoritative restore and metadata cleanup</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the replication topology, FSMO role dependencies, and how Kerberos token validation flows through the domain under normal conditions.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../deploy/">Active Directory — Deploy</a></li>
-<li><a href="../../operations/procedures/">Active Directory — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Active Directory — Common Issues</a></li>
-</ul>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="Active Directory — Learning Path diagram: Computer or person, DNS: where is a domain controller?, Domain controller 1, Domain controller 2, copy each other" src="kroki-generated-e388c0e1-5ad0-399c-9f9a-2d485efac1b2.svg" /></p>
+<p>You need two virtual machines with Windows Server. Microsoft gives out <a href="https://www.microsoft.com/en-us/evalcenter/">test versions</a> for 180 days. Never practice on a real domain.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> find the five FSMO roles with <code>netdom query fsmo</code></p>
+<p><strong>You're ready when</strong> you can say what stops working if DNS is wrong. (Nearly everything.)</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../deploy/">Deploy</a> and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> build a domain with two controllers, and check that each has a copy</p>
+<p><strong>You're ready when</strong> you know why one domain controller is never enough.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> delete a user, and bring them back from the Recycle Bin</p>
+<p><strong>You're ready when</strong> you know why you must not go back to an old snapshot of a domain controller without care.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> give the help desk the right to reset passwords, and nothing else</p>
+<p><strong>You're ready when</strong> domain administrators sign in only to domain controllers.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> lock an account, and find the computer that did it</p>
+<p><strong>You're ready when</strong> you check DNS, time and replication before anything else.</p>
 
 
 
@@ -7835,7 +7780,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:04:34 UTC"><span class="timeago" datetime="2026-11-29T06:04:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:04:34 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

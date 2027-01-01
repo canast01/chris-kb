@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vCenter Server is the management plane for VMware vSphere, deployed as the VCSA appliance.">
+        <meta name="description" content="How vCenter is built, what depends on it, and what still works when it is down.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vCenter — Architecture - Chris KB</title>
+        <title>vCenter Server — Architecture - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter Server is the management plane for VMware vSphere, deployed as the VCSA appliance.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Server — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vCenter is built, what depends on it, and what still works when it is down.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vCenter — Architecture - Chris KB" />
-<meta property="og:description" content="vCenter Server is the management plane for VMware vSphere, deployed as the VCSA appliance." />
+<meta property="og:title" content="vCenter Server — Architecture - Chris KB" />
+<meta property="og:description" content="How vCenter is built, what depends on it, and what still works when it is down." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vCenter — Architecture - Chris KB" />
-<meta property="twitter:description" content="vCenter Server is the management plane for VMware vSphere, deployed as the VCSA appliance." />
+<meta property="twitter:title" content="vCenter Server — Architecture - Chris KB" />
+<meta property="twitter:description" content="How vCenter is built, what depends on it, and what still works when it is down." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/architecture/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vcenter-architecture" class="md-skip">
+        <a href="#vcenter-server-architecture" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vCenter — Architecture
+              vCenter Server — Architecture
             
           </span>
         </div>
@@ -8986,30 +8986,43 @@
   
 
 
-<h1 id="vcenter-architecture">vCenter — Architecture<a class="headerlink" href="#vcenter-architecture" title="Permanent link">&para;</a></h1>
+<h1 id="vcenter-server-architecture">vCenter Server — Architecture<a class="headerlink" href="#vcenter-server-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vCenter Server is the management plane for VMware vSphere, deployed as the VCSA appliance. It supports standard single-node, vCenter HA (3-node active/passive/witness), and Enhanced Linked Mode topologies.</p>
+<p>How vCenter is built, and what still works when it's down.</p>
 <p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<p><img alt="vCenter Deployment Models" src="../../../../../assets/vcenter-architecture-overview.svg" /></p>
+<p><img alt="vCenter Server — Architecture diagram: vSphere Client, vpxd: the main service, Database, Agent on each ESXi host, stores, commands" src="kroki-generated-5c21f860-27a9-3e4f-8903-4ee35c3ce466.svg" /></p>
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="how-it-works/">
-  <strong>How It Works</strong>
-  <span>VCSA internals, SSO domain, inventory hierarchy, and vCenter HA.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>AD/LDAP identity, NSX-T, Aria Operations, and backup targets.</span>
-</a>
-
-<a class="kb-card" href="design-standards/">
-  <strong>Design Standards</strong>
-  <span>Sizing, HA topology, certificate policy, and NTP requirements.</span>
-</a>
-
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Its services, sizes and logs.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Sign-in, monitoring, logs and NSX.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, cluster settings and machines.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
 </div>
+
+<h2 id="if-vcenter-is-down">If vCenter Is Down<a class="headerlink" href="#if-vcenter-is-down" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Still works</th>
+<th>Doesn't work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All virtual machines</td>
+<td>Moving machines (vMotion)</td>
+</tr>
+<tr>
+<td>Restart after a host fails (HA)</td>
+<td>Balancing the load (DRS)</td>
+</tr>
+<tr>
+<td>Managing one host directly</td>
+<td>Most backups, new machines from templates</td>
+</tr>
+</tbody>
+</table>
+<p>So a broken vCenter is urgent, but no reason to panic. See <a href="../../../operations/runbooks/vcenter-outage/">vCenter outage</a>.</p>
 
 
 
@@ -9032,7 +9045,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     

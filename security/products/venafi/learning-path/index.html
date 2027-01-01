@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Venafi step by step: what to read, what to try on a test system, and how to check that you understand it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Learning Path", "url": "https://chrisanastasiadis.com/security/products/venafi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Learning Path", "url": "https://chrisanastasiadis.com/security/products/venafi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Venafi step by step: what to read, what to try on a test system, and how to check that you understand it.", "dateModified": "2027-01-01", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Venafi step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Venafi step by step: what to read, what to try on a test system, and how to check that you understand it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/learning-path/index.png" />
 </head>
   
@@ -7242,64 +7242,33 @@
 
 <h1 id="venafi-learning-path">Venafi — Learning Path<a class="headerlink" href="#venafi-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>Learn Venafi step by step: what to read, what to try, and how to check that you understand it.</p>
+<p><em>Applies to: Venafi Trust Protection Foundation 24.1 to 26.2, self-hosted</em></p>
 </div>
-<p><img alt="Venafi — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
+<p>Learn this picture first. Everything else fits into it:</p>
+<p><img alt="Venafi — Learning Path diagram: Venafi, Servers, People and programs, ask, gives certificates, installs them" src="kroki-generated-d1e94ac9-d886-364c-903f-bd212385c651.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> an administrator account for the system that you change</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
-</ul>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how Venafi TLS Protect discovers, classifies, and enforces certificate policy across the enterprise, and how it integrates with CAs and downstream consumers.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — The servers, the database, policy folders, and the way of a certificate from request to renewal</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — A simple standard: folders, names, key types, how long certificates last, and when to renew</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Certificate authorities, Kubernetes, HashiCorp Vault, Terraform, ServiceNow and syslog</li>
-</ul>
-<p><strong>Why first</strong>: Venafi's policy tree determines which CA issues which certificate type and who can approve requests — understanding this model before deployment prevents certificate issuance policy gaps.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Install Venafi TPP, configure CA connectors, build the policy tree, and run initial certificate discovery.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Supported versions, what a server needs, how to install and upgrade, and what can break</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run discovery, manage certificate requests and renewals, enforce policy violations, and report on machine identity inventory.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — What to check each day, week and month</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — Request, renew and revoke certificates with <code>vcert</code>, and check the servers with the API</li>
-<li><a href="../operations/procedures/">Procedures</a> — Request, renew, install and revoke a certificate, scan the network, and add a CA</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Back up the database <strong>and the encryption key</strong>, and restore them</li>
-<li><a href="../operations/scripts/">Scripts</a> — A read-only report of certificates that end soon</li>
-</ul>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce certificate policy, protect Venafi's own credentials, and ensure only authorised users can request or approve certificates.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — System roles, permissions on folders, approvals and reviews</li>
-<li><a href="../security/authentication/">Authentication</a> — Sign-in with MFA, tokens for programs, and the emergency account</li>
-<li><a href="../security/encryption/">Encryption</a> — The software key and the HSM, private keys, and TLS versions</li>
-<li><a href="../security/hardening/">Hardening</a> — A checklist to protect the servers</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose failed certificate requests, CA connector errors, missed renewals, and discovery gaps.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — A certificate is not renewed or installed, errors from the CA, no logs</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Check the servers, the database, the events and the CA, step by step</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Open a case in the new portal, and what to send</li>
-</ul>
-<p><strong>Why last</strong>: Venafi troubleshooting maps errors back to policy tree configuration and CA connector state — context established in the Architecture and Operations stages.</p>
+<p>First learn what a <a href="../../../../networking/protocols/tls/">certificate</a> is. Then use a test server with a test CA.</p>
+<h2 id="step-1-how-it-works">Step 1: how it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a>, <a href="../architecture/integrations/">Integrations</a> and <a href="../architecture/ports/">Ports</a></p>
+<p><strong>Try:</strong> follow one certificate from the request to the server</p>
+<p><strong>You're ready when</strong> you can say what happens to your websites if Venafi is down for a day. (Nothing, unless a certificate ends.)</p>
+<h2 id="step-2-build-it">Step 2: build it<a class="headerlink" href="#step-2-build-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong>  and <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></p>
+<p><strong>Try:</strong> read the list of supported versions, and find yours</p>
+<p><strong>You're ready when</strong> you know which upgrades you can do directly.</p>
+<h2 id="step-3-run-it-every-day">Step 3: run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/procedures/">Procedures</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a></p>
+<p><strong>Try:</strong> request, renew and revoke a certificate on a test server</p>
+<p><strong>You're ready when</strong> you check the <strong>real server</strong> after a renewal, not only Venafi.</p>
+<h2 id="step-4-make-it-safe">Step 4: make it safe<a class="headerlink" href="#step-4-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../security/access-control/">Access Control</a>, <a href="../security/authentication/">Authentication</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></p>
+<p><strong>Try:</strong> make a token that can only read</p>
+<p><strong>You're ready when</strong> you know where the encryption key of the database is, and that a backup without it is useless.</p>
+<h2 id="step-5-fix-it">Step 5: fix it<a class="headerlink" href="#step-5-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Read:</strong> <a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></p>
+<p><strong>Try:</strong> find the stage at which a failed certificate stopped</p>
+<p><strong>You're ready when</strong> you can say if the fault is at the CA, in Venafi, or on the server.</p>
 
 
 
@@ -7322,7 +7291,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
   </span>
 
     
