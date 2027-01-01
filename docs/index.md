@@ -18,6 +18,15 @@
 
 <img class="kb-hide-on-phone" src="assets/kb-landing-overview.svg" alt="Knowledge Base — Platform Overview" style="width:100%;max-width:820px;display:block;margin:1.5rem auto;">
 
+<div class="kb-grid kb-grid-2">
+
+<a class="kb-card" href="broken/">
+  <strong>Something is broken</strong>
+  <span>Choose what you see, and get to the right steps in two taps.</span>
+</a>
+
+</div>
+
 ## Platforms
 
 <div class="kb-grid kb-grid-3">

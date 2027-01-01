@@ -4758,4 +4758,5 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'storage/products/dell/powermax', 'pattern': '(?i)Max link targets per snapshot \\| 8|Maximum snapshots per (device|storage group) \\| 256', 'wrong': '(?i)Max link targets per snapshot \\| 8|Maximum snapshots per (device|storage group) \\| 256', 'right': '1,024 per volume in all, 256 of them made by hand; 1,024 linked targets', 'source': 'https://www.dell.com/en-us/infohub/articles/dell-emc-powermax-and-vmax-all-flash-snapshot-policies-2'},
  # risky rk3, 2027-01-01
  {'scope': 'virtualization/vmware/products/vsan', 'pattern': '(?i)at least 3 remaining healthy hosts|^\\s*- Minimum 4 hosts\\.', 'wrong': '(?i)at least 3 remaining healthy hosts|^\\s*- Minimum 4 hosts\\.', 'right': 'A standard vSAN cluster, also with ESA, needs three hosts; four are recommended', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/requirements-for-creating-a-virtual-san-cluster/cluster-requirements.html'},
+ # start page sb1, 2027-01-01
 ]

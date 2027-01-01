@@ -242,7 +242,15 @@ def on_nav(nav, **kwargs):
         None,
     )
 
-    middle = [i for i in nav.items if i is not home and i is not sitemap]
+    broken = next(
+        (i for i in nav.items
+         if hasattr(i, "file") and i.file and i.file.src_path == "broken.md"),
+        None,
+    )
+    if broken:
+        broken.title = "Broken?"
+
+    middle = [i for i in nav.items if i is not home and i is not sitemap and i is not broken]
 
     if middle:
         # Order sections logically — core platforms first, then supporting areas.
@@ -306,6 +314,8 @@ def on_nav(nav, **kwargs):
         new_items = []
         if home:
             new_items.append(home)
+        if broken:
+            new_items.append(broken)
         new_items.append(platforms)
         if sitemap:
             new_items.append(sitemap)

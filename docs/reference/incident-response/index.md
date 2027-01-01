@@ -7,7 +7,7 @@ description: "Playbooks for the five most common infrastructure incidents, with 
 # Incident Response Playbooks
 
 <div class="kb-summary">
-Something is broken now. Take the playbook that fits, and go step by step.
+Something is broken now. Take the playbook that fits, and go step by step. Nothing fits? [Choose what you see](../../broken.md).
 
 *Applies to: VMware, storage, backup and replication*
 </div>

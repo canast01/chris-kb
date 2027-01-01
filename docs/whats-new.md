@@ -19,6 +19,10 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — New start page for when something is broken
+
+- **[Something Is Broken](broken.md):** choose what you see, such as *slow*, *full* or *nobody can sign in*. The second tap opens the right steps. It's in the menu at the top, and on the home page.
+
 ### 2027-01-01 — vSAN upgrades and RecoverPoint tasks, rewritten
 
 - **[vSAN upgrade](virtualization/vmware/products/vsan/operations/install-upgrade.md):** **corrected.** A cluster needs three hosts, not four. Don't lower the storage policy for an upgrade, as the old page said. New: the disk format as the last step, which you can't undo.
