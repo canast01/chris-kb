@@ -157,10 +157,10 @@ esxtop
 
 ESXi uses memory reclamation in this order (least impactful to most impactful):
 
-1. **Transparent Page Sharing (TPS)** — deduplicate identical memory pages
-2. **Ballooning** — VMCI balloon driver causes guest OS to swap its own memory
-3. **Host swap** — ESXi swaps VM memory to the host's swap file (vmx-.vswp)
-4. **Host cache swap** — uses SSD as swap tier
+1. **Page sharing:** keeps equal memory once. By default only inside one VM
+2. **Ballooning:** a driver from VMware Tools (`vmmemctl`) asks the guest system to give memory back
+3. **Compression:** makes memory pages smaller, so they needn't go to disk
+4. **Swap:** writes the VM's memory to its `.vswp` file on disk
 
 Ballooning is expected and acceptable. Active host swapping (non-zero SWR/s, SWW/s) is a performance problem requiring immediate attention.
 

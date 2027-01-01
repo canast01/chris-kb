@@ -218,7 +218,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 
 ```bash
 # View recent auth events on NSX Manager node
-tail -100 /var/log/vmware/nsx-manager/audit.log | grep -i "login\|auth\|role"
+tail -100 /var/log/nsx-audit.log | grep -i "login\|auth\|role"
 ```
 
 ## Before you begin

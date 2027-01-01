@@ -35,30 +35,23 @@ Firewall port reference for VMware NSX-T / NSX. Covers NSX Manager API, manageme
 
 ---
 
-## NSX Manager to Transport Nodes (ESXi and Bare Metal)
+## Hosts and Edge Nodes to the NSX Managers
 
-The Management Plane Agent (MPA) on each transport node connects **outbound** to NSX Manager. These ports are initiated from transport nodes, but open them bidirectionally on any perimeter firewall.
+**The hosts and Edge nodes open these connections**, to **every** Manager, not only to the shared address (VIP). Sources: Broadcom KB [393591](https://knowledge.broadcom.com/external/article/393591/connection-between-esxi-and-nsx-controll.html), [447321](https://knowledge.broadcom.com/external/article/447321/nsx-vib-installation-or-upgrade-fails-du.html) and [444526](https://knowledge.broadcom.com/external/article/444526/esxi-host-transport-nodes-disconnected-f.html).
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | ESXi / Edge management IP | NSX Manager cluster IPs and VIP | MPA — Management Plane Agent connection |
-| 1234 | TCP | NSX Manager | ESXi / Edge management IP | Controller ↔ transport node channel |
-| 1235 | TCP | NSX Manager | ESXi / Edge management IP | Controller ↔ transport node channel (backup) |
-| 5671 | TCP | ESXi management IP | NSX Manager | RabbitMQ — messaging bus (MPA config sync) |
+| 1234 | TCP | ESXi and Edge management IP | Every NSX Manager | Settings and status |
+| 1235 | TCP | ESXi and Edge management IP | Every NSX Manager | Controller: which VM is where |
+| 443 | TCP | Both directions | ESXi and every NSX Manager | Install, upgrade, certificates |
+
+Older versions also used 5671 (RabbitMQ) from the hosts. In 4.x, the hosts use 1234 instead.
 
 ---
 
-## NSX Manager Cluster (Internal)
+## Between the NSX Managers
 
-NSX Manager nodes communicate with each other on the management network:
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 443 | TCP | Manager nodes | Cross-manager REST API |
-| 9092 | TCP | Manager nodes | Kafka message bus (internal configuration events) |
-| 9443 | TCP | Manager nodes | Manager cluster control plane |
-| 2380 | TCP | Manager nodes | etcd peer communication |
-| 12345 | TCP | Manager nodes | NSX messaging |
+Put the three Managers in one network, with **no firewall between them**. If there must be one, take the list for your exact version from [Broadcom's port tool](https://ports.broadcom.com/home/NSX). It opens in a browser only.
 
 ---
 
@@ -71,8 +64,9 @@ All transport nodes (ESXi hosts and NSX Edge nodes) use Geneve encapsulation for
 | 6081 | UDP | ESXi TEP vmk ↔ ESXi TEP vmk | Geneve — VM-to-VM overlay traffic |
 | 6081 | UDP | ESXi TEP vmk ↔ Edge TEP interface | Geneve — northbound traffic via Edge |
 | 6081 | UDP | Edge TEP ↔ Edge TEP | Geneve — Edge cluster inter-node |
+| 3784, 3785, 4784 | UDP | TEP ↔ TEP, hosts and Edges | BFD: checks if the tunnels work |
 
-TEP MTU must be ≥1600 bytes to accommodate Geneve header overhead on a 1500-byte inner frame.
+Source: [KB 455157](https://knowledge.broadcom.com/external/article/455157/edge-to-host-transport-node-overlay-tunn.html). The MTU must be at least 1600. Broadcom advises at least 1700, and best 9000.
 
 ---
 
@@ -131,11 +125,11 @@ NSX Service Router (Edge SR) initiates health checks to backend servers. No spec
 |---|---|---|---|
 | Admin clients | NSX Manager VIP + nodes | 443 | API and UI |
 | vCenter | NSX Manager VIP | 443 | vCenter plugin and integration |
-| ESXi management IP | NSX Manager | 443, 5671 | MPA and RabbitMQ |
-| NSX Manager | ESXi management IP | 1234, 1235 | Controller channel |
-| NSX Manager nodes | NSX Manager nodes | 443, 9092, 2380 | Cluster internal |
-| ESXi TEP vmk | ESXi TEP vmk | 6081 UDP | Geneve overlay — dedicated TEP VLAN |
-| ESXi TEP vmk | Edge TEP interface | 6081 UDP | North-south overlay traffic |
+| ESXi and Edge management IP | Every NSX Manager | 443, 1234, 1235 | Settings and controller |
+| NSX Manager | ESXi management IP | 443 | Install and certificates |
+| NSX Manager nodes | NSX Manager nodes | All | No firewall between them |
+| ESXi TEP vmk | ESXi TEP vmk | 6081, 3784, 3785, 4784 UDP | Geneve overlay — dedicated TEP VLAN |
+| ESXi TEP vmk | Edge TEP interface | 6081, 3784, 3785, 4784 UDP | North-south overlay traffic |
 | Edge uplink | Physical router | 179 TCP, 3784/4784 UDP | BGP + BFD (if BGP configured) |
 | Edge public IP | Remote gateway | 500/4500 UDP, ESP | IPsec VPN (if configured) |
 | Global Manager | Local Manager | 443 | Federation (if multi-site) |
@@ -150,9 +144,10 @@ CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certifica
 # From admin workstation — test NSX Manager API
 curl -s --cacert "$CA" -o /dev/null -w "%{http_code}" https://<nsx-manager-vip>/api/v1/cluster/status
 
-# From ESXi SSH — test MPA connectivity to NSX Manager
+# From ESXi SSH: test the connection to every NSX Manager
 nc -zv <nsx-manager-ip> 443
-nc -zv <nsx-manager-ip> 5671
+nc -zv <nsx-manager-ip> 1234
+nc -zv <nsx-manager-ip> 1235
 
 # From ESXi SSH — check TEP VMkernel adapter
 esxcli network ip interface list | grep -i tep

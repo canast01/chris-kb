@@ -221,7 +221,7 @@ Key log sources to forward:
 | NSX Manager | `set logging-server` | API audit, policy changes, alarms |
 | Edge Node | Same CLI command on each Edge | BGP events, NAT, LB pool changes |
 | ESXi DFW | ESXi host syslog with DFW tag | Firewall rule hits, drops |
-| NSX Manager audit | `/var/log/vmware/nsx-manager/audit.log` | Admin actions, role changes |
+| NSX Manager audit | `/var/log/nsx-audit.log` | Admin actions, role changes |
 
 ## See also
 

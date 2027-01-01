@@ -173,7 +173,7 @@ TPS scans VM memory pages and deduplicates identical content. Identical pages ar
 | TPS scope | Default state | Override |
 |---|---|---|
 | Intra-VM (within one VM) | Enabled | Always active |
-| Inter-VM (across VMs) | Disabled (salted pages) | `Mem.ShareForcedSalting = 0` (not recommended for production) |
+| Inter-VM (across VMs) | Disabled (salted pages) | `Mem.ShareForceSalting = 0` (not recommended for production) |
 
 ---
 

@@ -18,29 +18,19 @@ The details come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs
 ## Site Topology
 
 ```d2
-direction: right
-
-protected: Protected Site {
-  vc_p: vCenter Server {shape: rectangle}
-  srm_p: SRM Server {shape: rectangle}
-  vms: Protected VMs {shape: rectangle}
-  storage_p: Production Storage {shape: cylinder}
-  vc_p -> srm_p
-  srm_p -> vms: protect
-  vms -> storage_p
-}
-
-recovery: Recovery Site {
-  vc_r: vCenter Server {shape: rectangle}
-  srm_r: SRM Server {shape: rectangle}
-  placeholders: Placeholder VMs {shape: rectangle}
-  storage_r: Recovery Storage {shape: cylinder}
-  vc_r -> srm_r
-  srm_r -> placeholders
-}
-
-protected.srm_p -> recovery.srm_r: SRM site pair
-protected.storage_p -> recovery.storage_r: Replication (SRA / vSphere Replication)
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Protected site:\nvCenter, SRM, your VMs"
+r: "Recovery site:\nvCenter, SRM, placeholder VMs"
+sp: "Storage"
+sr: "Storage with the copy"
+p <-> r: "site pair"
+p -> sp
+r -> sr
+sp -> sr: "replication"
 ```
 
 SRM connects two sites. The **protected site** runs the VMs, and the **recovery site** is

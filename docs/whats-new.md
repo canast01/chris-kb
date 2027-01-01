@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — How ESXi and NSX work, checked again
+
+- **[How NSX works](virtualization/vmware/products/nsx/architecture/how-it-works.md)** is new and shorter. The old sizes of the Edge nodes were wrong: a Large one is for **2 to 10 Gbps**, not 100. The DHCP server runs on the Edge nodes, not on the hosts.
+- **[NSX ports](virtualization/vmware/products/nsx/architecture/ports.md):** the hosts connect **to** the Managers on 1234 and 1235. The old page had it the other way round, and listed ports that we couldn't confirm. **If you made firewall rules from it, check them.**
+- **[How ESXi works](virtualization/vmware/products/esxi/architecture/how-it-works.md)** is new and shorter. It says which start disk to use (at least 32 GB, better 128 GB), and how to go back after a bad update.
+- The logs of NSX had wrong paths on four pages.
+
 ### 2027-01-01 — vSAN repairs, vCenter sizes and smaller diagrams
 
 - **vSAN repairs:** the old page said that a missing copy first becomes "degraded" and is then repaired. That was wrong. A broken disk is repaired **at once**. Only a missing host gets 60 minutes. [Component States](virtualization/vmware/products/vsan/architecture/component-states.md).

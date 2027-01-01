@@ -4,254 +4,148 @@ tags:
   - esxi
   - vmware
   - vsphere-8
-description: "How ESXi works inside: how it shares processor and memory between VMs, how HA and DRS help, and how it starts."
+description: "How ESXi works: how it shares processor and memory between VMs, how it starts, and what HA and DRS do in a cluster."
 ---
 # ESXi — How It Works
 
-
 <div class="kb-summary">
-How ESXi works inside: how it shares processor and memory between VMs, how HA and DRS help, and how it starts.
+How ESXi works: how it shares processor and memory between VMs, how it starts, and what HA and DRS do in a cluster.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
-VMkernel Internals — Resource Stack
-
-
-## VMkernel Architecture
+ESXi is installed on the server itself, without Windows or Linux below it. From version 9 its name is **ESX**.
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-hardware: Physical Hardware {
-  cpu: CPUs {shape: rectangle}
-  mem: Memory {shape: rectangle}
-  nic: Network (NICs) {shape: rectangle}
-  hba: Storage (HBAs / NVMe) {shape: rectangle}
-}
-
-vmkernel: VMkernel (Hypervisor) {
-  scheduler: CPU Scheduler {shape: rectangle}
-  memctl: Memory Manager {shape: rectangle}
-  netstack: TCP/IP Network Stack {shape: rectangle}
-  psa: Storage Stack (PSA/NMP) {shape: rectangle}
-}
-
-userworld: User World (Processes) {
-  hostd: hostd (host agent) {shape: rectangle}
-  vpxa: vpxa (vCenter agent) {shape: rectangle}
-  ntpd: ntpd / syslog {shape: rectangle}
-}
-
-vms: Virtual Machines {
-  vm1: VM 1 (vCPU / vMEM / vNIC / vDisk) {shape: rectangle}
-  vm2: VM 2 {shape: rectangle}
-  vmn: VM N {shape: rectangle}
-}
-
-hardware -> vmkernel: direct hardware access
-vmkernel -> userworld: system calls
-vmkernel -> vms: virtualised resources
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+vm: "Your VMs"
+k: "VMkernel: shares processor,\nmemory, network and disks"
+hw: "The server"
+a: "hostd and vpxa:\ntake orders from you\nand from vCenter"
+vm -> k
+a -> k
+k -> hw
 ```
 
-### VMkernel Resource Scheduling
-
-![VMkernel Resource Scheduling](../../../../../assets/virtualization-vmware-esxi-vmkernel-scheduling.svg)
-
----
-
-## CPU and Memory Scheduling
-
-### CPU Scheduling
-
-The ESXi CPU scheduler assigns physical CPU time to VM vCPUs:
-
-| Concept | Description |
+| Part | What it does |
 |---|---|
-| CPU Ready (`%RDY`) | Time a vCPU spent waiting for a physical CPU — high values indicate overcommitment |
-| CPU Co-stop (`%CSTP`) | vCPUs in an SMP VM waiting for each other — reduce vCPU count |
-| NUMA | VMs perform best when all vCPUs and memory fit in one NUMA node |
-| CPU Limit | Maximum CPU allocation; set to -1 (unlimited) unless explicitly required |
-| CPU Reservation | Guaranteed minimum CPU; use for latency-sensitive workloads |
+| VMkernel | The core. Decides which VM gets the processor, memory, network and disks |
+| `hostd` | Takes orders from the host's own web page, from scripts and from vCenter's agent |
+| `vpxa` | vCenter's agent on the host |
+| `fdm` | The agent of vSphere HA |
 
-### Memory Management
+**VMs keep running when `hostd`, `vpxa` or vCenter stop.** You just can't manage them for a while.
 
-ESXi manages memory through a hierarchy of techniques (from least to most impactful on performance):
+## Processor
 
-1. **Transparent Page Sharing (TPS)**: Deduplicates identical memory pages across VMs
-2. **Balloon driver**: Inflates inside the guest, causing the guest OS to swap
-3. **Memory Compression**: Compresses 4KB pages before swapping — faster than full swap
-4. **Host Swap**: ESXi swaps VM memory to the `.vswp` file on a datastore — high latency
+Each virtual processor waits for its turn on a real one. In `esxtop`, press `c`:
 
-```bash
-# Check memory stats on a host
-esxtop
-# Press 'm' for memory view
-# Key columns: MCTLSZ (balloon), SWCUR (host swap), GRANT (memory given to VMs)
-```
-
----
-
-## HA and DRS
-
-### vSphere HA
-
-When a host fails, vCenter HA restarts VMs on surviving hosts. Key features:
-
-| Feature | Function |
-|---|---|
-| VM Restart | Restarts VMs on surviving hosts after a host failure |
-| VM Monitoring | Restarts individual VMs if VMware Tools heartbeat fails |
-| Proactive HA | Pre-emptively migrates VMs from hosts with degrading hardware |
-| Admission Control | Reserves capacity to absorb failure of N hosts (default: 1) |
-
-**Host Isolation Response**: If a host loses management network connectivity, the isolation response determines VM behaviour: `Leave Powered On`, `Power Off`, or `Shut Down`.
-
-### DRS (Distributed Resource Scheduler)
-
-DRS balances VM load across the cluster using vMotion:
-
-| Mode | Behaviour |
-|---|---|
-| Manual | DRS provides recommendations; admin applies them |
-| Partially Automated | Auto-places on power-on; manual for ongoing balancing |
-| Fully Automated | Auto-places and auto-migrates based on imbalance threshold (1–5) |
-
-```powershell
-# Check DRS recommendations
-Get-Cluster "CL-PROD" | Get-DrsRecommendation
-
-# Apply all pending recommendations
-Get-Cluster "CL-PROD" | Get-DrsRecommendation | Invoke-DrsRecommendation
-```
-
----
-
-## Boot Architecture
-
-ESXi boots from one of:
-
-| Boot Device | Notes |
-|---|---|
-| M.2 NVMe | Preferred for vSphere 7/8; allows persistent logging without SAN |
-| M.2 SD card (older) | Factory default on many Dell/HP servers pre-2020; no local VMFS |
-| USB (legacy) | Not recommended for production — high failure rate |
-| SAN LUN (Boot from SAN) | FC or iSCSI; ESXi boot from a dedicated LUN on the storage array |
-
-### Boot from SAN
-
-Requirements:
-- Dedicated boot LUN per host (do not share boot LUNs)
-- HBA must be configured as boot initiator in BIOS
-- SAN zoning: each HBA initiator sees only its own boot LUN
-- LUN minimum 8 GB; 32 GB recommended
-
-```bash
-# Verify boot device
-esxcli system boot device get
-
-# View HBA boot configuration
-esxcli storage san fc list
-esxcli iscsi adapter get -A vmhba64
-```
-
----
-
-## Host Profiles
-
-Host Profiles capture the entire ESXi host configuration and enforce it consistently across all cluster hosts. Deviations are flagged as non-compliant.
-
-Key captured settings:
-- VMkernel adapter configuration (IPs, services, MTU)
-- NTP and DNS servers
-- Firewall ruleset state
-- VIB acceptance level
-- PSP/SATP storage rules
-- SSH and ESXi Shell state
-- Syslog server
-- Advanced settings (security timeouts, etc.)
-
-```powershell
-# Extract a host profile from a reference host
-New-VMHostProfile -Name "HP-Cluster-Profile" `
-    -ReferenceHost (Get-VMHost "esxi-01.example.local") `
-    -Description "Cluster hardened baseline"
-
-# Check compliance for all hosts
-Get-VMHost | ForEach-Object {
-    Test-VMHostProfileCompliance -VMHost $_ |
-        Select-Object VMHost, ComplianceStatus, IncomplianceDescription
-}
-```
-
----
-
-## Ports and Logs
-
-| Use | Protocol | Port |
+| Value | What it means | What to do when it's high |
 |---|---|---|
-| vSphere Client / API | HTTPS | 443 |
-| ESXi Host Client | HTTPS | 443 |
-| vCenter to ESXi (vpxa) | HTTPS | 902 |
-| NFC (migration / backup) | TCP | 902 |
-| vSAN data | TCP | 2233 |
-| vSAN cluster membership | UDP | 12321 |
-| CIM (hardware monitoring) | HTTP/HTTPS | 5988 / 5989 |
+| `%RDY` | The VM is ready, but waits for a processor | Move VMs away, or give big VMs fewer processors |
+| `%CSTP` | A VM with several processors waits until they can go on together | Give **this** VM fewer processors |
+| `%MLMTD` | The VM waits because of a **limit** that someone set | Remove the limit |
 
-**Key log files (ESXi host):**
+- **NUMA:** a VM is fastest when it fits into one processor socket and the memory next to it.
+- **Reservation:** an amount that the VM always gets. Use it only when needed.
+- **Limit:** leave it at *Unlimited*. A forgotten limit makes a VM slow, even on an empty host.
 
-- `/var/log/vmkernel.log` — kernel events, storage, network
-- `/var/log/hostd.log` — host management agent
-- `/var/log/vpxa.log` — vCenter agent
-- `/var/log/fdm.log` — HA Fault Domain Manager
-- `/var/log/vobd.log` — VM observer daemon (HA events)
-- `/var/log/syslog.log` — general system log
+## Memory
 
+When memory gets short, ESXi takes some back. The later steps are slower for the VMs:
 
----
+| Way | What happens | How bad |
+|---|---|---|
+| Page sharing | Equal parts of memory are kept once. By default only **inside one VM**, not between VMs | You don't notice it |
+| Ballooning | A driver from VMware Tools asks the guest system to give memory back | Small to medium |
+| Compression | ESXi makes parts smaller, so it needn't write them to disk | Medium |
+| Swap | ESXi writes the VM's memory to disk | **Bad. The VM gets very slow** |
 
-## Storage Protocol Stack — Comparison
+In `esxtop`, press `m`. `MCTLSZ` is the balloon. `SWR/s` above 0 means that a VM is reading from swap **now**. More in [Resource Management](../../../internals/vsphere-resource-management/index.md).
 
+Sources: Broadcom on [taking memory back](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-resource-management/administering-memory-resources/memory-reclamation.html), [page sharing](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/administering-memory-resources/sharing-memory-across-virtual-machines.html) and [compression](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-resource-management/administering-memory-resources/memory-compression.html).
 
+## How It Starts
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+u: "Server firmware (UEFI)\nchecks the boot loader"
+b: "Boot loader checks\nand loads the VMkernel"
+v: "Each software package\n(VIB) is checked"
+h: "hostd and vpxa start.\nvCenter sees the host"
+u -> b
+b -> v
+v -> h
+```
 
-## vSphere HA — Admission Control
+The checks only happen with **Secure Boot** on. A package without a valid signature then stops the host with a purple screen. So check the packages first, before you turn it on ([example](https://knowledge.broadcom.com/external/article/408122/esxi-psod-when-uefi-secure-boot-is-enabl.html)). Source: [Secure Boot for ESXi](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/uefi-secure-boot-for-esxi-hosts.html).
 
+**The host keeps the version before.** After a bad update, press **Shift+R** while the first progress bar loads. It goes back **one** step only, and it's permanent. Read [Broadcom's steps](https://knowledge.broadcom.com/external/article/316592/how-to-rollback-an-esxi-host-to-a-previous.html) first.
 
+## The Start Disk
 
----
+| Disk | Use it? |
+|---|---|
+| SSD or NVMe in the server, best two as a mirror (RAID 1) | **Yes** |
+| A LUN on the SAN | Yes. One for each host, never shared |
+| SD card or USB stick | **Not for a new host.** They wear out. Deprecated in 9.1, and the next major version drops them |
 
-## Proactive HA — Hardware Degradation Flow
+| Size | ESXi 8 | ESX 9 |
+|---|---|---|
+| At least | 32 GB | 32 GB in the manual, **128 GB** in Broadcom's newer advice |
+| Better | 128 GB | 128 GB or more |
 
+An old disk of 8 GB can still be *upgraded* to version 8. Below 8 GB, the upgrade to 9 is blocked. Sources: needs of [8.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-installation-and-setup/installing-and-setting-up-esxi/esxi-requirements/esxi-hardware-requirements.html) and [9.0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/esx-installation-and-setup/installing-and-setting-up-esxi/esxi-requirements/esxi-hardware-requirements.html), and [SD and USB](https://knowledge.broadcom.com/external/article/317631/sd-cardusb-boot-device-revised-guidance.html).
 
+See which disk a host started from:
 
----
+```bash
+esxcli system boot device get
+```
 
-## NIOC — Network I/O Control
+## In a Cluster: HA and DRS
 
+| | vSphere HA | DRS |
+|---|---|---|
+| What for | A host **fails** | A host is **too busy** |
+| What it does | Starts its VMs again on other hosts. They are off for some minutes | Moves running VMs with vMotion. Nobody notices |
+| When vCenter is down | **Still works.** The hosts watch each other | Stops |
 
+Don't mix up **vSphere HA** and **vCenter HA**. vCenter HA only protects vCenter itself.
 
----
+- **Keep room free:** *admission control* reserves space for the VMs of a failed host. Don't turn it off for good.
+- **Host loses only its management network:** its VMs keep running by default. You can choose to shut them down and start them on another host.
+- **Proactive HA:** empties a host when a part such as a power supply fails. It needs DRS.
 
-## vSphere Lifecycle Manager — Image Workflow
+More in [HA](../../../internals/ha-deep-dive/index.md) and [DRS](../../../internals/drs-mechanics/index.md).
 
+## Same Settings on Every Host
 
+**Host Profiles** copy the settings of one host to others, and show where a host differs. They are [deprecated in version 9](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/host-profiles/what-are-vsphere-host-profiles.html). For a new cluster, use **vSphere Configuration Profiles** instead. Steps for a host that differs: [Host Profile Drift](../../../topics/scenarios/host-profile-compliance-drift.md).
 
----
+## Logs and Ports
 
-## DPU / SmartNIC — Architecture
+| Log in `/var/log/` | Look here for |
+|---|---|
+| `vmkernel.log` | Disks, network, drivers |
+| `vobd.log` | Short list of events, such as a lost disk path |
+| `hostd.log` | Tasks on the host that fail |
+| `vpxa.log` | Host is disconnected from vCenter |
+| `fdm.log` | vSphere HA |
 
-
-
----
-
-## vTPM & Secure Boot Chain
-
-
+All ports are on the [Ports](ports.md) page.
 
 ## See also
 
-- [ESXi — Design Standards](../design-standards/)
-- [ESXi Host Deployment](../../deploy/)
-- [ESXi — Integrations](../integrations/)
+- [Design Standards](design-standards.md)
+- [Deploy a Host](../deploy/index.md)
+- [Integrations](integrations.md)
+- [Common Issues](../troubleshooting/common-issues.md)

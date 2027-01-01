@@ -20,7 +20,7 @@ Catalog of known NSX-T / NSX 4.x bugs, error codes, and workarounds covering man
 ## Before you begin
 
 - Check Manager cluster health first: `GET /api/v1/cluster/status` or NSX UI → System → Appliances.
-- NSX control plane issues are almost always Manager HA or messaging bus related — check RabbitMQ (port 5671) connectivity from transport nodes.
+- If hosts don't get new settings, first check TCP **1234** and **1235** from the host to **every** NSX Manager.
 - `proton` is the NSX Manager's core API service — if it's down, restart it via `st start proton` in the Manager SSH session.
 
 ## Manager and Control Plane
@@ -29,7 +29,7 @@ Catalog of known NSX-T / NSX 4.x bugs, error codes, and workarounds covering man
 |---|---|---|---|---|
 | NSX Manager UI shows `Degraded` — 3-node cluster | NSX-T 3.x / NSX 4.x | One Manager node lost quorum (disk full, crash, network partition) | SSH to each Manager; run `get cluster status`; restore quorum or redeploy failed node | N/A |
 | `Configuration out of sync` on transport node | NSX-T 3.x | MPA (Management Plane Agent) disconnect on transport node | On transport node: `esxcli software vib list | grep nsx`; restart the agent service with `restart service <service-name>` (service names from `get services`) | Varies |
-| Firewall rules not pushed to hosts after policy change | NSX-T 3.x / 4.x | Message bus (RabbitMQ) queue backed up | Check 5671 reachability from ESXi to NSX Manager; restart `netcpa` on affected host | N/A |
+| Firewall rules not pushed to hosts after policy change | NSX-T 3.x / 4.x | The host lost its connection to the Managers or the controller | On the host, run `esxcli network ip connection list`. The lines with ports 1234 and 1235 should say ESTABLISHED. See [KB 393591](https://knowledge.broadcom.com/external/article/393591/connection-between-esxi-and-nsx-controll.html) | N/A |
 | NSX Manager API returns `503` for all requests | NSX 4.x | `proton` process OOM killed | SSH to Manager: `st restart proton`; check disk usage (`df -h`) | N/A |
 
 ## Overlay / Geneve

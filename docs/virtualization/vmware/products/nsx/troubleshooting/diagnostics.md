@@ -335,8 +335,8 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 
 | Component | Path / Command | What to look for |
 |---|---|---|
-| NSX Manager | `/var/log/vmware/nsx-manager/manager.log` | Config realisation, cluster errors |
-| Audit log | `/var/log/vmware/nsx-manager/audit.log` | Admin actions, role changes |
+| NSX Manager | `/var/log/proton/nsxapi.log` | Config realisation, cluster errors |
+| Audit log | `/var/log/nsx-audit.log` | Admin actions, role changes |
 | BFD (routing) | `/var/log/bfd.log` (on Manager/Edge) | Fast link failure detection events |
 | NSX syslog | `/var/log/nsx-syslog` | Aggregated events; forward to SIEM |
 | ESXi DFW | `vsipioctl getrules -f <filter> -s` on ESXi | Per-rule drop hit counts |

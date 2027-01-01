@@ -117,7 +117,7 @@ Example: Allow-Web-to-App-HTTPS
 
 1. **Active/Standby for T0**: For simplicity and predictable failover, use `ACTIVE_STANDBY` HA mode on T0 gateways unless ECMP is required. ECMP requires `ACTIVE_ACTIVE` mode and equal-cost BGP paths.
 
-2. **Edge cluster sizing**: Each Edge cluster needs a minimum of two nodes. Size based on throughput — a Large Edge VM supports ~100 Gbps; a Bare Metal Edge supports line-rate on 25/100G NICs.
+2. **Edge cluster sizing**: Each Edge cluster needs a minimum of two nodes. Size based on throughput — Broadcom suggests a Large Edge VM for 2 to 10 Gbps, Extra Large for more, and a physical Edge for the most. See the [sizes](how-it-works.md#sizes-of-the-edge-nodes).
 
 3. **Separate Edge clusters for workloads**: Do not run production T0 and DMZ T0 on the same Edge cluster. Separate Edge clusters prevent a single failure from affecting multiple routing domains.
 
