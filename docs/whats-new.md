@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — How PowerMax, ONTAP and Ceph work, checked again
+
+- **[How PowerMax works](storage/products/dell/powermax/architecture/how-it-works.md)** now describes the 2500 and 8500. The old page described the parts of much older models.
+- **[How ONTAP works](storage/products/netapp/ontap/architecture/how-it-works.md):** a cluster has up to **24 nodes**, not 24 pairs. New: when *Sync* can still lose data, and who starts the change when a whole site is lost.
+- **[How Ceph works](storage/products/ceph/architecture/how-it-works/index.md):** if half of the monitors or more are gone, **treat it as a full outage**. The old page made it sound harmless. Its settings for faster repair don't work in new versions, so there's a new way.
+
 ### 2027-01-01 — How ESXi and NSX work, checked again
 
 - **[How NSX works](virtualization/vmware/products/nsx/architecture/how-it-works.md)** is new and shorter. The old sizes of the Edge nodes were wrong: a Large one is for **2 to 10 Gbps**, not 100. The DHCP server runs on the Edge nodes, not on the hosts.

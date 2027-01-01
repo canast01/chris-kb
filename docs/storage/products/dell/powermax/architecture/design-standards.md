@@ -14,29 +14,19 @@ Rules for a new PowerMax: names, basic settings, a checklist and how to plan the
 </div>
 
 ```d2
-direction: right
-
-hosts: Production Hosts {
-  h1: Open Systems\n(FC / iSCSI / NVMe) {shape: rectangle}
-  h2: Mainframe\n(FICON) {shape: rectangle}
-}
-
-array: PowerMax 2500 / 8500 {
-  fa: FA Directors\n(Masking Views) {shape: rectangle}
-  slo: Service Level Objectives\nDiamond · Platinum · Gold {shape: rectangle}
-  sg: Storage Groups\n(app containers + SLO) {shape: rectangle}
-  srp: SRP — NVMe capacity pool {shape: cylinder}
-  srdf: RDF Directors\nSRDF/S · SRDF/A {shape: rectangle}
-  fa -> slo: SLO enforced
-  slo -> sg
-  sg -> srp: thin allocation
-}
-
-remote: Remote PowerMax\n(DR site) {shape: rectangle}
-
-hosts.h1 -> array.fa: FC / iSCSI
-hosts.h2 -> array.fa: FICON
-array.srdf -> remote: SRDF replication
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+h: "Hosts: servers\nand mainframes"
+m: "Masking view: which host\nsees which volumes"
+s: "Storage group, with\na service level"
+p: "Storage pool (SRP)" {shape: cylinder}
+r: "PowerMax at\nanother site"
+h -> m
+m -> s
+s -> p
+s -> r: "SRDF copy"
 ```
 
 ## Naming Conventions
