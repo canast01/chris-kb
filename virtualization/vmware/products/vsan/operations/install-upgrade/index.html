@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right.">
+        <meta name="description" content="Upgrade a vSAN cluster in the right order, keep drivers and firmware right, and move to the Express Storage Architecture.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade a vSAN cluster in the right order, keep drivers and firmware right, and move to the Express Storage Architecture.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right." />
+<meta property="og:description" content="Upgrade a vSAN cluster in the right order, keep drivers and firmware right, and move to the Express Storage Architecture." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right." />
+<meta property="twitter:description" content="Upgrade a vSAN cluster in the right order, keep drivers and firmware right, and move to the Express Storage Architecture." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/operations/install-upgrade.png" />
 </head>
   
@@ -2668,10 +2668,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-procedure" class="md-nav__link">
+  <a href="#are-there-enough-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Procedure
+        Are There Enough Hosts?
       
     </span>
   </a>
@@ -2679,10 +2679,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#esa-migration" class="md-nav__link">
+  <a href="#upgrade-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESA Migration
+        Upgrade Steps
       
     </span>
   </a>
@@ -2690,10 +2690,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#driver-and-firmware" class="md-nav__link">
+  <a href="#the-last-step-disk-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Driver and Firmware
+        The Last Step: Disk Format
       
     </span>
   </a>
@@ -2701,10 +2701,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#drivers-and-firmware" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Drivers and Firmware
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-from-osa-to-esa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Move from OSA to ESA
       
     </span>
   </a>
@@ -2716,6 +2727,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9189,83 +9211,154 @@
 
 <h1 id="vsan-install-upgrade">vSAN — Install &amp; Upgrade<a class="headerlink" href="#vsan-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Upgrade vSAN, move to the Express Storage Architecture, and keep drivers and firmware right.</p>
+<p>Upgrade a vSAN cluster in the right order, keep drivers and firmware right, and move to the Express Storage Architecture (ESA).</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
+<p>vSAN is part of ESX. So you upgrade the hosts, and vSAN comes with them. Only the <strong>disk format</strong> is a step of its own, at the end.</p>
+<p><img alt="vSAN — Install &amp; Upgrade diagram: Health green, no resync, backup, vCenter, One host, Resync finished, health green?, Some days later: disk format" src="kroki-generated-ef3e271d-a40e-32b7-b7b6-9790454bb9fd.svg" /></p>
+<p>New cluster? See <a href="../../deploy/">Deploy</a>. With VCF or VxRail, <strong>don't do these steps by hand</strong>: SDDC Manager or VxRail Manager does the upgrade.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. Changes need cluster and host rights, and <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Health:</strong> Cluster → Monitor → vSAN → <strong>Skyline Health</strong> is green, and <em>Resyncing Objects</em> is empty</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Backup</strong> of the VMs on other storage, and a file backup of vCenter</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Hardware:</strong> controllers, disks, drivers and firmware are listed for the <strong>new</strong> version in the <a href="https://compatibilityguide.broadcom.com/">Broadcom Compatibility Guide</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Path:</strong> to vSAN 9.0, all hosts must be on 8.0 or later. To vSAN 8.0, on 7.0 or later. See <a href="https://knowledge.broadcom.com/external/article/326926">KB 326926</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Space:</strong> the cluster has room for one host less</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DRS is <em>Fully Automated</em>, so that VMs move away by themselves</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An approved change window</li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode</p>
-<p>ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.</p>
+<h2 id="are-there-enough-hosts">Are There Enough Hosts?<a class="headerlink" href="#are-there-enough-hosts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>While one host is down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3 hosts</strong></td>
+<td>VMs run, but data has <strong>one copy less</strong>. vSAN can't rebuild it elsewhere</td>
+</tr>
+<tr>
+<td><strong>4 or more</strong></td>
+<td>With RAID-1 and enough space, you can move all data away first</td>
+</tr>
+<tr>
+<td><strong>2 hosts + witness</strong></td>
+<td>VMs run on the other host. Check the witness first</td>
+</tr>
+</tbody>
+</table>
+<p>A normal cluster needs at least three hosts, also with ESA. Broadcom recommends four. Older versions of this page gave other numbers. They were wrong.</p>
+<p><strong>Don't lower the storage policy for the upgrade.</strong> That removes copies of your data at the worst moment.</p>
+<h2 id="upgrade-steps">Upgrade Steps<a class="headerlink" href="#upgrade-steps" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Upgrade vCenter first.</strong> See <a href="../../../vcenter/operations/install-upgrade/">vCenter</a>.</li>
+<li>In <strong>Cluster → Updates → Image</strong>, set the new ESX version, the vendor add-on and the firmware add-on.</li>
+<li>Click <strong>Run Pre-Check</strong>, and repair what it finds. For vSAN, also <strong>Hosts → Hardware Compatibility → Run Checks</strong>.</li>
+<li>
+<p>Choose what happens to the data:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ensure data accessibility</strong></td>
+<td>The default, and fast. But <strong>if another disk or host fails now, you can lose data</strong></td>
+</tr>
+<tr>
+<td><strong>Full data migration</strong></td>
+<td>All data moves away first. Safe, but slow. It needs space and one host more</td>
+</tr>
+<tr>
+<td><strong>No data migration</strong></td>
+<td><strong>Don't use it.</strong> VMs can stop</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Upgrade <strong>one host</strong>. Look at everything before you go on.</p>
+</li>
+<li>Wait until <strong>the resync has finished</strong> and health is green. Then the next host.</li>
+<li>Let Lifecycle Manager do the rest. It also takes one host at a time.</li>
+</ol>
+<p><strong>The same error twice? Stop.</strong> Don't try the next host.</p>
+<p>On a host, these only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</code></pre></div>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/upgrading-the-vsan-cluster/before-you-upgrade-vsan.html">Before you upgrade</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/upgrading-the-vsan-cluster/upgrading-esxi-hosts.html">Upgrade the hosts</a>, <a href="https://knowledge.broadcom.com/external/article/326927">KB 326927</a>.</p>
+<h2 id="the-last-step-disk-format">The Last Step: Disk Format<a class="headerlink" href="#the-last-step-disk-format" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">You can't go back after this</p>
+<p>When the disk format is new, the hosts can't return to the old version, and older hosts can't join. Wait some days until you're sure.</p>
 </div>
-<h2 id="upgrade-procedure">Upgrade Procedure<a class="headerlink" href="#upgrade-procedure" title="Permanent link">&para;</a></h2>
-<p>All health checks must pass before beginning an upgrade. Resolve any degraded objects or active resyncs before proceeding.</p>
-<p><strong>Upgrade sequence:</strong></p>
+<p>It only changes some metadata, and takes a few minutes. No data moves.</p>
 <ol>
-<li>Upgrade vCenter Server first (never upgrade ESXi before vCenter on a vSAN cluster).</li>
-<li>Update vLCM cluster image baseline to the target ESXi version.</li>
-<li>Remediate one host at a time via vLCM. vLCM will:</li>
-<li>Place the host in maintenance mode with the "Ensure Accessibility" or "Full Data Migration" option.</li>
-<li>Validate vSAN health before and after each host.</li>
-<li>Upgrade ESXi and NVMe/disk controller drivers in a single reboot.</li>
-<li>Verify vSAN health after each host remediation before proceeding to the next.</li>
+<li><strong>All</strong> hosts are upgraded, and <strong>none</strong> is in maintenance mode.</li>
+<li>Nothing is resyncing, and all disks are healthy.</li>
+<li>Cluster → Configure → vSAN → <strong>Disk Management → Pre-check Upgrade</strong>.</li>
+<li>Then <strong>Upgrade</strong>.</li>
 </ol>
-<p><strong>FTT requirement during upgrade:</strong></p>
-<p>vSAN must maintain policy compliance throughout the upgrade. With FTT=1, one host is in maintenance at a time — the cluster needs at least 3 remaining healthy hosts. With FTT=2, at least 5 hosts must remain healthy while one is in maintenance.</p>
-<p>If the cluster does not have sufficient hosts to maintain FTT during the upgrade, either:
-- Temporarily change the storage policy to a lower FTT (accept reduced protection).
-- Add hosts before upgrading.</p>
-<p><strong>Post-upgrade validation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify all hosts on new build</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify vSAN health</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check object health: every row except healthy should be 0</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<h2 id="esa-migration">ESA Migration<a class="headerlink" href="#esa-migration" title="Permanent link">&para;</a></h2>
-<p>The Express Storage Architecture (ESA) introduced in vSAN 8.0 is not an in-place upgrade from OSA. Migration requires a new cluster build.</p>
-<p><strong>Migration options:</strong></p>
-<ol>
-<li><strong>Build a new ESA cluster</strong> in the same vCenter and Storage vMotion VMs from the OSA cluster to the ESA cluster. This is the recommended approach for minimal downtime.</li>
-<li><strong>Site-level failover</strong> (for stretched clusters): fail over to one site, rebuild the other as ESA, then fail back and rebuild the original site.</li>
-<li><strong>Backup and restore</strong> via Veeam or another backup tool: restore VMs to the new ESA cluster.</li>
-</ol>
-<p>ESA requires:
-- vSphere 8.0 or later.
-- NVMe devices on the ESA-specific HCL (different from OSA HCL).
-- Minimum 4 hosts.
-- All hosts in the cluster must use ESA; mixed OSA/ESA is not supported.</p>
-<h2 id="driver-and-firmware">Driver and Firmware<a class="headerlink" href="#driver-and-firmware" title="Permanent link">&para;</a></h2>
-<p>vSAN is highly sensitive to disk controller driver versions. Use only hardware on the VMware HCL and only the driver versions certified for the specific controller and vSAN version.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check disk controller driver version</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>&lt;controller-name&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check device/firmware info</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list
-</code></pre></div>
-<p><strong>vLCM with hardware support manager:</strong> If the server vendor (Dell, HPE, Lenovo) provides a vSphere Lifecycle Manager Hardware Support Manager plugin, use it to manage firmware and driver updates alongside ESXi updates in a single vLCM image. This ensures certified driver/firmware combinations are applied together.</p>
-<p><strong>Key rule:</strong> Never apply an ESXi patch without also verifying that the disk controller driver version in the vLCM image is HCL-certified for vSAN. Mismatched drivers are a leading cause of disk group failures post-upgrade.</p>
-<hr />
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/upgrading-the-vsan-cluster/about-the-virtual-san-disk-format.html">About the disk format</a>.</p>
+<h2 id="drivers-and-firmware">Drivers and Firmware<a class="headerlink" href="#drivers-and-firmware" title="Permanent link">&para;</a></h2>
+<p>A wrong driver or firmware for the disk controller can cause slow or lost disks.</p>
+<ul>
+<li>Put the <strong>hardware support manager</strong> of your server vendor (Dell, HPE, Lenovo) into vCenter. Then one image has ESX, drivers <strong>and</strong> firmware</li>
+<li><strong>Without it</strong>, Lifecycle Manager can't see the firmware. Check it by hand</li>
+<li>This only works with <strong>images</strong>. With baselines there's no firmware and no vSAN hardware check. In vSphere 9, baselines are deprecated</li>
+<li>Don't install a newer driver only because it's newer. Take the one in the list</li>
+</ul>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/managing-host-and-cluster-lifecycle/using-images-to-install-and-update-esxi-hosts-and-clusters/firmware-updates.html">Firmware updates</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/managing-host-and-cluster-lifecycle/hardware-compatibility-checks/cluster-level-hcl-checks.html">Hardware check for vSAN</a>.</p>
+<h2 id="move-from-osa-to-esa">Move from OSA to ESA<a class="headerlink" href="#move-from-osa-to-esa" title="Permanent link">&para;</a></h2>
+<p><em>OSA</em> is the older design, with disk groups. <em>ESA</em> is the new one, only with NVMe. <strong>You can't switch a cluster from one to the other.</strong> You need a new ESA cluster, and then you move the VMs.</p>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>New hosts</strong></td>
+<td>Make an ESA cluster next to the old one, and move the VMs with vMotion. The simplest way</td>
+</tr>
+<tr>
+<td><strong>Use the old hosts again</strong></td>
+<td>Empty some hosts, build a small ESA cluster with them, move VMs, and so on. <strong>The disks are erased</strong>, and there's less protection for a time</td>
+</tr>
+<tr>
+<td><strong>VCF 9.1</strong></td>
+<td>A new way without extra hosts: the clusters can share their storage during the move</td>
+</tr>
+</tbody>
+</table>
+<p>The hosts must be right for ESA, which many older ones aren't. Compare them with the <a href="https://compatibilityguide.broadcom.com/pages/vsan-esa-readynode-hardware-guidance">ESA hardware list</a>.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/432894">KB 432894</a>, <a href="https://blogs.vmware.com/cloud-foundation/2026/11/20/migrate-from-vsan-osa-to-vsan-esa-in-vcf-9-1-without-extra-hardware/">Broadcom's blog on VCF 9.1</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts show the <strong>same</strong> build</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Skyline Health is green, and nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No object has <em>reduced redundancy</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No host is still in maintenance mode, and HA and DRS are on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test VM moves to another host, and the app owners are happy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Last night's backup worked</li>
+</ul>
+<p>Nothing here was run on a production system.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../../../reference/upgrade-readiness/rollback-planning/">Going back after an upgrade</a></li>
 <li><a href="../health-checks/">vSAN — Health Checks</a></li>
 <li><a href="../../troubleshooting/common-issues/">vSAN — Common Issues</a></li>
-<li><a href="../procedures/">vSAN — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9289,7 +9382,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 22:36:56 UTC"><span class="timeago" datetime="2027-01-01T22:36:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 22:36:56 UTC">2027-01-01</span>
   </span>
 
     
