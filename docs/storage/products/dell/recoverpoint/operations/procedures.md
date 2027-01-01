@@ -2,122 +2,17 @@
 tags:
   - dell
   - operations
-description: "RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery, image access (enable test copy), failover, and image disable procedure."
+description: "Everyday RecoverPoint tasks: check groups, pause for maintenance, test a copy, add volumes, change the RPO, and what to know before a failover."
 ---
 # RecoverPoint — Procedures
 
 <div class="kb-summary">
-RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery, image access (enable test copy), failover, and image disable procedure.
+Everyday RecoverPoint tasks: check the groups, pause for maintenance, test a copy, add volumes, and what to know before a failover.
 
 *Applies to: RecoverPoint 5.x*
 </div>
 
----
-
-## Before you begin
-
-- **Access:** an account for RecoverPoint, and one for the storage behind it if a step changes it
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
-
----
-
-## Change Readiness
-
-- [ ] All CGs are in a Consistent state before beginning any storage-side or server-side maintenance
-- [ ] Current RPO for each production CG has been noted as a pre-change baseline
-- [ ] The journal can hold the changes expected during the window, **so you keep the earlier moments you need**
-- [ ] RecoverPoint CLI access (SSH to RPA) is confirmed and credentials are available
-- [ ] DR site RecoverPoint cluster is reachable and healthy
-- [ ] Maintenance window duration has been agreed and does not exceed the journal protection window
-
-| Item | Status | Notes |
-|---|---|---|
-| All CGs in Consistent state | | |
-| Pre-change RPO baseline recorded | | |
-| Journal can hold the changes expected | | |
-| RPA CLI access confirmed | | |
-| DR site cluster healthy and reachable | | |
-| Window duration within journal protection window | | |
-
----
-
-## Incident Triage
-
-**On alert or issue:**
-1. Log in to the RecoverPoint CLI (`ssh <rpa-cluster-mgmt-ip> -l admin`) and run `get_groups`, then
-   `get_group_state group=<cg_name>` for each group that isn't replicating
-2. Run `get_events_log` to check for errors and warnings
-3. Run `get_rpa_states` to check every RPA, and `get_cluster_traffic_statistics` for traffic between clusters
-4. If a group is paused or a journal is filling, check its copies and links with `get_group_statistics group=<cg_name>`
-5. If image access was left on after a DR test, finish the test in **Recovery > Manage Recovery** (or run
-   `disable_image_access group=<cg_name> copy=<copy_name>`). This can discard changes made to the test copy, so
-   check with the test owner first
-6. If an RPA is down, check its hardware or VM, its network and its storage, then open a Dell support case
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Group paused or in error (not paused by you) | Journal full, network failure or storage issue | Check the group with `get_group_state group=<cg_name>` and the events with `get_events_log` |
-| Lag above the RPO | Link congestion or not enough bandwidth | Check `get_cluster_traffic_statistics` and the WAN QoS for replication traffic |
-| Image access left on after a DR test | DR test not finished | Finish the test in **Recovery > Manage Recovery**, after checking with the test owner |
-| RPA down | Hardware, VM or network failure | Check `get_rpa_states`, then the RPA's hardware or VM, and open a Dell support case |
-
----
-
-## Maintenance Window
-
-**Pausing replication for a storage or server maintenance window:**
-
-!!! warning "Pause transfer. Don't disable the group"
-    Dell's Administrator's Guide says that disabling a consistency group stops all replication, **deletes its
-    journals**, and causes a **full sweep** when the group is enabled again. To stop replication for a short window,
-    use **Pause Transfer**, not **Disable Group**.
-
-1. Confirm every group is replicating normally before you pause it
-2. Pause transfer: in Unisphere for RecoverPoint, select **Protection > Manage Protection**, select the group, and
-   click **Pause Transfer** on the **Status** tab. For all groups in a group set, use **Protection > Group Sets**
-   and click **Pause Transfer**. In the RP4VMs CLI: `pause_transfer group=<cg_name> copy=<copy_name>`
-3. Do the maintenance on the protected storage or servers
-4. Start transfer again the same way (**Start Transfer**, or `start_transfer group=<cg_name> copy=<copy_name>`).
-   A short initialization follows
-5. Watch the group with `get_group_state group=<cg_name>` until it is replicating normally
-6. Confirm the lag is back within your RPO
-
-**DR test image access procedure:**
-
-1. Select **Recovery > Test a Copy** and follow the wizard: choose the copy and the point in time (a bookmark or a
-   time in the protection window)
-2. Run the DR test workload
-3. When the test is done, select **Recovery > Manage Recovery** and choose **Finish Testing** for the copy. This
-   can discard changes made to the test copy: protect anything you need first
-4. Confirm the group is replicating normally again
-
----
-
-## Post-Change Validation
-
-- [ ] Every group is replicating normally (`get_groups`, then `get_group_state group=<cg_name>`)
-- [ ] The lag of every production group is back within its RPO
-- [ ] Journal use is back to the pre-change baseline (check it in Unisphere for RecoverPoint)
-- [ ] No image access sessions are active
-- [ ] `get_events_log` shows no new errors
-- [ ] The DR site's cluster is healthy and reachable
-
----
-
-## Failover
-
-RecoverPoint supports two failover modes:
-
-| Mode | Description | Impact on Replication | When to use |
-|---|---|---|---|
-| Image Access (DR Test) | Non-disruptive — accesses a DR copy snapshot; production replication continues | Transfer continues; distribution to the copy pauses until the test ends | Quarterly DR tests; point-in-time validation |
-| Failover (Production DR) | Disruptive — production copy is demoted; DR copy becomes production | Requires failback procedure to restore normal replication direction | Declared DR events; production site failure |
-
-For planned DR tests, use Image Access. Invoke a full failover only on declared DR events.
-
-### Bookmark-Based Recovery Flow
+A **consistency group** is a set of volumes that are copied together. Each copy has a **journal**: a diary of all changes, so you can go back to an earlier moment.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -125,215 +20,111 @@ direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
 (* <-> *)[*].style.font-size: 24
-l: "List the\nbookmarks"
-s: "Choose one,\nor a time"
-e: "Test a Copy:\nturn on image access"
-m: "Give the disks to\nthe test server"
-v: "App team checks\nthe data"
-d: "Finish Testing"
-c: "Group is\nACTIVE again"
-l -> s -> e -> m -> v -> d -> c
+p: "Production"
+j: "Journal"
+c: "Copy at the\nother site"
+t: "Test server"
+p -> j: "each change"
+j -> c: "a bit later"
+c -> t: "test a copy"
 ```
 
-### Post-Failover Validation
+## Before you begin
+
+- **Two products:** *RecoverPoint* (classic, with appliances called RPAs) and *RecoverPoint for VMs* (RP4VMs). Menus and commands differ
+- **Access:** an account for RecoverPoint. Changes on hosts or storage need their owners
+- **Approval:** each step that switches, tests or stops something needs it
+
+The steps come from Dell's guides. Nothing here was run on a real system. Check your version.
+
+## Check the Groups
+
+Do this before and after each change. These commands only read:
 
 ```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# Confirm DR copy is now in production role
+ssh <cluster-mgmt-ip> -l admin      # the prompt is "RPA cluster>"
 get_groups
-
-# Confirm no stale image access sessions
-get_group_state group=<cg_name>
-
-
-# Check for any active alarms
+get_group_state group=<group>
+get_rpa_states
 get_events_log
 ```
 
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-| Check | Expected Result |
+| Good | Not good |
 |---|---|
-| DR copy role | Now marked as Production |
-| CG state | ACTIVE (replicating back to original site, or paused) |
-| Image access | None active |
-| Oldest moment you can go back to | As old as you agreed |
-| Alarms | No critical alarms |
+| Every group is active, and copying | A group is paused, and nobody knows why |
+| The delay (*lag*) is under the RPO | The lag grows |
+| Nobody is testing a copy | A test from last month is still open |
+| All RPAs are up | The journal is so full that old moments disappear |
 
-### Failover and Failback Sequence
+Something wrong? See [Common Issues](../troubleshooting/common-issues.md).
 
-```mermaid
-sequenceDiagram
-    participant ops as Operations Team
-    participant rp as Unisphere for RecoverPoint
-    participant drHosts as DR Hosts
+## Pause for Maintenance
 
-    Note over ops,drHosts: Declared DR event (approved)
-    ops->>rp: Recovery > Fail Over (Test a Copy and Fail Over wizard)
-    rp-->>ops: DR copy tested, then becomes production
-    ops->>drHosts: Start applications at the DR site
+!!! danger "Pause the transfer. Don't disable the group"
+    **Disable Group** deletes the journals. You lose every moment that you could go back to, and RecoverPoint must compare everything again.
 
-    Note over ops,drHosts: Primary site restored: fail back
-    ops->>rp: Fail over again, to the original production copy
-    rp-->>ops: Original production copy restored
-    ops->>drHosts: Stop DR applications
-```
+1. Check that all groups are healthy.
+2. In Unisphere for RecoverPoint: **Protection → Manage Protection**, choose the group, then **Status → Pause Transfer**.
+3. Do the work. **During this time, the copy gets older.**
+4. **Start Transfer** in the same place. It copies what it missed.
+5. Wait until the lag is under the RPO again.
 
-### Failback — Return to Original Production Site
+For several groups at once, use **Protection → Group Sets**. In RP4VMs, the commands are `pause_transfer` and `start_transfer`, each with `group=<group> copy=<copy>`.
 
-After DR operations are complete and the primary site is restored:
+## Test a Copy
 
-!!! danger "Get approval and follow Dell's wizard"
-    Failing back changes which copy is production. Get change approval, stop the applications at the DR site
-    first, and make sure only one site writes to the data.
+Production goes on, and changes are still sent to the other site. They only wait in the journal there. **So don't leave a test open**: the journal fills up.
 
-Failing back is a second failover, back to the original production copy. Select **Recovery > Fail Over** and follow
-Dell's **Test a Copy and Fail Over** steps for your version. The CLI steps that were here (reverse replication,
-then a failback command) aren't in Dell's guides.
+1. **Recovery → Test a Copy.**
+2. Choose the group, the copy, and the moment: a bookmark or a time.
+3. Follow the wizard until the test server can use the volumes. **Use a closed network.**
+4. Let the app owner check the data, and write down how long it took.
+5. Need something from it? **Copy it away now.** Finishing can throw away all changes that you made in the test.
+6. **Recovery → Manage Recovery → Finish Testing.**
+7. Check that the group is active and the lag is going down.
 
-## Recovery
+Forgot one? `get_group_state group=<group>` shows it. Ask the owner of the test before you finish it.
 
-RecoverPoint supports three recovery scenarios, each using the journal to restore data to a consistent point in time:
+## Failover and Failback
 
-| Scenario | Description | Disruption |
-|---|---|---|
-| DR Test (Image Access) | Mount DR copy at a point in time; validate without impacting replication | Minimal: transfer continues; distribution to the copy pauses |
-| Full Failover | Production site unavailable; DR copy becomes new production | Disruptive — requires failback to restore direction |
-| Point-in-Time Recovery | Recover to a specific bookmark or timestamp (e.g., before ransomware or corruption) | Targeted — only affects the specific CG |
+!!! danger "No steps here, on purpose"
+    If both sites write, data is lost. **A site that you can't reach may still be running.** Make sure it's off, or cut off from users and storage.
 
-### DR Test — Image Access Recovery
+- Use a **test** for each exercise. A failover is only for a real loss of the site, with written approval
+- It's done in **Recovery → Fail Over**. The wizard tests the copy first, then makes it production
+- **Going back** is the same again, in the other direction: a second failover to the old production copy. Stop the apps at the DR site first
+- **After an attack,** an old moment isn't proof that the data is clean. Let the security team check it on a closed system
 
-1. Select **Recovery > Test a Copy** and follow the wizard. Choose the copy and the point in time: a bookmark, or a
-   time in the protection window.
-2. Mount the volumes at the DR site and check the application (a host step).
-3. **STOP before you finish:** finishing can discard changes made to the test copy. Protect anything you need, and
-   get approval before you continue.
-4. Select **Recovery > Manage Recovery** and choose **Finish Testing** for the copy.
-5. Confirm the group is replicating normally again.
+First read [DR Failover](../../../../../backup/dr-operations/runbooks/failover/index.md). Then use Dell's guide for your exact version, or call Dell.
 
-To check from the RP4VMs CLI:
+## Add Volumes to a Group
 
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-get_images group=<cg_name> copy=<copy_name>      # points in time you can test
-get_group_state group=<cg_name>                  # image access and replication state
-```
+1. Check that there's a volume of the right size at the other site. **Everything on it will be lost.**
+2. **Protection → Manage Protection**, and choose the group.
+3. **Replication Sets → Add Replication Sets**, and follow the wizard.
+4. Wait for the first full copy. Until then, the new volumes aren't protected.
 
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
+With more volumes, the same journal reaches back **less far**. Check if that's still enough.
 
-### Full Failover — Production Site Down
+## Change the RPO
 
-!!! danger "Failover steps removed: both copies could run at once"
-    They only had a comment to check that production was unreachable. That **doesn't prove it's off**. Never force a recovery because production still responds. Make sure production is stopped, or fully cut off from users and storage. Protect both copies, and get written approval for any data that will be lost. Then use Dell's guide for your exact version, or contact Dell support. If you aren't sure, **don't switch copies**. This is a general safety rule, not a vendor procedure.
+The RPO is how much data, in time, you accept to lose. It's set per link:
 
-### Point-in-Time Recovery
+1. **Protection → Manage Protection**, choose the group, then **Link Policy**.
+2. Change the **RPO**. Dell's default is 25 seconds.
+3. Watch the lag for a day.
 
-!!! danger "Point-in-time recovery steps removed: changes could be lost"
-    They made the copy writable, then turned off access without protecting its changes. A copy from before an attack **isn't proof that it's clean**. Protect both copies and the evidence. Test on an isolated system, and have security and the data owner check the copy. Don't turn off image access until any changes are protected. Use Dell's guide for your exact version, or contact Dell support. This is a general safety rule, not a vendor procedure.
-
-### Post-Recovery Validation
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# Confirm no image access sessions remain active
-get_group_state group=<cg_name>
-
-# Confirm CG is ACTIVE and replicating
-get_groups
-
-# Confirm RPO is back within SLA
-get_group_state group=<cg_name>
-
-
-# Confirm no active alarms
-get_events_log
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-### Recovery RTO/RPO Reference
-
-| Recovery Type | Typical RTO | RPO |
-|---|---|---|
-| DR Test (image access) | 15–30 minutes | RPO at time of bookmark |
-| Full failover | 30–90 minutes (plus app validation) | RPO at last journal point |
-| Point-in-time recovery | 30–60 minutes | Any point within journal window |
-
----
-
-## Add Volumes to a Consistency Group
-
-In RecoverPoint (classic), a volume joins a group as a replication set. Dell's Administrator's Guide does this in
-Unisphere for RecoverPoint:
-
-1. Select **Protection > Manage Protection**.
-2. In the left pane, select the consistency group.
-3. Select the **Replication Sets** tab and click **Add Replication Sets**, then follow the wizard.
-
-The `add_volumes_to_group` command that was here isn't in Dell's guides.
-
-After adding volumes, verify the CG protection status to confirm the new volumes are being replicated:
-
-```bash
-get_group_state group=<cg-name>
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-Confirm the CG returns to ACTIVE state with all volumes included before closing the change. If the CG shows a degraded state after adding volumes, check storage connectivity and journal capacity.
-
----
-
-## Perform an Image Access (Test Failover)
-
-Image access mounts a point in time of a copy at the recovery site for testing. Transfer from production
-continues while you test.
-
-1. Select **Recovery > Test a Copy**
-2. Choose the copy and the point in time: a bookmark, or a time in the protection window
-3. Follow the wizard to give the recovery hosts access to the image
-4. Mount the volumes at the recovery site and test the application
-5. When testing is done, select **Recovery > Manage Recovery** and choose **Finish Testing**. This can discard
-   changes made to the test copy
-6. Confirm the group is replicating normally and the lag is back within the RPO
-
----
-
-## Change RPO Target
-
-The RPO is set per link in the group's link policy (Dell's default is 25 seconds):
-
-1. Select **Protection > Manage Protection**
-2. Select the consistency group and click the **Link Policy** tab
-3. Change the **RPO** for the link (in MB, GB, writes, seconds, minutes or hours)
-4. Apply the change, then watch the group's lag to confirm it meets the new RPO
-
-RecoverPoint doesn't guarantee the RPO unless application regulation is on: by default it tries to meet the RPO
-without slowing the production hosts.
-
----
+**It's a goal, not a promise.** RecoverPoint doesn't slow down production to reach it, unless you turn on application regulation.
 
 ## Verify
 
-- The consistency groups are active, and copying
-- The delay to the other side is back to normal
-- There are no new alerts
-
----
+- [ ] All groups are active, and the lag is under the RPO
+- [ ] No test is open
+- [ ] No new errors in `get_events_log`
+- [ ] You can still go back as far as agreed
 
 ## See also
 
-- [Recoverpoint — Health Checks](health-checks.md)
-- [Recoverpoint — CLI Reference](cli-reference.md)
-- [Recoverpoint — Common Issues](../troubleshooting/common-issues.md)
+- [Health Checks](health-checks.md)
+- [CLI Reference](cli-reference.md)
+- [Common Issues](../troubleshooting/common-issues.md)

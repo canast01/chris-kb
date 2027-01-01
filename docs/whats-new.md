@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — vSAN upgrades and RecoverPoint tasks, rewritten
+
+- **[vSAN upgrade](virtualization/vmware/products/vsan/operations/install-upgrade.md):** **corrected.** A cluster needs three hosts, not four. Don't lower the storage policy for an upgrade, as the old page said. New: the disk format as the last step, which you can't undo.
+- **[RecoverPoint tasks](storage/products/dell/recoverpoint/operations/procedures.md):** the same steps were there up to four times. Now each task is there once.
+- **[RecoverPoint backup](storage/products/dell/recoverpoint/operations/backup-restore.md):** was almost empty. Now it says how to mark a good moment, and how to get files back.
+
 ### 2027-01-01 — Backup and restore for vSAN, vCenter and PowerMax, rewritten
 
 - **[vSAN](virtualization/vmware/products/vsan/operations/backup-restore.md):** **corrected.** Veeam has no direct NFS mode for vSAN. Use a proxy VM with its own disks on vSAN. New: how to restore vCenter without breaking the vSAN cluster.

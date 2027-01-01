@@ -2,65 +2,71 @@
 tags:
   - dell
   - operations
+description: "What RecoverPoint protects and what it does not, how to mark a good moment with a bookmark, and how to get files back safely."
 ---
 # RecoverPoint — Backup & Restore
 
-*Applies to: Dell EMC Storage*
+<div class="kb-summary">
+What RecoverPoint protects and what it does not, how to mark a good moment, and how to get files back safely.
 
-```bash
-# Connect to RecoverPoint appliance
-ssh admin@rpa01.example.com
+*Applies to: RecoverPoint 5.x*
+</div>
 
-# List consistency groups
-get_groups
-
-# Add a bookmark to a specific CG
-bookmark_image groups=CG_PROD_SQL bookmark=Pre-Patch-2026-05-08 consistency_type=crash_consistent
-
-# List bookmarks for a CG
-get_images group=CG_PROD_SQL
-```
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant RP as RecoverPoint
-    participant Journal as Journal Store
-    participant AccessHost as Access Host
-
-    Admin->>RP: Enable Image Access (Logged Access, read-only)
-    RP->>Journal: Identify requested journal point
-    Journal->>RP: Acknowledge — image ready
-    RP->>AccessHost: Present volume at selected point in time
-    AccessHost->>AccessHost: Volume visible as disk
-    Admin->>AccessHost: Mount volume / browse data / validate
-    Admin->>RP: Disable Image Access
-    RP->>AccessHost: Remove volume
-    RP->>Journal: Resume normal journal write processing
-    Note over RP: Replication was not interrupted
-```
+**RecoverPoint isn't a backup.** You can go back in time, but only as far as the journal reaches: often hours or days. Keep a normal backup too, on another system.
 
 ## Before you begin
 
-- **Access:** an account for RecoverPoint, and one for the storage behind it if a step changes it
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Two products:** *RecoverPoint* (classic, with appliances called RPAs) and *RecoverPoint for VMs* (RP4VMs). Menus and commands differ
+- **Access:** an account for RecoverPoint. Changes on hosts or storage need their owners
+- **Approval:** each step that switches, tests or stops something needs it
 
----
+## Mark a Good Moment
 
----
+A *bookmark* gives a moment a name, so that you find it again. Make one before each risky change:
+
+```bash
+ssh <cluster-mgmt-ip> -l admin      # the prompt is "RPA cluster>"
+bookmark_image groups=<group> bookmark=before-patch consistency_type=crash_consistent
+get_images group=<group>
+```
+
+- *Crash-consistent* looks like after a power failure. Most databases can start from it
+- **A bookmark can disappear** when the journal is full and old changes are removed. So check that it's still there
+
+## Get Files Back
+
+This doesn't change production:
+
+1. [Test a copy](procedures.md#test-a-copy), and choose the moment **before** the mistake.
+2. Mount the volume on a test server.
+3. Copy the files to another place. **Do this before you finish the test.**
+4. Finish the test.
+5. Let the owner check the files, then put them back.
+
+## Go Back Completely
+
+Setting a whole group back to an old moment **loses everything after it**. Get the approval of the data owner. Use Dell's guide for your version, or call Dell. See [Failover and Failback](procedures.md#failover-and-failback).
+
+## Save the Settings
+
+Write these down after each change, and keep them on another system:
+
+- Groups, copies, volumes and journals, with their sizes
+- RPO and policies of each group
+- Addresses, versions and licenses
+
+**Admin → System Analysis Tools → Collect System Information** makes a package for Dell. It's for support, and not a backup to restore from.
 
 ## Verify
 
-- The consistency groups are active, and copying
-- The delay to the other side is back to normal
-- There are no new alerts
+- [ ] A test of an important group worked this quarter
+- [ ] The journal reaches back as far as agreed
+- [ ] The normal backup is good too, **with a test restore**
 
----
+Nothing here was run on a real system.
 
 ## See also
 
-- [Recoverpoint — Procedures](../procedures/)
-- [Recoverpoint — Health Checks](../health-checks/)
-- [Recoverpoint — Common Issues](../../troubleshooting/common-issues/)
+- [Procedures](procedures.md)
+- [Health Checks](health-checks.md)
+- [Common Issues](../troubleshooting/common-issues.md)
