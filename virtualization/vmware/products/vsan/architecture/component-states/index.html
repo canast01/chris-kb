@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING.">
+        <meta name="description" content="What active, absent, degraded and stale mean in vSAN, when the repair starts, and what you should do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Component States", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/component-states/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING.", "dateModified": "2027-01-01", "datePublished": "2026-06-02"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Component States", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/component-states/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What active, absent, degraded and stale mean in vSAN, when the repair starts, and what you should do.", "dateModified": "2027-01-01", "datePublished": "2026-06-02"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Component States - Chris KB" />
-<meta property="og:description" content="How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING." />
+<meta property="og:description" content="What active, absent, degraded and stale mean in vSAN, when the repair starts, and what you should do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/component-states.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/component-states/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Component States - Chris KB" />
-<meta property="twitter:description" content="How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING." />
+<meta property="twitter:description" content="What active, absent, degraded and stale mean in vSAN, when the repair starts, and what you should do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/component-states.png" />
 </head>
   
@@ -2351,71 +2351,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-four-operational-states" class="md-nav__link">
+  <a href="#the-states" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Four Operational States
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="The Four Operational States">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#absent" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ABSENT
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#degraded" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DEGRADED
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stale" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        STALE
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rebuilding" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        REBUILDING
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#state-transition-diagram" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        State Transition Diagram
+        The States
       
     </span>
   </a>
@@ -2423,10 +2362,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-clomrepairdelay-timer" class="md-nav__link">
+  <a href="#look-at-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The clomRepairDelay Timer
+        Look at It
       
     </span>
   </a>
@@ -2434,10 +2373,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-objects-become-inaccessible" class="md-nav__link">
+  <a href="#the-60-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When Objects Become INACCESSIBLE
+        The 60 Minutes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repair-doesnt-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repair Doesn't Start?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-is-inaccessible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Is Inaccessible
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9189,215 +9161,97 @@
 
 <h1 id="vsan-component-states">vSAN — Component States<a class="headerlink" href="#vsan-component-states" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING — and what each state means operationally for data protection and admin action.</p>
+<p>What active, absent, degraded and stale mean in vSAN, when the repair starts, and what you should do.</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<hr />
-<h2 id="the-four-operational-states">The Four Operational States<a class="headerlink" href="#the-four-operational-states" title="Permanent link">&para;</a></h2>
-<h3 id="absent">ABSENT<a class="headerlink" href="#absent" title="Permanent link">&para;</a></h3>
-<p><strong>What it means:</strong> The component's host or disk group is temporarily unreachable. The data is not confirmed lost — vSAN does not yet know if the host will return.</p>
-<p><strong>When it happens:</strong>
-- Host rebooted (e.g. patching, driver update)
-- Network partition isolating the host
-- Host put into maintenance mode with Ensure Accessibility (not Full Migration)
-- Temporary power interruption to a single host</p>
-<p><strong>What vSAN does:</strong> Nothing yet. The <code>clomRepairDelay</code> timer starts counting. Default is 60 minutes.</p>
-<p><strong>What you should do:</strong> If the outage is planned and short (reboot, patch), do nothing — let the timer run. If the host doesn't return within the timer window, investigate.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Objects with absent components (components are listed per object)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>absent
+<p>vSAN cuts each disk of a machine into parts, called <em>components</em>, on different hosts. When one is missing, <strong>the reason decides when the repair starts:</strong></p>
+<p><img alt="vSAN — Component States diagram: Component is missing, Does vSAN know that the disk is broken?, DEGRADED, ABSENT, Repair starts now, Wait 60 minutes" src="kroki-generated-1c0549f0-3f12-3ad0-a88c-8c3062f07270.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">Absent doesn't turn into degraded</p>
+<p>An older version of this page said that. They are two different cases. A <strong>degraded</strong> part is repaired at once. An <strong>absent</strong> part is repaired after 60 minutes, and it stays <em>absent</em> until then (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/7-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/component-failure-states-in-virtual-san.html">Broadcom</a>).</p>
+</div>
+<h2 id="the-states">The States<a class="headerlink" href="#the-states" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>What it means</th>
+<th>Typical reason</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Active</strong></td>
+<td>All good</td>
+<td></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td><strong>Absent</strong></td>
+<td>Not there, and it may come back</td>
+<td>Host restarts, network is down, maintenance mode, somebody pulled a disk</td>
+<td>Bring the host back within 60 minutes</td>
+</tr>
+<tr>
+<td><strong>Degraded</strong></td>
+<td>Broken for good</td>
+<td>Cache disk, capacity disk or storage controller failed</td>
+<td>Check that the repair runs. Replace the part</td>
+</tr>
+<tr>
+<td><strong>Active, stale</strong></td>
+<td>Back, but it missed some writes</td>
+<td>Several hosts failed, and one came back</td>
+<td>Bring back the other hosts. <strong>Don't delete anything</strong></td>
+</tr>
+<tr>
+<td><strong>Reconfiguring</strong></td>
+<td>vSAN builds a new layout</td>
+<td>You changed the storage policy</td>
+<td>Wait</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Until the repair is done, one more failure can cost you data</strong> when the policy only allows one failure. So don't put another host into maintenance now.</p>
+<h2 id="look-at-it">Look at It<a class="headerlink" href="#look-at-it" title="Permanent link">&para;</a></h2>
+<p>In the vSphere Client: <em>cluster → Monitor → vSAN → Virtual Objects</em> and <em>Resyncing Objects</em>. Or on a host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># How many objects are healthy, and how many aren't</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Object health summary (counts per health state)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># How much is still to copy</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<h2 id="the-60-minutes">The 60 Minutes<a class="headerlink" href="#the-60-minutes" title="Permanent link">&para;</a></h2>
+<p>The time is there so that a simple restart doesn't copy terabytes. You can change it at <em>cluster → Configure → vSAN → Services → Advanced Options → Object Repair Timer</em> (<a href="https://knowledge.broadcom.com/external/article/327031">Broadcom</a>).</p>
+<ul>
+<li><strong>Leave it at 60 minutes.</strong> That's the recommended value.</li>
+<li><strong>Need more time for one job?</strong> Raise it before you start, and set it back after. While you wait, the data has less protection.</li>
+<li><strong>You know the host won't come back?</strong> Don't wait: use <em>Repair objects immediately</em> in the vSAN health check.</li>
+</ul>
+<h2 id="repair-doesnt-start">Repair Doesn't Start?<a class="headerlink" href="#repair-doesnt-start" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Enough hosts?</strong> With three hosts and RAID-1, there is no fourth host to repair to. vSAN waits until the host is back.</li>
+<li><strong>Enough free space?</strong> See <em>Monitor → vSAN → Capacity</em>.</li>
+<li><strong>Less than 60 minutes</strong> for an absent part? Then it's normal.</li>
+</ol>
+<h2 id="object-is-inaccessible">Object Is Inaccessible<a class="headerlink" href="#object-is-inaccessible" title="Permanent link">&para;</a></h2>
+<p>Too many parts are missing, and the machine can't use its disk any more.</p>
+<ol>
+<li><strong>Don't delete anything, and don't remove disks or hosts from vSAN.</strong> The data is often still there.</li>
+<li>Find out which hosts are missing. Bring back their network or power first.</li>
+<li>Still not back? Open a case with Broadcom Support with the highest severity: <a href="../../troubleshooting/escalation/">Escalation</a>.</li>
+<li>Restore from a backup when support says that the data is lost.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Which objects are affected</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>inaccessible
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify the ESXi host is vSAN-enabled with <code>esxcli vsan cluster get</code>; restart any stopped vSAN daemon per <a href="https://knowledge.broadcom.com/external/article/318410">Broadcom KB 318410</a>.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown command or namespace vsan debug</code></td>
-<td>Ensure you are running the command on a vSAN cluster member; this command is not available on non-vSAN hosts.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Risk during ABSENT:</strong> The object is running with reduced redundancy but is fully accessible. One more failure of a different component means data loss (for FTT=1 objects). For FTT=2, one absent + one degraded still leaves the object accessible.</p>
-<hr />
-<h3 id="degraded">DEGRADED<a class="headerlink" href="#degraded" title="Permanent link">&para;</a></h3>
-<p><strong>What it means:</strong> The component is confirmed lost. Either the <code>clomRepairDelay</code> timer expired without the host returning, or the disk failed permanently. vSAN now knows it needs to create a replacement component.</p>
-<p><strong>When it happens:</strong>
-- <code>clomRepairDelay</code> timer expires and host has not returned
-- Disk group failed (cache SSD or multiple capacity disk failures)
-- Disk marked as failed via the vSAN UI or CLI
-- Host permanently removed from the cluster</p>
-<p><strong>What vSAN does:</strong> CLOM schedules a rebuild. It selects a target host and disk group with sufficient free capacity to place the new component. The object transitions to REBUILDING.</p>
-<p><strong>What you should do:</strong> Monitor resync. If the rebuild does not start within 5–10 minutes of the state changing to DEGRADED, check capacity headroom and cluster health.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List degraded objects</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>degraded
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check resync queue — rebuild should appear here</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check capacity — rebuild requires free space</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Capacity: vSphere Client, Cluster &gt; Monitor &gt; vSAN &gt; Capacity</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Resync Queue Summary: (empty)</code></td>
-<td>This is normal if no objects are degraded; check actual object health with <code>esxcli vsan debug object list</code> to confirm cluster state.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Risk during DEGRADED:</strong> The object has zero redundancy for FTT=1. Any further failure of the remaining component causes data loss and the object becomes INACCESSIBLE. Treat all DEGRADED objects as P1 until rebuild completes.</p>
-<hr />
-<h3 id="stale">STALE<a class="headerlink" href="#stale" title="Permanent link">&para;</a></h3>
-<p><strong>What it means:</strong> The component exists on a healthy disk, but its data is behind. The host was offline or partitioned while writes occurred to other copies of the object. When the host reconnects, the component needs to catch up before it can serve reads.</p>
-<p><strong>When it happens:</strong>
-- Host returns after a brief outage during which the VM was still running
-- Network partition resolved — the host was isolated but the cluster continued operating
-- Host exits maintenance mode (Ensure Accessibility mode — data was not fully migrated)</p>
-<p><strong>What vSAN does:</strong> CLOM schedules a delta-sync — only the changed blocks need to be copied, not the full object. This is significantly faster than a full rebuild.</p>
-<p><strong>What you should do:</strong> Wait. STALE components resolve automatically via delta-sync. Do not remove the disk or the host while sync is in progress.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># STALE components appear in resync list</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stale
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Monitor delta-sync completion</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s2">"esxcli vsan debug resync summary get"</span>
-</code></pre></div>
-<p><strong>Risk during STALE:</strong> The object remains accessible — reads go to the up-to-date copies while the STALE component syncs. Protection is temporarily reduced (similar to DEGRADED) but recovery is faster because data already exists on the disk.</p>
-<hr />
-<h3 id="rebuilding">REBUILDING<a class="headerlink" href="#rebuilding" title="Permanent link">&para;</a></h3>
-<p><strong>What it means:</strong> vSAN is actively writing a new component to replace a DEGRADED one. Data is being copied from the healthy component(s) to a new location.</p>
-<p><strong>When it happens:</strong>
-- After a DEGRADED state triggers CLOM to schedule a rebuild
-- After policy change (e.g. FTT increase requires additional components)
-- After rebalance operation moves a component to a different host</p>
-<p><strong>What vSAN does:</strong> Copies data from remaining healthy components to the new target location. During rebuild, I/O continues normally — the VM is not paused. However, rebuild I/O competes with VM workload I/O.</p>
-<p><strong>What you should do:</strong> Monitor progress. Do not perform further changes to the cluster (adding/removing hosts or disks) until rebuild completes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Monitor rebuild progress</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Shows: Active resyncing components, bytes remaining, estimated time</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Detailed per-object rebuild status</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-</code></pre></div>
-<p><strong>Throttle rebuild during business hours:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Limit resync traffic to 500 Mbps (range 0-512; reduces VM impact)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Remove throttle during off-hours for faster completion (0 = no throttling)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan resync</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster; this command requires vSAN to be active on the host.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Risk during REBUILDING:</strong> Same as DEGRADED — the object still has only one copy until the rebuild completes. Do not perform any maintenance on other hosts during a rebuild unless it is unavoidable.</p>
-<hr />
-<h2 id="state-transition-diagram">State Transition Diagram<a class="headerlink" href="#state-transition-diagram" title="Permanent link">&para;</a></h2>
-<p><img alt="State Transition Diagram diagram: #e8f8e8, #22a35a, #e8f4fd, #1a8cd8, #fff8e8, #e89a25, #ffe8e8, #d44c4c" src="kroki-generated-b59fb144-3348-3cbb-b0b0-84dfc1ee9fb4.svg" /></p>
-<hr />
-<h2 id="the-clomrepairdelay-timer">The clomRepairDelay Timer<a class="headerlink" href="#the-clomrepairdelay-timer" title="Permanent link">&para;</a></h2>
-<p><code>clomRepairDelay</code> is the number of minutes vSAN waits after a component goes ABSENT before treating it as DEGRADED and triggering a rebuild.</p>
-<p><strong>Default:</strong> 60 minutes</p>
-<p><strong>Why it exists:</strong> Unnecessary rebuilds waste I/O bandwidth and increase resync time. If a host reboots for a patch and returns in 20 minutes, there is no point triggering a full rebuild. The timer prevents that.</p>
-<p><strong>Trade-off:</strong> A longer timer means the cluster runs in a reduced-protection state for longer. If a second failure happens during the wait, the object becomes INACCESSIBLE.</p>
-<p><strong>Recommended values:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Environment</th>
-<th>Value</th>
-<th>Rationale</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Standard production</td>
-<td>60 min</td>
-<td>Default — balanced between unnecessary rebuild and protection window</td>
-</tr>
-<tr>
-<td>Frequent rolling reboots (patch cycles)</td>
-<td>120–180 min</td>
-<td>Avoid rebuild churn during planned maintenance</td>
-</tr>
-<tr>
-<td>High-value data (databases)</td>
-<td>30 min</td>
-<td>Shorter protection window; accept more rebuild I/O</td>
-</tr>
-<tr>
-<td>Never exceed</td>
-<td>240 min</td>
-<td>Risk of 4-hour unprotected window is too high</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Adjust the timer:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># View current value</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>repair
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Set via vCenter UI</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Cluster → Configure → vSAN → Advanced Options → clomRepairDelay</span>
-</code></pre></div>
-<hr />
-<h2 id="when-objects-become-inaccessible">When Objects Become INACCESSIBLE<a class="headerlink" href="#when-objects-become-inaccessible" title="Permanent link">&para;</a></h2>
-<p>INACCESSIBLE is not a component state — it is an object-level state that occurs when there are no accessible copies of a component remaining. The VM stops responding to I/O.</p>
-<p><strong>Causes:</strong>
-- FTT=1 object: both copies become unavailable simultaneously (two host failures, network partition splitting both copies off)
-- FTT=1 stretched cluster: both sites go down (witness alone cannot serve data)
-- Majority of components absent/degraded simultaneously before rebuild completes</p>
-<p><strong>Immediate response:</strong>
-1. Do not reboot or power-cycle hosts — the data is likely still on disk.
-2. Check which hosts are unreachable and restore connectivity first.
-3. If a host hardware failure caused it, restore the host rather than immediately decommissioning.
-4. If data is genuinely lost, restore from backup.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Identify inaccessible objects</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>inaccessible
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Detail (components, hosts, disks) for one inaccessible object</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-</code></pre></div>
-<p>Escalate immediately to VMware GSS for any inaccessible object state — see Troubleshooting → Escalation.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../resync-mechanics/">Resync</a>: how vSAN copies data again</li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
+</ul>
 
 
 
@@ -9420,7 +9274,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 13:57:07 UTC"><span class="timeago" datetime="2027-01-01T13:57:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 13:57:07 UTC">2027-01-01</span>
   </span>
 
     

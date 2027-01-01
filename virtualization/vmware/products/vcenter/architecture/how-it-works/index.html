@@ -2304,17 +2304,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ports-and-protocols" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Ports and Protocols
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#key-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2359,76 +2348,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-ha-vcha-topology" class="md-nav__link">
+  <a href="#sign-in-with-an-external-provider" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter HA (VCHA) — Topology
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#identity-federation-vsphere-8" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Identity Federation (vSphere 8)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vm-encryption-key-hierarchy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VM Encryption — Key Hierarchy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#content-library-publish-subscribe" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Content Library — Publish &amp; Subscribe
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#resource-pools-shares-limits-reservations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resource Pools — Shares, Limits &amp; Reservations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vmotion-types-comparison" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vMotion Types — Comparison
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#drs-placement-balancing-logic" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DRS — Placement &amp; Balancing Logic
+        Sign In with an External Provider
       
     </span>
   </a>
@@ -9258,7 +9181,8 @@
 <p>How vCenter is built: its services and their start order, vCenter HA, sizes, ports and important logs.</p>
 <p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<p><img alt="vCenter — How It Works diagram" src="kroki-generated-8c0586ce-7886-3828-a92c-a900c440e4f5.svg" /></p>
+<p><img alt="vCenter — How It Works diagram: You: browser, scripts, backup software, vCenter, ESXi hosts, Active Directory, DNS, time, backup storage" src="kroki-generated-26c18388-836a-3532-a571-60b8cca6b263.svg" /></p>
+<p>All ports are on the <a href="../ports/">Ports</a> page.</p>
 <h2 id="deployment-model">Deployment Model<a class="headerlink" href="#deployment-model" title="Permanent link">&para;</a></h2>
 <p>vCenter Server is delivered as the <strong>vCenter Server Appliance (VCSA)</strong> — a Photon OS-based virtual appliance. Since vCenter 7.0, the Platform Services Controller (PSC) is embedded directly in the appliance (external PSC is deprecated). The embedded database is PostgreSQL.</p>
 <p>A single VCSA manages the full vSphere inventory: datacenters, clusters, hosts, VMs, datastores, networks, and policies.</p>
@@ -9352,7 +9276,7 @@
 <li><strong>Passive</strong> — hot standby, continuously replicates from active</li>
 <li><strong>Witness</strong> — tie-breaker for split-brain; can be a small VM (2 vCPU / 1 GB RAM)</li>
 </ul>
-<p>Shared storage is <strong>not</strong> required — replication is network-based over a dedicated HA network. Failover is automatic on active node failure; RPO is near-zero, RTO is typically under 60 seconds.</p>
+<p>Shared storage is <strong>not</strong> required — replication is network-based over a dedicated HA network. When the active node fails, the passive one takes over by itself. <strong>vCenter is away for some minutes.</strong> Your virtual machines keep running. Use at least the size <em>Small</em>, and less than 10 ms of delay between the nodes (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-availability/vcenter-server-high-availability/plan-the-vcenter-ha-deployment/vcenter-ha-hardware-and-software-requirements.html">Broadcom</a>).</p>
 <hr />
 <h2 id="service-startup-order">Service Startup Order<a class="headerlink" href="#service-startup-order" title="Permanent link">&para;</a></h2>
 <p>When all services need restarting they must be restarted in a particular order, so Broadcom recommends either rebooting the appliance from VAMI or stopping and then starting all services from the shell (<a href="https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html">KB 344633</a>):</p>
@@ -9389,59 +9313,65 @@
 <table>
 <thead>
 <tr>
-<th>Deployment Size</th>
-<th>Max Hosts</th>
-<th>Max VMs</th>
-<th>vCPU</th>
-<th>RAM</th>
-<th>Disk (OS + DB)</th>
+<th>Size</th>
+<th>Hosts, up to</th>
+<th>VMs, up to</th>
+<th>CPUs</th>
+<th>Memory</th>
+<th>Disk, version 8</th>
+<th>Disk, version 9</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tiny (lab)</td>
+<td>Tiny, for a lab</td>
 <td>10</td>
 <td>100</td>
 <td>2</td>
-<td>12 GB</td>
-<td>415 GB</td>
+<td>14 GB</td>
+<td>579 GB</td>
+<td>619 GB</td>
 </tr>
 <tr>
 <td>Small</td>
 <td>100</td>
 <td>1,000</td>
 <td>4</td>
-<td>19 GB</td>
-<td>480 GB</td>
+<td>21 GB</td>
+<td>694 GB</td>
+<td>734 GB</td>
 </tr>
 <tr>
 <td>Medium</td>
 <td>400</td>
 <td>4,000</td>
 <td>8</td>
-<td>28 GB</td>
-<td>700 GB</td>
+<td>30 GB</td>
+<td>908 GB</td>
+<td>933 GB</td>
 </tr>
 <tr>
 <td>Large</td>
 <td>1,000</td>
 <td>10,000</td>
 <td>16</td>
-<td>37 GB</td>
-<td>1,065 GB</td>
+<td>39 GB</td>
+<td>1,358 GB</td>
+<td>1,383 GB</td>
 </tr>
 <tr>
 <td>X-Large</td>
-<td>2,000</td>
-<td>35,000</td>
+<td>2,000 (9.0: 2,500)</td>
+<td>35,000 (9.0: 45,000)</td>
 <td>24</td>
-<td>56 GB</td>
-<td>1,805 GB</td>
+<td>58 GB</td>
+<td>2,283 GB</td>
+<td>2,308 GB</td>
 </tr>
 </tbody>
 </table>
-<p>Sizing is set at deploy time and can be changed by modifying vCPU/RAM after deployment (requires reboot). Disk partitions can be expanded online.</p>
-<p><img alt="Sizing diagram: vCenter Sizing — Maximum VMs by Deployment Size" src="kroki-generated-a9e49c14-02f9-3afa-982f-58ec34715fe4.svg" /></p>
+<p>Sources: Broadcom for <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-hardware-requirements.html">CPU and memory in 9.0</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-hardware-requirements.html">CPU and memory in 8.0</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcsa-storage-requirements.html">disks in 8.0</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/vcenter-server-appliance-requirement-2.html">disks in 9.0</a>. These are the default disk sizes. Broadcom's 9.0 disk page still says 2,000 hosts for X-Large.</p>
+<p>A host with more than 512 LUNs and 2,048 paths needs at least <em>Large</em>.</p>
 <hr />
 <h2 id="failure-domains">Failure Domains<a class="headerlink" href="#failure-domains" title="Permanent link">&para;</a></h2>
 <table>
@@ -9477,64 +9407,6 @@
 <td>Partition full (<code>/storage/log</code>)</td>
 <td>vCenter services may crash or stop logging</td>
 <td>Free space; rotate/archive logs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="ports-and-protocols">Ports and Protocols<a class="headerlink" href="#ports-and-protocols" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Use</th>
-<th>Protocol</th>
-<th>Port</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSphere Client / API</td>
-<td>HTTPS</td>
-<td>443</td>
-</tr>
-<tr>
-<td>ESXi host agent heartbeat</td>
-<td>TCP/UDP</td>
-<td>902</td>
-</tr>
-<tr>
-<td>VCSA VAMI (appliance management)</td>
-<td>HTTPS</td>
-<td>5480</td>
-</tr>
-<tr>
-<td>vCenter HA replication</td>
-<td>TCP</td>
-<td>8443</td>
-</tr>
-<tr>
-<td>LDAP</td>
-<td>TCP</td>
-<td>389</td>
-</tr>
-<tr>
-<td>LDAPS</td>
-<td>TCP</td>
-<td>636</td>
-</tr>
-<tr>
-<td>Syslog</td>
-<td>UDP/TCP</td>
-<td>514</td>
-</tr>
-<tr>
-<td>DNS</td>
-<td>TCP/UDP</td>
-<td>53</td>
-</tr>
-<tr>
-<td>NTP</td>
-<td>UDP</td>
-<td>123</td>
 </tr>
 </tbody>
 </table>
@@ -9663,21 +9535,9 @@
 </div>
 <p>Swagger UI: <code>https://&lt;vcenter&gt;/apiexplorer</code></p>
 <hr />
-<h2 id="vcenter-ha-vcha-topology">vCenter HA (VCHA) — Topology<a class="headerlink" href="#vcenter-ha-vcha-topology" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="identity-federation-vsphere-8">Identity Federation (vSphere 8)<a class="headerlink" href="#identity-federation-vsphere-8" title="Permanent link">&para;</a></h2>
-<p>vSphere 8 supports Active Directory Federation Services (AD FS) as an external identity provider via OIDC, replacing the older LDAP bind model. The flow below shows how vSphere Client authenticates a user through an external IdP.</p>
-<p><img alt="Identity Federation (vSphere 8) diagram: Admin, vSphere Client, vCenter SSO (STSD), AD FS / IdP (OIDC), Active Directory" src="kroki-generated-ddb1bc21-8a95-38a5-8383-577ed60bebe6.svg" /></p>
-<hr />
-<h2 id="vm-encryption-key-hierarchy">VM Encryption — Key Hierarchy<a class="headerlink" href="#vm-encryption-key-hierarchy" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="content-library-publish-subscribe">Content Library — Publish &amp; Subscribe<a class="headerlink" href="#content-library-publish-subscribe" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="resource-pools-shares-limits-reservations">Resource Pools — Shares, Limits &amp; Reservations<a class="headerlink" href="#resource-pools-shares-limits-reservations" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="vmotion-types-comparison">vMotion Types — Comparison<a class="headerlink" href="#vmotion-types-comparison" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="drs-placement-balancing-logic">DRS — Placement &amp; Balancing Logic<a class="headerlink" href="#drs-placement-balancing-logic" title="Permanent link">&para;</a></h2>
+<h2 id="sign-in-with-an-external-provider">Sign In with an External Provider<a class="headerlink" href="#sign-in-with-an-external-provider" title="Permanent link">&para;</a></h2>
+<p>vCenter can leave the sign-in to another system: AD FS (since 7.0), Okta (8.0 U1), Microsoft Entra ID (8.0 U2) or PingFederate (8.0 U3). In 9.0 this is the preferred way (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on/understanding-vcenter-server-identity-provider-federation.html">Broadcom</a>). Example with AD FS:</p>
+<p><img alt="Sign In with an External Provider diagram: Admin, vSphere Client, vCenter SSO (STSD), AD FS / IdP (OIDC), Active Directory" src="kroki-generated-ddb1bc21-8a95-38a5-8383-577ed60bebe6.svg" /></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">vCenter — Design Standards</a></li>
@@ -9706,7 +9566,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 13:57:07 UTC"><span class="timeago" datetime="2027-01-01T13:57:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 13:57:07 UTC">2027-01-01</span>
   </span>
 
     

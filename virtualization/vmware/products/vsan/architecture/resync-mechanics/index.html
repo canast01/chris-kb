@@ -9308,13 +9308,13 @@
 <h2 id="why-resync-happens">Why Resync Happens<a class="headerlink" href="#why-resync-happens" title="Permanent link">&para;</a></h2>
 <p>Resync is vSAN's mechanism for maintaining the data protection promises defined in storage policies. It runs whenever the current state of an object does not match its policy.</p>
 <h3 id="trigger-1-component-lost-failure-driven">Trigger 1 — Component Lost (Failure-Driven)<a class="headerlink" href="#trigger-1-component-lost-failure-driven" title="Permanent link">&para;</a></h3>
-<p>When a disk or host fails, some object components become ABSENT. After the <code>clomRepairDelay</code> timer expires (default 60 minutes), CLOM marks those components DEGRADED and schedules a rebuild on a healthy host.</p>
+<p>When a disk <strong>breaks</strong>, its components become DEGRADED, and the rebuild starts <strong>at once</strong>. When a host is <strong>just missing</strong>, they become ABSENT. Then vSAN waits 60 minutes, and starts the rebuild if the host is still away. See <a href="../component-states/">Component States</a>.</p>
 <p>This is the most common resync trigger. It is reactive — vSAN responds to an infrastructure failure.</p>
 <p><strong>What gets rebuilt:</strong> The missing component is created from scratch by reading data from the remaining healthy component(s) and writing it to a new location on a healthy host.</p>
 <h3 id="trigger-2-storage-policy-change">Trigger 2 — Storage Policy Change<a class="headerlink" href="#trigger-2-storage-policy-change" title="Permanent link">&para;</a></h3>
 <p>When you change a VM's storage policy (e.g. raise FTT from 1 to 2, switch from RAID-1 to RAID-5, or change stripe width), vSAN needs to create new components to satisfy the new policy and may need to move existing ones.</p>
 <p>This is policy-driven resync. It runs against VMs that are powered on and running — the VM does not pause.</p>
-<p><strong>Example:</strong> A VM with FTT=1 RAID-1 (2 components + witness) is changed to FTT=2 RAID-6. CLOM must create 5 components (a 4+2 erasure code stripe) and rebuild all existing data into that layout.</p>
+<p><strong>Example:</strong> A VM with FTT=1 RAID-1 (2 components + witness) is changed to FTT=2 RAID-6. CLOM must create 6 components (a 4+2 erasure code stripe) and rebuild all existing data into that layout.</p>
 <h3 id="trigger-3-rebalance">Trigger 3 — Rebalance<a class="headerlink" href="#trigger-3-rebalance" title="Permanent link">&para;</a></h3>
 <p>When a new host is added to the cluster or the distribution of components across hosts becomes uneven, vSAN rebalances by migrating components to equalise utilisation. This is proactive and non-urgent — it runs in the background with lower priority than failure-driven rebuilds.</p>
 <p>Rebalance can also be triggered manually from PowerCLI (<code>esxcli</code> has no rebalance command):</p>
@@ -9372,7 +9372,7 @@
 <p>CLOM (Cluster Level Object Manager) runs on the cluster master host. It continuously monitors all objects and component states. When a rebuild is needed, CLOM follows this logic:</p>
 <ol>
 <li>
-<p><strong>Identify degraded objects</strong> — scan all objects for components in DEGRADED or ABSENT-past-timer state.</p>
+<p><strong>Identify degraded objects</strong> — scan all objects for components that are DEGRADED, or ABSENT for more than 60 minutes.</p>
 </li>
 <li>
 <p><strong>Find a placement target</strong> — select a destination host and disk group that:</p>
@@ -9557,7 +9557,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:51:19 UTC"><span class="timeago" datetime="2027-01-01T01:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:51:19 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 13:57:07 UTC"><span class="timeago" datetime="2027-01-01T13:57:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 13:57:07 UTC">2027-01-01</span>
   </span>
 
     
