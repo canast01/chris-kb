@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server.">
+        <meta name="description" content="How Windows Server works: roles and features, services, Server Core or Desktop, and the differences between the editions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Windows Server works: roles and features, services, Server Core or Desktop, and the differences between the editions.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — How It Works - Chris KB" />
-<meta property="og:description" content="Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server." />
+<meta property="og:description" content="How Windows Server works: roles and features, services, Server Core or Desktop, and the differences between the editions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — How It Works - Chris KB" />
-<meta property="twitter:description" content="Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server." />
+<meta property="twitter:description" content="How Windows Server works: roles and features, services, Server Core or Desktop, and the differences between the editions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/how-it-works/index.png" />
 </head>
   
@@ -7514,51 +7514,138 @@
 
 <h1 id="windows-server-how-it-works">Windows Server — How It Works<a class="headerlink" href="#windows-server-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Windows Server basics: the editions, Server Core or Desktop, and which roles run on which server.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>How Windows Server works: roles and features, services, Server Core or Desktop, and the differences between the editions.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Windows Server delivers infrastructure services through <strong>Roles</strong> (major functions) and <strong>Features</strong> (supporting components) installed on top of the base OS. The current supported versions are 2019, 2022, and 2025, available in Standard and Datacenter editions. All server administration uses PowerShell, WinRM remoting, or RSAT tools. Server Core (no GUI) is the recommended installation type for security and performance.</p>
-<h2 id="editions-and-installation-types">Editions and Installation Types<a class="headerlink" href="#editions-and-installation-types" title="Permanent link">&para;</a></h2>
+<p>A new Windows Server does very little. You add a <strong>role</strong>, and that installs services. You rarely need to sign in on it:</p>
+<p><img alt="Windows Server — How It Works diagram: Your PC: PowerShell, RSAT or Admin Center, Windows Server, Roles: the main jobs, such as DNS or web server" src="kroki-generated-94f26f6d-891e-3350-87d7-e93f546d52fd.svg" /></p>
+<p><strong>One server, one main role.</strong> Then an update or a fault only affects one thing. This is most important for domain controllers.</p>
+<h2 id="look-at-a-server">Look at a Server<a class="headerlink" href="#look-at-a-server" title="Permanent link">&para;</a></h2>
+<p>These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># which roles and features are installed</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-WindowsFeature</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Installed</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># services that should run, but don't</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_Service</span> <span class="n">-Filter</span> <span class="s2">"StartMode='Auto' AND State&lt;&gt;'Running'"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># the last errors</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Level</span><span class="p">=</span><span class="n">1</span><span class="p">,</span><span class="n">2</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
+</code></pre></div>
+<p>Some services in the second list start only when needed, or stop when they're done. So not every one is a fault.</p>
 <table>
 <thead>
 <tr>
-<th>Version</th>
-<th>Edition</th>
-<th>Notes</th>
+<th>Part</th>
+<th>What it does</th>
+<th>Where you see it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Windows Server 2019/2022/2025</td>
-<td>Standard</td>
-<td>Up to 2 Hyper-V VMs per licence</td>
+<td>Services</td>
+<td>Programs without a window</td>
+<td><code>Get-Service</code></td>
 </tr>
 <tr>
-<td>Windows Server 2019/2022/2025</td>
-<td>Datacenter</td>
-<td>Unlimited Hyper-V VMs; Storage Spaces Direct, SDN</td>
+<td>Event log</td>
+<td>What happened, and when</td>
+<td><code>Get-WinEvent</code></td>
 </tr>
 <tr>
-<td>All</td>
-<td>Server Core</td>
-<td>No GUI; PowerShell remoting / RSAT; smaller attack surface</td>
+<td>Registry</td>
+<td>Settings of Windows and programs</td>
+<td><code>regedit</code>. <strong>Export a key before you change it</strong></td>
 </tr>
 <tr>
-<td>All</td>
-<td>Desktop Experience</td>
-<td>Full GUI; larger footprint; required for some legacy tools</td>
+<td>Group Policy</td>
+<td>Settings from Active Directory</td>
+<td><code>gpresult /r</code></td>
+</tr>
+<tr>
+<td>WinRM</td>
+<td>Lets you use PowerShell from your PC</td>
+<td>Ports 5985 and 5986</td>
+</tr>
+<tr>
+<td>Task Scheduler</td>
+<td>Starts things at set times</td>
+<td><code>Get-ScheduledTask</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="role-topology">Role Topology<a class="headerlink" href="#role-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Role Topology diagram: Administrator, Windows Server, Active Directory Domain Services, DNS Server, File server SMB, DFS, Web server (IIS)" src="kroki-generated-253b3ea7-af1e-3219-abbe-46ceac0300e4.svg" /></p>
-<hr />
+<p><strong>A setting keeps coming back?</strong> Then Group Policy sets it. Change it there, not on the server.</p>
+<h2 id="server-core-or-desktop">Server Core or Desktop?<a class="headerlink" href="#server-core-or-desktop" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Server Core</th>
+<th>Desktop Experience</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows and menus</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Updates and attack points</td>
+<td>Fewer</td>
+<td>More</td>
+</tr>
+<tr>
+<td>Managed with</td>
+<td>PowerShell, <code>sconfig</code>, or from your PC</td>
+<td>Also on the server itself</td>
+</tr>
+<tr>
+<td>Choose it for</td>
+<td>Most roles: AD, DNS, DHCP, files, Hyper-V</td>
+<td>Programs that need a desktop</td>
+</tr>
+</tbody>
+</table>
+<p>Microsoft recommends Server Core if nothing needs the desktop. <strong>You can't change it later.</strong> You'd have to install the server again (<a href="https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience">Microsoft</a>).</p>
+<h2 id="standard-or-datacenter">Standard or Datacenter?<a class="headerlink" href="#standard-or-datacenter" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Standard</th>
+<th>Datacenter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows VMs you may run, when all cores have a licence</td>
+<td>2</td>
+<td>As many as you like</td>
+</tr>
+<tr>
+<td>Storage Spaces Direct</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Roles such as AD, DNS, files, web, Hyper-V</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Many Windows VMs on one host?</strong> Then Datacenter soon costs less.</li>
+<li>Standard can be changed to Datacenter later, without a new installation. <strong>The other way isn't possible.</strong></li>
+<li>Most servers also need <strong>CALs</strong>, licences for the users or devices.</li>
+</ul>
+<p>Source: <a href="https://learn.microsoft.com/en-us/windows-server/get-started/editions-comparison">the editions</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Windows Server — Design Standards</a></li>
-<li><a href="../integrations/">Windows Server — Integrations</a></li>
-<li><a href="../../deploy/">Windows Server — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7582,7 +7669,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:56:05 UTC"><span class="timeago" datetime="2027-01-01T20:56:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:56:05 UTC">2027-01-01</span>
   </span>
 
     

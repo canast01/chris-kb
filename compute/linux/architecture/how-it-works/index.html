@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each.">
+        <meta name="description" content="How Linux works: what happens at start, services, the way to a disk, the way of a network packet, and what the memory numbers mean.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Linux works: what happens at start, services, the way to a disk, the way of a network packet, and what the memory numbers mean.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — How It Works - Chris KB" />
-<meta property="og:description" content="How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each." />
+<meta property="og:description" content="How Linux works: what happens at start, services, the way to a disk, the way of a network packet, and what the memory numbers mean." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — How It Works - Chris KB" />
-<meta property="twitter:description" content="How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each." />
+<meta property="twitter:description" content="How Linux works: what happens at start, services, the way to a disk, the way of a network packet, and what the memory numbers mean." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/how-it-works/index.png" />
 </head>
   
@@ -7578,61 +7578,102 @@
 
 <h1 id="linux-how-it-works">Linux — How It Works<a class="headerlink" href="#linux-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How Linux works inside: the kernel and its parts, how data reaches a disk, how packets reach a program, and commands to look at each.</p>
-<p><em>Applies to: RHEL 8.x / 9.x · Ubuntu 22.04 / 24.04</em></p>
+<p>How Linux works: what happens at start, services, the way to a disk, the way of a network packet, and what the memory numbers mean.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10 · Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Linux servers run RHEL, Ubuntu, or SLES as the base OS. All services are managed by <strong>systemd</strong>, storage is managed via <strong>LVM2</strong> (with dm-multipath for SAN), and security is enforced by <strong>SELinux</strong> (RHEL) or <strong>AppArmor</strong> (Ubuntu). Network configuration uses NetworkManager (<code>nmcli</code>) on RHEL and Netplan on Ubuntu.</p>
-<h2 id="kernel-subsystem-architecture">Kernel Subsystem Architecture<a class="headerlink" href="#kernel-subsystem-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Kernel Subsystem Architecture diagram: Applications and services systemd, sshd, cron, Linux kernel, Storage file systems, LVM, multipath" src="kroki-generated-d7716294-4221-303f-8f68-9fc639cde2d6.svg" /></p>
-<h2 id="storage-stack">Storage Stack<a class="headerlink" href="#storage-stack" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Stack diagram: App reads or writes a file, VFS: one way in for all filesystems, Filesystem: xfs or ext4, Block layer: sorts requests, Driver" src="kroki-generated-fc797e06-54f9-3951-8803-764787aa89af.svg" /></p>
-<h2 id="network-stack">Network Stack<a class="headerlink" href="#network-stack" title="Permanent link">&para;</a></h2>
-<p>All production servers require bonded LACP uplinks and separate management/data VLANs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Configure bonded interface with VLAN (RHEL / nmcli)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nmcli<span class="w"> </span>con<span class="w"> </span>add<span class="w"> </span><span class="nb">type</span><span class="w"> </span>bond<span class="w"> </span>ifname<span class="w"> </span>bond0<span class="w"> </span>bond.options<span class="w"> </span><span class="s2">"mode=802.3ad,miimon=100"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nmcli<span class="w"> </span>con<span class="w"> </span>add<span class="w"> </span><span class="nb">type</span><span class="w"> </span>ethernet<span class="w"> </span>ifname<span class="w"> </span>eth0<span class="w"> </span>master<span class="w"> </span>bond0
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nmcli<span class="w"> </span>con<span class="w"> </span>add<span class="w"> </span><span class="nb">type</span><span class="w"> </span>ethernet<span class="w"> </span>ifname<span class="w"> </span>eth1<span class="w"> </span>master<span class="w"> </span>bond0
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nmcli<span class="w"> </span>con<span class="w"> </span>add<span class="w"> </span><span class="nb">type</span><span class="w"> </span>vlan<span class="w"> </span>con-name<span class="w"> </span>bond0.100<span class="w"> </span>dev<span class="w"> </span>bond0<span class="w"> </span>id<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nmcli<span class="w"> </span>con<span class="w"> </span>modify<span class="w"> </span>bond0.100<span class="w"> </span>ipv4.addresses<span class="w"> </span>&lt;ip&gt;/&lt;prefix&gt;<span class="w"> </span>ipv4.gateway<span class="w"> </span>&lt;gw&gt;<span class="w"> </span>ipv4.method<span class="w"> </span>manual
+<p>The <strong>kernel</strong> is the heart of Linux. Programs never touch a disk or a network card. They ask the kernel:</p>
+<p><img alt="Linux — How It Works diagram: Programs and services, Kernel: checks the rights, shares out CPU and memory, Disks, Network, ask" src="kroki-generated-3767badf-0846-3a6c-b1ac-a771a1841c84.svg" /></p>
+<h2 id="what-happens-at-start">What Happens at Start<a class="headerlink" href="#what-happens-at-start" title="Permanent link">&para;</a></h2>
+<p><img alt="What Happens at Start diagram: UEFI or BIOS, GRUB: choose a kernel, Kernel and initramfs: find the main disk, systemd: mount disks, start services" src="kroki-generated-51f3f0a9-f684-35e2-a1b1-990dd45478d9.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>It stops at</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GRUB</td>
+<td>Boot disk or boot files are damaged</td>
+</tr>
+<tr>
+<td><code>dracut</code> or <code>initramfs</code> prompt</td>
+<td>The main disk isn't found. Often a driver, LVM or multipath</td>
+</tr>
+<tr>
+<td><em>Emergency mode</em></td>
+<td><strong>Most often a wrong line in <code>/etc/fstab</code></strong></td>
+</tr>
+<tr>
+<td>A long wait, then it goes on</td>
+<td>A service or network disk doesn't answer</td>
+</tr>
+</tbody>
+</table>
+<p><strong>An update broke the start?</strong> Choose the older kernel in the GRUB menu. Linux keeps at least one old one.</p>
+<p>Before you restart, check <code>/etc/fstab</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>findmnt<span class="w"> </span>--verify
 </code></pre></div>
-<h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Service management (systemd)</span>
+<h2 id="services">Services<a class="headerlink" href="#services" title="Permanent link">&para;</a></h2>
+<p><code>systemd</code> starts services and watches them. These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>--failed
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Package updates</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>dnf<span class="w"> </span>check-update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>dnf<span class="w"> </span>upgrade<span class="w">    </span><span class="c1"># RHEL</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>upgrade<span class="w">  </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># LVM</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>pvs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>vgs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>lvs
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>lvextend<span class="w"> </span>-L<span class="w"> </span>+20G<span class="w"> </span>/dev/vg_data/lv_app<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>xfs_growfs<span class="w"> </span>/opt/app
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Network</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ip<span class="w"> </span>-br<span class="w"> </span>addr<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>ss<span class="w"> </span>-tulnp
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>ethtool<span class="w"> </span>&lt;interface&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Link detected|Speed"</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Storage</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># SAN / iSCSI</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>rescan-scsi-bus.sh
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="c1"># Firewall</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>firewall-cmd<span class="w"> </span>--list-all<span class="w">          </span><span class="c1"># RHEL</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>ufw<span class="w"> </span>status<span class="w"> </span>verbose<span class="w">               </span><span class="c1"># Ubuntu</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>--no-pager
 </code></pre></div>
-<hr />
+<p><code>start</code> works now, <code>enable</code> works after a restart. <strong>You normally need both:</strong> <code>systemctl enable --now &lt;service&gt;</code>.</p>
+<h2 id="the-way-to-a-disk">The Way to a Disk<a class="headerlink" href="#the-way-to-a-disk" title="Permanent link">&para;</a></h2>
+<p><img alt="The Way to a Disk diagram: Program, Page cache in memory, File system: XFS or ext4, LVM: joins and splits disks, Multipath: several ways to one SAN disk" src="kroki-generated-d4e9e693-f6f8-307a-bc65-c867f8d6c50f.svg" /></p>
+<p>LVM and multipath are only there if you set them up.</p>
+<ul>
+<li><strong>A write is first only in memory.</strong> The kernel writes it to disk some seconds later. Databases ask for it at once (<code>fsync</code>). So pulling the plug can lose data.</li>
+<li><strong>XFS can't be made smaller</strong>, ext4 can, but only when it isn't mounted. So start small, and grow.</li>
+<li><strong>The disk is full, but you can't find the files?</strong> A deleted file keeps its space while a program has it open. See it with <code>lsof +L1</code>, and restart that program.</li>
+<li><strong>There's space, but "No space left on device"?</strong> Then the <em>inodes</em> may be used up. Check <code>df -i</code>.</li>
+</ul>
+<p>To look at it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lsblk<span class="w"> </span>-f
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>df<span class="w"> </span>-hT
+</code></pre></div>
+<p>To grow a disk, follow <a href="../../operations/procedures/">the procedures</a>.</p>
+<h2 id="the-way-of-a-network-packet">The Way of a Network Packet<a class="headerlink" href="#the-way-of-a-network-packet" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The network card gives it to the kernel. With a <em>bond</em>, two cards work as one.</li>
+<li>The firewall (<code>nftables</code>, set up by <code>firewalld</code> or <code>ufw</code>) lets it in or drops it.</li>
+<li>The kernel gives it to the program that listens on that port.</li>
+</ol>
+<p>So if a connection fails, check in this order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>addr<span class="w">        </span><span class="c1"># is the address there?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ip<span class="w"> </span>route<span class="w">           </span><span class="c1"># is there a way back?</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ss<span class="w"> </span>-tlnp<span class="w">           </span><span class="c1"># does the program listen? 127.0.0.1 means: only for this server</span>
+</code></pre></div>
+<p>Then the firewall. Run as root, <code>ss</code> also shows the names of the programs.</p>
+<h2 id="memory-what-the-numbers-mean">Memory: What the Numbers Mean<a class="headerlink" href="#memory-what-the-numbers-mean" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>free<span class="w"> </span>-h
+</code></pre></div>
+<ul>
+<li>Look at <strong>available</strong>, not at <em>free</em>. Linux uses spare memory for the page cache, and gives it back when it's needed.</li>
+<li>Some used swap is fine. <strong>All the time reading and writing swap isn't.</strong> See <code>si</code> and <code>so</code> in <code>vmstat 1 5</code>.</li>
+<li>If memory runs out, the kernel ends a program (<em>OOM killer</em>). Find it with <code>journalctl -k | grep -i 'out of memory'</code>.</li>
+</ul>
+<p><strong>Load average</strong> counts programs that want the CPU <strong>and</strong> programs that wait for a disk. So a high load with an idle CPU means slow storage.</p>
+<h2 id="rights">Rights<a class="headerlink" href="#rights" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Owner, group and mode</strong> of the file.</li>
+<li><strong>SELinux</strong> (RHEL, Rocky) or <strong>AppArmor</strong> (Ubuntu) check again. They can say no, even to root.</li>
+</ol>
+<p><strong>"Permission denied", but the rights look right?</strong> Then look there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>ausearch<span class="w"> </span>-m<span class="w"> </span>avc<span class="w"> </span>-ts<span class="w"> </span>recent<span class="w">        </span><span class="c1"># RHEL, Rocky</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>apparmor<span class="w">  </span><span class="c1"># Ubuntu</span>
+</code></pre></div>
+<p>Don't switch it off. <a href="../../security/access-control/">Fix the cause</a> instead.</p>
+<p>Sources: Red Hat's guides for <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_file_systems/index">file systems</a>, <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/index">LVM</a> and <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index">SELinux</a>, and the manual pages.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Linux — Design Standards</a></li>
-<li><a href="../integrations/">Linux — Integrations</a></li>
-<li><a href="../../deploy/">Linux — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -7656,7 +7697,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:32:57 UTC"><span class="timeago" datetime="2027-01-01T05:32:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:32:57 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:56:05 UTC"><span class="timeago" datetime="2027-01-01T20:56:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:56:05 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in.">
+        <meta name="description" content="How Active Directory works: sign-in with Kerberos, forests and domains, the five special roles, and how changes reach other servers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — How It Works", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Active Directory works: sign-in with Kerberos, forests and domains, the five special roles, and how changes reach other servers.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — How It Works - Chris KB" />
-<meta property="og:description" content="How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in." />
+<meta property="og:description" content="How Active Directory works: sign-in with Kerberos, forests and domains, the five special roles, and how changes reach other servers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — How It Works - Chris KB" />
-<meta property="twitter:description" content="How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in." />
+<meta property="twitter:description" content="How Active Directory works: sign-in with Kerberos, forests and domains, the five special roles, and how changes reach other servers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/how-it-works.png" />
 </head>
   
@@ -2364,10 +2364,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#forest-and-domain-hierarchy" class="md-nav__link">
+  <a href="#forest-domain-ou" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Forest and Domain Hierarchy
+        Forest, Domain, OU
       
     </span>
   </a>
@@ -2375,10 +2375,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-components" class="md-nav__link">
+  <a href="#the-five-special-roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Components
+        The Five Special Roles
       
     </span>
   </a>
@@ -2386,10 +2386,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fsmo-role-placement" class="md-nav__link">
+  <a href="#how-changes-reach-other-dcs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FSMO Role Placement
+        How Changes Reach Other DCs
       
     </span>
   </a>
@@ -2397,10 +2397,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-services-and-ports" class="md-nav__link">
+  <a href="#whats-on-the-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Services and Ports
+        What's on the Disk
       
     </span>
   </a>
@@ -2408,54 +2408,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-topology" class="md-nav__link">
+  <a href="#how-many-dcs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Topology
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dc-high-availability-design" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DC High Availability Design
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#active-directory-database" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory Database
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#kerberos-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Kerberos Authentication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ldap-bind-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LDAP Bind Flow
+        How Many DCs
       
     </span>
   </a>
@@ -7987,6 +7943,13 @@
       
       
       
+        <span class="md-tag">active-directory</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">architecture</span>
       
     
@@ -8006,207 +7969,168 @@
 
 <h1 id="active-directory-how-it-works">Active Directory — How It Works<a class="headerlink" href="#active-directory-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How Active Directory works: forests and domains, the five FSMO roles, replication between sites, and how Kerberos and LDAP sign people in.</p>
-<p><em>Applies to: Active Directory (Windows Server 2019 / 2022)</em></p>
+<p>How Active Directory works: sign-in with Kerberos, forests and domains, the five special roles, and how changes reach other servers.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
 </div>
-<p><img alt="Active Directory — How It Works diagram: User, Workstation (Kerberos client), Domain Controller (KDC), Global Catalog Server, Target Service (file share / app)" src="kroki-generated-23be4e84-84ae-39ff-8f9b-60bb730f5a75.svg" /></p>
-<h2 id="forest-and-domain-hierarchy">Forest and Domain Hierarchy<a class="headerlink" href="#forest-and-domain-hierarchy" title="Permanent link">&para;</a></h2>
-<p>Active Directory is organised in a Forest → Domain → OU hierarchy:</p>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<p>The forest is the ultimate security boundary — Kerberos trust does not cross forest boundaries by default. Child domains share the forest schema and global catalog but have separate administrative boundaries.</p>
-<hr />
-<h2 id="core-components">Core Components<a class="headerlink" href="#core-components" title="Permanent link">&para;</a></h2>
+<p>Active Directory (AD) knows all users, computers and groups. The servers that hold it are <strong>domain controllers (DCs)</strong>. This is what happens when someone signs in and opens a shared folder:</p>
+<p><img alt="Active Directory — How It Works diagram: User signs in, DC checks the password and gives a main ticket" src="kroki-generated-7c353d8e-4629-3c79-b929-719e04359f8f.svg" /></p>
+<p>This is <strong>Kerberos</strong>. The password itself never goes over the network, and the file server doesn't have to ask the DC.</p>
+<ul>
+<li><strong>The clocks must match.</strong> By default, more than <strong>5 minutes</strong> of difference breaks the sign-in.</li>
+<li><strong>DNS must work.</strong> Computers find a DC through DNS. Most "AD is broken" cases are DNS or time.</li>
+<li>A main ticket is valid for 10 hours. <strong>Someone who is new in a group must sign out and in again</strong>, because the groups are in the ticket.</li>
+<li>Since July 2026, DCs with current updates no longer give out old <strong>RC4</strong> tickets by default. Very old systems can then fail. See <a href="../../security/encryption/#kerberos-and-rc4">RC4</a>.</li>
+</ul>
+<p>If Kerberos isn't possible, for example when someone uses an IP address instead of a name, Windows may fall back to <strong>NTLM</strong>. It's older and weaker.</p>
+<h2 id="forest-domain-ou">Forest, Domain, OU<a class="headerlink" href="#forest-domain-ou" title="Permanent link">&para;</a></h2>
+<p><img alt="Forest, Domain, OU diagram: Forest: the real security border, Domain: users, computers, rules, Another domain, only if needed, OU: a folder for rules and rights" src="kroki-generated-c5914ee4-e93c-3fc4-8075-1d85316df0a5.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Part</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Forest Root Domain</td>
-<td>Schema master, Enterprise Admins, trust anchor</td>
+<td>Forest</td>
+<td>Everything together. Admins of one domain can get control of the whole forest. <strong>So a second domain doesn't keep anyone out</strong></td>
 </tr>
 <tr>
-<td>Regional Domains</td>
-<td>Administrative boundary per region or business unit</td>
+<td>Domain</td>
+<td>Users and computers with common rules. One domain is enough for most companies</td>
 </tr>
 <tr>
-<td>Domain Controller (DC)</td>
-<td>Hosts AD database (NTDS.DIT), DNS, KDC, SYSVOL</td>
+<td>OU</td>
+<td>A folder in a domain. Group Policy and rights are set on it</td>
 </tr>
 <tr>
-<td>Global Catalog (GC)</td>
-<td>Partial attribute replica + universal group membership cache</td>
+<td>Site</td>
+<td>A place with a fast network. Computers then use a DC nearby</td>
 </tr>
 <tr>
-<td>FSMO Roles</td>
-<td>Five single-master operations (see below)</td>
-</tr>
-<tr>
-<td>Sites &amp; Site Links</td>
-<td>Control replication topology and DC/KDC selection</td>
+<td>Global catalog</td>
+<td>A short list of all objects in the forest. <strong>Turn it on for every DC</strong></td>
 </tr>
 <tr>
 <td>SYSVOL</td>
-<td>Shared folder replicated via DFSR; holds GPO templates and logon scripts</td>
+<td>A shared folder on each DC with the files of Group Policy</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="fsmo-role-placement">FSMO Role Placement<a class="headerlink" href="#fsmo-role-placement" title="Permanent link">&para;</a></h2>
+<h2 id="the-five-special-roles">The Five Special Roles<a class="headerlink" href="#the-five-special-roles" title="Permanent link">&para;</a></h2>
+<p>Almost every change can be made on any DC. Only these five jobs belong to <strong>one</strong> DC at a time. They are called FSMO roles:</p>
 <table>
 <thead>
 <tr>
-<th>FSMO Role</th>
-<th>Scope</th>
-<th>Recommended DC</th>
+<th>Role</th>
+<th>One per</th>
+<th>What fails without it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Schema Master</td>
-<td>Forest-wide</td>
-<td>Forest root DC 1</td>
+<td>PDC emulator</td>
+<td>Domain</td>
+<td><strong>You notice this one first:</strong> time, new passwords, account lockouts</td>
 </tr>
 <tr>
-<td>Domain Naming Master</td>
-<td>Forest-wide</td>
-<td>Forest root DC 1</td>
+<td>RID master</td>
+<td>Domain</td>
+<td>After a while, no new users, groups or computers</td>
 </tr>
 <tr>
-<td>PDC Emulator</td>
-<td>Per domain</td>
-<td>Most capable DC; close to users (time source)</td>
+<td>Infrastructure master</td>
+<td>Domain</td>
+<td>Nothing, if every DC is a global catalog, or if the AD Recycle Bin is on</td>
 </tr>
 <tr>
-<td>RID Master</td>
-<td>Per domain</td>
-<td>Same site as PDC Emulator preferred</td>
+<td>Schema master</td>
+<td>Forest</td>
+<td>Only updates of the schema, such as for a new Windows version</td>
 </tr>
 <tr>
-<td>Infrastructure Master</td>
-<td>Per domain</td>
-<td>Not a GC DC (if single-domain, can be GC)</td>
+<td>Domain naming master</td>
+<td>Forest</td>
+<td>Only adding and removing domains</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span> <span class="p">/</span><span class="n">domain</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADDomain</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">InfrastructureMaster</span><span class="p">,</span> <span class="n">RIDMaster</span><span class="p">,</span> <span class="n">PDCEmulator</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-ADForest</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SchemaMaster</span><span class="p">,</span> <span class="n">DomainNamingMaster</span>
+<p>See who has them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
 </code></pre></div>
-<hr />
-<h2 id="key-services-and-ports">Key Services and Ports<a class="headerlink" href="#key-services-and-ports" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LDAP</td>
-<td>389</td>
-<td>TCP/UDP</td>
-<td>Directory queries</td>
-</tr>
-<tr>
-<td>LDAPS</td>
-<td>636</td>
-<td>TCP</td>
-<td>Encrypted directory queries</td>
-</tr>
-<tr>
-<td>Global Catalog</td>
-<td>3268</td>
-<td>TCP</td>
-<td>Universal group membership</td>
-</tr>
-<tr>
-<td>Global Catalog SSL</td>
-<td>3269</td>
-<td>TCP</td>
-<td>Encrypted GC queries</td>
-</tr>
-<tr>
-<td>Kerberos</td>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Authentication tickets</td>
-</tr>
-<tr>
-<td>DNS</td>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>Name resolution (AD-integrated DNS)</td>
-</tr>
-<tr>
-<td>RPC (replication)</td>
-<td>135 + dynamic</td>
-<td>TCP</td>
-<td>DC-to-DC replication</td>
-</tr>
-<tr>
-<td>SMB (SYSVOL)</td>
-<td>445</td>
-<td>TCP</td>
-<td>SYSVOL/DFSR replication</td>
-</tr>
-<tr>
-<td>WinRM</td>
-<td>5985/5986</td>
-<td>TCP</td>
-<td>Remote management</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="replication-topology">Replication Topology<a class="headerlink" href="#replication-topology" title="Permanent link">&para;</a></h2>
-<p>The KCC (Knowledge Consistency Checker) auto-generates the replication topology. Intra-site replication is frequent and near-real-time; inter-site replication is scheduled via site links.</p>
-<p><img alt="Replication Topology diagram: Site A — London, DC-01 PDC Emulator RID Master, DC-02 Global Catalog, DC-03 Site A replica, Site B — New York" src="kroki-generated-de0989be-2c55-3112-b0f5-a881e7e3b089.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check replication health</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">replications</span> <span class="p">/</span><span class="n">v</span>
-</code></pre></div>
-<hr />
-<h2 id="dc-high-availability-design">DC High Availability Design<a class="headerlink" href="#dc-high-availability-design" title="Permanent link">&para;</a></h2>
-<p>Minimum two Domain Controllers per site:</p>
 <ul>
-<li>DC1: PDC Emulator, RID Master for the site's domain</li>
-<li>DC2: Infrastructure Master, GC (if only one domain — GC on both)</li>
-<li>Both DCs act as DNS servers for the site</li>
+<li><strong>The old DC still works?</strong> <em>Transfer</em> the role.</li>
+<li><strong>It's gone for good?</strong> <em>Seize</em> the role on another DC. <strong>Never connect the old one again.</strong> Install it new, and remove what's left of it from AD.</li>
 </ul>
-<p>There is no fixed time limit for seizing FSMO roles. Transfer them if you can. Seize them only if a transfer is impossible. Before seizing a role, confirm the old DC is permanently offline. <strong>Never reconnect it with its old roles</strong>: rebuild it or forcibly demote it, and clean up its metadata.</p>
-<hr />
-<h2 id="active-directory-database">Active Directory Database<a class="headerlink" href="#active-directory-database" title="Permanent link">&para;</a></h2>
-<p>The AD database file is <code>NTDS.DIT</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Location: C:\Windows\NTDS\NTDS.DIT
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Log files: C:\Windows\NTDS\*.log (EDB transaction logs)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>SYSVOL:    C:\Windows\SYSVOL\sysvol\&lt;domain&gt;\
+<p>Source: <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles">FSMO roles</a>.</p>
+<h2 id="how-changes-reach-other-dcs">How Changes Reach Other DCs<a class="headerlink" href="#how-changes-reach-other-dcs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How fast, by default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In the same site</td>
+<td>The first DC hears about it after 15 seconds</td>
+</tr>
+<tr>
+<td>To another site</td>
+<td>Every <strong>180 minutes</strong>. The shortest setting is 15</td>
+</tr>
+</tbody>
+</table>
+<p>So a new user at head office may be missing in a branch for up to 3 hours. That isn't a fault. For faster copies, change the site link. Source: <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-interval">the interval</a>.</p>
+<p><strong>New passwords are quicker:</strong> the PDC emulator hears about them at once. When another DC doesn't accept a password, it asks there first.</p>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># System State backup includes NTDS.DIT</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">wbadmin</span> <span class="nb">start </span><span class="n">systemstatebackup</span> <span class="n">-backupTarget</span><span class="p">:</span><span class="n">D</span><span class="p">:</span>
-</code></pre></div>
-<hr />
-<h2 id="kerberos-authentication">Kerberos Authentication<a class="headerlink" href="#kerberos-authentication" title="Permanent link">&para;</a></h2>
-<p><img alt="Kerberos Authentication diagram" src="kroki-generated-0f6380c7-c62f-3044-8726-c98f50d04416.svg" /></p>
-<hr />
-<h2 id="ldap-bind-flow">LDAP Bind Flow<a class="headerlink" href="#ldap-bind-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Active Directory — How It Works — Diagram" src="../../../../../assets/compute-windows-server-active-directory-architecture-how-it-works-diagram.svg" /></p>
-<hr />
+<p>There should be no failures. <strong>A DC that was away for too long (180 days in most forests) must not come back.</strong> It could bring back deleted objects. Install it new.</p>
+<h2 id="whats-on-the-disk">What's on the Disk<a class="headerlink" href="#whats-on-the-disk" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C:\Windows\NTDS\ntds.dit</code></td>
+<td>The database, with the password hashes of <strong>everyone</strong></td>
+</tr>
+<tr>
+<td><code>C:\Windows\NTDS\*.log</code></td>
+<td>Its logs</td>
+</tr>
+<tr>
+<td><code>C:\Windows\SYSVOL</code></td>
+<td>Group Policy files and scripts</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Protect every copy of a DC</p>
+<p>Whoever has a backup, a snapshot or the disk of a DC has all accounts. Protect it like the DC itself.</p>
+</div>
+<h2 id="how-many-dcs">How Many DCs<a class="headerlink" href="#how-many-dcs" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>At least two in each domain.</strong> With one, a broken server stops everything.</li>
+<li>Back up <strong>at least two DCs of each domain</strong>, with the <em>system state</em> (<a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-determine-how-to-recover">Microsoft</a>).</li>
+<li><strong>Two DCs aren't a backup.</strong> What's deleted on one is soon deleted on the other.</li>
+<li>Don't put other programs on a DC.</li>
+</ul>
+<p>See <a href="../../operations/backup-restore/">backup and restore</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Active Directory — Design Standards</a></li>
-<li><a href="../integrations/">Active Directory — Integrations</a></li>
-<li><a href="../../deploy/">Active Directory — Deploy</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../../security/authentication/">Authentication</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -8230,7 +8154,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:56:05 UTC"><span class="timeago" datetime="2027-01-01T20:56:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:56:05 UTC">2027-01-01</span>
   </span>
 
     
