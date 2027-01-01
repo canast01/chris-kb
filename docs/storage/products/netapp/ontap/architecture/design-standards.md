@@ -2,76 +2,121 @@
 tags:
   - architecture
   - netapp
-description: "Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist."
+description: "Rules for a new ONTAP cluster: names, basic settings, free space, limits and a checklist to finish."
 ---
 # ONTAP — Standards
 
 <div class="kb-summary">
-Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist.
+Rules for a new ONTAP cluster, so that all of them look and behave the same.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
-## Naming Conventions
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+
+n: "Names"
+b: "Basic settings"
+s: "Free space"
+p: "Protection"
+c: "Final check"
+n -> b -> s -> p -> c
+```
+
+!!! note "These are suggestions"
+    Your company's rules come first. Write down each exception, with an owner and an end date.
+
+## Names
 
 | Object | Pattern | Example |
 |---|---|---|
-| Cluster | `<site>-<platform>-cl<nn>` | `lon-affa400-cl01` |
-| Node | `<cluster-name>-0<n>` | `lon-affa400-cl01-01` |
-| HA pair | `<cluster-name>-hap<n>` | `lon-affa400-cl01-hap1` |
-| Aggregate | `<node-short>_aggr<n>_<tier>` | `cl01n01_aggr1_ssd` |
-| SVM | `<env>-<app/team>-svm` | `prod-oracle-svm`, `dev-vmware-svm` |
-| Data volume | `<svm-short>_<app>_<purpose>_<nn>` | `prodoracle_db01_data_01` |
-| Root volume | `<svm-name>_root` | `prod-oracle-svm_root` |
-| LUN | `<host>_<app>_<type>_<nn>` | `dbhost01_oracle_data_01` |
-| igroup | `<host>_<protocol>_ig` | `dbhost01_fc_ig` |
-| Snapshot policy | `<frequency>-<retention>` | `daily-7`, `hourly-24` |
-| SnapMirror policy | `<type>-<purpose>` | `async-dr`, `xdp-vault` |
-| QoS policy group | `<tier>-<env>-qos` | `gold-prod-qos`, `silver-dev-qos` |
-| Intercluster LIF | `<node-short>_ic_lif<n>` | `cl01n01_ic_lif1` |
-| Data LIF | `<svm-short>_<protocol>_lif<n>` | `prodoracle_nfs_lif1` |
+| Cluster | `<site>-<model>-cl<nn>` | `lon-a400-cl01` |
+| Local tier (aggregate) | `<node>_<type>_<nn>` | `n01_ssd_01` |
+| Storage VM | `<use>-<team>-svm` | `prod-oracle-svm` |
+| Volume | `<app>_<purpose>_<nn>` | `erp_data_01` |
+| igroup | `<host>_<protocol>` | `dbhost01_fc` |
+| Network address (LIF) | `<svm>_<protocol>_<nn>` | `prodoracle_nfs_01` |
 
-## Build Baseline
+Volume names can only have letters, numbers and `_`, and can't start with a number.
 
-- ONTAP version: track the current recommended release on the [NetApp support site](https://mysupport.netapp.com); prefer the latest 9.x GA build shown in BlueXP upgrade advisor
-- All clusters must have AutoSupport configured and confirmed sending (HTTPS preferred over SMTP)
-- Cluster-management LIF must have a resolvable DNS entry
-- NTP configured on all nodes with at least two external NTP sources
-- SNMP v3 only; no SNMP v1/v2c in production
-- SSH access to cluster management only; RSA-4096 or Ed25519 keys required; password auth disabled for admin
-- Volume space guarantee: `none` (thin provisioning) on all data volumes; fractional reserve set to 0%
-- Autogrow enabled on all volumes with an explicit maximum no greater than 2× initial size
-- Snapshot policies: default `daily-7` on data volumes; no snapshots on temp/scratch volumes
-- Aggregates: RAID-DP on AFF (SSD); RAID-DP on hybrid FAS; RAID-TEC on large SATA aggregates
+## Basic Settings
 
-## Sizing Guidelines
+| Setting | Standard | Check it |
+|---|---|---|
+| Version | The one NetApp recommends for your model, with the newest patch | `version` |
+| Time | At least 3 time servers | `cluster time-service ntp server show` |
+| AutoSupport | On, over HTTPS | `system node autosupport show -fields state,transport` |
+| Failover | Possible on every node | `storage failover show` |
+| Administrators | One account per person, with MFA. `admin` only for emergencies | `security login show` |
+| SNMP | Version 3, or off | `system snmp show` |
+| Logs | Sent to a central server | `cluster log-forwarding show` |
 
-- **Nodes per cluster**: 2–24 nodes; AFF A-series for all-flash, FAS for hybrid; ONTAP Select for software-defined deployments
-- **Aggregates**: Keep usable capacity below 90% to avoid WAFL metadata overhead and Snapshot spill-over; target 70–80% for production
-- **Volumes per SVM**: Supported up to several thousand per cluster; practical limit depends on workload mix and management overhead
-- **HA pair fan-out**: Each HA pair supports up to 12–24 disk shelves depending on platform; consult the NetApp Hardware Universe for exact limits
-- **Protocols per SVM**: An SVM can serve multiple protocols simultaneously; for security and isolation, dedicated SVMs per protocol are common in regulated environments
-- **QoS**: Set throughput floors (minimum) and ceilings (maximum) per volume or workload using adaptive QoS policies to prevent noisy-neighbor issues in mixed workload clusters
+NetApp lists its recommended versions on the [support site](https://kb.netapp.com/Support_Bulletins/Customer_Bulletins/SU2). For the security settings, see [Hardening](../security/hardening.md).
 
-## Configuration Checklist
+## Volumes
 
-- [ ] Cluster name, time zone, and NTP sources set
-- [ ] AutoSupport enabled, HTTPS delivery tested, proxy configured if needed
-- [ ] Admin account uses public-key authentication; built-in `admin` password rotated and stored in vault
-- [ ] SNMPv3 trap host configured; SNMP v1/v2 disabled
-- [ ] Cluster management LIF on dedicated management VLAN
-- [ ] Intercluster LIFs created on each node for SnapMirror and cluster peering
-- [ ] HA storage failover enabled and verified (`storage failover show`)
-- [ ] Aggregates named and within 80% capacity at build
-- [ ] Root SVM created; data SVMs created per application domain with appropriate protocol licenses
-- [ ] Broadcast domains and failover groups match physical NIC/switch topology
-- [ ] QoS adaptive policy groups created and assigned to production volumes
-- [ ] EMS email notifications configured for CRITICAL and ERROR severity events
-- [ ] SnapMirror relationships initialized for all protected volumes
+| Setting | Standard | Why |
+|---|---|---|
+| Space guarantee | `none` (thin) | Space is only used when data is written |
+| Autosize | `grow`, with a maximum | The volume doesn't fill up at night |
+| Snapshots | A policy on every volume with real data | The quickest way back after a mistake |
+| Protection against ransomware | On, if your licence has it | It notices unusual changes, and takes a snapshot |
 
----
+Thin volumes can promise more than you have. So watch the **local tier**, not only the volumes.
+
+## Free Space
+
+| Local tier is used | Do this |
+|---|---|
+| Up to 80% | Fine |
+| 80 to 90% | Order more space, or move volumes |
+| More than 90% | Act now. ONTAP gets slower, and volumes may stop growing |
+
+```bash
+storage aggregate show -fields availsize,percent-used
+```
+
+## Disk Protection
+
+ONTAP chooses this by itself: RAID-DP for SSDs, and RAID-TEC for big, slow disks from 6 TB. **Keep the default.** It survives two or three broken disks. See [NetApp's page](https://docs.netapp.com/us-en/ontap/disks-aggregates/default-raid-policies-aggregates-concept.html).
+
+## Limits
+
+| Cluster | Nodes at most |
+|---|---|
+| Only files (NFS, SMB) | 24 |
+| With block storage (FC, iSCSI, NVMe) | 12 |
+
+Everything else depends on the model. Look it up in the [Hardware Universe](https://hwu.netapp.com/).
+
+## Speed Limits (QoS)
+
+One busy volume can slow down the others. **Adaptive QoS** sets a limit that grows with the volume. Three policies are ready to use:
+
+| Policy | Expected, for each TB | At most, for each TB |
+|---|---|---|
+| `extreme` | 6,144 IOPS | 12,288 IOPS |
+| `performance` | 2,048 IOPS | 4,096 IOPS |
+| `value` | 128 IOPS | 512 IOPS |
+
+## Final Check
+
+- [ ] Names follow the pattern
+- [ ] Time, DNS and the central login work
+- [ ] An AutoSupport test arrived
+- [ ] `storage failover show` says `true` for every node, and a failover was tested
+- [ ] Each network address can move to another port
+- [ ] Every volume has snapshots, and important ones have a copy on another system
+- [ ] Alarms arrive by mail
+- [ ] `system health alert show` is empty
+- [ ] The password of `admin` is in the password safe
 
 ## See also
 
-- [Ontap — How It Works](../how-it-works/)
-- [Ontap — Integrations](../integrations/)
+- [ONTAP — How It Works](how-it-works.md)
+- [ONTAP — Deploy](../deploy/index.md)
+- [ONTAP — Hardening](../security/hardening.md)

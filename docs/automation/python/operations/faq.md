@@ -1,59 +1,128 @@
 ---
 tags:
+  - automation
   - python
-  - faq
   - operations
-description: "Common questions about Python operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Python for admins: versions, environments, packages, logging and slow scripts."
 ---
-# Python — Frequently Asked Questions
-
-*Applies to: Python 3.x*
+# Python — Questions
 
 <div class="kb-summary">
-Common questions about Python operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about running Python scripts, with links to the steps.
+
+*Applies to: Python 3.13 to 3.15*
 </div>
 
-## General
+## Versions
 
-**Q: What Python version is recommended for new infrastructure tooling?**
-A: A currently supported release. As of 2026-11-26, 3.15 and 3.14 receive bugfix releases and 3.11–3.13 receive security fixes only; 3.10 reached end of life on 2026-10-01, 3.9 on 2025-10-31 and 3.8 on 2024-10-07 ([status of Python versions](https://devguide.python.org/versions/)). Python has no LTS releases. Check with `python3 --version` or `python3 -c 'import sys; print(sys.version)'`.
+**Q: Which version should I use?**
 
-**Q: How do I check the current Python version?**
-A: `python3 --version`
+One that still gets fixes. As of November 2026:
 
-## Configuration
+| Version | State |
+|---|---|
+| 3.15 and 3.14 | All fixes. **Use one of these for new scripts** |
+| 3.11 to 3.13 | Only security fixes |
+| 3.10 and older | Out of support |
 
-**Q: What is the recommended virtual environment approach?**
-A: `venv` (stdlib) for simple projects. `poetry` or `pdm` for dependency management with lockfiles. Avoid `conda` in production infrastructure tooling unless data science libraries require it.
+See the [official list](https://devguide.python.org/versions/). Python has no LTS versions.
 
-**Q: How do I enable structured logging in a Python automation script?**
-A: Use the `logging` stdlib with `logging.basicConfig(format='%(asctime)s %(levelname)s %(message)s', level=logging.INFO)`. For JSON logs, use `python-json-logger`.
+**Q: Can I use the Python that came with Linux?**
 
-## Operations
+For small scripts, yes. But don't change it, and don't install packages into it: the system needs it. Make your own environment instead.
 
-**Q: How do I upgrade a Python automation tool across all hosts without downtime?**
-A: Use a blue/green deployment: install new version in a new venv, test, then update the symlink. For cron-driven tools, deploy outside the cron window.
+## Packages
 
-**Q: What is the correct procedure to add a new Python dependency?**
-A: Add to `pyproject.toml` or `requirements.in`, regenerate the lockfile (`pip-compile`), test in a fresh venv, then deploy. Never `pip install` directly on production without a lockfile update.
+**Q: `error: externally-managed-environment`. What does it mean?**
 
-## Troubleshooting
+Your Linux protects its own Python. Make an environment, and install there:
 
-**Q: Script shows 'DeprecationWarning: datetime.datetime.utcnow()'. What does it mean?**
-A: Python 3.12 deprecated `datetime.utcnow()` and `datetime.utcfromtimestamp()` ([What's New in 3.12](https://docs.python.org/3/whatsnew/3.12.html)). Replace with `datetime.now(timezone.utc)` which returns a timezone-aware object and is the correct approach going forward.
+```bash
+python3 -m venv ~/venvs/tools
+~/venvs/tools/bin/python -m pip install requests
+```
 
-**Q: Script is slow processing large data sets — where do I start?**
-A: Profile with `cProfile` or `py-spy`. Check for unnecessary loops over large lists (use generators). Consider `multiprocessing.Pool` for CPU-bound work. For I/O-bound, use `asyncio`.
+Don't use `--break-system-packages`. It means what it says.
 
-## Backup and Recovery
+**Q: How do I get the same packages on every server?**
 
-**Q: How often should I back up Python scripts and configuration?**
-A: All code in Git with pinned lockfiles (`requirements.txt` or `poetry.lock`). Configuration in a secrets manager. Commit lockfile changes alongside dependency updates.
+Write down the exact versions in a file, and keep it in Git. See [Install & Upgrade](install-upgrade/index.md).
 
-**Q: Can I restore a deleted function without a full repo restore?**
-A: Yes — `git log --all -S 'def function_name'` finds the commit where it existed. Use `git show <hash>:path/file.py` to recover it.
+**Q: How do I update a tool without downtime?**
 
-## See Also
+1. Make a **second** environment with the new version.
+2. Test the tool there.
+3. Change the service or the scheduled job to the new one.
+4. Keep the old one for a week. To go back, just change the path again.
 
-- [Python Operations](index.md)
-- [Python Troubleshooting](../../troubleshooting//)
+## Problems
+
+**Q: `ModuleNotFoundError`, but I installed it.**
+
+It's in another environment. Ask the Python that runs the script:
+
+```bash
+<path_to_python> -m pip list
+```
+
+In scheduled jobs, always write the full path to Python.
+
+**Q: `datetime.utcnow() is deprecated`. What do I do?**
+
+It still works, but it forgets the time zone. Use this:
+
+```python
+from datetime import UTC, datetime
+
+now = datetime.now(UTC)
+```
+
+**Q: `CERTIFICATE_VERIFY_FAILED`. Can I switch the check off?**
+
+No. Then anyone in between can read your passwords. Give Python the certificate of your company:
+
+```bash
+export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+```
+
+On Red Hat, it's `/etc/pki/tls/certs/ca-bundle.crt`.
+
+**Q: My script is slow. Where do I start?**
+
+Measure first:
+
+```bash
+python -m cProfile -s cumulative script.py | head -30
+```
+
+| It waits for | Try |
+|---|---|
+| Many servers or web requests | `concurrent.futures.ThreadPoolExecutor` |
+| The processor | `ProcessPoolExecutor` |
+| A huge file | Read it line by line, not all at once |
+
+**Q: Should I use `print()` or `logging`?**
+
+`logging`, for everything that runs without you. It adds the time and how serious it is.
+
+## Backup
+
+**Q: What do I have to save?**
+
+The scripts and the list of versions, in Git. Not the environment: you can build it again. Passwords belong in a password safe, **never in Git**.
+
+**Q: I deleted a function weeks ago. Can I get it back?**
+
+Yes, if it was in Git:
+
+```bash
+git log --oneline -S 'def my_function' -- script.py
+git show <commit>^:script.py
+```
+
+The first line lists the changes. The newest one is where it was deleted. The `^` shows the file just before.
+
+## See also
+
+- [Python — Operations](index.md)
+- [Python — Troubleshooting](../troubleshooting/index.md)

@@ -1,59 +1,104 @@
 ---
 tags:
-  - dell-unity
-  - faq
+  - dell
   - operations
-description: "Common questions about Dell Unity operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - storage
+  - unity
+description: "Short answers about Dell Unity: versions, upgrades, snapshots, replication, full pools and backup."
 ---
-# Dell Unity — Frequently Asked Questions
-
-*Applies to: Dell EMC Storage*
+# Dell Unity — Questions
 
 <div class="kb-summary">
-Common questions about Dell Unity operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about Dell Unity, with links to the steps.
+
+*Applies to: Dell Unity XT with OE 5.5*
 </div>
 
-## General
+## Versions
 
-**Q: What Unity OS version is recommended?**
-A: Unity OS 5.4.x is the current recommendation. Check via Unisphere for Unity: System → Software. Apply the latest OE (Operating Environment) patch before any production deployment.
+**Q: Which version should I run?**
 
-**Q: How do I check the current Dell Unity version?**
-A: `Unisphere for Unity → System → Software`
+**5.5.5.** Dell recommends it since December 2026. Before that it was 5.5.4. See the [release notes](../release-notes.md), and check Dell's list before you upgrade.
 
-## Configuration
+**Q: How do I see my version?**
 
-**Q: What is the default snapshot schedule and when should it change?**
-A: No default snapshot schedule is configured. Create protection schedules under Protection → Snapshots → Schedule. Minimum recommended: hourly snapshots retained for 24 hours, daily for 7 days, weekly for 4 weeks.
+In Unisphere: *Settings (the gear) → Software and Licenses → Software Upgrades*.
 
-**Q: How do I enable Unity Metro Sync for synchronous replication?**
-A: Requires two Unity arrays and a Metro Sync licence. Configure via Unisphere: Protection → Replication → Add Replication Session. Select Synchronous mode. Ensure RTT < 5ms between arrays for acceptable performance.
+**Q: Can I still buy one?**
 
-## Operations
+According to resellers, not the all-flash models. Service goes on for years. See [the overview](../../index.md).
 
-**Q: How do I upgrade Unity OS without downtime?**
-A: Unity supports non-disruptive upgrades (NDU). Via Unisphere: System → Software → Upgrade. Storage processors upgrade sequentially; I/O fails over to the peer SP during each SP's upgrade. Typically completes in 30-60 minutes.
+## Daily Work
 
-**Q: What is the correct procedure to provision a new LUN on Unity?**
-A: Unisphere: Storage → Block → LUNs → Create LUN. Set name, pool, size, and host access. For thin provisioning, select 'Thin' and set the size limit. Assign the LUN to a host via the Access tab.
+**Q: How do I upgrade without downtime?**
 
-## Troubleshooting
+1. Run *Perform Health Checks* some days before, on the same page. Fix what it finds.
+2. Check that **every host has paths to both storage processors**. They restart one after the other.
+3. *Start Upgrade*, at a quiet time. File shares over SMB can stop for a moment.
 
-**Q: Unity shows 'Storage Pool nearly full'. What does it mean?**
-A: Usable pool capacity is above 85%. Thin-provisioned LUNs may fail writes if the pool reaches 100%. Add drives to the pool (Unisphere: Storage → Pools → Add Capacity) or delete unnecessary data/snapshots.
+Do you replicate? Then upgrade the backup site first. See [Install & Upgrade](install-upgrade.md).
 
-**Q: Unity I/O latency increased — where do I start?**
-A: Check Unisphere Performance tab for per-LUN and per-pool metrics. Review cache utilisation (SSD cache should be >50% hit rate). Check for heavy snapshot operations. Review host queue depth settings.
+**Q: How do I make a new LUN?**
 
-## Backup and Recovery
+*Storage → Block → LUNs → +*. See [Create a LUN](procedures.md#create-a-lun).
 
-**Q: How often should I back up Unity configuration?**
-A: Weekly via Unisphere: System → Service → Export Configuration. Back up before any OE upgrade or configuration change. Store off-array.
+**Q: Are there snapshots by default?**
 
-**Q: Can I restore a single LUN from a Unity snapshot?**
-A: Yes — Unisphere: Protection → Snapshots → select snapshot → Restore (restores in-place) or Create LUN from Snapshot (creates a new LUN from the snapshot). Restoring in-place overwrites current data.
+Don't count on it. Look at the *Snapshot Schedule* of each LUN and file system. See [Create a snapshot schedule](procedures.md#create-a-snapshot-schedule).
 
-## See Also
+## Replication
 
-- [Dell Unity Operations](index.md)
-- [Dell Unity Troubleshooting](../../../../troubleshooting/index.md)
+**Q: What's the difference between asynchronous and synchronous?**
+
+| | Asynchronous | Synchronous |
+|---|---|---|
+| Data you can lose | The last minutes | None, as long as both are in sync |
+| Connection | Network | Fibre Channel, less than 10 ms there and back |
+| Good for | Long distances | Two sites close to each other |
+
+**MetroSync** is Dell's name for the synchronous kind for **files**. LUNs can also be copied synchronously. Every write waits for the other site, so distance costs speed. See [Dell's paper](https://www.dell.com/en-us/infohub/articles/dell-unity-replication-technologies).
+
+## Problems
+
+**Q: The pool is almost full. What now?**
+
+Act quickly. At 100%, writes fail and hosts can lose their disks.
+
+1. Delete old snapshots.
+2. Move or delete data that nobody needs.
+3. Add drives. See [Expand a pool](procedures.md#expand-a-pool).
+
+Set the warning lower, so that you have time: *Storage → Pools → Edit → Usage → Capacity → Alert Threshold*. You can choose 50 to 84%.
+
+**Q: It's slow. Where do I start?**
+
+1. *System → Performance*: is it one LUN, one pool, or all of it?
+2. Is one storage processor much busier than the other?
+3. Do snapshots, replication or a rebuild run at the same time?
+4. Do all hosts have all their paths?
+
+## Backup
+
+**Q: Can I back up the settings, and restore them?**
+
+You can save them: *Service → Service Tasks → Save Configuration*. Do it after each big change, and store the file somewhere else.
+
+**But you can't restore the file yourself.** Only Dell Support can work with it. So also write down your setup. Dell explains it in [this article](https://www.dell.com/support/kbdoc/en-us/000022810/dell-emc-unity-configuration-files-backup-best-practice).
+
+**Q: Can I get back a single LUN from a snapshot?**
+
+Yes, in two ways:
+
+- **Restore:** the whole LUN goes back. **Everything written since then is lost**
+- **Attach the snapshot to a host**, and copy only the files you need. This is safer
+
+See [Restoring from a snapshot](backup-restore.md#restoring-from-a-snapshot).
+
+**Q: Are snapshots a backup?**
+
+No. They're on the same system. If it breaks, both are gone.
+
+## See also
+
+- [Dell Unity — Operations](index.md)
+- [Dell Unity — Troubleshooting](../troubleshooting/index.md)

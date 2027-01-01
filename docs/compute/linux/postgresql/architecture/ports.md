@@ -6,75 +6,101 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster."
+description: "Which firewall ports PostgreSQL needs for apps, replicas, PgBouncer, Patroni, etcd and monitoring."
 ---
-# PostgreSQL — Ports and Network Requirements
+# PostgreSQL — Ports
 
 <div class="kb-summary">
-Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster.
+The ports PostgreSQL uses, who needs them, and how to test them.
 
-*Applies to: PostgreSQL 14+ / Patroni 3.x*
+*Applies to: PostgreSQL 15 to 19 on Linux*
 </div>
 
-## Inbound — Client Connections
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 5432 | TCP | Application servers, DBA workstations | PostgreSQL standard client connections |
-| 6432 | TCP | Application servers | pgBouncer connection pooler (if deployed in front of PostgreSQL) |
+a: "App servers"
+h: "HAProxy"
+p: "Primary"
+r: "Replica"
+e: "etcd: who\nis the primary?"
+a -> h: "5000"
+h -> p: "5432"
+r -> p: "5432"
+p -> e: "2379"
+r -> e: "2379"
+```
 
-## Streaming Replication (Primary to Replica)
+This picture shows a cluster with Patroni. With one server, you only need port 5432.
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 5432 | TCP | Replica → Primary | WAL streaming replication — replica connects to primary on 5432 |
+## The Ports
 
-## Patroni HA (Cluster Management)
+| Port | Who connects | What it's for |
+|---|---|---|
+| **5432** | App servers, administrators, replicas | Normal connections and replication |
+| 6432 | App servers | PgBouncer, if you use it |
+| 9187 | Prometheus | `postgres_exporter`, if you installed it |
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 8008 | TCP | Patroni nodes (and HAProxy health check) | Patroni REST API — leader election, health check |
-| 2379 | TCP | Patroni → etcd cluster | etcd client port (consensus store for Patroni) |
-| 2380 | TCP | etcd nodes ↔ etcd nodes | etcd peer replication |
-| 5000 | TCP | App servers → HAProxy | HAProxy write VIP (primary) |
-| 5001 | TCP | App servers → HAProxy | HAProxy read VIP (replica) |
+A replica connects **to the primary**. After a failover the roles change, so open 5432 in both directions.
 
-## Monitoring
+## Patroni
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 9187 | TCP | Prometheus server | postgres_exporter — PostgreSQL metrics |
+| Port | Between | What it's for |
+|---|---|---|
+| 8008 | HAProxy and the other members to Patroni | Asks who is the primary |
+| 2379 | Patroni to etcd | Stores who is the primary |
+| 2380 | Between the etcd servers | etcd keeps itself in sync |
+| 5000 | App servers to HAProxy | Goes to the primary |
+| 5001 | App servers to HAProxy | Goes to the replicas |
 
-## Firewall Zone Summary
+5000 and 5001 are only the usual choice from Patroni's examples. Look in your `haproxy.cfg`.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| App servers | PostgreSQL / pgBouncer | 5432 or 6432 | Client connections |
-| PostgreSQL replica | PostgreSQL primary | 5432 | Streaming replication |
-| Patroni nodes | etcd | 2379 | Cluster consensus |
-| etcd nodes | etcd nodes | 2380 | etcd peer replication |
-| HAProxy health | Patroni | 8008 | Leader detection |
-| Prometheus | PostgreSQL | 9187 | Metrics |
+!!! warning "Protect 8008 and 2379"
+    Whoever reaches etcd can change which server is the primary. With Patroni's port, they can restart a server. Allow only the cluster itself and HAProxy, and turn on passwords and TLS for both.
+
+## Two Locks, Not One
+
+An open firewall isn't enough. PostgreSQL has its own two settings:
+
+| Setting | File | What it does |
+|---|---|---|
+| `listen_addresses` | `postgresql.conf` | On which address it listens. The default is only `localhost`. Needs a restart |
+| A line for each client | `pg_hba.conf` | Who may log in, from where, and how. Needs a reload |
 
 ## Verify
 
+On the server:
+
 ```bash
-# From app server
-psql -h <postgres-host> -U appuser -d appdb -c "SELECT version();"
+ss -tlnp | grep -E '5432|6432|8008|2379'
+```
 
-# Test pgBouncer
-psql -h <postgres-host> -p 6432 -U appuser -d pgbouncer -c "SHOW POOLS;"
+From an app server:
 
-# Patroni cluster status
-patronictl -c /etc/patroni/config.yml list
+```bash
+pg_isready -h <server> -p 5432
+psql "host=<server> dbname=<database> user=<user> sslmode=require" -c "SELECT version();"
+```
 
-# Replication lag
-psql -c "SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
+| Answer | Meaning |
+|---|---|
+| `accepting connections` | Firewall and address are fine |
+| `no response` | A firewall drops it |
+| `no pg_hba.conf entry for host` | The network is fine. A line in `pg_hba.conf` is missing |
+
+For a cluster, and for the replicas:
+
+```bash
+patronictl -c /etc/patroni/patroni.yml list
+psql -c "SELECT client_addr, state, sync_state FROM pg_stat_replication;"
 ```
 
 ## See also
 
-- [PostgreSQL — Architecture](../how-it-works/)
-- [PostgreSQL — Operations](../../operations/)
-- [MySQL — Ports](../../mysql/architecture/ports.md)
+- [PostgreSQL — How It Works](how-it-works.md)
+- [PostgreSQL — Hardening](../security/hardening.md)
 - [Linux — Ports](../../architecture/ports.md)

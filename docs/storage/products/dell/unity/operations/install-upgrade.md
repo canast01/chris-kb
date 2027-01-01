@@ -32,8 +32,8 @@ From Dell's [Unity OE Matrix (KB 000020641)](https://www.dell.com/support/kbdoc/
 
 | Unity OE | Release date | Recommended code (target) | Notes (Dell) |
 |---|---|---|---|
-| 5.5.5.0.5.073 | 1 Oct 2026 | | 5.5 SP5 (latest) |
-| 5.5.4.0.5.037 | 28 May 2026 | **24 Aug 2026 → present** | 5.5 SP4; see Note 4 |
+| 5.5.5.0.5.073 | 1 Oct 2026 | **Dec 2026 → present** | 5.5 SP5 (latest) |
+| 5.5.4.0.5.037 | 28 May 2026 | 24 Aug 2026 → Dec 2026 | 5.5 SP4; see Note 4 |
 | 5.5.3.0.5.057 | 12 Feb 2026 | | 5.5 SP3; see Note 4 |
 | 5.5.2.0.5.014 | 29 Oct 2025 | 26 Jan 2026 → 24 Aug 2026 | 5.5 SP2 |
 | 5.5.0.0.5.259 | 26 Mar 2025 | | Minor release; see Note 3 |
@@ -43,7 +43,8 @@ From Dell's [Unity OE Matrix (KB 000020641)](https://www.dell.com/support/kbdoc/
 - **Note 4:** before upgrading to OE 5.5.3 or later, convert the Unity licence from `.LIC` to `.XML` format
 - Dell's matrix also notes that Unity XT (x80/F) models need at least OE 5.0
 
-Check the matrix for the current recommended code before you plan; it changes.
+The matrix still named 5.5.4 in October. Dell's [list of recommended versions](https://www.dell.com/support/kbdoc/en-us/000205512) changed to 5.5.5 on
+15 December 2026. Check that list before you plan; it changes.
 
 ## Upgrade Steps
 

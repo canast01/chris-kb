@@ -1,59 +1,98 @@
 ---
 tags:
-  - vmware
-  - faq
   - operations
-description: "Common questions about VMware vSphere operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - vmware
+description: "Short answers about vSphere: versions, support dates, upgrades, HA, DRS, slow vCenter and backup."
 ---
-# VMware vSphere — Frequently Asked Questions
-
-*Applies to: VMware vSphere 7.x / 8.x*
+# VMware — Questions
 
 <div class="kb-summary">
-Common questions about VMware vSphere operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to questions about vSphere as a whole, with links to the pages for each product.
+
+*Applies to: vSphere 9.x (VCF/VVF 9) and vSphere 8.0 U3 (support ends 2027-10-11)*
 </div>
 
-## General
+## Versions
 
-**Q: How do I get a consolidated version view across a vSphere environment?**
-A: vCenter → Menu → Lifecycle Manager → Cluster Compliance shows all host patch levels. For vCenter itself: vCenter → Administration → Deployment → System Configuration → Nodes → Software Version.
+**Q: Which version should I use?**
 
-**Q: How do I check the current VMware vSphere version?**
-A: `vCenter → Administration → Deployment → System Configuration → Software Version`
+9.x for new systems, if your hardware supports it. On 8, use the newest patch of 8.0 U3. **vSphere 7 has been out of support since October 2025.**
 
-## Configuration
+**Q: Where do I see the version of everything?**
 
-**Q: What is the default DRS automation level and when should it change?**
-A: DRS defaults to 'Fully Automated' for new clusters. Use 'Partially Automated' for production clusters where you want to approve vMotion recommendations before execution. Use 'Manual' only for troubleshooting.
+| What | Where |
+|---|---|
+| vCenter | *vCenter → Summary* |
+| Hosts | *vCenter → Hosts & Clusters → Hosts*, and add the column *Version* |
+| Is a host up to date? | *Cluster → Updates* |
 
-**Q: How do I enable vSphere Tanzu (Workload Management) on a cluster?**
-A: vCenter → Workload Management → Enable. Select the cluster, configure the supervisor network (NSX or VDS-based), and Kubernetes API endpoint. Requires vSphere 7.0+ with Enterprise Plus licence and NSX or VDS-based networking.
+With PowerCLI:
 
-## Operations
+```powershell
+$global:DefaultVIServers | Select-Object Name, Version, Build
+Get-VMHost | Select-Object Name, Version, Build | Sort-Object Build
+```
 
-**Q: How do I plan and execute a vSphere upgrade from 7.x to 8.x?**
-A: Upgrade order: vCenter first, then ESXi hosts. Check compatibility matrix (HCL, guest OS, solutions). Use vLCM for ESXi upgrades. Upgrade one cluster at a time. Test VMs on upgraded hosts before decommissioning old hosts.
+**Q: Can I go straight from 7 to 9?**
 
-**Q: What is the correct procedure to add a new cluster to vCenter?**
-A: vCenter → Datacenter → New Cluster. Configure DRS, HA, and vSAN settings. Add hosts. Apply cluster host profile. Configure storage and networking. Run cluster quickstart for guided setup.
+No. Go to 8.0 U3 first, then to 9. vCenter 9 also can't manage ESXi 7 hosts. See [Broadcom's overview](https://blogs.vmware.com/cloud-foundation/2025/06/23/vsphere-in-vcf-9-0-whats-new).
 
-## Troubleshooting
+**Q: In which order do I upgrade?**
 
-**Q: vCenter shows 'HA host isolated'. What does it mean?**
-A: The host cannot reach the HA management network. vSphere HA isolation response may restart VMs on the isolated host on other hosts. Check management network connectivity. Configure isolation addresses (isolation.address) to reduce false positives.
+vCenter, then the hosts, then VMware Tools, and last the virtual hardware version. See [vCenter — Install & Upgrade](../products/vcenter/operations/install-upgrade.md).
 
-**Q: vCenter performance degraded after a large environment expansion — where do I start?**
-A: Check VCSA resource utilisation (vcenter-cli shell: `df -h`, `top`). Consider upgrading VCSA hardware profile for large environments (25K+ VMs requires Large or X-Large deployment). Review vCenter statistics level — level 3/4 increases DB load.
+## Clusters
 
-## Backup and Recovery
+**Q: Which DRS setting is right?**
 
-**Q: How often should I back up vCenter?**
-A: Daily file-based backup: VCSA Management UI → Backup. Include database and seat data. Store remote (NFS/SFTP). Test restore quarterly using the VCSA restore wizard. Never use VM snapshots as the sole vCenter backup method.
+*Fully automated*, with the threshold in the middle. It balances the load, and empties hosts for updates. *Manual* only makes sense while you look for a fault.
 
-**Q: Can I restore vCenter without restoring the ESXi hosts?**
-A: Yes — VCSA restore is independent of ESXi hosts. Restore VCSA to a new appliance; it reconnects to existing ESXi hosts automatically. VMs continue running on ESXi during vCenter restore (EVC mode may need re-verification).
+**Q: What does "host isolated" mean?**
 
-## See Also
+The host runs, but its management network is cut off. It doesn't reach the other hosts, and it can't ping its gateway.
 
-- [VMware vSphere Operations](index.md)
-- [VMware vSphere Troubleshooting](troubleshooting/index.md)
+- By default, the virtual machines **keep running** on it
+- You can change this under *Cluster → Configure → vSphere Availability → Host Isolation*
+- Can't your gateway be pinged? Then set another address with `das.isolationaddress0`. Broadcom shows [how](https://knowledge.broadcom.com/external/article?legacyId=1002117)
+
+**Q: How do I add a new cluster?**
+
+1. *Right-click the datacenter → New Cluster*. Turn on DRS and HA.
+2. Choose to manage all hosts with a single image.
+3. Add the hosts.
+4. Set up networks and storage.
+5. Test it: move a machine, and pull a cable.
+
+See [Standards](../products/vcenter/architecture/design-standards.md).
+
+## Problems
+
+**Q: vCenter is down. Are my virtual machines down too?**
+
+No. They keep running, and HA still restarts them. You just can't manage them in one place. See [vCenter outage](runbooks/vcenter-outage.md).
+
+**Q: vCenter got slow after we added many hosts.**
+
+- `https://<vcenter>:5480 → Monitor`: are processor, memory or a disk full?
+- Is the appliance big enough for the number of hosts and machines? See [configuration maximums](https://configmax.broadcom.com/)
+- Is the statistics level above 1? *vCenter → Configure → General → Statistics*. Higher levels fill the database
+- Which tool asks vCenter all the time? Monitoring and backup are common ones
+
+**Q: A virtual machine is slow. Where do I start?**
+
+See [VM performance](troubleshooting/vm-performance-issue.md).
+
+## Backup
+
+**Q: How do I back up vCenter?**
+
+Every day, with the built-in backup: `https://<vcenter>:5480 → Backup`. Store it on another system, and test the restore. A snapshot isn't a backup. See [vCenter backup](runbooks/vcenter-backup.md).
+
+**Q: Can I restore vCenter without touching the hosts?**
+
+Yes. The restore makes a new appliance, and connects to the hosts again. The virtual machines keep running. **Switch the old vCenter off first.** What changed since the backup is missing, such as new machines. You have to add them again.
+
+## See also
+
+- [VMware — Operations](index.md)
+- [VMware — Troubleshooting](troubleshooting/index.md)

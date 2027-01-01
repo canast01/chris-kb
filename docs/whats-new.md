@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Networking, security and questions pages rewritten
+
+- **[Networking troubleshooting](networking/troubleshooting/index.md)** was a list of commands without explanations. Now it's seven steps, from the cable to the packet size.
+- **[Security troubleshooting](security/troubleshooting/index.md):** the file names for Duo were wrong. It now also warns that Duo lets people in with only a password when it can't be reached, unless you change that.
+- **[Log retention](security/operations/log-retention/index.md):** how to set it in Splunk, Elasticsearch, Graylog and Linux, and two traps that delete logs too early or never.
+- **Ports for [MySQL](compute/linux/mysql/architecture/ports.md) and [PostgreSQL](compute/linux/postgresql/architecture/ports.md):** new MySQL clusters use another port than the old page said.
+- **[ONTAP standards](storage/products/netapp/ontap/architecture/design-standards.md)** and the questions pages for Python, Dell Unity, NetApp and VMware are new. A saved Unity configuration can't be restored by you, only by Dell.
+
 ### 2026-12-31 — Fourteen more VMware pages rewritten
 
 - **vSAN ports:** the old lists had a port that vSAN doesn't use, and left out the one that keeps the cluster together. If you built firewall rules from them, [compare them now](virtualization/vmware/products/vsan/architecture/ports.md). The ports for Fault Tolerance were wrong too.

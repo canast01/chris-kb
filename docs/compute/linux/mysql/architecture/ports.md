@@ -6,64 +6,94 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin."
+description: "Which firewall ports MySQL needs for apps, administrators, clusters, MySQL Router and monitoring."
 ---
-# MySQL — Ports and Network Requirements
+# MySQL — Ports
 
 <div class="kb-summary">
-Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin.
+The ports MySQL uses, who needs them, and how to test them.
 
-*Applies to: MySQL 8.x Community / Enterprise*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
 
-## Inbound — Client Connections
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 3306 | TCP | Application servers, DBA workstations | MySQL classic protocol — standard SQL connections |
-| 33060 | TCP | Application servers (X DevAPI clients) | MySQL X Protocol — document store, async queries |
-| 33062 | TCP | Admin workstations | MySQL admin port — reserved for management connections even under max_connections limit |
+a: "App servers"
+r: "MySQL Router"
+d: "MySQL servers"
+o: "Other members\nof the cluster"
+a -> r: "6446, 6447, 6450"
+r -> d: "3306"
+d <-> o: "3306"
+```
 
-## MySQL InnoDB Cluster / Group Replication (Node-to-Node)
+Without a cluster there's no router. The app then connects straight to port 3306.
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 3306 | TCP | Cluster members | Standard MySQL port used for group replication seed |
-| 33061 | TCP | Cluster members | Group Replication internal communication |
-| 6446 | TCP | MySQL Router → primary | MySQL Router write port |
-| 6447 | TCP | MySQL Router → replicas | MySQL Router read port |
+## The Ports
 
-## Monitoring
+| Port | Who connects | What it's for |
+|---|---|---|
+| **3306** | App servers, administrators, replicas | Normal connections and replication |
+| 33060 | Apps with the X Protocol | On by default. If nobody uses it, set `mysqlx=OFF` |
+| 33062 | Administrators | A spare door when all connections are used up. **Off** until you set `admin_address` |
+| 9104 | Prometheus | `mysqld_exporter`, if you installed it |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 9104 | TCP | Prometheus server | mysqld_exporter — MySQL metrics |
+Don't open 3306 to everyone. Allow only the app servers and the administrators.
 
-## Firewall Zone Summary
+## InnoDB Cluster
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| App servers | MySQL | 3306 | Restrict to app server IPs only |
-| Admin workstations | MySQL | 3306, 33062 | DBA access |
-| Cluster nodes | Cluster nodes | 3306, 33061 | Group replication — bidirectional |
-| Prometheus | MySQL | 9104 | Metrics scrape |
+| Port | Between | What it's for |
+|---|---|---|
+| 3306 | All members, both ways | Group Replication. New clusters use this port since 8.0.27 |
+| 33061 | All members, both ways | Only for older clusters, or if you chose `XCOM` |
+
+Which one does yours use?
+
+```sql
+SELECT @@group_replication_communication_stack, @@group_replication_local_address;
+```
+
+## MySQL Router
+
+| Port | Goes to |
+|---|---|
+| 6446 | The main server: read and write |
+| 6447 | The other servers: only read |
+| 6450 | The router decides for each request |
+| 6448 and 6449 | The same as 6446 and 6447, for the X Protocol |
+
+Often the router runs on the app server. Then these ports don't have to go through a firewall. All ports are in [MySQL's port reference](https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html).
 
 ## Verify
 
+On the MySQL server, see what listens, and on which address:
+
 ```bash
-# From app server
-nc -zv <mysql-host> 3306
+ss -tlnp | grep mysqld
+```
 
-# From DBA workstation
-mysql -h <mysql-host> -u root -p -e "SELECT @@version;"
+`127.0.0.1:3306` means that only the server itself can connect. Change `bind-address` if others need it.
 
-# Cluster health check
-mysqlsh admin@<cluster-host>:3306 -- cluster status
+From an app server:
+
+```bash
+nc -zv <mysql_server> 3306
+mysql -h <mysql_server> -u <app_user> -p --ssl-mode=REQUIRED -e "SELECT CURRENT_USER(), @@version;"
+```
+
+For a cluster:
+
+```bash
+mysqlsh <admin>@<mysql_server>:3306 -- cluster status
 ```
 
 ## See also
 
-- [MySQL — Architecture](../how-it-works/)
-- [MySQL — Operations](../../operations/)
+- [MySQL — How It Works](how-it-works.md)
+- [MySQL — Hardening](../security/hardening.md)
 - [Linux — Ports](../../architecture/ports.md)
-- [PostgreSQL — Ports](../../postgresql/architecture/ports.md)

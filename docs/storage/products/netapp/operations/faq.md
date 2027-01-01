@@ -1,59 +1,93 @@
 ---
 tags:
   - netapp
-  - faq
   - operations
-description: "Common questions about NetApp operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+  - storage
+description: "Short answers about NetApp systems: new product names, versions, risks, tiering and disaster recovery."
 ---
-# NetApp — Frequently Asked Questions
-
-*Applies to: NetApp ONTAP 9.x*
+# NetApp — Questions
 
 <div class="kb-summary">
-Common questions about NetApp operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to questions about all your NetApp systems together. For ONTAP itself, see its own questions page.
+
+*Applies to: NetApp ONTAP, NetApp Console and Digital Advisor*
 </div>
 
-## General
+## Names
 
-**Q: How do I determine which NetApp products are deployed and their versions?**
-A: Use BlueXP (console.bluexp.netapp.com) → Inventory for a unified view. For ONTAP: `version` CLI. For StorageGRID: Grid Manager → Nodes → Software Version. For E-Series: SANtricity System Manager → About.
+**Q: Where are BlueXP and Active IQ?**
 
-**Q: How do I check the current NetApp version?**
-A: `BlueXP → Inventory → Software Versions`
+They have new names:
 
-## Configuration
+| Old | New |
+|---|---|
+| BlueXP | [NetApp Console](https://docs.netapp.com/us-en/console-family/), since October 2025 |
+| Active IQ Digital Advisor | [Digital Advisor](https://docs.netapp.com/us-en/active-iq/) |
+| BlueXP disaster recovery | [NetApp Disaster Recovery](https://docs.netapp.com/us-en/data-services-disaster-recovery/) |
 
-**Q: What is the default AutoSupport configuration and when should it change?**
-A: AutoSupport sends telemetry to NetApp and your support team. Default is HTTPS to NetApp. Enable email notifications for your team: `autosupport modify -mail-hosts <smtp> -to <team@company.com>`. Never disable AutoSupport in production.
+**Active IQ Unified Manager** is something else: it runs in your own data centre and watches your clusters.
 
-**Q: How do I enable BlueXP data tiering to object storage?**
-A: In BlueXP → Tiering, connect your ONTAP cluster. Select the volumes to tier. Choose S3, Azure Blob, or StorageGRID as the target. BlueXP automatically moves cold data (configurable cooldown period) to object storage.
+## Overview
 
-## Operations
+**Q: How do I see all my systems and their versions?**
 
-**Q: How do I plan a NetApp portfolio upgrade across multiple product generations?**
-A: Upgrade ONTAP first (it provides the most compatibility guarantees). Then upgrade SnapCenter. Finally upgrade monitoring tools (InsightIQ, Active IQ). Review the NetApp Interoperability Matrix (IMT) before each upgrade.
+In **Digital Advisor**. It knows every system that sends AutoSupport messages. On a single cluster, type `version`.
 
-**Q: What is the correct procedure to add a new NetApp system to BlueXP?**
-A: BlueXP → Add Working Environment. Select NetApp ONTAP, E-Series, or StorageGRID. Provide management IP and credentials. BlueXP discovers the system and adds it to the dashboard within 5 minutes.
+**Q: A system is missing. Why?**
 
-## Troubleshooting
+It probably doesn't send AutoSupport. On the cluster:
 
-**Q: BlueXP shows 'System at Risk' for a cluster. What does it mean?**
-A: NetApp Active IQ has identified a risk (hardware vulnerability, software bug, configuration issue). Click through to see the specific risk and recommended action. Address Critical risks within 30 days; High within 90 days.
+```bash
+system node autosupport show -fields state,transport
+system node autosupport invoke -node * -type test -message "test"
+system node autosupport history show
+```
 
-**Q: NetApp Active IQ shows a performance risk — where do I start?**
-A: Review the specific recommendation in Active IQ. Common causes: volume move needed, aggregate rebalancing, protocol contention. Follow the recommended action in the Active IQ advisory. Contact NetApp Support if unclear.
+**Q: Should I turn AutoSupport off for security?**
 
-## Backup and Recovery
+No. NetApp then can't warn you about risks, or send a new disk by itself. If the cluster can't reach the internet, send it through a proxy.
 
-**Q: How often should I audit NetApp configuration across the portfolio?**
-A: Monthly review of Active IQ recommendations. Quarterly review of SnapMirror health and SnapCenter backup success rates. Annual review of licence compliance and support contract renewals.
+## Updates
 
-**Q: Can I use NetApp BlueXP to initiate a disaster recovery failover?**
-A: Yes — BlueXP DR (preview) supports policy-based DR failover for ONTAP. For production DR, use SnapCenter or manual SnapMirror break/resync procedures. Test DR failover quarterly in an isolated environment.
+**Q: In which order do I update?**
 
-## See Also
+1. Check the versions in the [Interoperability Matrix](https://imt.netapp.com/matrix/): ONTAP, SnapCenter, the VMware tools and your hosts must fit together.
+2. Update what the matrix says first. Often it's the management tools, because they must know the new ONTAP.
+3. With SnapMirror, the **target** cluster usually goes first.
+4. Then ONTAP. See [ONTAP — Install & Upgrade](../ontap/operations/install-upgrade.md).
 
-- [NetApp Operations](index.md)
-- [NetApp Troubleshooting](../../../troubleshooting/index.md)
+**Q: How often?**
+
+Look for new patches every month. Install security fixes soon, and other patches a few times a year.
+
+## Risks
+
+**Q: Digital Advisor shows a risk. What do I do?**
+
+Open it. It says which systems it affects, and how to fix it. Start with *Critical* and *High*. Many disappear with an update.
+
+**Q: What should I check, and when?**
+
+| When | What |
+|---|---|
+| Each day | Alarms, full volumes, SnapMirror that is behind |
+| Each month | Risks in Digital Advisor, free space, backups that failed |
+| Each year | Support contracts, licences, a real restore test |
+
+## Cloud and Disaster Recovery
+
+**Q: What is tiering?**
+
+ONTAP moves data that nobody reads to cheap object storage. The files stay where they are for the users. It's called **FabricPool**, and it needs a local tier of SSDs. **It isn't a backup:** without the object storage, that data can't be read.
+
+**Q: Can NetApp Console switch to the other site after a disaster?**
+
+Yes, with *NetApp Disaster Recovery*. It works for VMware machines on ONTAP, and for Kubernetes. It needs a subscription. For everything else, use SnapMirror. See [SnapMirror](../snapmirror/index.md).
+
+Test the switch twice a year.
+
+## See also
+
+- [NetApp — Operations](index.md)
+- [ONTAP — Questions](../ontap/operations/faq.md)
+- [Support Cases](support-cases/index.md)

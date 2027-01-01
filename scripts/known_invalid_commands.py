@@ -4711,4 +4711,8 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'virtualization/vmware/', 'pattern': '[Oo]ption 6: Replace Machine SSL|Option 5: Replace machine SSL', 'wrong': '[Oo]ption 6: Replace Machine SSL|Option 5: Replace machine SSL', 'right': 'certificate-manager: 1 = Machine SSL with your own CA, 3 = Machine SSL from VMCA', 'source': 'https://knowledge.broadcom.com/external/article/318946'},
  {'scope': 'virtualization/vmware/', 'pattern': 'fix_sts_cert\\.py|STS_INTERNAL_SSL_CERT', 'wrong': 'fix_sts_cert\\.py|STS_INTERNAL_SSL_CERT', 'right': 'renew the STS certificate in the vSphere Client, or with vCert', 'source': 'https://knowledge.broadcom.com/external/article/385107'},
  {'scope': 'virtualization/vmware/', 'pattern': "witness.*(cannot|can\\'t) be managed by the same vCenter", 'wrong': "witness.*(cannot|can\\'t) be managed by the same vCenter", 'right': 'the witness must be managed by the same vCenter', 'source': 'https://knowledge.broadcom.com/external/article/401072'},
+ # network nt1, 2026-12-31
+ {'scope': '', 'pattern': '/var/log/duo/|duoproxy\\.cfg', 'wrong': '/var/log/duo/|duoproxy\\.cfg', 'right': 'Duo writes to /opt/duoauthproxy/log, and the file is authproxy.cfg', 'source': 'https://duo.com/docs/authproxy-reference'},
+ {'scope': '', 'pattern': 'sc query CyberArk_CPM', 'wrong': 'sc query CyberArk_CPM', 'right': 'look for the service by its display name: CyberArk Password Manager', 'source': 'https://docs.cyberark.com'},
+ {'scope': '', 'pattern': 'console\\.bluexp\\.netapp\\.com', 'wrong': 'console\\.bluexp\\.netapp\\.com', 'right': 'BlueXP is called NetApp Console now', 'source': 'https://docs.netapp.com/us-en/console-family/'},
 ]
