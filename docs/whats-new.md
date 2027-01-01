@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — See when a page was last checked, and what ends soon
+
+- **Last checked:** about 1,400 pages now show the day they were last compared with the vendor's documentation. No date means it hasn't been checked that way yet.
+- **[End Dates to Know](reference/coming-dates.md):** products and versions that lose support in 2027, by month. The first ones are in January.
+
 ### 2027-01-01 — New start page for when something is broken
 
 - **[Something Is Broken](broken.md):** choose what you see, such as *slow*, *full* or *nobody can sign in*. The second tap opens the right steps. It's in the menu at the top, and on the home page.

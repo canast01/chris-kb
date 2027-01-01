@@ -475,7 +475,8 @@ else:
 
 # ── Check 24: ASCII diagram coverage ─────────────────────────────────────────
 issues = check(24, 'ASCII diagram coverage')
-_SKIP_DIAG = {'tags.md', 'site-map.md', 'usage-metrics.md', 'site-quality.md'}
+_SKIP_DIAG = {'tags.md', 'site-map.md', 'usage-metrics.md', 'site-quality.md',
+              'whats-new.md', 'reference/coming-dates.md'}  # news and a list of dates (2027-01-01)
 _missing_diag = []
 # Demanding a picture on every page produced hundreds of empty ones. Pages that explain how
 # something works still need one; pages where people look something up don't.
@@ -2035,6 +2036,13 @@ for _p in all_md():
             _i, _j = _PEER.match(_lab.get(_x, '')), _PEER.match(_lab.get(_y, ''))
             if _i and _j and _i[0] != _j[0] and re.sub(r'\S+$', '', _i[0]) == re.sub(r'\S+$', '', _j[0]):
                 warn(issues, f'{os.path.relpath(_p, DOCS)}: {_i[0]} -> {_j[0]}')
+
+# ── Check 89: end dates that passed, or a list that doesn't fit its page ──────
+# Added 2027-01-01 with the monthly reminder (.github/workflows/coming-dates.yml).
+issues = check(89, 'End dates that passed without an update (scripts/coming_dates.json)')
+from coming_dates import problems as _date_problems
+for _x in _date_problems():
+    warn(issues, _x)
 
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)

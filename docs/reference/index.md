@@ -23,6 +23,11 @@ Short pages for when you need an answer now.
   <span>When to warn, and when to wake someone.</span>
 </a>
 
+<a class="kb-card" href="coming-dates/">
+  <strong>End Dates to Know</strong>
+  <span>What loses support soon, by month.</span>
+</a>
+
 <a class="kb-card" href="cheat-sheets/">
   <strong>Cheat Sheets</strong>
   <span>The most useful commands for each product.</span>

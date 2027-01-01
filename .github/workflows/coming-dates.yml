@@ -1,0 +1,24 @@
+name: Monthly reminder of end dates
+
+on:
+  schedule:
+    - cron: '0 7 1 * *'   # first day of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open an issue with the next 90 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/coming_dates.py > list.md
+          [ -s list.md ] || exit 0
+          { echo "These products or versions end in the next 90 days, or have ended already."; echo; cat list.md; echo; echo "For each one: check the vendor's page, correct our page, change scripts/coming_dates.json, then run: python3 scripts/coming_dates.py --write"; } > body.md
+          gh issue create --title "End dates to check, $(date +'%B %Y')" --body-file body.md
