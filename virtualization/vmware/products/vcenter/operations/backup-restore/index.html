@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Restore vCenter from its file backup in stages, and decide when a repair is better than a restore.">
+        <meta name="description" content="Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restore vCenter from its file backup in stages, and decide when a repair is better than a restore.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Restore vCenter from its file backup in stages, and decide when a repair is better than a restore." />
+<meta property="og:description" content="Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Restore vCenter from its file backup in stages, and decide when a repair is better than a restore." />
+<meta property="twitter:description" content="Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/operations/backup-restore.png" />
 </head>
   
@@ -2393,67 +2393,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#restore-from-file-based-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore from File-Based Backup
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Restore from File-Based Backup">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prerequisites
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stage-1-deploy-the-new-vcsa" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stage 1 — Deploy the New VCSA
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stage-2-import-backup-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stage 2 — Import Backup Data
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stage-3-post-restore-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stage 3 — Post-Restore Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2465,60 +2404,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-scenarios" class="md-nav__link">
+  <a href="#set-up-the-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Scenarios
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Recovery Scenarios">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#when-to-troubleshoot-in-place" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to Troubleshoot In Place
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-restore-from-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to Restore from Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recovery-time-estimates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recovery Time Estimates
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificates-to-track-before-any-restore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificates to Track Before Any Restore
+        Set Up the Backup
       
     </span>
   </a>
@@ -2526,10 +2415,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-high-availability-vcha-vs-backup" class="md-nav__link">
+  <a href="#repair-or-restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter High Availability (vCHA) vs. Backup
+        Repair or Restore?
       
     </span>
   </a>
@@ -2537,10 +2426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-audit-evidence" class="md-nav__link">
+  <a href="#restore-vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Audit Evidence
+        Restore vCenter
       
     </span>
   </a>
@@ -2548,10 +2437,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#after-the-restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        After the Restore
       
     </span>
   </a>
@@ -2563,6 +2452,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9296,225 +9196,118 @@
 
 <h1 id="vcenter-backup-restore">vCenter — Backup &amp; Restore<a class="headerlink" href="#vcenter-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Restore vCenter from its file backup in stages, and decide when a repair is better than a restore.</p>
+<p>Set up the vCenter file backup, decide between repair and restore, and restore vCenter step by step.</p>
 <p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<h2 id="restore-from-file-based-backup">Restore from File-Based Backup<a class="headerlink" href="#restore-from-file-based-backup" title="Permanent link">&para;</a></h2>
-<h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Encryption password (from your password vault)</li>
-<li>Access to the backup target (SFTP/FTP/HTTPS server with backup files)</li>
-<li>A target ESXi host or cluster to deploy the new VCSA onto</li>
-<li>VCSA ISO for the <strong>same version</strong> as the backup (or a supported upgrade version)</li>
-<li>DNS record for the vCenter FQDN pointing to the new IP (if changing)</li>
-</ul>
-<h3 id="stage-1-deploy-the-new-vcsa">Stage 1 — Deploy the New VCSA<a class="headerlink" href="#stage-1-deploy-the-new-vcsa" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Mount the VCSA ISO on a Windows/Linux/macOS workstation</li>
-<li>Launch the installer:</li>
-<li>Windows: <code>\vcsa-ui-installer\win32\installer.exe</code></li>
-<li>Linux: <code>./vcsa-ui-installer/lin64/installer</code></li>
-<li>Select <strong>Restore</strong></li>
-<li>Step through the installer wizard:</li>
-<li>Provide the target ESXi host credentials</li>
-<li>Accept the SSL certificate of the target host</li>
-<li>Configure network settings (IP, FQDN, gateway, DNS)</li>
-<li>Set a new root password for the appliance</li>
-</ol>
-<h3 id="stage-2-import-backup-data">Stage 2 — Import Backup Data<a class="headerlink" href="#stage-2-import-backup-data" title="Permanent link">&para;</a></h3>
-<ol>
-<li>On the <strong>Backup Details</strong> screen:</li>
-<li>Enter backup server protocol, address, and path</li>
-<li>Enter backup server credentials</li>
-<li>Enter the encryption password</li>
-<li>Select the specific backup timestamp to restore from</li>
-<li>The installer will connect to the backup target and validate the backup file</li>
-<li>Confirm the restore preview and click <strong>Finish</strong></li>
-<li>The installer deploys the appliance, imports the backup, and starts services (typically 30–60 minutes)</li>
-</ol>
-<h3 id="stage-3-post-restore-validation">Stage 3 — Post-Restore Validation<a class="headerlink" href="#stage-3-post-restore-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to restored vCenter appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Confirm all services started</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Check for any service failures</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-vpxd
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-vpostgres
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-stsd
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check disk usage</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>df<span class="w"> </span>-h
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># PowerCLI — confirm connection and inventory</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">HAEnabled</span><span class="p">,</span> <span class="n">DrsEnabled</span>
-</code></pre></div>
-<p>Post-restore checklist:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSphere Client accessible at <code>https://&lt;vcenter&gt;/ui</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSO login working for both <code>administrator@vsphere.local</code> and AD accounts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All ESXi hosts show Connected in vCenter</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DRS and HA active on all clusters</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup job reconfigured and tested on restored appliance</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NSX, Aria, and Veeam integrations verified</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VAMI accessible at <code>https://&lt;vcenter&gt;:5480</code></li>
-</ul>
-<hr />
+<p><strong>If vCenter is down, the VMs go on running</strong>, and HA still restarts them. You can't manage them, and DRS stops. So take the time to do this right.</p>
+<p><img alt="vCenter — Backup &amp; Restore diagram: vCenter doesn&#x27;t work, Disk full or certificate expired: repair it, Damaged or deleted: restore it, Turn off the old one" src="kroki-generated-b4a9ca21-129a-3d46-ae87-e0ff15bf96e1.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> is enough to look. For changes, use a role with only the rights you need</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> root of the appliance, <code>administrator@vsphere.local</code>, and root of one ESX host</li>
+<li><strong>Passwords:</strong> the one for the backup server, and the <strong>encryption password</strong> of the backup. Without it, the backup is useless. Keep them <strong>outside</strong> vCenter</li>
+<li><strong>VCF:</strong> if VCF manages this vCenter, follow the VCF guide. SDDC Manager must fit too</li>
 </ul>
-<hr />
-<h2 id="recovery-scenarios">Recovery Scenarios<a class="headerlink" href="#recovery-scenarios" title="Permanent link">&para;</a></h2>
-<h3 id="when-to-troubleshoot-in-place">When to Troubleshoot In Place<a class="headerlink" href="#when-to-troubleshoot-in-place" title="Permanent link">&para;</a></h3>
-<p>Troubleshoot first if:
-- A single service (vmware-vpxd, vmware-stsd) can be restarted successfully
-- Disk space can be freed to restore normal function
-- A single certificate or SSO issue can be repaired using <code>certificate-manager</code>
-- Database is accessible and only needs a service restart</p>
-<h3 id="when-to-restore-from-backup">When to Restore from Backup<a class="headerlink" href="#when-to-restore-from-backup" title="Permanent link">&para;</a></h3>
-<p>Restore from backup if:
-- PostgreSQL database is corrupt (vpxd fails to start with DB connection errors)
-- STS signing certificate is expired and cannot be repaired in place
-- Multiple services fail to start after full service restart attempt
-- The appliance VM is unrecoverable (hardware failure, corrupt disk)
-- Partition table or Photon OS is corrupt</p>
-<h3 id="recovery-time-estimates">Recovery Time Estimates<a class="headerlink" href="#recovery-time-estimates" title="Permanent link">&para;</a></h3>
+<h2 id="set-up-the-backup">Set Up the Backup<a class="headerlink" href="#set-up-the-backup" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <code>https://&lt;vcenter&gt;:5480</code>, and sign in as root.</li>
+<li><strong>Backup → Configure.</strong></li>
+<li>Enter the place, for example <code>sftp://backup.example.com/vcenter</code>. SFTP, FTPS, HTTPS, NFS and SMB work. <strong>FTP and HTTP aren't secure.</strong></li>
+<li>Set the time, once a day.</li>
+<li>Set an <strong>encryption password</strong>. The backup contains secrets, also the keys of a Native Key Provider.</li>
+<li>Enter how many to keep.</li>
+<li>Click <strong>Backup Now</strong> once, and wait for <em>Complete</em>.</li>
+</ol>
+<p>Also do these:</p>
+<ul>
+<li><strong>Distributed switches:</strong> export their settings now and after each change. A restore can lose changes made after the backup</li>
+<li><strong>Key providers:</strong> back up a <em>Native Key Provider</em> to a file once</li>
+<li>Write down which ESX host vCenter runs on. Keep the <strong>installer ISO of your exact version</strong></li>
+</ul>
+<p><strong>vCenter HA isn't a backup.</strong> It copies mistakes and damage to the second node.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/schedule-a-file-based-backup.html">Schedule a file-based backup</a>.</p>
+<h2 id="repair-or-restore">Repair or Restore?<a class="headerlink" href="#repair-or-restore" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recovery Path</th>
-<th>Estimated RTO</th>
+<th>What you see</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Service restart (vpxd, STS)</td>
-<td>5–15 minutes</td>
+<td>A disk of the appliance is full</td>
+<td>Repair. Look with <code>df -h</code>, and find out what filled it</td>
 </tr>
 <tr>
-<td>In-place certificate replacement</td>
-<td>30–60 minutes + maintenance window</td>
+<td>Login fails, <em>Signing certificate is not valid</em></td>
+<td>Repair. <strong>Expired certificates aren't fixed by a restore</strong>: the old ones come back</td>
 </tr>
 <tr>
-<td>Full restore from backup (small environment)</td>
-<td>60–90 minutes</td>
+<td>One service is down</td>
+<td>Repair. Look at its log first</td>
 </tr>
 <tr>
-<td>Full restore from backup (large environment)</td>
-<td>2–4 hours</td>
+<td><em>No healthy upstream</em></td>
+<td>Check disk space and certificates first</td>
+</tr>
+<tr>
+<td>The appliance doesn't start any more, or the database is damaged</td>
+<td>Support case, then usually restore</td>
+</tr>
+<tr>
+<td>Someone deleted many things</td>
+<td>Often <strong>don't</strong> restore everything. Ask support</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="certificates-to-track-before-any-restore">Certificates to Track Before Any Restore<a class="headerlink" href="#certificates-to-track-before-any-restore" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Certificate</th>
-<th>Location</th>
-<th>Risk if Expired</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter Machine SSL</td>
-<td>VAMI → Certificate Management</td>
-<td>Browser warnings, API failures</td>
-</tr>
-<tr>
-<td>VMCA Root Certificate</td>
-<td>VAMI → Certificate Management</td>
-<td>Breaks all VMCA-issued certs</td>
-</tr>
-<tr>
-<td>STS Certificate</td>
-<td>vSphere Client → SSO → Certificates</td>
-<td>Login failures platform-wide</td>
-</tr>
-<tr>
-<td>Solution User Certificates</td>
-<td>VAMI → Certificate Management</td>
-<td>Service-to-service auth failures</td>
-</tr>
-<tr>
-<td>NSX Manager Certificate</td>
-<td>NSX Manager → System</td>
-<td>NSX UI and API failures</td>
-</tr>
-<tr>
-<td>Aria Endpoint Certificates</td>
-<td>Aria Suite Lifecycle</td>
-<td>Integration and access failures</td>
-</tr>
-</tbody>
-</table>
-<p>Review all certificate expiration dates monthly. Flag certificates expiring within 60 days for planned replacement. Escalate certificates expiring within 30 days as urgent.</p>
-<hr />
-<h2 id="vcenter-high-availability-vcha-vs-backup">vCenter High Availability (vCHA) vs. Backup<a class="headerlink" href="#vcenter-high-availability-vcha-vs-backup" title="Permanent link">&para;</a></h2>
-<p>vCHA provides active/passive failover but is <strong>not a substitute for file-based backup</strong>:</p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>vCHA Protects?</th>
-<th>Backup Protects?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Active node hardware failure</td>
-<td>Yes — failover to passive</td>
-<td>Yes (via restore)</td>
-</tr>
-<tr>
-<td>Database corruption on active</td>
-<td>No — replicated to passive</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Accidental mass permission deletion</td>
-<td>No — replicated to passive</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Ransomware/OS corruption</td>
-<td>No</td>
-<td>Yes (if backup is offsite)</td>
-</tr>
-<tr>
-<td>Site-level failure (both nodes)</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-</tbody>
-</table>
-<p>If vCHA is deployed, maintain file-based backup regardless. The backup encryption password must be stored off-site and separate from vCenter access.</p>
-<hr />
-<h2 id="backup-audit-evidence">Backup Audit Evidence<a class="headerlink" href="#backup-audit-evidence" title="Permanent link">&para;</a></h2>
-<p>For compliance or audit:
-- Export backup history screenshot from VAMI → Backup
-- Document backup target, schedule, retention, and encryption password storage location
-- Record annual restore test results (date, time taken, issues found, validated by)
-- Store all evidence in your ITSM or change management system</p>
-<p>Recovery test cadence: test restore to a non-production environment at minimum annually, ideally every 6 months. Document time taken and any issues encountered.</p>
-<hr />
+<p><strong>Certificates:</strong> Broadcom's tool is <strong>vCert</strong>. It shows which certificates have expired, and replaces them. Take a backup or a snapshot first: <a href="https://knowledge.broadcom.com/external/article/385107">KB 385107</a>. Linked vCenters: turn them <strong>all</strong> off before you take snapshots.</p>
+<p>Services, read-only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
+</code></pre></div>
+<h2 id="restore-vcenter">Restore vCenter<a class="headerlink" href="#restore-vcenter" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">The time goes back</p>
+<p>Everything that changed in vCenter since the backup is lost: cluster members, DRS rules, resource pools, permissions. The VMs and their data aren't touched.</p>
+</div>
+<ol>
+<li><strong>Open a support case.</strong></li>
+<li><strong>vSAN?</strong> First do <a href="../../../vsan/operations/backup-restore/#restore-vcenter-without-breaking-vsan">these steps</a>.</li>
+<li><strong>Linked vCenters (Enhanced Linked Mode)?</strong> Another one must be running. Never go back to a snapshot of only one of them.</li>
+<li>Check DNS for the name, <strong>in both directions</strong>.</li>
+<li><strong>Turn off the old vCenter.</strong> Don't delete it. Change its name, for example to <code>vcenter-old</code>.</li>
+<li>Mount the <strong>ISO of the same version and build</strong> as the backup. Start the installer in <code>vcsa-ui-installer</code>, and choose <strong>Restore</strong>.</li>
+<li><strong>Stage 1:</strong> enter the backup place and passwords, then an ESX host. The host can't be in maintenance or lockdown mode, or in a cluster with fully automated DRS. Use the <strong>same name and IP address</strong> as before.</li>
+<li><strong>Stage 2:</strong> check the details, then <strong>Finish</strong>. Don't interrupt it.</li>
+<li><strong>It failed?</strong> Turn off and delete the <strong>new</strong>, half-restored VM, then start again.</li>
+</ol>
+<p>The network needs care: a new vCenter can't connect to a distributed switch port that only the old vCenter can give out. Have a standard switch or an <em>ephemeral</em> port group ready.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/file-based-vcenter-server-appliance-restore/file-based-restore-stage-1.html">Stage 1</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/file-based-vcenter-server-appliance-restore/file-based-restore-stage-2.html">Stage 2</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/restore-considerations-and-limitations.html">Considerations</a>.</p>
+<h2 id="after-the-restore">After the Restore<a class="headerlink" href="#after-the-restore" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Missing VMs:</strong> if a VM was moved or made after the backup, it can be missing or <em>orphaned</em>. It still runs on its host. Find it there, and register it again. <strong>Don't delete anything that looks orphaned</strong></li>
+<li><strong>Distributed switch:</strong> compare it with your export</li>
+<li><strong>vCenter HA:</strong> it must be set up again</li>
+<li><strong>Content libraries:</strong> look for missing items</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can sign in, with the local account and with a normal one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <em>Connected</em>, and the number of VMs is right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA and DRS are on, and their rules are right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No certificate expires soon</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup software, NSX, monitoring and VCF connect again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN health is good</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>A new backup works</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The old VM is deleted only after some days</li>
+</ul>
+<p>Test a restore once or twice a year, in a <strong>closed network</strong>. A second vCenter with the same name must never reach the real hosts.</p>
+<p>Nothing here was run on a production system.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">vCenter — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">vCenter Troubleshooting — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">vCenter — Common Issues</a></li>
 <li><a href="../health-checks/">vCenter — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9538,7 +9331,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 22:13:01 UTC"><span class="timeago" datetime="2027-01-01T22:13:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 22:13:01 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter.">
+        <meta name="description" content="Back up and restore VMs on vSAN: what vSAN itself protects, how Veeam reads the data, vSAN snapshots, and restoring vCenter safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up and restore VMs on vSAN: what vSAN itself protects, how Veeam reads the data, vSAN snapshots, and restoring vCenter safely.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter." />
+<meta property="og:description" content="Back up and restore VMs on vSAN: what vSAN itself protects, how Veeam reads the data, vSAN snapshots, and restoring vCenter safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter." />
+<meta property="twitter:description" content="Back up and restore VMs on vSAN: what vSAN itself protects, how Veeam reads the data, vSAN snapshots, and restoring vCenter safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/operations/backup-restore.png" />
 </head>
   
@@ -2545,56 +2545,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#backup-tool-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Tool Integration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Backup Tool Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#veeam-backup-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Veeam Backup &amp; Replication
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#commvault-intellisnap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Commvault IntelliSnap
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#zerto" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Zerto
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2606,10 +2556,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-configuration-backup" class="md-nav__link">
+  <a href="#backup-with-veeam" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Configuration Backup
+        Backup with Veeam
       
     </span>
   </a>
@@ -2617,71 +2567,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-procedures" class="md-nav__link">
+  <a href="#vsan-snapshots-esa-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore Procedures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Restore Procedures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#restore-individual-vm-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Individual VM (Veeam)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restore-individual-vm-powercli-snapshot-rollback" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Individual VM (PowerCLI + Snapshot Rollback)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recover-vcenter-from-vcsa-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recover vCenter from VCSA Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rebuild-disk-group-after-drive-failure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rebuild Disk Group After Drive Failure
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-validation-and-testing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Validation and Testing
+        vSAN Snapshots (ESA Only)
       
     </span>
   </a>
@@ -2689,10 +2578,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-point-and-recovery-time-objectives" class="md-nav__link">
+  <a href="#what-else-to-save" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Point and Recovery Time Objectives
+        What Else to Save
       
     </span>
   </a>
@@ -2700,10 +2589,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#restore-a-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Restore a VM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore-vcenter-without-breaking-vsan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore vCenter Without Breaking vSAN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Problems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-failed-disk-or-disk-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Failed Disk or Disk Group
       
     </span>
   </a>
@@ -2715,6 +2637,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9300,269 +9233,201 @@
 
 <h1 id="vsan-backup-restore">vSAN — Backup &amp; Restore<a class="headerlink" href="#vsan-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Back up VMs on vSAN with Veeam, Commvault or Zerto, save the settings, and restore a VM or vCenter.</p>
+<p>Back up and restore VMs on vSAN: what vSAN protects by itself and what it does not, how backup software reads the data, and how to restore vCenter without breaking the cluster.</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
 </div>
-<h2 id="backup-tool-integration">Backup Tool Integration<a class="headerlink" href="#backup-tool-integration" title="Permanent link">&para;</a></h2>
-<p><strong>Reset CBT if incremental backups are failing:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From PowerCLI — disable, snapshot, delete snapshot, re-enable</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VM<span class="w"> </span>&lt;vmname&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-Object<span class="w"> </span>VMware.Vim.VirtualMachineConfigSpec
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$spec</span>.changeTrackingEnabled<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$false</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$vm</span>.ExtensionData.ReconfigVM<span class="o">(</span><span class="nv">$spec</span><span class="o">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">$snap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-Snapshot<span class="w"> </span>-VM<span class="w"> </span><span class="nv">$vm</span><span class="w"> </span>-Name<span class="w"> </span><span class="s2">"CBT-Reset"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check that this is the CBT-Reset snapshot, then read the confirmation</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Remove-Snapshot<span class="w"> </span>-Snapshot<span class="w"> </span><span class="nv">$snap</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">$spec</span>.changeTrackingEnabled<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$true</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">$vm</span>.ExtensionData.ReconfigVM<span class="o">(</span><span class="nv">$spec</span><span class="o">)</span>
-</code></pre></div>
-<h3 id="veeam-backup-replication">Veeam Backup &amp; Replication<a class="headerlink" href="#veeam-backup-replication" title="Permanent link">&para;</a></h3>
-<p>Veeam is the most widely deployed backup tool for vSAN environments. It uses VADP and supports vSAN-specific transport modes.</p>
-<p><strong>Recommended transport mode for vSAN:</strong></p>
-<ul>
-<li><strong>Direct NFS transport (vSAN):</strong> Veeam mounts vSAN datastores directly via the vSAN NFS interface. Eliminates LAN traffic for backup — most efficient for large vSAN clusters.</li>
-<li><strong>Network mode (NBD):</strong> Backup data traverses the management or vSAN network. Use when Direct NFS is not available.</li>
-</ul>
-<p><strong>Veeam job configuration for vSAN:</strong></p>
-<ol>
-<li>Create a backup job targeting the vSAN cluster or specific VMs.</li>
-<li>Set <strong>Transport Mode</strong> to <code>Automatic</code> (Veeam will select Direct NFS if available).</li>
-<li>Enable <strong>Application-aware processing</strong> for VMs running SQL, Exchange, or AD.</li>
-<li>Enable <strong>Changed Block Tracking</strong> in job settings.</li>
-<li>Set a retention policy aligned with RPO/RTO requirements.</li>
-</ol>
-<p><strong>Verify Veeam proxy access to vSAN:</strong></p>
-<p>The Veeam proxy VM must be hosted on a host with access to the vSAN datastore. For Direct NFS, the proxy must have a vmkernel adapter on the vSAN network.</p>
-<h3 id="commvault-intellisnap">Commvault IntelliSnap<a class="headerlink" href="#commvault-intellisnap" title="Permanent link">&para;</a></h3>
-<p>Commvault supports vSAN through VADP. IntelliSnap creates application-consistent snapshots and integrates with vSAN for granular file-level and VM-level recovery.</p>
-<p><strong>Key configuration points:</strong></p>
-<ul>
-<li>Install the Commvault Virtual Server Agent (VSA) on a proxy VM hosted on a vSAN cluster host.</li>
-<li>Configure the vCenter as a hypervisor client in the Commvault CommCell.</li>
-<li>Enable IntelliSnap for vSAN by selecting the vSAN datastore in the subclient.</li>
-</ul>
-<h3 id="zerto">Zerto<a class="headerlink" href="#zerto" title="Permanent link">&para;</a></h3>
-<p>Zerto provides continuous data protection (CDP) for vSAN-backed VMs. It replicates at the hypervisor level, journal-based, and supports near-zero RPO.</p>
-<ul>
-<li>Zerto Virtual Replication Appliance (ZRA) is deployed per host.</li>
-<li>Compatible with vSAN datastores on both source and target.</li>
-<li>Does not use VADP — replicates at the virtual disk I/O level.</li>
-</ul>
-<hr />
+<p><strong>vSAN isn't a backup.</strong> It keeps more than one copy of each block, so a broken disk or host loses nothing. But a deleted VM is gone from all copies. So is a VM that an attacker encrypts.</p>
+<table>
+<thead>
+<tr>
+<th>Lost</th>
+<th>What helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A disk or host</td>
+<td>vSAN itself</td>
+</tr>
+<tr>
+<td>A deleted or damaged VM</td>
+<td>Backup, or vSAN snapshots</td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td>The vCenter file backup. The VMs go on running</td>
+</tr>
+<tr>
+<td>The whole cluster</td>
+<td>Backup <strong>on other storage</strong></td>
+</tr>
+<tr>
+<td>A site</td>
+<td>A backup or copy at the other site. A stretched cluster helps too, but it also copies mistakes</td>
+</tr>
+</tbody>
+</table>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. Changes need cluster and host rights, and <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. A restore needs the restore role in the backup software</li>
+<li><strong>Space:</strong> a restore needs room for the VM <strong>and its copies</strong>. With RAID-1 that's twice its size</li>
+<li><strong>Health:</strong> look at <strong>Cluster → Monitor → vSAN → Skyline Health</strong> first. Don't start while objects are being rebuilt, unless it's urgent</li>
+<li><strong>Approval:</strong> a restore to the original place overwrites data. The owner must agree</li>
 </ul>
-<hr />
-<h2 id="vsan-configuration-backup">vSAN Configuration Backup<a class="headerlink" href="#vsan-configuration-backup" title="Permanent link">&para;</a></h2>
-<p>vSAN cluster configuration is stored in vCenter. The vSAN configuration itself (disk groups, policies, cluster settings) is not separately backed up — it is recovered by rebuilding the cluster from vCenter configuration.</p>
-<p><strong>What to back up:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Backup method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter Server Appliance (VCSA)</td>
-<td>VCSA File-Based Backup (SFTP/FTP/HTTP)</td>
-</tr>
-<tr>
-<td>Storage policies (SPBM)</td>
-<td>Export via PowerCLI</td>
-</tr>
-<tr>
-<td>vSAN advanced settings</td>
-<td>Document in change records</td>
-</tr>
-<tr>
-<td>Stretched cluster configuration</td>
-<td>Document fault domain layout and witness details</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Export storage policies via PowerCLI:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># Export all storage policies to a text report</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Rules'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="nv">$_</span><span class="p">.</span><span class="n">AnyOfRuleSets</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">AllOfRules</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Value</span> <span class="p">}</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">}}</span> <span class="p">|</span> <span class="nb">ConvertTo-Json</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"vsan_policies_</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.json"</span>
-</code></pre></div>
-<p><strong>VCSA File-Based Backup (recommended — schedule daily):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># From VCSA shell — backup to SFTP target</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/applmgmt/backup_restore/py/vmwareappliance/backup.py<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--location<span class="w"> </span>sftp://backup-server/vcsa-backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--username<span class="w"> </span>backupuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--password<span class="w"> </span>&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--backuptype<span class="w"> </span>SEAT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--comment<span class="w"> </span><span class="s2">"daily-backup"</span>
-</code></pre></div>
-<p>Or configure the backup schedule via vSphere Client: <strong>vCenter → Administration → Backup → Schedule</strong></p>
-<hr />
-<h2 id="restore-procedures">Restore Procedures<a class="headerlink" href="#restore-procedures" title="Permanent link">&para;</a></h2>
-<h3 id="restore-individual-vm-veeam">Restore Individual VM (Veeam)<a class="headerlink" href="#restore-individual-vm-veeam" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In the Veeam console, navigate to <strong>Backups</strong> and locate the target VM.</li>
-<li>Right-click the VM → <strong>Restore</strong> → <strong>Entire VM</strong>.</li>
-<li>Select the restore point (date/time).</li>
-<li>Choose the target: restore to original location or to a new vSAN datastore.</li>
-<li>Select the target storage policy for the restored VM.</li>
-<li>Power on the VM after restore completes.</li>
-<li>Verify guest OS boot and application health.</li>
-</ol>
-<p><strong>File-level restore (Veeam FLR):</strong></p>
-<ol>
-<li>Right-click the VM backup → <strong>Restore guest files</strong> → <strong>Microsoft Windows</strong> or <strong>Linux</strong>.</li>
-<li>Mount the restore point as a disk — browse the file system.</li>
-<li>Copy the required files back to the production VM.</li>
-</ol>
-<h3 id="restore-individual-vm-powercli-snapshot-rollback">Restore Individual VM (PowerCLI + Snapshot Rollback)<a class="headerlink" href="#restore-individual-vm-powercli-snapshot-rollback" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">This discards newer changes</p>
-<p>Going back to a snapshot isn't the same as restoring a backup. You lose <strong>everything the
-VM has changed since the snapshot was taken</strong>. Back up the current data, check exactly
-which VM and snapshot you're using, and get the app owner's approval.</p>
+<h2 id="backup-with-veeam">Backup with Veeam<a class="headerlink" href="#backup-with-veeam" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">There's no \"Direct NFS\" for vSAN</p>
+<p>Older versions of this page recommended it. Veeam lists <em>direct storage access</em> as <strong>not supported</strong> for vSAN. These two ways work:</p>
 </div>
-<p>Use the vSphere Client's snapshot manager, so you can see the <strong>whole snapshot tree</strong> and
-its confirmation. Afterwards, check the app before you remove any snapshots. Then use
-<a href="../../../powercli/operations/procedures/#remove-one-snapshot">the safe snapshot steps</a> for
-one at a time. Don't use <code>-RemoveChildren</code> for cleanup.</p>
-<h3 id="recover-vcenter-from-vcsa-backup">Recover vCenter from VCSA Backup<a class="headerlink" href="#recover-vcenter-from-vcsa-backup" title="Permanent link">&para;</a></h3>
-<p>If vCenter is lost (and therefore vSAN health monitoring is lost), existing VMs continue running — vSAN data plane is independent of vCenter. Recovering vCenter restores management plane access.</p>
-<p><strong>VCSA recovery procedure:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>How</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Virtual appliance</strong> (HotAdd)</td>
+<td>A backup proxy <strong>VM</strong> in the vSAN cluster attaches the disks</td>
+<td>The normal choice</td>
+</tr>
+<tr>
+<td><strong>Network</strong> (NBD)</td>
+<td>The ESX host sends the data over the network</td>
+<td>Small sites, or when there's no proxy VM. Best with 10 Gb or more</td>
+</tr>
+</tbody>
+</table>
+<p>For <em>virtual appliance</em>:</p>
 <ol>
-<li>Deploy a new VCSA OVA to a standalone ESXi host (not the vSAN cluster — use a separate management host).</li>
-<li>During VCSA setup, choose <strong>Restore from backup</strong>.</li>
-<li>Provide the SFTP/FTP backup location and credentials.</li>
-<li>Select the most recent backup.</li>
-<li>After restore, the VCSA reconnects to all ESXi hosts and the vSAN cluster becomes visible again.</li>
+<li>Put the proxy VM on a host <strong>of this vSAN cluster</strong>.</li>
+<li><strong>Its own disks must be on the vSAN datastore too.</strong> Otherwise it doesn't work.</li>
+<li>Big cluster, or a busy network? Use one proxy VM for each host. Veeam then chooses the one that has most of the data nearby.</li>
+<li>Leave the mode on <strong>Automatic</strong>.</li>
 </ol>
-<h3 id="rebuild-disk-group-after-drive-failure">Rebuild Disk Group After Drive Failure<a class="headerlink" href="#rebuild-disk-group-after-drive-failure" title="Permanent link">&para;</a></h3>
-<p>If a disk group has been lost due to cache SSD failure:</p>
-<div class="admonition danger">
-<p class="admonition-title">Rebuild commands removed: one targeted the wrong disk</p>
-<p>The step to remove the failed disk group used the <strong>replacement</strong> SSD. Removing the wrong disk group can cause data loss. <strong>Don't use saved copies.</strong> Don't remove any disks. Protect the current data, then contact Broadcom support and use the guide for your exact version. vSAN OSA and ESA use different steps. Have a second person check the host and each disk ID. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="backup-validation-and-testing">Backup Validation and Testing<a class="headerlink" href="#backup-validation-and-testing" title="Permanent link">&para;</a></h2>
-<p>Untested backups are assumptions. Test restores on a schedule:</p>
+<p>Sources: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/transport_modes.html">Transport modes</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/virtual_appliance_mode_vsan.html">vSAN rules</a>. Commvault and others also read the data through vCenter. Use their own guide.</p>
+<h2 id="vsan-snapshots-esa-only">vSAN Snapshots (ESA Only)<a class="headerlink" href="#vsan-snapshots-esa-only" title="Permanent link">&para;</a></h2>
+<p>With the <strong>Express Storage Architecture</strong>, vSAN can make its own snapshots on a schedule: <em>vSAN data protection</em>. Version 9 has more names for it, for example <em>Protection and Recovery</em>.</p>
+<ul>
+<li>It needs an extra appliance, the <em>Snapshot Service</em></li>
+<li>VMs are put in a <strong>protection group</strong>, with up to 10 schedules</li>
+<li><strong>Immutability mode</strong> stops anyone from deleting the snapshots, also an administrator. <strong>You can't turn it off again</strong></li>
+<li>A deleted VM can come back too</li>
+</ul>
+<p><strong>Restore:</strong> right-click the VM → <strong>Snapshots → Snapshot Management</strong>, choose one, then <strong>Restore VM</strong>. <strong>It replaces the VM as it is now.</strong> To only look inside, use <strong>Clone VM</strong>.</p>
+<p>The snapshots are on the same disks as the VM. So they're fast, but <strong>they don't replace a backup</strong>.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/using-vsan-data-protection.html">Using vSAN data protection</a>.</p>
+<h2 id="what-else-to-save">What Else to Save<a class="headerlink" href="#what-else-to-save" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Test Type</th>
-<th>Frequency</th>
-<th>Method</th>
+<th>What</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Individual VM restore</td>
-<td>Monthly</td>
-<td>Restore to isolated network, verify boot</td>
+<td>vCenter</td>
+<td>Its own file backup, each day. See <a href="../../../vcenter/operations/backup-restore/">vCenter backup</a></td>
 </tr>
 <tr>
-<td>Application-consistent restore</td>
-<td>Quarterly</td>
-<td>Restore DB or AD VM, verify application start</td>
+<td><strong>Key provider</strong></td>
+<td>If vSAN or VMs are encrypted: <strong>without the keys, the data is lost.</strong> Back up the <em>Native Key Provider</em> to a file, and keep file and password apart</td>
 </tr>
 <tr>
-<td>Full site restore (DR test)</td>
-<td>Annually</td>
-<td>Restore full cluster from backup to DR site</td>
+<td>Storage policies</td>
+<td>They're in the vCenter backup. Also keep a readable list</td>
 </tr>
 <tr>
-<td>CBT integrity check</td>
-<td>After each ESXi upgrade</td>
-<td>Disable/re-enable CBT, run full backup</td>
+<td>Stretched cluster</td>
+<td>Write down the fault domains, the witness and its addresses</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Common backup failure points on vSAN:</strong></p>
+<p>A list of the policies, read-only, with PowerCLI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">AnyOfRuleSets</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Export-Csv</span> <span class="n">vsan-policies</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/configuring-and-managing-vsphere-native-key-provider/back-up-a-vsphere-native-key-provider.html">Back up a Native Key Provider</a>.</p>
+<h2 id="restore-a-vm">Restore a VM<a class="headerlink" href="#restore-a-vm" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Stop and think after an attack.</strong> Talk to the security team first. Which restore point is clean?</li>
+<li>Restore <strong>to a new name</strong>, without network. Then the original stays.</li>
+<li>Choose the <strong>vSAN storage policy</strong> that the original had. Not every tool sets it by itself.</li>
+<li>Start it, and let the owner check the data.</li>
+<li>Turn the old VM off, connect the network of the new one, and change the name.</li>
+</ol>
+<p>Only some files missing? Restore only those. The steps for both are in <a href="../../../../../../backup/products/veeam/operations/backup-restore/">Veeam — Backup and Restore</a>.</p>
+<p><strong>Going back to a VM snapshot isn't a restore.</strong> You lose everything since then. See <a href="../../../powercli/operations/procedures/#remove-one-snapshot">snapshots with PowerCLI</a>.</p>
+<h2 id="restore-vcenter-without-breaking-vsan">Restore vCenter Without Breaking vSAN<a class="headerlink" href="#restore-vcenter-without-breaking-vsan" title="Permanent link">&para;</a></h2>
+<p>The VMs run without vCenter. But when an <strong>old</strong> vCenter comes back, it can send the hosts an old list of cluster members. Then hosts may lose contact with each other.</p>
+<ol>
+<li>Was a host added or removed since the backup? <strong>Call support before you go on.</strong></li>
+<li>
+<p>On <strong>every</strong> vSAN host, tell it to ignore lists from vCenter:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcfg-advcfg<span class="w"> </span>-s<span class="w"> </span><span class="m">1</span><span class="w"> </span>/VSAN/IgnoreClusterMemberListUpdates
+</code></pre></div>
+</li>
+<li>
+<p>Restore vCenter. See <a href="../../../vcenter/operations/backup-restore/#restore-vcenter">the steps</a>.</p>
+</li>
+<li>Check that vCenter shows <strong>all</strong> hosts in the vSAN cluster, and that Skyline Health is good. On a host, <code>esxcli vsan cluster get</code> shows the number of members.</li>
+<li>
+<p>Then set it back, <strong>on every host</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcfg-advcfg<span class="w"> </span>-s<span class="w"> </span><span class="m">0</span><span class="w"> </span>/VSAN/IgnoreClusterMemberListUpdates
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcfg-advcfg<span class="w"> </span>-g<span class="w"> </span>/VSAN/IgnoreClusterMemberListUpdates
+</code></pre></div>
+</li>
+</ol>
+<p><strong>Don't forget step 5.</strong> A host that stays on 1 doesn't hear about new hosts. That can split the cluster later.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/392235">KB 392235</a>, <a href="https://knowledge.broadcom.com/external/article/317830">KB 317830</a>. No backup of vCenter at all? <a href="https://knowledge.broadcom.com/external/article/326849">KB 326849</a> explains how to move the cluster to a new one.</p>
+<h2 id="backup-problems">Backup Problems<a class="headerlink" href="#backup-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Failure</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CBT errors on incremental backup</td>
-<td>Stale CBT after snapshot orphan</td>
-<td>Reset CBT (disable/enable cycle with snapshot)</td>
+<td>The proxy doesn't use HotAdd</td>
+<td>Is the proxy on a host of this cluster, <strong>with its own disks on vSAN</strong>?</td>
 </tr>
 <tr>
-<td>Snapshot stuck or delta disk growing</td>
-<td>High write I/O during backup</td>
-<td>Schedule backup during off-peak hours; increase snapshot quiesce timeout</td>
+<td>Each backup reads the whole disk</td>
+<td>Changed block tracking (CBT) is broken. See below</td>
 </tr>
 <tr>
-<td>Backup proxy cannot access vSAN datastore</td>
-<td>Proxy not on vSAN network segment</td>
-<td>Move proxy VM to a host with vSAN vmkernel connectivity</td>
+<td>A snapshot stays after the backup</td>
+<td>Is the disk still attached to the proxy VM? Detach it there, <strong>don't delete it</strong></td>
 </tr>
 <tr>
-<td>Backup job slow on large VMs</td>
-<td>Network mode instead of Direct NFS</td>
-<td>Reconfigure Veeam proxy transport mode</td>
+<td>Backup makes the cluster slow</td>
+<td>Fewer VMs at a time, or more proxies</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="recovery-point-and-recovery-time-objectives">Recovery Point and Recovery Time Objectives<a class="headerlink" href="#recovery-point-and-recovery-time-objectives" title="Permanent link">&para;</a></h2>
-<p>Document RPO and RTO per workload tier before deploying backup:</p>
-<table>
-<thead>
-<tr>
-<th>Workload Tier</th>
-<th>RPO Target</th>
-<th>RTO Target</th>
-<th>Backup Method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tier-1 Databases</td>
-<td>&lt; 1 hour</td>
-<td>&lt; 2 hours</td>
-<td>Veeam application-aware + Zerto CDP</td>
-</tr>
-<tr>
-<td>Tier-2 General VMs</td>
-<td>&lt; 4 hours</td>
-<td>&lt; 4 hours</td>
-<td>Veeam daily backup</td>
-</tr>
-<tr>
-<td>Dev/Test</td>
-<td>&lt; 24 hours</td>
-<td>&lt; 8 hours</td>
-<td>Veeam daily backup or snapshot</td>
-</tr>
-</tbody>
-</table>
-<p>vSAN stretched cluster does not improve RPO for logical failures — it only protects against site-level hardware failure. Backup remains required regardless of stretched cluster configuration.</p>
-<hr />
+<p><strong>Reset CBT</strong> only if the backup vendor or the log says so. Broadcom's way needs the VM turned off and without snapshots, and the next backup reads everything. Steps: <a href="https://knowledge.broadcom.com/external/article/339974">KB 339974</a>.</p>
+<h2 id="a-failed-disk-or-disk-group">A Failed Disk or Disk Group<a class="headerlink" href="#a-failed-disk-or-disk-group" title="Permanent link">&para;</a></h2>
+<p>That's a <strong>repair</strong>, not a restore. vSAN rebuilds the data from the other copies. <strong>Don't remove a disk group by hand</strong> because something looks wrong. Start here: <a href="../../troubleshooting/common-issues/">vSAN — Common Issues</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last backup of each important VM is good</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Someone restored a VM this month, and wrote down the time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backup is on <strong>other storage</strong>, and one copy can't be changed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The key backup and its password were found by someone else, too</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>IgnoreClusterMemberListUpdates</code> is <strong>0</strong> on every host</li>
+</ul>
+<p>Nothing here was run on a production system.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">vSAN — Procedures</a></li>
 <li><a href="../../troubleshooting/common-issues/">vSAN — Common Issues</a></li>
 <li><a href="../health-checks/">vSAN — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9586,7 +9451,7 @@ one at a time. Don't use <code>-RemoveChildren</code> for cleanup.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 22:13:01 UTC"><span class="timeago" datetime="2027-01-01T22:13:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 22:13:01 UTC">2027-01-01</span>
   </span>
 
     
