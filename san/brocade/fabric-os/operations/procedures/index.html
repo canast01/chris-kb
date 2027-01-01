@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Procedures", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS procedures: switchshow, fabricshow, zone configuration with cfgadd/cfgsave/cfgenable, ISL management, and port enable/disable.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Procedures", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS procedures: switchshow, fabricshow, zone configuration with cfgadd/cfgsave/cfgenable, ISL management, and port enable/disable.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7884,7 +7884,6 @@
 <h2 id="zoning-workflow">Zoning Workflow<a class="headerlink" href="#zoning-workflow" title="Permanent link">&para;</a></h2>
 <p><img alt="Zoning Workflow diagram: New host to zone, alicreate host alias alicreate array alias, zonecreate (one zone per HBA port), cfgadd to active zone set" src="kroki-generated-2a7ae7ed-69d0-3278-9365-87c587ef6124.svg" /></p>
 <h3 id="create-aliases">Create Aliases<a class="headerlink" href="#create-aliases" title="Permanent link">&para;</a></h3>
-<p><img alt="Create Aliases" src="../../../../../assets/fabric-os-proc-create-aliases.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Host HBA</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>alicreate<span class="w"> </span><span class="s2">"esxi01_hba0"</span>,<span class="w"> </span><span class="s2">"10:00:00:00:c9:ab:cd:ef"</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -7910,7 +7909,6 @@
 </table>
 </div>
 <h3 id="create-and-manage-zones">Create and Manage Zones<a class="headerlink" href="#create-and-manage-zones" title="Permanent link">&para;</a></h3>
-<p><img alt="Create and Manage Zones" src="../../../../../assets/fabric-os-proc-create-and-manage-zones.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create zone</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>zonecreate<span class="w"> </span><span class="s2">"esxi01_hba0__fa01_ct0_p0"</span>,<span class="w"> </span><span class="s2">"esxi01_hba0; fa01_ct0_p0; fa01_ct0_p1"</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -7924,7 +7922,6 @@
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>zonedelete<span class="w"> </span><span class="s2">"esxi01_hba0__fa01_ct0_p0"</span>
 </code></pre></div>
 <h3 id="zone-set-management">Zone Set Management<a class="headerlink" href="#zone-set-management" title="Permanent link">&para;</a></h3>
-<p><img alt="Zone Set Management" src="../../../../../assets/fabric-os-proc-zone-set-management.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create zone set and add initial members</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cfgcreate<span class="w"> </span><span class="s2">"dc1-fabA-prod"</span>,<span class="w"> </span><span class="s2">"esxi01_hba0__fa01_ct0_p0; esxi01_hba1__fa01_ct1_p0"</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -7941,7 +7938,6 @@
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>cfgsave
 </code></pre></div>
 <h3 id="example-zone-a-new-host-to-flasharray">Example: Zone a New Host to FlashArray<a class="headerlink" href="#example-zone-a-new-host-to-flasharray" title="Permanent link">&para;</a></h3>
-<p><img alt="Example: Zone a New Host to FlashArray" src="../../../../../assets/fabric-os-proc-example-zone-a-new-host-to-flasharray.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 1. Create host HBA aliases</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>alicreate<span class="w"> </span><span class="s2">"web01_hba0"</span>,<span class="w"> </span><span class="s2">"10:00:00:90:fa:12:34:56"</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>alicreate<span class="w"> </span><span class="s2">"web01_hba1"</span>,<span class="w"> </span><span class="s2">"10:00:00:90:fa:12:34:57"</span>
@@ -7960,7 +7956,6 @@
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>cfgsave
 </code></pre></div>
 <h3 id="zone-audit">Zone Audit<a class="headerlink" href="#zone-audit" title="Permanent link">&para;</a></h3>
-<p><img alt="Zone Audit" src="../../../../../assets/fabric-os-proc-zone-audit.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show all zones and member count — find zones with &gt; 1 initiator</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>zoneshow
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -7972,7 +7967,6 @@
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>nszonemember<span class="w"> </span><span class="s2">"&lt;alias_or_wwn&gt;"</span>
 </code></pre></div>
 <h3 id="zoning-troubleshooting">Zoning Troubleshooting<a class="headerlink" href="#zoning-troubleshooting" title="Permanent link">&para;</a></h3>
-<p><img alt="Zoning Troubleshooting" src="../../../../../assets/fabric-os-proc-zoning-troubleshooting.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -8128,7 +8122,6 @@
 </code></pre></div>
 <hr />
 <h3 id="enable-and-disable-ports">Enable and Disable Ports<a class="headerlink" href="#enable-and-disable-ports" title="Permanent link">&para;</a></h3>
-<p><img alt="Enable and Disable Ports" src="../../../../../assets/fabric-os-proc-enable-and-disable-ports.svg" /></p>
 <p>Control individual FC ports for maintenance or isolation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Take a port offline</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>portdisable<span class="w"> </span>&lt;port-number&gt;
@@ -8144,7 +8137,6 @@
 </code></pre></div>
 <p>Always disable both ends of an ISL before removing a cable. Never disable a port that is the only active path to a host.</p>
 <h3 id="configure-an-isl-e-port-trunk">Configure an ISL (E-Port / Trunk)<a class="headerlink" href="#configure-an-isl-e-port-trunk" title="Permanent link">&para;</a></h3>
-<p><img alt="Configure an ISL (E-Port / Trunk)" src="../../../../../assets/fabric-os-proc-configure-an-isl-e-port-trunk.svg" /></p>
 <p>Inter-switch links connect fabric switches. Connect cables first, then verify E-port negotiation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Confirm the port has negotiated as E-Port</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>switchshow
@@ -8181,7 +8173,6 @@
 </div>
 <p>The port column in <code>switchshow</code> must show <code>E-Port</code> before enabling trunking. Fabric parameters (BB credit, speed, distance) must match on both ends.</p>
 <h3 id="firmware-upgrade">Firmware Upgrade<a class="headerlink" href="#firmware-upgrade" title="Permanent link">&para;</a></h3>
-<p><img alt="Firmware Upgrade" src="../../../../../assets/fabric-os-proc-firmware-upgrade.svg" /></p>
 <p>Upgrade one switch at a time, and never upgrade both fabrics at once. Check Broadcom's supported upgrade path, and that hosts have working paths through the other fabric.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Directors: check that both CPs are healthy and in sync</span>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>hashow
@@ -8198,7 +8189,6 @@
 </code></pre></div>
 <p><code>-s</code> is single-CP mode. It turns off automatic reboots unless you add <code>-b</code>. <code>-n</code> turns off auto-commit; it doesn't set the host. Read the messages before you confirm, because they explain how the restart affects traffic.</p>
 <h3 id="switch-health-check">Switch Health Check<a class="headerlink" href="#switch-health-check" title="Permanent link">&para;</a></h3>
-<p><img alt="Switch Health Check" src="../../../../../assets/fabric-os-proc-switch-health-check.svg" /></p>
 <p>Full health snapshot to run before any change window.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Overall pass/fail status</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>mapsdb<span class="w"> </span>--show
@@ -8220,7 +8210,6 @@
 </code></pre></div>
 <p>Flag any <code>FAIL</code> or <code>MARGINAL</code> result before proceeding. A healthy switch shows all sensors <code>OK</code> and all expected switches in <code>fabricshow</code>.</p>
 <h3 id="user-and-rbac-management">User and RBAC Management<a class="headerlink" href="#user-and-rbac-management" title="Permanent link">&para;</a></h3>
-<p><img alt="User and RBAC Management" src="../../../../../assets/fabric-os-proc-user-and-rbac-management.svg" /></p>
 <p>Create role-based accounts for operators and admins. Brocade FOS supports predefined roles: <code>user</code>, <code>admin</code>, <code>securityadmin</code>, <code>zoneadmin</code>, <code>fabricadmin</code>.</p>
 <div class="admonition danger">
 <p class="admonition-title">Commands that changed or deleted user accounts removed</p>
@@ -8234,7 +8223,6 @@
 </code></pre></div>
 <p>Verify: <code>userconfig --show -a</code> should list the account with the correct role. Use <code>securityadmin</code> role for managing certificates and security policies only.</p>
 <h3 id="port-diagnostics">Port Diagnostics<a class="headerlink" href="#port-diagnostics" title="Permanent link">&para;</a></h3>
-<p><img alt="Port Diagnostics" src="../../../../../assets/fabric-os-proc-port-diagnostics.svg" /></p>
 <p>Run loopback and frame tests to verify port hardware health.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Internal loopback — no cable needed, tests internal hardware path</span>
 <a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>portloopbacktest<span class="w"> </span>-port<span class="w"> </span>&lt;port&gt;
@@ -8288,7 +8276,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
   </span>
 
     

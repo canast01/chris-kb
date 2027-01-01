@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity...", "dateModified": "2026-12-28", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity...", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9399,9 +9399,7 @@
 </table>
 </div>
 <h2 id="hardware-health">Hardware Health<a class="headerlink" href="#hardware-health" title="Permanent link">&para;</a></h2>
-<p><img alt="Hardware Health" src="../../../../../../assets/virtualization-vmware-esxi-hc-hardware-health.svg" /></p>
 <h3 id="sensor-status">Sensor Status<a class="headerlink" href="#sensor-status" title="Permanent link">&para;</a></h3>
-<p><img alt="Sensor Status" src="../../../../../../assets/virtualization-vmware-esxi-hc-sensor-status.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Full hardware health summary (CPU, memory, fan, PSU, temperature)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>ipmi<span class="w"> </span>sdr<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"critical|warning|nc"</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -9467,7 +9465,6 @@
 </tbody>
 </table>
 <h3 id="host-connection-and-service-health">Host Connection and Service Health<a class="headerlink" href="#host-connection-and-service-health" title="Permanent link">&para;</a></h3>
-<p><img alt="Host Connection and Service Health" src="../../../../../../assets/virtualization-vmware-esxi-hc-host-connection-and-service-health.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check hostd (management daemon) — restart if unresponsive</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/etc/init.d/hostd<span class="w"> </span>status
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>/etc/init.d/hostd<span class="w"> </span>restart<span class="w">        </span><span class="c1"># only if genuinely unresponsive</span>
@@ -9482,9 +9479,7 @@
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>ConnectionState,<span class="w"> </span>PowerState
 </code></pre></div>
 <h2 id="network-health">Network Health<a class="headerlink" href="#network-health" title="Permanent link">&para;</a></h2>
-<p><img alt="Network Health" src="../../../../../../assets/virtualization-vmware-esxi-hc-network-health.svg" /></p>
 <h3 id="uplink-and-vmkernel">Uplink and VMkernel<a class="headerlink" href="#uplink-and-vmkernel" title="Permanent link">&para;</a></h3>
-<p><img alt="Uplink and VMkernel" src="../../../../../../assets/virtualization-vmware-esxi-hc-uplink-and-vmkernel.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check all vmnic uplinks — Speed/Duplex should show link speed, not 0/Half</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -9502,16 +9497,13 @@
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list<span class="w">       </span><span class="c1"># standard vSwitch uplinks</span>
 </code></pre></div>
 <h3 id="mtu-validation">MTU Validation<a class="headerlink" href="#mtu-validation" title="Permanent link">&para;</a></h3>
-<p><img alt="MTU Validation" src="../../../../../../assets/virtualization-vmware-esxi-hc-mtu-validation.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test MTU end-to-end on vSAN VMkernel (9000 MTU required)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;peer-vsan-vmk-ip&gt;
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># -d = don't fragment; -s 8972 = payload (8972 + 28 bytes header = 9000 MTU)</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Failure = MTU mismatch somewhere in the path</span>
 </code></pre></div>
 <h2 id="storage-health">Storage Health<a class="headerlink" href="#storage-health" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Health" src="../../../../../../assets/virtualization-vmware-esxi-hc-storage-health.svg" /></p>
 <h3 id="path-and-datastore-status">Path and Datastore Status<a class="headerlink" href="#path-and-datastore-status" title="Permanent link">&para;</a></h3>
-<p><img alt="Path and Datastore Status" src="../../../../../../assets/virtualization-vmware-esxi-hc-path-and-datastore-status.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all storage paths — dead paths require immediate attention</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State|Name"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B1<span class="w"> </span>-i<span class="w"> </span>dead
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -9525,7 +9517,6 @@
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1, $4, $5}'</span>
 </code></pre></div>
 <h3 id="apdpdl-detection">APD/PDL Detection<a class="headerlink" href="#apdpdl-detection" title="Permanent link">&para;</a></h3>
-<p><img alt="APD/PDL Detection" src="../../../../../../assets/virtualization-vmware-esxi-hc-apd-pdl-detection.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check vmkernel log for APD/PDL events in last 24 hours</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL|LostDevice"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
@@ -9533,9 +9524,7 @@
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"H:0x0 D:0x2\|reservation"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
 <h2 id="capacity-and-performance">Capacity and Performance<a class="headerlink" href="#capacity-and-performance" title="Permanent link">&para;</a></h2>
-<p><img alt="Capacity and Performance" src="../../../../../../assets/virtualization-vmware-esxi-hc-capacity-and-performance.svg" /></p>
 <h3 id="cpu-and-memory">CPU and Memory<a class="headerlink" href="#cpu-and-memory" title="Permanent link">&para;</a></h3>
-<p><img alt="CPU and Memory" src="../../../../../../assets/virtualization-vmware-esxi-hc-cpu-and-memory.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Host CPU and memory usage via esxtop (batch mode, 1 sample)</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
@@ -9584,7 +9573,6 @@
 </tbody>
 </table>
 <h2 id="vib-and-patch-compliance">VIB and Patch Compliance<a class="headerlink" href="#vib-and-patch-compliance" title="Permanent link">&para;</a></h2>
-<p><img alt="VIB and Patch Compliance" src="../../../../../../assets/virtualization-vmware-esxi-hc-vib-and-patch-compliance.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all installed VIBs with version</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
@@ -9615,7 +9603,6 @@
 </table>
 </div>
 <h2 id="health-checklist">Health Checklist<a class="headerlink" href="#health-checklist" title="Permanent link">&para;</a></h2>
-<p><img alt="Health Checklist" src="../../../../../../assets/virtualization-vmware-esxi-hc-health-checklist.svg" /></p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts Connected and PoweredOn in vCenter</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No hardware health warnings or critical sensor alerts</li>
@@ -9665,7 +9652,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
   </span>
 
     

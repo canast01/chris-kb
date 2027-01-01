@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common vCenter procedures — adding and reconnecting ESXi hosts, vMotion and storage migrations, snapshot management, tag management, HA reconfiguration...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common vCenter procedures — adding and reconnecting ESXi hosts, vMotion and storage migrations, snapshot management, tag management, HA reconfiguration...", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9953,7 +9953,6 @@ newer snapshots.</strong></p>
 <h2 id="deploy-a-vm-from-ovaovf-template">Deploy a VM from OVA/OVF Template<a class="headerlink" href="#deploy-a-vm-from-ovaovf-template" title="Permanent link">&para;</a></h2>
 <p>Used to deploy pre-packaged virtual appliances (management tools, security scanners, monitoring agents) from vendor-provided OVA files.</p>
 <h3 id="step-1-download-and-validate-the-ova">Step 1 — Download and Validate the OVA<a class="headerlink" href="#step-1-download-and-validate-the-ova" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 1 — Download and Validate the OVA" src="../../../../../../assets/vcenter-proc-step-1-download-and-validate-the-ova.svg" /></p>
 <p>Before deploying, verify the OVA integrity using the vendor-provided SHA-256 checksum:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span>vendor-appliance.ova
 <a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1"># Compare output against the published checksum on the vendor download page</span>
@@ -9973,7 +9972,6 @@ newer snapshots.</strong></p>
 </ol>
 <p>vCenter creates the VM and imports the disks. Monitor progress in <strong>Tasks</strong> (bottom panel) — deployment may take 5–30 minutes depending on disk size.</p>
 <h3 id="step-3-post-deploy-configuration">Step 3 — Post-Deploy Configuration<a class="headerlink" href="#step-3-post-deploy-configuration" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 3 — Post-Deploy Configuration" src="../../../../../../assets/vcenter-proc-step-3-post-deploy-configuration.svg" /></p>
 <ol>
 <li>Power on the VM: right-click → <strong>Power On</strong></li>
 <li>Open the Web Console: right-click → <strong>Open Web Console</strong> — complete first-run setup wizard if the appliance has one</li>
@@ -9984,7 +9982,6 @@ newer snapshots.</strong></p>
 <h2 id="create-a-vsphere-distributed-switch-vds">Create a vSphere Distributed Switch (VDS)<a class="headerlink" href="#create-a-vsphere-distributed-switch-vds" title="Permanent link">&para;</a></h2>
 <p>A VDS is a cluster-wide virtual switch managed centrally from vCenter, replacing per-host vSS configuration. Required for advanced features: Network I/O Control, port mirroring, LACP, LLDP, and NSX overlay transport.</p>
 <h3 id="step-1-create-the-vds">Step 1 — Create the VDS<a class="headerlink" href="#step-1-create-the-vds" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 1 — Create the VDS" src="../../../../../../assets/vcenter-proc-step-1-create-the-vds.svg" /></p>
 <ol>
 <li>vCenter → <strong>Datacenter → Configure → Distributed Switches → New Distributed Switch</strong></li>
 <li>Set:</li>
@@ -10010,7 +10007,6 @@ newer snapshots.</strong></p>
 <p>If the management vmkernel adapter (vmk0) is on vmnic0 and vmnic0 is being moved to the VDS, vCenter must simultaneously move the management adapter to a VDS port group. If misconfigured, the host loses management connectivity and requires physical console access to recover. Always migrate management network last, one host at a time, and verify connectivity before proceeding to the next host.</p>
 </div>
 <h3 id="step-3-create-port-groups">Step 3 — Create Port Groups<a class="headerlink" href="#step-3-create-port-groups" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 3 — Create Port Groups" src="../../../../../../assets/vcenter-proc-step-3-create-port-groups.svg" /></p>
 <ol>
 <li>Right-click the VDS → <strong>Distributed Port Group → New Distributed Port Group</strong></li>
 <li>Configure:</li>
@@ -10020,7 +10016,6 @@ newer snapshots.</strong></p>
 <li><strong>Security Policy</strong>: Promiscuous mode Off / MAC Changes Reject / Forged Transmits Reject (standard defaults)</li>
 </ol>
 <h3 id="step-4-verify">Step 4 — Verify<a class="headerlink" href="#step-4-verify" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 4 — Verify" src="../../../../../../assets/vcenter-proc-step-4-verify.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c"># PowerCLI — confirm VDS is created and hosts are added</span>
 <a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nb">Get-VDSwitch</span> <span class="n">-Name</span> <span class="s2">"prod-dvs-01"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">NumUplinkPorts</span>
 <a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="nb">Get-VDSwitch</span> <span class="n">-Name</span> <span class="s2">"prod-dvs-01"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span>
@@ -10030,7 +10025,6 @@ newer snapshots.</strong></p>
 <h2 id="configure-enhanced-linked-mode-elm">Configure Enhanced Linked Mode (ELM)<a class="headerlink" href="#configure-enhanced-linked-mode-elm" title="Permanent link">&para;</a></h2>
 <p>Enhanced Linked Mode joins multiple vCenter instances into a federated Single Sign-On domain, providing a unified inventory view and single authentication across all vCenters from any vSphere Client.</p>
 <h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
-<p><img alt="Prerequisites" src="../../../../../../assets/vcenter-proc-prerequisites.svg" /></p>
 <ul>
 <li>All vCenters must be in the same SSO domain (e.g., <code>vsphere.local</code>) — each vCenter must be deployed pointing to the same Platform Services Controller (external PSC) or replication partner</li>
 <li>vCenter versions must be within one major version of each other</li>
@@ -10038,14 +10032,12 @@ newer snapshots.</strong></p>
 <li>ELM requires vCenter 6.5+ with embedded PSC (VCSA 7.x+ has no separate PSC)</li>
 </ul>
 <h3 id="for-vcenter-7x-8x-embedded-psc-replication-based">For vCenter 7.x / 8.x (Embedded PSC — Replication-Based)<a class="headerlink" href="#for-vcenter-7x-8x-embedded-psc-replication-based" title="Permanent link">&para;</a></h3>
-<p><img alt="For vCenter 7.x / 8.x (Embedded PSC — Replication-Based)" src="../../../../../../assets/vcenter-proc-for-vcenter-7-x-8-x-embedded-psc-replication-based.svg" /></p>
 <ol>
 <li>Deploy the second vCenter VCSA with the same SSO domain (<code>vsphere.local</code>) configured during setup — during the VCSA deployment wizard, select <strong>Join an existing SSO domain</strong> and provide the first vCenter's FQDN as the partner</li>
 <li>Accept the replication partner certificate and provide the SSO administrator password</li>
 <li>Complete VCSA deployment — the SSO service replicates identity data (users, groups, permissions) between both vCenters automatically</li>
 </ol>
 <h3 id="step-2-verify-linked-mode-is-active">Step 2 — Verify Linked Mode is Active<a class="headerlink" href="#step-2-verify-linked-mode-is-active" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 2 — Verify Linked Mode is Active" src="../../../../../../assets/vcenter-proc-step-2-verify-linked-mode-is-active.svg" /></p>
 <ol>
 <li>Log in to either vCenter's vSphere Client</li>
 <li>Navigate to <strong>Home → Inventory</strong> — both vCenter instances should appear in the inventory tree</li>
@@ -10079,7 +10071,6 @@ newer snapshots.</strong></p>
 </table>
 </div>
 <h3 id="step-3-configure-cross-vcenter-permissions-optional">Step 3 — Configure Cross-vCenter Permissions (Optional)<a class="headerlink" href="#step-3-configure-cross-vcenter-permissions-optional" title="Permanent link">&para;</a></h3>
-<p><img alt="Step 3 — Configure Cross-vCenter Permissions (Optional)" src="../../../../../../assets/vcenter-proc-step-3-configure-cross-vcenter-permissions-optional.svg" /></p>
 <p>Global permissions set at the SSO domain level apply across all linked vCenters:</p>
 <ol>
 <li>vSphere Client → <strong>Administration → Access Control → Global Permissions → Add</strong></li>
@@ -10124,7 +10115,7 @@ newer snapshots.</strong></p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
   </span>
 
     
