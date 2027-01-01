@@ -2,118 +2,147 @@
 tags:
   - architecture
   - powershell
-description: "PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture."
+description: "How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers."
 ---
 # PowerShell — How It Works
 
 <div class="kb-summary">
-PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture.
+How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers.
 
-*Applies to: PowerShell 7.6 (LTS) and 7.7*
+*Applies to: PowerShell 7.6 (LTS) and Windows PowerShell 5.1*
 </div>
 
----
+## Two Different Programs
 
-## PowerShell Core vs Windows PowerShell
-
-| Attribute | Windows PowerShell | PowerShell Core / PowerShell 7+ |
+| | Windows PowerShell 5.1 | PowerShell 7 |
 |---|---|---|
-| Runtime | .NET Framework 4.x | .NET 10 (7.6 LTS) / .NET 11 (7.7) — cross-platform |
-| Platforms | Windows only | Windows, Linux, macOS |
-| Version | 5.1 (Windows component; deprecated beginning Windows Server 2028 preview) | 7.6 LTS / 7.7 (active development) |
-| Module support | Full Windows module library | Some Windows-only modules unavailable |
-| Remoting | WinRM only | WinRM + SSH |
-| Release cadence | Security patches only | Active feature releases |
+| Start it with | `powershell` | `pwsh` |
+| Runs on | Windows, already installed | Windows, Linux, macOS. You install it |
+| New features | No | Yes |
 | `$PSVersionTable.PSEdition` | `Desktop` | `Core` |
 
-Always target PowerShell 7 for new automation unless a dependency is hard-bound to Desktop edition.
+Both can be on the same computer. **Use 7 for new scripts**, unless a module only works in 5.1. Version 7.6 is supported until November 2028. Versions 7.4 and 7.5 ended in November 2026.
 
----
+Some old commands are gone in 7, such as `Get-WmiObject` (use `Get-CimInstance`) and `Get-EventLog` (use `Get-WinEvent`).
 
-## Execution Engine
+Sources: [support dates](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle), [differences](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell).
 
-The PowerShell execution engine processes input through the **parser** → **AST (Abstract Syntax Tree)** → **runtime** against the active **runspace**.
+## Objects, Not Text
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
----
-
-## Module System
-
-A module is a directory containing a manifest (`.psd1`) and script files (`.psm1`) or binary DLLs.
-
-![PowerShell — How It Works — Diagram](../../../../assets/automation-powershell-architecture-how-it-works-diagram.svg)
-
-```powershell
-Install-Module -Name PSFramework -Scope CurrentUser -Repository PSGallery
-Import-Module MyModule -RequiredVersion 2.3.1
-Get-Module MyModule | Select-Object -ExpandProperty ExportedFunctions
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+g: "Get-Service\ngives objects"
+w: "Where-Object\nkeeps the stopped ones"
+s: "Select-Object\nkeeps name and status"
+p: "Screen: only now\nit becomes text"
+g -> w
+w -> s
+s -> p
 ```
 
----
-
-## Runspace Model
-
-A runspace is an isolated instance of the PowerShell execution environment. For parallelism, multiple runspaces can be managed via runspace pools.
-
 ```powershell
-$pool = [RunspaceFactory]::CreateRunspacePool(1, 8)
-$pool.Open()
-
-$jobs = foreach ($server in $servers) {
-    $ps = [PowerShell]::Create()
-    $ps.RunspacePool = $pool
-    [void]$ps.AddScript({
-        param($s)
-        Test-Connection -ComputerName $s -Count 1 -Quiet
-    }).AddArgument($server)
-
-    [PSCustomObject]@{
-        Server     = $server
-        PowerShell = $ps
-        Handle     = $ps.BeginInvoke()
-    }
-}
-
-$results = foreach ($job in $jobs) {
-    [PSCustomObject]@{
-        Server = $job.Server
-        Online = $job.PowerShell.EndInvoke($job.Handle)[0]
-    }
-    $job.PowerShell.Dispose()
-}
-
-$pool.Close(); $pool.Dispose()
+Get-Service | Where-Object Status -eq 'Stopped' | Select-Object Name, Status
 ```
 
-PowerShell 7 also exposes `ForEach-Object -Parallel` for moderate parallelism:
+Each command passes on real objects with properties. So you don't have to cut text into pieces. To see what an object has, add `| Get-Member`.
+
+**Put `Format-Table` only at the very end.** After it, the objects are only good for the screen, and `Export-Csv` writes nonsense.
+
+## Errors Often Don't Stop a Script
+
+This surprises most people. Many errors are only shown, and **the script goes on with the next line**. `try`/`catch` doesn't notice them either.
+
+Put this at the top of scripts that change something:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+
+try {
+    Copy-Item -Path 'C:\Data\report.csv' -Destination 'D:\Archive'
+    Remove-Item -Path 'C:\Data\report.csv'
+}
+catch {
+    Write-Error "Stopped: $_"
+    exit 1
+}
+```
+
+Without the first line, a failed copy would be followed by the delete.
+
+Programs such as `robocopy` or `git` are different. Check `$LASTEXITCODE` after them. Source: [errors](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_error_handling).
+
+## Modules
+
+A module is a folder with commands. PowerShell loads it when you first use one of them. It looks in the folders of `$env:PSModulePath`.
+
+```text
+MyModule/
+  MyModule.psd1     name, version, what it offers
+  MyModule.psm1     loads the files below
+  Public/           commands for users
+  Private/          helpers
+```
+
+PowerShell 5.1 and 7 have **different module folders**. That's why a module can be there in one and missing in the other.
+
+```powershell
+Get-Module -ListAvailable | Select-Object Name, Version, Path
+```
+
+## Commands on Other Computers
+
+| Way | Port |
+|---|---|
+| WinRM, standard on Windows | 5985 (HTTP), 5986 (HTTPS) |
+| SSH, only PowerShell 7 | 22 |
+
+```powershell
+Invoke-Command -ComputerName server1, server2 -ScriptBlock { Get-Service W32Time }
+```
+
+- The commands run **there**, and the results come back as copies. You can read them, but methods such as `.Stop()` are gone.
+- Your own variables aren't known there. Write `$using:name`.
+- **From there to a third computer**, for example a file share, you usually get "access denied". Your login isn't passed on. This is called the *second hop*.
+
+Source: [second hop](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop).
+
+## Several Things at Once
+
+Only in PowerShell 7:
 
 ```powershell
 $servers | ForEach-Object -Parallel {
-    Test-Connection -ComputerName $_ -Count 1 -Quiet
+    [pscustomobject]@{
+        Server = $_
+        Online = Test-Connection -TargetName $_ -Count 1 -Quiet
+    }
 } -ThrottleLimit 10
 ```
 
----
+The default is 5 at a time. It helps when the script mostly **waits**, for example for servers. For short calculations it's slower.
 
-## Key Automatic Variables
+## The Execution Policy Isn't Protection
 
-| Variable | Description |
+It prevents accidents, such as a double-click on an unknown script. Anyone can get around it. Microsoft says itself that it's no security boundary. What really helps: no admin rights for daily work, logging, and App Control. See [Hardening](../../security/hardening/index.md).
+
+Source: [execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies).
+
+## Useful Built-in Variables
+
+| Variable | Holds |
 |---|---|
-| `$_` / `$PSItem` | Current pipeline object |
-| `$PSVersionTable` | Runtime version information |
-| `$Error` | Array of recent error records (newest at index 0) |
-| `$LASTEXITCODE` | Exit code of the last native command |
-| `$PSCommandPath` | Full path of the running script file |
-| `$PSScriptRoot` | Directory containing the running script |
-| `$env:PSModulePath` | Module search paths |
-| `$ErrorActionPreference` | Default action on non-terminating errors |
-
----
+| `$_` | The current object |
+| `$Error[0]` | The newest error |
+| `$LASTEXITCODE` | Result of the last program. 0 usually means good |
+| `$PSScriptRoot` | Folder of the script that's running |
+| `$PSVersionTable` | Your version |
 
 ## See also
 
-- [Powershell — Design Standards](../design-standards/)
-- [Powershell — Integrations](../integrations/)
-- [Powershell — Deploy](../../deploy/)
+- [PowerShell — Design Standards](../design-standards/index.md)
+- [PowerShell — Integrations](../integrations/index.md)
+- [PowerShell — Deploy](../../deploy/index.md)

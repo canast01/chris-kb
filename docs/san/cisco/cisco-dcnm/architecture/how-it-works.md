@@ -2,104 +2,94 @@
 tags:
   - architecture
   - san
-description: "How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC."
+description: "What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes."
 ---
 # Cisco DCNM — How It Works
 
 <div class="kb-summary">
-How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC.
+What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco DCNM 11.5 (no longer supported) with MDS switches*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+!!! danger "No longer supported"
+    Cisco ended support for DCNM 11.5 on **30 April 2026**. Plan the move to [Nexus Dashboard](../../nexus-dashboard/index.md).
 
-actor "SAN Admin" as ADM
-participant "DCNM\n(Data Center Network Manager)" as DCNM
-participant "MDS Switch\n(NX-OS)" as MDS
-participant "Nexus Switch\n(Ethernet fabric)" as NEX
-participant "Endpoint\n(host / storage)" as EP
-
-== 1. Admin pushes zoning/LAN config ==
-ADM -> DCNM: Define zoning policy / VSAN
-DCNM -> MDS: Push NX-OS config (SSH / SNMP)
-MDS --> DCNM: Config applied
-ADM -> DCNM: Deploy LAN template
-DCNM -> NEX: Push VLANs / vPC config
-NEX --> DCNM: Applied
-
-== 2. Endpoint login (independent, triggered by the endpoint itself) ==
-EP -> MDS: FC login (FLOGI)
-MDS -> DCNM: SNMP notification
-DCNM -> ADM: Zone membership update
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "You, in the browser"
+d: "DCNM"
+m: "MDS switches"
+s: "Servers and storage"
+a -> d: "HTTPS"
+d -> m: "settings: SSH, SNMP"
+m -> d: "alarms: SNMP, syslog"
+s <-> m: "data"
 ```
 
-## Overview
+DCNM is only the **control desk**. The data goes through the switches, never through DCNM.
 
-Cisco Data Center Network Manager (DCNM) is Cisco's SAN and LAN management platform for Cisco MDS 9000 Fibre Channel switches. DCNM 11.x is the last standalone appliance release. Starting with version 12 (2021), DCNM was renamed **Nexus Dashboard Fabric Controller (NDFC)** and runs as an application on the Cisco Nexus Dashboard platform.
+**If DCNM fails, servers still reach their storage.** The zones are stored on the switches. Until DCNM is back, you have no overview, no alarms from it and no history. You can change zones on the command line of the switches.
 
-## Deployment Models
+## What It Does
 
-### Standalone Mode
+1. **Finds** the switches and draws the map.
+2. **Changes** zones, aliases and VSANs, and sends them to the switches.
+3. **Listens** for alarms and measures the traffic.
+4. **Reports** what's there and what has changed.
 
-Single DCNM server. Suitable for environments up to approximately 1,000 managed devices. No high availability.
+!!! warning "Two ways to change zones"
+    If one person uses DCNM and another the command line, one can overwrite the other. Agree on one way. *Enhanced* zoning helps, because it locks the fabric while someone is making a change.
 
-### Native HA Mode
+## How It Can Be Built
 
-Two DCNM servers (active + standby) with shared external database (Oracle or PostgreSQL). Requires a Virtual IP (VIP) for client access.
+| Form | Installed as | If one server fails |
+|---|---|---|
+| Single server | Windows, Linux or appliance (OVA/ISO) | DCNM is down |
+| **Native HA** | Two appliances (OVA/ISO) only | The second one takes over. Each has its own built-in database, and they're kept the same all the time |
+| **Federation** | Windows or Linux servers that share one database | Another server takes over its fabrics. The shared database must be up |
 
-### Federation Mode
+Sources: [Native HA](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/ipfm/cisco-dcnm-ipfm-install-and-upgrade-guide-1154/installing_cisco_dcnm.html), [Federation](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154.pdf).
 
-Multiple DCNM instances managing separate fabrics, federated under a single login (available in 11.5+). Useful for large environments spanning multiple data centres.
+## Size, for SAN
 
-## Management Flow
-
-![Management Flow](../../../../assets/san-cisco-cisco-dcnm-architecture-how-it-works-mermaid-svg.svg)
-
-1. **Discovery** — DCNM discovers switches via SNMP and SSH/Telnet (SNMPv3 preferred)
-2. **Inventory** — Discovered devices added to inventory; topology built from CDP/LLDP and SNMP MIB data
-3. **Configuration push** — Zone changes, VSAN configuration, device alias updates pushed via SSH (NX-OS CLI) or SNMP
-4. **Monitoring** — SNMP traps, syslog, and performance MIB polling provide real-time and historical data
-5. **Reporting** — Built-in reports cover inventory, performance, events, and compliance
-
-## Network Requirements
-
-| Communication | Protocol | Port | Direction |
+| | CPU | Memory | Disk |
 |---|---|---|---|
-| DCNM → switch | SSH | 22 | Outbound from DCNM |
-| DCNM → switch | SNMP v3 | 161/UDP | Outbound from DCNM |
-| Switch → DCNM | SNMP trap | 162/UDP | Inbound to DCNM |
-| Switch → DCNM | Syslog | 514/UDP | Inbound to DCNM |
-| Browser → DCNM | HTTPS | 443 | Inbound to DCNM |
+| Small, for a lab | 8 | 24 GB | 500 GB |
+| Large, for production | 16 | 32 GB | 500 GB |
+| With SAN Insights (not on Windows) | 32 | 128 GB | 2 TB |
 
-## VM Sizing (Standalone, 11.x)
+Source: [Cisco's guide for 11.5(4)](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/overview.html).
 
-| Environment | vCPU | RAM | Storage | Max Switches |
-|---|---|---|---|---|
-| Small | 8 | 32 GB | 500 GB | 50 |
-| Medium | 16 | 64 GB | 1 TB | 200 |
-| Large | 24 | 128 GB | 2 TB | 1,000 |
+## Ports
 
-## DCNM 11.x vs. NDFC 12.x
+| From | To | Port |
+|---|---|---|
+| Browser | DCNM | 443 |
+| DCNM | Switches | 22 (SSH), 161 UDP (SNMP) |
+| Switches | DCNM | 162 UDP (SNMP traps), 514 UDP (syslog) |
 
-| DCNM 11.x (standalone) | NDFC 12.x (on Nexus Dashboard) |
-|---|---|
-| Monolithic Java appliance | Application running on ND cluster |
-| OVA or ISO deployment | ND cluster + NDFC app install |
-| Standalone HA (2-node) | 3 or 5-node ND cluster |
-| Limited multi-site | Native multi-site via ND |
-| **Support ended 2026-04-30** | Check Cisco for supported releases |
+Your installation may use more. See [Ports](ports.md).
 
-Migration from DCNM 11.x to NDFC requires re-deploying ND and re-discovering managed switches. Zone databases and device aliases can be exported and re-imported into NDFC.
+## Moving to Nexus Dashboard
 
----
+You **can't upgrade in place**. Cisco's way:
+
+1. Bring DCNM to **11.5(4)**, if your target version needs it.
+2. Make a backup with Cisco's migration tool **for that target version**.
+3. Build a new Nexus Dashboard.
+4. Restore the backup there. A SAN installation becomes *SAN Controller*.
+
+The switches keep running during all of this. Save their settings first anyway. What Nexus Dashboard needs: [How It Works](../../nexus-dashboard/architecture/how-it-works.md).
+
+Source: [moving from DCNM](https://www.cisco.com/c/en/us/td/docs/dcn/nd/3x/deployment/cisco-nexus-dashboard-and-services-deployment-guide-321/nd-deploy-upgrade-dcnm-32x.html).
 
 ## See also
 
-- [Cisco Dcnm — Design Standards](../design-standards/)
-- [Cisco Dcnm — Integrations](../integrations/)
-- [Cisco Dcnm — Deploy](../../deploy/)
+- [Cisco DCNM — Design Standards](design-standards.md)
+- [Cisco DCNM — Backup & Restore](../operations/backup-restore.md)
+- [Cisco MDS — How It Works](../../mds/architecture/how-it-works.md)

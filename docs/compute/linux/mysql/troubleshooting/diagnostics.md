@@ -121,12 +121,12 @@ SHOW ENGINE INNODB STATUS\G
 
 -- Buffer pool hit rate (should be > 99% in steady state)
 SHOW STATUS LIKE 'Innodb_buffer_pool_read%';
--- hit_rate % = Reads_requests / (Read_requests + Reads) * 100
+-- hit_rate % = (1 - Innodb_buffer_pool_reads / Innodb_buffer_pool_read_requests) * 100
 -- < 99% = too much disk I/O; consider increasing innodb_buffer_pool_size
 
 -- Check current buffer pool size
 SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
--- Rule of thumb: 70-80% of available RAM for a dedicated MySQL server
+-- On a server only for the database: up to 80% of the memory. Less if it swaps
 
 -- Check for pending I/O operations
 SHOW ENGINE INNODB STATUS\G

@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — How MySQL, PowerShell, Python and Cisco DCNM work, checked again
+
+- **[MySQL and MariaDB](compute/linux/mysql/architecture/how-it-works.md):** semi-synchronous copies go back to not waiting after 10 seconds, and the app doesn't notice. The page now also says where the two products differ.
+- **[PowerShell](automation/powershell/architecture/how-it-works/index.md):** many errors don't stop a script. One line at the top changes that.
+- **[Python](automation/python/architecture/how-it-works/index.md):** one environment per project, which versions still get fixes, and when doing several things at once helps.
+- **[Cisco DCNM](san/cisco/cisco-dcnm/architecture/how-it-works.md):** corrected. The two-server form uses two built-in databases, not a shared external one. The sizes now come from Cisco's guide.
+
 ### 2027-01-01 — How Active Directory, Windows and Linux work, checked again
 
 - **[How Active Directory works](compute/windows-server/active-directory/architecture/how-it-works.md)** is new and shorter. A change reaches another site only every **3 hours** by default. So a new user who is missing in a branch isn't always a fault.

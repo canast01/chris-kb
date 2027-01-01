@@ -25,9 +25,7 @@ Cisco DCNM 11.x is the last standalone SAN management appliance for Cisco MDS en
 
 | Model | Description | HA |
 |---|---|---|
-| Standalone | Single DCNM server | None |
-| Native HA | Active + standby with shared external DB and VIP | Yes |
-| Federation | Multiple instances managing separate fabrics; single login (11.5+) | Per instance |
-
-## Management Topology
+| Standalone | One DCNM server | None |
+| Native HA | Two appliances (OVA/ISO). Each has its own built-in database, kept the same all the time | Yes |
+| Federation | Several Windows or Linux servers that share one database | Yes, while the database is up |
 
