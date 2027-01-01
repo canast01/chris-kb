@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up a new Brocade switch: address, passwords, time, domain ID, zoning and links, in the right order, before it joins the fabric.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Brocade Fabric OS — First Setup - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — First Setup", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up a new Brocade switch: address, passwords, time, domain ID, zoning and links, in the right order, before it joins the fabric.", "dateModified": "2027-01-01", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Brocade Fabric OS — First Setup - Chris KB" />
+<meta property="og:description" content="Set up a new Brocade switch: address, passwords, time, domain ID, zoning and links, in the right order, before it joins the fabric." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/fabric-os/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Brocade Fabric OS — First Setup - Chris KB" />
+<meta property="twitter:description" content="Set up a new Brocade switch: address, passwords, time, domain ID, zoning and links, in the right order, before it joins the fabric." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#brocade-fabric-os-first-setup" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Brocade Fabric OS — First Setup
             
           </span>
         </div>
@@ -7304,268 +7304,97 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Rack and Cable, Initial Switch Configuration, Set Domain ID and Fabric Parameters, Zone Configuration, ISL Configuration" src="kroki-generated-fd44be9c-ea43-38ea-ac71-10e18146c635.svg" /></p>
+<h1 id="brocade-fabric-os-first-setup">Brocade Fabric OS — First Setup<a class="headerlink" href="#brocade-fabric-os-first-setup" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>A new Brocade switch, from the box to the fabric, in the right order.</p>
+<p><em>Applies to: Brocade Fabric OS 9.x and 10.x</em></p>
+</div>
+<p><img alt="Brocade Fabric OS — First Setup diagram: Rack, power, management cable, Address, passwords, time, DNS, Firmware, Security, alerts, SANnav" src="kroki-generated-d10048ae-9c75-3080-982a-70f3f1c20590.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Options can differ in other versions, so check yours with <code>help &lt;command&gt;</code>. On a director, <code>&lt;port&gt;</code> means slot and port, such as <code>3/12</code>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<!-- video-link -->
-<div class="admonition tip">
-<p class="admonition-title">Video Walkthrough</p>
-<p><a class="md-button" href="https://www.youtube.com/watch?v=KqEUn5WBgVQ">:fontawesome-brands-youtube: SAN Storage &amp; iSCSI Network Design | Full Redundancy + Multipathing for VMware</a></p>
-</div>
-<!-- /video-link -->
-
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Two fabrics</strong> are planned, and they're never connected to each other</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A free <strong>domain ID</strong> for each switch, and names from <a href="../architecture/design-standards/#names">the standards</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IP address, DNS and two time servers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The right optics, and enough licences for the ports</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two separate power circuits</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The hardware guide of your model: it has the first address, the speed of the serial port and the first login</li>
 </ul>
-<hr />
-<h1 id="brocade-fabricos-initial-deployment">Brocade FabricOS — Initial Deployment<a class="headerlink" href="#brocade-fabricos-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying a Brocade SAN switch (running Fabric OS) from physical installation through a validated, production-ready FC fabric. Applies to Brocade G620, G630, and X7 directors running Fabric OS 9.x.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Hardware:</strong></p>
-<ul>
-<li>Brocade switch (fixed-port) or director chassis (Brocade X7-4 or X7-8) with blade modules installed</li>
-<li>32Gb or 64Gb SFP+ transceivers matching the switch and HBA port types</li>
-<li>FC cables (OM4 multi-mode for short runs; single-mode for inter-building or long ISL runs)</li>
-<li>OOB management switch with DHCP (for initial IP discovery) or a pre-planned management IP</li>
-</ul>
-<p><strong>Plan the fabric design before powering on:</strong></p>
-<ul>
-<li>Domain IDs must be unique within a fabric — reserve one domain ID per switch and document them before starting</li>
-<li>Fabric parameters (BB credits, E_D_TOV, R_A_TOV) must match across all switches in the fabric</li>
-<li>Zone plan prepared: single-initiator/single-target zones, named by server and storage port</li>
-<li>At minimum two separate fabrics (Fabric A and Fabric B) for host redundancy</li>
-</ul>
-<p><strong>Tools and access:</strong></p>
-<ul>
-<li>Serial console cable (RJ-45 to DB-9 adapter) or out-of-band SSH access</li>
-<li>Brocade Network Advisor or SANnav for ongoing management (configured in a later step)</li>
-<li>SSH client on the management workstation</li>
-</ul>
-<hr />
-<h2 id="rack-and-cable">Rack and Cable<a class="headerlink" href="#rack-and-cable" title="Permanent link">&para;</a></h2>
+<h2 id="1-basic-settings">1. Basic Settings<a class="headerlink" href="#1-basic-settings" title="Permanent link">&para;</a></h2>
+<p>Connect with the serial cable, and log in. The switch asks for <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/passwd_922.html">new passwords</a> at the first login. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ipaddrset<span class="w">                                  </span><span class="c1"># asks for address, mask and gateway</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>switchname<span class="w"> </span><span class="s2">"site1-fabA-sw01"</span><span class="w">               </span><span class="c1"># you see it after the next login</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>tstimezone<span class="w"> </span>--interactive<span class="w">                   </span><span class="c1"># first the time zone</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>tsclockserver<span class="w"> </span><span class="s2">"10.0.0.5;10.0.0.6"</span><span class="w">          </span><span class="c1"># then two time servers</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dnsconfig<span class="w"> </span>--add<span class="w"> </span>-domain<span class="w"> </span>example.local<span class="w"> </span>-serverip1<span class="w"> </span><span class="m">10</span>.0.0.53
+</code></pre></div>
+<p>Save the passwords in your password safe. From now on, use SSH.</p>
+<h2 id="2-firmware-and-security">2. Firmware and Security<a class="headerlink" href="#2-firmware-and-security" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Mount the switch or director chassis into the rack using the provided bracket kit. Secure all four rack screws.</li>
-<li>For director chassis: install blade modules into the chassis slots according to the port layout plan. Blades seat into active slots and power on automatically when chassis is powered.</li>
-<li>Connect the power cables from each power supply to separate PDU circuits (N+1 redundancy).</li>
-<li>Connect the management Ethernet port (labeled <code>MGMT</code> or <code>ETH0</code>) to the OOB management switch.</li>
-<li>Install SFP transceivers into the ports designated for ISL (inter-switch links) and for host / storage connections.</li>
-<li>Connect ISL cables first (between switches, if this is a multi-switch fabric), then host HBA cables, then storage array FC port cables.</li>
-<li>Power on the switch. Initial boot takes 3–5 minutes. The status LED on the chassis turns solid green when Fabric OS is ready.</li>
+<li>Install the version that your fabric uses. See <a href="../operations/install-upgrade/">Firmware Upgrade</a>.</li>
+<li>Work through the <a href="../security/hardening/#checklist">Hardening checklist</a>: sign-in, telnet, SNMP version 3, logs.</li>
+<li><a href="../../sannav/operations/procedures/#add-a-fabric">Add it to SANnav</a>, if it's the first switch of a new fabric.</li>
 </ol>
-<hr />
-<h2 id="initial-switch-configuration">Initial Switch Configuration<a class="headerlink" href="#initial-switch-configuration" title="Permanent link">&para;</a></h2>
-<p>Connect to the switch via serial console (115200 baud, 8N1) or via the default management IP if DHCP is in use.</p>
-<p><strong>Change default passwords:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Default credentials: admin / password (and root / fibranne)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Log in as admin:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>login:<span class="w"> </span>admin
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>password:<span class="w"> </span>password
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Change admin password immediately:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>passwd<span class="w"> </span>admin
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Enter and confirm a new strong password</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>passwd<span class="w"> </span>root
+<h2 id="3-domain-id">3. Domain ID<a class="headerlink" href="#3-domain-id" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> you connect it to other switches. All ports go off for a moment:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>switchdisable
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>configure<span class="w">          </span><span class="c1"># Fabric parameters: yes. Set Domain, and Insistent Domain ID Mode: yes</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>switchenable
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>switchshow<span class="w">         </span><span class="c1"># switchDomain shows your number, switchState is Online</span>
 </code></pre></div>
-<p><strong>Set the switch name:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>switchName<span class="w"> </span><span class="s2">"sw-fabric-a-01"</span>
+<p>Leave <code>R_A_TOV</code>, <code>E_D_TOV</code> and <code>BB credit</code> at their defaults, unless your fabric uses others. They <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configure.html">must be the same</a> on all switches.</p>
+<h2 id="4-default-zone">4. Default Zone<a class="headerlink" href="#4-default-zone" title="Permanent link">&para;</a></h2>
+<p>A new fabric should allow <strong>nothing</strong> until you say so. On the first switch, while nothing is connected:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>defzone<span class="w"> </span>--show
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>defzone<span class="w"> </span>--noaccess
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cfgsave
 </code></pre></div>
-<p><strong>Set management IP (if not using DHCP):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ipaddrset
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Follow the interactive prompt to set:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Ethernet IP Address: 10.0.0.10</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Ethernet Subnetmask: 255.255.255.0</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Gateway IP Address: 10.0.0.1</span>
-</code></pre></div>
-<p><strong>Configure NTP:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tsclockserver<span class="w"> </span><span class="s2">"10.0.0.5"</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Verify NTP sync:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>tsclockserver
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>date
-</code></pre></div>
-<p><strong>Configure DNS:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dnsconfig<span class="w"> </span>--add<span class="w"> </span><span class="m">10</span>.0.0.53
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>dnsconfig: DNS server already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Enable SSH (if not already enabled):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sshutil<span class="w"> </span><span class="nb">enable</span>
-</code></pre></div>
-<hr />
-<h2 id="set-domain-id-and-fabric-parameters">Set Domain ID and Fabric Parameters<a class="headerlink" href="#set-domain-id-and-fabric-parameters" title="Permanent link">&para;</a></h2>
-<p>The domain ID uniquely identifies the switch within the fabric. All fabric parameters must be consistent across all switches.</p>
-<p><strong>Disable the switch before modifying fabric parameters:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>switchDisable
-</code></pre></div>
-<p><strong>Set the domain ID:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>configure
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># At the "Fabric parameters" prompt, set:</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Domain: 1       (use 2, 3, 4... for each additional switch in the fabric)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># BB credits: 16  (adjust based on distance and speed)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># R_A_TOV: 10000  (match across all switches)</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># E_D_TOV: 2000   (match across all switches)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Accept all other defaults unless documented otherwise</span>
-</code></pre></div>
-<p><strong>Re-enable the switch:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>switchEnable
-</code></pre></div>
-<p><strong>Verify domain ID and fabric formation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>fabricShow
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># All switches in the fabric should appear with their domain IDs</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># The "Principal" switch is shown with an asterisk</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>switchShow
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># Switch state should be "Online"</span>
-</code></pre></div>
-<hr />
-<h2 id="zone-configuration">Zone Configuration<a class="headerlink" href="#zone-configuration" title="Permanent link">&para;</a></h2>
-<p>Zoning controls which initiators (host HBAs) can communicate with which targets (storage array ports).</p>
-<p><strong>Best practice:</strong> Single-initiator/single-target zones. Each zone contains one host port WWN and one storage port WWN.</p>
-<p><strong>Create zones for a host with two HBAs connecting to a PowerMax:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create zones</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>zoneCreate<span class="w"> </span><span class="s2">"zone_esx01_hba0_pmax_fa1e_p0"</span>,<span class="w"> </span><span class="s2">"10:00:00:90:fa:11:22:33;50:00:09:73:00:1a:2b:3c"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>zoneCreate<span class="w"> </span><span class="s2">"zone_esx01_hba1_pmax_fa2e_p0"</span>,<span class="w"> </span><span class="s2">"10:00:00:90:fa:11:22:34;50:00:09:73:00:1a:2b:3d"</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Add zones to a zone configuration (cfg)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>cfgCreate<span class="w"> </span><span class="s2">"cfg_fabric_a"</span>,<span class="w"> </span><span class="s2">"zone_esx01_hba0_pmax_fa1e_p0;zone_esx01_hba1_pmax_fa2e_p0"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Enable the zone configuration</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>cfgEnable<span class="w"> </span><span class="s2">"cfg_fabric_a"</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Save to flash (make it persistent across reboots)</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>cfgSave
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Zone name already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify zones are active:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>cfgShow
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># Shows the active zone configuration and all zone members</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>zoneShow
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Lists all zones and their members</span>
-</code></pre></div>
-<p><strong>Confirm name server entries (hosts and storage logged in):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>nsAllShow
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Lists all N_Ports registered in the name server — verify host and storage WWNs appear</span>
-</code></pre></div>
-<hr />
-<h2 id="isl-configuration">ISL Configuration<a class="headerlink" href="#isl-configuration" title="Permanent link">&para;</a></h2>
-<p>ISL (Inter-Switch Links) connect switches within a fabric. Trunking groups ISLs into a logical high-bandwidth pipe.</p>
-<p><strong>Verify ISL ports are connected and online:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>switchShow
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c1"># ISL ports show type "E" and state "Online"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Trunked ports show type "T"</span>
-</code></pre></div>
-<p><strong>Enable ISL trunking on ISL port groups:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>portCfgTrunkPort<span class="w"> </span>&lt;port_number&gt;<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Repeat for each port in the trunk group (ports must be adjacent: 0-7, 8-15, etc.)</span>
-</code></pre></div>
-<p><strong>Verify trunk master and member ports:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>trunkShow
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Shows trunk groups, master port, and aggregate bandwidth</span>
-</code></pre></div>
-<p><strong>Check ISL topology:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>topologyShow
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># Displays fabric topology including which switches connect via which ISL ports</span>
-</code></pre></div>
-<hr />
-<h2 id="sannav-integration">SANnav Integration<a class="headerlink" href="#sannav-integration" title="Permanent link">&para;</a></h2>
-<p>SANnav is Brocade's management and analytics platform. Adding the switch to SANnav enables centralized zoning, health monitoring, and performance data.</p>
+<p>In an existing fabric, use the same setting as the other switches.</p>
+<h2 id="5-connect-it">5. Connect It<a class="headerlink" href="#5-connect-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>First switch of a fabric:</strong> nothing to do</li>
+<li><strong>Another switch:</strong> follow <a href="../operations/procedures/#add-a-switch-to-a-fabric">Add a Switch to a Fabric</a>, from the check for old zoning</li>
+</ul>
+<h2 id="6-servers-and-storage">6. Servers and Storage<a class="headerlink" href="#6-servers-and-storage" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to SANnav at <code>https://&lt;sannav_server&gt;</code>.</li>
-<li>Navigate to <strong>Discover &gt; Add Fabric</strong>.</li>
-<li>Enter the switch management IP, credentials (<code>admin</code>), and the SNMP community string.</li>
-<li>SANnav discovers the switch and all connected switches in the fabric.</li>
-<li>Verify the switch appears in <strong>SAN Fabric View</strong> with all ports in the correct state.</li>
-<li>Enable SNMP traps from the switch to SANnav:</li>
+<li>Connect the storage, then the servers. Each has ports in <strong>both</strong> fabrics.</li>
+<li><code>nsshow</code> lists every port that has logged in.</li>
+<li>
+<p>The first zones. The first time, you also create the configuration:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>alicreate<span class="w"> </span><span class="s2">"srv01_p1"</span>,<span class="w"> </span><span class="s2">"10:00:00:90:fa:11:22:33"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>alicreate<span class="w"> </span><span class="s2">"array1_ctA_p1"</span>,<span class="w"> </span><span class="s2">"52:4a:93:7c:00:00:00:01"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>zonecreate<span class="w"> </span><span class="s2">"z_srv01_p1_array1"</span>,<span class="w"> </span><span class="s2">"srv01_p1; array1_ctA_p1"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cfgcreate<span class="w"> </span><span class="s2">"cfg_fabA"</span>,<span class="w"> </span><span class="s2">"z_srv01_p1_array1"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>cfgenable<span class="w"> </span><span class="s2">"cfg_fabA"</span>
+</code></pre></div>
+<p>Later zones: <a href="../operations/procedures/#add-a-zone">Add a Zone</a>.</p>
+</li>
+<li>
+<p>Rescan on the server. It must see its volumes.</p>
+</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Check that the SANnav server is listed as an SNMPv3 receiver</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>snmpv3
-</code></pre></div>
-<ol>
-<li>In SANnav, configure alert policies under <strong>Monitoring &gt; Alerts</strong> for link-down events, port errors, and fabric changes.</li>
-</ol>
-<hr />
-<h2 id="validate-fabric">Validate Fabric<a class="headerlink" href="#validate-fabric" title="Permanent link">&para;</a></h2>
-<p><strong>Full fabric health check:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Check all ports for errors</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>portErrShow
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Columns to review: enc_in (encoding errors), crc_err (CRC errors), link_fail (link failures)</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># All error counters should be zero on a freshly deployed fabric</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Check fabric routing</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>routeHelp
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>lsanZoneShow<span class="w">   </span><span class="c1"># For FCR configurations</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Show inter-switch link statistics</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>islShow
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Verify all expected N_Ports are logged in</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>nsAllShow
-</code></pre></div>
-<p><strong>Verify host-to-storage path visibility:</strong></p>
-<p>From the host, scan for new FC targets and verify the storage volumes are visible. For a Linux host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>rescan-scsi-bus.sh
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>lsscsi
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>multipath<span class="w"> </span>-ll
-</code></pre></div>
-<p><strong>Fabric-level consistency check:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Check for any fabric segmentation (all switches should be in one fabric)</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>fabricShow
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># No "Segmented" switches should appear</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Check error counters are clean</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>portStatsClear
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Wait 60 seconds, then:</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>portErrShow
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1"># All zeros indicates a clean fabric post-deployment</span>
-</code></pre></div>
-<hr />
+<h2 id="7-finish">7. Finish<a class="headerlink" href="#7-finish" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Note the counters, and clear them once: <code>portstatsclear &lt;port&gt;</code>. From now on, every new error means something</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Make a <a href="../operations/backup-restore/#make-a-backup">backup</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Pull one cable of a test server. It keeps working on the other fabric</li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><code>mapsdb --show</code> says <code>HEALTHY</code></li>
+<li><code>fabricshow</code> lists every switch, and <code>islshow</code> every link</li>
+<li><code>tsclockserver</code> shows your time server, and <code>date</code> the right time</li>
+<li><code>porterrshow</code> stays the same for an hour with traffic</li>
+<li>Each server has all its paths</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Fabric Os — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Fabric Os — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Fabric Os — How It Works</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
+<li><a href="../architecture/how-it-works/">How It Works</a></li>
 </ul>
 
 
@@ -7589,7 +7418,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:06:24 UTC"><span class="timeago" datetime="2027-01-01T01:06:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:06:24 UTC">2027-01-01</span>
   </span>
 
     
