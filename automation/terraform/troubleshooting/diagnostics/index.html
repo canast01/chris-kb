@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication.">
+        <meta name="description" content="Find out where a Terraform problem is: code, versions, login, state or provider, with commands that only read.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out where a Terraform problem is: code, versions, login, state or provider, with commands that only read.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Diagnostics - Chris KB" />
-<meta property="og:description" content="Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication." />
+<meta property="og:description" content="Find out where a Terraform problem is: code, versions, login, state or provider, with commands that only read." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication." />
+<meta property="twitter:description" content="Find out where a Terraform problem is: code, versions, login, state or provider, with commands that only read." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7364,208 +7364,131 @@
 
 <h1 id="terraform-diagnostics">Terraform — Diagnostics<a class="headerlink" href="#terraform-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication, diagnose backend connectivity, and safely recover from state lock incidents.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2) / OpenTofu 1.x</em></p>
+<p>Find out which part fails: your code, the versions, the login, the state or the provider.</p>
+<p><em>Applies to: Terraform 1.11 and later (current: 1.17.3)</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
+<p><img alt="Terraform — Diagnostics diagram: 1. Is the code valid?, 2. Does init work?, 3. Is the login right?, 4. Is the state right?, 5. Read the plan, 6. Debug log" src="kroki-generated-f8216d76-bf2d-31f4-a583-5f7e9c218802.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars, credential file, or <code>terraform login</code>); read access to the backend (S3 bucket, Azure container, HCP Terraform workspace)</li>
-<li><strong>Gather first:</strong> the exact error message from <code>terraform plan</code> or <code>terraform apply</code>, the provider name and version, and whether a state lock is present</li>
-<li><strong>Never edit <code>.tfstate</code> directly:</strong> Terraform tracks <code>lineage</code> and <code>serial</code> and <code>state push</code> refuses mismatches (https://developer.hashicorp.com/terraform/cli/commands/state/push); manual edits can corrupt state and may require re-import</li>
-<li><strong>State backups:</strong> <code>terraform state pull &gt; backup-$(date +%F).tfstate</code> before any state manipulation command</li>
-<li><strong>force-unlock caution:</strong> only use <code>terraform force-unlock</code> after confirming the process that set the lock is truly gone — removing an active lock allows concurrent applies, which corrupts state</li>
+<li><strong>Know the message?</strong> Look in <a href="../known-issues/">Known issues</a> first</li>
+<li><strong>Access:</strong> read access to the project, the state and the cloud</li>
+<li><strong>Changes:</strong> everything here only reads, except files in your own folder</li>
+<li><strong>Files:</strong> a saved state, plan or debug log can hold passwords. Make them private, and delete them afterwards</li>
 </ul>
-<hr />
-<h2 id="step-1-validate-and-format">Step 1 — Validate and format<a class="headerlink" href="#step-1-validate-and-format" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check configuration syntax without calling any provider APIs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>terraform<span class="w"> </span>validate
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: "Success! The configuration is valid."</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># If error: the output includes file path and line number</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Check and fix formatting (catches common style issues that can cause parse errors)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-check<span class="w"> </span>-recursive
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-recursive<span class="w">   </span><span class="c1"># auto-fix formatting</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Verify provider versions in use</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>terraform<span class="w"> </span>version
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Shows: Terraform version + all provider plugins with versions</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List all providers declared and their source addresses</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>terraform<span class="w"> </span>providers
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Output: dependency tree of modules → providers</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/version and https://developer.hashicorp.com/terraform/cli/commands/providers
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform validate prints "Success! The configuration is valid."; terraform version prints "Terraform v&lt;version&gt;", the platform and "+ provider &lt;address&gt; v&lt;version&gt;" lines.
+<p>New files are now readable only by you. Use this folder for everything below, not <code>/tmp</code> itself.</p>
+<h2 id="1-is-the-code-valid">1. Is the Code Valid?<a class="headerlink" href="#1-is-the-code-valid" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>terraform<span class="w"> </span>version
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-check<span class="w"> </span>-recursive
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>terraform<span class="w"> </span>validate
 </code></pre></div>
-<hr />
-<h2 id="step-2-enable-debug-logging">Step 2 — Enable debug logging<a class="headerlink" href="#step-2-enable-debug-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable trace-level logging (most verbose — includes all provider API calls)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG</span><span class="o">=</span>TRACE
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG_PATH</span><span class="o">=</span>./terraform-debug-<span class="k">$(</span>date<span class="w"> </span>+%F-%H%M<span class="k">)</span>.log
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>terraform<span class="w"> </span>plan<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/tf-plan-output.txt
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Provider-only trace (reduces noise if only provider API calls are needed)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG_PROVIDER</span><span class="o">=</span>DEBUG<span class="w">   </span><span class="c1"># provider logs only; TF_LOG_CORE does the same for core</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">unset</span><span class="w"> </span>TF_LOG
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>terraform<span class="w"> </span>plan<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/tf-plan-output.txt
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># After diagnosis — unset to avoid trace log overhead</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">unset</span><span class="w"> </span>TF_LOG<span class="w"> </span>TF_LOG_PROVIDER<span class="w"> </span>TF_LOG_PATH
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Search the trace log for the root cause</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|denied\|unauthorized"</span><span class="w"> </span>terraform-debug-*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Find provider API calls and their response codes</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"HTTP.*[45][0-9][0-9]"</span><span class="w"> </span>terraform-debug-*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<p><code>validate</code> needs <code>terraform init</code> first. It checks the files, but asks no cloud. So <code>valid</code> doesn't mean that the apply will work.</p>
+<h2 id="2-does-init-work">2. Does Init Work?<a class="headerlink" href="#2-does-init-work" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>terraform<span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-lockfile<span class="o">=</span><span class="nb">readonly</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>terraform<span class="w"> </span>providers
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Log lines carry a timestamp and a [TRACE]/[DEBUG]/[INFO]/[WARN]/[ERROR] level; the exact provider messages depend on the provider.
+<table>
+<thead>
+<tr>
+<th>It fails at</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The backend</td>
+<td>Login, network, and the names in <code>backend.tf</code></td>
+</tr>
+<tr>
+<td>A provider</td>
+<td>Proxy, the rules in <code>versions.tf</code>, and the lock file</td>
+</tr>
+<tr>
+<td>A module</td>
+<td>Access to Git or the private registry</td>
+</tr>
+</tbody>
+</table>
+<p>Test the storage without Terraform:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;bucket&gt;/&lt;folder&gt;/
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="step-3-debug-provider-authentication">Step 3 — Debug provider authentication<a class="headerlink" href="#step-3-debug-provider-authentication" title="Permanent link">&para;</a></h2>
+<h2 id="3-is-the-login-right">3. Is the Login Right?<a class="headerlink" href="#3-is-the-login-right" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>account<span class="w"> </span>show
+</code></pre></div>
+<p>Is it the account that you expect? These commands show no secrets.</p>
+<p>See which settings exist, without their values:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">for</span><span class="w"> </span>name<span class="w"> </span><span class="k">in</span><span class="w"> </span>AWS_PROFILE<span class="w"> </span>AWS_REGION<span class="w"> </span>AWS_ACCESS_KEY_ID<span class="w"> </span>ARM_CLIENT_ID<span class="w"> </span>ARM_SUBSCRIPTION_ID<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">            </span>GOOGLE_CREDENTIALS<span class="w"> </span>VSPHERE_SERVER<span class="w"> </span>VSPHERE_USER<span class="w"> </span>VSPHERE_PASSWORD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>printenv<span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: set"</span><span class="p">;</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: not set"</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">done</span>
+</code></pre></div>
+<p>"Set" doesn't prove that the login works. It could also come from a file, a profile or a cloud role.</p>
 <div class="admonition danger">
 <p class="admonition-title">Commands that printed secrets removed</p>
 <p>The old block <strong>printed the values of login settings</strong>. They could include AWS keys and session tokens, the Azure app's secret, the vSphere password or a Google key. It could also print part of a saved AWS login file, and the start of a Google token. Another command put the vSphere password in a web address. <strong>Don't run the old commands again, or share their output.</strong> If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show which settings exist, without showing their values</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">for</span><span class="w"> </span>name<span class="w"> </span><span class="k">in</span><span class="w"> </span>AWS_PROFILE<span class="w"> </span>AWS_REGION<span class="w"> </span>AWS_ACCESS_KEY_ID<span class="w"> </span>AWS_SECRET_ACCESS_KEY<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">            </span>ARM_CLIENT_ID<span class="w"> </span>ARM_CLIENT_SECRET<span class="w"> </span>ARM_TENANT_ID<span class="w"> </span>ARM_SUBSCRIPTION_ID<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">            </span>GOOGLE_CREDENTIALS<span class="w"> </span>VSPHERE_SERVER<span class="w"> </span>VSPHERE_USER<span class="w"> </span>VSPHERE_PASSWORD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>printenv<span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: set (value hidden)"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="k">else</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: not set"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="k">fi</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">done</span>
+<h2 id="4-is-the-state-right">4. Is the State Right?<a class="headerlink" href="#4-is-the-state-right" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>show
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>terraform<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span><span class="s1">'&lt;address&gt;'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Far fewer objects than before</td>
+<td>Wrong project, wrong workspace, or someone removed objects</td>
+</tr>
+<tr>
+<td>An error about a lock</td>
+<td><a href="../common-issues/#the-state-is-locked">The state is locked</a></td>
+</tr>
+<tr>
+<td>Other values than in the cloud</td>
+<td>Someone changed it outside Terraform. The next plan shows it</td>
+</tr>
+</tbody>
+</table>
+<p>Never edit the state by hand. If it's damaged, <a href="../../operations/backup-restore/#go-back-to-an-older-state">go back to an older one</a>.</p>
+<h2 id="5-read-the-plan">5. Read the Plan<a class="headerlink" href="#5-read-the-plan" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-lock<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-out<span class="o">=</span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/tfplan"</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/tfplan"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s1">  .resource_changes[] | select(.change.actions != ["no-op"])</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s1">  | "\(.change.actions | join("+"))\t\(.address)"'</span>
 </code></pre></div>
-<p><strong>"Set" doesn't prove that sign-in works, and the value may be blank.</strong> It only checks these settings. Sign-in could also use a file, a profile, a cloud role or another setting. Follow each provider's guide, check that you're using the right account, and <strong>never print secrets or login files</strong>.</p>
-<hr />
-<h2 id="step-4-inspect-and-audit-state">Step 4 — Inspect and audit state<a class="headerlink" href="#step-4-inspect-and-audit-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Safe state inspection commands (read-only, no changes)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># List all resources tracked in state</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Each line: resource_type.resource_name (e.g., aws_instance.web01)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Show all attributes for a specific resource</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span>aws_instance.web01
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Compare these values to what the cloud console shows</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Discrepancies = drift; review with terraform plan -refresh-only (terraform refresh is deprecated)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Pull remote state as JSON for offline inspection</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/state-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.json
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Count resources in state</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.resources | length'</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Find a specific resource by attribute value</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.resources[] | select(.type == "aws_s3_bucket") | {name, instances}'</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Check backend configuration</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>cat<span class="w"> </span>.terraform/terraform.tfstate<span class="w">          </span><span class="c1"># last-known backend configuration</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>cat<span class="w"> </span>.terraform/environment<span class="w">                </span><span class="c1"># name of the active workspace</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># For S3 backend: also check DynamoDB for an active lock entry</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>scan<span class="w"> </span>--table-name<span class="w"> </span>&lt;lock-table-name&gt;<span class="w"> </span>--filter-expression<span class="w"> </span><span class="s2">"attribute_exists(LockID)"</span>
+<p><code>delete+create</code> or <code>create+delete</code> means that the object is replaced. The normal plan says why: look for <code># forces replacement</code>.</p>
+<p><code>-lock=false</code> is fine for this plan. Never use it with <code>apply</code>.</p>
+<h2 id="6-debug-log">6. Debug Log<a class="headerlink" href="#6-debug-log" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span><span class="nv">TF_LOG_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/debug.log"</span><span class="w"> </span>terraform<span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-lock<span class="o">=</span><span class="nb">false</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span>-nE<span class="w"> </span><span class="s1">'\[ERROR\]|\[WARN\]'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/debug.log"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/list, https://developer.hashicorp.com/terraform/cli/commands/state/show and https://developer.hashicorp.com/terraform/cli/commands/state/pull
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>With deprecated DynamoDB locking, a lock item has LockID = "&lt;bucket&gt;/&lt;key&gt;" and an Info attribute holding the lock details as JSON; a separate "&lt;bucket&gt;/&lt;key&gt;-md5" item holds the state Digest (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
+<ul>
+<li>Only the provider: use <code>TF_LOG_PROVIDER=DEBUG</code> instead of <code>TF_LOG</code></li>
+<li><code>TRACE</code> shows even more</li>
+<li>Look for the <strong>first</strong> error. The later ones often follow from it</li>
+<li>The log can hold passwords and tokens. Read it before you share any of it</li>
+</ul>
+<p>Terraform sees a circle (<code>Error: Cycle</code>)? Draw it. This needs Graphviz:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>terraform<span class="w"> </span>graph<span class="w"> </span>-draw-cycles<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tsvg<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/graph.svg"</span>
 </code></pre></div>
-<hr />
-<h2 id="step-5-diagnose-backend-connectivity">Step 5 — Diagnose backend connectivity<a class="headerlink" href="#step-5-diagnose-backend-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Connect to the backend. It does not change the state</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>terraform<span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># If this fails, the backend endpoint is unreachable or credentials lack access</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># For S3 backend — test directly</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;state-bucket&gt;/&lt;state-prefix&gt;/
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Expected: lists state file(s); if AccessDenied = IAM permission issue</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># For Azure blob backend</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>--account-name<span class="w"> </span>&lt;storage-account&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--prefix<span class="w"> </span>&lt;workspace-key&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>--auth-mode<span class="w"> </span>login
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># For HCP Terraform</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="k">$(</span>cat<span class="w"> </span>~/.terraform.d/credentials.tfrc.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.credentials."app.terraform.io".token'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">  </span><span class="s2">"https://app.terraform.io/api/v2/organizations"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data[].attributes.name'</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Expected: your organization name</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="c1"># Diagnose state lock (S3 backend with deprecated DynamoDB locking)</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># Check if a lock exists in DynamoDB (LockID = "&lt;bucket&gt;/&lt;key&gt;"; the "-md5" item is the state digest, not the lock)</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>get-item<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="w">  </span>--table-name<span class="w"> </span>&lt;dynamodb-lock-table&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span>--key<span class="w"> </span><span class="s1">'{"LockID": {"S": "&lt;s3-bucket&gt;/&lt;state-prefix&gt;/terraform.tfstate"}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Item'</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># If output is non-empty, a lock is active; the lock ID for force-unlock is in the Info JSON</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="c1"># With use_lockfile = true, check for the S3 object &lt;key&gt;.tflock instead:</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;s3-bucket&gt;/&lt;state-prefix&gt;/terraform.tfstate.tflock
+<h2 id="clean-up">Clean Up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rm<span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">work</span><span class="p">:?</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init and https://developer.hashicorp.com/terraform/language/backend/s3
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>A DynamoDB lock item contains only LockID and Info (lock details as JSON) (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
-</code></pre></div>
-<hr />
-<h2 id="step-6-state-lock-recovery-caution">Step 6 — State lock recovery (caution)<a class="headerlink" href="#step-6-state-lock-recovery-caution" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># SAFE: Back up state before any lock operation</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span>&gt;<span class="w"> </span>/tmp/state-backup-<span class="k">$(</span>date<span class="w"> </span>+%F-%H%M<span class="k">)</span>.tfstate
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Check the lock info (Terraform includes lock ID in the error message)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Error looks like: "Error: Error locking state: Error acquiring the state lock"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Note the Lock ID from the error message</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Verify the locking process is truly gone before unlocking</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># For CI/CD runners: check if the pipeline run that acquired the lock has terminated</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># For local workstations: check if another terminal session is running terraform</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Unlock only when you are certain no other process holds the lock</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>&lt;lock-id&gt;
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># This is irreversible; if a legitimate apply was in progress, it will continue writing to</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># a state that is now also unlocked — resulting in corrupted state</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># After force-unlock: immediately run plan to verify state consistency</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>terraform<span class="w"> </span>plan
-</code></pre></div>
-<hr />
-<h2 id="plan-inspection">Plan inspection<a class="headerlink" href="#plan-inspection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Save a plan in binary format, then inspect</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>terraform<span class="w"> </span>show<span class="w"> </span>tfplan<span class="w">                 </span><span class="c1"># Human-readable</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Machine-readable JSON plan</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/plan.json
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Find all resources that will change</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.resource_changes[] | select(.change.actions[] != "no-op") | {address, actions: .change.actions}'</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Find resources that will be destroyed</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.resource_changes[] | select(.change.actions[] == "delete") | .address'</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="c1"># Visualise resource dependency graph</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>terraform<span class="w"> </span>graph<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tsvg<span class="w"> </span>&gt;<span class="w"> </span>/tmp/tf-graph.svg
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="c1"># Open in a browser or SVG viewer to trace dependency cycles</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show and https://developer.hashicorp.com/terraform/cli/commands/graph
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>terraform show tfplan prints the saved plan; the jq filters print resource addresses and actions from resource_changes; terraform graph prints DOT text.
-</code></pre></div>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Terraform — Common Issues</a></li>
-<li><a href="../escalation/">Terraform — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Terraform — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>terraform validate</code> returns <code>"The configuration is valid."</code></li>
-<li><code>terraform plan</code> shows the expected set of changes (or <code>No changes.</code>) with no errors</li>
-<li><code>terraform state list</code> matches the expected set of managed resources</li>
-<li>For backend issues: <code>terraform init</code> completes without error and state is accessible</li>
-<li>After any state manipulation: run <code>terraform plan</code> and confirm no unexpected changes appear</li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7589,7 +7512,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Linux architecture standards: kernel version and patch cadence requirements, NTP configuration, disk layout (LVM), network bonding, and SELinux/AppArmor baseline.">
+        <meta name="description" content="Linux server standards: names, disks, time, SSH, sudo, packages, logs and a hand-over list.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Standards", "url": "https://chrisanastasiadis.com/compute/linux/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux architecture standards: kernel version and patch cadence requirements, NTP configuration, disk layout (LVM), network bonding, and SELinux/AppArmor baseline.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Standards", "url": "https://chrisanastasiadis.com/compute/linux/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux server standards: names, disks, time, SSH, sudo, packages, logs and a hand-over list.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Standards - Chris KB" />
-<meta property="og:description" content="Linux architecture standards: kernel version and patch cadence requirements, NTP configuration, disk layout (LVM), network bonding, and SELinux/AppArmor baseline." />
+<meta property="og:description" content="Linux server standards: names, disks, time, SSH, sudo, packages, logs and a hand-over list." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Standards - Chris KB" />
-<meta property="twitter:description" content="Linux architecture standards: kernel version and patch cadence requirements, NTP configuration, disk layout (LVM), network bonding, and SELinux/AppArmor baseline." />
+<meta property="twitter:description" content="Linux server standards: names, disks, time, SSH, sudo, packages, logs and a hand-over list." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/architecture/design-standards/index.png" />
 </head>
   
@@ -7578,194 +7578,128 @@
 
 <h1 id="linux-standards">Linux — Standards<a class="headerlink" href="#linux-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Linux architecture standards: kernel version and patch cadence requirements, NTP configuration, disk layout (LVM), network bonding, and SELinux/AppArmor baseline.</p>
-<p><em>Applies to: RHEL 8.x / 9.x · Ubuntu 22.04 / 24.04</em></p>
+<p>What every Linux server should have in common, and why. The steps are on the linked pages.</p>
+<p><em>Applies to: RHEL and Rocky 9 and 10, Ubuntu 24.04 LTS</em></p>
 </div>
-<p><img alt="Linux — Standards diagram: Naming Convention, NTP Configuration, Syslog Forwarding, Package Repository Policy, OS Component Stack, Software Installation Policy" src="kroki-generated-cabee615-82c9-3ec6-9c3e-b6cb773e2e28.svg" /></p>
-<h2 id="naming-convention">Naming Convention<a class="headerlink" href="#naming-convention" title="Permanent link">&para;</a></h2>
-<p>Sudo access granted via AD group membership:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># /etc/sudoers.d/infra-admins
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>%infra_admins ALL=(ALL) ALL
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a># No NOPASSWD — all privileged operations require password confirmation
-</code></pre></div></p>
-<h2 id="ntp-configuration">NTP Configuration<a class="headerlink" href="#ntp-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># /etc/chrony.conf (RHEL)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>server<span class="w"> </span>ntp1.example.local<span class="w"> </span>iburst
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>server<span class="w"> </span>ntp2.example.local<span class="w"> </span>iburst
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>makestep<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>rtcsync
-</code></pre></div>
-<p>Verify: <code>chronyc tracking</code> — <code>System time</code> offset should be &lt; 1ms.</p>
-<h2 id="syslog-forwarding">Syslog Forwarding<a class="headerlink" href="#syslog-forwarding" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/rsyslog.d/00-forward.conf</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>*.info<span class="w"> </span>@siem.example.local:514
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Or TLS:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>*.info<span class="w"> </span>@@siem.example.local:6514
-</code></pre></div>
-<h2 id="package-repository-policy">Package Repository Policy<a class="headerlink" href="#package-repository-policy" title="Permanent link">&para;</a></h2>
-<p>Production servers point only to approved internal mirrors:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># RHEL: subscription-manager repos — configure approved repos only</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>subscription-manager<span class="w"> </span>repos<span class="w"> </span>--disable<span class="o">=</span><span class="s2">"*"</span><span class="w"> </span>--enable<span class="o">=</span>rhel-9-for-x86_64-baseos-rpms<span class="w"> </span>--enable<span class="o">=</span>rhel-9-for-x86_64-appstream-rpms
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Ubuntu: /etc/apt/sources.list — point to internal mirror</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>deb<span class="w"> </span>http://mirror.example.local/ubuntu<span class="w"> </span>jammy<span class="w"> </span>main<span class="w"> </span>restricted<span class="w"> </span>universe
-</code></pre></div></p>
-<p>No direct internet access from production servers — all package traffic via mirror.</p>
-<h2 id="os-component-stack">OS Component Stack<a class="headerlink" href="#os-component-stack" title="Permanent link">&para;</a></h2>
-<p><img alt="OS Component Stack diagram: Hardware CPU · RAM · NIC · Disk, Linux Kernel syscall interface · drivers · schedulers, Init System systemd — units · targets" src="kroki-generated-87dd6f06-9322-3607-8b3e-0112df147c03.svg" /></p>
-<h2 id="software-installation-policy">Software Installation Policy<a class="headerlink" href="#software-installation-policy" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All packages installed from approved repositories only</li>
-<li>No manual compilation from source in production</li>
-<li>Third-party RPMs/DEBs signed and hosted in the internal repository</li>
-<li>Package additions require a change record</li>
-</ul>
-<hr />
-<h2 id="hostname-and-dns-configuration">Hostname and DNS Configuration<a class="headerlink" href="#hostname-and-dns-configuration" title="Permanent link">&para;</a></h2>
-<p>Hostnames follow the server naming convention <code>{site}{role}{env}{num}</code> (see naming-conventions/servers). The hostname must be set persistently and match forward and reverse DNS before a build is marked complete.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Set hostname</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>hostnamectl<span class="w"> </span>set-hostname<span class="w"> </span>dc1-wapp-prd-01
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Confirm FQDN resolves correctly</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>getent<span class="w"> </span>hosts<span class="w"> </span>dc1-wapp-prd-01.corp.example.com
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>dig<span class="w"> </span>+short<span class="w"> </span>dc1-wapp-prd-01.corp.example.com
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>dig<span class="w"> </span>+short<span class="w"> </span>-x<span class="w"> </span><span class="m">10</span>.10.4.21
-</code></pre></div>
-<p>DNS resolver configuration is managed by Ansible. <code>/etc/resolv.conf</code> must not be edited manually on RHEL/Ubuntu; use <code>nmcli</code> or the Ansible <code>dns_baseline</code> role.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># /etc/resolv.conf (managed — do not edit)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">search corp.example.com example.com</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">nameserver 10.10.0.10</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="na">nameserver 10.10.0.11</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="na">options timeout</span><span class="o">:</span><span class="s">2 attempts:3</span>
-</code></pre></div>
-<h2 id="ntp-configuration_1">NTP Configuration<a class="headerlink" href="#ntp-configuration_1" title="Permanent link">&para;</a></h2>
-<p>All Linux servers synchronise to internal NTP servers only. External NTP access is blocked at the perimeter firewall.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># /etc/chrony.conf — managed by Ansible role ntp_baseline</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">server 10.10.0.5 iburst prefer</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="na">server 10.10.0.6 iburst</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="na">driftfile /var/lib/chrony/drift</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="na">makestep 1.0 3</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="na">rtcsync</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="na">logdir /var/log/chrony</span>
-</code></pre></div>
-<p>Verify sync:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-</code></pre></div>
-<p>Expected: reference time offset under 100 ms, stratum 3 or better. An alert fires if offset exceeds 500 ms for more than 5 minutes.</p>
-<h2 id="ssh-and-sudo-configuration">SSH and sudo Configuration<a class="headerlink" href="#ssh-and-sudo-configuration" title="Permanent link">&para;</a></h2>
-<p>SSH daemon configuration is enforced via the <code>ssh_baseline</code> Ansible role.</p>
+<p><img alt="Linux — Standards diagram: Same name rules, disks and time, Same security settings, Same logs and monitoring, Checked before it goes live" src="kroki-generated-6b06918f-a810-364b-956f-1b062d25e350.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">These are suggestions</p>
+<p>Your company's rules come first. Write down each exception, with an owner and an end date.</p>
+</div>
+<h2 id="the-standard">The Standard<a class="headerlink" href="#the-standard" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Required Value</th>
+<th>Area</th>
+<th>Standard</th>
+<th>Steps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>PermitRootLogin</code></td>
-<td><code>no</code></td>
+<td>Version</td>
+<td>A supported LTS or main version. All servers of one service have the same</td>
+<td><a href="../../operations/common-issues/#support-dates">Support dates</a></td>
 </tr>
 <tr>
-<td><code>PasswordAuthentication</code></td>
-<td><code>no</code></td>
+<td>Name</td>
+<td>Lower-case letters, digits and <code>-</code>. Forward and reverse DNS match</td>
+<td><a href="../../deploy/">Deploy</a></td>
 </tr>
 <tr>
-<td><code>PubkeyAuthentication</code></td>
-<td><code>yes</code></td>
+<td>Disks</td>
+<td>LVM. <code>/var</code> and application data are separate from <code>/</code></td>
+<td><a href="../../deploy/#1-plan">Plan</a></td>
 </tr>
 <tr>
-<td><code>Protocol</code></td>
-<td><code>2</code></td>
+<td>Time</td>
+<td>At least two time sources. In an Active Directory domain, use the domain's time</td>
+<td><a href="../../operations/procedures/#set-the-time-servers">Set the time servers</a></td>
 </tr>
 <tr>
-<td><code>MaxAuthTries</code></td>
-<td><code>3</code></td>
+<td>Login</td>
+<td>SSH keys or the central directory. No root login, no password login over SSH</td>
+<td><a href="../../security/authentication/">Authentication</a></td>
 </tr>
 <tr>
-<td><code>ClientAliveInterval</code></td>
-<td><code>300</code></td>
+<td>Admin rights</td>
+<td>Through groups, with <code>sudo</code>. Nobody shares an account</td>
+<td><a href="../../security/access-control/#sudo">sudo</a></td>
 </tr>
 <tr>
-<td><code>ClientAliveCountMax</code></td>
-<td><code>2</code></td>
+<td>SELinux or AppArmor</td>
+<td>On. Fix a denial, don't switch it off</td>
+<td><a href="../../security/access-control/">Access control</a></td>
 </tr>
 <tr>
-<td><code>AllowGroups</code></td>
-<td><code>sshusers</code></td>
+<td>Firewall</td>
+<td>On. Only the ports that the service needs</td>
+<td><a href="../../security/hardening/#turn-on-the-firewall">Hardening</a></td>
 </tr>
 <tr>
-<td><code>Banner</code></td>
-<td><code>/etc/ssh/banner</code></td>
+<td>Packages</td>
+<td>From approved sources only, with signatures checked</td>
+<td><a href="../../operations/install-upgrade/">Updates</a></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>A copy goes to a central server</td>
+<td><a href="../../operations/procedures/#send-logs-to-a-central-server">Send logs</a></td>
 </tr>
 </tbody>
 </table>
-<p>sudo is configured via <code>/etc/sudoers.d/</code> drop-in files only. The base <code>/etc/sudoers</code> must not be modified directly. Engineers receive sudo via AD group membership; service accounts get targeted command whitelists.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a># /etc/sudoers.d/ops-admins
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>%ops-admins ALL=(ALL) NOPASSWD: ALL
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a># /etc/sudoers.d/svc-backup
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a># WARNING: rsync and tar can run other commands, so this gives svc-backup full root access.
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a># Prefer a root-owned wrapper script that takes no user-supplied options.
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>svc-backup ALL=(root) NOPASSWD: /usr/local/sbin/run-backup ""
+<h2 id="ssh">SSH<a class="headerlink" href="#ssh" title="Permanent link">&para;</a></h2>
+<p>Put your settings in <code>/etc/ssh/sshd_config.d/10-company.conf</code>. Then an update doesn't overwrite them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PermitRootLogin no
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>PasswordAuthentication no
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>KbdInteractiveAuthentication no
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>MaxAuthTries 4
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>AllowGroups &lt;ssh_group&gt;
 </code></pre></div>
-<p>Run <code>visudo -c</code> after any sudoers change to confirm no syntax errors.</p>
-<h2 id="required-packages-and-kernel-parameters">Required Packages and Kernel Parameters<a class="headerlink" href="#required-packages-and-kernel-parameters" title="Permanent link">&para;</a></h2>
-<p><strong>Mandatory packages installed at build time:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sshd<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>sshd<span class="w">     </span><span class="c1"># Ubuntu: systemctl reload ssh</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'permitroot|passwordauth|kbdinter|allowgroups'</span>
+</code></pre></div>
 <ul>
-<li><code>chrony</code> — time sync</li>
-<li><code>rsyslog</code> — system logging</li>
-<li><code>audit</code> / <code>auditd</code> — kernel audit framework</li>
-<li><code>aide</code> — file integrity monitoring</li>
-<li><code>nmap-ncat</code> — connectivity testing</li>
-<li><code>open-vm-tools</code> — VMware guest tools (VM builds only)</li>
-<li><code>cloud-init</code> — cloud builds only</li>
+<li><strong>Keep your session open,</strong> and test a new login in a second window</li>
+<li>With <code>AllowGroups</code>, everyone outside the group is locked out. Is your own account in it?</li>
+<li>For SSH settings, the <strong>first</strong> value counts. A file such as <code>01-...conf</code> or <code>10-a...conf</code> can win over yours. <code>sshd -T</code> shows what's really used</li>
+<li>Do you use a second factor that asks for a code? Then you need <code>KbdInteractiveAuthentication yes</code></li>
 </ul>
-<p><strong>Kernel parameters (<code>/etc/sysctl.d/99-baseline.conf</code>):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="na">net.ipv4.ip_forward</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="na">net.ipv4.conf.all.accept_redirects</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="na">net.ipv4.conf.all.send_redirects</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="na">net.ipv4.conf.all.accept_source_route</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="na">net.ipv4.tcp_syncookies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="na">fs.suid_dumpable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="na">kernel.core_pattern</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">|/bin/false</span>
+<p>The old setting <code>Protocol 2</code> isn't needed. OpenSSH has only version 2 now.</p>
+<h2 id="sudo">sudo<a class="headerlink" href="#sudo" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>%linux-admins  ALL=(ALL:ALL) ALL
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>%backup-team   ALL=(root) /usr/local/sbin/run-backup ""
 </code></pre></div>
-<p>Apply without reboot: <code>sysctl --system</code></p>
-<h2 id="syslog-and-audit-configuration">Syslog and Audit Configuration<a class="headerlink" href="#syslog-and-audit-configuration" title="Permanent link">&para;</a></h2>
-<p>Remote syslog forwarding to the central SIEM is mandatory. The <code>rsyslog_baseline</code> Ansible role deploys:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># /etc/rsyslog.d/50-remote.conf</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>*.*<span class="w"> </span>@@siem.corp.example.com:514<span class="p">;</span>RSYSLOG_ForwardFormat
-</code></pre></div>
-<p>The audit daemon must be running and enabled at boot. Baseline audit rules capture:</p>
 <ul>
-<li>All auth events (watches on <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code>)</li>
-<li><code>sudo</code> invocations via PAM</li>
-<li>Privileged command execution</li>
-<li>File opens with write intent on key paths under <code>/etc</code></li>
+<li>The first line gives full rights, and asks for the person's own password</li>
+<li>The second one allows a single script. <code>""</code> means: without any options. The script and its folder must belong to root</li>
+<li><strong>Avoid <code>NOPASSWD: ALL</code>.</strong> Then a stolen SSH key is enough to become root</li>
+<li>Always edit with <code>visudo -f /etc/sudoers.d/&lt;name&gt;</code>. It finds mistakes before they lock you out</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>auditd<span class="w"> </span>rsyslog
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ausearch<span class="w"> </span>-k<span class="w"> </span>privileged<span class="w"> </span>--start<span class="w"> </span>today<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
-</code></pre></div>
-<p>Log retention on the host: 30 days rolling via <code>logrotate</code>. Long-term retention is handled by the SIEM (90 days hot, 1 year cold).</p>
-<h2 id="build-completion-checklist">Build Completion Checklist<a class="headerlink" href="#build-completion-checklist" title="Permanent link">&para;</a></h2>
-<p>Before a Linux build is marked complete, confirm all items below:</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>With <code>rsyslog</code>, one <code>@</code> means UDP, and two mean TCP. <strong>Neither one encrypts.</strong> For TLS, you need <a href="https://www.rsyslog.com/doc/tutorials/tls.html">certificates and extra settings</a>.</p>
+<p>Agree on how long logs are kept, on the server and centrally. Laws or your auditor may give a minimum.</p>
+<h2 id="settings-for-the-whole-server">Settings for the Whole Server<a class="headerlink" href="#settings-for-the-whole-server" title="Permanent link">&para;</a></h2>
+<p>Don't copy a long list of kernel settings from the internet. Start with a benchmark, such as CIS, and test it with your application. See <a href="../../security/hardening/#compare-with-a-benchmark">Compare with a benchmark</a>.</p>
+<p>Use a tool such as Ansible for all of this. Then every server is the same, and you can check it again later.</p>
+<h2 id="before-it-goes-live">Before It Goes Live<a class="headerlink" href="#before-it-goes-live" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hostname set; DNS forward and reverse resolve correctly</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP synced; <code>chronyc tracking</code> shows offset under 100 ms</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH key-auth only; root login disabled; <code>sshd_config</code> matches baseline</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All mandatory packages installed and services enabled at boot</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>sysctl</code> baseline applied and survives reboot</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>rsyslog</code> forwarding confirmed (test event visible in SIEM)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>auditd</code> running; baseline rules loaded (<code>auditctl -l</code>)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No pending security patches (<code>yum/dnf/apt</code> security update count = 0)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Server visible in monitoring platform within 15 minutes of first boot</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AIDE database initialised (<code>aide --init</code>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The name works in both directions: <code>getent hosts &lt;name&gt;</code> and <code>getent hosts &lt;ip_address&gt;</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>chronyc tracking</code> shows <code>Leap status : Normal</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Root can't log in over SSH, and passwords don't work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>getenforce</code> says <code>Enforcing</code>, or <code>aa-status</code> shows loaded profiles</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The firewall is on, also after a restart</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All updates are installed, and no restart is waiting</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test message arrived at the central log server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring shows the server, and a test alert reached a person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A backup ran, <strong>and a restore was tested</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owner is written down</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Linux — Deploy</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7789,7 +7723,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
   </span>
 
     

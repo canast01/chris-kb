@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics.">
+        <meta name="description" content="Terraform team standards: folders, names, versions, variables, tags, secrets and a review list.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Standards", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Standards", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform team standards: folders, names, versions, variables, tags, secrets and a review list.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Standards - Chris KB" />
-<meta property="og:description" content="Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics." />
+<meta property="og:description" content="Terraform team standards: folders, names, versions, variables, tags, secrets and a review list." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Standards - Chris KB" />
-<meta property="twitter:description" content="Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics." />
+<meta property="twitter:description" content="Terraform team standards: folders, names, versions, variables, tags, secrets and a review list." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/design-standards/index.png" />
 </head>
   
@@ -7364,325 +7364,179 @@
 
 <h1 id="terraform-standards">Terraform — Standards<a class="headerlink" href="#terraform-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Rules that keep Terraform code easy to read and safe to change, for a team that shares it.</p>
+<p><em>Applies to: Terraform 1.11 and later (current: 1.17.3)</em></p>
 </div>
-<hr />
-<p><img alt="Terraform — Standards diagram: Directory Structure, Variable and Output Standards, tfvars Management, Tagging Standards, State File Locking" src="kroki-generated-d1d742ff-b96d-30f1-9756-4b57de694bd1.svg" /></p>
-<h2 id="directory-structure">Directory Structure<a class="headerlink" href="#directory-structure" title="Permanent link">&para;</a></h2>
-<h3 id="root-module-single-environment">Root module (single environment)<a class="headerlink" href="#root-module-single-environment" title="Permanent link">&para;</a></h3>
-<h3 id="module-versioning-policy">Module versioning policy<a class="headerlink" href="#module-versioning-policy" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Environment</th>
-<th>Policy</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>dev</td>
-<td>May use <code>~&gt;</code> (patch-level flexibility) for testing new versions</td>
-</tr>
-<tr>
-<td>staging</td>
-<td>Must match prod version</td>
-</tr>
-<tr>
-<td>prod</td>
-<td>Must use exact version pin (<code>=</code>)</td>
-</tr>
-</tbody>
-</table>
-<p>Use <code>~&gt;</code> (pessimistic constraint) only when the module author follows semver strictly. <code>~&gt;</code> lets only the right-most version component increase (<a href="https://developer.hashicorp.com/terraform/language/expressions/version-constraints">version constraints</a>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~&gt; 5.8"</span><span class="c1">    # Allows 5.8 and later 5.x (5.9, 5.10), not 6.0</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~&gt; 5.8.0"</span><span class="c1">  # Allows 5.8.x only — stricter</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"5.8.0"</span><span class="c1">     # Exact — safest for production</span>
+<p><img alt="Terraform — Standards diagram: Small project: own folder, own state, Fixed versions, No secrets in the code, A second person reads code and plan" src="kroki-generated-2e92668f-e939-37c1-b7b9-acdc8b61679c.svg" /></p>
+<h2 id="folders">Folders<a class="headerlink" href="#folders" title="Permanent link">&para;</a></h2>
+<p>Give each environment and each area its own folder and its own state. A mistake can then only reach a small part.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>modules/network/        the shared code
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>envs/test/network/      backend, versions, values
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>envs/prod/network/      the same, for production
 </code></pre></div>
-<hr />
-<h2 id="variable-and-output-standards">Variable and Output Standards<a class="headerlink" href="#variable-and-output-standards" title="Permanent link">&para;</a></h2>
-<h3 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># variables.tf</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"environment"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Deployment environment (dev, staging, prod)"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nb">validation</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="na">condition</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nf">contains</span><span class="p">([</span><span class="s2">"dev", "staging", "prod"</span><span class="p">],</span><span class="w"> </span><span class="nv">var.environment</span><span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="na">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"environment must be dev, staging, or prod"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"vpc_cidr_block"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"CIDR block for the VPC"</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.0.0.0/16"</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="nb">validation</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="na">condition</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nf">can</span><span class="p">(</span><span class="nf">cidrnetmask</span><span class="p">(</span><span class="nv">var.vpc_cidr_block</span><span class="p">))</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="na">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"vpc_cidr_block must be a valid CIDR block"</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">}</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"enable_nat_gateway"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">bool</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Create NAT gateways for private subnets"</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">}</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"tags"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="kt">string</span><span class="p">)</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Additional tags to apply to all resources"</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="w">  </span><span class="nb">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="p">}</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="c1"># Sensitive variables — never have defaults in code</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Master password for RDS instance"</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="w">  </span><span class="na">sensitive</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># outputs.tf</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"vpc_id"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ID of the created VPC"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_vpc.main.id</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"private_subnet_ids"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"List of IDs of private subnets"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_subnet.private</span><span class="p">[</span><span class="err">*</span><span class="p">].</span><span class="err">id</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"db_endpoint"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"RDS instance endpoint"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_db_instance.main.endpoint</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="na">sensitive</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">false</span><span class="c1">  # Endpoint is not a secret — make accessible</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"RDS master password (sensitive)"</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">var.db_password</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span><span class="na">sensitive</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">  # Prevents display in plan/apply output</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">}</span>
-</code></pre></div>
-<hr />
-<h2 id="tfvars-management">tfvars Management<a class="headerlink" href="#tfvars-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># terraform.tfvars — default values (committed to Git — no secrets)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">environment</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="na">aws_region</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"eu-west-1"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="na">vpc_cidr_block</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.10.0.0/16"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="na">enable_nat_gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="na">managed_by</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="na">team</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"platform"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="na">cost_centre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"platform-engineering"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># prod.tfvars — environment-specific overrides</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">environment</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">vpc_cidr_block</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.0.0.0/16"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="na">enable_nat_gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Apply with environment-specific vars</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span><span class="s2">"prod.tfvars"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Sensitive values via environment variables (never in .tfvars files)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_VAR_db_password</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>vault<span class="w"> </span>kv<span class="w"> </span>get<span class="w"> </span>-field<span class="o">=</span>password<span class="w"> </span>secret/rds/prod<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span><span class="s2">"prod.tfvars"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>With -var-file and TF_VAR_ set, Terraform does not prompt for those variables; it shows the plan and asks for "yes" before applying.
-</code></pre></div>
-<h3 id="tfvars-file-rules"><code>.tfvars</code> file rules<a class="headerlink" href="#tfvars-file-rules" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>File</th>
-<th>Contains</th>
-<th>Committed to Git?</th>
+<th>What's in it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>terraform.tfvars</code></td>
-<td>Non-sensitive defaults</td>
-<td>Yes</td>
+<td><code>versions.tf</code></td>
+<td>Versions of Terraform and the providers</td>
 </tr>
 <tr>
-<td><code>{env}.tfvars</code></td>
-<td>Non-sensitive env overrides</td>
-<td>Yes</td>
+<td><code>backend.tf</code></td>
+<td>Where the state is</td>
 </tr>
 <tr>
-<td><code>secrets.tfvars</code></td>
-<td>Sensitive values</td>
-<td>NEVER</td>
+<td><code>main.tf</code></td>
+<td>What you want</td>
 </tr>
 <tr>
-<td><code>.auto.tfvars</code></td>
-<td>Auto-loaded values</td>
-<td>Caution — commit if non-sensitive</td>
+<td><code>variables.tf</code>, <code>outputs.tf</code></td>
+<td>Inputs and results</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>What this is for, and who owns it</td>
 </tr>
 </tbody>
 </table>
-<p>Add to <code>.gitignore</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>*.tfvars.json
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>secrets.tfvars
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>override.tf
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>override.tf.json
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>*_override.tf
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>*_override.tf.json
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>.terraform/
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>terraform.tfstate
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>terraform.tfstate.backup
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a># Do NOT add .terraform.lock.hcl here: commit it (gitignore has no trailing comments)
-</code></pre></div>
-<blockquote>
-<p>The <code>.terraform.lock.hcl</code> file (provider lock file) must be committed to Git. It pins provider versions for reproducible runs.</p>
-</blockquote>
-<hr />
-<h2 id="tagging-standards">Tagging Standards<a class="headerlink" href="#tagging-standards" title="Permanent link">&para;</a></h2>
-<p>All resources that support tags must be tagged. Use a <code>locals</code> block for consistency.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># locals.tf</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nb">mandatory_tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.environment</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="na">managed_by</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="na">team</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"platform-engineering"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="na">cost_centre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.cost_centre</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="na">repo</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"github.com/my-org/platform-infra"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="na">common_tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="nv">local.mandatory_tags</span><span class="p">,</span><span class="w"> </span><span class="nv">var.tags</span><span class="p">)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="p">}</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Apply to resources</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_vpc"</span><span class="w"> </span><span class="nv">"main"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span><span class="na">cidr_block</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.vpc_cidr_block</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">  </span><span class="na">tags</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="nv">local.common_tags</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"vpc-${var.environment}-euw1"</span><span class="w"> </span><span class="p">})</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">}</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># AWS default tags (applies to all resources in the provider)</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.aws_region</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="w">  </span><span class="nb">default_tags</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="w">    </span><span class="na">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.mandatory_tags</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="required-tags">Required tags<a class="headerlink" href="#required-tags" title="Permanent link">&para;</a></h3>
+<p><a href="../../deploy/#keep-production-separate">Keep production separate</a> explains why workspaces aren't enough.</p>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tag key</th>
-<th>Description</th>
+<th>Thing</th>
+<th>Rule</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>environment</code></td>
-<td>Deployment environment</td>
-<td><code>prod</code></td>
+<td>Resource</td>
+<td>Lower case with <code>_</code>. Don't repeat the type</td>
+<td><code>aws_vpc.main</code>, not <code>aws_vpc.main_vpc</code></td>
 </tr>
 <tr>
-<td><code>managed_by</code></td>
-<td>Always <code>terraform</code></td>
-<td><code>terraform</code></td>
+<td>Variable</td>
+<td>Says what it is, with the unit</td>
+<td><code>disk_size_gb</code></td>
 </tr>
 <tr>
-<td><code>team</code></td>
-<td>Owning team</td>
-<td><code>platform-engineering</code></td>
-</tr>
-<tr>
-<td><code>cost_centre</code></td>
-<td>FinOps cost allocation</td>
-<td><code>infra-shared</code></td>
-</tr>
-<tr>
-<td><code>repo</code></td>
-<td>Source repository URL</td>
-<td><code>github.com/org/infra</code></td>
+<td>Yes or no</td>
+<td>Positive, so nobody has to think twice</td>
+<td><code>enable_backup</code>, not <code>disable_backup</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="state-file-locking">State File Locking<a class="headerlink" href="#state-file-locking" title="Permanent link">&para;</a></h2>
-<p>State locking prevents concurrent operations from corrupting state. It is automatic with supported backends.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Only if you are sure that the other run is dead. The "Who" line in the</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># error message says who to ask. The ID is in the same message</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>LOCK-ID-HERE
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Verify lock state (S3 backend with deprecated DynamoDB locking only)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>scan<span class="w"> </span>--table-name<span class="w"> </span>terraform-state-lock<span class="w"> </span>--region<span class="w"> </span>eu-west-1
+<h2 id="fixed-versions">Fixed Versions<a class="headerlink" href="#fixed-versions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terraform</td>
+<td><code>required_version = "~&gt; 1.17"</code></td>
+</tr>
+<tr>
+<td>Provider</td>
+<td><code>~&gt;</code> with two numbers, plus the lock file in Git</td>
+</tr>
+<tr>
+<td>Module from a registry</td>
+<td>One exact version</td>
+</tr>
+<tr>
+<td>Module from Git</td>
+<td>A tag: <code>?ref=v2.0.0</code>. Never a branch</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~&gt; 6.75"</span><span class="c1">     # 6.75 and later, but not 7.0</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~&gt; 6.75.0"</span><span class="c1">   # only 6.75.x</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"6.75.0"</span><span class="c1">      # only this one</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/force-unlock
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>force-unlock asks for confirmation unless -force is given. DynamoDB locking is deprecated in the S3 backend; with use_lockfile = true the lock is an S3 object named &lt;key&gt;.tflock (https://developer.hashicorp.com/terraform/language/backend/s3).
+<p>The lock file <code>.terraform.lock.hcl</code> keeps the versions of <strong>providers</strong>, not of modules. So modules need the exact number.</p>
+<h2 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h2>
+<p>Every variable has a type and a description. Check the value if only some values make sense:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"environment"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Which environment this is"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nb">validation</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="na">condition</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nf">contains</span><span class="p">([</span><span class="s2">"test", "prod"</span><span class="p">],</span><span class="w"> </span><span class="nv">var.environment</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="na">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Use test or prod."</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>Best practices:</p>
 <ul>
-<li>Never run <code>terraform apply</code> from multiple terminals/CI jobs simultaneously against the same workspace</li>
-<li>Use serialised CI pipelines (no parallel apply jobs for the same root module)</li>
-<li>Alert on lock records older than 30 minutes — indicates a stuck process</li>
+<li><strong>No default</strong> for values that must be chosen, such as the environment</li>
+<li>Values without secrets go in <code>terraform.tfvars</code>. Terraform loads this file by itself, and also every file that ends in <code>.auto.tfvars</code></li>
+<li>Another file needs <code>-var-file=&lt;file&gt;</code>. If you forget it, you get the default values. Separate folders avoid this</li>
 </ul>
-<hr />
-<h2 id="code-review-checklist">Code Review Checklist<a class="headerlink" href="#code-review-checklist" title="Permanent link">&para;</a></h2>
-<p>Use this checklist for all Terraform PRs before merging.</p>
-<h3 id="correctness">Correctness<a class="headerlink" href="#correctness" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>terraform validate</code> passes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>terraform fmt -check</code> passes (no formatting changes)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Plan output reviewed — no unexpected deletions or replacements</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>lifecycle { prevent_destroy = true }</code> present on stateful resources (RDS, S3 buckets)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No <code>create_before_destroy</code> missing where replacement would cause downtime</li>
+<h2 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>sensitive = true</code> only hides a value <strong>on the screen</strong>. It's still in the state and in a saved plan</li>
+<li>Don't make a password an output</li>
+<li>Keep it out of the state with <a href="../../security/encryption/#keep-passwords-out-of-the-state"><code>ephemeral</code> and write-only arguments</a></li>
 </ul>
-<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No hardcoded credentials or secrets in <code>.tf</code> or <code>.tfvars</code> files</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sensitive variables marked <code>sensitive = true</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IAM policies follow least privilege — no <code>*:*</code> wildcards</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Security group ingress does not expose ports to <code>0.0.0.0/0</code> without justification</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage encryption enabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Public access blocked on storage buckets by default</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>trivy config</code> (tfsec's successor), <code>tfsec</code> or <code>checkov</code> scan passes (or findings documented and accepted)</li>
-</ul>
-<h3 id="state-and-backend">State and Backend<a class="headerlink" href="#state-and-backend" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backend configured correctly for the environment</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> State file path is unique and descriptive</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>.terraform.lock.hcl</code> committed</li>
-</ul>
-<h3 id="modules-and-versions">Modules and Versions<a class="headerlink" href="#modules-and-versions" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Provider versions pinned in <code>versions.tf</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Module versions pinned (no floating refs)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>required_version</code> constraint set</li>
-</ul>
-<h3 id="standards">Standards<a class="headerlink" href="#standards" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Mandatory tags applied to all taggable resources</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Resource names follow naming convention table</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All variables have <code>description</code> and <code>type</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All outputs have <code>description</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>terraform-docs</code> output in module README is up to date</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Look for security problems (trivy replaces tfsec)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>trivy<span class="w"> </span>config<span class="w"> </span>.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Run checkov</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>checkov<span class="w"> </span>-d<span class="w"> </span>.<span class="w"> </span>--framework<span class="w"> </span>terraform
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Generate module documentation</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>terraform-docs<span class="w"> </span>markdown<span class="w"> </span>table<span class="w"> </span>--output-file<span class="w"> </span>README.md<span class="w"> </span>--output-mode<span class="w"> </span>inject<span class="w"> </span>.
+<p>Put this in <code>.gitignore</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>.terraform/
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>*.tfstate
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>*.tfstate.*
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>*.tfplan
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>crash.log
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies; see https://github.com/aquasecurity/tfsec, https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html and https://github.com/terraform-docs/terraform-docs
+<h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
+<p>Set them once in the provider. AWS puts them on every resource that supports it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.aws_region</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nb">default_tags</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.environment</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="na">owner</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"platform-team"</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="na">cost_centre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.cost_centre</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="na">managed_by</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="na">repo</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"platform-infra"</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">}</span>
 </code></pre></div>
-<hr />
+<div class="admonition note">
+<p class="admonition-title">Servers in an Auto Scaling group</p>
+<p><code>default_tags</code> doesn't reach them. Set the tags in the group, with <code>propagate_at_launch</code>.</p>
+</div>
+<h2 id="review-list">Review List<a class="headerlink" href="#review-list" title="Permanent link">&para;</a></h2>
+<p>Before the merge, a second person checks:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The plan is for the right environment</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every <code>destroy</code> and <code>must be replaced</code> is wanted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Databases and storage have <code>prevent_destroy</code>, and the protection of the cloud itself</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No password in the code, in a variable file or in an output</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No firewall rule open to <code>0.0.0.0/0</code> without a reason</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage is encrypted and not public</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Permissions are as small as possible. No <code>*</code> for actions and resources</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>.terraform.lock.hcl</code> is part of the change if a provider changed</li>
+</ul>
+<p>Let the pipeline check the rest:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-check<span class="w"> </span>-recursive
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>terraform<span class="w"> </span>validate
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>trivy<span class="w"> </span>config<span class="w"> </span>.
+</code></pre></div>
+<p><a href="https://trivy.dev/">Trivy</a> looks for unsafe settings. It replaced the older tool <code>tfsec</code>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Terraform — Deploy</a></li>
+<li><a href="../../deploy/">Environment setup</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="../integrations/">Integrations</a></li>
 </ul>
 
 
@@ -7706,7 +7560,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
   </span>
 
     

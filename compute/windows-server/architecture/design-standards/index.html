@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline.">
+        <meta name="description" content="Windows Server standards: names, disks, Group Policy, remote management, logs, updates and a hand-over list.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Standards", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline.", "dateModified": "2026-12-31", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Standards", "url": "https://chrisanastasiadis.com/compute/windows-server/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server standards: names, disks, Group Policy, remote management, logs, updates and a hand-over list.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Standards - Chris KB" />
-<meta property="og:description" content="Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline." />
+<meta property="og:description" content="Windows Server standards: names, disks, Group Policy, remote management, logs, updates and a hand-over list." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Standards - Chris KB" />
-<meta property="twitter:description" content="Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline." />
+<meta property="twitter:description" content="Windows Server standards: names, disks, Group Policy, remote management, logs, updates and a hand-over list." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/architecture/design-standards/index.png" />
 </head>
   
@@ -7502,7 +7502,7 @@
       
       
       
-        <span class="md-tag">windows</span>
+        <span class="md-tag">windows-server</span>
       
     
   </nav>
@@ -7514,310 +7514,158 @@
 
 <h1 id="windows-server-standards">Windows Server — Standards<a class="headerlink" href="#windows-server-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>What every Windows server should have in common, and why. The steps are on the linked pages.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Windows Server — Standards diagram: Group Policy Processing Order, WinRM Configuration Baseline, Server Build Baseline Checklist, Windows Storage Stack" src="kroki-generated-3018a3c2-e6e1-3175-aa92-5faa9e085d66.svg" /></p>
-<h2 id="group-policy-processing-order">Group Policy Processing Order<a class="headerlink" href="#group-policy-processing-order" title="Permanent link">&para;</a></h2>
-<p><img alt="Group Policy Processing Order diagram: Local GPO (computer-level), Site GPO (AD site-linked), Domain GPO (domain-wide), Parent OU GPO Servers OU" src="kroki-generated-dc73b54b-9b3a-3970-b490-c49db258a37a.svg" /></p>
-<p>WinRM listener configuration:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># View WinRM listeners</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">winrm</span> <span class="n">enumerate</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span><span class="p">/</span><span class="n">listener</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Configure HTTPS listener (requires certificate)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">New-WSManInstance</span> <span class="n">-ResourceURI</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span><span class="p">/</span><span class="n">Listener</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-SelectorSet</span> <span class="p">@{</span><span class="n">Address</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span> <span class="n">Transport</span><span class="p">=</span><span class="s2">"HTTPS"</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-ValueSet</span> <span class="p">@{</span><span class="n">Hostname</span><span class="p">=</span><span class="s2">"&lt;fqdn&gt;"</span><span class="p">;</span> <span class="n">CertificateThumbprint</span><span class="p">=</span><span class="s2">"&lt;thumbprint&gt;"</span><span class="p">}</span>
-</code></pre></div>
-<h2 id="winrm-configuration-baseline">WinRM Configuration Baseline<a class="headerlink" href="#winrm-configuration-baseline" title="Permanent link">&para;</a></h2>
+<p><img alt="Windows Server — Standards diagram: 1. Local policy, 2. Site, 3. Domain, 4. Parent OU, 5. The server&#x27;s own OU, The last one wins" src="kroki-generated-20908742-d876-39a0-9784-3475760edafb.svg" /></p>
+<p>This is the order of Group Policy. An <strong>Enforced</strong> policy is the exception: nothing below can change it.</p>
+<div class="admonition note">
+<p class="admonition-title">These are suggestions</p>
+<p>Your company's rules come first. Write down each exception, with an owner and an end date.</p>
+</div>
+<h2 id="the-standard">The Standard<a class="headerlink" href="#the-standard" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Required Value</th>
+<th>Area</th>
+<th>Standard</th>
+<th>Steps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Service startup type</td>
+<td>Version</td>
+<td>Windows Server 2025, if the application supports it</td>
+<td><a href="../../deploy/#plan">Plan</a></td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Up to 15 characters: letters, digits and <code>-</code></td>
+<td><a href="../../deploy/#set-the-name-and-network">Set the name</a></td>
+</tr>
+<tr>
+<td>Disks</td>
+<td>Data on its own drive, not on <code>C:</code></td>
+<td><a href="../../operations/procedures/#add-a-data-disk">Add a data disk</a></td>
+</tr>
+<tr>
+<td>Time</td>
+<td>From the domain. Don't set your own time servers on members</td>
+<td><a href="#time">Time</a></td>
+</tr>
+<tr>
+<td>Security settings</td>
+<td>The Microsoft baseline, through Group Policy</td>
+<td><a href="../../security/hardening/#use-the-microsoft-baseline">Use the baseline</a></td>
+</tr>
+<tr>
+<td>Local administrator</td>
+<td>A different password on every server, with Windows LAPS</td>
+<td><a href="../../security/access-control/#local-administrator-passwords">Passwords</a></td>
+</tr>
+<tr>
+<td>Service accounts</td>
+<td>Group managed accounts (gMSA) where possible</td>
+<td><a href="../../security/authentication/#service-accounts">Service accounts</a></td>
+</tr>
+<tr>
+<td>Antivirus</td>
+<td>On and up to date</td>
+<td><a href="../../security/hardening/#antivirus">Antivirus</a></td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>Every month, first on test servers</td>
+<td><a href="../../operations/install-upgrade/#install-monthly-updates">Monthly updates</a></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>A copy goes to a central system</td>
+<td><a href="../../security/hardening/#keep-useful-logs">Useful logs</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="group-policy">Group Policy<a class="headerlink" href="#group-policy" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Put servers in their own OU, with one OU below it for each role</li>
+<li>Make small policies with clear names, such as <code>Servers - Security baseline</code></li>
+<li>Don't change the <em>Default Domain Policy</em> for anything but password, lockout and Kerberos rules</li>
+<li>Use <strong>Enforced</strong> and <strong>Block Inheritance</strong> rarely. They make faults hard to find</li>
+</ul>
+<p>See what a server really gets:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">gpresult</span> <span class="p">/</span><span class="n">scope</span> <span class="n">computer</span> <span class="p">/</span><span class="nb">h </span><span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">gp</span><span class="p">.</span><span class="n">html</span>
+</code></pre></div>
+<h2 id="remote-management">Remote Management<a class="headerlink" href="#remote-management" title="Permanent link">&para;</a></h2>
+<ul>
+<li>WinRM is already on. In a domain, it signs in with Kerberos, and the content is encrypted, also on port 5985</li>
+<li>Limit the port to your management network</li>
+<li><strong>Leave <code>TrustedHosts</code> empty in a domain.</strong> You only need it without Kerberos, and it switches off the check of who the server is</li>
+<li>Outside a domain, use <a href="../../../../automation/powershell/operations/procedures/#remoting-over-https">HTTPS</a></li>
+</ul>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>w32tm /query /source
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>w32tm /query /status
+</code></pre></div>
+<p>A domain member must show a domain controller. <code>Local CMOS Clock</code> means that it isn't synchronized. Kerberos logins fail when clocks differ by more than 5 minutes.</p>
+<p>Only the domain controller with the role <em>PDC emulator</em> takes its time from outside.</p>
+<h2 id="audit-policy">Audit Policy<a class="headerlink" href="#audit-policy" title="Permanent link">&para;</a></h2>
+<p>Microsoft has a <a href="https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations">table of recommended settings</a>. The baseline already sets most of them.</p>
+<ul>
+<li>Use the <strong>advanced</strong> audit policy, with its subcategories. Don't mix it with the nine old categories</li>
+<li>Don't turn on everything. File access and privilege use can fill the log so fast that you lose what matters</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">auditpol</span> <span class="p">/</span><span class="n">get</span> <span class="p">/</span><span class="n">category</span><span class="p">:*</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-ListLog</span> <span class="n">Security</span> <span class="p">|</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">LogName</span><span class="p">,</span> <span class="n">LogMode</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'MaxMB'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">MaximumSizeInBytes</span> <span class="p">/</span> <span class="n">1MB</span><span class="p">}}</span>
+</code></pre></div>
+<p>Choose the size so that the log holds at least a few days. How big that is depends on the server: look at the oldest event.</p>
+<h2 id="updates">Updates<a class="headerlink" href="#updates" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>When</th>
+<th>Restart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test</td>
+<td>In the days after Microsoft's update day (second Tuesday)</td>
 <td>Automatic</td>
 </tr>
 <tr>
-<td>HTTP listener</td>
-<td>Enabled (or HTTPS only in high-security environments)</td>
-</tr>
-<tr>
-<td>MaxEnvelopeSizekb</td>
-<td>500 minimum</td>
-</tr>
-<tr>
-<td>MaxTimeoutms</td>
-<td>60000 minimum</td>
-</tr>
-<tr>
-<td>Authentication</td>
-<td>Negotiate (Kerberos preferred)</td>
-</tr>
-<tr>
-<td>TrustedHosts</td>
-<td>Set to domain FQDN or specific hosts</td>
-</tr>
-</tbody>
-</table>
-<h2 id="server-build-baseline-checklist">Server Build Baseline Checklist<a class="headerlink" href="#server-build-baseline-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hostname set per naming convention</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Joined to correct AD domain and OU</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Drive layout per conventions above</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> WinRM/PowerShell remoting enabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Windows Update configured (WSUS or Windows Update for Business)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Windows Defender enabled and updated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP configured (domain-joined servers sync from DC hierarchy)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Local Administrator account renamed or disabled; LAPS deployed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remote Desktop enabled; restricted to jump servers via firewall/GPO</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring agent installed (Zabbix/Nagios/Datadog)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup agent installed and job configured</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Event log sizes configured (System: 64 MB, Application: 64 MB, Security: 256 MB)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Page file: system-managed or fixed on dedicated volume</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Server documented in CMDB</li>
-</ul>
-<h2 id="windows-storage-stack">Windows Storage Stack<a class="headerlink" href="#windows-storage-stack" title="Permanent link">&para;</a></h2>
-<p><img alt="Windows Storage Stack diagram: Application Win32 / .NET, Win32 API CreateFile · ReadFile, NTFS file system driver, Partition Manager disk.sys" src="kroki-generated-aa213c78-c47a-324e-acda-35345c51bf4b.svg" /></p>
-<h2 id="group-policy-baseline">Group Policy Baseline<a class="headerlink" href="#group-policy-baseline" title="Permanent link">&para;</a></h2>
-<p>All servers must receive the following GPO categories at minimum:</p>
-<table>
-<thead>
-<tr>
-<th>GPO</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Security Baseline</td>
-<td>All servers</td>
-</tr>
-<tr>
-<td>Audit Policy</td>
-<td>All servers</td>
-</tr>
-<tr>
-<td>WinRM / PS Remoting</td>
-<td>All servers</td>
-</tr>
-<tr>
-<td>Windows Update</td>
-<td>All servers (or managed via WSUS)</td>
-</tr>
-<tr>
-<td>Defender ATP settings</td>
-<td>All servers</td>
-</tr>
-<tr>
-<td>Role-specific settings</td>
-<td>Applied at role-level OUs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="hostname-convention-and-domain-join">Hostname Convention and Domain Join<a class="headerlink" href="#hostname-convention-and-domain-join" title="Permanent link">&para;</a></h2>
-<p>Windows hostnames follow the same schema as all servers: <code>{site}{role}{env}{num}</code>. Maximum length is 15 characters (NetBIOS limit). Choose abbreviations accordingly.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Max chars</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Site code</td>
-<td>3</td>
-<td><code>dc1</code></td>
-</tr>
-<tr>
-<td>Role code</td>
-<td>4</td>
-<td><code>wsql</code></td>
-</tr>
-<tr>
-<td>Env code</td>
-<td>3</td>
-<td><code>prd</code></td>
-</tr>
-<tr>
-<td>Number</td>
-<td>2</td>
-<td><code>01</code></td>
-</tr>
-</tbody>
-</table>
-<p>Full example: <code>dc1wsqlprd01</code> (12 chars — within limit).</p>
-<p>Domain join must be completed before any application installation. All Windows servers join <code>corp.example.com</code>. The join is performed using the <code>svc-domainjoin</code> service account, which has rights scoped to a specific OU. After join, move the computer object to the correct OU immediately.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Verify domain membership</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">-Class</span> <span class="n">Win32_ComputerSystem</span><span class="p">).</span><span class="n">Domain</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-</code></pre></div>
-<h2 id="ntp-configuration">NTP Configuration<a class="headerlink" href="#ntp-configuration" title="Permanent link">&para;</a></h2>
-<p>Windows domain members automatically use the domain hierarchy for time. The PDC emulator synchronises to the internal NTP infrastructure. Do not configure external NTP sources on domain members.</p>
-<p>Verify time sync:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">source</span>
-</code></pre></div>
-<p>Expected output: source is the domain PDC or a DC. If <code>Local CMOS Clock</code> appears, the domain time sync is broken — re-run <code>w32tm /resync /force</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Source</td>
-<td>Domain controller or internal NTP server</td>
-</tr>
-<tr>
-<td>Stratum</td>
-<td>4 or better</td>
-</tr>
-<tr>
-<td>Last sync offset</td>
-<td>Under 1 second</td>
-</tr>
-<tr>
-<td>Next sync time</td>
-<td>Within 8 hours</td>
-</tr>
-</tbody>
-</table>
-<h2 id="windows-update-and-patch-policy">Windows Update and Patch Policy<a class="headerlink" href="#windows-update-and-patch-policy" title="Permanent link">&para;</a></h2>
-<p>Windows Update is managed via WSUS or Windows Update for Business, not via direct internet access. Servers must be pointed at the internal WSUS server within 1 hour of domain join.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Confirm WSUS server is configured</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"</span><span class="p">).</span><span class="n">WUServer</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Force update detection</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">(</span><span class="nb">New-Object</span> <span class="n">-ComObject</span> <span class="s2">"Microsoft.Update.AutoUpdate"</span><span class="p">).</span><span class="n">DetectNow</span><span class="p">()</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">UsoClient</span> <span class="n">StartScan</span>
-</code></pre></div>
-<p>Patching schedule:</p>
-<table>
-<thead>
-<tr>
-<th>Environment</th>
-<th>Patch window</th>
-<th>Reboot handling</th>
-</tr>
-</thead>
-<tbody>
-<tr>
 <td>Production</td>
-<td>Second Tuesday of month + 7 days</td>
-<td>Scheduled maintenance window</td>
+<td>About one week later, if the test group is fine</td>
+<td>In the maintenance window</td>
 </tr>
 <tr>
-<td>Staging</td>
-<td>Second Tuesday of month</td>
-<td>Automatic reboot</td>
-</tr>
-<tr>
-<td>Dev</td>
-<td>Weekly</td>
-<td>Automatic reboot</td>
+<td>Urgent</td>
+<td>A fault that attackers already use: as soon as possible</td>
+<td>Agreed with the owner</td>
 </tr>
 </tbody>
 </table>
-<p>Security-only patches with CVSS 9.0+ are applied out-of-band within 72 hours, regardless of environment.</p>
-<h2 id="local-administrator-and-accounts">Local Administrator and Accounts<a class="headerlink" href="#local-administrator-and-accounts" title="Permanent link">&para;</a></h2>
-<p>The built-in <code>Administrator</code> account must be renamed and a strong random password set via LAPS (Local Administrator Password Solution). LAPS must be deployed and reporting to AD before build sign-off.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check that Windows LAPS has saved a password to AD (does not show the password)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-LapsADPassword</span> <span class="n">-Identity</span> <span class="n">dc1wsqlprd01</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Select-Object</span> <span class="n">ComputerName</span><span class="p">,</span> <span class="n">Account</span><span class="p">,</span> <span class="n">ExpirationTimestamp</span>
-</code></pre></div>
-<p>Additional local accounts:
-- No shared local accounts permitted
-- All service accounts created in AD, not locally
-- Local <code>Guest</code> account: must be disabled
-- Local <code>Administrator</code> account: renamed to <code>lcladmin</code>, managed by LAPS</p>
-<h2 id="audit-policy">Audit Policy<a class="headerlink" href="#audit-policy" title="Permanent link">&para;</a></h2>
-<p>Windows audit policy is configured via Group Policy. The following categories must be enabled:</p>
-<table>
-<thead>
-<tr>
-<th>Audit Category</th>
-<th>Success</th>
-<th>Failure</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Account Logon</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Account Management</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Logon/Logoff</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Object Access (file system)</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Policy Change</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Privilege Use</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>System</td>
-<td>Enabled</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Process Creation</td>
-<td>Enabled</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p>Security event log size must be set to a minimum of 1 GB. Logs are forwarded to the SIEM via Windows Event Forwarding (WEF) or the Elastic/Splunk agent.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Confirm audit policy</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">auditpol</span> <span class="p">/</span><span class="n">get</span> <span class="p">/</span><span class="n">category</span><span class="p">:*</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Check event log size</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">(</span><span class="nb">Get-WinEvent</span> <span class="n">-ListLog</span> <span class="n">Security</span><span class="p">).</span><span class="n">MaximumSizeInBytes</span> <span class="p">/</span> <span class="n">1KB</span>
-</code></pre></div>
-<h2 id="build-completion-checklist">Build Completion Checklist<a class="headerlink" href="#build-completion-checklist" title="Permanent link">&para;</a></h2>
+<p>WSUS still works, but gets no new features. For new setups, look at Azure Update Manager. See <a href="../../operations/common-issues/#on-its-way-out">On its way out</a>.</p>
+<h2 id="before-it-goes-live">Before It Goes Live<a class="headerlink" href="#before-it-goes-live" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hostname set and matches naming convention (max 15 chars)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DNS forward and reverse resolve correctly</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Domain joined to <code>corp.example.com</code>, computer object in correct OU</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP source confirmed as domain controller; offset under 1 second</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> WSUS pointing to internal server; update scan completed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LAPS deployed and reporting password to AD</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Built-in Administrator renamed; Guest disabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit policy applied and confirmed via <code>auditpol</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Security event log size set to 1 GB minimum</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> WEF or SIEM agent deployed and events visible in SIEM</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Server visible in monitoring platform within 15 minutes of build</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The name follows the rules, and DNS works in both directions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It's in the right OU, and <code>gpresult</code> shows the expected policies</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>w32tm /query /source</code> shows a domain controller</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All updates are installed, and no restart is waiting</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LAPS has saved a password for this server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The antivirus is on, with new signatures</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The firewall is on for all three profiles</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Events arrive in the central log system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring shows the server, and a test alert reached a person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A backup ran, <strong>and a restore was tested</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owner is written down</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Windows Server — Deploy</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7841,7 +7689,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:09:48 UTC"><span class="timeago" datetime="2026-12-31T12:09:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:09:48 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
   </span>
 
     

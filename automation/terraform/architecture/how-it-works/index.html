@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow.">
+        <meta name="description" content="How Terraform compares your code, its state and the real objects, and what providers and modules do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — How It Works", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — How It Works", "url": "https://chrisanastasiadis.com/automation/terraform/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Terraform compares your code, its state and the real objects, and what providers and modules do.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — How It Works - Chris KB" />
-<meta property="og:description" content="Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow." />
+<meta property="og:description" content="How Terraform compares your code, its state and the real objects, and what providers and modules do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — How It Works - Chris KB" />
-<meta property="twitter:description" content="Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow." />
+<meta property="twitter:description" content="How Terraform compares your code, its state and the real objects, and what providers and modules do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,76 +7364,115 @@
 
 <h1 id="terraform-how-it-works">Terraform — How It Works<a class="headerlink" href="#terraform-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow. All execution is driven by a single CLI binary — there are no separate agents.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Terraform compares what you want with what exists, shows the difference, and then makes the change.</p>
+<p><em>Applies to: Terraform 1.11 and later (current: 1.17.3)</em></p>
 </div>
-<hr />
-<h2 id="high-level-architecture">High-Level Architecture<a class="headerlink" href="#high-level-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="High-Level Architecture diagram: Developer or pipeline, Terraform CLI, terraform init, Registry providers and modules, terraform plan shows the changes" src="kroki-generated-6fcd5a13-6bb1-34c9-85ce-84c65d471713.svg" /></p>
-<hr />
-<h2 id="module-registry">Module Registry<a class="headerlink" href="#module-registry" title="Permanent link">&para;</a></h2>
+<p><img alt="Terraform — How It Works diagram: Your code: what you want, State: what Terraform manages, Real objects: what exists, plan: shows the difference" src="kroki-generated-ceb36491-2463-3e25-96c0-df3781e43418.svg" /></p>
+<p>After an apply, Terraform writes the new facts into the state.</p>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Example</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Terraform Registry (public)</td>
-<td><code>source = "terraform-aws-modules/vpc/aws"</code></td>
+<td><strong>Terraform CLI</strong></td>
+<td>One program. It runs on your computer or in a pipeline. There's nothing to install on the servers</td>
 </tr>
 <tr>
-<td>Private registry</td>
-<td><code>source = "app.terraform.io/myorg/vpc/aws"</code></td>
+<td><strong>Provider</strong></td>
+<td>A plugin that knows one platform, such as AWS, Azure or vSphere, and talks to its API</td>
 </tr>
 <tr>
-<td>Git</td>
-<td><code>source = "git::https://github.com/org/tf-modules.git//vpc?ref=v2.0.0"</code></td>
+<td><strong>State</strong></td>
+<td>Terraform's list: which object in the code is which real object</td>
 </tr>
 <tr>
-<td>Local path</td>
-<td><code>source = "../modules/vpc"</code></td>
+<td><strong>Backend</strong></td>
+<td>Where the state is stored. Most can lock it, so that two people can't write at once</td>
+</tr>
+<tr>
+<td><strong>Module</strong></td>
+<td>A folder of code that you use more than once</td>
 </tr>
 </tbody>
 </table>
+<h2 id="what-each-command-does">What Each Command Does<a class="headerlink" href="#what-each-command-does" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terraform init</code></td>
+<td>Downloads providers and modules, and connects to the state</td>
+</tr>
+<tr>
+<td><code>terraform plan</code></td>
+<td>Asks the platform what exists, and compares. Changes no real object</td>
+</tr>
+<tr>
+<td><code>terraform apply</code></td>
+<td>Makes the changes, in the right order, up to 10 at once</td>
+</tr>
+</tbody>
+</table>
+<p>Terraform finds the order by itself. If a server uses the ID of a network, the network comes first.</p>
+<h2 id="good-to-know">Good to Know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Only what's in the state counts.</strong> Terraform doesn't see objects that others made</li>
+<li><strong>It doesn't go back.</strong> If an apply fails in the middle, what's done stays done</li>
+<li><strong>Some changes need a new object.</strong> The plan then says <code>must be replaced</code>. The old object and its data are gone</li>
+<li><strong>The state can hold passwords</strong> in plain text</li>
+<li><strong>Deleting code deletes the object</strong> at the next apply</li>
+</ul>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kr">module</span><span class="w"> </span><span class="nv">"vpc"</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">source</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform-aws-modules/vpc/aws"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"5.8.0"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;version&gt;"</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod-vpc"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod"</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="na">cidr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.0.0.0/16"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="na">azs</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"eu-west-1a", "eu-west-1b", "eu-west-1c"</span><span class="p">]</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="na">private_subnets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"</span><span class="p">]</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="na">public_subnets</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"</span><span class="p">]</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="na">enable_nat_gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="na">single_nat_gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.common_tags</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
 </code></pre></div>
-<hr />
-<h2 id="core-workflow">Core Workflow<a class="headerlink" href="#core-workflow" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>terraform<span class="w"> </span>init
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-recursive
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>terraform<span class="w"> </span>validate
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span>aws_vpc.main
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>terraform<span class="w"> </span>import<span class="w"> </span>aws_s3_bucket.assets<span class="w"> </span>my-existing-bucket-name
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init, .../plan, .../apply and .../import (terraform fmt prints only the names of files it rewrote)
-</code></pre></div>
-<hr />
+<table>
+<thead>
+<tr>
+<th>Where it comes from</th>
+<th>How <code>source</code> looks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public registry</td>
+<td><code>terraform-aws-modules/vpc/aws</code></td>
+</tr>
+<tr>
+<td>Private registry</td>
+<td><code>app.terraform.io/&lt;organization&gt;/vpc/aws</code></td>
+</tr>
+<tr>
+<td>Git</td>
+<td><code>git::https://github.com/&lt;org&gt;/&lt;repo&gt;.git//vpc?ref=v2.0.0</code></td>
+</tr>
+<tr>
+<td>Your own folder</td>
+<td><code>../../modules/vpc</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>version</code> only works with a registry. For Git, use <code>?ref=</code> with a tag. Read a public module before you use it: it runs with your rights.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Terraform — Design Standards</a></li>
-<li><a href="../integrations/">Terraform — Integrations</a></li>
-<li><a href="../../deploy/">Terraform — Deploy</a></li>
+<li><a href="../design-standards/">Standards</a></li>
+<li><a href="../../operations/cli-reference/">CLI reference</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/state/purpose">HashiCorp: the purpose of state</a></li>
 </ul>
 
 
@@ -7457,7 +7496,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:27:01 UTC"><span class="timeago" datetime="2027-01-01T04:27:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:27:01 UTC">2027-01-01</span>
   </span>
 
     
