@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and...">
+        <meta name="description" content="Monitor Azure OpenAI with the right metric names: requests by status code, tokens, response time and blocked content, plus logs and an alert for 429.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Azure OpenAI Monitoring - Chris KB</title>
+        <title>Azure OpenAI — Monitoring - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI Monitoring", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI — Monitoring", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Monitor Azure OpenAI with the right metric names: requests by status code, tokens, response time and blocked content, plus logs and an alert for 429.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Azure OpenAI Monitoring - Chris KB" />
-<meta property="og:description" content="Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and..." />
+<meta property="og:title" content="Azure OpenAI — Monitoring - Chris KB" />
+<meta property="og:description" content="Monitor Azure OpenAI with the right metric names: requests by status code, tokens, response time and blocked content, plus logs and an alert for 429." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/monitoring/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/azure-openai/monitoring/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Azure OpenAI Monitoring - Chris KB" />
-<meta property="twitter:description" content="Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and..." />
+<meta property="twitter:title" content="Azure OpenAI — Monitoring - Chris KB" />
+<meta property="twitter:description" content="Monitor Azure OpenAI with the right metric names: requests by status code, tokens, response time and blocked content, plus logs and an alert for 429." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/monitoring/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Azure OpenAI Monitoring
+              Azure OpenAI — Monitoring
             
           </span>
         </div>
@@ -7206,7 +7206,7 @@
 
     
     <a href="../networking/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Azure OpenAI Networking</span>
+      <span class="kb-topnav__title">Azure OpenAI — Networking</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7238,127 +7238,139 @@
   
 
 
-<h1 id="azure-openai-monitoring">Azure OpenAI Monitoring<a class="headerlink" href="#azure-openai-monitoring" title="Permanent link">&para;</a></h1>
+<h1 id="azure-openai-monitoring">Azure OpenAI — Monitoring<a class="headerlink" href="#azure-openai-monitoring" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and content filtering events.</p>
-<p><em>Applies to: Azure OpenAI</em></p>
+<p>See how much is used, how fast it is, and what fails.</p>
+<p><em>Applies to: Azure OpenAI and Microsoft Foundry</em></p>
 </div>
-<p><img alt="Azure OpenAI Monitoring diagram: Azure Monitor Metrics, Key Metrics, Diagnostic Logs, Log Analytics Queries, Content Filtering Logs, Alerts" src="kroki-generated-9e9490f5-aea8-3f53-8416-f2462704b147.svg" /></p>
-<h2 id="azure-monitor-metrics">Azure Monitor Metrics<a class="headerlink" href="#azure-monitor-metrics" title="Permanent link">&para;</a></h2>
-<p>Metrics are available under the Cognitive Services resource type in Azure Monitor. No configuration is needed — metrics stream automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get request count over the last hour using az CLI</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"AzureOpenAIRequests"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'1 hour ago'</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--aggregation<span class="w"> </span>Total<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="key-metrics">Key Metrics<a class="headerlink" href="#key-metrics" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure OpenAI — Monitoring diagram: Your resource, Metrics: always on, Logs: only after you switch them on, Alerts and charts, Search with KQL" src="kroki-generated-0471653d-0c32-36b5-ba62-2a7087d84671.svg" /></p>
+<h2 id="the-important-numbers">The important numbers<a class="headerlink" href="#the-important-numbers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric Name</th>
-<th>Unit</th>
-<th>Description</th>
+<th>Question</th>
+<th>Metric</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>AzureOpenAIRequests</code></td>
-<td>Count</td>
-<td>Total API requests</td>
+<td>How many calls? How many failed?</td>
+<td><code>AzureOpenAIRequests</code>, split by <strong>StatusCode</strong></td>
 </tr>
 <tr>
-<td><code>AzureOpenAISuccessfulRequests</code></td>
-<td>Count</td>
-<td>Requests with 2xx response</td>
+<td>How many tokens went in?</td>
+<td><code>ProcessedPromptTokens</code></td>
 </tr>
 <tr>
-<td><code>AzureOpenAIThrottledRequests</code></td>
-<td>Count</td>
-<td>Requests rejected with 429</td>
+<td>How many came out?</td>
+<td><code>GeneratedTokens</code></td>
 </tr>
 <tr>
-<td><code>AzureOpenAIGeneratedTokens</code></td>
-<td>Count</td>
-<td>Output tokens generated</td>
+<td>Both together</td>
+<td><code>TokenTransaction</code></td>
 </tr>
 <tr>
-<td><code>AzureOpenAIPromptTokens</code></td>
-<td>Count</td>
-<td>Input tokens consumed</td>
+<td>How long until the <strong>first</strong> answer?</td>
+<td><code>AzureOpenAITimeToResponse</code> (for streaming)</td>
 </tr>
 <tr>
-<td><code>AzureOpenAIServerErrors</code></td>
-<td>Count</td>
-<td>5xx errors</td>
+<td>How long until the <strong>whole</strong> answer?</td>
+<td><code>AzureOpenAITTLTInMS</code></td>
 </tr>
 <tr>
-<td><code>AzureOpenAIFineTunedModelRequests</code></td>
-<td>Count</td>
-<td>Requests to fine-tuned models</td>
+<td>Is the service itself fine?</td>
+<td><code>AzureOpenAIAvailabilityRate</code></td>
+</tr>
+<tr>
+<td>How full is reserved capacity (PTU)?</td>
+<td><code>AzureOpenAIProvisionedManagedUtilizationV2</code></td>
+</tr>
+<tr>
+<td>How much was blocked by the filter?</td>
+<td><code>RAIRejectedRequests</code></td>
 </tr>
 </tbody>
 </table>
-<p>Filter by <code>DeploymentName</code> dimension to get per-deployment breakdowns.</p>
-<h2 id="diagnostic-logs">Diagnostic Logs<a class="headerlink" href="#diagnostic-logs" title="Permanent link">&para;</a></h2>
-<p>Enable diagnostic settings to send request logs to a Log Analytics workspace or storage account.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--name<span class="w"> </span>aoai-logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--workspace<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.OperationalInsights/workspaces/my-law"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">    {"category":"Audit","enabled":true},</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    {"category":"RequestResponse","enabled":true}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">  ]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--metrics<span class="w"> </span><span class="s1">'[{"category":"AllMetrics","enabled":true}]'</span>
+<p><strong>There's no own metric for 429 or 5xx.</strong> They're inside <code>AzureOpenAIRequests</code>. The general metrics <code>Latency</code>, <code>ClientErrors</code>, <code>ServerErrors</code> and <code>BlockedCalls</code> are <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/monitor-openai-reference">not for Azure OpenAI</a>, although the portal shows them.</p>
+<p>Split by <code>ModelDeploymentName</code> to see each deployment.</p>
+<h2 id="look-at-them">Look at them<a class="headerlink" href="#look-at-them" title="Permanent link">&para;</a></h2>
+<p>Calls in the last hour, by status code:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--metric<span class="w"> </span>AzureOpenAIRequests<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--dimension<span class="w"> </span>StatusCode<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--aggregation<span class="w"> </span>Total<span class="w"> </span>--interval<span class="w"> </span>PT5M<span class="w"> </span>--offset<span class="w"> </span>1h<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><code>RequestResponse</code> logs capture model, deployment, token counts, latency, and status for every request.</p>
-<h2 id="log-analytics-queries">Log Analytics Queries<a class="headerlink" href="#log-analytics-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c">// Top deployments by token usage in the last 24 hours</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">AzureDiagnostics</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResourceProvider</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"MICROSOFT.COGNITIVESERVICES"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">OperationName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"ChatCompletions_Create"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">TotalPromptTokens</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">toint</span><span class="p">(</span><span class="n">properties_s_prompt_tokens_d</span><span class="p">)),</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="n">TotalCompletionTokens</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">toint</span><span class="p">(</span><span class="n">properties_s_completion_tokens_d</span><span class="p">)),</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="n">RequestCount</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="n">DeploymentId</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties_s_deployment_id_s</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TotalCompletionTokens</span><span class="w"> </span><span class="n">desc</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c">// Error rate by deployment</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">AzureDiagnostics</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResourceProvider</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"MICROSOFT.COGNITIVESERVICES"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="n">Total</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">(),</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="n">Errors</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">countif</span><span class="p">(</span><span class="n">ResultType</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Failed"</span><span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="n">DeploymentId</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties_s_deployment_id_s</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">ErrorRate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="mf">100.0</span><span class="w"> </span><span class="p">*</span><span class="w"> </span><span class="n">Errors</span><span class="w"> </span><span class="p">/</span><span class="w"> </span><span class="n">Total</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<p>All names that your resource knows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list-definitions<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].name.value"</span><span class="w"> </span>--output<span class="w"> </span>tsv
 </code></pre></div>
-<h2 id="content-filtering-logs">Content Filtering Logs<a class="headerlink" href="#content-filtering-logs" title="Permanent link">&para;</a></h2>
-<p>When content filtering blocks a request, a <code>content_filter_result</code> field appears in the log entry. Query for filter events:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">AzureDiagnostics</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResourceProvider</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"MICROSOFT.COGNITIVESERVICES"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">properties_s_finish_reason_s</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"content_filter"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">DeploymentId</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties_s_deployment_id_s</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">          </span><span class="n">Category</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties_s_content_filter_category_s</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">          </span><span class="n">Severity</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties_s_content_filter_severity_s</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+<h2 id="an-alert-for-too-many-requests">An alert for "too many requests"<a class="headerlink" href="#an-alert-for-too-many-requests" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--name<span class="w"> </span>aoai-429<span class="w"> </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--scopes<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"total AzureOpenAIRequests &gt; 50 where StatusCode includes 429"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--action<span class="w"> </span>MY_ACTION_GROUP_ID
 </code></pre></div>
-<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Alert when throttled requests exceed 50 in 5 minutes</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"aoai-throttle-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--scopes<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"total AzureOpenAIThrottledRequests &gt; 50"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--action<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.Insights/actionGroups/pagerduty-ag"</span>
+<p>50 is only an example. Look at a normal week first.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Means</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401, 403</td>
+<td>Key, role or network</td>
+<td><a href="../security/">Security</a>, <a href="../networking/">Networking</a></td>
+</tr>
+<tr>
+<td>404</td>
+<td>Wrong deployment name or address</td>
+<td>Check the name of <strong>your deployment</strong>, not of the model</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Over the limit</td>
+<td>Wait and try again, slower each time. Then check <a href="../deployments/">the quota</a></td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>A problem at Microsoft</td>
+<td>Try again, and look at Azure Service Health</td>
+</tr>
+</tbody>
+</table>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>They're <strong>off</strong> until you make a <em>diagnostic setting</em>. Storing them costs money.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--name<span class="w"> </span>aoai-logs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--workspace<span class="w"> </span>MY_WORKSPACE_ID<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"Audit","enabled":true},{"category":"RequestResponse","enabled":true}]'</span>
 </code></pre></div>
+<p><code>Audit</code> shows who listed keys or changed something. <code>RequestResponse</code> has one line for each call.</p>
+<p>First look at what's there. Microsoft's own example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">AzureDiagnostics</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">|</span><span class="w"> </span><span class="k">take</span><span class="w"> </span><span class="mi">100</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">_ResourceId</span><span class="p">,</span><span class="w"> </span><span class="n">Category</span><span class="p">,</span><span class="w"> </span><span class="n">OperationName</span><span class="p">,</span><span class="w"> </span><span class="n">DurationMs</span><span class="p">,</span><span class="w"> </span><span class="n">ResultSignature</span><span class="p">,</span><span class="w"> </span><span class="n">properties_s</span>
+</code></pre></div>
+<p>Calls and time by result, for one day:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">AzureDiagnostics</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResourceProvider</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"MICROSOFT.COGNITIVESERVICES"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">Category</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"RequestResponse"</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Calls</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">(),</span><span class="w"> </span><span class="n">AverageMs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">avg</span><span class="p">(</span><span class="n">DurationMs</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">OperationName</span><span class="p">,</span><span class="w"> </span><span class="n">ResultSignature</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Calls</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<p><code>properties_s</code> holds more details as JSON. Look at some lines before you give other people access to the logs. <strong>Need the questions and answers themselves?</strong> Save them in your own application, and clear that with data protection first.</p>
+<p>Nothing here was run on a production system.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/monitor-openai-reference">Metrics and logs</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency">Response time</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/monitor-openai">Monitor Azure OpenAI</a>.</p>
 
 
 
@@ -7381,7 +7393,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:23:29 UTC"><span class="timeago" datetime="2027-01-01T00:23:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:23:29 UTC">2027-01-01</span>
   </span>
 
     
@@ -7429,7 +7441,7 @@
 
     
     <a href="../networking/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Azure OpenAI Networking</span>
+      <span class="kb-topnav__title">Azure OpenAI — Networking</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7448,7 +7460,7 @@
     </a>
 
     
-    <a href="../networking/" class="kb-mobile-nav__btn" title="Next: Azure OpenAI Networking">
+    <a href="../networking/" class="kb-mobile-nav__btn" title="Next: Azure OpenAI — Networking">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7487,13 +7499,13 @@
         
         
           
-          <a href="../networking/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure OpenAI Networking">
+          <a href="../networking/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure OpenAI — Networking">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Azure OpenAI Networking
+                Azure OpenAI — Networking
               </div>
             </div>
             <div class="md-footer__button md-icon">

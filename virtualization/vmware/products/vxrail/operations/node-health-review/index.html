@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.">
+        <meta name="description" content="Check one VxRail node from top to bottom: vCenter, VxRail views, vSAN disks, iDRAC and the VxRail API, with commands that only read.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VxRail Node Health Review - Chris KB</title>
+        <title>VxRail — Check One Node - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Node Health Review", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/node-health-review/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.", "dateModified": "2026-12-10", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Check One Node", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/node-health-review/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check one VxRail node from top to bottom: vCenter, VxRail views, vSAN disks, iDRAC and the VxRail API, with commands that only read.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VxRail Node Health Review - Chris KB" />
-<meta property="og:description" content="VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections." />
+<meta property="og:title" content="VxRail — Check One Node - Chris KB" />
+<meta property="og:description" content="Check one VxRail node from top to bottom: vCenter, VxRail views, vSAN disks, iDRAC and the VxRail API, with commands that only read." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/operations/node-health-review.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/node-health-review/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VxRail Node Health Review - Chris KB" />
-<meta property="twitter:description" content="VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections." />
+<meta property="twitter:title" content="VxRail — Check One Node - Chris KB" />
+<meta property="twitter:description" content="Check one VxRail node from top to bottom: vCenter, VxRail views, vSAN disks, iDRAC and the VxRail API, with commands that only read." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/operations/node-health-review.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vxrail-node-health-review" class="md-skip">
+        <a href="#vxrail-check-one-node" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VxRail Node Health Review
+              VxRail — Check One Node
             
           </span>
         </div>
@@ -3387,7 +3387,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Node Health Review
+    VxRail — Check One Node
   
 
     
@@ -3405,7 +3405,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Node Health Review
+    VxRail — Check One Node
   
 
     
@@ -3442,10 +3442,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#where-to-look" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Where to look
       
     </span>
   </a>
@@ -3453,10 +3453,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-checks" class="md-nav__link">
+  <a href="#with-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Checks
+        With commands
       
     </span>
   </a>
@@ -3464,54 +3464,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#steps" class="md-nav__link">
+  <a href="#what-you-may-find" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Steps
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rollback
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Notes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        What you may find
       
     </span>
   </a>
@@ -3552,7 +3508,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Node Maintenance Procedure
+    VxRail — Take One Node Out of Service
   
 
     
@@ -3608,7 +3564,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Pre-Upgrade Checks
+    VxRail — Checks Before an Update
   
 
     
@@ -10270,7 +10226,7 @@
 
     
     <a href="../node-maintenance/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VxRail Node Maintenance Procedure</span>
+      <span class="kb-topnav__title">VxRail — Take One Node Out of Service</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -10302,74 +10258,101 @@
   
 
 
-<h1 id="vxrail-node-health-review">VxRail Node Health Review<a class="headerlink" href="#vxrail-node-health-review" title="Permanent link">&para;</a></h1>
+<h1 id="vxrail-check-one-node">VxRail — Check One Node<a class="headerlink" href="#vxrail-check-one-node" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.</p>
-<p><em>Applies to: VxRail 7.x / 8.x</em></p>
+<p>Is this one node really healthy? Five places to look, all only reading.</p>
+<p><em>Applies to: Dell VxRail 8.0.x</em></p>
 </div>
-<p><img alt="VxRail Node Health Review diagram: Pre-Checks, Steps, Validation, Rollback, Verify" src="kroki-generated-5676560e-3536-3d96-b34d-f9a9a3317c4a.svg" /></p>
+<p><img alt="VxRail — Check One Node diagram: vCenter: connected, no alarms, VxRail pages: parts and versions, vSAN: disks and copying, iDRAC: the hardware itself" src="kroki-generated-240d3e1b-89f3-360f-bbc2-d32e0e024d65.svg" /></p>
+<p>Use it when one node behaves differently, or before and after work on it. For the whole cluster, use <a href="../health-checks/">Health Checks</a>.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>A read-only account in vCenter is enough for the first three</li>
+<li>For iDRAC and SSH you need their own accounts</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Use this page to review host, hardware, vSAN, and cluster health by node.</p>
-<h2 id="pre-checks">Pre-Checks<a class="headerlink" href="#pre-checks" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm scope.</li>
-<li>Confirm maintenance window if changes are planned.</li>
-<li>Confirm current health.</li>
-<li>Check recent alerts and tasks.</li>
-<li>Confirm access to management tools.</li>
-<li>Confirm rollback path if configuration changes are made.</li>
-</ul>
-<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Identify the affected object.</li>
-<li>Capture current state.</li>
-<li>Review alarms, logs, and recent changes.</li>
-<li>Apply the planned action.</li>
-<li>Validate service health.</li>
-<li>Record notes and follow-up items.</li>
-</ol>
-<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the object is healthy.</li>
-<li>Confirm no new critical alarms.</li>
-<li>Confirm monitoring reflects the expected state.</li>
-<li>Confirm related systems still have access.</li>
-<li>Document the result.</li>
-</ul>
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Revert the changed setting if possible.</li>
-<li>Restore prior configuration from documented state.</li>
-<li>Escalate if rollback requires vendor support.</li>
-</ul>
-<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
-<p>Keep screenshots, task IDs, error messages, and timestamps with the change or incident record.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>VxRail Manager shows all nodes in <code>Healthy</code> state with no active alerts</li>
-<li>Drive health in the VxRail views of the vSphere Client shows no drive warnings (<code>disk_state</code> in <code>GET /rest/vxm/v1/hosts</code>)</li>
-<li>vSAN health check returns no errors for the reviewed node</li>
-<li>iDRAC hardware summary shows no amber/red indicators on reviewed host</li>
-</ul>
+<h2 id="where-to-look">Where to look<a class="headerlink" href="#where-to-look" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>What's good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vCenter</strong>, the host's <em>Summary</em> and <em>Monitor</em></td>
+<td>Connected, no alarms, time is right</td>
+</tr>
+<tr>
+<td><strong>vCenter</strong>, the cluster's <em>VxRail</em> pages</td>
+<td>Node, disks, network cards and power are healthy. No part has a different version</td>
+</tr>
+<tr>
+<td><strong>vSAN</strong>, <em>Monitor &gt; vSAN &gt; Skyline Health</em></td>
+<td>No error names this node</td>
+</tr>
+<tr>
+<td><strong>vSAN</strong>, <em>Resyncing Objects</em></td>
+<td>Empty</td>
+</tr>
+<tr>
+<td><strong>iDRAC</strong> of this node</td>
+<td>No warning for power, fans, memory or disks, and nothing new in the hardware log</td>
+</tr>
+</tbody>
+</table>
+<p>vCenter and iDRAC can disagree. <strong>For broken parts, believe iDRAC</strong>, and show its log to Dell.</p>
+<h2 id="with-commands">With commands<a class="headerlink" href="#with-commands" title="Permanent link">&para;</a></h2>
+<p>On the node, over SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get<span class="w">          </span><span class="c1"># same build as the other nodes?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>platform<span class="w"> </span>get<span class="w">       </span><span class="c1"># model and service tag</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list<span class="w">            </span><span class="c1"># all ports up, with the right speed?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w">           </span><span class="c1"># are all disks there?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get<span class="w">             </span><span class="c1"># right time? (UTC)</span>
+</code></pre></div>
+<p>All nodes at once, from the VxRail API (it asks for the password):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>--user<span class="w"> </span>administrator@vsphere.local<span class="w"> </span>https://vxm.example.local/rest/vxm/v1/hosts
+</code></pre></div>
+<p>Compare the node with one that works well. The difference is often the answer.</p>
+<h2 id="what-you-may-find">What you may find<a class="headerlink" href="#what-you-may-find" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A disk, fan or power supply is broken</td>
+<td>Open a Dell service request, with the iDRAC log</td>
+</tr>
+<tr>
+<td>Another version than the other nodes</td>
+<td>Don't install single packages. Ask Dell how to bring it back in line</td>
+</tr>
+<tr>
+<td>A network port is down</td>
+<td>Check cable and switch port <strong>with the network team</strong></td>
+</tr>
+<tr>
+<td>vSAN is copying</td>
+<td>Wait. Don't restart anything meanwhile</td>
+</tr>
+<tr>
+<td>Only the VxRail pages show nothing</td>
+<td><a href="../../troubleshooting/manager-unavailable/">VxRail Manager may be the problem</a>, not the node</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing here was run on a production system.</p>
+<p>Sources: <a href="https://www.dell.com/support/kbdoc/en-us/000021527/vxrail-how-to-run-vxverify">Dell: VxVerify</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../backup-restore/">VxRail — Backup &amp; Restore</a></li>
-<li><a href="../cli-reference/">VxRail — CLI Reference</a></li>
-<li><a href="../cluster-expansion/">VxRail Cluster Expansion</a></li>
-<li><a href="../">VxRail Operations</a></li>
-<li><a href="../../architecture/">VxRail — Architecture</a></li>
-<li><a href="../../deploy/">VxRail — Deploy</a></li>
-<li><a href="../../security/">VxRail Security</a></li>
-<li><a href="../../troubleshooting/">VxRail Troubleshooting</a></li>
+<li><a href="../node-maintenance/">Take One Node Out of Service</a></li>
+<li><a href="../health-checks/">Health Checks</a></li>
+<li><a href="../../troubleshooting/host-alerts/">Host Alerts</a></li>
+<li><a href="../support-case-prep/">Support Case</a></li>
 </ul>
 
 
@@ -10393,7 +10376,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:23:29 UTC"><span class="timeago" datetime="2027-01-01T00:23:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:23:29 UTC">2027-01-01</span>
   </span>
 
     
@@ -10441,7 +10424,7 @@
 
     
     <a href="../node-maintenance/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VxRail Node Maintenance Procedure</span>
+      <span class="kb-topnav__title">VxRail — Take One Node Out of Service</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -10460,7 +10443,7 @@
     </a>
 
     
-    <a href="../node-maintenance/" class="kb-mobile-nav__btn" title="Next: VxRail Node Maintenance Procedure">
+    <a href="../node-maintenance/" class="kb-mobile-nav__btn" title="Next: VxRail — Take One Node Out of Service">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -10499,13 +10482,13 @@
         
         
           
-          <a href="../node-maintenance/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail Node Maintenance Procedure">
+          <a href="../node-maintenance/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail — Take One Node Out of Service">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VxRail Node Maintenance Procedure
+                VxRail — Take One Node Out of Service
               </div>
             </div>
             <div class="md-footer__button md-icon">

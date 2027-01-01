@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content...">
+        <meta name="description" content="Secure Azure OpenAI: roles, sign-in without keys, switching keys off, your own encryption key, and the default content filters.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Azure OpenAI Security - Chris KB</title>
+        <title>Azure OpenAI — Security - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI Security", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content...", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure OpenAI — Security", "url": "https://chrisanastasiadis.com/cloud/ai/azure-openai/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Secure Azure OpenAI: roles, sign-in without keys, switching keys off, your own encryption key, and the default content filters.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Azure OpenAI Security - Chris KB" />
-<meta property="og:description" content="Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content..." />
+<meta property="og:title" content="Azure OpenAI — Security - Chris KB" />
+<meta property="og:description" content="Secure Azure OpenAI: roles, sign-in without keys, switching keys off, your own encryption key, and the default content filters." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/ai/azure-openai/security/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Azure OpenAI Security - Chris KB" />
-<meta property="twitter:description" content="Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content..." />
+<meta property="twitter:title" content="Azure OpenAI — Security - Chris KB" />
+<meta property="twitter:description" content="Secure Azure OpenAI: roles, sign-in without keys, switching keys off, your own encryption key, and the default content filters." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/ai/azure-openai/security/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Azure OpenAI Security
+              Azure OpenAI — Security
             
           </span>
         </div>
@@ -7195,7 +7195,7 @@
     
     <a href="../networking/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Azure OpenAI Networking</span>
+      <span class="kb-topnav__title">Azure OpenAI — Networking</span>
     </a>
     
 
@@ -7221,6 +7221,13 @@
       
       
       
+        <span class="md-tag">azure</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
       
     
@@ -7231,190 +7238,144 @@
   
 
 
-<h1 id="azure-openai-security">Azure OpenAI Security<a class="headerlink" href="#azure-openai-security" title="Permanent link">&para;</a></h1>
+<h1 id="azure-openai-security">Azure OpenAI — Security<a class="headerlink" href="#azure-openai-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content filtering configuration.</p>
-<p><em>Applies to: Azure OpenAI</em></p>
+<p>Who may use it, how apps sign in, and what the filters block.</p>
+<p><em>Applies to: Azure OpenAI and Microsoft Foundry</em></p>
 </div>
-<p><img alt="Azure OpenAI Security diagram: RBAC Roles, Managed Identity Authentication, Customer-Managed Keys, Content Filters, Disabling API Keys, Security Checklist" src="kroki-generated-17e78313-8088-3bb1-88a3-5b94b7f63f5a.svg" /></p>
+<p><img alt="Azure OpenAI — Security diagram: Your app, Managed identity, Role: OpenAI User, Azure OpenAI, keys switched off" src="kroki-generated-bec0d5bb-bef2-3188-b8f7-e2d57ada26cc.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>You need <strong>Owner</strong> or <strong>User Access Administrator</strong> to give roles</li>
+<li>Ask which apps still use a key, before you switch keys off</li>
+<li>Try each step in a test resource first</li>
 </ul>
-<hr />
-<h2 id="rbac-roles">RBAC Roles<a class="headerlink" href="#rbac-roles" title="Permanent link">&para;</a></h2>
-<p>Azure RBAC roles control who can manage the resource and who can call the API. API keys are an alternative but managed identity is preferred in production.</p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Scope</th>
-<th>Can Call API</th>
-<th>Can Manage Resource</th>
+<th>Call the model without a key</th>
+<th>Make deployments</th>
+<th>See the keys</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Cognitive Services OpenAI User</code></td>
-<td>Resource</td>
-<td>Yes (data plane)</td>
+<td><strong>Cognitive Services OpenAI User</strong></td>
+<td>Yes</td>
+<td>No</td>
 <td>No</td>
 </tr>
 <tr>
-<td><code>Cognitive Services OpenAI Contributor</code></td>
-<td>Resource</td>
+<td><strong>Cognitive Services OpenAI Contributor</strong></td>
 <td>Yes</td>
-<td>Yes (limited)</td>
+<td>Yes</td>
+<td>No</td>
 </tr>
 <tr>
-<td><code>Cognitive Services Contributor</code></td>
-<td>Resource/RG</td>
+<td><strong>Cognitive Services Contributor</strong></td>
+<td><strong>No</strong></td>
 <td>Yes</td>
-<td>Yes (full)</td>
-</tr>
-<tr>
-<td><code>Owner</code> / <code>Contributor</code></td>
-<td>Subscription/RG</td>
-<td>Yes</td>
-<td>Yes</td>
+<td><strong>Yes</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Assign OpenAI User role to a service principal</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--assignee<span class="w"> </span><span class="s2">"APP_CLIENT_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Cognitive Services OpenAI User"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span>
+<p>Two surprises:</p>
+<ul>
+<li><em>Cognitive Services Contributor</em> sounds strongest, but <strong>can't call the model with Microsoft Entra ID</strong>. It can read the keys, though, and a key opens everything</li>
+<li>To see the quota, people need <strong>Cognitive Services Usages Reader</strong> on the subscription</li>
+</ul>
+<p>For apps, <em>OpenAI User</em> on this one resource is enough:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--assignee<span class="w"> </span>APP_CLIENT_ID<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Cognitive Services OpenAI User"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"</span>
 </code></pre></div>
-<h2 id="managed-identity-authentication">Managed Identity Authentication<a class="headerlink" href="#managed-identity-authentication" title="Permanent link">&para;</a></h2>
-<p>Prefer managed identity over API keys — no secrets to rotate or leak.</p>
+<p>For Foundry projects there are own roles, for example <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry User</a>. It was called <em>Azure AI User</em> before.</p>
+<h2 id="sign-in-without-a-key">Sign in without a key<a class="headerlink" href="#sign-in-without-a-key" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">azure.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultAzureCredential</span><span class="p">,</span> <span class="n">get_bearer_token_provider</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">credential</span> <span class="o">=</span> <span class="n">DefaultAzureCredential</span><span class="p">()</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">token_provider</span> <span class="o">=</span> <span class="n">get_bearer_token_provider</span><span class="p">(</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">credential</span><span class="p">,</span> <span class="s2">"https://ai.azure.com/.default"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://my-aoai-resource.openai.azure.com/openai/v1/"</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">api_key</span><span class="o">=</span><span class="n">token_provider</span><span class="p">,</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">responses</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"summaries-prod"</span><span class="p">,</span>  <span class="c1"># the name of your deployment</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="nb">input</span><span class="o">=</span><span class="s2">"Hello"</span><span class="p">,</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">store</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">token</span> <span class="o">=</span> <span class="n">get_bearer_token_provider</span><span class="p">(</span><span class="n">DefaultAzureCredential</span><span class="p">(),</span> <span class="s2">"https://ai.azure.com/.default"</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://my-aoai-resource.openai.azure.com/openai/v1/"</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">api_key</span><span class="o">=</span><span class="n">token</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">responses</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"my-deployment"</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="s2">"Hello"</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">output_text</span><span class="p">)</span>
 </code></pre></div>
-<p><code>DefaultAzureCredential</code> automatically uses the system-assigned or user-assigned managed identity when running on Azure, and falls back to developer credentials locally.</p>
-<h2 id="customer-managed-keys">Customer-Managed Keys<a class="headerlink" href="#customer-managed-keys" title="Permanent link">&para;</a></h2>
-<p>CMK encrypts the resource's stored data (fine-tuning datasets, conversation history) with a key you control in Azure Key Vault.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable CMK on an existing resource</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span>my-aoai-resource<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--encryption<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">    "keySource": "Microsoft.KeyVault",</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    "keyVaultProperties": {</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">      "keyName": "aoai-cmk",</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">      "keyVersion": "KEY_VERSION_ID",</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">      "keyVaultUri": "https://my-keyvault.vault.azure.net"</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">    }</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">  }'</span>
+<p>In Azure it uses the app's managed identity. On your own computer it uses your <code>az login</code>. The resource needs its own name in the address (<em>custom subdomain</em>).</p>
+<h2 id="switch-the-keys-off">Switch the keys off<a class="headerlink" href="#switch-the-keys-off" title="Permanent link">&para;</a></h2>
+<p><strong>Every app that still uses a key stops working.</strong> Move them first.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Set-AzCognitiveServicesAccount</span> <span class="n">-ResourceGroupName</span> <span class="n">my-rg</span> <span class="n">-Name</span> <span class="n">my-aoai-resource</span> <span class="n">-DisableLocalAuth</span> <span class="nv">$true</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">(</span><span class="nb">Get-AzCognitiveServicesAccount</span> <span class="n">-ResourceGroupName</span> <span class="n">my-rg</span> <span class="n">-Name</span> <span class="n">my-aoai-resource</span><span class="p">).</span><span class="n">DisableLocalAuth</span>
 </code></pre></div>
-<p>The resource's managed identity must have <code>Key Vault Crypto User</code> role on the key vault. CMK cannot be removed once enabled without recreating the resource.</p>
-<h2 id="content-filters">Content Filters<a class="headerlink" href="#content-filters" title="Permanent link">&para;</a></h2>
-<p>Content filters are applied automatically but can be customised for specific use cases with an approved configuration request.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check content filter results in the response</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt4o-prod"</span><span class="p">,</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Write a story about a robot."</span><span class="p">}]</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">choice</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">choice</span><span class="p">,</span> <span class="s2">"content_filter_results"</span><span class="p">):</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">filters</span> <span class="o">=</span> <span class="n">choice</span><span class="o">.</span><span class="n">content_filter_results</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="k">for</span> <span class="n">category</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">filters</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">category</span><span class="si">}</span><span class="s2">: filtered=</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">filtered</span><span class="si">}</span><span class="s2">, severity=</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">severity</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<p>Default filter thresholds:</p>
+<p><strong>It isn't immediate.</strong> Old keys can work for some minutes, or <a href="https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth">up to several hours</a>. Try an old key: only an error <strong>401</strong> proves that it's done. To go back, use <code>$false</code>.</p>
+<p>For many resources, there's a ready Azure Policy: <em>Azure AI Services resources should have key access disabled</em>.</p>
+<p>If a key was seen by others, make a new one <strong>at once</strong>. Don't wait for this change.</p>
+<h2 id="your-own-encryption-key">Your own encryption key<a class="headerlink" href="#your-own-encryption-key" title="Permanent link">&para;</a></h2>
+<p>Data is always encrypted, with Microsoft's keys. Use your own only if a rule demands it. Then you need:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A Key Vault in the <strong>same region</strong> and the same Entra tenant</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>Soft delete</em> <strong>and</strong> <em>purge protection</em> switched on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An RSA key with <strong>2048</strong> bits</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A managed identity on the resource, with the role <strong>Key Vault Crypto Service Encryption User</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>Trusted Microsoft services</em> allowed, if the Key Vault has a firewall</li>
+</ul>
+<p>Then choose the key in the portal, under <strong>Encryption</strong>. You <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/encrypt-data-at-rest">can go back</a> to Microsoft's keys there.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't remove the key or the identity</p>
+<p>Without them, Azure can't read the data any more. Training files and new fine-tuning stop working.</p>
+</div>
+<h2 id="content-filters">Content filters<a class="headerlink" href="#content-filters" title="Permanent link">&para;</a></h2>
+<p>They're on by default, for questions <strong>and</strong> answers:</p>
 <table>
 <thead>
 <tr>
-<th>Category</th>
-<th>Default Block Threshold</th>
+<th>Filter</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hate</td>
-<td>Medium and above</td>
+<td>Hate, violence, sexual, self-harm</td>
+<td>Blocks <strong>medium and high</strong></td>
 </tr>
 <tr>
-<td>Violence</td>
-<td>Medium and above</td>
+<td>Attacks in the user's text (<em>jailbreak</em>)</td>
+<td>On</td>
 </tr>
 <tr>
-<td>Sexual</td>
-<td>Medium and above</td>
+<td>Attacks hidden in <strong>documents</strong></td>
+<td><strong>Off.</strong> Switch it on if your app reads files or web pages</td>
 </tr>
 <tr>
-<td>Self-harm</td>
-<td>Medium and above</td>
-</tr>
-<tr>
-<td>Prompt injection</td>
-<td>High</td>
+<td>Protected text and code, in answers</td>
+<td>On</td>
 </tr>
 </tbody>
 </table>
-<h2 id="disabling-api-keys">Disabling API Keys<a class="headerlink" href="#disabling-api-keys" title="Permanent link">&para;</a></h2>
-<p>For maximum security, disable API key authentication entirely and require AAD tokens:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>cognitiveservices<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--name<span class="w"> </span>my-aoai-resource<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>my-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--api-properties<span class="w"> </span><span class="nv">disableLocalAuth</span><span class="o">=</span><span class="nb">true</span>
-</code></pre></div>
-<p>After this change, all callers must use an AAD token — API keys will return 401.</p>
-<h2 id="security-checklist">Security Checklist<a class="headerlink" href="#security-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Recommended Setting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Authentication</td>
-<td>Managed identity (disable API keys)</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Private endpoint + public access disabled</td>
-</tr>
-<tr>
-<td>Encryption</td>
-<td>CMK for regulated data</td>
-</tr>
-<tr>
-<td>Audit logging</td>
-<td>Diagnostic settings to Log Analytics</td>
-</tr>
-<tr>
-<td>RBAC</td>
-<td>Least-privilege per team/service</td>
-</tr>
-<tr>
-<td>Content filters</td>
-<td>Tuned per use case, never fully disabled</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>You can make them stricter or looser yourself. <strong>Switching them off needs Microsoft's approval</strong></li>
+<li>A blocked <strong>question</strong> gives an error. A blocked <strong>answer</strong> can come back cut off. Your app must handle both</li>
+<li>They make mistakes, in both directions. Test with your own examples</li>
+</ul>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Apps use managed identities, and keys are off</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each app has only <em>OpenAI User</em>, and only on its resource</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The network is <a href="../networking/">private or limited</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../monitoring/">Logs</a> are on, and somebody looks at them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The document filter is on, if you use documents</li>
+</ul>
+<p>Nothing here was run on a production system.</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/role-based-access-control">Roles</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth">Keys off</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/encrypt-data-at-rest">Encryption</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/default-safety-policies">Default filters</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">Azure OpenAI</a></li>
+<li><a href="../networking/">Networking</a></li>
+</ul>
 
 
 
@@ -7437,7 +7398,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 14:58:10 UTC"><span class="timeago" datetime="2026-12-31T14:58:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 14:58:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:23:29 UTC"><span class="timeago" datetime="2027-01-01T00:23:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:23:29 UTC">2027-01-01</span>
   </span>
 
     
@@ -7474,7 +7435,7 @@
     
     <a href="../networking/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Azure OpenAI Networking</span>
+      <span class="kb-topnav__title">Azure OpenAI — Networking</span>
     </a>
     
 
@@ -7494,7 +7455,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../networking/" class="kb-mobile-nav__btn" title="Previous: Azure OpenAI Networking">
+    <a href="../networking/" class="kb-mobile-nav__btn" title="Previous: Azure OpenAI — Networking">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7526,7 +7487,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../networking/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure OpenAI Networking">
+          <a href="../networking/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure OpenAI — Networking">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7536,7 +7497,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Azure OpenAI Networking
+                Azure OpenAI — Networking
               </div>
             </div>
           </a>

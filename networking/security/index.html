@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Find out if a firewall, NAT or VPN stops a connection: checks from both ends, then Palo Alto, Cisco and Linux commands that only read.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Networking — Network Security - Chris KB</title>
+        <title>Networking — Firewall and VPN Checks - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Network Security", "url": "https://chrisanastasiadis.com/networking/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Firewall and VPN Checks", "url": "https://chrisanastasiadis.com/networking/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out if a firewall, NAT or VPN stops a connection: checks from both ends, then Palo Alto, Cisco and Linux commands that only read.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Networking — Network Security - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Networking — Firewall and VPN Checks - Chris KB" />
+<meta property="og:description" content="Find out if a firewall, NAT or VPN stops a connection: checks from both ends, then Palo Alto, Cisco and Linux commands that only read." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/security/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Networking — Network Security - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Networking — Firewall and VPN Checks - Chris KB" />
+<meta property="twitter:description" content="Find out if a firewall, NAT or VPN stops a connection: checks from both ends, then Palo Alto, Cisco and Linux commands that only read." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/security/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#networking-network-security" class="md-skip">
+        <a href="#networking-firewall-and-vpn-checks" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Networking — Network Security
+              Networking — Firewall and VPN Checks
             
           </span>
         </div>
@@ -6654,81 +6654,116 @@
   
 
 
-<h1 id="networking-network-security">Networking — Network Security<a class="headerlink" href="#networking-network-security" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>destination-host<span class="w"> </span>port
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>telnet<span class="w"> </span>destination-host<span class="w"> </span>port
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ss<span class="w"> </span>-tulnp
+<h1 id="networking-firewall-and-vpn-checks">Networking — Firewall and VPN Checks<a class="headerlink" href="#networking-firewall-and-vpn-checks" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Is it the firewall? Find out step by step, without changing anything.</p>
+<p><em>Applies to: Palo Alto PAN-OS, Cisco ASA and IOS XE, Linux</em></p>
+</div>
+<p><img alt="Networking — Firewall and VPN Checks diagram: Name and address right?, Service listening?, Port reachable from the client?, Firewall log and rule check" src="kroki-generated-6e26607d-2032-3aa8-8765-a61c01fb5889.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Write down five things. Without them, nobody can find it in a firewall:</p>
+<p><strong>source address, destination address, port, protocol (TCP or UDP), and the exact time.</strong></p>
+<p>All commands here only read. <strong>Never open a rule "just to test"</strong>: ask for a rule for exactly this connection.</p>
+<h2 id="1-from-both-ends">1. From both ends<a class="headerlink" href="#1-from-both-ends" title="Permanent link">&para;</a></h2>
+<p>On the server: does the service listen?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ss<span class="w"> </span>-tlnp<span class="w">            </span><span class="c1"># TCP. For UDP: ss -ulnp</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From a host behind the firewall</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ping<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>traceroute<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>curl<span class="w"> </span>-v<span class="w"> </span>telnet://&lt;dest&gt;:&lt;port&gt;<span class="w">    </span><span class="c1"># test specific TCP port</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># From Linux — test TCP port</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
+<p><code>127.0.0.1:443</code> listens only for the server itself. <code>0.0.0.0:443</code> or <code>*:443</code> listens for everybody.</p>
+<p>From the client:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>server.example.local<span class="w"> </span><span class="m">443</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># PAN-OS</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show<span class="w"> </span>log<span class="w"> </span>traffic<span class="w"> </span><span class="nv">action</span><span class="o">=</span>deny<span class="w"> </span><span class="p">|</span><span class="w"> </span>last<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Linux iptables</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>iptables<span class="w"> </span>-L<span class="w"> </span>-v<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>DROP
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>journalctl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"DPT=&lt;port&gt;"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Test-NetConnection</span> <span class="n">server</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">443</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Answer</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command not found</code></td>
-<td>Verify you are connected to the PAN-OS device via SSH or CLI and have proper credentials; PAN-OS commands only run inside the device's CLI, not your local shell.</td>
+<td>Connected</td>
+<td>The network is fine. Look at the application or certificate</td>
+</tr>
+<tr>
+<td><strong>Refused</strong>, at once</td>
+<td>You reached something, but nothing listens there. A firewall can also answer like this</td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>Dropped on the way, or no way back. <strong>Typical for a firewall</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Identify which policy matched a session (PAN-OS)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>show<span class="w"> </span>session<span class="w"> </span>all<span class="w"> </span>filter<span class="w"> </span>destination<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>destination-port<span class="w"> </span>&lt;port&gt;
+<p>A ping that fails proves nothing. Many firewalls block ping, and allow the port.</p>
+<h2 id="2-palo-alto-pan-os">2. Palo Alto (PAN-OS)<a class="headerlink" href="#2-palo-alto-pan-os" title="Permanent link">&para;</a></h2>
+<p>Which rule would match? Protocol 6 is TCP, 17 is UDP:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>test security-policy-match from trust to dmz source 10.1.1.10 destination 10.2.2.20 protocol 6 destination-port 443
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show<span class="w"> </span>running<span class="w"> </span>nat-policy<span class="w">           </span><span class="c1"># PAN-OS</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>show<span class="w"> </span>ip<span class="w"> </span>nat<span class="w"> </span>translations<span class="w">          </span><span class="c1"># Cisco IOS</span>
+<p>What happened to the real traffic?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show session all filter source 10.1.1.10 destination 10.2.2.20 destination-port 443
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>show log traffic action equal deny direction equal backward
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>show<span class="w"> </span>vpn-sessiondb<span class="w">                  </span><span class="c1"># all active VPN sessions</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>show<span class="w"> </span>crypto<span class="w"> </span>ikev2<span class="w"> </span>sa<span class="w">                </span><span class="c1"># IKEv2 Phase 1 status</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>show<span class="w"> </span>crypto<span class="w"> </span>ipsec<span class="w"> </span>sa<span class="w">                </span><span class="c1"># IPsec Phase 2 status</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>show<span class="w"> </span>crypto<span class="w"> </span>ikev1<span class="w"> </span>sa<span class="w">                </span><span class="c1"># IKEv1 Phase 1</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>show<span class="w"> </span>crypto<span class="w"> </span>isakmp<span class="w"> </span>sa<span class="w">               </span><span class="c1"># IKEv1 ISAKMP</span>
+<p>NAT and VPN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>show running nat-policy
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>show vpn ike-sa
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>show vpn ipsec-sa
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>show<span class="w"> </span>vpn<span class="w"> </span>ike-sa
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>show<span class="w"> </span>vpn<span class="w"> </span>ipsec-sa
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>show<span class="w"> </span>vpn<span class="w"> </span>tunnel
+<p>Traffic that only the last, built-in rule blocks <strong>isn't logged by default</strong>. So an empty log doesn't prove that the firewall is innocent.</p>
+<h2 id="3-cisco">3. Cisco<a class="headerlink" href="#3-cisco" title="Permanent link">&para;</a></h2>
+<p><strong>ASA:</strong> follow a made-up packet through all steps. It sends nothing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>packet-tracer input inside tcp 10.1.1.10 12345 10.2.2.20 443 detailed
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>show access-list OUTSIDE_IN
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>show xlate
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ping<span class="w"> </span>&lt;remote_subnet_ip&gt;<span class="w"> </span><span class="nb">source</span><span class="w"> </span>&lt;local_subnet_ip&gt;
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>traceroute<span class="w"> </span>&lt;remote_ip&gt;
+<p>The last lines of <code>packet-tracer</code> name the step that dropped it.</p>
+<p><strong>ASA and IOS XE</strong>, the two phases of a VPN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>show crypto ikev2 sa
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>show crypto ipsec sa
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check certificate validity</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;cert_file&gt;<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Check PKI enrollment status (Cisco IOS)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>show<span class="w"> </span>crypto<span class="w"> </span>pki<span class="w"> </span>certificate
+<p>Only on the ASA: <code>show vpn-sessiondb l2l</code>. Only on IOS XE: <code>show ip nat translations</code>.</p>
+<h2 id="4-linux">4. Linux<a class="headerlink" href="#4-linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>nft<span class="w"> </span>list<span class="w"> </span>ruleset<span class="w">                 </span><span class="c1"># newer systems</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span>-v<span class="w">                </span><span class="c1"># older ones: the first column counts packets</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--list-all<span class="w">          </span><span class="c1"># Red Hat family</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Cisco IOS — view VTI state</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>show<span class="w"> </span>interface<span class="w"> </span>tunnel<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>show<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>tunnel
-</code></pre></div>
-<p><img alt="Networking — Network Security diagram: Perimeter Controls, Identity &amp; Access, Audit &amp; Logging, Security Core" src="kroki-generated-eb4feed1-b820-33dd-91c8-577425310a66.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<h2 id="the-vpn-is-up-but-nothing-goes-through">The VPN is up, but nothing goes through<a class="headerlink" href="#the-vpn-is-up-but-nothing-goes-through" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Often the reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No phase 1 (IKE)</td>
+<td>Address, shared key, certificate, or UDP 500 and 4500 blocked</td>
+</tr>
+<tr>
+<td>Phase 1 yes, phase 2 (IPsec) no</td>
+<td>The networks or the encryption don't match on both sides</td>
+</tr>
+<tr>
+<td>Both up, only <strong>sent</strong> packets count</td>
+<td>The other side has no way back, or its firewall blocks</td>
+</tr>
+<tr>
+<td>Small things work, large ones hang</td>
+<td>Packets are too big for the tunnel (MTU)</td>
+</tr>
+</tbody>
+</table>
+<p>This table is general experience, and not from one vendor's guide.</p>
+<p>Nothing here was run on a production system.</p>
+<p>Sources: <a href="https://docs.paloaltonetworks.com/ngfw/pan-os-cli-quick-start/use-the-cli/test-the-configuration">Palo Alto: test the configuration</a>, <a href="https://docs.paloaltonetworks.com/pan-os/10-2/pan-os-cli-quick-start/cli-cheat-sheets/cli-cheat-sheet-networking">Palo Alto: network commands</a>, <a href="https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html">Cisco: packet-tracer</a>, <a href="https://www.cisco.com/c/en/us/support/docs/security-vpn/ipsec-negotiation-ike-protocols/117337-config-asa-router-00.html">Cisco: IKEv2 between ASA and router</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><a href="../troubleshooting/">Network Troubleshooting</a></li>
+<li><a href="../protocols/tls/">TLS</a></li>
+<li><a href="../../virtualization/vmware/products/nsx/security/">NSX Firewall and Security</a></li>
 </ul>
-<hr />
 
 
 
@@ -6751,7 +6786,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:23:29 UTC"><span class="timeago" datetime="2027-01-01T00:23:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:23:29 UTC">2027-01-01</span>
   </span>
 
     
